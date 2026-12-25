@@ -72,10 +72,12 @@ Kotlin, Jetpack Compose with Material 3, Room, WorkManager, Hilt, kotlinx.serial
 
 | Where | What |
 |---|---|
-| `app/src/main/kotlin/com/liquidcode7/hearthcraft/` | All Kotlin code |
+| `app/src/main/kotlin/com/liquidcode7/hearthcraft/` | The app's Kotlin code |
+| `engine/` | The fight rules, with no Android code. The app and the simulator share it |
+| `sim/` | The simulator. Run it with `tools/sim.sh` |
 | `app/src/main/assets/data/` | Ingredients, recipes, fights, characters |
 | `app/src/test/` | Tests |
-| `tools/` | Simulators and data tools |
+| `tools/` | The simulator's launcher and data tools |
 | `docs/` | Journal, roadmap, audit, plans |
 
 ### How to code here

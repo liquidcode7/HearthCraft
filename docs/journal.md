@@ -7,14 +7,41 @@
 
 ## Current Status — 25 December 2026
 
-**Phase:** the redesign. The audit (Phase 0), documents (Phase 1) and bug-fix pass are done.
+**Phase:** the redesign. The audit (Phase 0), documents (Phase 1), bug-fix pass and simulator (Phase 3) are done.
 **What the app does today:** the July game. You can gather, grow, cook, send a band, watch the fight and read the report. It still has the choice of peoples, tiers, grimoires, Recipe Rank and 163 ingredients. The database is at version 22.
-**Known problems:** six bugs and the data problems are still open in `docs/redesign-audit.md`. Bugs 1 to 5 are fixed. The Market can't be reached, and the Wolf-Master can't be beaten at his level. The app hasn't been checked on a phone or emulator recently.
-**Next:** the simulator (Phase 3). The full order is in `docs/roadmap.md`.
+**Known problems:** six bugs and the data problems are still open in `docs/redesign-audit.md`. Bugs 1 to 5 are fixed. The Market can't be reached, and the Wolf-Master can't be beaten at his level. In the first three Bree-land fights, almost nothing matters except the Keeper eating Will food (see Session 26). The app hasn't been checked on a phone or emulator recently.
+**Next:** ingredients and recipes (Phase 2), once Wes says go. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`. The first one needed is the melee Fighter's name and basics, by Phase 2.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
+
+## Session 26 — 25 December 2026
+**The simulator**
+
+**What was built:**
+- The fight rules moved to `engine/`, a module with no Android code. The app and the simulator both use it. Turning a person, their level and their meal into a fighter is one shared function.
+- 512 fights were recorded before the move, and all of them play out exactly the same after it. `GoldenFightsTest` keeps checking.
+- `sim/`: a command line and a web page, both started with `tools/sim.sh`. `tools/README.md` explains it.
+- The old simulators, their helper scripts and the encounter spreadsheets are gone.
+
+**What it showed:** with Fine Tier 1 dishes, the Keeper's plate decides the first three fights. Average win rate over all 256 plans, 100 fights each:
+
+| Fight | Keeper eats Will | Keeper eats anything else |
+|---|---|---|
+| Neekerbreekers, level 1 | 97% | 26% to 56% |
+| Wolves, level 3 | 70% | 0% |
+| Goblins, level 5, potency 65 | 99% | 1% to 7% |
+
+Changing anyone else's dish usually moves the average by a few points, and by 17 at most. So the audit's "damage food is always the better plan" was really the Keeper's Will food, which raises healing as well as damage. Phase 4 and Phase 6 need to give the other three plates a reason to matter.
+
+**Decided (small technical choices):** no new libraries. The web page uses the server built into Java.
+
+**Left for later:** choosing what's sent at the break, because the game has no break until Phase 6c.
+
+**Not tested:** the app on a phone, and the web page from a real phone. The page was tested in a desktop browser, including at phone size.
+
+**What's next:** ingredients and recipes (Phase 2), once Wes says go.
 
 ## Session 25 — 25 December 2026
 **Bug fixes: plates, melee stats, and paying out twice**

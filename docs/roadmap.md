@@ -11,8 +11,8 @@ Rewritten 25 December 2026. `design/master-design.md` says what we're building. 
 | 1 | 0. Audit | | Done |
 | 2 | 1. Documents | Small | Done, 25 December 2026 |
 | 3 | Bug fixes | Small | Done, 25 December 2026. Not yet tried on a phone |
-| 4 | 3. Simulator | Medium | **Next** |
-| 5 | 2. Ingredients and recipes | Large | |
+| 4 | 3. Simulator | Medium | Done, 25 December 2026. `tools/sim.sh help` |
+| 5 | 2. Ingredients and recipes | Large | **Next** |
 | 6 | 4. Food and stats | Medium | |
 | 7 | 5. Gathering | Large | |
 | 8 | 6. Bree-land's fights (6a, 6b, 6c) | Very large | |

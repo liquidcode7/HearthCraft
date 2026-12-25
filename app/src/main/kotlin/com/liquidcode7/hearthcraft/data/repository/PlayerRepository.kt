@@ -172,8 +172,6 @@ class PlayerRepository @Inject constructor(
     companion object {
 
         // Tier boundaries for cooking: every cook tier is a flat 20 levels wide.
-        // NOTE: tools/sim/food_model.js's TIER_TABLE still reflects the old boundaries
-        // and is intentionally not updated by this change (see Global Constraints).
         private val COOK_TIER_BOUNDARIES = setOf(20, 40, 60, 80)
 
         // Tier boundaries for Houses of Healing — curveType=tierWall, A=22, P=1.2, wallMultiplier=2.0

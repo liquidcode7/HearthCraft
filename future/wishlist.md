@@ -159,16 +159,8 @@ a fixed offset.
   Tolkien coinage. Needs review before public ship to confirm it falls under fair
   use or needs a rename.
 
-- **Simulator slider alignment** — status sliders (Cold, Heat, Disease, etc.)
-  still use raw internal values. The encounter JSON schema uses a locked 1–10
-  severity scale. Align the sim sliders to match the schema as a polish pass.
-
-- **Sim test: magic damage must not be reduced by physMit** — write a headless test
-  (in `run_sim.js` or a dedicated test script) that sets physMit to a high value (e.g. 80%),
-  runs a short fight, and asserts that Keeper effective DPS equals Keeper raw DPS × (1 − dread)
-  with zero armor reduction. Catches any future refactor that accidentally routes magic damage
-  through `physAfter`. The new "damage mitigated vs. magic bypass" chart makes this visually
-  obvious in the browser, but a scripted assertion is the real safety net.
+- **Test: armor must not reduce magic damage** — an engine test that fights an enemy with high
+  armor (e.g. 80%) and checks that the Keeper does just as much damage as with none.
 
 - **Magic mitigation (`magMit %`)** — a `magMit %` on the enemy (parallel to `physMit %`) that
   resists magic damage. Currently the Keeper's Will-based attacks bypass armor entirely,

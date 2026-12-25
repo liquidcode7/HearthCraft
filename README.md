@@ -56,7 +56,7 @@ Built with Kotlin, Jetpack Compose with Material 3, Room, WorkManager, Hilt and 
 
 ## Tools
 
-- **`tools/sim/`**: the current fight simulators, one in the browser and one on the command line. Both are copies of the game's rules that have drifted, and a shared simulator will replace them.
+- **`tools/sim.sh`**: the fight simulator. It runs the game's own fight rules on the game's own data, on the command line or as a web page. Run `tools/sim.sh help`.
 - **`tools/recipe-browser/`**: makes a page for looking through recipes and ingredients. Run `node tools/recipe-browser/generate.js`.
 
 ---
