@@ -10,9 +10,21 @@
 **Phase:** the redesign. Phases 0 to 4 are done: audit, documents, bug fixes, simulator, new ingredients and recipes, and food and stats.
 **What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. Foraging, the garden and healing still use the older rules. The database is at version 27, and old saves are wiped.
 **Known problems:** the Keeper's meal decides most fights and the other three matter much less. A band without its Captain never wins, so short-handed missions (Phase 6) need their own tuning. The Market can't be reached. Nothing since the July game has run on a phone or emulator.
-**Next:** Phase 5, once Wes says go. The full order is in `docs/roadmap.md`.
+**Next:** Phase 5, gathering, is under way. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 29 — 25 December 2026
+**A long look at the fights, then on to gathering**
+
+**Tried and set aside:** several ways to make meal choices matter more in fights. The notes are at the end of `future/wishlist.md`. No fight rule changed.
+
+**Decided by Wes:**
+- Stats stay, and food keeps raising them by a percentage.
+- A fight should start right away and last about five minutes, with damage and healing meters. No travel. After a win there's a random chance the band brings something home. This is in section 4 of the design doc and isn't built.
+- Leave the fights alone and build gathering, so scarce ingredients give the kitchen its choices.
 
 ---
 

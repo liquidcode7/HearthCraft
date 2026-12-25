@@ -197,6 +197,16 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - The troll fight is a Hold until dawn, when they turn to stone.
 - The odds label (Outmatched to Crushing) goes away in Phase 6. It solves the fight for you before you send anyone. **How to show a fight's difficulty instead is an open question** (section 13).
 
+### How a mission goes
+
+**[PROPOSED]** Agreed with Wes, 25 December 2026. Not built. Today a mission is one 25-minute fight.
+1. **The fight starts as soon as the player sends the band.** There is no travel before or after. It lasts about five minutes at full speed, with damage and healing meters running. The player can watch it, or close the app and replay it later.
+2. **After a win, there's a random chance they bring home one thing** they found near the fight. It arrives with the battle report. After a loss they never do.
+   - It's never needed to win the next fight.
+   - The chance is shown before the player sends them.
+   - The roll is settled with the fight, so closing the app can't change it.
+   - Still to set: the chance, and what each place offers. Athelas, Heartflame pepper and garden cuttings are the candidates. The player can always gather athelas and Heartflame pepper themselves too (section 8), so bad luck never leaves them without.
+
 ### The break in the middle
 
 **[PROPOSED]**
@@ -414,7 +424,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20. The Barrow-w
 - Hard-to-find plants can eventually be grown at home, but unlocking that takes real effort.
 
 **[PROPOSED]** Going out:
-- One outing at a time, about as long as a fight (25 minutes). The player picks a place, not an ingredient.
+- One outing at a time, about 25 minutes. The player picks a place, not an ingredient.
 - **Every trip brings home enough of that place's main ingredient for at least one pot.** Knowledge and weather change the quality, never whether you get it. No rare-drop rolls.
 - **Weather moves when the player does.** It changes after each outing, not by the clock, and the next weather is always shown. Some place is always at its best, so there's always a good trip to take.
 - Knowing a place raises the quality you find there. Being there in its best weather raises it again. Cook level still limits the finished dish.
