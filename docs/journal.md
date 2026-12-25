@@ -7,14 +7,31 @@
 
 ## Current Status — 25 December 2026
 
-**Phase:** the redesign. The audit (Phase 0) and documents (Phase 1) are done. No game code has changed yet.
+**Phase:** the redesign. The audit (Phase 0), documents (Phase 1) and bug-fix pass are done.
 **What the app does today:** the July game. You can gather, grow, cook, send a band, watch the fight and read the report. It still has the choice of peoples, tiers, grimoires, Recipe Rank and 163 ingredients. The database is at version 22.
-**Known problems:** 11 bugs and the data problems are listed in `docs/redesign-audit.md`. The Market can't be reached, and the Wolf-Master can't be beaten at his level. The app hasn't been checked on a phone or emulator recently.
-**Next:** the bug fixes, then the simulator. The full order is in `docs/roadmap.md`.
+**Known problems:** six bugs and the data problems are still open in `docs/redesign-audit.md`. Bugs 1 to 5 are fixed. The Market can't be reached, and the Wolf-Master can't be beaten at his level. The app hasn't been checked on a phone or emulator recently.
+**Next:** the simulator (Phase 3). The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`. The first one needed is the melee Fighter's name and basics, by Phase 2.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
+
+## Session 25 — 25 December 2026
+**Bug fixes: plates, melee stats, and paying out twice**
+
+**What was built:**
+- Sending a dish uses up that exact dish. The food picker only offers plates nobody else has been given.
+- Melee Fighters fight with the stats shown on screen. Both now come from `memberStatsAtLevel`.
+- Starting something (a fight, cooking, planting, foraging) is saved all at once with its timer. So is paying it out. A job only pays if its session is still waiting for it, so running twice pays once.
+- Collecting a harvest is one save too, so a double tap or a crash can't copy or lose it.
+
+**Decided:** the hive, coop and dairy keep the old behavior, because Phase 2 hides them.
+
+**Caught in review:** the first version could lose a wounded member's recovery timer if the app died right after a fight was saved. Fixed before committing.
+
+**Not tested:** nothing has run on a phone or emulator. The tests use a stand-in for the database, so the real save-everything-or-nothing behavior relies on Room working as documented.
+
+**What's next:** the simulator, once Wes says go.
 
 ## Session 24 — 25 December 2026
 **Redesign: audit answered, documents rewritten**

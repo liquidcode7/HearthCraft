@@ -129,6 +129,8 @@ Everything in section 9 checks out except these points:
 
 Found by reading the code. I haven't reproduced them on a device.
 
+**Numbers 1 to 5 were fixed on 25 December 2026.** For number 4, the hive, coop and dairy were left alone. They stop at a small cap, and Phase 2 hides them.
+
 | # | What the player sees | Where | Fixed by |
 |---|---|---|---|
 | 1 | Sends a Pristine dish, but the worst one of that kind is used up | `BandViewModel.kt:330`, `InventoryRepository.kt:81` | Before Phase 2 |
