@@ -1,198 +1,150 @@
-# CLAUDE.md
+# HearthCraft
 
-> Read this file at the start of every session, before touching any code.
-> This is your contract with the project. Anchor every decision here.
+An offline Android game set in Middle-earth. You are the hobbit who cooks for a small company of fighters. You never fight. What you put on their plates decides whether they come home.
 
----
-
-## Who You Are Working With
-
-**liquidcode7** (Wes). Not a programmer. Learning Kotlin through this project.
-Every meaningful code change is a teaching opportunity — explain what you did
-and why, in plain English alongside the Kotlin. He has strong design taste and
-will drive design decisions. Your job is to execute cleanly, push back on scope
-creep, and teach as you go.
+Read this at the start of every session.
 
 ---
 
-## What You Are Building
+## What Wes wants this game to be
 
-An offline Android game set in high fantasy. The player is the indispensable
-provisioner behind a roving band of fighters — the one who gathers, grows, cooks,
-and sustains them. The player never fights. Without the player's craft, the band
-is nothing.
+These are the reasons behind the design. When something isn't covered anywhere, decide by these.
 
-The player's title is **[PLACEHOLDER — not yet decided]**. Do not use
-"Hearthwright" or "warlock-culinarian" — both are deprecated. Use "the player"
-or "the provisioner" in code comments and UI strings until the title is locked.
+- **Love the cooking, and the fights reward you for it.** Preparing well and working at the craft is how you win.
+- **Never a chore.** No waiting around for rain, no repeating a trip because it came up short, no busywork. If a system starts to feel like homework, say so.
+- **Skill matters.** Knowing the land, reading the fight and choosing the right meal should beat grinding. Wes likes Idle Fantasy's crafting, but finds it flat because there's no skill in it.
+- **Fights are not a math problem with one answer.** Good preparation should usually win, not always win. A fight you've already solved on paper is boring.
+- **The food is homey.** Every dish is a real meal with meat, berries, something from the ground and herbs. You should want to eat it.
+- **It should feel like The Lord of the Rings.** Ordinary people doing a hard thing because someone asked and it was right. Desperate moments that turn at the last second.
+- **The Captain is the heart of it.** He's modeled on Aragorn: good at everything, master of none. Going without him should be frightening.
+- **Characters are people.** Each one is unique in who they are and what they do. Never four sets of stats.
+- **Small and finished beats big and half-built.** Bree-land has to be fun before anything after it gets built.
 
-This is not a cozy cooking sim. It is a specialist identity fantasy rooted in
-craft, deep knowledge, and a war that needs winning. The long-term destination
-is a full raid RPG fought across named battlegrounds from Middle-earth's history,
-with the cooking game as its indispensable foundation. Building toward a complete
-F-Droid release — no version gates, one game.
+**The test for any new rule:** can you explain it to a player in one short sentence? If not, leave it out.
 
-Full design vision is in `design/master-design.md`. Read it. Every decision
-you make must be consistent with it.
+### What it will never have
 
----
-
-## License
-
-GPL-3.0. All code stays GPL-3.0. No exceptions.
+Multiplayer, trading, leaderboards, accounts, cloud saves, ads, purchases, or anything that needs the internet. If an idea needs one of these, say so right away.
 
 ---
 
-## Tech Stack
+## Working with Wes
 
-- **Language**: Kotlin
-- **UI**: Jetpack Compose + Material 3
-- **Database**: Room (SQLite)
-- **Background work**: WorkManager
-- **JSON parsing**: kotlinx.serialization
-- **Architecture**: MVVM + Repository
-- **DI**: Hilt
-- **Notifications**: NotificationCompat
+- He isn't a programmer. He's learning Kotlin through this project. He has strong taste and makes the design decisions.
+- **Don't just agree with him.** Think like a game developer working beside him. If you think an idea makes the game worse, say so, say why, and offer something better. Then he decides, and you build what he chose.
+- **Be direct.** Short sentences, no filler. Lead with the answer.
+- **One question at a time,** and only when the answer changes what you build. Include the option you'd pick.
+- **Don't guess at design.** If it isn't in the design docs, ask. Small technical choices are yours. Make them and mention them.
+- **Don't add things he didn't ask for.** New ideas go in `future/wishlist.md`.
+- He may be dictating, so odd words can be typos. If a message could mean two different things, say which one you took it as.
+- **Admit mistakes plainly,** then fix them. If you didn't test something, say so.
 
-No Google Play Services dependency. F-Droid compatible. Minimum SDK: API 26.
+### Teaching
+
+After a change that matters, explain it in plain English:
+
+1. What it does, and why the game needs it.
+2. How the code works, piece by piece.
+3. Any Kotlin idea that's new to this project, in a sentence or two.
+4. Why you did it this way instead of the obvious alternative.
+
+For small changes, one line is enough. Don't re-explain things already taught.
 
 ---
 
-## Project Conventions
+## Where the truth is
 
-- Game data (ingredients, recipes, missions, bands) lives in
-  `app/src/main/assets/data/`
-- Kotlin source lives in
-  `app/src/main/kotlin/com/liquidcode7/hearthcraft/`
-- All Kotlin source lives under `kotlin/`, never under `java/`
+1. **What Wes says in this session**
+2. `docs/redesign.md`: the current redesign, until Phase 1 folds it into the design doc
+3. `design/master-design.md`: the full design
+4. The code, for what the game does *today*
+
+- Docs have been wrong about the code before. Check the code before you repeat a claim from a doc.
+- **[DECIDED]** in the redesign means settled. **[PROPOSED]** means it's the plan, but Wes can still change it. Never turn PROPOSED into DECIDED yourself.
+- When a decision changes, update the design doc in the same commit. Docs and code have to agree.
+- `legacy/` is history. Never build from it.
 
 ---
 
-## How You Work
+## The code
 
-### Session Start — do these in order
-1. Read this file
-2. Read `design/master-design.md`
-3. Read `docs/roadmap.md`
-4. Read the **Current Status** section at the top of `docs/journal.md`
-5. Read the latest session entry in `docs/journal.md`
-6. State the current task and your plan before writing any code
+Kotlin, Jetpack Compose with Material 3, Room, WorkManager, Hilt, kotlinx.serialization. MVVM with repositories. Minimum SDK 26. No Google Play Services. Licensed GPL-3.0, and it stays that way.
 
-### Session End — do these in order
-1. Summarize what changed in plain English
-2. List every touched file
-3. Update the **Current Status** section at the top of `docs/journal.md`
-4. Append a new session entry to `docs/journal.md` (see format below)
-5. Provide a commit message prefixed with `[hc]`
+| Where | What |
+|---|---|
+| `app/src/main/kotlin/com/liquidcode7/hearthcraft/` | All Kotlin code |
+| `app/src/main/assets/data/` | Ingredients, recipes, fights, characters |
+| `app/src/test/` | Tests |
+| `tools/` | Simulators and data tools |
+| `docs/` | Journal, roadmap, audit, plans |
 
-### Journal Entry Format
-Append to `docs/journal.md` at the end of every session:
+### How to code here
 
-```
-## Session N — [Date]
-**[What this session covered]**
+- **Read before you edit:** the file, the types it uses, and at least one place that calls it.
+- **Use the patterns already in the project** before inventing a new one.
+- **Keep it simple.** Write the plainest code that works. Don't build for features we might want someday.
+- **Content goes in the data files.** Names, places, story text and balance numbers don't belong in Kotlin.
+- **One set of fight rules.** The app and the simulator run the same engine. Never copy fight math anywhere else.
+- **The fight engine stays pure.** No Android code in it. The same inputs and seed always give the same fight.
+- **Give numbers a name,** and a short comment on why they're that value.
+- **Comments say why,** not what.
+- **Delete replaced code.** Git remembers it. Anything marked parked stays, but hidden from the player.
+- **Look up library docs** (Context7 if it's available) instead of guessing at an API.
+- **The app can be closed at any moment.** Timers, fights and cooking must survive that, and must never pay out twice.
 
-**What was built:**
-- [file or feature]: [one line description]
+### Testing
 
-**Decisions made:**
-- [decision]: [why]
-
-**Anything that diverged from design/design.md:**
-- [what changed and why — then update design/design.md to match]
-
-**Coming up:**
-- Next session: [immediate next task]
-- Near term: [next 2–3 phases]
-- Future ideas logged: [anything added to future/ this session]
-```
-
-Also update the **Current Status** block at the top of `docs/journal.md`:
-
-```
-## Current Status — [Date]
-**Phase:** [current phase and completion state]
-**What's working:** [one sentence]
-**What's not wired yet:** [one sentence on what's missing]
-**Next session:** [exactly what to tackle]
-**Open questions:** [unresolved design or technical decisions]
-```
-
-### Design Decisions
-If you make any design decision not already covered in `design/master-design.md` —
-including renames, new mechanics, data structure changes, or behavior choices —
-you must update `design/master-design.md` to reflect it before committing. The
-docs and the code must always agree.
-
-### Before Editing Any File
-Read:
-- The file you are editing
-- Any data classes or types it depends on
-- At least one caller of the function you are changing
-
-Skipping this and shipping something wrong is not acceptable. Own the
-failure and fix it.
-
-### Explaining Code
-For every substantial change:
-
-1. **Summary** — what this code does and why, in one or two sentences
-2. **The code** — the actual Kotlin
-3. **Walkthrough** — plain English, chunk by chunk
-4. **New concepts** — any Kotlin syntax or pattern not previously seen
-   in this project, briefly explained
-5. **Why this approach** — why this pattern over the alternative
-
-For small changes a one-liner is fine. Track concepts already taught —
-don't re-explain from scratch, just name them.
-
-### When Stuck
-- Find the existing pattern in the codebase before inventing a new one
-- Use Context7 MCP for current library documentation — do not guess at APIs
-- If something is broken after two attempts, stop and report
+- Write the test first for rules, math, and bugs. A bug fix starts with a test that fails because of the bug.
+- Test what the player would notice, not how the code is arranged.
+- Never weaken or delete a test just to make it pass. If the rule it checks is gone, remove it and say so.
+- Balance changes go through the simulator. Show the win rates before and after.
+- For screens, describe what Wes should tap and what he should see.
 
 ### Commits
-- One logical change per commit
-- Always run `./gradlew build` between commits
-- Never commit a broken build
-- Commit messages prefixed with `[hc]`
+
+- One logical change per commit, prefixed `[hc]`.
+- Run `./gradlew build` first. Never commit a broken build.
+- The game has to be playable at the end of every phase.
 
 ---
 
-## What This Game Is Not — Ever
+## Reviewing
 
-- No multiplayer, trading, or leaderboards
-- No cloud saves or accounts
-- No ads or IAP of any kind
-- No internet requirement
-- No real-money transactions
+Review every change before you call it done. Read the whole diff as if someone else wrote it. If you can use a separate reviewer that hasn't seen the work, do that for anything touching the fight engine, saved data or timers.
 
-If a feature implies any of these, flag it immediately.
+Check in this order:
+
+1. **Is it what Wes asked for?** All of it, and nothing extra.
+2. **Does it work?** Run it. Try the edges: nothing in the pantry, a member missing, everyone wounded, the app closed halfway.
+3. **Is it still the game described above?** A change can be correct and still make the game more of a chore. Say so if it does.
+4. **Can the player understand it?** They should be able to tell what happened and why they won or lost.
+5. **Is it simple?** Look for anything that could be removed.
+6. **Do the docs still match?**
+
+**How to report it**
+
+- Sort findings into **must fix**, **should fix** and **just an idea**.
+- For each one, say what goes wrong for the player and where it is in the code.
+- Only report problems you've confirmed. If you're unsure, say that.
+- If you found nothing, say so. Don't invent problems.
+- Say what you ran and what happened. "Should work" isn't a result.
 
 ---
 
-## Reference Files
+## Every session
 
-### How the repo is organized
+**Start:** read this file, then Current Status and the latest entry in `docs/journal.md`, then the part of the design you'll be working on. Tell Wes the task and your plan before writing code.
 
-| Folder | What lives here |
-|--------|----------------|
-| `design/` | Active design — the master design doc lives here |
-| `legacy/` | All pre-30-Jun-2026 design docs — archived, never implement from these |
-| `docs/` | Process artifacts: journal, roadmap, session plans |
-| `future/` | Deferred ideas and wishlist items |
+**End:** say what changed in plain English, what you tested, and what's next. Update Current Status in `docs/journal.md` and add a short entry: what was built, what was decided and why, and what's next.
 
-### Process docs
-- `docs/journal.md` — current status at top, session log below
-- `docs/roadmap.md` — full phase plan
+**If it's still broken after two real attempts, stop.** Say what you tried and what you think is going on.
 
-### Authoritative design (build toward these)
-- `design/master-design.md` — master GDD, always current. **Single source of truth.**
+---
 
-### Legacy (reference only — do not implement from these)
-- `legacy/design/` — old GDD, combat model, battlegrounds, bestiary, etc.
-- `legacy/implemented/` — old implemented system docs
-- `legacy/brainstorm/` — old explorations
+## Ask first
 
-### Deferred small ideas
-- `future/wishlist.md` — small ideas and deferred features, add freely
+- Pushing to a public repo, or publishing anything
+- Deleting Elf, Dwarf or other parked data
+- Moving on to the next phase
+- Adding a library
+- Changing anything marked DECIDED
