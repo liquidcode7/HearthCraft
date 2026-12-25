@@ -7,10 +7,10 @@
 
 ## Current Status — 25 December 2026
 
-**Phase:** the redesign. Phases 0 to 4 are done: audit, documents, bug fixes, simulator, new ingredients and recipes, and food and stats.
-**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden and healing still use the older rules. The database is at version 29, and old saves are wiped.
+**Phase:** the redesign. Phases 0 to 5 are built. Phase 6, Bree-land's fights, is under way.
+**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony. Fights play at three times speed with live meters, and can be watched again. Healing still uses the older rules. The database is at version 32, and old saves are wiped.
 **Known problems:** the Keeper's meal decides most fights and the other three matter much less. A band without its Captain never wins, so short-handed missions (Phase 6) need their own tuning. The Market can't be reached. Nothing since the July game has run on a phone or emulator.
-**Next:** Phase 5 is built. Wes plays it on a phone before Phase 6 starts. The full order is in `docs/roadmap.md`.
+**Next:** the rest of Phase 6a, starting with the random find after a win. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
@@ -51,7 +51,15 @@
 - The old random quality roll is gone, and so are its tests. Nothing used it once the farm went.
 - My additions: free Fine taters for anyone with none left, and a "Harvest and plant again" button to save taps.
 
-**Decided by Wes:** the gathering level stays, leveling should take more cooking than the fights use, spare meals go to the Pony for money, and each zone gets its own place to serve.
+**Built, Phase 6a part 1:**
+- Fights play at three times speed: typically 3 to 5 minutes for a win, where they took 9 to 14.
+- The meters show damage and healing per second as well as the total, and move three times a second.
+- Wounds appear when they happen. The screen used to show everyone's final count from the start.
+- "Watch again" on the battle report replays the fight.
+- Fixed: the Captain's bar drew too little of his magic damage.
+- No fight rule changed. All 512 recorded fights match the old recording once the new live wound count is left out, so it was re-recorded.
+
+**Decided by Wes:** the garden stays as built, after a look at making it garden-only crops. The gathering level stays, leveling should take more cooking than the fights use, spare meals go to the Pony for money, and each zone gets its own place to serve.
 
 **To watch:** a full day brings home 12 things. Only playing will say if that's too little or too much. In the design, the garden's growing times now count stops. They'll need tuning once it's built.
 

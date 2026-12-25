@@ -23,6 +23,7 @@ import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.OddsLabel
 import com.liquidcode7.hearthcraft.engine.OddsEstimator
 import com.liquidcode7.hearthcraft.engine.TickSnapshot
+import com.liquidcode7.hearthcraft.engine.watchingMs
 import com.liquidcode7.hearthcraft.worker.EncounterWorker
 import com.liquidcode7.hearthcraft.worker.enqueueAndWait
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -230,9 +231,7 @@ class BandViewModel @Inject constructor(
             if (members.isEmpty()) return@launch
             val result = EncounterEngine.resolve(stage, members)
 
-            // Scale the real-time delay to match when the fight actually ends.
-            val msPerGameSec = enc.durationMs / stage.durationSec.toLong()
-            val actualDelayMs = result.endedAtSec.toLong() * msPerGameSec
+            val actualDelayMs = watchingMs(result.endedAtSec)
 
             // Store combat report so EncounterWorker can apply results and UI can show them.
             val keeperUptime = if (result.keeperHealTicks + result.keeperDpsTicks > 0)

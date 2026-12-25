@@ -7,6 +7,7 @@ import com.liquidcode7.hearthcraft.data.model.GrievousWoundSpec
 import com.liquidcode7.hearthcraft.data.model.GrowthCurve
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.security.MessageDigest
@@ -82,6 +83,30 @@ class GoldenFightsTest {
         val now = record()
         val saved = File("build/golden-fights.txt").apply { parentFile.mkdirs(); writeText(now) }
         assertEquals("Fight rules changed. New recording: ${saved.absolutePath}", text("fights.txt"), now)
+    }
+
+    @Test
+    fun `wounds show up when they happen, not before`() {
+        for (encounter in encounters) {
+            val hungry = EncounterEngine.resolve(
+                encounter.stages.first(), party(encounter.bandId, encounter.recLevel, "ranged", plans[0]), 1L, woundSpecs
+            )
+            assertEquals(emptyMap<String, Int>(), hungry.snapshots.first().wounds)
+            assertEquals(hungry.woundsByMember.filterValues { it > 0 }, hungry.snapshots.last().wounds)
+        }
+    }
+
+    @Test
+    fun `the longest replay fits in one saved row`() {
+        // Android can't read a database row bigger than about 2 MB.
+        val longest = encounters.maxOf { encounter ->
+            val fight = EncounterEngine.resolve(
+                encounter.stages.first(), party(encounter.bandId, VETERAN_LEVEL, "ranged", plans[3]), 1L, woundSpecs
+            )
+            val bytesPerTick = Json.encodeToString(fight.snapshots).length / fight.snapshots.size
+            bytesPerTick * encounter.stages.first().durationSec
+        }
+        assertTrue("$longest bytes", longest < 1_500_000)
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
 import com.liquidcode7.hearthcraft.data.db.CombatReport
+import com.liquidcode7.hearthcraft.engine.FIGHT_SPEED
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -98,7 +99,7 @@ class MissionsScreenTest {
 
     @Test
     fun `the report says when his presence stopped`() {
-        val line = presenceLine(report("DEFEAT", 600).copy(presenceDamage = 900f, captainDownSec = 130))
+        val line = presenceLine(report("DEFEAT", 600).copy(presenceDamage = 900f, captainDownSec = 130 * FIGHT_SPEED))
         assertEquals("The Captain's presence added 900 damage to the others. It stopped while he was down, for 2m 10s.", line)
     }
 

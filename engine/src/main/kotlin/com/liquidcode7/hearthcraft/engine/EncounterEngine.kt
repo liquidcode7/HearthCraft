@@ -264,6 +264,7 @@ object EncounterEngine {
             memberHp = party.associate { it.input.id to maxOf(0f, it.hp) },
             cumDamage = damageAcc.toMap(),
             cumHeal = healingAcc.toMap(),
+            wounds = party.filter { it.wounds > 0 }.associate { it.input.id to it.wounds },
             memberReserve = party.associate { it.input.id to it.reserve },
             streakActive = party.filter { (streaks[it.input.id]?.active ?: 0) > 0 }.map { it.input.id }.toSet(),
             hotTargets = setOfNotNull(hot1?.targetId, hot2?.targetId, if (captainHealFlashTicks > 0) captainHealFlashTargetId else null),

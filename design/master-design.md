@@ -213,8 +213,8 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 
 ### How a mission goes
 
-**[PROPOSED]** Agreed with Wes, 25 December 2026. Not built. Today a mission is one 25-minute fight.
-1. **The fight starts as soon as the player sends the band.** There is no travel before or after. It lasts about five minutes at full speed, with damage and healing meters running. The player can watch it, or close the app and replay it later.
+**[PROPOSED]** Agreed with Wes, 25 December 2026. Step 1 is built, step 2 isn't.
+1. **The fight starts as soon as the player sends the band.** There is no travel before or after. It plays at three times speed, so a typical win takes about 3 to 5 minutes, with damage and healing meters running. The player can watch it, or close the app and replay it later.
 2. **After a win, there's a random chance they bring home one thing** they found near the fight. It arrives with the battle report. After a loss they never do.
    - It's never needed to win the next fight.
    - The chance is shown before the player sends them.

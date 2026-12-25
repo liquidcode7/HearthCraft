@@ -47,7 +47,6 @@ data class Encounter(
     val rewardMoneyMin: Int,
     val rewardMoneyMax: Int,
     val rewardMultiplier: Int,
-    val durationMs: Long,
     val rewardTable: List<String>,
     val enemyCategory: String? = null, // "orc"|"dragon"|"shadow"|"wraith"|"nature"|null — bane-affinity target, inert until weapons exist (master-design.md §6.9)
     val grimoireDrops: List<String> = emptyList(),
