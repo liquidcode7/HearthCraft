@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.sim
 
+import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.STAT_NAMES
 import com.liquidcode7.hearthcraft.data.model.Stage
@@ -13,9 +14,16 @@ private fun pct(value: Float) = "%.1f%%".format(value)
 private fun clock(sec: Int) = "%d:%02d".format(sec / 60, sec % 60)
 private fun number(value: Float) = value.toString().removeSuffix(".0")
 
+private fun goalLine(stage: Stage) = when (stage.objective) {
+    FightType.DEFEAT -> "Defeat it. It has ${stage.durationSec / 60} minutes of fight in it, and ${stage.resolve} health."
+    FightType.HOLD -> "Hold out for ${clock(stage.durationSec)}. It can't be beaten."
+    FightType.FEND_OFF -> "Fend it off. It gives up at ${number(stage.breaksAtPct)}% of its ${stage.resolve} health."
+}
+
 private fun enemyLine(stage: Stage) =
-    "Enemy: health ${stage.resolve}, drain ${number(stage.drain)}, hits ${number(stage.spike)} about every " +
-        "${stage.spikeIntervalSec}s, armor ${number(stage.physMitPct)}%, ${stage.durationSec / 60} minutes"
+    "Enemy: drain ${number(stage.drain)}, hits ${number(stage.spike)} about every " +
+        "${stage.spikeIntervalSec}s, armor ${number(stage.physMitPct)}%" +
+        (if (stage.growthPctPerMin > 0f) ", growing ${number(stage.growthPctPerMin)}% a minute" else "")
 
 /** The changed numbers, written the way encounters.json has them. */
 fun changesForDataFile(changes: EnemyChanges): String = listOfNotNull(
@@ -23,7 +31,10 @@ fun changesForDataFile(changes: EnemyChanges): String = listOfNotNull(
     changes.drain?.let { "\"drain\": ${number(it)}" },
     changes.spike?.let { "\"spike\": ${number(it)}" },
     changes.spikeIntervalSec?.let { "\"spikeIntervalSec\": $it" },
-    changes.physMitPct?.let { "\"physMitPct\": ${number(it)}" }
+    changes.physMitPct?.let { "\"physMitPct\": ${number(it)}" },
+    changes.growthPctPerMin?.let { "\"growthPctPerMin\": ${number(it)}" },
+    changes.breaksAtPct?.let { "\"breaksAtPct\": ${number(it)}" },
+    changes.durationSec?.let { "\"durationSec\": $it" }
 ).joinToString(", ")
 
 private fun header(data: GameData, setup: FightSetup): List<String> {
@@ -33,6 +44,7 @@ private fun header(data: GameData, setup: FightSetup): List<String> {
         "${fight.name}, level ${setup.level}, ${setup.fighterBuild} Fighter" +
             (if (setup.potency > 0) ", potency ${number(setup.potency)}" else "") +
             (if (setup.missing.isNotEmpty()) ", without the ${setup.missing.joinToString(" and ")}" else ""),
+        goalLine(prepare(data, setup).stage),
         enemyLine(prepare(data, setup).stage),
         if (changes.isEmpty()) null else "Changed from the data file: $changes"
     )

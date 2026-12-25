@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.engine
 
+import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Stage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -10,7 +11,7 @@ private const val ENDLESS = 100_000_000   // more health than anyone could get t
 /** What each stat does in a fight, and what the Captain brings to it. */
 class StatEffectsTest {
     private fun stage(drain: Float = 0f, spike: Float = 0f, every: Int = 5, seconds: Int = 600) = Stage(
-        stageId = "main", label = "test", type = "attrition", objective = "kill", durationSec = seconds,
+        stageId = "main", label = "test", type = "attrition", objective = FightType.DEFEAT, durationSec = seconds,
         resolve = ENDLESS, drain = drain, spike = spike, spikeIntervalSec = every, physMitPct = 0f
     )
 

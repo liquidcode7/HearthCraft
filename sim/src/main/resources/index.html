@@ -138,8 +138,9 @@ const FIGHTS = 1000, SEED = 1;
 const ROLES = {warden:'Warden', fighter:'Fighter', keeper:'Keeper', captain:'Captain'};
 const STATS = {mig:'Might', agi:'Agility', vit:'Vitality', wil:'Will'};
 const INSPIRATIONS = {horn:'Horn of Gondor', dawn:'Red Dawn', blackArrow:"Black Arrow", grace:'Grace'};
-const ENEMY = [['resolve','Health'],['drain','Drain'],['spike','Hit size'],['spikeIntervalSec','Seconds between hits'],['physMitPct','Armor %']];
-const WHOLE = ['resolve', 'spikeIntervalSec'];
+const ENEMY = [['resolve','Health'],['drain','Drain'],['spike','Hit size'],['spikeIntervalSec','Seconds between hits'],['physMitPct','Armor %'],
+  ['growthPctPerMin','Grows % a minute'],['breaksAtPct','Gives up at % health'],['durationSec','Length in seconds']];
+const WHOLE = ['resolve', 'spikeIntervalSec', 'durationSec'];
 const HOME_BAND = 'greycloaks_';
 let data, replay, tick = 0, playing = false, lastFrame = 0;
 
@@ -297,7 +298,7 @@ function drawTick() {
   const at = Math.floor(tick), t = replay.ticks[at], over = at === replay.ticks.length - 1;
   $('scrub').value = at;
   $('clock').textContent = `${clock(t.tick)} of ${clock(replay.durationSec)}`;
-  $('enemyhp').textContent = `${whole(t.bossResolve)} of ${whole(replay.resolve)}`;
+  $('enemyhp').textContent = replay.type === 'hold' ? "Can't be beaten. Hold out." : `${whole(t.bossResolve)} of ${whole(replay.resolve)}`;
   $('enemybar').style.width = 100 * t.bossResolve / replay.resolve + '%';
   const now = [t.hornActive && INSPIRATIONS.horn, t.dawnActive && INSPIRATIONS.dawn, t.blackArrowFlash && INSPIRATIONS.blackArrow, t.graceFlash && INSPIRATIONS.grace].filter(Boolean);
   const ending = {VICTORY: 'Won', STALEMATE: 'Ran out of time', DEFEAT: 'Lost'}[replay.outcome];

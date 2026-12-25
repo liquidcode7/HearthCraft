@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.engine
 
+import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Stage
 import org.junit.Test
 
@@ -8,7 +9,7 @@ class EncounterEngineTest {
     private fun stage(resolve: Int = 40000, drain: Float = 16f, spike: Float = 75f,
                       spikeIv: Int = 13, phys: Float = 0f) = Stage(
         stageId = "main", label = "test", type = "attrition",
-        objective = "kill", durationSec = 1500, resolve = resolve,
+        objective = FightType.DEFEAT, durationSec = 1500, resolve = resolve,
         drain = drain, spike = spike, spikeIntervalSec = spikeIv, physMitPct = phys
     )
 

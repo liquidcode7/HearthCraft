@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
 import com.liquidcode7.hearthcraft.data.model.Crop
 import com.liquidcode7.hearthcraft.data.model.Grade
@@ -133,8 +134,7 @@ data class EncounterDetail(
     val rewardMultiplier: Int,
     val findLine: String?,  // the chance of bringing something home, or null if there's nothing to find
     val physMitPct: Float,  // from stage[0] — used to show "brings a draught" hint
-    val bossResolve: Int,   // from stage[0] — the boss's total HP-equivalent, shown pre-battle
-    val objective: String,  // from stage[0] — "kill" | "survive" | "retrieve"
+    val stage: Stage,       // how it's won, and what it takes
     val isUnlocked: Boolean // recLevel <= band's max vitality AND cookingLevel >= requiredCookingLevel
 )
 

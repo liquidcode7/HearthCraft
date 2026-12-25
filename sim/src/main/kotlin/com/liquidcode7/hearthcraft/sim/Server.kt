@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.sim
 
+import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.partyOrder
@@ -24,7 +25,8 @@ private const val REQUEST_SECONDS = "10"  // a phone that drops off the Wi-Fi mi
 @Serializable private data class Person(val id: String, val name: String, val role: String, val build: String?)
 @Serializable private data class FightInfo(
     val id: String, val name: String, val level: Int, val people: List<Person>, val dishes: List<String>,
-    val resolve: Int, val drain: Float, val spike: Float, val spikeIntervalSec: Int, val physMitPct: Float
+    val resolve: Int, val drain: Float, val spike: Float, val spikeIntervalSec: Int, val physMitPct: Float,
+    val growthPctPerMin: Float, val breaksAtPct: Float, val durationSec: Int
 )
 @Serializable private data class DishInfo(
     val id: String, val name: String, val boosts: List<String>
@@ -32,7 +34,7 @@ private const val REQUEST_SECONDS = "10"  // a phone that drops off the Wi-Fi mi
 @Serializable private data class PageData(val fights: List<FightInfo>, val dishes: List<DishInfo>, val grades: List<Grade>)
 
 @Serializable private data class Replay(
-    val outcome: String, val endedAtSec: Int, val durationSec: Int, val resolve: Int,
+    val type: FightType, val outcome: String, val endedAtSec: Int, val durationSec: Int, val resolve: Int,
     val maxHp: Map<String, Float>, val wounds: Map<String, Int>, val inspirations: Map<String, Int>,
     val ticks: List<TickSnapshot>
 )
@@ -98,7 +100,7 @@ private fun watch(data: GameData, request: WatchRequest): Replay {
     val fight = prepare(data, request.setup)
     val result = EncounterEngine.resolve(fight.stage, fight.party, request.seed, fight.woundSpecs)
     return Replay(
-        outcome = result.outcome.name, endedAtSec = result.endedAtSec, durationSec = fight.stage.durationSec,
+        type = fight.stage.objective, outcome = result.outcome.name, endedAtSec = result.endedAtSec, durationSec = fight.stage.durationSec,
         resolve = fight.stage.resolve, maxHp = result.memberMaxHp, wounds = result.woundsByMember,
         inspirations = result.inspirationsFired.filterValues { it > 0 }, ticks = result.snapshots
     )
@@ -113,7 +115,8 @@ private fun pageData(data: GameData): PageData {
             FightInfo(
                 fight.id, fight.name, fight.recLevel, people,
                 dishesFor(data, fight.bandId).map { it.id },
-                stage.resolve, stage.drain, stage.spike, stage.spikeIntervalSec, stage.physMitPct
+                stage.resolve, stage.drain, stage.spike, stage.spikeIntervalSec, stage.physMitPct,
+                stage.growthPctPerMin, stage.breaksAtPct, stage.durationSec
             )
         },
         dishes = data.recipes.filter { it.recipeClass == "food" && !it.plain }.map { DishInfo(it.id, it.name, it.boosts) },

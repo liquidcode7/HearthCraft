@@ -150,9 +150,8 @@ class BandViewModel @Inject constructor(
                 rewardMoneyMax       = enc.rewardMoneyMax,
                 rewardMultiplier     = enc.rewardMultiplier,
                 findLine             = findLine(enc, possibleFinds(enc, grown), ::ingredientName),
-                physMitPct           = enc.stages.firstOrNull()?.physMitPct ?: 0f,
-                bossResolve          = enc.stages.firstOrNull()?.resolve ?: 0,
-                objective            = enc.stages.firstOrNull()?.objective ?: "kill",
+                physMitPct           = enc.stages.first().physMitPct,
+                stage                = enc.stages.first(),
                 isUnlocked           = maxVit >= enc.recLevel && cookLvl >= enc.requiredCookingLevel
             )
         }

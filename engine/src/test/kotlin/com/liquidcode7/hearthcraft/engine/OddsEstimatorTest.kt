@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.engine
 
+import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Stage
 import org.junit.Test
 import org.junit.Assert.assertEquals
@@ -8,7 +9,7 @@ class OddsEstimatorTest {
 
     private fun stage(resolve: Int, drain: Float, spike: Float, spikeIv: Int) = Stage(
         stageId = "main", label = "test", type = "attrition",
-        objective = "kill", durationSec = 1500, resolve = resolve,
+        objective = FightType.DEFEAT, durationSec = 1500, resolve = resolve,
         drain = drain, spike = spike, spikeIntervalSec = spikeIv, physMitPct = 0f
     )
 

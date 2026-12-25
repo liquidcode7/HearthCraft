@@ -31,6 +31,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.liquidcode7.hearthcraft.data.model.FightType
+import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.data.db.EncounterTicks
 import com.liquidcode7.hearthcraft.engine.TickSnapshot
 import com.liquidcode7.hearthcraft.engine.FIGHT_SPEED
@@ -44,7 +46,7 @@ import kotlinx.serialization.json.Json
 internal fun BattleCard(
     title: String,
     missionName: String,
-    objective: String,
+    stage: Stage?,
     startedAtMs: Long,
     durationMs: Long,
     ticks: EncounterTicks?,
@@ -57,7 +59,6 @@ internal fun BattleCard(
             delay(1000L / FIGHT_SPEED)    // once for each second of the fight
         }
     }
-    val remainingMs = maxOf(0L, startedAtMs + durationMs - now)
 
     // Derive current game tick from elapsed real time.
     val elapsedMs = (now - startedAtMs).coerceAtLeast(0L)
@@ -118,10 +119,15 @@ internal fun BattleCard(
                     }
                 }
 
-                val bossFraction = (snapshot.bossResolve / ticks.bossMaxResolve).coerceIn(0f, 1f)
-                Text("Enemy", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                Spacer(modifier = Modifier.height(2.dp))
-                HpBar(fraction = bossFraction, color = MaterialTheme.colorScheme.error, modifier = Modifier.fillMaxWidth())
+                if (stage?.objective == FightType.HOLD) {
+                    // The planned length, not when this fight really ends, so a loss isn't given away.
+                    HoldClock(secondsLeft = (stage.durationSec - snapshot.tick).coerceAtLeast(0))
+                } else {
+                    EnemyBar(
+                        fraction = (snapshot.bossResolve / ticks.bossMaxResolve).coerceIn(0f, 1f),
+                        givesUpAt = if (stage?.objective == FightType.FEND_OFF) stage.breaksAtPct / 100f else null
+                    )
+                }
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Per-member HP bars
@@ -234,18 +240,35 @@ internal fun BattleCard(
                     Spacer(modifier = Modifier.height(12.dp))
                 }
             }
+        }
+    }
+}
 
-            if (objective != "kill") {
-                Text(
-                    formatMissionMs(remainingMs),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-                Text(
-                    "remaining",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+@Composable
+private fun HoldClock(secondsLeft: Int) {
+    Text("Hold for", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+    Text(
+        minutesAndSeconds(secondsLeft),
+        style = MaterialTheme.typography.headlineSmall,
+        color = MaterialTheme.colorScheme.onPrimaryContainer
+    )
+}
+
+/** The enemy's health. [givesUpAt] is how far down the bar has to go to win, when that isn't all the way. */
+@Composable
+private fun EnemyBar(fraction: Float, givesUpAt: Float?) {
+    Text(
+        if (givesUpAt == null) "Enemy" else "Enemy. It gives up at the mark",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onPrimaryContainer
+    )
+    Spacer(modifier = Modifier.height(2.dp))
+    Box {
+        HpBar(fraction = fraction, color = MaterialTheme.colorScheme.error, modifier = Modifier.fillMaxWidth())
+        if (givesUpAt != null) {
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Spacer(modifier = Modifier.fillMaxWidth(givesUpAt))
+                Box(modifier = Modifier.width(2.dp).height(8.dp).background(MaterialTheme.colorScheme.onPrimaryContainer))
             }
         }
     }
@@ -313,11 +336,4 @@ private fun TypedDamageBar(totalFraction: Float, physFraction: Float, modifier: 
             }
         }
     }
-}
-
-private fun formatMissionMs(ms: Long): String {
-    val total = ms / 1000
-    val m = total / 60
-    val s = total % 60
-    return "%d:%02d".format(m, s)
 }

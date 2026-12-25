@@ -1,6 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
 import com.liquidcode7.hearthcraft.data.db.CombatReport
+import com.liquidcode7.hearthcraft.data.model.FightType
+import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.engine.FIGHT_SPEED
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -27,6 +29,30 @@ class MissionsScreenTest {
         resolveRemainingFraction = resolveRemainingFraction,
         createdAtMs = 0L
     )
+
+    private fun stage(type: FightType, growth: Float = 0f) = Stage(
+        stageId = "main", label = "", type = "attrition", objective = type, durationSec = 300 * FIGHT_SPEED,
+        drain = 0f, spike = 0f, spikeIntervalSec = 1, physMitPct = 0f, growthPctPerMin = growth
+    )
+
+    @Test
+    fun `the player is told how each type is won`() {
+        assertEquals("Hold: be standing when 5m 0s is up. It can't be beaten.", goalLine(stage(FightType.HOLD)))
+        assertEquals("Fend off: hurt it enough and it gives up. It hits very hard until then.", goalLine(stage(FightType.FEND_OFF)))
+        assertEquals("Defeat: bring it down before it overwhelms you.", goalLine(stage(FightType.DEFEAT)))
+        assertEquals(
+            "Defeat: bring it down before it overwhelms you. It gets more dangerous the longer it lasts.",
+            goalLine(stage(FightType.DEFEAT, growth = 10f))
+        )
+    }
+
+    @Test
+    fun `a win reads differently for each type`() {
+        val win = report(outcome = "VICTORY", endedAtSec = 1000, durationSec = 1000)
+        val stories = FightType.entries.map { buildCombatNarrative(win, totalWounds = 0, type = it) }
+        assertEquals(stories.size, stories.toSet().size)
+        assertEquals("They held. When it was over, the band was still standing.", buildCombatNarrative(win, 0, FightType.HOLD))
+    }
 
     @Test
     fun `clean fast victory`() {

@@ -21,14 +21,14 @@ class CliTest {
     fun `every option ends up in the setup`() {
         val setup = setup(
             "goblins --level 7 --food warden=goodmans_stew:pristine,fighter=ploughmans_plate --potency 65 " +
-                "--fighter melee --missing captain,keeper --health 50000 --drain 9 --hit 80 --hit-every 12 --armor 40"
+                "--fighter melee --missing captain,keeper --health 50000 --drain 9 --hit 80 --hit-every 12 --armor 40 --growth 10 --breaks-at 30 --seconds 900"
         )
         assertEquals(
             FightSetup(
                 fightId = "greycloaks_goblins", level = 7,
                 food = mapOf("warden" to Meal("goodmans_stew", Grade.PRISTINE), "fighter" to Meal("ploughmans_plate", Grade.FINE)),
                 potency = 65f, missing = setOf("captain", "keeper"), fighterBuild = "melee",
-                changes = EnemyChanges(50000, 9f, 80f, 12, 40f)
+                changes = EnemyChanges(50000, 9f, 80f, 12, 40f, 10f, 30f, 900)
             ),
             setup
         )

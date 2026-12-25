@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.model
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -9,18 +10,31 @@ data class GrievousWoundSpec(
     val chance: Float = 0f
 )
 
+/** How a fight is won. */
+@Serializable
+enum class FightType {
+    /** Bring it down before it overwhelms you. */
+    @SerialName("kill") DEFEAT,
+    /** Still be standing when time runs out. It can't be beaten. */
+    @SerialName("hold") HOLD,
+    /** Hurt it enough and it gives up, with health to spare. */
+    @SerialName("fend_off") FEND_OFF
+}
+
 @Serializable
 data class Stage(
     val stageId: String,
     val label: String,
     val type: String,           // "attrition" | "survival"
-    val objective: String,      // "kill" | "survive" | "retrieve"
+    val objective: FightType,
     val durationSec: Int,
     val resolve: Int = 0,
     val drain: Float,
     val spike: Float,
     val spikeIntervalSec: Int,
     val physMitPct: Float,
+    val growthPctPerMin: Float = 0f,   // how much harder it hits with each minute of the fight, as a share of where it started
+    val breaksAtPct: Float = 0f,       // Fend off only: it gives up at this share of its health
     val dread: Int = 0,
     val shadow: Int = 0,
     val disease: Int = 0,

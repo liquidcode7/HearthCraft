@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.engine
 
+import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.GrievousWoundSpec
 import com.liquidcode7.hearthcraft.data.model.Stage
 import kotlin.math.max
@@ -197,6 +198,15 @@ object EncounterEngine {
         val active    = { party.filter { !it.grievous } }
 
         var boss = stage.resolve.toFloat()
+        val holding = stage.objective == FightType.HOLD
+        // It's beaten at this much health: nothing left, unless it's the kind that gives up early.
+        val beatenAt = if (stage.objective == FightType.FEND_OFF) stage.resolve * stage.breaksAtPct / 100f else 0f
+
+        // What can't be beaten doesn't lose health. The damage still counts on the meters.
+        fun hurt(damage: Float) { if (!holding) boss -= damage }
+        fun beaten() = !holding && boss <= beatenAt
+        fun healthLeft(): Float = if (holding) 1f else max(0f, boss / stage.resolve)
+
         var rescues = 0
         var wardGuards = 0
         var presenceDamage = 0f
@@ -248,7 +258,7 @@ object EncounterEngine {
         var blackArrowFired = false
         var graceUses = 0
         var wasCrisis = false       // previous tick's crisis state, for edge detection
-        var survivalClockBurnSec = 0 // ticks shaved off a non-"kill" objective's effective duration
+        var survivalClockBurnSec = 0 // ticks taken off the clock in a Hold
         val inspirationCounts = mutableMapOf("horn" to 0, "dawn" to 0, "blackArrow" to 0, "grace" to 0)
 
         // Live-combat-visibility state.
@@ -375,16 +385,17 @@ object EncounterEngine {
                 presenceDamage += dmg - dmg / lift
                 damageAcc[m.input.id] = (damageAcc[m.input.id] ?: 0f) + dmg
             }
-            boss -= nonKeeperDps
-            if (boss <= 0f) {
+            hurt(nonKeeperDps)
+            if (beaten()) {
                 recordTick(t, boss)
-                return buildResult(Outcome.VICTORY, t, 0f)
+                return buildResult(Outcome.VICTORY, t, healthLeft())
             }
 
             // ── Drain ─────────────────────────────────────────────────────────
             // Each member always soaks drain/4. Losing a member never increases
             // pressure on survivors — the cascade was removed by design.
-            val drainPerMember = stage.drain / 4f
+            val growth = 1f + stage.growthPctPerMin / 100f * (t / 60f)
+            val drainPerMember = stage.drain * growth / 4f
             for (m in standing()) {
                 applyDamage(m, drainPerMember, invulnerable = (hornWindow > 0 && m === warden))
             }
@@ -412,7 +423,7 @@ object EncounterEngine {
 
             // ── Spike ─────────────────────────────────────────────────────────
             if (t >= nextSpike) {
-                val spikeRoll = stage.spike * rng.nextFloat(0.7f, 1.3f)
+                val spikeRoll = stage.spike * growth * rng.nextFloat(0.7f, 1.3f)
                 val hornActive = hornWindow > 0 && warden != null && !warden.grievous && warden.hp > 0
                 if (hornActive) {
                     // Horn of Gondor: every spike redirects to the Warden regardless of
@@ -490,7 +501,7 @@ object EncounterEngine {
                 if (elapsedFrac >= BLACK_ARROW_GATE || dawnUnlocked) {
                     val avgDps = if (t > 0) damageAcc.values.sum() / t else 0f
                     val timeRemaining = stage.durationSec - t
-                    val timeToKill = if (avgDps > 0f) boss / avgDps else Float.MAX_VALUE
+                    val timeToKill = if (avgDps > 0f) (boss - beatenAt) / avgDps else Float.MAX_VALUE
                     if (timeToKill > timeRemaining) {
                         val rise = min(BLACK_ARROW_CAP, max(0f, elapsedFrac - BLACK_ARROW_GATE) * BLACK_ARROW_CAP * 2.5f)
                         val chance = rise + dawnInspBoost
@@ -498,7 +509,7 @@ object EncounterEngine {
                             blackArrowFired = true
                             inspirationCounts["blackArrow"] = 1
                             blackArrowFlashTicks = BLACK_ARROW_FLASH_TICKS
-                            if (stage.objective == "kill") {
+                            if (!holding) {
                                 boss -= boss * BLACK_ARROW_RESOLVE_BURN
                             } else {
                                 survivalClockBurnSec += (stage.durationSec * BLACK_ARROW_CLOCK_BURN).roundToInt()
@@ -507,9 +518,9 @@ object EncounterEngine {
                     }
                 }
             }
-            if (boss <= 0f) {
+            if (beaten()) {
                 recordTick(t, boss)
-                return buildResult(Outcome.VICTORY, t, 0f)
+                return buildResult(Outcome.VICTORY, t, healthLeft())
             }
 
             // Keeper — Hands of Healing. Fires reactively when a member hits grievous;
@@ -535,10 +546,10 @@ object EncounterEngine {
                 }
             }
 
-            // Non-"kill" objectives (survive/retrieve): Black Arrow's clock-burn effect
-            // shortens the effective duration rather than dealing resolve damage.
-            if (stage.objective != "kill" && survivalClockBurnSec > 0 && t >= stage.durationSec - survivalClockBurnSec) {
-                return buildResult(if (boss <= 0f) Outcome.VICTORY else Outcome.STALEMATE, t, max(0f, boss / stage.resolve))
+            // In a Hold, Black Arrow brings the end closer instead of hurting anything.
+            if (holding && survivalClockBurnSec > 0 && t >= stage.durationSec - survivalClockBurnSec && standing().isNotEmpty()) {
+                recordTick(t, boss)
+                return buildResult(Outcome.VICTORY, t, healthLeft())
             }
 
             // ── Keeper action ─────────────────────────────────────────────────────
@@ -596,16 +607,16 @@ object EncounterEngine {
                     val lift = presence()
                     val keeperDmg = rawDps(keeper.input) * healMult * dawnDpsMult * jMul * lift
                     presenceDamage += keeperDmg - keeperDmg / lift
-                    boss -= keeperDmg
+                    hurt(keeperDmg)
                     damageAcc[keeper.input.id] = (damageAcc[keeper.input.id] ?: 0f) + keeperDmg
                     keeperDpsTicksCount++
                 }
             }
 
             // Victory check after keeper DPS
-            if (boss <= 0f) {
+            if (beaten()) {
                 recordTick(t, boss)
-                return buildResult(Outcome.VICTORY, t, 0f)
+                return buildResult(Outcome.VICTORY, t, healthLeft())
             }
 
             // ── Tick snapshot for in-progress replay ─────────────────────────
@@ -613,13 +624,12 @@ object EncounterEngine {
 
             // ── Check defeat ──────────────────────────────────────────────────
             if (standing().isEmpty()) {
-                return buildResult(Outcome.DEFEAT, t, boss / stage.resolve)
+                return buildResult(Outcome.DEFEAT, t, healthLeft())
             }
         }
 
-        // Duration expired
-        val finalOutcome = if (boss <= 0f) Outcome.VICTORY else Outcome.STALEMATE
-        return buildResult(finalOutcome, stage.durationSec, max(0f, boss / stage.resolve))
+        // Time ran out with someone still standing. That's how a Hold is won, and nothing else is.
+        return buildResult(if (holding) Outcome.VICTORY else Outcome.STALEMATE, stage.durationSec, healthLeft())
     }
 
     // ── Wound type rolling ────────────────────────────────────────────────────

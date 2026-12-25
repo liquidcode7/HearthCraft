@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.FIND_GRADE
 import com.liquidcode7.hearthcraft.data.model.FIND_SIZE
 import com.liquidcode7.hearthcraft.data.db.CombatReport
@@ -90,7 +91,7 @@ fun MissionsScreen(
             BattleCard(
                 title        = "Mission in progress",
                 missionName  = encounter?.name ?: session.encounterId,
-                objective    = encounter?.objective ?: "kill",
+                stage        = encounter?.stage,
                 startedAtMs  = session.startedAtMs,
                 durationMs   = session.durationMs,
                 ticks        = encounterTicks,
@@ -111,7 +112,7 @@ fun MissionsScreen(
             BattleCard(
                 title        = "Watching again",
                 missionName  = watched.encounterName,
-                objective    = encounters.find { it.encounterId == watched.encounterId }?.objective ?: "kill",
+                stage        = encounters.find { it.encounterId == watched.encounterId }?.stage,
                 startedAtMs  = watchingSince,
                 durationMs   = lengthMs,
                 ticks        = encounterTicks,
@@ -128,6 +129,7 @@ fun MissionsScreen(
         if (combatReport != null) {
             CombatReportCard(
                 report = combatReport!!,
+                type = encounters.find { it.encounterId == combatReport!!.encounterId }?.stage?.objective ?: FightType.DEFEAT,
                 ingredientName = bandViewModel::ingredientName,
                 grimoireName = bandViewModel::grimoireName,
                 onWatchAgain = if (encounterTicks != null) ({ replayStartedAtMs = System.currentTimeMillis() }) else null,
@@ -313,16 +315,14 @@ private fun EncounterCard(
                 Text(difficultyLabel, style = MaterialTheme.typography.labelSmall, color = difficultyColor)
             }
             Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                "Boss HP: ${encounter.bossResolve}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            HpBar(
-                fraction = 1f,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.fillMaxWidth().height(4.dp)
-            )
+            Text(goalLine(encounter.stage), style = MaterialTheme.typography.bodyMedium)
+            if (encounter.stage.objective != FightType.HOLD) {
+                Text(
+                    "Enemy health: ${encounter.stage.resolve}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             if (isSelected) {
                 Spacer(modifier = Modifier.height(4.dp))
                 val (oddsText, oddsColor) = when (oddsLabel) {
@@ -413,6 +413,7 @@ private fun BandReadyPanel(
 @Composable
 private fun CombatReportCard(
     report: CombatReport,
+    type: FightType,
     ingredientName: (String) -> String,
     grimoireName: (String) -> String,
     onWatchAgain: (() -> Unit)?,
@@ -444,7 +445,7 @@ private fun CombatReportCard(
             if (parts.size == 2) parts[0] to (parts[1].toIntOrNull() ?: 0) else null
         }.toMap()
     }
-    val narrative = buildCombatNarrative(report, woundsMap.values.sum())
+    val narrative = buildCombatNarrative(report, woundsMap.values.sum(), type)
     val maxDamage = dpsMap.values.maxOrNull()?.takeIf { it > 0f } ?: 1f
 
     Card(
@@ -588,12 +589,6 @@ internal fun foundLine(report: CombatReport, ingredientName: (String) -> String)
     else "They found $FIND_SIZE ${FIND_GRADE.displayName} $name on the way home."
 }
 
-// The report counts in the time the player watched, not the fight's own seconds.
-private fun minutesAndSeconds(fightSeconds: Int): String {
-    val sec = (watchingMs(fightSeconds) / 1000).toInt()
-    return if (sec >= 60) "${sec / 60}m ${sec % 60}s" else "${sec}s"
-}
-
 /** What the Captain gave the others, and what losing him cost. Null when he wasn't there. */
 internal fun presenceLine(report: CombatReport): String? {
     if (report.presenceDamage <= 0f) return null
@@ -602,12 +597,16 @@ internal fun presenceLine(report: CombatReport): String? {
     return "$added It stopped while he was down, for ${minutesAndSeconds(report.captainDownSec)}."
 }
 
-internal fun buildCombatNarrative(report: CombatReport, totalWounds: Int): String {
+internal fun buildCombatNarrative(report: CombatReport, totalWounds: Int, type: FightType = FightType.DEFEAT): String {
     val enc = report.encounterName
     val fullDuration = report.durationSec
     val isCloseCall = report.rescuesUsed > 0 || report.wardGuardsUsed > 0 || totalWounds >= 3
     return when (report.outcome) {
         "VICTORY" -> when {
+            type == FightType.HOLD && isCloseCall -> "They held, but only just. When it was over, someone was still standing."
+            type == FightType.HOLD -> "They held. When it was over, the band was still standing."
+            type == FightType.FEND_OFF && isCloseCall -> "A close call. The band was nearly broken when the enemy lost heart and fled."
+            type == FightType.FEND_OFF -> "Hurt too badly to go on, the enemy lost heart and fled."
             isCloseCall -> "A close call — the band nearly broke before the enemy did. Victory, but a near thing."
             report.endedAtSec < fullDuration / 2 -> "The fight was swift — victory, and hardly tested."
             else -> "A hard-fought victory. The band held until the enemy could hold no longer."

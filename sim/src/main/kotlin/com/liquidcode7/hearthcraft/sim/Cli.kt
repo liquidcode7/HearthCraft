@@ -9,7 +9,7 @@ private const val DEFAULT_GRID_FIGHTS = 200   // about 7 points either way, enou
 private const val DEFAULT_TOP = 15
 
 private val SETUP_OPTIONS = setOf(
-    "level", "food", "potency", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "fights", "seed"
+    "level", "food", "potency", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "seconds", "fights", "seed"
 )
 private val GRID_OPTIONS = SETUP_OPTIONS - "food" + setOf("grade", "top")
 
@@ -30,6 +30,9 @@ val HELP = """
       --seed 1             Same seed, same results
       --health, --drain, --hit, --hit-every, --armor
                            Try different enemy numbers
+      --growth 10          How much harder it hits each minute, in percent
+      --breaks-at 40       The percent of health a Fend off enemy gives up at
+      --seconds 900        How long the fight can last. Players see it at three times speed
 
     For fight:
       --food warden=goodmans_stew:fine,fighter=hedgerow_hand_pie:pristine
@@ -111,7 +114,10 @@ fun readSetup(data: GameData, options: Options): FightSetup {
             drain = options.float("drain"),
             spike = options.float("hit"),
             spikeIntervalSec = options.int("hit-every"),
-            physMitPct = options.float("armor")
+            physMitPct = options.float("armor"),
+            growthPctPerMin = options.float("growth"),
+            breaksAtPct = options.float("breaks-at"),
+            durationSec = options.int("seconds")
         )
     )
 }

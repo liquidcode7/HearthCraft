@@ -13,6 +13,8 @@ import com.liquidcode7.hearthcraft.engine.memberInput
 import com.liquidcode7.hearthcraft.engine.partyOrder
 import kotlinx.serialization.Serializable
 
+private const val MAX_SECONDS = 7200   // two hours of fighting. Longer is a typo
+
 /** Something about the request doesn't make sense. The message is written for a person. */
 class BadSetup(message: String) : Exception(message)
 
@@ -26,7 +28,10 @@ data class EnemyChanges(
     val drain: Float? = null,
     val spike: Float? = null,
     val spikeIntervalSec: Int? = null,
-    val physMitPct: Float? = null
+    val physMitPct: Float? = null,
+    val growthPctPerMin: Float? = null,
+    val breaksAtPct: Float? = null,
+    val durationSec: Int? = null
 )
 
 /** Everything needed to run a fight. People are named by role: "warden", "captain" and so on. */
@@ -88,12 +93,18 @@ private fun changed(stage: Stage, changes: EnemyChanges): Stage {
         drain = changes.drain ?: stage.drain,
         spike = changes.spike ?: stage.spike,
         spikeIntervalSec = changes.spikeIntervalSec ?: stage.spikeIntervalSec,
-        physMitPct = changes.physMitPct ?: stage.physMitPct
+        physMitPct = changes.physMitPct ?: stage.physMitPct,
+        growthPctPerMin = changes.growthPctPerMin ?: stage.growthPctPerMin,
+        breaksAtPct = changes.breaksAtPct ?: stage.breaksAtPct,
+        durationSec = changes.durationSec ?: stage.durationSec
     )
     check(result.resolve > 0) { "The enemy's health has to be above 0." }
     check(result.drain.isFinite() && result.drain >= 0f) { "The drain can't be below 0." }
     check(result.spike.isFinite() && result.spike >= 0f) { "The size of the hits can't be below 0." }
     check(result.spikeIntervalSec > 0) { "The time between hits has to be at least 1 second." }
     check(result.physMitPct in 0f..100f) { "The armor has to be 0 to 100." }
+    check(result.growthPctPerMin.isFinite() && result.growthPctPerMin >= 0f) { "The growth can't be below 0." }
+    check(result.breaksAtPct in 0f..99f) { "The health it gives up at has to be 0 to 99." }
+    check(result.durationSec in 1..MAX_SECONDS) { "The length has to be 1 to $MAX_SECONDS seconds." }
     return result
 }

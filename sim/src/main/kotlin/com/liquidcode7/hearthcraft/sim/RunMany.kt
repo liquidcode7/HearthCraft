@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.sim
 
+import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.EncounterResult
 import com.liquidcode7.hearthcraft.engine.GRIEVOUS_WOUNDS
@@ -22,7 +23,7 @@ data class Summary(
     val stalemates: Int,
     val defeats: Int,
     val avgWinSec: Int?,            // null when nothing was won
-    val avgHealthLeftPct: Float?,   // how much of the enemy was left when we didn't win. Null when we always won.
+    val avgHealthLeftPct: Float?,   // how much of the enemy was left when we didn't win. Null when we always won, or when it can't be beaten.
     val inspirationPct: Map<String, Float>,
     val members: List<MemberSummary>
 ) {
@@ -56,7 +57,7 @@ private fun summarize(fight: PreparedFight, results: List<EncounterResult>): Sum
         stalemates = results.count { it.outcome == Outcome.STALEMATE },
         defeats = results.count { it.outcome == Outcome.DEFEAT },
         avgWinSec = if (won.isEmpty()) null else won.map { it.endedAtSec }.average().roundToInt(),
-        avgHealthLeftPct = if (notWon.isEmpty()) null else notWon.map { it.resolveRemainingFraction * 100 }.average().toFloat(),
+        avgHealthLeftPct = if (notWon.isEmpty() || fight.stage.objective == FightType.HOLD) null else notWon.map { it.resolveRemainingFraction * 100 }.average().toFloat(),
         inspirationPct = results.flatMap { r -> r.inspirationsFired.filterValues { it > 0 }.keys }.groupingBy { it }.eachCount().mapValues { pct(it.value) },
         members = fight.party.map { m ->
             MemberSummary(
