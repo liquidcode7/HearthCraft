@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.db.EncounterSession
 import com.liquidcode7.hearthcraft.data.db.GatheringSession
-import com.liquidcode7.hearthcraft.data.db.MissionSession
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
@@ -71,15 +70,6 @@ class HomeViewModel @Inject constructor(
         cookingSession1
     ) { s0, s1 -> s0 != null || s1 != null }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val missionSession: StateFlow<MissionSession?> = player.observe()
-        .flatMapLatest { state ->
-            val bandId = state?.chosenBandId?.takeIf { it.isNotEmpty() }
-                ?: return@flatMapLatest flowOf(null)
-            sessions.observeMission(bandId)
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val encounterSession: StateFlow<EncounterSession?> = player.observe()

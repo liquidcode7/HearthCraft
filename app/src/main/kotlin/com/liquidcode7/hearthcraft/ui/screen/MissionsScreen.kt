@@ -66,7 +66,6 @@ fun MissionsScreen(
     val draughtPotency by bandViewModel.draughtPotency.collectAsState()
     val preparedFood by inventoryViewModel.preparedFood.collectAsState()
     val activeEncounterSession by bandViewModel.activeEncounterSession.collectAsState()
-    val activeMission by bandViewModel.activeMission.collectAsState()
     val combatReport by bandViewModel.combatReport.collectAsState()
     val encounterTicks by bandViewModel.encounterTicks.collectAsState()
     val allAliveProvisioned by bandViewModel.allAliveProvisioned.collectAsState()
@@ -87,24 +86,13 @@ fun MissionsScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         // ── Active mission timer ───────────────────────────────────────────
-        if (activeEncounterSession != null || activeMission != null) {
-            val name = activeEncounterSession?.let { es ->
-                encounters.find { it.encounterId == es.encounterId }?.name ?: es.encounterId
-            } ?: activeMission?.let { ms ->
-                encounters.find { it.encounterId == ms.missionId }?.name ?: ms.missionId
-            } ?: ""
-            val objective = activeEncounterSession?.let { es ->
-                encounters.find { it.encounterId == es.encounterId }?.objective
-            } ?: activeMission?.let { ms ->
-                encounters.find { it.encounterId == ms.missionId }?.objective
-            } ?: "kill"
-            val startedAt = activeEncounterSession?.startedAtMs ?: activeMission!!.startedAtMs
-            val duration  = activeEncounterSession?.durationMs  ?: activeMission!!.durationMs
+        activeEncounterSession?.let { session ->
+            val encounter = encounters.find { it.encounterId == session.encounterId }
             BattleInProgressCard(
-                missionName  = name,
-                objective    = objective,
-                startedAtMs  = startedAt,
-                durationMs   = duration,
+                missionName  = encounter?.name ?: session.encounterId,
+                objective    = encounter?.objective ?: "kill",
+                startedAtMs  = session.startedAtMs,
+                durationMs   = session.durationMs,
                 ticks        = encounterTicks,
                 combatReport = combatReport,
                 members      = members

@@ -4,9 +4,9 @@ const assert = require('node:assert/strict');
 const { computeIngredientUsage } = require('./ingredient-usage');
 
 const ingredients = [
-  { id: 'grain', name: 'Hearthgrain', region: 'Bree-land', source: 'farm' },
-  { id: 'unused', name: 'Forgotten Root', region: 'Bree-land', source: 'forage' },
-  { id: 'sloe', name: 'Sloe', region: 'Bree-land', source: 'forage' },
+  { id: 'grain', name: 'Hearthgrain', region: 'Bree-land', kind: 'farm' },
+  { id: 'unused', name: 'Forgotten Root', region: 'Bree-land', kind: 'forage' },
+  { id: 'sloe', name: 'Sloe', region: 'Bree-land', kind: 'forage' },
 ];
 
 const recipes = [
@@ -29,4 +29,9 @@ test('ingredients never referenced by any recipe get a count of zero', () => {
   const usage = computeIngredientUsage(ingredients, recipes);
   const unused = usage.find(u => u.id === 'unused');
   assert.equal(unused.recipeCount, 0);
+});
+
+test('the lead and the staple of a dish count as used', () => {
+  const usage = computeIngredientUsage(ingredients, [{ lead: 'grain', staple: 'sloe' }]);
+  assert.deepEqual(usage.filter(u => u.recipeCount === 1).map(u => u.id), ['grain', 'sloe']);
 });

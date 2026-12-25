@@ -25,9 +25,12 @@ function formatEffect(recipe) {
 }
 
 function formatIngredientList(recipe, byId) {
-  return (recipe.ingredients || [])
-    .map(line => `${byId.get(line.id)?.name || line.id} ×${line.qty}`)
-    .join(', ');
+  const name = id => byId.get(id)?.name || id;
+  const parts = (recipe.ingredients || []).map(line => `${name(line.id)} ×${line.qty}`);
+  if (recipe.lead) parts.unshift(`Lead: ${name(recipe.lead)}`);
+  if (recipe.staple) parts.push(name(recipe.staple));
+  if (recipe.plain) parts.push('any other staple');
+  return parts.join(', ');
 }
 
 function ingredientsById(ingredients) {

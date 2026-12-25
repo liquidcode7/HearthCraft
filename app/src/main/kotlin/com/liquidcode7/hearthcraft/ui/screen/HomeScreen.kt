@@ -49,7 +49,6 @@ fun HomeScreen(
     val gSession by viewModel.gatheringSession.collectAsState()
     val cSession0 by viewModel.cookingSession0.collectAsState()
     val cSession1 by viewModel.cookingSession1.collectAsState()
-    val mSession by viewModel.missionSession.collectAsState()
     val eSession by viewModel.encounterSession.collectAsState()
     val growingCount by viewModel.activeGrowingCount.collectAsState()
     val cookingName0 by viewModel.cookingRecipeName0.collectAsState()
@@ -61,10 +60,10 @@ fun HomeScreen(
     val woundedCount by viewModel.woundedMemberCount.collectAsState()
     val discoveredCount by viewModel.discoveredCount.collectAsState()
 
-    val anyMissionActive = mSession != null || eSession != null
-    val missionStartedAt = eSession?.startedAtMs ?: mSession?.startedAtMs ?: 0L
-    val missionDuration  = eSession?.durationMs  ?: mSession?.durationMs  ?: 0L
-    val missionLabel     = encounterName ?: mSession?.missionId ?: ""
+    val anyMissionActive = eSession != null
+    val missionStartedAt = eSession?.startedAtMs ?: 0L
+    val missionDuration  = eSession?.durationMs ?: 0L
+    val missionLabel     = encounterName.orEmpty()
 
     val flavorText = when {
         anyMissionActive -> "The band is away. Hold the fire."

@@ -67,10 +67,6 @@ class InventoryRepository @Inject constructor(
     /** Total quantity of [id] across all grades. */
     suspend fun ingredientQty(id: String): Int = inventoryDao.totalQuantity(id)
 
-    /** Quantity at a specific grade. */
-    suspend fun ingredientQtyAtGrade(id: String, grade: Int): Int =
-        inventoryDao.get(id, grade)?.quantity ?: 0
-
     // ── Prepared food ─────────────────────────────────────────────────────────
 
     suspend fun addPreparedFood(recipeId: String, grade: Int = 0, rank: Int = 0) {

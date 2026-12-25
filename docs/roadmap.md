@@ -12,7 +12,7 @@ Rewritten 25 December 2026. `design/master-design.md` says what we're building. 
 | 2 | 1. Documents | Small | Done, 25 December 2026 |
 | 3 | Bug fixes | Small | Done, 25 December 2026. Not yet tried on a phone |
 | 4 | 3. Simulator | Medium | Done, 25 December 2026. `tools/sim.sh help` |
-| 5 | 2. Ingredients and recipes | Large | **In progress** |
+| 5 | 2. Ingredients and recipes | Large | Done, 25 December 2026. Not yet tried on a phone |
 | 6 | 4. Food and stats | Medium | |
 | 7 | 5. Gathering | Large | |
 | 8 | 6. Bree-land's fights (6a, 6b, 6c) | Very large | |
@@ -60,7 +60,7 @@ Temporary fixes that keep the game playable between phases. Remove each one when
 | Phase | Problem | Bridge |
 |---|---|---|
 | 2 | No places to gather from until Phase 5 | Put hog, hedgerow berry, brookcress, heartflame pepper and athelas in today's foraging pool. Grow taters in today's garden and farm |
-| 2 | Hive, coop and dairy produce things no recipe uses | Hide them |
+| 2 | Hive, coop and dairy produce things no recipe uses | Removed for good, since the design drops them |
 | 2 | Food isn't a percentage until Phase 4 | Give each new dish a flat +2, which is 40% of a starting 5 |
 | 2 | 19 of the 20 healing recipes lose their ingredients | Keep only Athelas Poultice, and make every fight cause physical wounds only |
 | 2 | Fight rewards name old ingredients | Point them at the new ones |

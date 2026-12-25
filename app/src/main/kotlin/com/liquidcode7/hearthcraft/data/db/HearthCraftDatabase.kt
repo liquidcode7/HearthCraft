@@ -12,7 +12,6 @@ import com.liquidcode7.hearthcraft.data.db.dao.EncounterTicksDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohCookingSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.InventoryDao
-import com.liquidcode7.hearthcraft.data.db.dao.MissionSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.PlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.dao.PreparedFoodDao
 import com.liquidcode7.hearthcraft.data.db.dao.SeedStockDao
@@ -24,7 +23,6 @@ import com.liquidcode7.hearthcraft.data.db.dao.SeedStockDao
         PreparedFood::class,
         GatheringSession::class,
         CookingSession::class,
-        MissionSession::class,
         EncounterSession::class,
         BandMemberState::class,
         SeedStock::class,
@@ -34,7 +32,7 @@ import com.liquidcode7.hearthcraft.data.db.dao.SeedStockDao
         EncounterTicks::class,
         HohCookingSession::class,
     ],
-    version = 24,
+    version = 25,
     exportSchema = true
 )
 abstract class HearthCraftDatabase : RoomDatabase() {
@@ -43,7 +41,6 @@ abstract class HearthCraftDatabase : RoomDatabase() {
     abstract fun preparedFoodDao(): PreparedFoodDao
     abstract fun gatheringSessionDao(): GatheringSessionDao
     abstract fun cookingSessionDao(): CookingSessionDao
-    abstract fun missionSessionDao(): MissionSessionDao
     abstract fun encounterSessionDao(): EncounterSessionDao
     abstract fun bandMemberStateDao(): BandMemberStateDao
     abstract fun seedStockDao(): SeedStockDao

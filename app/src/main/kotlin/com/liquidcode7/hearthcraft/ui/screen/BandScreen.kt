@@ -37,7 +37,6 @@ fun BandScreen(
     onOpenJournal: () -> Unit = {},
     bandViewModel: BandViewModel = hiltViewModel()
 ) {
-    val activeMission by bandViewModel.activeMission.collectAsState()
     val activeEncounterSession by bandViewModel.activeEncounterSession.collectAsState()
     val members by bandViewModel.members.collectAsState()
     val hasAliveMembers by bandViewModel.hasAliveMembers.collectAsState()
@@ -52,18 +51,11 @@ fun BandScreen(
         Text("Band", style = MaterialTheme.typography.headlineMedium)
         Spacer(modifier = Modifier.height(8.dp))
 
-        if (activeMission != null || activeEncounterSession != null) {
-            val encounterName = activeEncounterSession?.let { es ->
-                encounters.find { it.encounterId == es.encounterId }?.name ?: es.encounterId
-            } ?: activeMission?.let { ms ->
-                encounters.find { it.encounterId == ms.missionId }?.name ?: ms.missionId
-            } ?: ""
-            val startedAtMs = activeEncounterSession?.startedAtMs ?: activeMission!!.startedAtMs
-            val durationMs  = activeEncounterSession?.durationMs  ?: activeMission!!.durationMs
+        activeEncounterSession?.let { session ->
             MissionActiveCard(
-                missionName = encounterName,
-                startedAtMs = startedAtMs,
-                durationMs = durationMs
+                missionName = encounters.find { it.encounterId == session.encounterId }?.name ?: session.encounterId,
+                startedAtMs = session.startedAtMs,
+                durationMs = session.durationMs
             )
             Spacer(modifier = Modifier.height(16.dp))
         }

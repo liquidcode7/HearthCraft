@@ -28,9 +28,6 @@ interface GrowingSlotDao {
     @Query("UPDATE growing_slots SET pendingResultJson = :json WHERE id = :id")
     suspend fun setPendingResult(id: String, json: String)
 
-    @Query("UPDATE growing_slots SET pendingResultJson = NULL WHERE id = :id")
-    suspend fun clearPendingResult(id: String)
-
     @Query("UPDATE growing_slots SET plantedAtMs = :ms WHERE id = :id")
     suspend fun updatePlantedAt(id: String, ms: Long)
 }

@@ -7,14 +7,37 @@
 
 ## Current Status — 25 December 2026
 
-**Phase:** the redesign. The audit (Phase 0), documents (Phase 1), bug-fix pass and simulator (Phase 3) are done.
-**What the app does today:** the July game. You can gather, grow, cook, send a band, watch the fight and read the report. It still has the choice of peoples, tiers, grimoires, Recipe Rank and 163 ingredients. The database is at version 22.
-**Known problems:** six bugs and the data problems are still open in `docs/redesign-audit.md`. Bugs 1 to 5 are fixed. The Market can't be reached, and the Wolf-Master can't be beaten at his level. In the first three Bree-land fights, almost nothing matters except the Keeper eating Will food (see Session 26). The app hasn't been checked on a phone or emulator recently.
-**Next:** ingredients and recipes (Phase 2), once Wes says go. The full order is in `docs/roadmap.md`.
-**Open questions:** section 13 of `design/master-design.md`. The first one needed is the melee Fighter's name and basics, by Phase 2.
+**Phase:** the redesign. The audit (Phase 0), documents (Phase 1), bug-fix pass, simulator (Phase 3) and new ingredients and recipes (Phase 2) are done.
+**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Foraging, the garden, fights and healing still use the older rules, pointed at the new food. The database is at version 25, and old saves are wiped.
+**Known problems:** the balance is unchecked on purpose until the big changes are in, and the Wolf-Master still can't be beaten at his level. That keeps healing locked, so the 2-hour rest stays until Phase 7. The Market can't be reached. Nothing since the July game has run on a phone or emulator.
+**Next:** food and stats (Phase 4), once Wes says go. The full order is in `docs/roadmap.md`.
+**Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
+
+## Session 27 — 25 December 2026
+**One company, new food, and the pot**
+
+**What was built:**
+- The melee Fighter is their own person: stats only, no name yet.
+- Borin replaced Hollis. The choice of people and the second band are gone. The Elf and Dwarf data and Hollis are in `parked/`, which the game doesn't load.
+- Ten ingredients replaced 163. The lead and the staple decide the dish. Four pairings are real dishes, and the other twelve make a plain supper, one quality lower, with a hint about the staple.
+- A pot makes two servings. Working out a dish pays 84 cooking XP, and any other pot pays 28.
+- Until a pot is done, a new dish only shows as "Something new," so the name is part of the reward.
+- Gone: the Prepare tab, hive, coop, dairy, food grimoires, the old mission code, `generate_data.py` and its spreadsheets. Android backup is off.
+
+**Fixed along the way:** a pot or a poultice can mix qualities. It counts as the worst one in it. Before, one Crude and one Fine athelas couldn't be used together, and nothing said why.
+
+**Decided (small technical choices):** starting a new game is one save. The hint goes away once the lead's real dish is known. Bonus XP for a discovery is worth two extra pots.
+
+**Decided by Wes:** no simulator or balance work until the big changes are in.
+
+**Tests removed because their rule is gone:** the Prepare tab, hive, coop and dairy, recipe filters, cooking grimoires, and running the parked bands' fights in the simulator.
+
+**Not tested:** anything on a phone or emulator. The new kitchen screen has been compiled but never seen running.
+
+**What's next:** food and stats (Phase 4), once Wes says go.
 
 ## Session 26 — 25 December 2026
 **The simulator**

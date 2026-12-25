@@ -120,13 +120,12 @@ class InMemoryStore {
         override suspend fun upsert(slot: GrowingSlot) { saved = saved.copy(slots = saved.slots + (slot.id to slot)) }
         override suspend fun delete(id: String) { saved = saved.copy(slots = saved.slots - id) }
         override suspend fun setPendingResult(id: String, json: String) = change(id) { it.copy(pendingResultJson = json) }
-        override suspend fun clearPendingResult(id: String) = change(id) { it.copy(pendingResultJson = null) }
         override suspend fun updatePlantedAt(id: String, ms: Long) = change(id) { it.copy(plantedAtMs = ms) }
     }
 
     val inventory = InventoryRepository(notUsedHere(), foodDao, notUsedHere())
     val sessions = SessionRepository(
-        gatheringDao, cookingDao, notUsedHere(), encounterDao, notUsedHere(), hohCookingDao, transactions
+        gatheringDao, cookingDao, encounterDao, notUsedHere(), hohCookingDao, transactions
     )
     val growing = GrowingRepository(slotDao, transactions)
 }
