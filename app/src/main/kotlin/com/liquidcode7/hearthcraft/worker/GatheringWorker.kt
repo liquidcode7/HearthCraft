@@ -83,12 +83,11 @@ class GatheringWorker @AssistedInject constructor(
             ))
         }
 
-        player.addGatheringXp(PlayerRepository.XP_GATHER_SESSION)
-
         val json = Json.encodeToString(harvestItems.toList())
-        sessions.setPendingForageResult(json)
-
-        notify("Foraging complete — tap to collect", "Return to Gathering to claim your haul.", NOTIFICATION_ID)
+        val paid = sessions.finishForage(id.toString(), json) {
+            player.addGatheringXp(PlayerRepository.XP_GATHER_SESSION)
+        }
+        if (paid) notify("Foraging complete — tap to collect", "Return to Gathering to claim your haul.", NOTIFICATION_ID)
         return Result.success()
     }
 

@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** One exact plate of food: which dish, how good, and which rank. */
+data class Serving(val recipeId: String, val grade: Int, val rank: Int)
+
 @Singleton
 class InventoryRepository @Inject constructor(
     private val inventoryDao: InventoryDao,
@@ -77,17 +80,24 @@ class InventoryRepository @Inject constructor(
         }
     }
 
-    /** Removes one serving, consuming lowest grade first, then lowest rank. */
-    suspend fun removePreparedFood(recipeId: String) {
-        val rows = preparedFoodDao.getAllGradesOf(recipeId)
-        val target = rows.firstOrNull { it.quantity > 0 } ?: return
-        preparedFoodDao.removeOne(target.recipeId, target.grade, target.rank)
-        preparedFoodDao.deleteIfEmpty(target.recipeId, target.grade, target.rank)
+    /**
+     * Takes exactly these plates, or none of them if the pantry is short. Returns whether
+     * they were taken. Call it inside a transaction, along with whatever they're used for.
+     */
+    suspend fun takeServings(servings: List<Serving>): Boolean {
+        val needed = servings.groupingBy { it }.eachCount()
+        val hasEnough = needed.all { (plate, count) ->
+            (preparedFoodDao.get(plate.recipeId, plate.grade, plate.rank)?.quantity ?: 0) >= count
+        }
+        if (!hasEnough) return false
+        servings.forEach { removePreparedFood(it.recipeId, it.grade, it.rank) }
+        return true
     }
 
     /** Removes one serving of [recipeId] at the explicit [grade] (and [rank], default Base). */
     suspend fun removePreparedFood(recipeId: String, grade: Int, rank: Int = 0) {
         preparedFoodDao.removeOne(recipeId, grade, rank)
+        preparedFoodDao.deleteIfEmpty(recipeId, grade, rank)
     }
 
     /** Total quantity of [recipeId] across all grades and ranks. */

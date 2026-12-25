@@ -51,8 +51,10 @@ class GardenWorker @AssistedInject constructor(
         )
         val json = Json.encodeToString(items)
 
-        player.addGatheringXp(PlayerRepository.XP_GATHER_SESSION)
-        growing.setPendingResult(slotId, json)
+        val paid = growing.finishGrowing(slotId, id.toString(), json) {
+            player.addGatheringXp(PlayerRepository.XP_GATHER_SESSION)
+        }
+        if (!paid) return Result.success()
 
         val slotDigit = slotId.lastOrNull()?.digitToIntOrNull() ?: 0
         val slotNum = slotDigit + 1

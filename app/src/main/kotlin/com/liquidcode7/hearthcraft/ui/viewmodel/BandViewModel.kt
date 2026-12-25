@@ -8,6 +8,7 @@ import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.EncounterSession
 import com.liquidcode7.hearthcraft.data.db.EncounterTicks
 import com.liquidcode7.hearthcraft.data.db.MissionSession
+import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.Band
 import com.liquidcode7.hearthcraft.data.model.growthCurveKeyForRole
 import com.liquidcode7.hearthcraft.data.model.levelForCombatXp
@@ -18,12 +19,14 @@ import com.liquidcode7.hearthcraft.data.repository.EncounterRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
+import com.liquidcode7.hearthcraft.data.repository.Serving
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.OddsLabel
 import com.liquidcode7.hearthcraft.engine.OddsEstimator
 import com.liquidcode7.hearthcraft.engine.TickSnapshot
 import com.liquidcode7.hearthcraft.worker.EncounterWorker
+import com.liquidcode7.hearthcraft.worker.enqueueAndWait
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -57,7 +60,8 @@ class BandViewModel @Inject constructor(
     private val inventory: InventoryRepository,
     private val sessions: SessionRepository,
     private val player: PlayerRepository,
-    private val combatRepo: CombatRepository
+    private val combatRepo: CombatRepository,
+    private val transactions: Transactions
 ) : ViewModel() {
 
     private data class OddsQuery(
@@ -271,6 +275,7 @@ class BandViewModel @Inject constructor(
         val bandId    = activeBandId.value ?: return
         val enc       = encounterRepo.get(encounter.encounterId) ?: return
         val foodMap   = _memberFood.value
+        val draught   = _draughtPotency.value
         viewModelScope.launch {
             if (sessions.activeEncounter(bandId) != null) return@launch
             if (!allAliveHealthy.value) return@launch
@@ -278,7 +283,7 @@ class BandViewModel @Inject constructor(
             val stage = enc.stages.firstOrNull() ?: return@launch
             val members = band.memberInputsForBand(
                 bandId         = bandId,
-                draughtPotency = _draughtPotency.value,
+                draughtPotency = draught,
                 memberFood     = foodMap
             )
             if (members.isEmpty()) return@launch
@@ -292,7 +297,7 @@ class BandViewModel @Inject constructor(
             val keeperUptime = if (result.keeperHealTicks + result.keeperDpsTicks > 0)
                 (result.keeperHealTicks * 100) / (result.keeperHealTicks + result.keeperDpsTicks)
             else 0
-            combatRepo.save(CombatReport(
+            val report = CombatReport(
                 bandId                   = bandId,
                 encounterId              = enc.id,
                 encounterName            = enc.name,
@@ -307,42 +312,47 @@ class BandViewModel @Inject constructor(
                 dpsJson                  = result.damageByMember.entries.joinToString(",") { "${it.key}:${it.value}" },
                 healJson                 = result.healingByMember.entries.joinToString(",") { "${it.key}:${it.value}" },
                 keeperHealUptime         = keeperUptime
-            ))
+            )
 
             // Persist tick snapshots for in-progress health bar replay.
             val memberMaxHpEncoded = result.memberMaxHp.entries.joinToString(",") { "${it.key}:${it.value}" }
             val memberPhysFractionEncoded = result.physFractionByMember.entries.joinToString(",") { "${it.key}:${it.value}" }
-            sessions.saveTicks(EncounterTicks(
+            val ticks = EncounterTicks(
                 bandId                 = bandId,
                 ticksJson              = Json.encodeToString<List<TickSnapshot>>(result.snapshots),
                 totalTicks             = result.endedAtSec,
                 bossMaxResolve         = enc.stages.firstOrNull()?.resolve?.toFloat() ?: 1f,
                 memberMaxHpJson        = memberMaxHpEncoded,
                 memberPhysFractionJson = memberPhysFractionEncoded
-            ))
-
-            // Consume one food item per member that had food assigned.
-            foodMap.values.filterNotNull().groupBy { it.recipeId }.forEach { (recipeId, items) ->
-                repeat(items.size) { inventory.removePreparedFood(recipeId) }
-            }
+            )
 
             val request = EncounterWorker.buildRequest(
                 encounterId    = encounter.encounterId,
                 bandId         = bandId,
-                draughtPotency = _draughtPotency.value,
+                draughtPotency = draught,
                 durationMs     = actualDelayMs
             )
-            WorkManager.getInstance(context).enqueue(request)
-            sessions.startEncounter(
-                EncounterSession(
-                    bandId         = bandId,
-                    encounterId    = encounter.encounterId,
-                    draughtPotency = _draughtPotency.value,
-                    startedAtMs    = System.currentTimeMillis(),
-                    durationMs     = actualDelayMs,
-                    workRequestId  = request.id.toString()
+            val plates = foodMap.values.filterNotNull().map { Serving(it.recipeId, it.grade, it.rank) }
+            val sent = transactions.run {
+                // Checked again here because a double tap can get this far twice.
+                if (sessions.activeEncounter(bandId) != null) return@run false
+                if (!inventory.takeServings(plates)) return@run false
+                combatRepo.save(report)
+                sessions.saveTicks(ticks)
+                sessions.startEncounter(
+                    EncounterSession(
+                        bandId         = bandId,
+                        encounterId    = encounter.encounterId,
+                        draughtPotency = draught,
+                        startedAtMs    = System.currentTimeMillis(),
+                        durationMs     = actualDelayMs,
+                        workRequestId  = request.id.toString()
+                    )
                 )
-            )
+                WorkManager.getInstance(context).enqueueAndWait(request)
+                true
+            }
+            if (!sent) return@launch
             clearMemberFood()
             _selectedEncounter.value = null
         }

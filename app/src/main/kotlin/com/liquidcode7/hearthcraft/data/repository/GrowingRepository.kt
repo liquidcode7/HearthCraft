@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.data.repository
 
 import com.liquidcode7.hearthcraft.data.db.GrowingSlot
+import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.db.dao.GrowingSlotDao
 import com.liquidcode7.hearthcraft.data.model.HarvestItem
 import kotlinx.coroutines.flow.Flow
@@ -10,7 +11,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class GrowingRepository @Inject constructor(private val dao: GrowingSlotDao) {
+class GrowingRepository @Inject constructor(
+    private val dao: GrowingSlotDao,
+    private val transactions: Transactions
+) {
 
     fun observeFarmPlot(): Flow<GrowingSlot?> = dao.observe("farm_0")
     fun observeGardenSlots(): Flow<List<GrowingSlot>> = dao.observeByType("garden")
@@ -29,8 +33,20 @@ class GrowingRepository @Inject constructor(private val dao: GrowingSlotDao) {
 
     suspend fun clearSlot(id: String) = dao.delete(id)
     suspend fun getSlot(id: String): GrowingSlot? = dao.get(id)
-    suspend fun setPendingResult(id: String, json: String) = dao.setPendingResult(id, json)
     suspend fun updatePlantedAt(id: String, ms: Long) = dao.updatePlantedAt(id, ms)
+
+    /**
+     * Fills a bed with its harvest and pays its XP as one save. Does nothing if this bed
+     * isn't waiting for this job, or is already full: Android can run a job twice.
+     */
+    suspend fun finishGrowing(slotId: String, workId: String, harvestJson: String, pay: suspend () -> Unit): Boolean =
+        transactions.run {
+            val slot = dao.get(slotId)
+            if (slot?.workRequestId != workId || slot.pendingResultJson != null) return@run false
+            pay()
+            dao.setPendingResult(slotId, harvestJson)
+            true
+        }
 
     // Returns true if items were added, false if at cap.
     // Cap check and write use the same DB read — no TOCTOU with player collect.
@@ -51,21 +67,24 @@ class GrowingRepository @Inject constructor(private val dao: GrowingSlotDao) {
         return true
     }
 
-    suspend fun collectAndClearSlot(id: String): List<HarvestItem> {
-        val slot = dao.get(id) ?: return emptyList()
-        val json = slot.pendingResultJson ?: return emptyList()
-        val items = runCatching { Json.decodeFromString<List<HarvestItem>>(json) }.getOrNull() ?: emptyList()
-        dao.delete(id)
-        return items
-    }
+    /** Hands the harvest to [store] and empties the slot as one save. */
+    suspend fun collectAndClearSlot(id: String, store: suspend (List<HarvestItem>) -> Unit): List<HarvestItem> =
+        collect(id, store) { dao.delete(id) }
 
     // For producer slots (hive/coop/dairy): keeps the slot row alive so workers always
     // have a valid row to write into on their next cycle.
-    suspend fun collectAndClearPendingOnly(id: String): List<HarvestItem> {
-        val slot = dao.get(id) ?: return emptyList()
-        val json = slot.pendingResultJson ?: return emptyList()
+    suspend fun collectAndClearPendingOnly(id: String, store: suspend (List<HarvestItem>) -> Unit): List<HarvestItem> =
+        collect(id, store) { dao.clearPendingResult(id) }
+
+    private suspend fun collect(
+        id: String,
+        store: suspend (List<HarvestItem>) -> Unit,
+        empty: suspend () -> Unit
+    ): List<HarvestItem> = transactions.run {
+        val json = dao.get(id)?.pendingResultJson ?: return@run emptyList()
         val items = runCatching { Json.decodeFromString<List<HarvestItem>>(json) }.getOrNull() ?: emptyList()
-        dao.clearPendingResult(id)
-        return items
+        store(items)
+        empty()
+        items
     }
 }

@@ -22,11 +22,11 @@ class HohCookingWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         val recipeId = inputData.getString(KEY_RECIPE_ID) ?: return Result.failure()
         val grade = inputData.getInt(KEY_GRADE, 0)
-        val isFirst = inventory.preparedFoodQty(recipeId) == 0
-        inventory.addPreparedFood(recipeId, grade)
-        val xp = if (isFirst) PlayerRepository.XP_HOH_FIRST else PlayerRepository.XP_HOH_REPEAT
-        player.addHohXp(xp)
-        sessions.clearHohCookingSession()
+        sessions.finishHohCooking(id.toString()) {
+            val isFirst = inventory.preparedFoodQty(recipeId) == 0
+            inventory.addPreparedFood(recipeId, grade)
+            player.addHohXp(if (isFirst) PlayerRepository.XP_HOH_FIRST else PlayerRepository.XP_HOH_REPEAT)
+        }
         return Result.success()
     }
 

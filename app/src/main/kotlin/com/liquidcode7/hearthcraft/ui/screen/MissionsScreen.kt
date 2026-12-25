@@ -51,6 +51,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.EncounterDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.InventoryViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
+import com.liquidcode7.hearthcraft.ui.viewmodel.platesLeftFor
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 
@@ -133,10 +134,10 @@ fun MissionsScreen(
             )
         } else {
             var pickingFor by remember { mutableStateOf<String?>(null) }
-            if (pickingFor != null) {
+            pickingFor?.let { memberId ->
                 FoodPickerDialog(
-                    options = preparedFood,
-                    onSelect = { food -> bandViewModel.assignFoodToMember(pickingFor!!, food); pickingFor = null },
+                    options = platesLeftFor(memberId, preparedFood, memberFood),
+                    onSelect = { food -> bandViewModel.assignFoodToMember(memberId, food); pickingFor = null },
                     onDismiss = { pickingFor = null }
                 )
             }
@@ -877,7 +878,7 @@ private fun FoodPickerDialog(
             Column {
                 if (options.isEmpty()) {
                     Text(
-                        "No food prepared. Cook something in the Kitchen first.",
+                        "Every plate is already spoken for. Cook more in the Kitchen.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 } else {

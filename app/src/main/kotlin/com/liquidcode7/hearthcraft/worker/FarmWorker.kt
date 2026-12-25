@@ -51,8 +51,10 @@ class FarmWorker @AssistedInject constructor(
         )
         val json = Json.encodeToString(items)
 
-        player.addGatheringXp(PlayerRepository.XP_GATHER_SESSION)
-        growing.setPendingResult(slotId, json)
+        val paid = growing.finishGrowing(slotId, id.toString(), json) {
+            player.addGatheringXp(PlayerRepository.XP_GATHER_SESSION)
+        }
+        if (!paid) return Result.success()
 
         val notifId = NOTIFICATION_ID_BASE + (slotId.lastOrNull()?.digitToIntOrNull() ?: 0)
         notify("Farm ready — tap to harvest", "${ingredient.name} is ready to collect.", notifId)

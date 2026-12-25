@@ -17,6 +17,8 @@ import com.liquidcode7.hearthcraft.data.db.dao.MissionSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.PlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.dao.PreparedFoodDao
 import com.liquidcode7.hearthcraft.data.db.dao.SeedStockDao
+import com.liquidcode7.hearthcraft.data.db.RoomTransactions
+import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.db.MIGRATION_10_11
 import com.liquidcode7.hearthcraft.data.db.Migration14To15
 import com.liquidcode7.hearthcraft.data.db.Migration15To16
@@ -44,6 +46,10 @@ object DatabaseModule {
             .addMigrations(MIGRATION_10_11, Migration14To15, Migration15To16, Migration16To17, Migration17To18, Migration18To19, Migration19To20, Migration20To21, Migration21To22)
             .fallbackToDestructiveMigration(true)
             .build()
+
+    @Provides
+    @Singleton
+    fun provideTransactions(db: HearthCraftDatabase): Transactions = RoomTransactions(db)
 
     @Provides fun providePlayerStateDao(db: HearthCraftDatabase): PlayerStateDao = db.playerStateDao()
     @Provides fun provideInventoryDao(db: HearthCraftDatabase): InventoryDao = db.inventoryDao()

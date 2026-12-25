@@ -93,3 +93,18 @@ data class EncounterDetail(
     val objective: String,  // from stage[0] — "kill" | "survive" | "retrieve"
     val isUnlocked: Boolean // recLevel <= band's max vitality AND cookingLevel >= requiredCookingLevel
 )
+
+/** What [memberId] can be given: the pantry, minus the plates already given to the others. */
+fun platesLeftFor(
+    memberId: String,
+    pantry: List<PreparedFoodDetail>,
+    assigned: Map<String, PreparedFoodDetail?>
+): List<PreparedFoodDetail> {
+    val takenByOthers = assigned.filterKeys { it != memberId }.values.filterNotNull()
+    return pantry
+        .map { plate -> plate.copy(quantity = plate.quantity - takenByOthers.count { it.isSamePlateAs(plate) }) }
+        .filter { it.quantity > 0 }
+}
+
+private fun PreparedFoodDetail.isSamePlateAs(other: PreparedFoodDetail): Boolean =
+    recipeId == other.recipeId && grade == other.grade && rank == other.rank

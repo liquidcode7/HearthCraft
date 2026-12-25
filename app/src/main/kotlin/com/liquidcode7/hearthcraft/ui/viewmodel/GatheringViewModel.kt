@@ -4,9 +4,12 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.db.GrowingSlot
+import com.liquidcode7.hearthcraft.data.db.Transactions
+import com.liquidcode7.hearthcraft.data.model.HarvestItem
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.GrowingRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
@@ -18,6 +21,7 @@ import com.liquidcode7.hearthcraft.worker.FarmWorker
 import com.liquidcode7.hearthcraft.worker.GardenWorker
 import com.liquidcode7.hearthcraft.worker.GatheringWorker
 import com.liquidcode7.hearthcraft.worker.HiveWorker
+import com.liquidcode7.hearthcraft.worker.enqueueAndWait
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,7 +41,8 @@ class GatheringViewModel @Inject constructor(
     private val player: PlayerRepository,
     private val inventory: InventoryRepository,
     private val growing: GrowingRepository,
-    private val gameData: GameDataRepository
+    private val gameData: GameDataRepository,
+    private val transactions: Transactions
 ) : ViewModel() {
 
     val forageSession: StateFlow<GatheringSession?> = sessions.observeGathering()
@@ -156,13 +161,9 @@ class GatheringViewModel @Inject constructor(
     fun plantFarm(seedId: String) {
         viewModelScope.launch {
             val state = player.get() ?: return@launch
-            if (growing.getSlot("farm_0") != null) return@launch
-            if (inventory.seedQty(seedId) < 1) return@launch
             val ingredientId = seedId.removeSuffix("_seed")
             val request = FarmWorker.buildRequest("farm_0", ingredientId, state.gatheringLevel, DURATION_FARM_MS)
-            WorkManager.getInstance(context).enqueue(request)
-            inventory.removeSeed(seedId, 1)
-            growing.plantSlot("farm_0", "farm", ingredientId, System.currentTimeMillis(), DURATION_FARM_MS, request.id.toString())
+            plant("farm_0", "farm", seedId, ingredientId, DURATION_FARM_MS, request)
         }
     }
 
@@ -170,14 +171,25 @@ class GatheringViewModel @Inject constructor(
         val slotId = "garden_$slotIndex"
         viewModelScope.launch {
             val state = player.get() ?: return@launch
-            if (growing.getSlot(slotId) != null) return@launch
-            if (inventory.seedQty(seedId) < 1) return@launch
             val ingredientId = seedId.removeSuffix("_seed")
             val request = GardenWorker.buildRequest(slotId, ingredientId, state.gatheringLevel, DURATION_GARDEN_MS)
-            WorkManager.getInstance(context).enqueue(request)
-            inventory.removeSeed(seedId, 1)
-            growing.plantSlot(slotId, "garden", ingredientId, System.currentTimeMillis(), DURATION_GARDEN_MS, request.id.toString())
+            plant(slotId, "garden", seedId, ingredientId, DURATION_GARDEN_MS, request)
         }
+    }
+
+    // Spends the seed, fills the bed and starts its timer as one save.
+    private suspend fun plant(
+        slotId: String,
+        type: String,
+        seedId: String,
+        ingredientId: String,
+        durationMs: Long,
+        request: OneTimeWorkRequest
+    ) = transactions.run {
+        if (growing.getSlot(slotId) != null || inventory.seedQty(seedId) < 1) return@run
+        inventory.removeSeed(seedId, 1)
+        growing.plantSlot(slotId, type, ingredientId, System.currentTimeMillis(), durationMs, request.id.toString())
+        WorkManager.getInstance(context).enqueueAndWait(request)
     }
 
     fun startHive() {
@@ -235,40 +247,42 @@ class GatheringViewModel @Inject constructor(
 
     fun startForage() {
         viewModelScope.launch {
-            if (sessions.activeGathering() != null) return@launch
             val state = player.get() ?: return@launch
             val targetId = _forageTargetId.value
             val duration = if (targetId != null) DURATION_FORAGE_TARGETED_MS else DURATION_FORAGE_MS
             val request = GatheringWorker.buildRequest(state.gatheringLevel, duration, targetId)
-            WorkManager.getInstance(context).enqueue(request)
-            sessions.startGathering(
-                GatheringSession(
-                    mode = GatheringWorker.MODE_FORAGE,
-                    startedAtMs = System.currentTimeMillis(),
-                    durationMs = duration,
-                    workRequestId = request.id.toString()
+            transactions.run {
+                if (sessions.activeGathering() != null) return@run
+                sessions.startGathering(
+                    GatheringSession(
+                        mode = GatheringWorker.MODE_FORAGE,
+                        startedAtMs = System.currentTimeMillis(),
+                        durationMs = duration,
+                        workRequestId = request.id.toString()
+                    )
                 )
-            )
+                WorkManager.getInstance(context).enqueueAndWait(request)
+            }
         }
     }
 
     fun collectForage() {
         viewModelScope.launch {
-            val items = sessions.collectForage()
-            val discovered = player.getDiscoveredIngredientIds()
-            val newIds = items
-                .filter { it.rarity != "bonus" && !discovered.contains(it.ingredientId) }
-                .map { it.ingredientId }
-                .toSet()
-            if (newIds.isNotEmpty()) {
-                player.discoverIngredients(newIds)
-                player.addGatheringXp(PlayerRepository.XP_GATHER_DISCOVERY * newIds.size)
+            var newIds = emptySet<String>()
+            val items = sessions.collectForage { haul ->
+                val discovered = player.getDiscoveredIngredientIds()
+                newIds = haul
+                    .filter { it.rarity != "bonus" && it.ingredientId !in discovered }
+                    .map { it.ingredientId }
+                    .toSet()
+                if (newIds.isNotEmpty()) {
+                    player.discoverIngredients(newIds)
+                    player.addGatheringXp(PlayerRepository.XP_GATHER_DISCOVERY * newIds.size)
+                }
+                storeHarvest(haul)
             }
+            if (items.isEmpty()) return@launch
             val markedItems = items.map { it.copy(isNew = it.ingredientId in newIds) }
-            markedItems.forEach { item ->
-                if (item.rarity == "bonus") inventory.addSeed(item.ingredientId, item.quantity)
-                else inventory.addIngredient(item.ingredientId, item.grade, item.quantity)
-            }
             _lastHarvest.value = HarvestReadout(
                 items = markedItems,
                 baseXp = PlayerRepository.XP_GATHER_SESSION,
@@ -283,19 +297,23 @@ class GatheringViewModel @Inject constructor(
         viewModelScope.launch {
             val slot = growing.getSlot(slotId)
             val items = if (slot?.type in selfReschedulingTypes) {
-                growing.collectAndClearPendingOnly(slotId)
+                growing.collectAndClearPendingOnly(slotId, ::storeHarvest)
             } else {
-                growing.collectAndClearSlot(slotId)
+                growing.collectAndClearSlot(slotId, ::storeHarvest)
             }
-            items.forEach { item ->
-                if (item.rarity == "bonus") inventory.addSeed(item.ingredientId, item.quantity)
-                else inventory.addIngredient(item.ingredientId, item.grade, item.quantity)
-            }
+            if (items.isEmpty()) return@launch
             _lastHarvest.value = HarvestReadout(
                 items = items,
                 baseXp = PlayerRepository.XP_GATHER_SESSION,
                 discoveryBonusXp = 0
             )
+        }
+    }
+
+    private suspend fun storeHarvest(items: List<HarvestItem>) {
+        items.forEach { item ->
+            if (item.rarity == "bonus") inventory.addSeed(item.ingredientId, item.quantity)
+            else inventory.addIngredient(item.ingredientId, item.grade, item.quantity)
         }
     }
 

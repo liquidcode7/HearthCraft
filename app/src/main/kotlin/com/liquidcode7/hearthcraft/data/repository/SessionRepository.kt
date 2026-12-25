@@ -6,6 +6,7 @@ import com.liquidcode7.hearthcraft.data.db.EncounterTicks
 import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.db.HohCookingSession
 import com.liquidcode7.hearthcraft.data.db.MissionSession
+import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.db.dao.CookingSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.EncounterSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.EncounterTicksDao
@@ -26,6 +27,7 @@ class SessionRepository @Inject constructor(
     private val encounterDao: EncounterSessionDao,
     private val ticksDao: EncounterTicksDao,
     private val hohCookingDao: HohCookingSessionDao,
+    private val transactions: Transactions,
 ) {
     fun observeGathering(): Flow<GatheringSession?> = gatheringDao.observe()
     fun observeMission(bandId: String): Flow<MissionSession?> = missionDao.observe(bandId)
@@ -58,13 +60,52 @@ class SessionRepository @Inject constructor(
     suspend fun startHohCooking(session: HohCookingSession) = hohCookingDao.start(session)
     suspend fun clearHohCookingSession() = hohCookingDao.clear()
 
-    suspend fun setPendingForageResult(json: String) = gatheringDao.setPendingResult(json)
+    // ── Paying out ────────────────────────────────────────────────────────────
+    // Android runs a background job again if the app dies before the job reports back.
+    // So each finish checks that its session is still waiting for that exact job, then
+    // pays and closes the session as one save. Returns false if there was nothing to pay.
 
-    suspend fun collectForage(): List<HarvestItem> {
-        val session = gatheringDao.get() ?: return emptyList()
-        val json = session.pendingResultJson ?: return emptyList()
-        val items = Json.decodeFromString<List<HarvestItem>>(json)
-        gatheringDao.clear()
-        return items
-    }
+    suspend fun finishCooking(slot: Int, workId: String, pay: suspend () -> Unit): Boolean =
+        transactions.run {
+            if (cookingDao.getSlot(slot)?.workRequestId != workId) return@run false
+            pay()
+            cookingDao.clearSlot(slot)
+            true
+        }
+
+    suspend fun finishHohCooking(workId: String, pay: suspend () -> Unit): Boolean =
+        transactions.run {
+            if (hohCookingDao.get()?.workRequestId != workId) return@run false
+            pay()
+            hohCookingDao.clear()
+            true
+        }
+
+    suspend fun finishEncounter(bandId: String, workId: String, pay: suspend () -> Unit): Boolean =
+        transactions.run {
+            if (encounterDao.get(bandId)?.workRequestId != workId) return@run false
+            pay()
+            encounterDao.clear(bandId)
+            true
+        }
+
+    // The session stays open, holding the haul, until the player collects it.
+    suspend fun finishForage(workId: String, harvestJson: String, pay: suspend () -> Unit): Boolean =
+        transactions.run {
+            val session = gatheringDao.get()
+            if (session?.workRequestId != workId || session.pendingResultJson != null) return@run false
+            pay()
+            gatheringDao.setPendingResult(harvestJson)
+            true
+        }
+
+    /** Hands the haul to [store] and closes the session as one save. */
+    suspend fun collectForage(store: suspend (List<HarvestItem>) -> Unit): List<HarvestItem> =
+        transactions.run {
+            val json = gatheringDao.get()?.pendingResultJson ?: return@run emptyList()
+            val items = Json.decodeFromString<List<HarvestItem>>(json)
+            store(items)
+            gatheringDao.clear()
+            items
+        }
 }

@@ -8,6 +8,7 @@ import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.db.GrowingSlot
 import com.liquidcode7.hearthcraft.data.db.InventoryItem
 import com.liquidcode7.hearthcraft.data.db.PlayerState
+import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Grimoire
 import com.liquidcode7.hearthcraft.data.model.Ingredient
@@ -21,6 +22,7 @@ import com.liquidcode7.hearthcraft.data.repository.SessionRepository
 import com.liquidcode7.hearthcraft.data.repository.isRecipeVisible
 import com.liquidcode7.hearthcraft.worker.ProcessWorker
 import com.liquidcode7.hearthcraft.worker.CookingWorker
+import com.liquidcode7.hearthcraft.worker.enqueueAndWait
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -88,7 +90,8 @@ class KitchenViewModel @Inject constructor(
     private val inventory: InventoryRepository,
     private val sessions: SessionRepository,
     private val player: PlayerRepository,
-    private val growing: GrowingRepository
+    private val growing: GrowingRepository,
+    private val transactions: Transactions
 ) : ViewModel() {
 
     val recipes: List<Recipe> = gameData.recipes
@@ -356,23 +359,25 @@ class KitchenViewModel @Inject constructor(
                 val supportingGrades = recipe.ingredients.filter { it.id != heroId }.map { gradeFor(it.id) }
                 val dishGrade = resolveDishGrade(heroGrade, supportingGrades, cookLevel, recipe.cookLevel)
 
-                recipe.ingredients.forEach { ing ->
-                    val grade = chosenGrades[ing.id]
-                    if (grade != null) inventory.removeIngredient(ing.id, grade, ing.qty)
-                    else inventory.removeIngredient(ing.id, ing.qty)
-                }
-
                 val request = CookingWorker.buildRequest(recipe.id, recipe.durationMs, freeSlot, dishGrade.ordinal)
-                WorkManager.getInstance(context).enqueue(request)
-                sessions.startCookingInSlot(
-                    CookingSession(
-                        id = freeSlot,
-                        recipeId = recipe.id,
-                        startedAtMs = System.currentTimeMillis(),
-                        durationMs = recipe.durationMs,
-                        workRequestId = request.id.toString()
+
+                transactions.run {
+                    recipe.ingredients.forEach { ing ->
+                        val grade = chosenGrades[ing.id]
+                        if (grade != null) inventory.removeIngredient(ing.id, grade, ing.qty)
+                        else inventory.removeIngredient(ing.id, ing.qty)
+                    }
+                    sessions.startCookingInSlot(
+                        CookingSession(
+                            id = freeSlot,
+                            recipeId = recipe.id,
+                            startedAtMs = System.currentTimeMillis(),
+                            durationMs = recipe.durationMs,
+                            workRequestId = request.id.toString()
+                        )
                     )
-                )
+                    WorkManager.getInstance(context).enqueueAndWait(request)
+                }
             }
         }
     }
@@ -395,35 +400,38 @@ class KitchenViewModel @Inject constructor(
         val inputs = ingredient.processInputs ?: return
         val processType = ingredient.processType ?: return
         viewModelScope.launch {
-            if (growing.getSlot(ProcessWorker.SLOT_ID) != null) return@launch
-            if (!canProcess(ingredient, inventoryItems.value)) return@launch
-            // Resolve output grade before consuming: lowest grade across all inputs (spec §2.8).
-            val outputGrade = inputs.minOf { input ->
-                inventory.ingredientQtyAtGrade(input.id, 0).let {
-                    // Walk grades 0..4, return the first grade this ingredient has stock at.
-                    (0..4).firstOrNull { g -> inventory.ingredientQtyAtGrade(input.id, g) > 0 } ?: 0
+            transactions.run {
+                if (growing.getSlot(ProcessWorker.SLOT_ID) != null) return@run
+                if (!canProcess(ingredient, inventoryItems.value)) return@run
+                // Resolve output grade before consuming: lowest grade across all inputs (spec §2.8).
+                val outputGrade = inputs.minOf { input ->
+                    inventory.ingredientQtyAtGrade(input.id, 0).let {
+                        // Walk grades 0..4, return the first grade this ingredient has stock at.
+                        (0..4).firstOrNull { g -> inventory.ingredientQtyAtGrade(input.id, g) > 0 } ?: 0
+                    }
                 }
+                inputs.forEach { input -> inventory.removeIngredient(input.id, input.qty) }
+                val durationMs = ProcessWorker.durationForType(processType)
+                val request = ProcessWorker.buildRequest(ProcessWorker.SLOT_ID, ingredient.id, durationMs, outputGrade)
+                growing.plantSlot(
+                    id           = ProcessWorker.SLOT_ID,
+                    type         = "process",
+                    ingredientId = ingredient.id,
+                    plantedAtMs  = System.currentTimeMillis(),
+                    durationMs   = durationMs,
+                    workRequestId = request.id.toString()
+                )
+                WorkManager.getInstance(context).enqueueAndWait(request)
             }
-            inputs.forEach { input -> inventory.removeIngredient(input.id, input.qty) }
-            val durationMs = ProcessWorker.durationForType(processType)
-            val request = ProcessWorker.buildRequest(ProcessWorker.SLOT_ID, ingredient.id, durationMs, outputGrade)
-            WorkManager.getInstance(context).enqueue(request)
-            growing.plantSlot(
-                id           = ProcessWorker.SLOT_ID,
-                type         = "process",
-                ingredientId = ingredient.id,
-                plantedAtMs  = System.currentTimeMillis(),
-                durationMs   = durationMs,
-                workRequestId = request.id.toString()
-            )
             _selectedProcessIngredient.value = null
         }
     }
 
     fun collectProcess() {
         viewModelScope.launch {
-            val items = growing.collectAndClearSlot(ProcessWorker.SLOT_ID)
-            items.forEach { inventory.addIngredient(it.ingredientId, it.grade, it.quantity) }
+            growing.collectAndClearSlot(ProcessWorker.SLOT_ID) { items ->
+                items.forEach { inventory.addIngredient(it.ingredientId, it.grade, it.quantity) }
+            }
         }
     }
 

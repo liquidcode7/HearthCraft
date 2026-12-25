@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
 import com.liquidcode7.hearthcraft.data.db.HohCookingSession
 import com.liquidcode7.hearthcraft.data.db.InventoryItem
+import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.quality.CookQuality
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
@@ -15,6 +16,7 @@ import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
 import com.liquidcode7.hearthcraft.data.repository.isRecipeVisible
 import com.liquidcode7.hearthcraft.worker.HohCookingWorker
+import com.liquidcode7.hearthcraft.worker.enqueueAndWait
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,7 +38,8 @@ class HohViewModel @Inject constructor(
     private val inventory: InventoryRepository,
     private val sessions: SessionRepository,
     private val player: PlayerRepository,
-    private val hoh: HohRepository
+    private val hoh: HohRepository,
+    private val transactions: Transactions
 ) : ViewModel() {
 
     val hohInventoryItems: StateFlow<List<InventoryItem>> = inventory.observeIngredients()
@@ -112,23 +115,25 @@ class HohViewModel @Inject constructor(
                 val hohLevel = player.get()?.hohLevel ?: 1
                 val dishGrade = CookQuality.resolveDishGrade(recipe, chosen, hohLevel, overrideUnlockLevel = recipe.hohLevel)
 
-                recipe.ingredients.forEach { needed ->
-                    val grade = chosen[needed.id]
-                    if (grade != null) inventory.removeIngredient(needed.id, grade, needed.qty)
-                    else inventory.removeIngredient(needed.id, needed.qty)
-                }
-
                 val durationMs = recipe.durationMs
                 val request = HohCookingWorker.buildRequest(recipe.id, durationMs, dishGrade)
-                WorkManager.getInstance(context).enqueue(request)
-                sessions.startHohCooking(
-                    HohCookingSession(
-                        recipeId = recipe.id,
-                        startedAtMs = System.currentTimeMillis(),
-                        durationMs = durationMs,
-                        workRequestId = request.id.toString()
+
+                transactions.run {
+                    recipe.ingredients.forEach { needed ->
+                        val grade = chosen[needed.id]
+                        if (grade != null) inventory.removeIngredient(needed.id, grade, needed.qty)
+                        else inventory.removeIngredient(needed.id, needed.qty)
+                    }
+                    sessions.startHohCooking(
+                        HohCookingSession(
+                            recipeId = recipe.id,
+                            startedAtMs = System.currentTimeMillis(),
+                            durationMs = durationMs,
+                            workRequestId = request.id.toString()
+                        )
                     )
-                )
+                    WorkManager.getInstance(context).enqueueAndWait(request)
+                }
                 _selectedRecipe.value = null
                 _selectedIngredientGrades.value = emptyMap()
             }

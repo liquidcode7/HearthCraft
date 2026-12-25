@@ -45,8 +45,10 @@ class ProcessWorker @AssistedInject constructor(
         )
         val json = Json.encodeToString(items)
 
-        player.addCookingXp(PlayerRepository.XP_COOK_REPEAT)
-        growing.setPendingResult(slotId, json)
+        val paid = growing.finishGrowing(slotId, id.toString(), json) {
+            player.addCookingXp(PlayerRepository.XP_COOK_REPEAT)
+        }
+        if (!paid) return Result.success()
 
         notify("Processing complete", "${ingredient.name} is ready to collect.")
         return Result.success()

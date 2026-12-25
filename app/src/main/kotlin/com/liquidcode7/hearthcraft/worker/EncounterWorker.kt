@@ -12,9 +12,11 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.await
 import androidx.work.workDataOf
 import com.liquidcode7.hearthcraft.HearthCraftApp
 import com.liquidcode7.hearthcraft.MainActivity
+import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import com.liquidcode7.hearthcraft.data.repository.CombatRepository
 import com.liquidcode7.hearthcraft.data.repository.EncounterRepository
@@ -25,7 +27,6 @@ import com.liquidcode7.hearthcraft.data.repository.SessionRepository
 import com.liquidcode7.hearthcraft.data.repository.hasVisibleRecipeOfClass
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.Outcome
-import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit
@@ -49,48 +50,50 @@ class EncounterWorker @AssistedInject constructor(
         val bandId      = inputData.getString(KEY_BAND_ID) ?: return Result.failure()
         val encounter   = encounters.get(encounterId) ?: return Result.failure()
 
-        val report = combatRepo.get(bandId)
-        if (report != null) {
-            val wounds = parseWounds(report.woundsJson)
-            // Re-run the engine to recover grievousWoundTypes — they aren't persisted in CombatReport.
-            // We only need the wound type map, not the outcome (the report is authoritative for that).
-            // Use a deterministic seed so the wound-type rolls are stable across retries.
-            val grievousWoundTypes = if (encounter.grievousWoundSpecs.isNotEmpty()) {
-                val draughtPotency = inputData.getFloat(KEY_DRAUGHT_POTENCY, 0f)
-                val stage = encounter.stages.firstOrNull()
-                val members = stage?.let {
-                    band.memberInputsForBand(bandId, draughtPotency, emptyMap<String, PreparedFoodDetail?>())
-                }
-                if (stage != null && members != null && members.isNotEmpty()) {
-                    val seed = report.encounterId.hashCode().toLong()
-                    val result = EncounterEngine.resolve(stage, members, seed,
-                        grievousWoundSpecs = encounter.grievousWoundSpecs)
-                    result.grievousWoundTypes
-                } else emptyMap()
-            } else emptyMap()
-            applyOutcome(report.outcome, wounds, encounter, grievousWoundTypes)
-        } else {
-            // Fallback: re-run engine fresh (handles old WorkManager tasks in flight during update)
-            val draughtPotency = inputData.getFloat(KEY_DRAUGHT_POTENCY, 0f)
-            val stage = encounter.stages.firstOrNull() ?: return Result.failure()
-            val members = band.memberInputsForBand(bandId, draughtPotency, emptyMap<String, PreparedFoodDetail?>())
-            if (members.isEmpty()) return Result.failure()
-            val result = EncounterEngine.resolve(stage, members, Random.nextLong(),
-                grievousWoundSpecs = encounter.grievousWoundSpecs)
-            applyOutcome(result.outcome.name, result.woundsByMember, encounter,
-                grievousWoundTypes = result.grievousWoundTypes)
-        }
+        val result = fightResult(bandId, encounter) ?: return Result.failure()
 
-        sessions.clearEncounter(bandId)
-        // Consume any pending recovery buffs — they fire once on the first mission
-        // after HoH treatment and are cleared here regardless of encounter outcome.
-        band.consumeRecoveryBuffs(bandId)
+        // Told to the player only after everything is saved.
+        var news: Pair<String, String>? = null
+        sessions.finishEncounter(bandId, id.toString()) {
+            news = applyOutcome(bandId, encounter, result)
+            // Recovery buffs fire once, on the first mission after treatment, whatever the outcome.
+            band.consumeRecoveryBuffs(bandId)
+        }
+        news?.let { (title, text) -> notify(title, text) }
         return Result.success()
     }
 
-    private suspend fun applyOutcome(outcome: String, wounds: Map<String, Int>, encounter: com.liquidcode7.hearthcraft.data.model.Encounter, grievousWoundTypes: Map<String, List<String>>) {
-        val bandId = inputData.getString(KEY_BAND_ID) ?: return
-        when (outcome) {
+    private data class FightResult(
+        val outcome: String,
+        val wounds: Map<String, Int>,
+        val grievousWoundTypes: Map<String, List<String>>
+    )
+
+    private suspend fun fightResult(bandId: String, encounter: Encounter): FightResult? {
+        val report = combatRepo.get(bandId)
+        if (report != null && encounter.grievousWoundSpecs.isEmpty()) {
+            return FightResult(report.outcome, parseWounds(report.woundsJson), emptyMap())
+        }
+        // Either there's no report (work queued by an old version), or it's missing the grievous
+        // wound types, which aren't saved. Both mean running the fight again. With a report,
+        // the seed is fixed so a repeat gives the same wound types, and the report still
+        // decides the outcome.
+        val stage = encounter.stages.firstOrNull()
+        val members = band.memberInputsForBand(bandId, inputData.getFloat(KEY_DRAUGHT_POTENCY, 0f), emptyMap())
+        val rerun = if (stage == null || members.isEmpty()) null else EncounterEngine.resolve(
+            stage, members,
+            seed = report?.encounterId?.hashCode()?.toLong() ?: Random.nextLong(),
+            grievousWoundSpecs = encounter.grievousWoundSpecs
+        )
+        if (report != null) {
+            return FightResult(report.outcome, parseWounds(report.woundsJson), rerun?.grievousWoundTypes ?: emptyMap())
+        }
+        return rerun?.let { FightResult(it.outcome.name, it.woundsByMember, it.grievousWoundTypes) }
+    }
+
+    /** Pays or wounds the band, and returns the notification to show. */
+    private suspend fun applyOutcome(bandId: String, encounter: Encounter, result: FightResult): Pair<String, String> =
+        when (result.outcome) {
             "VICTORY" -> {
                 val multiplier = encounter.rewardMultiplier
                 val money = (encounter.rewardMoneyMin..encounter.rewardMoneyMax).random() * multiplier
@@ -106,30 +109,26 @@ class EncounterWorker @AssistedInject constructor(
                 player.addGatheringXp(PlayerRepository.XP_GATHER_WIN)
                 band.grantCombatXp(bandId, xp = 40)
                 recordRewards(bandId, money = money, ingredients = grantedIngredients, grimoires = grimoires, xp = 40)
-                notify("Mission Complete", "${encounter.name} — your band has returned.")
+                "Mission Complete" to "${encounter.name} — your band has returned."
             }
             "STALEMATE" -> {
                 band.grantCombatXp(bandId, xp = 15)
                 recordRewards(bandId, money = 0, ingredients = emptyList(), grimoires = emptyList(), xp = 15)
-                notify("No Result", "${encounter.name} — the band held but couldn't finish it.")
+                "No Result" to "${encounter.name} — the band held but couldn't finish it."
             }
             else -> { // DEFEAT
                 val hohAvailable = hasVisibleRecipeOfClass(
                     gameData.recipes, "hoh", player.getFoundGrimoireIds(), player.getDiscoveredRecipeIds()
                 )
-                val safetyNetTriggered = applyWounds(wounds, hohAvailable, grievousWoundTypes)
-                if (safetyNetTriggered) {
-                    notify(
-                        "Mission Failed",
-                        "${encounter.name} — the band was nearly overwhelmed. Without a healer's " +
-                            "true craft, they pulled back to recover. It will be a long recovery."
-                    )
+                val safetyNetTriggered = applyWounds(result.wounds, hohAvailable, result.grievousWoundTypes)
+                "Mission Failed" to if (safetyNetTriggered) {
+                    "${encounter.name} — the band was nearly overwhelmed. Without a healer's " +
+                        "true craft, they pulled back to recover. It will be a long recovery."
                 } else {
-                    notify("Mission Failed", "${encounter.name} — your band did not prevail.")
+                    "${encounter.name} — your band did not prevail."
                 }
             }
         }
-    }
 
     private suspend fun recordRewards(
         bandId: String,
@@ -175,16 +174,19 @@ class EncounterWorker @AssistedInject constructor(
         return safetyNetTriggered
     }
 
-    private fun scheduleRecovery(memberId: String, durationMs: Long) {
+    // Both of these wait until Android has stored the change. They run inside the payout's
+    // transaction, so the fight can't be marked as paid while a recovery timer is still
+    // unsaved. Otherwise the app dying in between would leave someone wounded for good.
+    private suspend fun scheduleRecovery(memberId: String, durationMs: Long) {
         WorkManager.getInstance(applicationContext).enqueueUniqueWork(
             "wound_recovery_$memberId",
             ExistingWorkPolicy.REPLACE,
             WoundRecoveryWorker.buildRequest(memberId, durationMs)
-        )
+        ).await()
     }
 
-    private fun cancelRecovery(memberId: String) {
-        WorkManager.getInstance(applicationContext).cancelUniqueWork("wound_recovery_$memberId")
+    private suspend fun cancelRecovery(memberId: String) {
+        WorkManager.getInstance(applicationContext).cancelUniqueWork("wound_recovery_$memberId").await()
     }
 
     private fun notify(title: String, text: String) {
