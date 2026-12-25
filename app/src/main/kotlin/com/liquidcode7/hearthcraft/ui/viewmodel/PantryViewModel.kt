@@ -2,9 +2,12 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.liquidcode7.hearthcraft.data.model.Inn
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
+import com.liquidcode7.hearthcraft.data.repository.InnRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
+import com.liquidcode7.hearthcraft.data.repository.Serving
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -13,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 enum class PantrySortMode { QUANTITY, ALPHABETICAL }
@@ -39,8 +43,15 @@ fun sortIngredientStocks(stocks: List<IngredientStock>, mode: PantrySortMode): L
 class PantryViewModel @Inject constructor(
     private val inventory: InventoryRepository,
     private val player: PlayerRepository,
-    private val gameData: GameDataRepository
+    private val gameData: GameDataRepository,
+    private val guests: InnRepository
 ) : ViewModel() {
+
+    val inn: Inn = gameData.inns.first()    // Bree-land's. The company can't be anywhere else yet
+
+    fun serve(food: PreparedFoodDetail, count: Int) {
+        viewModelScope.launch { guests.serve(inn, Serving(food.recipeId, food.grade), count) }
+    }
 
     val money: StateFlow<Int> = player.observe()
         .map { it?.money ?: 0 }

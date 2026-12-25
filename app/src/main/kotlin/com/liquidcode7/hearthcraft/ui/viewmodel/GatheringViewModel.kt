@@ -13,6 +13,7 @@ import com.liquidcode7.hearthcraft.data.db.FieldNote
 import com.liquidcode7.hearthcraft.data.model.FINDS_TO_FINISH
 import com.liquidcode7.hearthcraft.data.model.Place
 import com.liquidcode7.hearthcraft.data.model.Stop
+import com.liquidcode7.hearthcraft.data.model.betterChance
 import com.liquidcode7.hearthcraft.data.model.dayLengthMs
 import com.liquidcode7.hearthcraft.data.model.isBestWeatherKnown
 import com.liquidcode7.hearthcraft.data.model.isComplete
@@ -40,6 +41,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
+import kotlin.math.roundToInt
 
 @HiltViewModel
 class GatheringViewModel @Inject constructor(
@@ -122,13 +124,14 @@ class GatheringViewModel @Inject constructor(
 
     val day: StateFlow<List<PartOfDayDetail>> = combine(player.observe(), fieldBook.observe(), plan) { state, pages, chosen ->
         val weathers = state?.forecast.orEmpty().split(",").mapNotNull { id -> land.weathers.find { it.id == id } }
+        val chance = betterChance(land, state?.gatheringLevel ?: 1)
         land.partsOfDay.zip(weathers).mapIndexed { i, (name, weather) ->
-            val places = land.places.map { placeDetail(it, pages[it.ingredientId], weather.id) }
+            val places = land.places.map { placeDetail(it, pages[it.ingredientId], weather.id, chance) }
             PartOfDayDetail(name, weather.name, weather.note, places, places.find { it.placeId == chosen[i] })
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    private fun placeDetail(place: Place, page: FieldNote?, weather: String): PlaceDetail {
+    private fun placeDetail(place: Place, page: FieldNote?, weather: String, betterChance: Float): PlaceDetail {
         val knowsWeather = isBestWeatherKnown(page)
         return PlaceDetail(
             placeId = place.id,
@@ -137,7 +140,8 @@ class GatheringViewModel @Inject constructor(
             findName = if (page != null) ingredientName(place.ingredientId) else null,
             quality = if (knowsWeather) qualityFound(place, page, weather) else null,
             bestWeatherName = if (knowsWeather) weatherName(place.bestWeather) else null,
-            isAtItsBest = knowsWeather && weather == place.bestWeather
+            isAtItsBest = knowsWeather && weather == place.bestWeather,
+            betterPercent = (betterChance * 100).roundToInt()
         )
     }
 
@@ -230,12 +234,15 @@ class GatheringViewModel @Inject constructor(
 
     /** "The Chetwood, then Streams near Staddle", for the card shown while they're out. */
     fun routeOf(outing: GatheringSession): String =
-        Json.decodeFromString<List<Stop>>(outing.stopsJson)
+        stopsOf(outing)
             .mapNotNull { stop -> land.places.find { it.id == stop.placeId }?.name }
             .joinToString(", then ")
 
+    private fun stopsOf(outing: GatheringSession): List<Stop> = Json.decodeFromString(outing.stopsJson)
+
     fun collectForage() {
         viewModelScope.launch {
+            val stops = sessions.activeGathering()?.let { stopsOf(it).size } ?: return@launch
             var newIds = emptySet<String>()
             val items = sessions.collectForage { haul ->
                 val discovered = player.getDiscoveredIngredientIds()
@@ -253,7 +260,7 @@ class GatheringViewModel @Inject constructor(
             val markedItems = items.map { it.copy(isNew = it.ingredientId in newIds) }
             _lastHarvest.value = HarvestReadout(
                 items = markedItems,
-                baseXp = PlayerRepository.XP_GATHER_SESSION,
+                baseXp = PlayerRepository.XP_GATHER_STOP * stops,
                 discoveryBonusXp = PlayerRepository.XP_GATHER_DISCOVERY * newIds.size
             )
         }
@@ -265,7 +272,7 @@ class GatheringViewModel @Inject constructor(
             if (items.isEmpty()) return@launch
             _lastHarvest.value = HarvestReadout(
                 items = items,
-                baseXp = PlayerRepository.XP_GATHER_SESSION,
+                baseXp = PlayerRepository.XP_GATHER_HARVEST,
                 discoveryBonusXp = 0
             )
         }

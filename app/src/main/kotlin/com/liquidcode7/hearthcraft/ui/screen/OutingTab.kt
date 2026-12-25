@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.model.FINDS_TO_FINISH
+import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.ui.util.formatMs
 import com.liquidcode7.hearthcraft.ui.viewmodel.FieldPageDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.PartOfDayDetail
@@ -178,11 +179,13 @@ private fun OutingCard(outing: GatheringSession, route: String, onCollect: () ->
     }
 }
 
-private fun whatToExpect(place: PlaceDetail): String = when {
-    place.findName == null -> "You haven't been here yet."
-    place.quality == null -> "${place.findName}. You don't know its weather yet."
-    place.isAtItsBest -> "${place.quality.displayName} ${place.findName}. At its best."
-    else -> "${place.quality.displayName} ${place.findName}. Best: ${place.bestWeatherName?.lowercase()}."
+private fun whatToExpect(place: PlaceDetail): String {
+    if (place.findName == null) return "You haven't been here yet."
+    if (place.quality == null) return "${place.findName}. You don't know its weather yet."
+    val weather = if (place.isAtItsBest) "At its best." else "Best: ${place.bestWeatherName?.lowercase()}."
+    val canBeBetter = place.betterPercent > 0 && place.quality != Grade.PRISTINE
+    val chance = if (canBeBetter) " ${place.betterPercent}% chance of better." else ""
+    return "${place.quality.displayName} ${place.findName}. $weather$chance"
 }
 
 @Composable

@@ -7,6 +7,7 @@ import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.Grimoire
 import com.liquidcode7.hearthcraft.data.model.GrowthCurve
 import com.liquidcode7.hearthcraft.data.model.Ingredient
+import com.liquidcode7.hearthcraft.data.model.Inn
 import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -29,6 +30,7 @@ class GameDataRepository @Inject constructor(
     val grimoires: List<Grimoire> by lazy { load("grimoires.json") }
     val growthCurves: List<GrowthCurve> by lazy { load("growth_curves.json") }
 
+    val inns: List<Inn> by lazy { load("inns.json") }
     val land: Land by lazy { json.decodeFromString(readData("land.json")) }
 
     private val starterInventory: Map<String, List<StarterItem>> by lazy {

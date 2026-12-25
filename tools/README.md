@@ -23,3 +23,7 @@ tools/sim.sh serve
 ### When the fight rules change
 
 `GoldenFightsTest` replays 512 recorded fights and fails if any of them plays out differently. If you didn't mean to change the rules, it found a bug. If you did, the failure message says where the new recording is. Copy it over `engine/src/test/resources/golden/fights.txt`.
+
+## The economy: `economy.py`
+
+`python3 tools/economy.py` plays Bree-land from start to finish 400 times and prints how many visits it takes to reach each level, how much gets cooked, and what's left over. Use it before changing XP, how much a stop brings home, or what the garden grows. The top of the file says what it assumes.

@@ -73,7 +73,8 @@ data class PlaceDetail(
     val findName: String?,              // null until they've been there
     val quality: Grade?,                // what they'd bring home. Null until they know its weather
     val bestWeatherName: String?,       // null until they've learned it
-    val isAtItsBest: Boolean            // only true once they know its weather
+    val isAtItsBest: Boolean,           // only true once they know its weather
+    val betterPercent: Int              // the chance of one step better, from the gathering level
 )
 
 /** Morning, noon or evening: its weather, and where the player plans to be. */

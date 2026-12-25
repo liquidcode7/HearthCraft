@@ -20,6 +20,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -63,7 +64,7 @@ fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewM
     ) {
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            "Gold: $money",
+            "Coins: $money",
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.primary
         )
@@ -145,6 +146,12 @@ fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewM
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
+            Text(
+                "${viewModel.inn.name}: ${viewModel.inn.note}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(8.dp))
             preparedFood.forEach { food ->
                 Card(
                     modifier = Modifier
@@ -164,9 +171,24 @@ fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewM
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("×${food.quantity}", style = MaterialTheme.typography.bodyMedium)
                     }
+                    ServeRow(
+                        coinsEach = viewModel.inn.coins[food.grade],
+                        quantity = food.quantity,
+                        onServe = { viewModel.serve(food, it) }
+                    )
                 }
             }
         }
     }
+    }
+}
+
+@Composable
+private fun ServeRow(coinsEach: Int, quantity: Int, onServe: (count: Int) -> Unit) {
+    Row {
+        TextButton(onClick = { onServe(1) }) { Text("Serve one: $coinsEach") }
+        if (quantity > 1) {
+            TextButton(onClick = { onServe(quantity) }) { Text("Serve all: ${coinsEach * quantity}") }
+        }
     }
 }

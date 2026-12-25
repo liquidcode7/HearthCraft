@@ -106,7 +106,6 @@ class EncounterWorker @AssistedInject constructor(
                     player.discoverGrimoires(grimoires)
                 }
                 player.addCookingXp(PlayerRepository.XP_COOK_WIN)
-                player.addGatheringXp(PlayerRepository.XP_GATHER_WIN)
                 band.grantCombatXp(bandId, xp = 40)
                 recordRewards(bandId, money = money, ingredients = grantedIngredients, grimoires = grimoires, xp = 40)
                 "Mission Complete" to "${encounter.name} — your band has returned."

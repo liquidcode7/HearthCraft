@@ -52,7 +52,7 @@ class GardenWorker @AssistedInject constructor(
         val json = Json.encodeToString(items)
 
         val paid = growing.finishGrowing(slotId, id.toString(), json) {
-            player.addGatheringXp(PlayerRepository.XP_GATHER_SESSION)
+            player.addGatheringXp(PlayerRepository.XP_GATHER_HARVEST)
         }
         if (!paid) return Result.success()
 

@@ -396,6 +396,20 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20. The Barrow-w
 - Draughts work the same way: 2 of the remedy ingredient plus 1 staple. The field book hints at each one. A curious player can find Warmth before ever losing to the Barrow-wight.
 - It's a plain lookup table in the recipe data. No procedural recipes. Unused pairings leave room for more dishes later.
 
+### Serving the guests
+
+**[PROPOSED]** Wes likes this. Built for Bree-land.
+- Leveling takes more cooking than the company can eat. **Spare meals are served at the Prancing Pony,** for coins and a little cooking XP. Better food pays more.
+- Each zone has its own place to serve. The Forsaken Inn is the suggestion for the Lone-lands. The Trollshaws and Rivendell need theirs.
+- **Coins don't buy anything yet.** Fights pay far more coins than guests do, so balance the two once coins have a use.
+
+### How long Bree-land takes
+
+**[PROPOSED]** From `tools/economy.py`. About 60 visits, or two weeks at four a day. A visit is one full day out, about three pots and one fight.
+- Cooking, gathering and the company all reach level 10 near the end, at about visits 55, 57 and 63.
+- Superb opens around visit 11 and Pristine around visit 43, so Pristine is the reward for the last third.
+- A full day's finds make about three pots and a fight eats two. There's always enough, and never enough to stop gathering.
+
 ### Recipe count
 
 **[PROPOSED]** 17 in total. Rivendell adds none.
@@ -443,10 +457,10 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20. The Barrow-w
 - **Every stop brings home enough of that place's main ingredient for at least one pot.** Knowledge and weather change the quality, never whether you get it. No rare-drop rolls.
 - **Weather moves when the player does.** Coming home starts a new day with a new forecast. It never changes by the clock. Some place is always at its best, so there's always a good stop to make.
 - Knowing a place raises the quality you find there. Being there in its best weather raises it again. Cook level still limits the finished dish.
-  - A first trip finds Common. It's one step better if you've been before, one if it's the best weather, and one if the page is finished. So Pristine takes a finished page and the right day. There's no luck in it. (First guess.)
+  - A first trip finds Common. It's one step better if you've been before, one if it's the best weather, and one if the page is finished. So Pristine takes a finished page and the right day, or a bit of luck from the gathering level. (First guess.)
   - Each stop brings home 4. What a stop teaches already counts at the next one. (First guess.)
   - A place doesn't say what grows there until you've been, or what weather it likes until your second trip or your first find at its best.
-- The gathering level goes away. The field book replaces it.
+- **The gathering level stays** (Wes, 25 December 2026). Every stop pays gathering XP, and fights don't. Each level after the first adds a 4% chance that a stop's find is one step better than promised. The player sees the chance. It never makes a find worse.
 
 **[PROPOSED]** Bree-land's places:
 
@@ -612,6 +626,7 @@ Don't build this until Wes has played Bree-land and said it's fun.
 | The melee Fighter's name, people, personality, favorite food, and reason for leaving Bree. A placeholder stands in until then | Phase 6 |
 | How the Houses of Healing unlock, and how discovery and healing work there (section 10) | Phase 7 |
 | What the player character is called. Use "the provisioner" until then | Any time |
+| What coins are for | Before Phase 8 |
 | A real name for Dawnwort | Lone-lands |
 | What fatigue does | Trollshaws |
 | Rivendell's raids and boss | Rivendell |
@@ -620,7 +635,7 @@ Don't build this until Wes has played Bree-land and said it's fun.
 
 Keep the code or data, hide it from the player, and don't design for it.
 
-- **The Market and gold.** The Market is parked (DECIDED). It will have a use later, but there's no plan for it yet. **[PROPOSED]** Seeds are the only thing gold buys, so gold is hidden when the new garden arrives in Phase 5. Keep the saved field.
+- **The Market and gold.** The Market is parked (DECIDED). It will have a use later, but there's no plan for it yet. **[PROPOSED]** Gold is now called coins and stays visible, because guests pay in it (section 7). Seeds were the only thing it bought, and the new garden drops them.
 - **The Elf and Dwarf bands** (Mithlost and Undermarch), and the second-band unlock.
 - **Beleriand and Mormegil damage,** and other weaknesses by enemy type.
 - **Despair, disease and other wound types,** with their Radiance and Hale draughts. No zone in this version uses them.

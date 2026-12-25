@@ -329,7 +329,7 @@ private fun EncounterCard(
                 )
             }
             Text(
-                "Reward: ${encounter.rewardMoneyMin * encounter.rewardMultiplier}–${encounter.rewardMoneyMax * encounter.rewardMultiplier} gold",
+                "Reward: ${encounter.rewardMoneyMin * encounter.rewardMultiplier}–${encounter.rewardMoneyMax * encounter.rewardMultiplier} coins",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -806,7 +806,7 @@ private fun CombatReportCard(
                     Text("Rewards", style = MaterialTheme.typography.labelMedium)
                     Spacer(modifier = Modifier.height(4.dp))
                     if (report.moneyGranted > 0) {
-                        Text("+${report.moneyGranted} gold", style = MaterialTheme.typography.bodySmall)
+                        Text("+${report.moneyGranted} coins", style = MaterialTheme.typography.bodySmall)
                     }
                     grantedIngredients.forEach { (id, qty) ->
                         Text("+$qty ${ingredientName(id)}", style = MaterialTheme.typography.bodySmall)

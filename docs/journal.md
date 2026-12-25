@@ -10,7 +10,7 @@
 **Phase:** the redesign. Phases 0 to 4 are done: audit, documents, bug fixes, simulator, new ingredients and recipes, and food and stats.
 **What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden and healing still use the older rules. The database is at version 29, and old saves are wiped.
 **Known problems:** the Keeper's meal decides most fights and the other three matter much less. A band without its Captain never wins, so short-handed missions (Phase 6) need their own tuning. The Market can't be reached. Nothing since the July game has run on a phone or emulator.
-**Next:** the rest of Phase 5: the new garden, then hiding the Market, gold and the gathering level. The full order is in `docs/roadmap.md`.
+**Next:** the rest of Phase 5: the new garden. Check it with `python3 tools/economy.py`, which assumes the garden covers all the taters. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
@@ -34,6 +34,14 @@
 - The idea came from reading Idle Fantasy's code. Its trips are an hour long but you queue three and leave it alone, and you come home to a lot. What it lacks is any reason to know the land.
 
 **Decided (small choices, easy to change):** the steps from Common to Pristine, 4 a stop, and weather that never repeats twice running.
+
+**Built, Phase 5 part 2, the economy:**
+- `tools/economy.py` plays Bree-land 400 times and says how many visits everything takes.
+- Before: cooking hit level 10 at visit 17 of about 57, and Pristine opened at 13. After: level 10 at 55 and Pristine at 43. Cooking levels cost 95 where they cost 25.
+- A stop pays 10 gathering XP. Winning a fight no longer pays any. A garden bed pays 3.
+- Spare meals can be served at the Prancing Pony, from the Pantry. Without that, about 160 meals were left uneaten at the end.
+
+**Decided by Wes:** the gathering level stays, leveling should take more cooking than the fights use, spare meals go to the Pony for money, and each zone gets its own place to serve.
 
 **To watch:** a full day brings home 12 things. Only playing will say if that's too little or too much. In the design, the garden's growing times now count stops. They'll need tuning once it's built.
 

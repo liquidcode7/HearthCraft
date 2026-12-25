@@ -53,4 +53,12 @@ class CookingLevelCurveTest {
         val level = PlayerRepository.levelForTotalXp(Int.MAX_VALUE / 2, PlayerRepository.Track.COOKING)
         assertEquals(PlayerRepository.MAX_LEVEL, level)
     }
+
+    @Test
+    fun `reaching Pristine takes more pots than the fights along the way use up`() {
+        // The economy runs (tools/economy.py) reach level 9 after about 43 fights at two pots each.
+        val potsForFights = 43 * 2
+        val potsToPristine = PlayerRepository.totalXpForLevel(9, PlayerRepository.Track.COOKING) / PlayerRepository.XP_COOK
+        assertTrue("$potsToPristine pots", potsToPristine > potsForFights)
+    }
 }

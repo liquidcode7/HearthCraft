@@ -14,7 +14,7 @@ Rewritten 25 December 2026. `design/master-design.md` says what we're building. 
 | 4 | 3. Simulator | Medium | Done, 25 December 2026. `tools/sim.sh help` |
 | 5 | 2. Ingredients and recipes | Large | Done, 25 December 2026. Not yet tried on a phone |
 | 6 | 4. Food and stats | Medium | Done, 25 December 2026 |
-| 7 | 5. Gathering | Large | Under way. Places, weather and the field book are in. The garden, and hiding the Market and gold, are left |
+| 7 | 5. Gathering | Large | Under way. Places, weather, the field book, serving at the Pony and the leveling pace are in. The garden is left |
 | 8 | 6. Bree-land's fights (6a, 6b, 6c) | Very large | |
 | 9 | 7. Houses of Healing | Small to medium | |
 | 10 | 8. Stop and play | None | |
@@ -37,7 +37,7 @@ The simulator moved ahead of ingredients. It records how today's fights play bef
 
 **4. Food and stats.** Percentage food with caps, cook levels, Recipe Rank removed, the new stats, and the Captain's presence and healing. Quick retune of the Bree-land fights.
 
-**5. Gathering.** Places, weather, the field book and the garden, for Bree-land only. Hide the Market and gold.
+**5. Gathering.** Places, weather, the field book and the garden, for Bree-land only. Serving spare meals at the Pony, and the pace of leveling. The Market stays hidden.
 
 **6. Bree-land's fights,** in three playable parts:
 - **6a:** five-minute fights with live meters, the Light of the Eldar, the fight types, real draughts, cold and Warmth, going short-handed, and balancing. The odds label goes, and something replaces it.

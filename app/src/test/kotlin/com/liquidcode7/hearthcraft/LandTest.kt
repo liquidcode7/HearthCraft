@@ -7,6 +7,7 @@ import com.liquidcode7.hearthcraft.data.model.Ingredient
 import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.Stop
 import com.liquidcode7.hearthcraft.data.model.afterTrip
+import com.liquidcode7.hearthcraft.data.model.betterChance
 import com.liquidcode7.hearthcraft.data.model.dayLengthMs
 import com.liquidcode7.hearthcraft.data.model.dayOut
 import com.liquidcode7.hearthcraft.data.model.forecast
@@ -125,5 +126,25 @@ class LandTest {
     fun `a day only takes as long as its stops`() {
         assertEquals(land.minutesPerStop * 60_000L, dayLengthMs(land, stops = 1))
         assertEquals(land.minutesPerStop * 3 * 60_000L, dayLengthMs(land, stops = 3))
+    }
+
+    @Test
+    fun `a gathering level can only make a find better, one step at a time`() {
+        val stops = listOf(Stop("chetwood", "frost"))
+        assertEquals(Grade.COMMON, dayOut(land, stops, emptyMap(), betterChance = 0f).finds.single().grade)
+        assertEquals(Grade.FINE, dayOut(land, stops, emptyMap(), betterChance = 1f).finds.single().grade)
+    }
+
+    @Test
+    fun `nothing is ever better than Pristine`() {
+        val best = listOf(Stop("chetwood", chetwood.bestWeather))
+        val find = dayOut(land, best, mapOf("hog" to note(3, bestFinds = 3)), betterChance = 1f).finds.single()
+        assertEquals(Grade.PRISTINE, find.grade)
+    }
+
+    @Test
+    fun `a new gatherer gets no extra chance, and each level adds the same`() {
+        assertEquals(0f, betterChance(land, gatheringLevel = 1), 0.0001f)
+        assertEquals(land.betterChancePerLevel * 9, betterChance(land, gatheringLevel = 10), 0.0001f)
     }
 }

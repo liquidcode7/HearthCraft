@@ -165,6 +165,10 @@ class PlayerRepository @Inject constructor(
 
         fun pairing(lead: String, staple: String) = "$lead+$staple"
 
+        // Set with tools/economy.py so that cooking, gathering and the company all reach level 10
+        // at about the same time, and Pristine is the reward for the last third of a zone.
+        private const val COOK_LEVEL_COST = 95.0
+
         // Each zone covers this many cook levels.
         private const val LEVELS_PER_ZONE = 10
 
@@ -180,7 +184,7 @@ class PlayerRepository @Inject constructor(
                     // levels are slow. Each zone costs more than the one before.
                     val zone = (level - 1) / LEVELS_PER_ZONE + 1
                     val levelInZone = (level - 1) % LEVELS_PER_ZONE + 1
-                    (25.0 * zone * levelInZone.toDouble().pow(1.2)).roundToInt()
+                    (COOK_LEVEL_COST * zone * levelInZone.toDouble().pow(1.2)).roundToInt()
                 }
                 Track.GATHERING -> {
                     maxOf(1, (20.0 * level.toDouble().pow(1.35)).roundToInt())
@@ -235,8 +239,8 @@ class PlayerRepository @Inject constructor(
         const val XP_COOK              = 28   // any finished pot
         const val XP_COOK_DISCOVERY    = 56   // on top of that, for working out a new dish: worth two more pots
         const val XP_COOK_WIN          = 22   // provisioned a winning mission
-        const val XP_GATHER_SESSION    = 15   // one forage or farm/garden session
-        const val XP_GATHER_WIN        = 65   // your ingredient fed a winning mission
+        const val XP_GATHER_STOP       = 10   // each stop in a day out
+        const val XP_GATHER_HARVEST    = 3    // one garden bed. Small, because beds are quick and take no choosing yet
         const val XP_GATHER_DISCOVERY  = 20   // per newly discovered ingredient in a forage haul
 
         // XP awarded for Houses of Healing actions

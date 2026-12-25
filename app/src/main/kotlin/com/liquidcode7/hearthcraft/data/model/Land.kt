@@ -10,6 +10,7 @@ data class Land(
     val partsOfDay: List<String>,   // the player can make one stop in each
     val minutesPerStop: Int,
     val haul: Int,                  // how many each stop brings home
+    val betterChancePerLevel: Float,    // added by each gathering level after the first
     val weathers: List<Weather>,
     val places: List<Place>
 )
@@ -45,7 +46,7 @@ private const val TRIPS_TO_LEARN_WEATHER = 2
 val FieldNote.isComplete: Boolean get() = bestFinds >= FINDS_TO_FINISH
 
 /**
- * How good the find will be. There's no luck in it: one step up for having been here before,
+ * What the place promises, before the gathering level gets its chance to better it: one step up for having been here before,
  * one for its best weather, and one for a finished page.
  */
 fun qualityFound(place: Place, note: FieldNote?, weather: String): Grade {
@@ -73,13 +74,24 @@ fun forecast(land: Land, random: Random = Random.Default): List<String> {
 
 fun dayLengthMs(land: Land, stops: Int): Long = stops * land.minutesPerStop * 60_000L
 
+/** The chance that a stop's find is one step better than the place and weather promise. */
+fun betterChance(land: Land, gatheringLevel: Int): Float = (gatheringLevel - 1) * land.betterChancePerLevel
+
 /** Walks the stops in order. A page written at one stop already counts at the next. */
-fun dayOut(land: Land, stops: List<Stop>, pages: Map<String, FieldNote>): DayOut {
+fun dayOut(
+    land: Land,
+    stops: List<Stop>,
+    pages: Map<String, FieldNote>,
+    betterChance: Float = 0f,
+    random: Random = Random.Default
+): DayOut {
     val walked = stops.fold(DayOut(emptyList(), emptyMap())) { day, stop ->
         val place = land.places.first { it.id == stop.placeId }
         val page = day.pages[place.ingredientId] ?: pages[place.ingredientId]
+        val promised = qualityFound(place, page, stop.weather)
+        val grade = if (random.nextFloat() < betterChance) Grade.fromOrdinal(promised.ordinal + 1) else promised
         DayOut(
-            finds = day.finds + Find(place.ingredientId, qualityFound(place, page, stop.weather), land.haul),
+            finds = day.finds + Find(place.ingredientId, grade, land.haul),
             pages = day.pages + (place.ingredientId to afterTrip(place, page, stop.weather))
         )
     }

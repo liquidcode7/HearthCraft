@@ -2,6 +2,7 @@
   "partsOfDay": ["Morning", "Noon", "Evening"],
   "minutesPerStop": 10,
   "haul": 4,
+  "betterChancePerLevel": 0.04,
   "weathers": [
     { "id": "after_rain", "name": "After rain", "note": "Everything drips, and the ground is soft." },
     { "id": "dry_spell", "name": "Dry spell", "note": "Warm stone and dusty lanes." },

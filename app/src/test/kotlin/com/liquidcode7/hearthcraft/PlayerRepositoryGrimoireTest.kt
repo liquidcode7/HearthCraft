@@ -95,10 +95,11 @@ class FakePlayerStateDao : PlayerStateDao {
         flow.value = state
     }
 
+    override suspend fun addMoney(amount: Int) { state = state?.let { it.copy(money = it.money + amount) } }
+    override suspend fun addCookingXp(xp: Int) { state = state?.let { it.copy(cookingXp = it.cookingXp + xp) } }
+
     // Stubs for methods not under test.
-    override suspend fun addMoney(amount: Int) {}
     override suspend fun addGatheringXp(xp: Int) {}
-    override suspend fun addCookingXp(xp: Int) {}
     override suspend fun addHohXp(xp: Int) {}
     override suspend fun setHohLevel(level: Int) {}
     override suspend fun spendMoney(amount: Int): Int = 0
