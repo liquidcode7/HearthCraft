@@ -92,9 +92,11 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
                 selected = subTab == 1,
                 onClick = { viewModel.selectGatherSubTab(1) },
                 text = {
-                    BadgedBox(badge = {
-                        if (bedsReady > 0) Badge { Text(bedsReady.toString()) }
-                    }) { Text("Garden") }
+                    // Beside the word, because a badge with a number covers its last letter.
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Garden")
+                        if (bedsReady > 0) Badge(modifier = Modifier.padding(start = 4.dp)) { Text(bedsReady.toString()) }
+                    }
                 }
             )
             Tab(

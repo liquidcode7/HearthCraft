@@ -132,11 +132,13 @@ fun MissionsScreen(
         // ── Post-fight readout ─────────────────────────────────────────────
         if (combatReport != null) {
             val fought = encounters.find { it.encounterId == combatReport!!.encounterId }
+            val nameOf = { id: String -> members.find { it.memberId == id }?.name ?: id }
             CombatReportCard(
                 report = combatReport!!,
+                nameOf = nameOf,
                 type = fought?.stage?.objective ?: FightType.DEFEAT,
                 coldLines = listOfNotNull(
-                    coldReport(combatReport!!, fought?.stage?.cold ?: 0) { id -> members.find { it.memberId == id }?.name ?: id },
+                    coldReport(combatReport!!, fought?.stage?.cold ?: 0, nameOf),
                     fought?.coldClue?.takeIf { it.isNotEmpty() && !fought.knowsWarmth && combatReport!!.coldIds.isNotEmpty() }
                 ),
                 darkHourLine = darkHourLine(combatReport!!, bandViewModel::inspirationName),
@@ -147,6 +149,32 @@ fun MissionsScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
         }
+
+        // ── Encounter selection ────────────────────────────────────────────
+        Text("Encounters", style = MaterialTheme.typography.titleSmall)
+        Spacer(modifier = Modifier.height(6.dp))
+        if (unlockedEncounters.isEmpty()) {
+            Text(
+                "No encounters available yet. Level up your band.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            unlockedEncounters.forEach { enc ->
+                EncounterCard(
+                    encounter = enc,
+                    isSelected = enc.encounterId == selectedEncounter?.encounterId,
+                    chance = chance,
+                    readiness = readiness,
+                    onClick = { bandViewModel.selectEncounter(enc) }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+        HorizontalDivider()
+        Spacer(modifier = Modifier.height(16.dp))
 
         // ── Provisioning ────────────────────────────────────────────────────
         Text("Provisioning", style = MaterialTheme.typography.titleSmall)
@@ -202,32 +230,6 @@ fun MissionsScreen(
                     }
                 }
                 Spacer(modifier = Modifier.height(4.dp))
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-        HorizontalDivider()
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // ── Encounter selection ────────────────────────────────────────────
-        Text("Encounters", style = MaterialTheme.typography.titleSmall)
-        Spacer(modifier = Modifier.height(6.dp))
-        if (unlockedEncounters.isEmpty()) {
-            Text(
-                "No encounters available yet. Level up your band.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        } else {
-            unlockedEncounters.forEach { enc ->
-                EncounterCard(
-                    encounter = enc,
-                    isSelected = enc.encounterId == selectedEncounter?.encounterId,
-                    chance = chance,
-                    readiness = readiness,
-                    onClick = { bandViewModel.selectEncounter(enc) }
-                )
-                Spacer(modifier = Modifier.height(8.dp))
             }
         }
 
@@ -395,6 +397,7 @@ private fun BandReadyPanel(
 @Composable
 private fun CombatReportCard(
     report: CombatReport,
+    nameOf: (String) -> String,     // from a member's id
     type: FightType,
     coldLines: List<String>,    // who the cold got into, and what might have helped
     darkHourLine: String?,
@@ -468,7 +471,7 @@ private fun CombatReportCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            memberId.substringAfterLast("_").replaceFirstChar { it.titlecase() },
+                            firstName(nameOf(memberId)),
                             style = MaterialTheme.typography.labelSmall,
                             modifier = Modifier.width(64.dp)
                         )
@@ -489,14 +492,9 @@ private fun CombatReportCard(
                 Text(line, style = MaterialTheme.typography.bodySmall)
             }
 
-            // ── Keeper healing uptime ─────────────────────────────────────────
-            if (report.keeperHealUptime > 0 && healMap.isNotEmpty()) {
+            healingLine(healMap) { firstName(nameOf(it)) }?.let { line ->
                 Spacer(modifier = Modifier.height(10.dp))
-                val keeperHeal = healMap.values.sum()
-                Text(
-                    "Keeper: ${report.keeperHealUptime}% healing / ${100 - report.keeperHealUptime}% DPS  •  ${keeperHeal.toInt()} total healed",
-                    style = MaterialTheme.typography.labelSmall
-                )
+                Text(line, style = MaterialTheme.typography.bodySmall)
             }
 
             // ── Wound recap ───────────────────────────────────────────────────
@@ -518,7 +516,7 @@ private fun CombatReportCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            memberId.substringAfterLast("_").replaceFirstChar { it.titlecase() },
+                            firstName(nameOf(memberId)),
                             style = MaterialTheme.typography.labelSmall,
                             modifier = Modifier.weight(1f)
                         )
@@ -594,6 +592,13 @@ internal fun foundLine(report: CombatReport, ingredientName: (String) -> String)
 }
 
 /** What the Captain gave the others, and what losing him cost. Null when he wasn't there. */
+/** Who healed how much, most first. Null when nobody did. */
+internal fun healingLine(healing: Map<String, Float>, nameOf: (String) -> String): String? {
+    val healers = healing.filterValues { it >= 1f }.entries.sortedByDescending { it.value }
+    if (healers.isEmpty()) return null
+    return "Healing: ${namesTogether(healers.map { "${nameOf(it.key)} ${it.value.toInt()}" })}."
+}
+
 internal fun presenceLine(report: CombatReport): String? {
     if (report.presenceDamage <= 0f) return null
     val added = "The Captain's presence added ${report.presenceDamage.toInt()} damage to the others."

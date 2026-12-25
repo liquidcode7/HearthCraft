@@ -166,4 +166,14 @@ class MissionsScreenTest {
     fun `nothing is said when he wasn't there`() {
         assertEquals(null, presenceLine(report("VICTORY", 600)))
     }
+
+    @Test
+    fun `everyone who healed gets their own number`() {
+        val names = mapOf("cael" to "Cael", "aldric" to "Aldric")
+        assertEquals("Healing: Cael 599 and Aldric 206.", healingLine(mapOf("aldric" to 206.4f, "cael" to 599f, "mira" to 0f), names::getValue))
+        assertEquals(null, healingLine(mapOf("cael" to 0f), names::getValue))
+    }
+
+    @Test
+    fun `a fight uses first names`() = assertEquals("Borin", firstName("Borin Ironmantle"))
 }

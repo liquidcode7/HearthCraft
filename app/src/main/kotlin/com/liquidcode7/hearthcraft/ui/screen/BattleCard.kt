@@ -18,6 +18,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.data.model.FightType
@@ -40,6 +40,9 @@ import com.liquidcode7.hearthcraft.engine.perSecond
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
+
+/** Names in a fight have to fit beside a bar. */
+internal fun firstName(name: String): String = name.substringBefore(" ")
 
 /** A fight as it happens, or as it happened. Everything on it comes from the saved snapshots. */
 @Composable
@@ -89,13 +92,15 @@ internal fun BattleCard(
     }
     val snapshot: TickSnapshot? = snapshots.getOrNull(currentTick)
 
-    // The card goes dark for a moment when the fight is nearly lost.
+    // The card goes dark for a moment when the fight is nearly lost, and its text turns light so it can be read.
+    val isDark = snapshot?.darkHour == true
     val lit = MaterialTheme.colorScheme.primaryContainer
-    val background by animateColorAsState(if (snapshot?.darkHour == true) Color.Black.copy(alpha = 0.6f).compositeOver(lit) else lit, label = "Dark Hour")
+    val background by animateColorAsState(if (isDark) DARK_HOUR_COLOR else lit, label = "Dark Hour")
 
+    MaterialTheme(colorScheme = if (isDark) darkColorScheme() else MaterialTheme.colorScheme) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = background)
+        colors = CardDefaults.cardColors(containerColor = background, contentColor = MaterialTheme.colorScheme.onPrimaryContainer)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
@@ -154,7 +159,7 @@ internal fun BattleCard(
                     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                member.name,
+                                firstName(member.name),
                                 style = MaterialTheme.typography.labelSmall,
                                 modifier = Modifier.width(64.dp),
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -179,7 +184,7 @@ internal fun BattleCard(
                                     Text("STREAK", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
                                 }
                                 if (hasHot) {
-                                    Text("HOT", style = MaterialTheme.typography.labelSmall, color = Color(0xFF4CAF50))
+                                    Text("HEALING", style = MaterialTheme.typography.labelSmall, color = Color(0xFF4CAF50))
                                 }
                             }
                         }
@@ -214,7 +219,7 @@ internal fun BattleCard(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    member.name,
+                                    firstName(member.name),
                                     style = MaterialTheme.typography.labelSmall,
                                     modifier = Modifier.width(64.dp),
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -241,6 +246,7 @@ internal fun BattleCard(
                 }
             }
         }
+    }
     }
 }
 
@@ -321,6 +327,7 @@ internal fun HpBar(fraction: Float, color: Color, modifier: Modifier = Modifier)
     }
 }
 
+private val DARK_HOUR_COLOR = Color(0xFF16141C)
 private val INSPIRATION_COLOR = Color(0xFFFFC107)
 private val COLD_COLOR = Color(0xFF2196F3)
 private val LIGHT_COLOR = Color(0xFFFFE082)

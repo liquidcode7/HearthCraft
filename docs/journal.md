@@ -9,7 +9,7 @@
 
 **Phase:** the redesign. Phases 0 to 5 are built. Phase 6, Bree-land's fights, is under way.
 **What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony. Fights play at three times speed with live meters, and can be watched again. The Keeper heals from a light that runs out. The barrow is cold, and Warmth is a draught you brew. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The database is at version 35, and old saves are wiped.
-**Known problems:** going without the Keeper almost always loses. The Market can't be reached. Nothing since the July game has run on a phone or emulator.
+**Known problems:** going without the Keeper almost always loses. The Market can't be reached. The House of Healing has no back arrow, only the phone's own back.
 **Next:** Phase 6c: the break, the Barrow-blade and the Bree-land story. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
@@ -90,7 +90,17 @@
 
 **To watch:** a full day brings home 12 things. Only playing will say if that's too little or too much. In the design, the garden's growing times now count stops. They'll need tuning once it's built.
 
-**Not tested:** the new screens on a phone or emulator.
+**Played on a virtual Pixel 8:** a new game through gathering, cooking, a new dish, meals and a lost first fight, then the Barrow from a made-up level 8 save. The game never crashed. Force-stopping it finishes overdue timers on reopening.
+
+**Fixed from playing:**
+- Fights opened by the company's highest Vitality instead of their level, so the Barrow-wight opened at level 13 instead of 8. They now open at the level they were built for.
+- Text on the Dark Hour card was too dark to read.
+- Missions come before the meals, so the color is in view first.
+- The report gave all the healing to the Keeper, even the Captain's. Each healer now has their own number.
+- Home said "Ready to send" and "4 active" with everyone wounded.
+- First names in fights, "HEALING" instead of "HOT", the Garden badge covering its label, a gap above the Pantry, and small grammar slips.
+
+**Not tested:** on screen, any inspiration but the Black Arrow; the Garden badge after moving it; serving at the Pony; Wes's own phone. `keeperHealUptime` is still a column in the saved report but nothing shows it. Drop it the next time the database changes.
 
 ---
 

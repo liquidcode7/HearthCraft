@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,8 +38,10 @@ fun RecipeBookScreen(
     val left = viewModel.dishCount - knownDishes.size
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0),
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0),    // the main screen already leaves room for the status bar
                 title = { Text("Recipe Book") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

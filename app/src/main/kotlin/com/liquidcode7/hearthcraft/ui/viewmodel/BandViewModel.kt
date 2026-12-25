@@ -379,6 +379,9 @@ class BandViewModel @Inject constructor(
 /** "1 in 3 chance to bring home Athelas or a Brookcress cutting". */
 internal fun findLine(encounter: Encounter, possible: List<BattleFind>, nameOf: (String) -> String): String? {
     if (encounter.findOneIn <= 0 || possible.isEmpty()) return null
-    val names = possible.map { if (it.isCutting) "a ${nameOf(it.ingredientId)} cutting" else nameOf(it.ingredientId) }
-    return "1 in ${encounter.findOneIn} chance to bring home ${names.joinToString(" or ")}"
+    val names = possible.map { if (it.isCutting) withArticle("${nameOf(it.ingredientId)} cutting") else nameOf(it.ingredientId) }
+    val list = if (names.size == 1) names.single() else "${names.dropLast(1).joinToString(", ")} or ${names.last()}"
+    return "1 in ${encounter.findOneIn} chance to bring home $list"
 }
+
+private fun withArticle(noun: String): String = if (noun.first().lowercaseChar() in "aeiou") "an $noun" else "a $noun"

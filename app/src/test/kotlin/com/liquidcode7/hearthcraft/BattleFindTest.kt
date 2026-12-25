@@ -62,4 +62,10 @@ class BattleFindTest {
         val possible = listOf(BattleFind("athelas", isCutting = false), BattleFind("brookcress", isCutting = true))
         assertEquals("1 in 3 chance to bring home athelas or a brookcress cutting", findLine(marsh, possible) { it })
     }
+
+    @Test
+    fun `a long list of finds reads like a sentence`() {
+        val possible = listOf(BattleFind("athelas", false), BattleFind("pepper", false), BattleFind("athelas", true))
+        assertEquals("1 in 3 chance to bring home athelas, pepper or an athelas cutting", findLine(marsh, possible) { it })
+    }
 }

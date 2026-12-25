@@ -156,19 +156,7 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
-                    val memberLine = when {
-                        woundedCount > 0 -> "$aliveCount active · $woundedCount wounded"
-                        aliveCount > 0   -> "$aliveCount active"
-                        else             -> "Members not yet initialized"
-                    }
-                    Text(memberLine, style = MaterialTheme.typography.bodySmall)
-                    if (growingCount > 0) {
-                        Text(
-                            "$growingCount garden bed${if (growingCount > 1) "s" else ""} planted",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Text(companyLine(aliveCount, woundedCount), style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -194,6 +182,7 @@ fun HomeScreen(
                 icon = Icons.Filled.LocalDining,
                 statusLine = when {
                     anyCooking -> cookingName0 ?: cookingName1 ?: "Cooking"
+                    discoveredCount == 1 -> "1 recipe"
                     discoveredCount > 0 -> "$discoveredCount recipes"
                     else -> "Nothing cooking"
                 },
@@ -213,7 +202,7 @@ fun HomeScreen(
             NavCard(
                 label = "Missions",
                 icon = Icons.Filled.Flag,
-                statusLine = if (anyMissionActive) "In progress" else "Ready to send",
+                statusLine = missionsLine(anyMissionActive, aliveCount, woundedCount),
                 onClick = { onNavigate("missions") },
                 modifier = Modifier.weight(1f)
             )
@@ -335,4 +324,18 @@ private fun formatHomeMs(ms: Long): String {
     val m = total / 60
     val s = total % 60
     return "%d:%02d".format(m, s)
+}
+
+/** How many of the company could go out now. The wounded can't. */
+internal fun companyLine(alive: Int, wounded: Int): String = when {
+    alive == 0       -> "Members not yet initialized"
+    wounded == 0     -> "$alive ready"
+    wounded >= alive -> "All wounded"
+    else             -> "${alive - wounded} ready · $wounded wounded"
+}
+
+internal fun missionsLine(isOut: Boolean, alive: Int, wounded: Int): String = when {
+    isOut                         -> "In progress"
+    alive > 0 && wounded >= alive -> "Everyone is resting"
+    else                          -> "Ready to send"
 }
