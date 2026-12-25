@@ -175,6 +175,20 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - He can heal the whole band at once, for less each.
 - He can bring back someone who has gone down, 5 times per fight. These are his **pick-ups**.
 
+### The Light of the Eldar
+
+**[PROPOSED]** Wes wants this. Not built. It goes in with the five-minute fights in Phase 6 (section 4), because it was only tested at about that length. Until then the Keeper heals as described above.
+
+"Cael heals by giving of his own light. When he has given all he can, he can only fight."
+- He starts each fight with all his light. It doesn't come back by itself.
+- Healing takes light, point for point. Healing someone who's full takes none. Extra healing no longer becomes a shield.
+- Getting a fallen friend up takes about 10% of his starting light, and never less than the health it gives. This replaces the limit of 5 pick-ups.
+- About two thirds of his light is always there. Vitality raises the rest. Will makes his heals and attacks stronger but adds no light.
+- The Captain's heal drops to about a quarter of today's, so it can't make up for the limit.
+- **Tested against the Wolves:** stew and bannock were about equally good for Cael. When all his light came from Vitality, stew was the must-pick.
+- Laurelin's Grace would change to match: everyone who was out returns at 40% health with no wounds, his healing is doubled and takes no light for 30 seconds, and a third of his light returns (Wes settled the third). This changes a DECIDED line in section 5, so confirm it with Wes when we build it.
+- **Wording (settled by Wes):** he gives his light, and it fades. It is never burned, spent or consumed.
+
 ---
 
 ## 4. Fights

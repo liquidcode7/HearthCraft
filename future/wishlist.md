@@ -338,13 +338,9 @@ Once named, add per-band entries to `design/combat-model.md` and update `BandScr
 
 ## Fight ideas set aside, 25 December 2026
 Tested in a throwaway copy of the simulator, 256 meal plans each. Wes chose to leave the fights
-alone, build gathering, and play before going back to any of this.
+alone, build gathering, and play before going back to any of this. The Light of the Eldar was tested with these and is staying:
+it's in section 3 of the design doc.
 
-- **The Light of the Eldar.** Cael heals by giving his light, and it fades. When he has given all he
-  can, he can only fight. In a five-minute fight, with two thirds of his light fixed and one third
-  from Vitality, stew and bannock were equally good for him. With all of it from Vitality, stew was
-  the must-pick. Laurelin's Grace would bring back everyone who was out, and a third of his light.
-  The light is given and it fades. It is never burned, spent or consumed.
 - **Quarter-Will healing.** Three quarters of the Keeper's healing from skill, one quarter from fed
   Will. His meal stops deciding fights, but then no single meal matters much.
 - **The charge.** Enough damage in time breaks a big blow on everyone. Very touchy: slightly too hard

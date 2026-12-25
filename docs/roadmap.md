@@ -40,7 +40,7 @@ The simulator moved ahead of ingredients. It records how today's fights play bef
 **5. Gathering.** Places, weather, the field book and the garden, for Bree-land only. Hide the Market and gold.
 
 **6. Bree-land's fights,** in three playable parts:
-- **6a:** the fight types, real draughts, cold and Warmth, going short-handed, and balancing. The odds label goes, and something replaces it.
+- **6a:** five-minute fights with live meters, the Light of the Eldar, the fight types, real draughts, cold and Warmth, going short-handed, and balancing. The odds label goes, and something replaces it.
 - **6b:** Dark Hours and inspirations, and each character's page showing theirs.
 - **6c:** the break in the middle, and the Barrow-blade.
 - The Bree-land story goes in here too: the Pony, the night of the Black Riders, Butterbur's request.
