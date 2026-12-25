@@ -161,13 +161,15 @@ private fun JournalSection(title: String) {
 
 @Composable
 private fun DiscoveredRecipeRow(recipe: Recipe) {
+    val stat = recipe.primaryStat
+    val hazard = recipe.hazardEffect
     val effectLine = when {
-        recipe.primaryStat != null -> when (recipe.primaryStat) {
-            "mig" -> "Might"; "agi" -> "Agility"; "vit" -> "Vitality"; "wil" -> "Will"; else -> recipe.primaryStat
+        stat != null -> when (stat) {
+            "mig" -> "Might"; "agi" -> "Agility"; "vit" -> "Vitality"; "wil" -> "Will"; else -> stat
         }
-        recipe.hazardEffect != null -> when (recipe.hazardEffect) {
+        hazard != null -> when (hazard) {
             "warmth" -> "Warmth"; "alert" -> "Alert"; "hale" -> "Hale"
-            "potency" -> "Potency"; "radiance" -> "Radiance"; else -> recipe.hazardEffect
+            "potency" -> "Potency"; "radiance" -> "Radiance"; else -> hazard
         }
         else -> "Sustaining"
     }

@@ -370,16 +370,18 @@ private fun RecipeRow(
                             else MaterialTheme.colorScheme.surfaceVariant
         )
     ) {
+        val stat = recipe.primaryStat
+        val hazard = recipe.hazardEffect
         val statTag = when {
-            recipe.penalty && recipe.primaryStat != null ->
-                when (recipe.primaryStat) { "mig"->"−M"; "agi"->"−A"; "vit"->"−V"; "wil"->"−W"; else->"−" }
-            recipe.primaryStat != null ->
-                when (recipe.primaryStat) { "mig"->"M"; "agi"->"A"; "vit"->"V"; "wil"->"W"; else->recipe.primaryStat }
-            recipe.hazardEffect != null ->
-                when (recipe.hazardEffect) { "potency"->"P"; "hale"->"H"; "warmth"->"Warm"; "radiance"->"R"; "alert"->"Alt"; else->recipe.hazardEffect }
+            recipe.penalty && stat != null ->
+                when (stat) { "mig"->"−M"; "agi"->"−A"; "vit"->"−V"; "wil"->"−W"; else->"−" }
+            stat != null ->
+                when (stat) { "mig"->"M"; "agi"->"A"; "vit"->"V"; "wil"->"W"; else->stat }
+            hazard != null ->
+                when (hazard) { "potency"->"P"; "hale"->"H"; "warmth"->"Warm"; "radiance"->"R"; "alert"->"Alt"; else->hazard }
             else -> ""
         }
-        val isDraught = recipe.hazardEffect != null
+        val isDraught = hazard != null
         val tagColor = when {
             recipe.penalty -> MaterialTheme.colorScheme.error
             else -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -436,16 +438,17 @@ private fun RecipeDetailPanel(
     val currentRank = recipe.rankAt(recipe.resolvedRankOrdinal(cookingLevel))
     val gradeToUse = predictedGrade?.first ?: Grade.FINE
     val scaledBoost = (currentRank.primaryBoost * gradeMultiplier(gradeToUse)).roundToInt()
+    val hazard = recipe.hazardEffect
     val effectLine = when {
         recipe.penalty && statName != null -> "$statName $scaledBoost"
         recipe.primaryStat != null && statName != null -> "$statName +$scaledBoost"
-        recipe.hazardEffect != null -> when (recipe.hazardEffect) {
+        hazard != null -> when (hazard) {
             "warmth" -> "Warmth (cold resist)"
             "alert" -> "Alert (fatigue resist)"
             "hale" -> "Hale (disease resist)"
             "potency" -> "Potency (armor penetration)"
             "radiance" -> "Radiance (shadow resist)"
-            else -> recipe.hazardEffect
+            else -> hazard
         }
         else -> "Sustaining"
     }

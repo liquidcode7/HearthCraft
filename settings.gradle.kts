@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "HearthCraft"
 include(":app")
+include(":engine")

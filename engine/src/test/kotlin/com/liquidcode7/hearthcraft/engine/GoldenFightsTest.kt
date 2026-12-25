@@ -5,10 +5,6 @@ import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.GrievousWoundSpec
 import com.liquidcode7.hearthcraft.data.model.GrowthCurve
-import com.liquidcode7.hearthcraft.data.model.gradeMultiplier
-import com.liquidcode7.hearthcraft.data.model.growthCurveKeyForRole
-import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
-import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -35,41 +31,29 @@ class GoldenFightsTest {
     private val members: List<BandMember> = json.decodeFromString(text("band_members.json"))
     private val curves: List<GrowthCurve> = json.decodeFromString(text("growth_curves.json"))
 
-    private data class Plate(val stat: String, val boost: Int, val grade: Grade)
     private data class Plan(val name: String, val potency: Float, val restBonus: Float, val plateFor: (role: String, build: String) -> Plate?)
 
     private fun damagePlate(role: String, build: String) = Plate(
-        stat = when (role) { "warden" -> "mig"; "fighter" -> if (build == "melee") "mig" else "agi"; else -> "wil" },
-        boost = 2, grade = Grade.FINE
+        primaryStat = when (role) { "warden" -> "mig"; "fighter" -> if (build == "melee") "mig" else "agi"; else -> "wil" },
+        primaryBoost = 2, secondaryStat = null, secondaryBoost = 0, grade = Grade.FINE
     )
 
     private val plans = listOf(
         Plan("hungry", 0f, 1f) { _, _ -> null },
         Plan("damage", 0f, 1f, ::damagePlate),
         Plan("damage+draught+rested", STRONG_DRAUGHT, REST_BONUS, ::damagePlate),
-        Plan("vitality", STRONG_DRAUGHT, 1f) { _, _ -> Plate("vit", 4, Grade.PRISTINE) }
+        Plan("vitality", STRONG_DRAUGHT, 1f) { _, _ -> Plate("vit", 4, null, 0, Grade.PRISTINE) }
     )
 
     // No fight has wound types that need a roll, so give them some to cover that code too.
     private val woundSpecs = listOf(GrievousWoundSpec("physical", chance = 0.5f), GrievousWoundSpec("will", chance = 0.5f))
 
-    private fun party(bandId: String, level: Int, build: String, plan: Plan): List<MemberInput> {
-        val roleOrder = listOf("warden", "fighter", "keeper", "captain")
-        return members.filter { it.bandId == bandId }.sortedBy { roleOrder.indexOf(it.role.lowercase()) }.map { member ->
-            val curve = curves.find { it.role == growthCurveKeyForRole(member.role, build) }
-            val stats = memberStatsAtLevel(member, curve, level, build)
-            val plate = plan.plateFor(member.role.lowercase(), build)
-            fun bonus(stat: String) =
-                if (plate == null) 0f
-                else BandRepository.statBonusFor(stat, plate.stat, plate.boost, null, 0) * gradeMultiplier(plate.grade)
-            MemberInput(
-                id = member.id, role = member.role.lowercase(),
-                might = stats.might + bonus("mig"), agility = stats.agility + bonus("agi"),
-                vitality = stats.vitality + bonus("vit"), will = stats.will + bonus("wil"), fate = stats.fate,
-                draughtPotency = plan.potency, recoveryBuffMult = plan.restBonus
+    private fun party(bandId: String, level: Int, build: String, plan: Plan): List<MemberInput> =
+        partyOrder(members.filter { it.bandId == bandId }).map { member ->
+            memberInput(
+                member, curves, level, build, plan.plateFor(member.role.lowercase(), build), plan.potency, plan.restBonus
             )
         }
-    }
 
     // A readable summary, then a hash of everything the engine reported, every tick included.
     private fun describe(r: EncounterResult): String {

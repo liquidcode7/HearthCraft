@@ -1,4 +1,3 @@
-// app/src/test/kotlin/com/liquidcode7/hearthcraft/engine/OddsEstimatorTest.kt
 package com.liquidcode7.hearthcraft.engine
 
 import com.liquidcode7.hearthcraft.data.model.Stage

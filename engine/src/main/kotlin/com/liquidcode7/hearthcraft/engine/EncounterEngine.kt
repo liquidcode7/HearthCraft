@@ -7,17 +7,16 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
-// All constants must match tools/sim/run_sim.js exactly
 private const val PEN_SCALE    = 80f
 private const val RESCUE_CAP   = 5
 private const val WARD_CAP     = 3
 private const val GRIEVOUS     = 5
 private const val SHIELD_CAP_MUL = 10f   // shield cap = vitality × SHIELD_CAP_MUL — scales with Vitality like morale, so it stays meaningful at high level rather than a flat cap trivialized by growth
 private const val JITTER       = 0.10f
-private const val SHADOW_FLOOR = 0.55f   // matches run_sim.js — used when shadow encounters are added (V2)
+private const val SHADOW_FLOOR = 0.55f   // used when shadow encounters are added (V2)
 private const val SHADOW_RATE  = 0.0011f // per-tick stat drain per point of shadow severity (V2)
 
-// Keeper healing constants — must match tools/sim/run_sim.js exactly
+// Keeper healing constants
 private const val HOT_DURATION    = 8      // ticks per HoT application
 private const val HOT_HEAL_MUL    = 0.15f  // healPerTick = keeper.will × HOT_HEAL_MUL
 private const val TRIAGE_HP       = 0.25f  // triage fires when target hp < maxHp × TRIAGE_HP
@@ -30,12 +29,12 @@ private const val GROUP_HEAL_MUL  = 1.5f   // groupHeal per member = keeper.will
 // deliberately smaller/rarer than Keeper's kit (not a second healer). A single instant
 // heal on a cooldown rather than a multi-tick HoT — a per-tick trickle this small is
 // imperceptible, so it's delivered as one visible chunk instead. Free: firing this does
-// not consume Captain's DPS action for the tick. Must match tools/sim/run_sim.js exactly.
+// not consume Captain's DPS action for the tick.
 private const val CAPTAIN_HEAL_INTERVAL    = 12    // ticks between casts
 private const val CAPTAIN_HEAL_MUL         = 1.0f  // heal = captain.will × CAPTAIN_HEAL_MUL, delivered as a single burst
 private const val CAPTAIN_HEAL_FLASH_TICKS = 5     // ticks the heal badge stays visible after the instant burst (mirrors BLACK_ARROW_FLASH_TICKS/GRACE_FLASH_TICKS — same "one-shot effect, no natural window" precedent)
 
-// Streak constants — must match tools/sim/run_sim.js exactly
+// Streak constants
 private const val STREAK_K          = 0.002f // trigger prob per tick = fate × STREAK_K
 private const val STREAK_REFRACTORY = 20     // ticks before streak can re-trigger
 private const val STREAK_DURATION   = 5      // streak active ticks
@@ -110,7 +109,7 @@ object EncounterEngine {
         val rng = Random(seed)
         val physMit = stage.physMitPct / 100f
         // Draught is party-wide (docs/combat-model.md: "one draught choice per encounter, applied to all party members").
-        // All members receive the same value from BandRepository.memberInputsForBand — reading first() is safe.
+        // Everyone is given the same value, so reading first() is safe.
         val draughtPotency = members.firstOrNull()?.draughtPotency ?: 0f
         val effArmor = physMit * (1f - min(1f, draughtPotency / PEN_SCALE))
 
@@ -624,15 +623,13 @@ object EncounterEngine {
     private fun morale(m: MemberInput): Float = (30f + m.vitality * 32f).roundToInt().toFloat()
 
     // Captain damage-split constants — equal by design so the physical/magical split
-    // (physicalFraction, below) is purely stat-driven with no fixed lean. Must match
-    // tools/sim/run_sim.js exactly.
+    // (physicalFraction, below) is purely stat-driven with no fixed lean.
     private const val CAPTAIN_MIGHT_COEF = 2.0f
     private const val CAPTAIN_WILL_COEF  = 2.0f
 
     // Fighter damage constant — both builds (Ranged: Agility primary/Fate secondary;
     // Melee: Might primary/Fate secondary) share this single symmetric coefficient so
-    // their exact stat-mirror-image builds produce identical output. Must match
-    // tools/sim/run_sim.js exactly.
+    // their exact stat-mirror-image builds produce identical output.
     private const val FIGHTER_COEF = 2.33f
 
     internal fun rawDps(m: MemberInput): Float = when (m.role) {

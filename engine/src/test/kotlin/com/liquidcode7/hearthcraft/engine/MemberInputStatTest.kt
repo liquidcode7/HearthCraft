@@ -1,4 +1,4 @@
-package com.liquidcode7.hearthcraft.data.repository
+package com.liquidcode7.hearthcraft.engine
 
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.gradeMultiplier
@@ -10,22 +10,19 @@ class MemberInputStatTest {
 
     @Test
     fun `statBonus applies primary boost to matching stat`() {
-        val bonus = BandRepository.statBonusFor("mig", primaryStat = "mig", primaryBoost = 3,
-            secondaryStat = null, secondaryBoost = 0)
+        val bonus = Plate("mig", 3, null, 0, Grade.FINE).boostFor("mig")
         assertEquals(3f, bonus, 0.01f)
     }
 
     @Test
     fun `statBonus applies secondary boost to secondary stat`() {
-        val bonus = BandRepository.statBonusFor("vit", primaryStat = "mig", primaryBoost = 3,
-            secondaryStat = "vit", secondaryBoost = 1)
+        val bonus = Plate("mig", 3, "vit", 1, Grade.FINE).boostFor("vit")
         assertEquals(1f, bonus, 0.01f)
     }
 
     @Test
     fun `statBonus returns zero when stat is unrelated`() {
-        val bonus = BandRepository.statBonusFor("wil", primaryStat = "mig", primaryBoost = 3,
-            secondaryStat = null, secondaryBoost = 0)
+        val bonus = Plate("mig", 3, null, 0, Grade.FINE).boostFor("wil")
         assertEquals(0f, bonus, 0.01f)
     }
 
@@ -39,14 +36,13 @@ class MemberInputStatTest {
     @Test
     fun `grade bonus multiplies the authored boost`() {
         val authoredBoost = 3f
-        val effectiveBoost = authoredBoost * gradeMultiplier(Grade.SUPERB)
+        val effectiveBoost = Plate("mig", 3, null, 0, Grade.SUPERB).boostFor("mig")
         assertTrue("Superb grade should increase stat above authored boost", effectiveBoost > authoredBoost)
     }
 
     @Test
     fun `grade bonus does not apply when stat does not match`() {
-        val base = BandRepository.statBonusFor("wil", "mig", 3, null, 0)
+        val base = Plate("mig", 3, null, 0, Grade.PRISTINE).boostFor("wil")
         assertEquals(0f, base, 0.001f)
-        assertTrue(gradeMultiplier(Grade.PRISTINE) >= 0f)
     }
 }
