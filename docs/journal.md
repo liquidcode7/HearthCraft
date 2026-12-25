@@ -5,16 +5,44 @@
 
 ---
 
-## Current Status — July 5, 2026 (evening)
+## Current Status — 25 December 2026
 
-**Phase:** Men (Greycloaks) — navigation redesign complete, plus three follow-up passes on Wes's 04 Jul 2026 playtest audit: 4 quick-fixes (Session 21), "Combat Feel & Feedback" (Session 22), "Damage Types" (Session 23) — groups 1 and 2 of the 7-group audit sequence, both DONE. Kill-fights no longer show a countdown timer that gave away a pre-computed loss; wound recovery is 18min/30min with a live countdown on the House of Healing tab; post-fight recaps show a real Rewards section; and Keeper/Captain's magical damage now bypasses armor mitigation instead of being reduced like a sword swing, with named magic types (Light/Westernesse) and enemy-category tags (orc/dragon/shadow/wraith/nature) documented for the future gear/bane system.
-**What's working:** Full loop verified end-to-end via build + tests (still not manually verified on-device — no emulator in the CLI environment, flagged consistently across recent sessions). DB now at v20. No schema change this session (damage types is pure engine logic + one inert data field).
-**What's not wired yet:** Bio-stage triggers, `grievousWoundSpecs`, Lone-Lands unlock trigger, balance sim vs. Men encounters (all long-standing — the damage-type change is a real buff to Keeper/Captain against armored encounters, making a balance-sim pass more relevant than before, but re-tuning is explicitly deferred to group #6). The full ordered list of the 5 remaining audit sub-project groups (live combat visibility, content pass, Kitchen/Pantry UX, economy pass, gear system) — with what's done and what's next — is now written down at the bottom of `docs/superpowers/plans/2026-07-04-audit-quick-fixes.md` ("Roadmap: the 7 sub-project groups"), not just in conversation. `contemplative_tea` (Mithlost) still has its T1 dual-stat issue, deferred to the eventual Elves redesign.
-**Next session:** Group #3, Live combat visibility (DPS/heal bars during the fight, colored by damage type) — now unblocked since damage types (group #2) is done. See the Roadmap section in `docs/superpowers/plans/2026-07-04-audit-quick-fixes.md` for the full remaining order and reasoning.
-**Open questions:** Player title (still TBD). Exact Lone-Lands unlock trigger. `DatabaseModule.kt`'s `fallbackToDestructiveMigration(true)` (pre-existing risk, still not addressed). Does the T1-single-stat rule (§8.2) apply to draughts, or are draughts exempt? (`contemplative_tea` still unresolved, low priority — parked band.)
-**CLI build note:** `./gradlew` needs `export JAVA_HOME=/usr/share/pycharm/jbr` (no system JDK on PATH by default). Confirmed working for full `./gradlew build` including lint + unit tests, both in a worktree (after copying `local.properties` in — not tracked by git) and on the main checkout.
+**Phase:** the redesign. The audit (Phase 0) and documents (Phase 1) are done. No game code has changed yet.
+**What the app does today:** the July game. You can gather, grow, cook, send a band, watch the fight and read the report. It still has the choice of peoples, tiers, grimoires, Recipe Rank and 163 ingredients. The database is at version 22.
+**Known problems:** 11 bugs and the data problems are listed in `docs/redesign-audit.md`. The Market can't be reached, and the Wolf-Master can't be beaten at his level. The app hasn't been checked on a phone or emulator recently.
+**Next:** the bug fixes, then the simulator. The full order is in `docs/roadmap.md`.
+**Open questions:** section 13 of `design/master-design.md`. The first one needed is the melee Fighter's name and basics, by Phase 2.
+**Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
+
+## Session 24 — 25 December 2026
+**Redesign: audit answered, documents rewritten**
+
+**What was built (documents only):**
+- `design/master-design.md` rewritten to hold the whole redesign. `docs/roadmap.md` replaced. `README.md` rewritten and `docs/parked_topics.md` trimmed.
+- Settled or ruled-out ideas removed from `future/wishlist.md`: the tone question, the hired burglar, the old discovery engine, the second-band popup, F-Droid and online trading.
+- All 44 old plans and specs marked superseded. `LICENSE` added. `.kotlin/` ignored.
+
+**Decided by Wes:**
+- The player picks a melee or ranged Fighter, and they are two different people. The melee one uses Might and has Bullroarer's Five-Iron. Mira is the ranged one, with Black Arrow.
+- No limit on Dark Hours. With four people, only three can come before the first inspiration pops, so the overall chance stays under 80%.
+- Removing the odds label is fine. How to show a fight's difficulty is for later.
+- Keep moving, and make changes while building and testing instead of reviewing every document first.
+
+**Assumed:** the audit's other 12 picks, which Wes didn't comment on. They're marked PROPOSED.
+
+**What's next:** the bug fixes, once Wes says go.
+
+## Catch-up — 5 to 13 July 2026
+Written later, from the git log and the old roadmap in `docs/superpowers/plans/2026-07-04-audit-quick-fixes.md`.
+
+- Live damage and healing bars during fights.
+- Journal and battle report text rewritten.
+- Captain and Fighter rebalanced. The Captain got a burst heal. The goblins became a hard armor check.
+- Kitchen and Pantry got filters and sorting.
+- Recipe Rank added, cook level cap raised to 100, database moved to version 22.
+- Work stopped partway through the economy pass. The redesign replaces what was left of it.
 
 ## Session 22 — July 5, 2026
 **Combat Feel & Feedback: kill-fight timer removal, wound recovery correction + visibility, post-fight rewards summary**

@@ -1,6 +1,8 @@
 # HearthCraft — Wishlist
 
 > Ideas and deferred features. Add freely.
+>
+> Most of these were written before the December 2026 redesign and use its old names and systems. Check an idea against `design/master-design.md` before building on it.
 
 ---
 
@@ -19,13 +21,6 @@
   The stats exist — they just aren't shown beautifully yet. This is the screen
   that makes the band feel alive.
 
-- **Second-band unlock popup** — when the player's cooking level reaches the
-  threshold (currently 6), fire a one-time celebration dialog naming the newly
-  unlocked company and briefly explaining the band switcher. The switcher itself
-  already exists; this is the moment that teaches the player it appeared.
-  Requires a "has seen unlock notification" flag in PlayerState so it only fires
-  once.
-
 - **Band management as a second pillar** — the game currently has deep
   player-side systems (gathering, cooking, provisioning) but a thin band
   side (pick food, send, wait). Band management needs equal weight:
@@ -39,11 +34,6 @@
   ingredients and eventually potions. Low levels: infusions and enhancers.
   High levels: potions that unlock unusual mission types the band couldn't
   otherwise attempt.
-
-- **Recipe discovery engine** — combinatorial experimentation system.
-  Player combines ingredients, some combinations produce discoveries,
-  failed experiments consume ingredients. Discoveries are permanent.
-  The recipe book becomes earned knowledge rather than a given list.
 
 - **Elite and rare ingredient tiers** — high-level gathering unlocks
   ingredients not available any other way. Maxed gardener grows things
@@ -111,10 +101,6 @@
   is basically a Hobbit. There is something to this.
 
 ## Recipe Discovery and Alchemy
-
-- **Ingredient combination interface** — how many slots does the experimentation
-  screen have? What does a failed experiment feel like vs. a discovery moment?
-  Design this before building the recipe discovery engine.
 
 - **Alchemy discovery system** — does Alchemy have its own combinatorial
   discovery mechanic, or are recipes level-gated (unlock at tier N)? The cooking
@@ -200,12 +186,6 @@ a fixed offset.
 - **Forgejo migration** — move repo from GitHub to self-hosted Forgejo
   when convenient. Trivial git remote swap, no rush.
 
-- **F-Droid submission** — submit to F-Droid once stable.
-
-- **Multiplayer ingredient trading** — if the game ever goes online,
-  players of different bands trade region-exclusive ingredients.
-  Noted as a natural mechanic, not a planned feature.
-
 ---
 
 ## Combat Role Subtype Design
@@ -273,33 +253,6 @@ not raw power that makes one band strictly better.
 
 ---
 
-## Burglar — Open Design Questions
-
-The settled mechanic is in `design/design.md`. These are the unresolved threads:
-
-- **5th role or party-of-5?** Is the burglar a 5th role that sits in a fixed
-  party-of-5, or does party composition change (field-4-from-5 roster, meaning
-  you can send the burglar out without a standard role)? Combat model currently
-  assumes four fixed roles. Decide before building the burglar.
-- **Avoidance scaling:** flat, or does it scale with provisioning? (Keeps it
-  inside the "food is the source of power" spine if so.)
-- **Gleaning timing:** continuous through the fight (race to bank the haul
-  while the party is whole — more like actual burgling) vs end-of-fight payout
-  (late exposure threatens the whole haul — more brutal). Continuous is the
-  current lean.
-- **Courtship vs purchase:** making "permanent recruit" feel earned vs bought.
-  Stronger version — you recruit a burglar you've *already hired repeatedly*;
-  the specific hobbit who has ridden along on enough jobs and eaten enough of
-  your cooking decides to stay. Needs a small tracking system; real scope
-  question.
-- **Hireable master burglar:** originally raised as a possible named late-game
-  acquisition — a renowned burglar hobbit, a cut above the inn-door hires.
-  Partly absorbed into the hire→recruit arc but the "esteemed / master" variant
-  (distinct from repeated inn hiring) is still on the table. Decide inside the
-  full burglar design.
-
----
-
 ## Inspiration Stat-Scaling (optional knob — not decided)
 
 An optional variant for Black Arrow and Bullroarer's Five-Iron: let the resolve
@@ -332,18 +285,7 @@ Before the campaign encounter ladder is locked:
 
 ---
 
-## Narrative Tone Fork (open — decide before content pass)
-
-Tolkien holds both registers:
-- **Cozy and humane** — warmth against a hard world; the hearth as answer to
-  the dark.
-- **Quietly tragic** — the Long Defeat; sustaining an effort that may not be
-  won; grief carried without complaint.
-
-Which is *dominant* changes how all narrative reads. Decide before the narrative
-content pass begins. See `design/voice-tone.md` for more detail.
-
----
+## Battlegrounds rules
 
 These rules must be honored when the Battlegrounds endgame mode is eventually built.
 
@@ -382,7 +324,7 @@ Full Battlegrounds design: `design/battlegrounds.md` and `design/battlegrounds-r
 dead columns — the Discover-tab experiment mechanic and its `FoodHintsCard` hint were both
 removed (04 Jul 2026 audit), taking their only readers/writers with them. The columns still
 exist (defaulting `false`, never touched) because dropping them requires a real Room
-migration in this project (explicit `Migration`s through v19, no destructive fallback), and
+migration in this project, and
 that wasn't worth doing for two dead booleans in isolation. Batch dropping both columns into
 the next migration that already needs a schema version bump for something else. While in
 there, also delete `PlayerRepository.markHintsSeen()` and `markExperimentHintSeen()` —
