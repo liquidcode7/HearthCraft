@@ -100,7 +100,9 @@
 - Home said "Ready to send" and "4 active" with everyone wounded.
 - First names in fights, "HEALING" instead of "HOT", the Garden badge covering its label, a gap above the Pantry, and small grammar slips.
 
-**Decided by Wes:** the Barrow-wight pays 300 to 400 gold instead of 2,400 to 3,200.
+**Decided by Wes:** the Barrow-wight pays 300 to 400 gold instead of 2,400 to 3,200. Serving food should be worth it for the XP.
+- A plate pays 12 cooking XP instead of 6, and the hungry guest 50 instead of 30. A cooking level costs 150 instead of 125, so the game isn't shorter.
+- Visits to cooking level 10: 50 for someone who serves everything (was 51), and 82 for someone who never serves (was 69).
 
 **Not tested:** on screen, any inspiration but the Black Arrow; the Garden badge after moving it; serving at the Pony; Wes's own phone. `keeperHealUptime` is still a column in the saved report but nothing shows it. Drop it the next time the database changes.
 

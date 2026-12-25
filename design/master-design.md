@@ -422,8 +422,8 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 ### Serving the guests
 
 **[PROPOSED]** Wes likes this. Built for Bree-land.
-- Leveling takes more cooking than the company can eat. **Spare meals are served at the Prancing Pony,** for gold and a little cooking XP. Better food pays more.
-- **The hungry guest** (Wes agreed to try it). One guest at a time is hungry for one dish. Serving it pays 3 times the gold and 30 cooking XP, where an ordinary plate pays 6 XP. (First guess.)
+- Leveling takes more cooking than the company can eat. **Spare meals are served at the Prancing Pony,** for gold and cooking XP. Better food pays more gold. The XP is the real reason to serve (Wes, 25 December 2026).
+- **The hungry guest** (Wes agreed to try it). One guest at a time is hungry for one dish. Serving it pays 3 times the gold and 50 cooking XP, where an ordinary plate pays 12 XP. (First guess.)
   - They only ask for dishes the player knows, and never the same one twice running if there's a choice.
   - They wait as long as it takes. The next one comes in when the player gets home from a day out.
   - It's there so the player has a reason to cook more than the few dishes that suit the company best. Keep it to one guest: no order board, reputation or guest quests.

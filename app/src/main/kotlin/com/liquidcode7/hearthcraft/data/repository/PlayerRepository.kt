@@ -210,7 +210,7 @@ class PlayerRepository @Inject constructor(
 
         // Set with tools/economy.py so that cooking, gathering and the company all reach level 10
         // at about the same time, and Pristine is the reward for the last third of a zone.
-        private const val COOK_LEVEL_COST = 125.0
+        private const val COOK_LEVEL_COST = 150.0
 
         // Each zone covers this many cook levels.
         private const val LEVELS_PER_ZONE = 10

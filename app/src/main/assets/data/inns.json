@@ -5,9 +5,9 @@
     "region": "Bree-land",
     "note": "Whatever the company doesn't eat, the common room will.",
     "gold": [1, 2, 3, 5, 8],
-    "cookXp": 6,
+    "cookXp": 12,
     "guestGoldTimes": 3,
-    "guestCookXp": 30,
+    "guestCookXp": 50,
     "guestPractice": 10,
     "guests": [
       "A dwarf bound for the Blue Mountains",

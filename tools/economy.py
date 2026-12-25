@@ -27,7 +27,7 @@ GARDEN = json.loads((DATA / "garden.json").read_text())
 PONY = json.loads((DATA / "inns.json").read_text())[0]
 
 # --- THE GAME (PlayerRepository.kt, CombatLeveling.kt, QualityUtils.kt) ---
-COOK_LEVEL_COST, COOK_CURVE = 125, 1.2
+COOK_LEVEL_COST, COOK_CURVE = 150, 1.2
 GATHER_LEVEL_COST, FIGHT_LEVEL_COST, SLOW_CURVE = 20, 20, 1.35
 XP_POT, XP_COOK_WIN, XP_STOP, XP_FIGHT_WIN = 28, 22, 10, 40
 SUPERB_LEVEL, PRISTINE_LEVEL = 5, 9
