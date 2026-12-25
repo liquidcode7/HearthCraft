@@ -18,6 +18,7 @@ import com.liquidcode7.hearthcraft.data.model.dayOut
 import com.liquidcode7.hearthcraft.data.model.forecast
 import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
+import com.liquidcode7.hearthcraft.data.repository.InnRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
 import dagger.assisted.Assisted
@@ -34,7 +35,8 @@ class GatheringWorker @AssistedInject constructor(
     private val gameData: GameDataRepository,
     private val player: PlayerRepository,
     private val sessions: SessionRepository,
-    private val fieldBook: FieldBookRepository
+    private val fieldBook: FieldBookRepository,
+    private val guests: InnRepository
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -49,6 +51,7 @@ class GatheringWorker @AssistedInject constructor(
         val paid = sessions.finishForage(id.toString(), Json.encodeToString(harvest)) {
             fieldBook.write(day.pages.values)
             player.startNewDay(forecast(gameData.land))
+            guests.welcomeGuest(gameData.inns.first(), gameData.recipes)
             player.addGatheringXp(PlayerRepository.XP_GATHER_STOP * stops.size)
         }
         if (paid) notify("You're home", "Tap to see what you found.", NOTIFICATION_ID)

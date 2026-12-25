@@ -4,10 +4,11 @@
 Run it with: python3 tools/economy.py
 
 One "visit" is a player opening the app once: collect the finds, cook, send the company
-to a fight, serve the spare meals, and go out again.
+to a fight, serve the hungry guest and the spare meals, and go out again.
 
 What it assumes, so don't trust it for exact numbers:
 - The garden covers all the taters.
+- The player knows all four dishes from the start, and cooks what the guest wants if they can.
 - A win depends only on how good the food is. Fine and Pristine come from the fight
   simulator. The other chances are guesses.
 - After a loss, the company sits out one visit.
@@ -24,7 +25,7 @@ LAND = json.loads((DATA / "land.json").read_text())
 PONY = json.loads((DATA / "inns.json").read_text())[0]
 
 # --- THE GAME (PlayerRepository.kt, CombatLeveling.kt, QualityUtils.kt) ---
-COOK_LEVEL_COST, COOK_CURVE = 95, 1.2
+COOK_LEVEL_COST, COOK_CURVE = 115, 1.2
 GATHER_LEVEL_COST, FIGHT_LEVEL_COST, SLOW_CURVE = 20, 20, 1.35
 XP_POT, XP_COOK_WIN, XP_STOP, XP_FIGHT_WIN = 28, 22, 10, 40
 SUPERB_LEVEL, PRISTINE_LEVEL = 5, 9
@@ -32,6 +33,7 @@ FINE, SUPERB, PRISTINE = 2, 3, 4
 
 # --- THE PLAYER ---
 WIN_CHANCE = [0.30, 0.52, 0.70, 0.80, 0.91]     # Crude to Pristine
+DISHES = ["hog", "hedgerow_berry", "brookcress", "taters"]      # one dish for each main ingredient
 LEADS = ["hog", "hedgerow_berry", "brookcress", "brookcress"]   # what the best meal plan needs
 MOST_POTS = 4               # two cooking slots, filled twice
 MEALS_TO_KEEP = 4           # one fight's worth. The rest go to the Pony
@@ -54,13 +56,26 @@ def best_first(pile):
     return next(quality for quality in range(PRISTINE, -1, -1) if pile[quality])
 
 
-def play(rng, haul, cook_cost, cooks_extra, stops_a_visit, serves_guests):
+def total(meals):
+    return sum(map(sum, meals.values()))
+
+
+def take(meals, best):
+    """Takes the best or worst plate of any dish, and says how good it was."""
+    order = range(PRISTINE, -1, -1) if best else range(5)
+    quality, dish = next((q, d) for q in order for d in meals if meals[d][q])
+    meals[dish][quality] -= 1
+    return quality
+
+
+def play(rng, haul, cook_cost, cooks_extra, stops_a_visit, serves_spares, serves_guest):
     stock = {k: [0] * 5 for k in BEST_WEATHER}
     trips = dict.fromkeys(BEST_WEATHER, 0)
     best_finds = dict.fromkeys(BEST_WEATHER, 0)
-    meals = [0] * 5
+    meals = {dish: [0] * 5 for dish in DISHES}
+    wanted, guest_waiting, guests_fed = rng.choice(DISHES), True, 0
     cook_xp = gather_xp = fight_xp = 0
-    pots = fights = coins = eaten = pristine_eaten = resting = turn = 0
+    pots = fights = gold = eaten = pristine_eaten = resting = turn = 0
     reached = {}
 
     for visit in range(1, LONGEST + 1):
@@ -79,14 +94,20 @@ def play(rng, haul, cook_cost, cooks_extra, stops_a_visit, serves_guests):
             best_finds[find] += caught
             gather_xp += XP_STOP
 
+        # Someone new sits down when the player gets home, if the chair is empty.
+        if not guest_waiting:
+            wanted, guest_waiting = rng.choice([d for d in DISHES if d != wanted]), True
+
         # The kitchen.
         cook_level = level(cook_xp, cook_cost, COOK_CURVE)
         ceiling = FINE + (cook_level >= SUPERB_LEVEL) + (cook_level >= PRISTINE_LEVEL)
         for _ in range(MOST_POTS):
-            if not cooks_extra and sum(meals) >= MEALS_TO_KEEP:
+            if not cooks_extra and total(meals) >= MEALS_TO_KEEP:
                 break
             order = [LEADS[(turn + i) % len(LEADS)] for i in range(len(LEADS))]
-            lead = next((k for k in order if sum(stock[k]) >= 2), None)
+            if serves_guest and guest_waiting and not sum(meals[wanted]):
+                order = [wanted] + order
+            lead = next((k for k in order if k == "taters" or sum(stock[k]) >= 2), None)
             if lead is None or any(sum(pile) == 0 for pile in stock.values()):
                 break
             turn += 1
@@ -97,19 +118,26 @@ def play(rng, haul, cook_cost, cooks_extra, stops_a_visit, serves_guests):
                     stock[kind][quality] -= 1
                     used[kind] = min(quality, used.get(kind, PRISTINE))
             taters = min(ceiling, SUPERB)
-            total = used[lead] * 2 + sum(q for k, q in used.items() if k != lead) + taters
-            meals[min(int(total / 5 + 0.5), ceiling)] += 2
+            used["taters"] = taters
+            points = sum(used.values()) + used[lead]     # the main ingredient counts double
+            meals[lead][min(int(points / 5 + 0.5), ceiling)] += 2
             cook_xp += XP_POT
             pots += 1
+
+        # The guest, as long as the company still gets fed.
+        if serves_guest and guest_waiting and sum(meals[wanted]) and total(meals) > MEALS_TO_KEEP:
+            worst = next(q for q in range(5) if meals[wanted][q])
+            meals[wanted][worst] -= 1
+            gold += PONY["gold"][worst] * PONY["guestGoldTimes"]
+            cook_xp += PONY["guestCookXp"]
+            guest_waiting = False
+            guests_fed += 1
 
         # The fight.
         if resting:
             resting -= 1
-        elif sum(meals) >= 4:
-            plates = []
-            for _ in range(4):
-                plates.append(best_first(meals))
-                meals[plates[-1]] -= 1
+        elif total(meals) >= 4:
+            plates = [take(meals, best=True) for _ in range(4)]
             fights += 1
             eaten += 4
             pristine_eaten += plates.count(PRISTINE)
@@ -120,10 +148,8 @@ def play(rng, haul, cook_cost, cooks_extra, stops_a_visit, serves_guests):
                 resting = 1
 
         # The Pony gets the worst of what's spare.
-        while serves_guests and sum(meals) > MEALS_TO_KEEP:
-            worst = next(q for q in range(5) if meals[q])
-            meals[worst] -= 1
-            coins += PONY["coins"][worst]
+        while serves_spares and total(meals) > MEALS_TO_KEEP:
+            gold += PONY["gold"][take(meals, best=False)]
             cook_xp += PONY["cookXp"]
 
         cook_level = level(cook_xp, cook_cost, COOK_CURVE)
@@ -139,23 +165,27 @@ def play(rng, haul, cook_cost, cooks_extra, stops_a_visit, serves_guests):
         if len(reached) == 5:
             break
 
-    return {**reached, "pots": pots, "fights": fights, "coins": coins, "meals left": sum(meals),
+    return {**reached, "pots": pots, "fights": fights, "gold": gold, "guests fed": guests_fed, "meals left": total(meals),
             "raw left": sum(map(sum, stock.values())), "pristine %": 100 * pristine_eaten / max(eaten, 1)}
 
 
-def show(title, haul=LAND["haul"], cook_cost=COOK_LEVEL_COST, cooks_extra=True, stops_a_visit=3, serves_guests=True):
-    runs = [play(random.Random(seed), haul, cook_cost, cooks_extra, stops_a_visit, serves_guests)
+def show(title, haul=LAND["haul"], cook_cost=COOK_LEVEL_COST, cooks_extra=True, stops_a_visit=3, serves_spares=True,
+         serves_guest=True):
+    runs = [play(random.Random(seed), haul, cook_cost, cooks_extra, stops_a_visit, serves_spares, serves_guest)
             for seed in range(PLAYTHROUGHS)]
     middle = {name: round(median(run.get(name, LONGEST) for run in runs)) for name in
-              ("superb", "pristine", "cook", "gather", "band", "pots", "fights", "meals left", "raw left", "coins", "pristine %")}
+              ("superb", "pristine", "cook", "gather", "band", "pots", "fights", "meals left", "raw left", "gold", "guests fed",
+               "pristine %")}
     print(f"{title:32}" + "".join(f"{value:>11}" for value in middle.values()))
 
 
 if __name__ == "__main__":
     print(" " * 32 + "".join(f"{h:>11}" for h in (
-        "Superb", "Pristine", "cook 10", "gather 10", "band 10", "pots", "fights", "meals left", "raw left", "coins", "Pristine %")))
+        "Superb", "Pristine", "cook 10", "gather 10", "band 10", "pots", "fights", "meals left", "raw left", "gold", "guests fed",
+        "Pristine %")))
     show("The game as it is")
-    show("Never serves guests", serves_guests=False)
+    show("Ignores the hungry guest", serves_guest=False)
+    show("Serves nobody at all", serves_guest=False, serves_spares=False)
     show("Cooks only what's needed", cooks_extra=False)
     show("Two stops a visit", stops_a_visit=2)
     show("One more from every stop", haul=LAND["haul"] + 1)

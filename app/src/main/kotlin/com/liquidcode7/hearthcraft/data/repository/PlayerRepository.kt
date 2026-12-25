@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.HungryGuest
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.db.dao.PlayerStateDao
@@ -29,6 +30,17 @@ class PlayerRepository @Inject constructor(
     suspend fun startNewDay(forecast: List<String>) {
         val state = dao.get() ?: return
         dao.upsert(state.copy(forecast = forecast.joinToString(",")))
+    }
+
+    suspend fun seatGuest(guest: HungryGuest) {
+        val state = dao.get() ?: return
+        dao.upsert(state.copy(guestName = guest.name, guestDishId = guest.dishId))
+    }
+
+    /** Empties the chair, but remembers the dish so the next guest wants something else. */
+    suspend fun guestLeaves() {
+        val state = dao.get() ?: return
+        dao.upsert(state.copy(guestName = ""))
     }
 
     suspend fun addMoney(amount: Int) = dao.addMoney(amount)
@@ -167,7 +179,7 @@ class PlayerRepository @Inject constructor(
 
         // Set with tools/economy.py so that cooking, gathering and the company all reach level 10
         // at about the same time, and Pristine is the reward for the last third of a zone.
-        private const val COOK_LEVEL_COST = 95.0
+        private const val COOK_LEVEL_COST = 115.0
 
         // Each zone covers this many cook levels.
         private const val LEVELS_PER_ZONE = 10

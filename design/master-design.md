@@ -399,15 +399,19 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20. The Barrow-w
 ### Serving the guests
 
 **[PROPOSED]** Wes likes this. Built for Bree-land.
-- Leveling takes more cooking than the company can eat. **Spare meals are served at the Prancing Pony,** for coins and a little cooking XP. Better food pays more.
+- Leveling takes more cooking than the company can eat. **Spare meals are served at the Prancing Pony,** for gold and a little cooking XP. Better food pays more.
+- **The hungry guest** (Wes agreed to try it). One guest at a time is hungry for one dish. Serving it pays 3 times the gold and 30 cooking XP, where an ordinary plate pays 6 XP. (First guess.)
+  - They only ask for dishes the player knows, and never the same one twice running if there's a choice.
+  - They wait as long as it takes. The next one comes in when the player gets home from a day out.
+  - It's there so the player has a reason to cook more than the few dishes that suit the company best. Keep it to one guest: no order board, reputation or guest quests.
 - Each zone has its own place to serve. The Forsaken Inn is the suggestion for the Lone-lands. The Trollshaws and Rivendell need theirs.
-- **Coins don't buy anything yet.** Fights pay far more coins than guests do, so balance the two once coins have a use.
+- **Gold doesn't buy anything yet.** Fights pay far more gold than guests do, so balance the two once gold has a use.
 
 ### How long Bree-land takes
 
 **[PROPOSED]** From `tools/economy.py`. About 60 visits, or two weeks at four a day. A visit is one full day out, about three pots and one fight.
-- Cooking, gathering and the company all reach level 10 near the end, at about visits 55, 57 and 63.
-- Superb opens around visit 11 and Pristine around visit 43, so Pristine is the reward for the last third.
+- Cooking, gathering and the company all reach level 10 near the end, at about visits 54, 57 and 61.
+- Superb opens around visit 11 and Pristine around visit 42, so Pristine is the reward for the last third.
 - A full day's finds make about three pots and a fight eats two. There's always enough, and never enough to stop gathering.
 
 ### Recipe count
@@ -626,7 +630,7 @@ Don't build this until Wes has played Bree-land and said it's fun.
 | The melee Fighter's name, people, personality, favorite food, and reason for leaving Bree. A placeholder stands in until then | Phase 6 |
 | How the Houses of Healing unlock, and how discovery and healing work there (section 10) | Phase 7 |
 | What the player character is called. Use "the provisioner" until then | Any time |
-| What coins are for | Before Phase 8 |
+| What gold is for | Before Phase 8 |
 | A real name for Dawnwort | Lone-lands |
 | What fatigue does | Trollshaws |
 | Rivendell's raids and boss | Rivendell |
@@ -635,7 +639,7 @@ Don't build this until Wes has played Bree-land and said it's fun.
 
 Keep the code or data, hide it from the player, and don't design for it.
 
-- **The Market and gold.** The Market is parked (DECIDED). It will have a use later, but there's no plan for it yet. **[PROPOSED]** Gold is now called coins and stays visible, because guests pay in it (section 7). Seeds were the only thing it bought, and the new garden drops them.
+- **The Market and gold.** The Market is parked (DECIDED). It will have a use later, but there's no plan for it yet. **[PROPOSED]** Gold stays visible, because guests pay in it (section 7). Seeds were the only thing it bought, and the new garden drops them.
 - **The Elf and Dwarf bands** (Mithlost and Undermarch), and the second-band unlock.
 - **Beleriand and Mormegil damage,** and other weaknesses by enemy type.
 - **Despair, disease and other wound types,** with their Radiance and Hale draughts. No zone in this version uses them.

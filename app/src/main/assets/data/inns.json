@@ -4,7 +4,17 @@
     "name": "The Prancing Pony",
     "region": "Bree-land",
     "note": "Whatever the company doesn't eat, the common room will.",
-    "coins": [1, 2, 3, 5, 8],
-    "cookXp": 6
+    "gold": [1, 2, 3, 5, 8],
+    "cookXp": 6,
+    "guestGoldTimes": 3,
+    "guestCookXp": 30,
+    "guests": [
+      "A dwarf bound for the Blue Mountains",
+      "A hobbit from Staddle",
+      "A farmer with mud to the knees",
+      "A messenger off the Greenway",
+      "A Ranger who won't give a name",
+      "A pedlar with a lame pony"
+    ]
   }
 ]

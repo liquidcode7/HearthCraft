@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.model.forecast
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
+import com.liquidcode7.hearthcraft.data.repository.InnRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,6 +26,7 @@ class BandSelectionViewModel @Inject constructor(
     private val player: PlayerRepository,
     private val band: BandRepository,
     private val inventory: InventoryRepository,
+    private val guests: InnRepository,
     private val transactions: Transactions
 ) : ViewModel() {
 
@@ -45,6 +47,7 @@ class BandSelectionViewModel @Inject constructor(
                 player.init(company, _fighterBuild.value, forecast(gameData.land))
                 band.initMembers(company)
                 stockTheKitchen(company)
+                guests.welcomeGuest(gameData.inns.first(), gameData.recipes)
             }
             _navigateToMain.emit(Unit)
         }

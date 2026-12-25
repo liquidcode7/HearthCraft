@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.liquidcode7.hearthcraft.data.model.HungryGuest
 import com.liquidcode7.hearthcraft.data.model.Inn
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.InnRepository
@@ -48,6 +49,16 @@ class PantryViewModel @Inject constructor(
 ) : ViewModel() {
 
     val inn: Inn = gameData.inns.first()    // Bree-land's. The company can't be anywhere else yet
+
+    val guest: StateFlow<HungryGuest?> = player.observe()
+        .map { state -> state?.takeIf { it.guestName.isNotEmpty() }?.let { HungryGuest(it.guestName, it.guestDishId) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    fun dishName(id: String): String = gameData.recipes.find { it.id == id }?.name ?: id
+
+    fun serveGuest(food: PreparedFoodDetail) {
+        viewModelScope.launch { guests.serveGuest(inn, Serving(food.recipeId, food.grade)) }
+    }
 
     fun serve(food: PreparedFoodDetail, count: Int) {
         viewModelScope.launch { guests.serve(inn, Serving(food.recipeId, food.grade), count) }
