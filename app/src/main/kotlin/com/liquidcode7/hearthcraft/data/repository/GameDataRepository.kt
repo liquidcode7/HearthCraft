@@ -7,6 +7,7 @@ import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.Grimoire
 import com.liquidcode7.hearthcraft.data.model.GrowthCurve
 import com.liquidcode7.hearthcraft.data.model.Ingredient
+import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.serialization.Serializable
@@ -28,16 +29,20 @@ class GameDataRepository @Inject constructor(
     val grimoires: List<Grimoire> by lazy { load("grimoires.json") }
     val growthCurves: List<GrowthCurve> by lazy { load("growth_curves.json") }
 
+    val land: Land by lazy { json.decodeFromString(readData("land.json")) }
+
     private val starterInventory: Map<String, List<StarterItem>> by lazy {
-        val raw = context.assets.open("data/starter_inventory.json").bufferedReader().readText()
-        json.decodeFromString(raw)
+        json.decodeFromString(readData("starter_inventory.json"))
     }
 
     fun starterInventoryFor(bandId: String): List<Pair<String, Int>> =
         starterInventory[bandId]?.map { it.id to it.qty } ?: emptyList()
 
     private inline fun <reified T> load(filename: String): List<T> =
-        json.decodeFromString(context.assets.open("data/$filename").bufferedReader().readText())
+        json.decodeFromString(readData(filename))
+
+    private fun readData(filename: String): String =
+        context.assets.open("data/$filename").bufferedReader().readText()
 }
 
 /** The name to show while [recipeId] cooks. A new dish's name is the reward, so it waits until the pot is done. */

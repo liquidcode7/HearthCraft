@@ -35,7 +35,7 @@ class PayOnceTest {
     private suspend fun startFight() =
         store.sessions.startEncounter(EncounterSession(BAND, "wolves", 0f, 0L, 1L, JOB))
     private suspend fun startForage() =
-        store.sessions.startGathering(GatheringSession(mode = "forage", startedAtMs = 0L, durationMs = 1L, workRequestId = JOB))
+        store.sessions.startGathering(GatheringSession(placeId = "chetwood", weather = "frost", startedAtMs = 0L, durationMs = 1L, workRequestId = JOB))
     private suspend fun plantBed() =
         store.growing.plantSlot("garden_0", "garden", "taters", 0L, 1L, JOB)
 

@@ -8,9 +8,9 @@
 ## Current Status — 25 December 2026
 
 **Phase:** the redesign. Phases 0 to 4 are done: audit, documents, bug fixes, simulator, new ingredients and recipes, and food and stats.
-**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. Foraging, the garden and healing still use the older rules. The database is at version 27, and old saves are wiped.
+**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by picking a place, and the weather and what you know decide how good the find is. The garden and healing still use the older rules. The database is at version 28, and old saves are wiped.
 **Known problems:** the Keeper's meal decides most fights and the other three matter much less. A band without its Captain never wins, so short-handed missions (Phase 6) need their own tuning. The Market can't be reached. Nothing since the July game has run on a phone or emulator.
-**Next:** Phase 5, gathering, is under way. The full order is in `docs/roadmap.md`.
+**Next:** the rest of Phase 5: the new garden, then hiding the Market, gold and the gathering level. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
@@ -25,6 +25,18 @@
 - Stats stay, and food keeps raising them by a percentage.
 - A fight should start right away and last about five minutes, with damage and healing meters. No travel. After a win there's a random chance the band brings something home. This is in section 4 of the design doc and isn't built.
 - Leave the fights alone and build gathering, so scarce ingredients give the kitchen its choices.
+- The Light of the Eldar stays in the plan. It goes in with the five-minute fights in Phase 6.
+
+**Built, Phase 5 part 1:**
+- Five places, three kinds of weather, and a field book with a page for each thing you find. The text and numbers are in `land.json`.
+- Every trip brings home 4 of what grows there. Quality has no luck in it. Random foraging, targets and seeds from foraging are gone.
+- The weather changes when you get home, never by the clock.
+
+**Decided (small choices, easy to change):** the steps from Common to Pristine, 4 a trip, and weather that never repeats twice running.
+
+**To watch:** a trip is 25 minutes, as the design says, and used to be 3 to 5. Four main ingredients could mean a long wait for a first pot of something new.
+
+**Not tested:** the new screens on a phone or emulator.
 
 ---
 

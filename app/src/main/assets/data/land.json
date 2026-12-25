@@ -1,0 +1,71 @@
+{
+  "outingMinutes": 25,
+  "haul": 4,
+  "weathers": [
+    { "id": "after_rain", "name": "After rain", "note": "Everything drips, and the ground is soft." },
+    { "id": "dry_spell", "name": "Dry spell", "note": "Warm stone and dusty lanes." },
+    { "id": "frost", "name": "Frost", "note": "White grass, and little left that's green." }
+  ],
+  "places": [
+    {
+      "id": "chetwood",
+      "name": "The Chetwood",
+      "note": "Old trees and deep mud. Something has been rooting under the oaks.",
+      "ingredientId": "hog",
+      "bestWeather": "after_rain",
+      "lines": [
+        "Hogs root under the oaks in the Chetwood, on the side away from the road.",
+        "Go after rain. The tracks are fresh, and you can follow them in soft ground.",
+        "Borin would eat this every night and never say a word against it."
+      ]
+    },
+    {
+      "id": "hedgerows",
+      "name": "Hedgerows below Bree-hill",
+      "note": "Thorns and brambles, thick with birds.",
+      "ingredientId": "hedgerow_berry",
+      "bestWeather": "dry_spell",
+      "lines": [
+        "The berries grow in the hedgerows below Bree-hill, thickest where the lane bends.",
+        "A dry spell sweetens them. After rain they split and taste of water.",
+        "Mira eats them out of the basket. Bring more than you need."
+      ]
+    },
+    {
+      "id": "streams",
+      "name": "Streams near Staddle",
+      "note": "Clear, cold water over stones.",
+      "ingredientId": "brookcress",
+      "bestWeather": "after_rain",
+      "lines": [
+        "Brookcress grows in the shallows near Staddle, where the water runs quick.",
+        "Best after rain, when the streams are full and the new leaves come up.",
+        "Cael says it tastes of the first morning of spring. The others say it tastes of pepper."
+      ]
+    },
+    {
+      "id": "south_slope",
+      "name": "A sheltered south slope",
+      "note": "Out of the wind, and warm as a kitchen when the sun is on it.",
+      "ingredientId": "heartflame_pepper",
+      "bestWeather": "dry_spell",
+      "lines": [
+        "A few plants of heartflame pepper grow on the south slope, tight against the warm rock.",
+        "The heat gathers in a dry spell. In the wet they're hardly worth picking.",
+        "A little warms you to the fingers. Nobody has asked for a second bite."
+      ]
+    },
+    {
+      "id": "old_camps",
+      "name": "Old camps on the East Road",
+      "note": "Cold fire-rings and trodden grass. Rangers slept here once.",
+      "ingredientId": "athelas",
+      "bestWeather": "frost",
+      "lines": [
+        "Athelas grows in the old camps beside the East Road, where the Men of the West once stopped.",
+        "Look in a frost, when little else is green and it can't hide.",
+        "Aldric went quiet when he smelled it, and stood up straighter."
+      ]
+    }
+  ]
+}

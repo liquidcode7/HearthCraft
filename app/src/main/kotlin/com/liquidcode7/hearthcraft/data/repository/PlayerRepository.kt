@@ -20,8 +20,16 @@ class PlayerRepository @Inject constructor(
 
     suspend fun get(): PlayerState? = dao.get()
 
-    suspend fun init(bandId: String, fighterBuild: String = "ranged") {
-        dao.upsert(PlayerState(chosenBandId = bandId, fighterBuild = fighterBuild))
+    suspend fun init(bandId: String, fighterBuild: String, weather: String, nextWeather: String) {
+        dao.upsert(PlayerState(
+            chosenBandId = bandId, fighterBuild = fighterBuild, weather = weather, nextWeather = nextWeather
+        ))
+    }
+
+    /** The weather that was coming arrives, and [upcoming] becomes the next one. */
+    suspend fun moveWeather(upcoming: (String) -> String) {
+        val state = dao.get() ?: return
+        dao.upsert(state.copy(weather = state.nextWeather, nextWeather = upcoming(state.nextWeather)))
     }
 
     suspend fun addMoney(amount: Int) = dao.addMoney(amount)

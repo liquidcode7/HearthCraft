@@ -9,11 +9,13 @@ import androidx.work.CoroutineWorker
 import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkerParameters
-import androidx.work.workDataOf
 import com.liquidcode7.hearthcraft.HearthCraftApp
 import com.liquidcode7.hearthcraft.MainActivity
 import com.liquidcode7.hearthcraft.data.model.HarvestItem
-import com.liquidcode7.hearthcraft.data.model.rollGrade
+import com.liquidcode7.hearthcraft.data.model.afterTrip
+import com.liquidcode7.hearthcraft.data.model.qualityFound
+import com.liquidcode7.hearthcraft.data.model.weatherAfter
+import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
@@ -23,7 +25,6 @@ import androidx.hilt.work.HiltWorker
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.util.concurrent.TimeUnit
-import kotlin.random.Random
 
 @HiltWorker
 class GatheringWorker @AssistedInject constructor(
@@ -31,63 +32,29 @@ class GatheringWorker @AssistedInject constructor(
     @Assisted params: WorkerParameters,
     private val gameData: GameDataRepository,
     private val player: PlayerRepository,
-    private val sessions: SessionRepository
+    private val sessions: SessionRepository,
+    private val fieldBook: FieldBookRepository
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val level = inputData.getInt(KEY_LEVEL, 1)
-        val bandId = player.get()?.chosenBandId.orEmpty()
-        val regions = foragableRegions(bandId)
+        val trip = sessions.activeGathering()?.takeIf { it.workRequestId == id.toString() } ?: return Result.success()
+        val place = gameData.land.places.find { it.id == trip.placeId } ?: return Result.failure()
+        val ingredient = gameData.ingredients.find { it.id == place.ingredientId } ?: return Result.failure()
+        val page = fieldBook.page(ingredient.id)
 
-        // Roll one grade for the whole session — everything gathered together shares one grade.
-        val sessionGrade = rollGrade(gatheringLevel = level).ordinal
-
-        val targetId = inputData.getString(KEY_TARGET_ID)
-        val pool = gameData.ingredients.filter { ingredient ->
-            ingredient.gatheringMode == MODE_FORAGE &&
-            (regions.isEmpty() || regions.any { ingredient.region.contains(it) })
+        val find = HarvestItem(
+            ingredientId = ingredient.id,
+            name = ingredient.name,
+            quantity = gameData.land.haul,
+            rarity = ingredient.rarity,
+            grade = qualityFound(place, page, trip.weather).ordinal
+        )
+        val paid = sessions.finishForage(id.toString(), Json.encodeToString(listOf(find))) {
+            fieldBook.write(afterTrip(place, page, trip.weather))
+            player.moveWeather { weatherAfter(gameData.land, it) }
+            player.addGatheringXp(PlayerRepository.XP_GATHER_SESSION)   // still sets garden yields, until the new garden
         }
-        val count = 2 + (level - 1) / 5
-        val qty = 2 + (level - 1) / 10
-
-        val targetIngredient = if (targetId != null) pool.find { it.id == targetId } else null
-        val harvestItems = if (targetIngredient != null) {
-            val rest = pool.filter { it.id != targetId }.shuffled().take((count - 1).coerceAtLeast(0))
-            (listOf(targetIngredient) + rest).map { ingredient ->
-                HarvestItem(ingredientId = ingredient.id, name = ingredient.name, quantity = qty, rarity = ingredient.rarity, grade = sessionGrade)
-            }.toMutableList()
-        } else {
-            pool.shuffled().take(count).map { ingredient ->
-                HarvestItem(ingredientId = ingredient.id, name = ingredient.name, quantity = qty, rarity = ingredient.rarity, grade = sessionGrade)
-            }.toMutableList()
-        }
-
-        // Seed bonus: pick a random cultivatable ingredient from what was actually foraged this
-        // session. Fall back to the broader regional cultivatable pool only if nothing in the
-        // harvest is cultivatable (shouldn't happen in normal play, but guards edge cases).
-        val harvestedIds = harvestItems.map { it.ingredientId }.toSet()
-        val seedSource = gameData.ingredients
-            .filter { it.cultivatable && harvestedIds.contains(it.id) }
-            .randomOrNull()
-            ?: gameData.ingredients.filter { ingredient ->
-                ingredient.cultivatable &&
-                (regions.isEmpty() || regions.any { ingredient.region.contains(it) })
-            }.randomOrNull()
-        seedSource?.let { ingredient ->
-            val seedCount = Random.nextInt(1, 3)
-            harvestItems.add(HarvestItem(    // bonus seeds always Crude (grade=0)
-                ingredientId = "${ingredient.id}_seed",
-                name = "${ingredient.name} Seed",
-                quantity = seedCount,
-                rarity = "bonus"
-            ))
-        }
-
-        val json = Json.encodeToString(harvestItems.toList())
-        val paid = sessions.finishForage(id.toString(), json) {
-            player.addGatheringXp(PlayerRepository.XP_GATHER_SESSION)
-        }
-        if (paid) notify("Foraging complete — tap to collect", "Return to Gathering to claim your haul.", NOTIFICATION_ID)
+        if (paid) notify("You're home", "${place.name}: tap to see what you found.", NOTIFICATION_ID)
         return Result.success()
     }
 
@@ -112,31 +79,11 @@ class GatheringWorker @AssistedInject constructor(
     }
 
     companion object {
-        const val KEY_LEVEL = "gatheringLevel"
-        const val KEY_TARGET_ID = "targetId"
-        const val MODE_FORAGE = "forage"
-        const val MODE_FARM = "farm"
         const val NOTIFICATION_ID = 1
 
-        // Region keyword sets per band. Ingredients whose region contains any keyword are included.
-        // "Special" catches "Special / Craft-Branch" universals for all bands.
-        // Empty set (unknown band) falls back to unfiltered — safe default.
-        fun foragableRegions(bandId: String): Set<String> = when (bandId) {
-            // The company starts in Bree-land only. Lone-Lands and North Downs unlock on band
-            // progression — exact trigger is an open design question; expand this set then.
-            "greycloaks" -> setOf("Bree", "Special")
-            else         -> emptySet()
-        }
-
-        fun buildRequest(level: Int, durationMs: Long, targetId: String? = null): OneTimeWorkRequest {
-            val data = if (targetId != null)
-                workDataOf(KEY_LEVEL to level, KEY_TARGET_ID to targetId)
-            else
-                workDataOf(KEY_LEVEL to level)
-            return OneTimeWorkRequestBuilder<GatheringWorker>()
-                .setInputData(data)
+        fun buildRequest(durationMs: Long): OneTimeWorkRequest =
+            OneTimeWorkRequestBuilder<GatheringWorker>()
                 .setInitialDelay(durationMs, TimeUnit.MILLISECONDS)
                 .build()
-        }
     }
 }

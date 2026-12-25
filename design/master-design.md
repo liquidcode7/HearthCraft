@@ -442,6 +442,9 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20. The Barrow-w
 - **Every trip brings home enough of that place's main ingredient for at least one pot.** Knowledge and weather change the quality, never whether you get it. No rare-drop rolls.
 - **Weather moves when the player does.** It changes after each outing, not by the clock, and the next weather is always shown. Some place is always at its best, so there's always a good trip to take.
 - Knowing a place raises the quality you find there. Being there in its best weather raises it again. Cook level still limits the finished dish.
+  - A first trip finds Common. It's one step better if you've been before, one if it's the best weather, and one if the page is finished. So Pristine takes a finished page and the right day. There's no luck in it. (First guess.)
+  - Each trip brings home 4. (First guess.)
+  - A place doesn't say what grows there until you've been, or what weather it likes until your second trip or your first find at its best.
 - The gathering level goes away. The field book replaces it.
 
 **[PROPOSED]** Bree-land's places:

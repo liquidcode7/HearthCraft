@@ -65,11 +65,27 @@ data class SeedDetail(
     val quantity: Int
 )
 
-data class ForageTargetDetail(
-    val ingredientId: String,
+/** A place to go, showing only what the player has learned about it. */
+data class PlaceDetail(
+    val placeId: String,
     val name: String,
-    val rarity: String
+    val note: String,
+    val findName: String?,              // null until they've been there
+    val quality: Grade?,                // what they'd bring home today. Null until they know its weather
+    val bestWeatherName: String?,       // null until they've learned it
+    val isAtItsBest: Boolean            // only true once they know its weather
 )
+
+/** One page of the field book. */
+data class FieldPageDetail(
+    val ingredientName: String,
+    val lines: List<String>,
+    val linesLeft: Int,
+    val bestFinds: Int,
+    val isComplete: Boolean
+)
+
+data class WeatherDetail(val now: String, val note: String, val next: String)
 
 data class HarvestReadout(
     val items: List<com.liquidcode7.hearthcraft.data.model.HarvestItem>,

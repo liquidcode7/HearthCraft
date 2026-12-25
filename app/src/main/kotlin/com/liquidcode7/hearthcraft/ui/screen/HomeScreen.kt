@@ -100,7 +100,7 @@ fun HomeScreen(
         val nothingActive = gSession == null && !anyCooking && !anyMissionActive && growingCount == 0
         if (nothingActive) {
             Text(
-                "Nothing running. Send the band, start a forage, or cook.",
+                "Nothing running. Send the band, go gathering, or cook.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -123,7 +123,7 @@ fun HomeScreen(
             }
             if (gSession != null) {
                 ActiveTimerRow(
-                    label = "Foraging",
+                    label = "Out gathering",
                     startedAtMs = gSession!!.startedAtMs,
                     durationMs = gSession!!.durationMs
                 )
@@ -182,7 +182,7 @@ fun HomeScreen(
                 label = "Gather",
                 icon = Icons.Filled.Forest,
                 statusLine = when {
-                    gSession != null -> "Foraging active"
+                    gSession != null -> "Out gathering"
                     growingCount > 0 -> "$growingCount growing"
                     else             -> "Ready"
                 },

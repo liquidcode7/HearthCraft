@@ -3,6 +3,7 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.liquidcode7.hearthcraft.data.model.weatherAfter
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
@@ -41,7 +42,8 @@ class BandSelectionViewModel @Inject constructor(
             // One save, and only once, so a double tap or a crash can't give two pantries or none.
             transactions.run {
                 if (player.get() != null) return@run
-                player.init(company, _fighterBuild.value)
+                val weather = gameData.land.weathers.first().id
+                player.init(company, _fighterBuild.value, weather, weatherAfter(gameData.land, weather))
                 band.initMembers(company)
                 stockTheKitchen(company)
             }

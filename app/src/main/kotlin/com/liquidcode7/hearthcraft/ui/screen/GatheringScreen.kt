@@ -42,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.db.GrowingSlot
-import com.liquidcode7.hearthcraft.ui.viewmodel.ForageTargetDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.GatheringViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.HarvestReadout
 import com.liquidcode7.hearthcraft.ui.viewmodel.SeedDetail
@@ -59,17 +58,17 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
     val lastHarvest by viewModel.lastHarvest.collectAsState()
     val gatheringLevel by viewModel.gatheringLevel.collectAsState()
     val gatheringXp by viewModel.gatheringXpProgress.collectAsState()
-    val foragableIngredients by viewModel.foragableIngredients.collectAsState()
-    val forageTargetId by viewModel.forageTargetId.collectAsState()
+    val places by viewModel.places.collectAsState()
+    val weather by viewModel.weather.collectAsState()
+    val fieldPages by viewModel.fieldPages.collectAsState()
     val showPostForageNudge by viewModel.showPostForageNudge.collectAsState()
     val subTab by viewModel.gatherSubTab.collectAsState()
     val growingReady by viewModel.growingReadyCount.collectAsState()
     val wildReady by viewModel.wildReady.collectAsState()
 
     var pickingSlot by remember { mutableStateOf<String?>(null) }
-    var pickingForageTarget by remember { mutableStateOf(false) }
 
-    val pagerState = rememberPagerState(pageCount = { 2 })
+    val pagerState = rememberPagerState(pageCount = { 3 })
     LaunchedEffect(subTab) { if (pagerState.currentPage != subTab) pagerState.animateScrollToPage(subTab) }
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }
@@ -78,14 +77,6 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
 
     if (lastHarvest != null) {
         HarvestResultDialog(readout = lastHarvest!!, onDismiss = { viewModel.clearLastHarvest() })
-    }
-    if (pickingForageTarget) {
-        ForageTargetDialog(
-            ingredients = foragableIngredients,
-            currentTargetId = forageTargetId,
-            onSelect = { id -> viewModel.setForageTarget(id); pickingForageTarget = false },
-            onDismiss = { pickingForageTarget = false }
-        )
     }
     if (pickingSlot != null) {
         SeedPickerDialog(
@@ -125,20 +116,21 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
             Tab(
                 selected = subTab == 0,
                 onClick = { viewModel.selectGatherSubTab(0) },
-                text = {
-                    BadgedBox(badge = {
-                        if (growingReady > 0) Badge { Text(growingReady.toString()) }
-                    }) { Text("Growing") }
-                }
+                text = { BadgedBox(badge = { if (wildReady) Badge() }) { Text("Go out") } }
             )
             Tab(
                 selected = subTab == 1,
                 onClick = { viewModel.selectGatherSubTab(1) },
                 text = {
                     BadgedBox(badge = {
-                        if (wildReady) Badge()
-                    }) { Text("Wild") }
+                        if (growingReady > 0) Badge { Text(growingReady.toString()) }
+                    }) { Text("Garden") }
                 }
+            )
+            Tab(
+                selected = subTab == 2,
+                onClick = { viewModel.selectGatherSubTab(2) },
+                text = { Text("Field book") }
             )
         }
         HorizontalDivider()
@@ -149,7 +141,7 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
             modifier = Modifier.fillMaxSize()
         ) { page ->
             when (page) {
-                0 -> GrowingTab(
+                1 -> GrowingTab(
                     farmPlot = farmPlot,
                     gardenSlots = gardenSlots,
                     gatheringLevel = gatheringLevel,
@@ -157,17 +149,18 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
                     onPickSlot = { pickingSlot = it },
                     onCollect = { viewModel.collectGrowingSlot(it) }
                 )
-                1 -> WildTab(
-                    forageSession = forageSession,
-                    foragableIngredients = foragableIngredients,
-                    forageTargetId = forageTargetId,
-                    showPostForageNudge = showPostForageNudge,
-                    onPickTarget = { pickingForageTarget = true },
-                    onClearTarget = { viewModel.setForageTarget(null) },
-                    onStartForage = { viewModel.startForage() },
-                    onCollectForage = { viewModel.collectForage() },
+                0 -> OutingTab(
+                    weather = weather,
+                    places = places,
+                    outing = forageSession,
+                    outingMinutes = viewModel.outingMinutes,
+                    placeName = { viewModel.placeName(it) },
+                    showKitchenNudge = showPostForageNudge,
+                    onGo = { viewModel.goTo(it) },
+                    onCollect = { viewModel.collectForage() },
                     onDismissNudge = { viewModel.dismissPostForageNudge() }
                 )
+                2 -> FieldBookTab(fieldPages)
             }
         }
     }
@@ -239,11 +232,6 @@ private fun HarvestResultDialog(readout: HarvestReadout, onDismiss: () -> Unit) 
         text = {
             Column {
                 readout.items.forEach { item ->
-                    val rarityColor = when (item.rarity) {
-                        "uncommon" -> MaterialTheme.colorScheme.tertiary
-                        "bonus"    -> MaterialTheme.colorScheme.primary
-                        else       -> MaterialTheme.colorScheme.onSurface
-                    }
                     Row(
                         modifier = Modifier.padding(vertical = 2.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
@@ -268,12 +256,6 @@ private fun HarvestResultDialog(readout: HarvestReadout, onDismiss: () -> Unit) 
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         GradeBadge(grade = item.grade)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            item.rarity.replaceFirstChar { it.uppercase() },
-                            style = MaterialTheme.typography.labelSmall,
-                            color = rarityColor
-                        )
                     }
                 }
                 Spacer(modifier = Modifier.height(10.dp))
@@ -318,23 +300,6 @@ private fun SlotTimer(startedAtMs: Long, durationMs: Long) {
 }
 
 @Composable
-private fun ActiveTimerCard(label: String, startedAtMs: Long, durationMs: Long) {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(startedAtMs) { while (true) { now = System.currentTimeMillis(); delay(1000L) } }
-    val remaining = maxOf(0L, startedAtMs + durationMs - now)
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(label, style = MaterialTheme.typography.titleSmall)
-            Text(formatMs(remaining), style = MaterialTheme.typography.headlineSmall)
-            Text("remaining", style = MaterialTheme.typography.labelSmall)
-        }
-    }
-}
-
-@Composable
 private fun SeedPickerDialog(
     seeds: List<SeedDetail>,
     onSelect: (String) -> Unit,
@@ -347,7 +312,7 @@ private fun SeedPickerDialog(
             Column {
                 if (seeds.isEmpty()) {
                     Text(
-                        "No seeds available. Every harvest gives some back, and foraging finds more.",
+                        "No seeds available. Every harvest gives some back.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 } else {
@@ -394,73 +359,6 @@ private fun XpBar(label: String, level: Int, earned: Int, needed: Int) {
 }
 
 @Composable
-private fun ForageTargetDialog(
-    ingredients: List<ForageTargetDetail>,
-    currentTargetId: String?,
-    onSelect: (String?) -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Target ingredient") },
-        text = {
-            Column {
-                Text(
-                    "Targeting guarantees this ingredient appears in your forage haul.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                TextButton(
-                    onClick = { onSelect(null) },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            "None (random)",
-                            modifier = Modifier.weight(1f),
-                            color = if (currentTargetId == null) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-                ingredients.forEach { ingredient ->
-                    TextButton(
-                        onClick = { onSelect(ingredient.ingredientId) },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                ingredient.name,
-                                modifier = Modifier.weight(1f),
-                                color = if (ingredient.ingredientId == currentTargetId)
-                                    MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                ingredient.rarity.replaceFirstChar { it.uppercase() },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = when (ingredient.rarity) {
-                                    "uncommon" -> MaterialTheme.colorScheme.tertiary
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
-        }
-    )
-}
-
-private fun isForageTimerElapsed(session: com.liquidcode7.hearthcraft.data.db.GatheringSession): Boolean =
-    System.currentTimeMillis() >= session.startedAtMs + session.durationMs
-
-@Composable
 private fun GatherStatusStrip(
     farmPlot: GrowingSlot?,
     gardenSlots: List<GrowingSlot?>,
@@ -474,12 +372,12 @@ private fun GatherStatusStrip(
                 add("Bed ${i + 1}" to Pair(slot.plantedAtMs, slot.durationMs))
         }
         if (forageSession != null && forageSession.pendingResultJson == null)
-            add("Forage" to Pair(forageSession.startedAtMs, forageSession.durationMs))
+            add("Out" to Pair(forageSession.startedAtMs, forageSession.durationMs))
     }
     val readyItems = buildList {
         if (farmPlot?.pendingResultJson != null) add("Farm")
         gardenSlots.forEachIndexed { i, slot -> if (slot?.pendingResultJson != null) add("Bed ${i + 1}") }
-        if (forageSession?.pendingResultJson != null) add("Forage")
+        if (forageSession?.pendingResultJson != null) add("Your find")
     }
 
     if (items.isEmpty() && readyItems.isEmpty()) return
@@ -567,126 +465,6 @@ private fun GrowingTab(
                 onCollect = { onCollect("garden_$index") }
             )
             Spacer(modifier = Modifier.height(6.dp))
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-    }
-}
-
-@Composable
-private fun WildTab(
-    forageSession: com.liquidcode7.hearthcraft.data.db.GatheringSession?,
-    foragableIngredients: List<ForageTargetDetail>,
-    forageTargetId: String?,
-    showPostForageNudge: Boolean,
-    onPickTarget: () -> Unit,
-    onClearTarget: () -> Unit,
-    onStartForage: () -> Unit,
-    onCollectForage: () -> Unit,
-    onDismissNudge: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp)
-    ) {
-        SectionHeader("Forage")
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            "Head into the wild. Random ingredients, and a chance of finding seeds.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-
-        if (forageSession == null) {
-            if (foragableIngredients.isEmpty()) {
-                Text(
-                    "Forage a few times to discover ingredients you can target.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                val targetName = foragableIngredients.find { it.ingredientId == forageTargetId }?.name
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                ) {
-                    Text(
-                        if (targetName != null) "Target: $targetName (+2 min)" else "Target: none (random)",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (targetName != null) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Row {
-                        if (forageTargetId != null) {
-                            TextButton(onClick = onClearTarget) { Text("Clear") }
-                        }
-                        TextButton(onClick = onPickTarget) { Text("Change") }
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.height(4.dp))
-        }
-
-        when {
-            forageSession?.pendingResultJson != null -> {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text("Forage complete — ready to collect", style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Button(onClick = onCollectForage, modifier = Modifier.fillMaxWidth()) {
-                            Text("Collect Forage")
-                        }
-                    }
-                }
-            }
-            forageSession != null && isForageTimerElapsed(forageSession) -> {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text("Finishing up…", style = MaterialTheme.typography.titleSmall)
-                        Text("Just a moment.", style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-            forageSession != null -> {
-                ActiveTimerCard(
-                    label = "Foraging in progress",
-                    startedAtMs = forageSession.startedAtMs,
-                    durationMs = forageSession.durationMs
-                )
-            }
-            else -> {
-                val targetName = foragableIngredients.find { it.ingredientId == forageTargetId }?.name
-                Button(onClick = onStartForage, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (targetName != null) "Forage for $targetName — 5 min" else "Start Foraging — 3 min")
-                }
-            }
-        }
-
-        if (showPostForageNudge) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-            ) {
-                Row(modifier = Modifier.padding(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Text(
-                        "You've gathered ingredients — head to the Kitchen and see what you can make.",
-                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f)
-                    )
-                    TextButton(onClick = onDismissNudge) { Text("Got it") }
-                }
-            }
         }
         Spacer(modifier = Modifier.height(16.dp))
     }

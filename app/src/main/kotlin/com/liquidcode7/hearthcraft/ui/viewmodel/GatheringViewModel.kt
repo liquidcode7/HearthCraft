@@ -9,6 +9,12 @@ import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.db.GrowingSlot
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.HarvestItem
+import com.liquidcode7.hearthcraft.data.model.FINDS_TO_FINISH
+import com.liquidcode7.hearthcraft.data.model.isBestWeatherKnown
+import com.liquidcode7.hearthcraft.data.model.isComplete
+import com.liquidcode7.hearthcraft.data.model.linesLearned
+import com.liquidcode7.hearthcraft.data.model.qualityFound
+import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.GrowingRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
@@ -38,6 +44,7 @@ class GatheringViewModel @Inject constructor(
     private val inventory: InventoryRepository,
     private val growing: GrowingRepository,
     private val gameData: GameDataRepository,
+    private val fieldBook: FieldBookRepository,
     private val transactions: Transactions
 ) : ViewModel() {
 
@@ -73,7 +80,7 @@ class GatheringViewModel @Inject constructor(
         .map { planted -> (0..1).map { i -> planted.find { it.id == "garden_$i" } } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), List(2) { null })
 
-    // Sub-tab selection: 0 = Growing, 1 = Wild
+    // Sub-tab selection: 0 = Go out, 1 = Garden, 2 = Field book
     private val _gatherSubTab = MutableStateFlow(0)
     val gatherSubTab: StateFlow<Int> = _gatherSubTab.asStateFlow()
     fun selectGatherSubTab(tab: Int) { _gatherSubTab.value = tab }
@@ -102,28 +109,55 @@ class GatheringViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    // Only shows forageable ingredients the player has already discovered.
-    val foragableIngredients: StateFlow<List<ForageTargetDetail>> = combine(
-        player.observe(),
-        player.observeDiscoveredIngredientIds()
-    ) { state, discoveredIds ->
-        val bandId = state?.chosenBandId.orEmpty()
-        val regions = GatheringWorker.foragableRegions(bandId)
-        gameData.ingredients.filter { ingredient ->
-            ingredient.gatheringMode == GatheringWorker.MODE_FORAGE &&
-            (regions.isEmpty() || regions.any { ingredient.region.contains(it) }) &&
-            discoveredIds.contains(ingredient.id)
-        }.map { ForageTargetDetail(it.id, it.name, it.rarity) }
-            .sortedBy { it.name }
+    private val land = gameData.land
+    private fun weatherName(id: String) = land.weathers.find { it.id == id }?.name.orEmpty()
+
+    val weather: StateFlow<WeatherDetail?> = player.observe()
+        .map { state ->
+            val now = land.weathers.find { it.id == state?.weather } ?: return@map null
+            WeatherDetail(now.name, now.note, weatherName(state!!.nextWeather))
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val places: StateFlow<List<PlaceDetail>> = combine(player.observe(), fieldBook.observe()) { state, pages ->
+        val today = state?.weather.orEmpty()
+        land.places.map { place ->
+            val page = pages[place.ingredientId]
+            val knowsWeather = isBestWeatherKnown(page)
+            PlaceDetail(
+                placeId = place.id,
+                name = place.name,
+                note = place.note,
+                findName = if (page != null) ingredientName(place.ingredientId) else null,
+                quality = if (knowsWeather) qualityFound(place, page, today) else null,
+                bestWeatherName = if (knowsWeather) weatherName(place.bestWeather) else null,
+                isAtItsBest = knowsWeather && today == place.bestWeather
+            )
+        }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val fieldPages: StateFlow<List<FieldPageDetail>> = fieldBook.observe()
+        .map { pages ->
+            land.places.mapNotNull { place ->
+                val page = pages[place.ingredientId] ?: return@mapNotNull null
+                val lines = linesLearned(place, page)
+                FieldPageDetail(
+                    ingredientName = ingredientName(place.ingredientId),
+                    lines = lines,
+                    linesLeft = place.lines.size - lines.size,
+                    bestFinds = page.bestFinds.coerceAtMost(FINDS_TO_FINISH),
+                    isComplete = page.isComplete
+                )
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val outingMinutes: Int = land.outingMinutes
+
+    fun placeName(id: String): String = land.places.find { it.id == id }?.name.orEmpty()
 
     fun ingredientName(id: String): String =
         gameData.ingredients.find { it.id == id }?.name ?: id.replace('_', ' ')
-
-    private val _forageTargetId = MutableStateFlow<String?>(null)
-    val forageTargetId: StateFlow<String?> = _forageTargetId.asStateFlow()
-
-    fun setForageTarget(ingredientId: String?) { _forageTargetId.value = ingredientId }
 
     private val _lastHarvest = MutableStateFlow<HarvestReadout?>(null)
     val lastHarvest: StateFlow<HarvestReadout?> = _lastHarvest.asStateFlow()
@@ -162,17 +196,17 @@ class GatheringViewModel @Inject constructor(
         WorkManager.getInstance(context).enqueueAndWait(request)
     }
 
-    fun startForage() {
+    fun goTo(placeId: String) {
         viewModelScope.launch {
-            val state = player.get() ?: return@launch
-            val targetId = _forageTargetId.value
-            val duration = if (targetId != null) DURATION_FORAGE_TARGETED_MS else DURATION_FORAGE_MS
-            val request = GatheringWorker.buildRequest(state.gatheringLevel, duration, targetId)
+            val duration = land.outingMinutes * 60_000L
+            val request = GatheringWorker.buildRequest(duration)
             transactions.run {
+                val state = player.get() ?: return@run
                 if (sessions.activeGathering() != null) return@run
                 sessions.startGathering(
                     GatheringSession(
-                        mode = GatheringWorker.MODE_FORAGE,
+                        placeId = placeId,
+                        weather = state.weather,
                         startedAtMs = System.currentTimeMillis(),
                         durationMs = duration,
                         workRequestId = request.id.toString()
@@ -245,7 +279,5 @@ class GatheringViewModel @Inject constructor(
     companion object {
         const val DURATION_FARM_MS = 8 * 60 * 1000L
         const val DURATION_GARDEN_MS = 4 * 60 * 1000L
-        const val DURATION_FORAGE_MS = 3 * 60 * 1000L
-        const val DURATION_FORAGE_TARGETED_MS = 5 * 60 * 1000L
     }
 }
