@@ -1,5 +1,7 @@
 # Recipe Rank System Design
 
+> **Superseded (25 December 2026).** Kept as history. The current design is `design/master-design.md` and the current plan is `docs/roadmap.md`.
+
 **Status:** Draft — mechanism locked, numeric values are first-pass
 placeholders pending sim calibration (same caveat as the companion
 stat-growth-and-food-power design). Rank titles are explicitly unassigned —

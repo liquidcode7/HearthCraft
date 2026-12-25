@@ -1,5 +1,7 @@
 # Navigation Redesign Implementation Plan
 
+> **Superseded (25 December 2026).** Kept as history. The current design is `design/master-design.md` and the current plan is `docs/roadmap.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Consolidate mission-sending into the Missions tab, move character stats/bio into Journal, trim Band to a roster overview, and build a new House of Healing tab with a real crafting-and-treatment flow.

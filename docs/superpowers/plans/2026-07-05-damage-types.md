@@ -1,5 +1,7 @@
 # Damage Types Implementation Plan
 
+> **Superseded (25 December 2026).** Kept as history. The current design is `design/master-design.md` and the current plan is `docs/roadmap.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Implement `docs/superpowers/specs/2026-07-05-damage-types-design.md` — split outgoing combat damage into physical (armor-mitigated) and magical (armor-bypassing) channels, document the named magic-type taxonomy, and tag current encounters with an inert enemy-category field for the future gear/bane system.

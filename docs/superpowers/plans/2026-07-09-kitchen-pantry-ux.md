@@ -1,5 +1,7 @@
 # Kitchen/Pantry UX Implementation Plan
 
+> **Superseded (25 December 2026).** Kept as history. The current design is `design/master-design.md` and the current plan is `docs/roadmap.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Give the Kitchen Recipes tab a sticky detail panel, collapsible/filterable/sortable tiers, and give Pantry filterable/sortable ingredient stock — per `docs/superpowers/specs/2026-07-09-kitchen-pantry-ux-design.md` (Group 5 of the audit roadmap).

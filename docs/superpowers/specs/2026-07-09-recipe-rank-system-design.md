@@ -1,5 +1,7 @@
 # Recipe Rank System — Design Spec
 
+> **Superseded (25 December 2026).** Kept as history. The current design is `design/master-design.md` and the current plan is `docs/roadmap.md`.
+
 **Status:** Approved by Wes, 09 Jul 2026. Item 1 of Group 6 (Economy pass) of the
 04 Jul 2026 audit follow-up roadmap. Supersedes the earlier draft at
 `docs/superpowers/specs/2026-07-03-recipe-rank-system-design.md`, which was designed

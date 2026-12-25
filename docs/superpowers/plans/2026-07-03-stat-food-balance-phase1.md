@@ -1,5 +1,7 @@
 # Stat Growth, Grade Curve & Balance Harness — Phase 1 Implementation Plan
 
+> **Superseded (25 December 2026).** Kept as history. The current design is `design/master-design.md` and the current plan is `docs/roadmap.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Implement the core mechanics from the stat-growth-and-food-power

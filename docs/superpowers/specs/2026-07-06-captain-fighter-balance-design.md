@@ -1,5 +1,7 @@
 # Captain/Fighter DPS Balance & Captain HoT — Design Spec
 
+> **Superseded (25 December 2026).** Kept as history. The current design is `design/master-design.md` and the current plan is `docs/roadmap.md`.
+
 **Status:** Approved by Wes, 06 Jul 2026. Follows on from `2026-07-05-damage-types-design.md`,
 which established the physical/magical split mechanic and Captain's stat-weighted mitigation
 split — this spec revises the coefficients within that same mechanic, and separately fixes an

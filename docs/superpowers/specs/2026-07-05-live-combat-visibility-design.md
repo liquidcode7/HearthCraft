@@ -1,5 +1,7 @@
 # Live Combat Visibility — Design Spec
 
+> **Superseded (25 December 2026).** Kept as history. The current design is `design/master-design.md` and the current plan is `docs/roadmap.md`.
+
 **Status:** Approved by Wes, 05 Jul 2026. Third sub-project of the 04 Jul 2026 playtest
 audit follow-up (see `docs/superpowers/plans/2026-07-04-audit-quick-fixes.md` for the
 full 7-group sequencing this belongs to).

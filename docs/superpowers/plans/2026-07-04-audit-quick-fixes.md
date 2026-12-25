@@ -1,5 +1,7 @@
 # Audit Quick Fixes (04 Jul 2026 playtest) — Implementation Plan
 
+> **Superseded (25 December 2026).** Kept as history. The current design is `design/master-design.md` and the current plan is `docs/roadmap.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Fix the four confirmed, unambiguous bugs surfaced by Wes's 04 Jul 2026 playtest audit — the ones that don't depend on an open design decision. The other 13 audit items are logged in a triage table below but deliberately NOT planned here; they need a design call or content writing, not a bugfix.

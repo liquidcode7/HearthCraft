@@ -1,5 +1,7 @@
 # Captain/Fighter DPS Balance & Captain HoT Implementation Plan
 
+> **Superseded (25 December 2026).** Kept as history. The current design is `design/master-design.md` and the current plan is `docs/roadmap.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Implement `docs/superpowers/specs/2026-07-06-captain-fighter-balance-design.md` — buff Captain's DPS coefficients (was structurally the floor, below Warden), fix an unrelated Fighter melee/ranged symmetry bug found while deriving target numbers, add a new small Captain HoT ability, and first resync the balance-sim tools (`tools/sim/run_sim.js` and its HTML-inlined copy), which turned out to already be stale relative to the shipped engine on every role, not just Captain.

@@ -1,5 +1,7 @@
 # Band / Nav / Missions Cleanup Plan
 
+> **Superseded (25 December 2026).** Kept as history. The current design is `design/master-design.md` and the current plan is `docs/roadmap.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Remove the "Band" and "Market" tabs from the bottom nav; make the Band accessible from the Home screen; fix the missions difficulty meter (shows "Routine" when band is unfed); improve the Missions pre-deploy screen to show band status and food assignment; fix the Greycloaks Will food (Contemplative Tea uses out-of-region herbs).

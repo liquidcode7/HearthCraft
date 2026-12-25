@@ -1,5 +1,7 @@
 # Kitchen Preview Bug, Grimoire Bypass, Forage Scope & Balance Backlog Implementation Plan
 
+> **Superseded (25 December 2026).** Kept as history. The current design is `design/master-design.md` and the current plan is `docs/roadmap.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Fix the two confirmed bugs from the 06 Jul 2026 playtest, implement Wes's forage-scope call, and plan out the two items originally logged as "not planned": the tier-vs-grade balance tension, and the 29 dead-end ingredients. Task 4 (reconciling two incompatible grade-bonus formulas between the shipped app and the balance tools) was discovered while investigating the balance question and blocks Task 5.

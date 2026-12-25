@@ -1,5 +1,7 @@
 # Band Member Leveling System — Design Spec
 
+> **Superseded (25 December 2026).** Kept as history. The current design is `design/master-design.md` and the current plan is `docs/roadmap.md`.
+
 **Date:** 2026-07-02
 **Status:** Approved, ready for planning
 

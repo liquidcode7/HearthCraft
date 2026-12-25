@@ -1,5 +1,7 @@
 # Stat Growth & Food Power Design
 
+> **Superseded (25 December 2026).** Kept as history. The current design is `design/master-design.md` and the current plan is `docs/roadmap.md`.
+
 **Status:** Draft — mechanisms locked, numeric values are first-pass placeholders
 pending calibration via the rebuilt combat sim (a separate, already-planned
 follow-on project). Do not treat any number in this doc as final; treat every

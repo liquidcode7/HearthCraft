@@ -1,5 +1,7 @@
 # V2 Encounter Engine Implementation Plan
 
+> **Superseded (25 December 2026).** Kept as history. The current design is `design/master-design.md` and the current plan is `docs/roadmap.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace the simplified buff-strength mission model with a real encounter engine driven by the validated JSON encounter schema, running the same attrition/survival math as `tools/sim/run_sim.js`, and rewrite all band/mission/encounter content to match the canonical three-band, three-region design.
