@@ -158,22 +158,22 @@ class PlayerRepository @Inject constructor(
 
         fun pairing(lead: String, staple: String) = "$lead+$staple"
 
-        // Tier boundaries for cooking: every cook tier is a flat 20 levels wide.
-        private val COOK_TIER_BOUNDARIES = setOf(20, 40, 60, 80)
+        // Each zone covers this many cook levels.
+        private const val LEVELS_PER_ZONE = 10
 
         // Tier boundaries for Houses of Healing — curveType=tierWall, A=22, P=1.2, wallMultiplier=2.0
         private val HOH_TIER_BOUNDARIES = setOf(5, 10, 16, 23, 31, 41)
 
         // XP required to advance from `level` to `level+1`.
-        // Matches xp_lab.js: curveType=tierWall, A=25, P=1.2, wallMultiplier=1.8 (cooking)
-        //                     curveType=power,    A=20, P=1.35                   (gathering)
         fun xpToNext(level: Int, track: Track): Int {
             if (level >= MAX_LEVEL) return Int.MAX_VALUE
             return when (track) {
                 Track.COOKING -> {
-                    val base = (25.0 * level.toDouble().pow(1.2)).roundToInt()
-                    val wall = if (level > 1 && COOK_TIER_BOUNDARIES.contains(level)) 1.8 else 1.0
-                    maxOf(1, (base * wall).roundToInt())
+                    // The curve starts over in each zone, so arriving is quick and the last few
+                    // levels are slow. Each zone costs more than the one before.
+                    val zone = (level - 1) / LEVELS_PER_ZONE + 1
+                    val levelInZone = (level - 1) % LEVELS_PER_ZONE + 1
+                    (25.0 * zone * levelInZone.toDouble().pow(1.2)).roundToInt()
                 }
                 Track.GATHERING -> {
                     maxOf(1, (20.0 * level.toDouble().pow(1.35)).roundToInt())

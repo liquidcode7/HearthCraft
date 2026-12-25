@@ -7,11 +7,11 @@ import org.junit.Test
 
 class PlanGridTest {
     private val goblins = FightSetup("greycloaks_goblins", level = 5, potency = 65f)
-    private fun grid(setup: FightSetup, fights: Int = 10) = planGrid(realData, setup, tier = 1, Grade.FINE, fights, seed = 1)
+    private fun grid(setup: FightSetup, fights: Int = 10) = planGrid(realData, setup, Grade.FINE, fights, seed = 1)
 
     @Test
     fun `there's one choice for each stat`() {
-        val choices = gridChoices(realData, "greycloaks", tier = 1)
+        val choices = gridChoices(realData, "greycloaks")
         assertEquals(4, choices.size)   // Might, Agility, Vitality, Will
         assertTrue(choices.all { it.dishes.size == 1 })
     }

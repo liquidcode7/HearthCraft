@@ -8,7 +8,7 @@ import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.engine.MemberInput
-import com.liquidcode7.hearthcraft.engine.Plate
+import com.liquidcode7.hearthcraft.engine.plate
 import com.liquidcode7.hearthcraft.engine.memberInput
 import com.liquidcode7.hearthcraft.engine.partyOrder
 import kotlinx.serialization.Serializable
@@ -65,10 +65,7 @@ fun prepare(data: GameData, setup: FightSetup): PreparedFight {
     val party = partyOrder(chosenMembers(data.members, fight.bandId, setup.fighterBuild))
         .filter { it.role.lowercase() !in setup.missing }
         .map { member ->
-            val plate = setup.food[member.role.lowercase()]?.let { meal ->
-                val dish = findDish(data, fight.bandId, meal.dish)
-                Plate(dish.primaryStat, dish.primaryBoost, dish.secondaryStat, dish.secondaryBoost, meal.grade)
-            }
+            val plate = setup.food[member.role.lowercase()]?.let { findDish(data, fight.bandId, it.dish).plate(it.grade) }
             memberInput(member, data.curves, setup.level, plate, setup.potency)
         }
     return PreparedFight(changed(fight.stages.first(), setup.changes), party, fight.grievousWoundSpecs)

@@ -8,7 +8,7 @@ import androidx.work.WorkManager
 import com.liquidcode7.hearthcraft.data.db.HohCookingSession
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.Recipe
-import com.liquidcode7.hearthcraft.data.quality.CookQuality
+import com.liquidcode7.hearthcraft.data.model.resolveDishGrade
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.HohRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
@@ -88,7 +88,7 @@ class HohViewModel @Inject constructor(
                 if (!lines.all { it.isEnough }) return@withLock
 
                 val hohLevel = player.get()?.hohLevel ?: 1
-                val dishGrade = CookQuality.resolveDishGrade(recipe, lines.associate { it.id to it.countsAs.ordinal }, hohLevel, overrideUnlockLevel = recipe.hohLevel)
+                val dishGrade = resolveDishGrade(lines.first().countsAs, lines.drop(1).map { it.countsAs }, hohLevel, recipe.hohLevel).ordinal
 
                 val durationMs = recipe.durationMs
                 val request = HohCookingWorker.buildRequest(recipe.id, durationMs, dishGrade)

@@ -171,8 +171,7 @@ async function ask(path, body) {
 }
 
 function effect(dish) {
-  const part = (stat, boost) => stat ? [`${STATS[stat] ?? stat} ${boost > 0 ? '+' : ''}${boost}`] : [];
-  return [...part(dish.primaryStat, dish.primaryBoost), ...part(dish.secondaryStat, dish.secondaryBoost)].join(', ') || 'no stat bonus';
+  return dish.boosts.map(stat => STATS[stat] ?? stat).join(', ') || 'no stat bonus';
 }
 
 // ---- Setup ----
@@ -188,10 +187,10 @@ function pickFight() {
     const input = el('input', {type: 'number', id: 'enemy_' + key, min: 0, step: 'any', value: f[key], oninput: showChanges});
     return el('label', {className: 'field'}, el('span', {textContent: label}), input);
   }));
-  const dishes = data.dishes.filter(d => f.dishes.includes(d.id)).sort((a, b) => a.tier - b.tier || a.name.localeCompare(b.name));
+  const dishes = data.dishes.filter(d => f.dishes.includes(d.id)).sort((a, b) => a.name.localeCompare(b.name));
   $('people').replaceChildren(...party().map(p => {
     const dish = el('select', {id: 'dish_' + p.role, ariaLabel: (ROLES[p.role] ?? p.role) + "'s dish"}, el('option', {value: '', textContent: 'Hungry'}),
-      ...dishes.map(d => el('option', {value: d.id, textContent: `${d.name} (${effect(d)}, tier ${d.tier})`})));
+      ...dishes.map(d => el('option', {value: d.id, textContent: `${d.name} (${effect(d)})`})));
     const grade = el('select', {id: 'grade_' + p.role, ariaLabel: (ROLES[p.role] ?? p.role) + "'s dish quality"},
       ...data.grades.map(g => el('option', {value: g, textContent: g[0] + g.slice(1).toLowerCase(), selected: g === 'FINE'})));
     const home = el('input', {type: 'checkbox', id: 'home_' + p.role, onchange: e => dish.disabled = grade.disabled = e.target.checked});

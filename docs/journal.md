@@ -8,7 +8,7 @@
 ## Current Status — 25 December 2026
 
 **Phase:** the redesign. The audit (Phase 0), documents (Phase 1), bug-fix pass, simulator (Phase 3) and new ingredients and recipes (Phase 2) are done.
-**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Foraging, the garden, fights and healing still use the older rules, pointed at the new food. The database is at version 25, and old saves are wiped.
+**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Foraging, the garden, fights and healing still use the older rules, pointed at the new food. Food gives a percentage of the eater's stat, up to a cap. The database is at version 26, and old saves are wiped.
 **Known problems:** the balance is unchecked on purpose until the big changes are in, and the Wolf-Master still can't be beaten at his level. That keeps healing locked, so the 2-hour rest stays until Phase 7. The Market can't be reached. Nothing since the July game has run on a phone or emulator.
 **Next:** food and stats (Phase 4), once Wes says go. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`.

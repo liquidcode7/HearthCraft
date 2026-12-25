@@ -3,26 +3,32 @@ package com.liquidcode7.hearthcraft.engine
 import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.GrowthCurve
-import com.liquidcode7.hearthcraft.data.model.gradeMultiplier
+import com.liquidcode7.hearthcraft.data.model.Recipe
+import com.liquidcode7.hearthcraft.data.model.STAT_NAMES
+import com.liquidcode7.hearthcraft.data.model.foodPercent
 import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
+import kotlin.math.roundToInt
+
+private const val SECOND_STAT_SHARE = 0.5f   // a dish that raises two stats gives the second one half
 
 /** What one member ate before the fight. */
-data class Plate(
-    val primaryStat: String?,
-    val primaryBoost: Int,
-    val secondaryStat: String?,
-    val secondaryBoost: Int,
-    val grade: Grade
-) {
-    fun boostFor(stat: String): Float {
-        val base = when (stat) {
-            primaryStat   -> primaryBoost.toFloat()
-            secondaryStat -> secondaryBoost.toFloat()
-            else          -> 0f
-        }
-        return base * gradeMultiplier(grade)
+data class Plate(val boosts: List<String>, val statCap: Float, val grade: Grade) {
+    /** How many points this adds to a stat the eater already has [own] points of. */
+    fun boostFor(stat: String, own: Float): Float = minOf(own, statCap) * percentFor(stat)
+
+    /** The same thing as a share of the stat: 0.4 means 40%. */
+    fun percentFor(stat: String): Float = when (boosts.indexOf(stat)) {
+        -1   -> 0f
+        0    -> foodPercent(grade)
+        else -> foodPercent(grade) * SECOND_STAT_SHARE
     }
 }
+
+fun Recipe.plate(grade: Grade) = Plate(boosts, statCap, grade)
+
+/** "+40% Might", for a plate of food. */
+fun Plate.describe(): String =
+    boosts.joinToString(", ") { "+${(percentFor(it) * 100).roundToInt()}% ${STAT_NAMES[it] ?: it}" }
 
 // The engine rolls its dice in party order, so the same people in a different order
 // is a different fight.
@@ -41,14 +47,14 @@ fun memberInput(
     recoveryBuffMult: Float = 1f
 ): MemberInput {
     val stats = memberStatsAtLevel(member, curves, level)
-    fun bonus(stat: String) = plate?.boostFor(stat) ?: 0f
+    fun fed(stat: String, own: Float) = own + (plate?.boostFor(stat, own) ?: 0f)
     return MemberInput(
         id               = member.id,
         role             = member.role.lowercase(),
-        might            = stats.might + bonus("mig"),
-        agility          = stats.agility + bonus("agi"),
-        vitality         = stats.vitality + bonus("vit"),
-        will             = stats.will + bonus("wil"),
+        might            = fed("mig", stats.might),
+        agility          = fed("agi", stats.agility),
+        vitality         = fed("vit", stats.vitality),
+        will             = fed("wil", stats.will),
         fate             = stats.fate,
         draughtPotency   = draughtPotency,
         recoveryBuffMult = recoveryBuffMult

@@ -11,7 +11,7 @@ private const val DEFAULT_TOP = 15
 private val SETUP_OPTIONS = setOf(
     "level", "food", "potency", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "fights", "seed"
 )
-private val GRID_OPTIONS = SETUP_OPTIONS - "food" + setOf("tier", "grade", "top")
+private val GRID_OPTIONS = SETUP_OPTIONS - "food" + setOf("grade", "top")
 
 val HELP = """
     HearthCraft fight simulator. Runs the game's own fight engine on the game's own data.
@@ -36,7 +36,6 @@ val HELP = """
                            Quality is crude, common, fine, superb or pristine. Anyone left out goes hungry.
 
     For grid:
-      --tier 1             Which tier of dishes to use
       --grade fine         How well they're cooked
       --top 15             How many plans to print
 
@@ -81,14 +80,13 @@ fun runCli(data: GameData, args: List<String>): String {
         "grid" -> {
             options.allowOnly(GRID_OPTIONS)
             val setup = readSetup(data, options)
-            val tier = options.int("tier") ?: 1
             val grade = readGrade(options.text("grade") ?: "fine")
             val seed = options.int("seed") ?: 1
             val fights = options.int("fights") ?: DEFAULT_GRID_FIGHTS
             val top = options.int("top") ?: DEFAULT_TOP
             if (top < 1) throw BadSetup("--top has to be at least 1.")
-            val plans = planGrid(data, setup, tier, grade, fights, seed.toLong())
-            gridText(data, setup, plans, tier, grade, top, seed)
+            val plans = planGrid(data, setup, grade, fights, seed.toLong())
+            gridText(data, setup, plans, grade, top, seed)
         }
         else -> throw BadSetup("I don't know \"$command\". Try list, fight, grid or serve.")
     }

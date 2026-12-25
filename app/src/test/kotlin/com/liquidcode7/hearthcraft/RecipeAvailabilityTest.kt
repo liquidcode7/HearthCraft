@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RecipeAvailabilityTest {
-    private val poultice = Recipe("poultice", "Poultice", tier = 1, recipeClass = "hoh")
+    private val poultice = Recipe("poultice", "Poultice", hohTier = 1, recipeClass = "hoh")
 
     @Test
     fun `a healing recipe needs its book`() {
@@ -17,7 +17,7 @@ class RecipeAvailabilityTest {
 
     @Test
     fun `a book doesn't teach another tier, or food`() {
-        assertFalse(isHealingKnown(poultice.copy(tier = 2), setOf("hoh_t1")))
+        assertFalse(isHealingKnown(poultice.copy(hohTier = 2), setOf("hoh_t1")))
         assertFalse(isHealingKnown(poultice.copy(recipeClass = "food"), setOf("hoh_t1")))
     }
 }

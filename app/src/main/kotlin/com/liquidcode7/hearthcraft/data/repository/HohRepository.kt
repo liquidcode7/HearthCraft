@@ -52,7 +52,7 @@ class HohRepository @Inject constructor(
 
         inventory.removePreparedFood(recipeId, grade)
 
-        val tier = recipe.tier.coerceIn(1, 4)
+        val tier = recipe.hohTier.coerceIn(1, 4)
 
         val session = hohSessionDao.get(memberId) ?: HohSession(memberId)
 

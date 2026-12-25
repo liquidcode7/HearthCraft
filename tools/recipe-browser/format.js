@@ -3,17 +3,9 @@ const STAT_LABELS = { mig: 'Might', agi: 'Agility', vit: 'Vitality', wil: 'Will'
 const HAZARD_LABELS = { warmth: 'Warmth', alert: 'Alert', hale: 'Hale', potency: 'Potency', radiance: 'Radiance' };
 const WOUND_LABELS = { physical: 'Physical', will: 'Will', corruption: 'Corruption', poison: 'Poison', disease: 'Disease/Wasting' };
 
-function formatBoost(n) {
-  return n >= 0 ? `+${n}` : `${n}`;
-}
-
 function formatEffect(recipe) {
-  if (recipe.primaryStat) {
-    let effect = `${formatBoost(recipe.primaryBoost)} ${STAT_LABELS[recipe.primaryStat] || recipe.primaryStat}`;
-    if (recipe.secondaryStat) {
-      effect += `, ${formatBoost(recipe.secondaryBoost)} ${STAT_LABELS[recipe.secondaryStat] || recipe.secondaryStat}`;
-    }
-    return effect;
+  if (recipe.boosts && recipe.boosts.length > 0) {
+    return recipe.boosts.map(stat => STAT_LABELS[stat] || stat).join(', ');
   }
   if (recipe.hazardEffect) {
     return HAZARD_LABELS[recipe.hazardEffect] || recipe.hazardEffect;

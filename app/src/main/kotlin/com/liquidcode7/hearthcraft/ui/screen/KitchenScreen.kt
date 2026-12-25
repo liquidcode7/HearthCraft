@@ -35,6 +35,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Recipe
+import com.liquidcode7.hearthcraft.data.model.STAT_NAMES
 import com.liquidcode7.hearthcraft.data.model.SERVINGS_PER_POT
 import com.liquidcode7.hearthcraft.ui.util.formatMs
 import com.liquidcode7.hearthcraft.ui.viewmodel.KitchenViewModel
@@ -201,13 +202,8 @@ private fun PotGuessText(guess: PotGuess) {
 }
 
 /** "Raises Might". The amount depends on quality, so it's shown on the finished plate. */
-internal fun dishEffect(dish: Recipe): String = when (dish.primaryStat) {
-    "mig" -> "Raises Might"
-    "agi" -> "Raises Agility"
-    "vit" -> "Raises Vitality"
-    "wil" -> "Raises Will"
-    else -> ""
-}
+internal fun dishEffect(dish: Recipe): String =
+    if (dish.boosts.isEmpty()) "" else "Raises " + dish.boosts.joinToString(" and ") { STAT_NAMES[it] ?: it }
 
 @Composable
 internal fun PotLineRow(line: PotLine, name: String, onGrade: (Grade) -> Unit) {

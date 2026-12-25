@@ -46,6 +46,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.EncounterTicks
 import com.liquidcode7.hearthcraft.engine.TickSnapshot
+import com.liquidcode7.hearthcraft.engine.describe
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.EncounterDetail
@@ -144,12 +145,8 @@ fun MissionsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             if (food != null) {
-                                val statLine = buildString {
-                                    if (food.primaryStat != null) append("+${food.primaryBoost} ${food.primaryStat.uppercase()}")
-                                    if (food.secondaryStat != null) append("  +${food.secondaryBoost} ${food.secondaryStat.uppercase()}")
-                                }
                                 Text(
-                                    if (statLine.isNotEmpty()) "${food.name}  $statLine" else food.name,
+                                    listOfNotNull(food.name, food.plate?.describe()).joinToString("  "),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -875,12 +872,9 @@ private fun FoodPickerDialog(
                             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(food.name)
-                                    if (food.primaryStat != null) {
-                                        val secondaryPart = if (food.secondaryStat != null)
-                                            "  +${food.secondaryBoost} ${food.secondaryStat.uppercase()}"
-                                        else ""
+                                    food.plate?.let { plate ->
                                         Text(
-                                            "+${food.primaryBoost} ${food.primaryStat.uppercase()}$secondaryPart",
+                                            plate.describe(),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary
                                         )

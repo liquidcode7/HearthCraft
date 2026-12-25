@@ -32,15 +32,21 @@ class FoodDataTest {
     fun `16 pairings make four real dishes, one for each stat, and the rest are plain suppers`() {
         val dishes = leads.flatMap { lead -> staples.map { dishFor(recipes, lead, it) } }
         assertEquals(16, dishes.size)
-        assertEquals(setOf("mig", "agi", "vit", "wil"), dishes.filterNot { it.plain }.map { it.primaryStat }.toSet())
+        assertEquals(setOf("mig", "agi", "vit", "wil"), dishes.filterNot { it.plain }.flatMap { it.boosts }.toSet())
         assertEquals(12, dishes.count { it.plain })
     }
 
     @Test
     fun `a plain supper gives the same stat as the real dish with that lead`() {
         for (lead in leads) {
-            assertEquals(1, recipes.filter { it.lead == lead }.map { it.primaryStat to it.primaryBoost }.distinct().size)
+            assertEquals(1, recipes.filter { it.lead == lead }.map { it.boosts to it.statCap }.distinct().size)
         }
+    }
+
+    @Test
+    fun `every meal raises one stat, up to a cap`() {
+        val food = recipes.filter { it.recipeClass == "food" }
+        assertTrue(food.all { it.boosts.size == 1 && it.statCap > 0f })
     }
 
     @Test

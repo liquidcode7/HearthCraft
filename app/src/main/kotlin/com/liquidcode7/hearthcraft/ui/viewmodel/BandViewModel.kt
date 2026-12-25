@@ -273,7 +273,7 @@ class BandViewModel @Inject constructor(
                 draughtPotency = draught,
                 durationMs     = actualDelayMs
             )
-            val plates = foodMap.values.filterNotNull().map { Serving(it.recipeId, it.grade, it.rank) }
+            val plates = foodMap.values.filterNotNull().map { Serving(it.recipeId, it.grade) }
             val sent = transactions.run {
                 // Checked again here because a double tap can get this far twice.
                 if (sessions.activeEncounter(bandId) != null) return@run false

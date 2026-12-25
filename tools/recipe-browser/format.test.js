@@ -3,14 +3,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { formatEffect, formatIngredientList, ingredientsById } = require('./format');
 
-test('formatEffect formats a food recipe with only a primary stat', () => {
-  const recipe = { class: 'food', primaryStat: 'vit', primaryBoost: 2 };
-  assert.equal(formatEffect(recipe), '+2 Vitality');
+test('formatEffect formats a food recipe with one stat', () => {
+  const recipe = { class: 'food', boosts: ['vit'] };
+  assert.equal(formatEffect(recipe), 'Vitality');
 });
 
-test('formatEffect formats a food recipe with primary and secondary stats', () => {
-  const recipe = { class: 'food', primaryStat: 'mig', primaryBoost: 3, secondaryStat: 'vit', secondaryBoost: 1 };
-  assert.equal(formatEffect(recipe), '+3 Might, +1 Vitality');
+test('formatEffect formats a food recipe with two stats', () => {
+  const recipe = { class: 'food', boosts: ['mig', 'vit'] };
+  assert.equal(formatEffect(recipe), 'Might, Vitality');
 });
 
 test('formatEffect formats a draught recipe by its hazard effect', () => {
@@ -42,11 +42,6 @@ test('formatEffect formats a food-class recipe whose actual data is a hazard eff
 });
 
 test('formatEffect formats a draught-class recipe whose actual data is stats, not a hazard effect', () => {
-  const recipe = { class: 'draught', primaryStat: 'wil', primaryBoost: 2, secondaryStat: 'agi', secondaryBoost: 1 };
-  assert.equal(formatEffect(recipe), '+2 Will, +1 Agility');
-});
-
-test('formatEffect renders a negative primary boost with a single minus sign, not a garbled plus-minus', () => {
-  const recipe = { class: 'food', primaryStat: 'vit', primaryBoost: -2 };
-  assert.equal(formatEffect(recipe), '-2 Vitality');
+  const recipe = { class: 'draught', boosts: ['wil', 'agi'] };
+  assert.equal(formatEffect(recipe), 'Will, Agility');
 });

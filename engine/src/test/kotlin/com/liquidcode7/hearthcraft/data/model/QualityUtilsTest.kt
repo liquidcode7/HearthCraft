@@ -35,59 +35,14 @@ class QualityUtilsTest {
         assertEquals(Grade.PRISTINE, Grade.fromOrdinal(99))
     }
 
-    // --- gradeMultiplier ---
-
-    @Test
-    fun `gradeMultiplier for CRUDE softly reduces the authored boost, never to zero`() {
-        val multiplier = gradeMultiplier(Grade.CRUDE)
-        assertTrue("Crude multiplier must be positive", multiplier > 0f)
-        assertTrue("Crude multiplier must be below the Fine baseline of 1.0", multiplier < 1.0f)
-    }
-
-    @Test
-    fun `gradeMultiplier at FINE is exactly the baseline 1x`() {
-        assertEquals(1.0f, gradeMultiplier(Grade.FINE), 0.0001f)
-    }
-
-    @Test
-    fun `gradeMultiplier increases monotonically with grade`() {
-        val multipliers = Grade.entries.map { gradeMultiplier(it) }
-        for (i in 1..multipliers.lastIndex) {
-            assertTrue(
-                "gradeMultiplier(${Grade.entries[i]}) should exceed gradeMultiplier(${Grade.entries[i - 1]})",
-                multipliers[i] > multipliers[i - 1]
-            )
-        }
-    }
-
-    @Test
-    fun `gradeMultiplier is never negative`() {
-        Grade.entries.forEach { grade ->
-            assertTrue("gradeMultiplier($grade) must not be negative", gradeMultiplier(grade) >= 0f)
-        }
-    }
-
     // --- cookCeiling ---
 
     @Test
-    fun `cookCeiling at unlock level does not allow PRISTINE`() {
-        val ceiling = cookCeiling(cookLevel = 5, recipeUnlockLevel = 5) // delta = 0
-        assertTrue("At unlock level, ceiling must be below PRISTINE", ceiling < Grade.PRISTINE)
-    }
-
-    @Test
-    fun `cookCeiling rises as cook level exceeds unlock level`() {
-        val ceiling0 = cookCeiling(cookLevel = 5, recipeUnlockLevel = 5)
-        val ceiling1 = cookCeiling(cookLevel = 6, recipeUnlockLevel = 5)
-        val ceiling2 = cookCeiling(cookLevel = 7, recipeUnlockLevel = 5)
-        assertTrue("ceiling should not decrease as cook level rises", ceiling1 >= ceiling0)
-        assertTrue("ceiling should not decrease as cook level rises", ceiling2 >= ceiling1)
-    }
-
-    @Test
-    fun `cookCeiling eventually reaches PRISTINE with high cook level`() {
-        val ceiling = cookCeiling(cookLevel = 100, recipeUnlockLevel = 0)
-        assertEquals(Grade.PRISTINE, ceiling)
+    fun `a zone opens at Fine, Superb comes 4 levels in and Pristine 8`() {
+        fun best(levelsIn: Int) = cookCeiling(cookLevel = 11 + levelsIn, recipeUnlockLevel = 11)
+        assertEquals(listOf(Grade.FINE, Grade.FINE), listOf(best(0), best(3)))
+        assertEquals(listOf(Grade.SUPERB, Grade.SUPERB), listOf(best(4), best(7)))
+        assertEquals(listOf(Grade.PRISTINE, Grade.PRISTINE), listOf(best(8), best(30)))
     }
 
     // --- resolveDishGrade ---
@@ -123,9 +78,9 @@ class QualityUtilsTest {
             heroGrade = Grade.PRISTINE,
             supportingGrades = listOf(Grade.PRISTINE, Grade.PRISTINE),
             cookLevel = 5,
-            recipeUnlockLevel = 5 // delta = 0, ceiling = COMMON
+            recipeUnlockLevel = 5
         )
-        assertTrue("Ceiling must clamp high-grade ingredients when cook level is at unlock", result < Grade.FINE)
+        assertEquals(Grade.FINE, result)
     }
 
     @Test

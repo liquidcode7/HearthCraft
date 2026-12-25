@@ -27,8 +27,7 @@ private const val REQUEST_SECONDS = "10"  // a phone that drops off the Wi-Fi mi
     val resolve: Int, val drain: Float, val spike: Float, val spikeIntervalSec: Int, val physMitPct: Float
 )
 @Serializable private data class DishInfo(
-    val id: String, val name: String, val tier: Int,
-    val primaryStat: String?, val primaryBoost: Int, val secondaryStat: String?, val secondaryBoost: Int
+    val id: String, val name: String, val boosts: List<String>
 )
 @Serializable private data class PageData(val fights: List<FightInfo>, val dishes: List<DishInfo>, val grades: List<Grade>)
 
@@ -117,7 +116,7 @@ private fun pageData(data: GameData): PageData {
                 stage.resolve, stage.drain, stage.spike, stage.spikeIntervalSec, stage.physMitPct
             )
         },
-        dishes = data.recipes.filter { it.recipeClass == "food" && !it.plain }.map { DishInfo(it.id, it.name, it.tier, it.primaryStat, it.primaryBoost, it.secondaryStat, it.secondaryBoost) },
+        dishes = data.recipes.filter { it.recipeClass == "food" && !it.plain }.map { DishInfo(it.id, it.name, it.boosts) },
         grades = Grade.entries
     )
 }

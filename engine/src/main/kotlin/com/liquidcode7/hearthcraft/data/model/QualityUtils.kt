@@ -25,33 +25,12 @@ private val GATHER_DISTRIBUTION: Array<IntArray> = arrayOf(
     intArrayOf(1,  9,  25, 38, 27),// level 7
 )
 
-/**
- * Grade multiplier applied to a dish's authored stat boost.
- * CRUDE softly reduces the authored boost; PRISTINE amplifies it well
- * beyond it. FINE is the 1.0x baseline ("tier-appropriate" reference
- * point). Multiplies the recipe's authored boost on matching stats only.
- * Placeholder values — see stat-growth-and-food-power design doc §3;
- * tuned via the balance harness.
- */
-private val GRADE_MULTIPLIER = floatArrayOf(
-    0.8f,  // CRUDE    (ordinal 0)
-    0.9f,  // COMMON   (ordinal 1)
-    1.0f,  // FINE     (ordinal 2) — baseline
-    1.15f, // SUPERB   (ordinal 3)
-    1.3f,  // PRISTINE (ordinal 4)
-)
+/** How much of the eater's own stat a dish adds, from Crude to Pristine. Starting values, to be tuned. */
+private val FOOD_PERCENT = floatArrayOf(0.30f, 0.35f, 0.40f, 0.47f, 0.55f)
 
-/**
- * Cook ceiling: the maximum dish grade (ordinal) achievable at a given
- * (cookLevel - recipeUnlockLevel) delta. Delta 0 = just unlocked.
- * TODO:TUNE — placeholder values; tune so Pristine requires meaningful cook investment.
- */
-private val COOK_CEILING_BY_DELTA = intArrayOf(
-    1, // delta 0 → cap at COMMON
-    2, // delta 1 → cap at FINE
-    3, // delta 2 → cap at SUPERB
-    4, // delta 3+ → cap at PRISTINE
-)
+// How far into a zone the best qualities open up. A cook arrives able to make Fine.
+private const val SUPERB_LEVELS_IN = 4
+private const val PRISTINE_LEVELS_IN = 8
 
 // ---------------------------------------------------------------------------
 // Public API
@@ -83,23 +62,16 @@ fun rollGrade(
     return Grade.PRISTINE // unreachable if weights sum to 100
 }
 
-/**
- * Multiplicative grade bonus for a given grade.
- * Multiply this by the recipe's authored boost — do not add it.
- */
-fun gradeMultiplier(grade: Grade): Float = GRADE_MULTIPLIER[grade.ordinal]
+fun foodPercent(grade: Grade): Float = FOOD_PERCENT[grade.ordinal]
 
-/**
- * The highest grade a cooked dish can resolve to, given how far the cook's
- * level exceeds the recipe's unlock level.
- *
- * @param cookLevel          Player's current cook level.
- * @param recipeUnlockLevel  The recipe's minimum cook level to access it.
- */
+/** The best quality a cook can manage, going by how far they are past the level the recipe opens at. */
 fun cookCeiling(cookLevel: Int, recipeUnlockLevel: Int): Grade {
-    val delta = (cookLevel - recipeUnlockLevel).coerceAtLeast(0)
-    val ceilingOrdinal = COOK_CEILING_BY_DELTA[delta.coerceAtMost(COOK_CEILING_BY_DELTA.lastIndex)]
-    return Grade.fromOrdinal(ceilingOrdinal)
+    val levelsIn = cookLevel - recipeUnlockLevel
+    return when {
+        levelsIn >= PRISTINE_LEVELS_IN -> Grade.PRISTINE
+        levelsIn >= SUPERB_LEVELS_IN   -> Grade.SUPERB
+        else                           -> Grade.FINE
+    }
 }
 
 /**

@@ -1,5 +1,11 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.db.PreparedFood
+import com.liquidcode7.hearthcraft.data.model.Grade
+import com.liquidcode7.hearthcraft.data.model.Recipe
+import com.liquidcode7.hearthcraft.engine.Plate
+import com.liquidcode7.hearthcraft.engine.plate
+
 // Shared UI data classes used across multiple ViewModels.
 
 data class XpProgress(
@@ -11,16 +17,17 @@ data class XpProgress(
 data class PreparedFoodDetail(
     val recipeId: String,
     val name: String,
-    val buffType: String,
-    val buffStrength: Int,
     val quantity: Int,
     val grade: Int = 0,            // ordinal of Grade enum; 0=Crude
-    val rank: Int = 0,             // ordinal into Recipe.ranks; 0=Base
-    val primaryStat: String? = null,
-    val primaryBoost: Int = 0,
-    val secondaryStat: String? = null,
-    val secondaryBoost: Int = 0
+    val plate: Plate? = null       // what eating it does
 )
+
+/** Everything in the pantry someone can eat. Treatments share the same table, so they're left out. */
+fun preparedMeals(stock: List<PreparedFood>, recipes: List<Recipe>): List<PreparedFoodDetail> =
+    stock.mapNotNull { row ->
+        val dish = recipes.find { it.id == row.recipeId && it.recipeClass != "hoh" } ?: return@mapNotNull null
+        PreparedFoodDetail(dish.id, dish.name, row.quantity, row.grade, dish.plate(Grade.fromOrdinal(row.grade)))
+    }
 
 data class PreparedHohItemDetail(
     val recipeId: String,
@@ -107,4 +114,4 @@ fun platesLeftFor(
 }
 
 private fun PreparedFoodDetail.isSamePlateAs(other: PreparedFoodDetail): Boolean =
-    recipeId == other.recipeId && grade == other.grade && rank == other.rank
+    recipeId == other.recipeId && grade == other.grade

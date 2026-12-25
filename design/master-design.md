@@ -315,6 +315,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20. The Barrow-w
 
 1. **One scale.** Dungeons, band and cook level all use 1–30 for this version. At 10 levels a zone, Hollin and Caradhras would be 31–40 and Moria 41–50.
 2. **Food is a percentage of the eater's stat, with a cap set by the zone.** Higher-zone food gives a low-level band nothing extra. Old food fades as the band outgrows its cap.
+   - Bree-land food only counts the first 7 points of a stat, which is about where a main stat sits at level 10. That number is a first guess.
 3. **Quality sets the percentage.** Pristine should be worth about 3 levels over Fine. Check that in the simulator.
 
    | Crude | Common | Fine | Superb | Pristine |

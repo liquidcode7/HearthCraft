@@ -11,17 +11,20 @@ class CookingLevelCurveTest {
         assertEquals(100, PlayerRepository.MAX_LEVEL)
     }
 
+    private fun cost(level: Int) = PlayerRepository.xpToNext(level, PlayerRepository.Track.COOKING)
+
     @Test
-    fun `cooking XP required strictly increases across a tier boundary`() {
-        // Levels 20, 40, 60, 80 are tier-transition levels; the XP to climb OUT of
-        // one of those levels should cost noticeably more than a same-tier level
-        // just below it, thanks to the 1.8x wall multiplier.
-        val withinTierCost = PlayerRepository.xpToNext(19, PlayerRepository.Track.COOKING)
-        val wallCost = PlayerRepository.xpToNext(20, PlayerRepository.Track.COOKING)
-        assertTrue(
-            "wall cost ($wallCost) should exceed a same-tier cost near it ($withinTierCost)",
-            wallCost > withinTierCost
-        )
+    fun `in every zone, each cook level costs more than the one before`() {
+        for (zoneStart in listOf(1, 11, 21)) {
+            val costs = (zoneStart..zoneStart + 9).map(::cost)
+            assertEquals(costs.sorted().distinct(), costs)
+        }
+    }
+
+    @Test
+    fun `the first levels of a new zone are quick again, but slower than the last zone's first`() {
+        assertTrue(cost(11) < cost(10))
+        assertTrue(cost(11) > cost(1))
     }
 
     @Test
@@ -38,8 +41,8 @@ class CookingLevelCurveTest {
     }
 
     @Test
-    fun `levelForTotalXp round-trips with totalXpForLevel at tier-boundary levels`() {
-        for (level in listOf(1, 20, 21, 40, 41, 60, 80, 100)) {
+    fun `levelForTotalXp round-trips with totalXpForLevel at the edges of zones`() {
+        for (level in listOf(1, 10, 11, 20, 21, 30, 100)) {
             val xp = PlayerRepository.totalXpForLevel(level, PlayerRepository.Track.COOKING)
             assertEquals(level, PlayerRepository.levelForTotalXp(xp, PlayerRepository.Track.COOKING))
         }

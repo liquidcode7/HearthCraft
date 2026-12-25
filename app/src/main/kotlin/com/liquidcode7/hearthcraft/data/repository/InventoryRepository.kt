@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** One exact plate of food: which dish, how good, and which rank. */
-data class Serving(val recipeId: String, val grade: Int, val rank: Int)
+/** One exact plate of food: which dish and how good. */
+data class Serving(val recipeId: String, val grade: Int)
 
 @Singleton
 class InventoryRepository @Inject constructor(
@@ -69,12 +69,12 @@ class InventoryRepository @Inject constructor(
 
     // ── Prepared food ─────────────────────────────────────────────────────────
 
-    suspend fun addPreparedFood(recipeId: String, grade: Int = 0, rank: Int = 0) {
-        val existing = preparedFoodDao.get(recipeId, grade, rank)
+    suspend fun addPreparedFood(recipeId: String, grade: Int = 0) {
+        val existing = preparedFoodDao.get(recipeId, grade)
         if (existing == null) {
-            preparedFoodDao.upsert(PreparedFood(recipeId = recipeId, grade = grade, rank = rank, quantity = 1))
+            preparedFoodDao.upsert(PreparedFood(recipeId = recipeId, grade = grade, quantity = 1))
         } else {
-            preparedFoodDao.addOne(recipeId, grade, rank)
+            preparedFoodDao.addOne(recipeId, grade)
         }
     }
 
@@ -85,20 +85,20 @@ class InventoryRepository @Inject constructor(
     suspend fun takeServings(servings: List<Serving>): Boolean {
         val needed = servings.groupingBy { it }.eachCount()
         val hasEnough = needed.all { (plate, count) ->
-            (preparedFoodDao.get(plate.recipeId, plate.grade, plate.rank)?.quantity ?: 0) >= count
+            (preparedFoodDao.get(plate.recipeId, plate.grade)?.quantity ?: 0) >= count
         }
         if (!hasEnough) return false
-        servings.forEach { removePreparedFood(it.recipeId, it.grade, it.rank) }
+        servings.forEach { removePreparedFood(it.recipeId, it.grade) }
         return true
     }
 
-    /** Removes one serving of [recipeId] at the explicit [grade] (and [rank], default Base). */
-    suspend fun removePreparedFood(recipeId: String, grade: Int, rank: Int = 0) {
-        preparedFoodDao.removeOne(recipeId, grade, rank)
-        preparedFoodDao.deleteIfEmpty(recipeId, grade, rank)
+    /** Removes one serving of [recipeId] at the explicit [grade]. */
+    suspend fun removePreparedFood(recipeId: String, grade: Int) {
+        preparedFoodDao.removeOne(recipeId, grade)
+        preparedFoodDao.deleteIfEmpty(recipeId, grade)
     }
 
-    /** Total quantity of [recipeId] across all grades and ranks. */
+    /** Total quantity of [recipeId] across all grades. */
     suspend fun preparedFoodQty(recipeId: String): Int = preparedFoodDao.totalQuantity(recipeId)
 
     // ── Seeds (unchanged) ─────────────────────────────────────────────────────

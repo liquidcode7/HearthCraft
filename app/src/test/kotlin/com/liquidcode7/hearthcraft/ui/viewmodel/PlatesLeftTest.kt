@@ -5,7 +5,7 @@ import org.junit.Test
 
 class PlatesLeftTest {
     private fun plates(quantity: Int, grade: Int = 0) =
-        PreparedFoodDetail("stew", "Stew", "", 2, quantity = quantity, grade = grade)
+        PreparedFoodDetail("stew", "Stew", quantity = quantity, grade = grade)
 
     @Test
     fun `the last plate isn't offered to a second person`() {

@@ -16,7 +16,7 @@ private const val STRONG_DRAUGHT = 65f // the better of the two potency draughts
 private const val REST_BONUS = 1.2f    // a typical healing boost after the Houses of Healing
 
 /**
- * Every fight, recorded blow by blow in December 2026 before the redesign changed any rules.
+ * Every fight, recorded blow by blow.
  * If this fails, the fight rules changed. That's a bug unless changing them was the point.
  *
  * The fights and people are frozen copies in resources/golden, so editing the game's
@@ -34,15 +34,15 @@ class GoldenFightsTest {
     private data class Plan(val name: String, val potency: Float, val restBonus: Float, val plateFor: (role: String, build: String) -> Plate?)
 
     private fun damagePlate(role: String, build: String) = Plate(
-        primaryStat = when (role) { "warden" -> "mig"; "fighter" -> if (build == "melee") "mig" else "agi"; else -> "wil" },
-        primaryBoost = 2, secondaryStat = null, secondaryBoost = 0, grade = Grade.FINE
+        boosts = listOf(when (role) { "warden" -> "mig"; "fighter" -> if (build == "melee") "mig" else "agi"; else -> "wil" }),
+        statCap = 7f, grade = Grade.FINE
     )
 
     private val plans = listOf(
         Plan("hungry", 0f, 1f) { _, _ -> null },
         Plan("damage", 0f, 1f, ::damagePlate),
         Plan("damage+draught+rested", STRONG_DRAUGHT, REST_BONUS, ::damagePlate),
-        Plan("vitality", STRONG_DRAUGHT, 1f) { _, _ -> Plate("vit", 4, null, 0, Grade.PRISTINE) }
+        Plan("vitality", STRONG_DRAUGHT, 1f) { _, _ -> Plate(listOf("vit"), 7f, Grade.PRISTINE) }
     )
 
     // No fight has wound types that need a roll, so give them some to cover that code too.

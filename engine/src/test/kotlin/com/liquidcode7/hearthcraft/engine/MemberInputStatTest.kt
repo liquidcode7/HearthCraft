@@ -1,48 +1,48 @@
 package com.liquidcode7.hearthcraft.engine
 
 import com.liquidcode7.hearthcraft.data.model.Grade
-import com.liquidcode7.hearthcraft.data.model.gradeMultiplier
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
+private const val BREE_CAP = 7f
+
 class MemberInputStatTest {
+    private fun plate(grade: Grade, vararg boosts: String) = Plate(boosts.toList(), BREE_CAP, grade)
 
     @Test
-    fun `statBonus applies primary boost to matching stat`() {
-        val bonus = Plate("mig", 3, null, 0, Grade.FINE).boostFor("mig")
-        assertEquals(3f, bonus, 0.01f)
+    fun `food is a percentage of the eater's stat`() {
+        assertEquals(2f, plate(Grade.FINE, "mig").boostFor("mig", 5f), 0.001f)      // 40% of 5
+        assertEquals(2.4f, plate(Grade.FINE, "mig").boostFor("mig", 6f), 0.001f)
     }
 
     @Test
-    fun `statBonus applies secondary boost to secondary stat`() {
-        val bonus = Plate("mig", 3, "vit", 1, Grade.FINE).boostFor("vit")
-        assertEquals(1f, bonus, 0.01f)
+    fun `better cooking gives a bigger percentage`() {
+        val boosts = Grade.entries.map { plate(it, "mig").boostFor("mig", 1f) }
+        listOf(0.30f, 0.35f, 0.40f, 0.47f, 0.55f).zip(boosts).forEach { (want, got) -> assertEquals(want, got, 0.001f) }
     }
 
     @Test
-    fun `statBonus returns zero when stat is unrelated`() {
-        val bonus = Plate("mig", 3, null, 0, Grade.FINE).boostFor("wil")
-        assertEquals(0f, bonus, 0.01f)
+    fun `food only touches the stats it's for`() {
+        assertEquals(0f, plate(Grade.PRISTINE, "mig").boostFor("wil", 5f), 0.001f)
     }
 
     @Test
-    fun `Crude grade softly reduces stat boost, never zeroes it`() {
-        val multiplier = gradeMultiplier(Grade.CRUDE)
-        assertTrue("Crude multiplier should be positive", multiplier > 0f)
-        assertTrue("Crude multiplier should be below the Fine baseline of 1.0", multiplier < 1.0f)
+    fun `the second stat on a plate gets half`() {
+        val plate = plate(Grade.FINE, "mig", "vit")
+        assertEquals(2f, plate.boostFor("mig", 5f), 0.001f)
+        assertEquals(1f, plate.boostFor("vit", 5f), 0.001f)
     }
 
     @Test
-    fun `grade bonus multiplies the authored boost`() {
-        val authoredBoost = 3f
-        val effectiveBoost = Plate("mig", 3, null, 0, Grade.SUPERB).boostFor("mig")
-        assertTrue("Superb grade should increase stat above authored boost", effectiveBoost > authoredBoost)
+    fun `old food stops growing once the eater passes the zone's cap`() {
+        val atCap = plate(Grade.FINE, "mig").boostFor("mig", BREE_CAP)
+        assertEquals(atCap, plate(Grade.FINE, "mig").boostFor("mig", 14f), 0.001f)
     }
 
     @Test
-    fun `grade bonus does not apply when stat does not match`() {
-        val base = Plate("mig", 3, null, 0, Grade.PRISTINE).boostFor("wil")
-        assertEquals(0f, base, 0.001f)
+    fun `food from a higher zone gives a low-level band nothing extra`() {
+        val bree = Plate(listOf("mig"), 7f, Grade.FINE)
+        val later = Plate(listOf("mig"), 10f, Grade.FINE)
+        assertEquals(bree.boostFor("mig", 5f), later.boostFor("mig", 5f), 0.001f)
     }
 }

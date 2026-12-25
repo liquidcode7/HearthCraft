@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.sim
 
 import com.liquidcode7.hearthcraft.data.model.Grade
+import com.liquidcode7.hearthcraft.data.model.STAT_NAMES
 import com.liquidcode7.hearthcraft.data.model.Stage
 
 // The design's targets with Fine food: the right plan wins about 70%, a wrong one under 25%.
@@ -68,8 +69,8 @@ fun fightText(data: GameData, setup: FightSetup, summary: Summary, seed: Int): S
     append("Inspirations: ${inspired.ifEmpty { "none" }}")
 }
 
-fun gridText(data: GameData, setup: FightSetup, plans: List<PlanResult>, tier: Int, grade: Grade, top: Int, seed: Int): String {
-    val choices = gridChoices(data, findFight(data, setup.fightId).bandId, tier)
+fun gridText(data: GameData, setup: FightSetup, plans: List<PlanResult>, grade: Grade, top: Int, seed: Int): String {
+    val choices = gridChoices(data, findFight(data, setup.fightId).bandId)
     val labels = choices.associate { it.dishes.first() to it.label }
     val width = maxOf(8, labels.values.maxOf { it.length }) + 2
     val roles = plans.first().food.keys
@@ -81,7 +82,7 @@ fun gridText(data: GameData, setup: FightSetup, plans: List<PlanResult>, tier: I
     return buildString {
         header(data, setup).forEach(::appendLine)
         appendLine(
-            "${plans.size} plans, tier $tier dishes cooked ${grade.displayName}, $fights fights each from seed $seed. " +
+            "${plans.size} plans, dishes cooked ${grade.displayName}, $fights fights each from seed $seed. " +
                 "Expect up to about ${"%.0f".format(luckMargin(50f, fights))} points of luck in each win rate."
         )
         appendLine()
@@ -102,9 +103,8 @@ fun gridText(data: GameData, setup: FightSetup, plans: List<PlanResult>, tier: I
 fun listText(data: GameData): String {
     val fights = data.fights.map { "%-28s level %-3d %s".format(it.id, it.recLevel, it.name) }
     val dishes = data.recipes.filter { it.recipeClass == "food" }.map {
-        val second = if (it.secondaryStat != null) ", ${it.secondaryStat} +${it.secondaryBoost}" else ""
-        val effect = if (it.primaryStat == null) "no stat bonus" else "${it.primaryStat} %+d".format(it.primaryBoost) + second
-        "%-28s tier %-3d  %-18s %s".format(it.id, it.tier, effect, it.name)
+        val effect = it.boosts.joinToString(", ") { stat -> STAT_NAMES[stat] ?: stat }.ifEmpty { "no stat bonus" }
+        "%-28s %-18s %s".format(it.id, effect, it.name)
     }
     return (listOf("FIGHTS") + fights + "" + "DISHES" + dishes).joinToString("\n")
 }

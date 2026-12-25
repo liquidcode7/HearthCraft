@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.model.Recipe
+import com.liquidcode7.hearthcraft.data.model.STAT_NAMES
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.JournalViewModel
@@ -133,20 +134,7 @@ fun JournalScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
-                var lastTier = -1
-                discoveredRecipes.forEach { recipe ->
-                    if (recipe.tier != lastTier) {
-                        if (lastTier != -1) Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            tierLabel(recipe.tier),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        lastTier = recipe.tier
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                    }
-                    DiscoveredRecipeRow(recipe = recipe)
-                }
+                discoveredRecipes.forEach { DiscoveredRecipeRow(it) }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -161,16 +149,10 @@ private fun JournalSection(title: String) {
 
 @Composable
 private fun DiscoveredRecipeRow(recipe: Recipe) {
-    val stat = recipe.primaryStat
     val hazard = recipe.hazardEffect
     val effectLine = when {
-        stat != null -> when (stat) {
-            "mig" -> "Might"; "agi" -> "Agility"; "vit" -> "Vitality"; "wil" -> "Will"; else -> stat
-        }
-        hazard != null -> when (hazard) {
-            "warmth" -> "Warmth"; "alert" -> "Alert"; "hale" -> "Hale"
-            "potency" -> "Potency"; "radiance" -> "Radiance"; else -> hazard
-        }
+        recipe.boosts.isNotEmpty() -> recipe.boosts.joinToString(", ") { STAT_NAMES[it] ?: it }
+        hazard != null -> hazard.replaceFirstChar { it.titlecase() }
         else -> "Sustaining"
     }
     Row(
@@ -189,15 +171,6 @@ private fun DiscoveredRecipeRow(recipe: Recipe) {
             color = MaterialTheme.colorScheme.primary
         )
     }
-}
-
-private fun tierLabel(tier: Int) = when (tier) {
-    1 -> "Hearthkeeper"
-    2 -> "Initiate"
-    3 -> "Apprentice"
-    4 -> "Journeyman"
-    5 -> "Adept"
-    else -> "Tier $tier"
 }
 
 @Composable

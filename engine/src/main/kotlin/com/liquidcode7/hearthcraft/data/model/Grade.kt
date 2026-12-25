@@ -1,7 +1,7 @@
 package com.liquidcode7.hearthcraft.data.model
 
 /**
- * Five-tier ingredient/dish quality grades, tier-relative.
+ * The five qualities an ingredient or dish can have.
  * Stored as ordinal (0..4) in the DB — never store the name string as a key.
  * CRUDE is the zero-point baseline: it delivers the authored stat boost with no bonus and no penalty.
  */

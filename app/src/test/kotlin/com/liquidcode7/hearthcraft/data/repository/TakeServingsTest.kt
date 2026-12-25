@@ -20,22 +20,14 @@ class TakeServingsTest {
     fun `sending a Pristine plate uses up the Pristine one`() = runBlocking {
         inventory.addPreparedFood(STEW, CRUDE)
         inventory.addPreparedFood(STEW, PRISTINE)
-        assertTrue(inventory.takeServings(listOf(Serving(STEW, PRISTINE, rank = 0))))
+        assertTrue(inventory.takeServings(listOf(Serving(STEW, PRISTINE))))
         assertEquals(listOf(CRUDE), gradesLeft())
-    }
-
-    @Test
-    fun `rank is matched too`() = runBlocking {
-        inventory.addPreparedFood(STEW, CRUDE, rank = 0)
-        inventory.addPreparedFood(STEW, CRUDE, rank = 2)
-        inventory.takeServings(listOf(Serving(STEW, CRUDE, rank = 2)))
-        assertEquals(listOf(0), inventory.observePreparedFood().first().map { it.rank })
     }
 
     @Test
     fun `one plate can't feed two people, and nothing is taken`() = runBlocking {
         inventory.addPreparedFood(STEW, PRISTINE)
-        val plate = Serving(STEW, PRISTINE, rank = 0)
+        val plate = Serving(STEW, PRISTINE)
         assertFalse(inventory.takeServings(listOf(plate, plate)))
         assertEquals(1, inventory.preparedFoodQty(STEW))
     }

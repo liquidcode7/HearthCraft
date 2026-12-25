@@ -6,8 +6,8 @@
     "method": "cook",
     "lead": "hog",
     "staple": "butter",
-    "primaryStat": "mig",
-    "primaryBoost": 2,
+    "boosts": ["mig"],
+    "statCap": 7,
     "description": "Thick roast pork with berry sauce, buttered taters and cress.",
     "hint": "It wants something rich melted over it."
   },
@@ -18,8 +18,8 @@
     "method": "cook",
     "lead": "hedgerow_berry",
     "staple": "flour",
-    "primaryStat": "agi",
-    "primaryBoost": 2,
+    "boosts": ["agi"],
+    "statCap": 7,
     "description": "A crust full of dark berries, with a little pork, tater and cress.",
     "hint": "It wants a crust around it."
   },
@@ -30,8 +30,8 @@
     "method": "cook",
     "lead": "taters",
     "staple": "onion",
-    "primaryStat": "vit",
-    "primaryBoost": 2,
+    "boosts": ["vit"],
+    "statCap": 7,
     "description": "Thick tater stew with pork, cress and sharp berries.",
     "hint": "It wants something frying at the bottom of the pot first.",
     "knownAtStart": true
@@ -43,8 +43,8 @@
     "method": "cook",
     "lead": "brookcress",
     "staple": "flour",
-    "primaryStat": "wil",
-    "primaryBoost": 2,
+    "boosts": ["wil"],
+    "statCap": 7,
     "description": "Green-flecked griddle bread stuffed with pork and tater, with berry jam.",
     "hint": "It wants something to hold it together on the griddle."
   },
@@ -55,8 +55,8 @@
     "method": "cook",
     "lead": "hog",
     "plain": true,
-    "primaryStat": "mig",
-    "primaryBoost": 2,
+    "boosts": ["mig"],
+    "statCap": 7,
     "description": "Pork, and what was to hand. It fills a plate."
   },
   {
@@ -66,8 +66,8 @@
     "method": "cook",
     "lead": "hedgerow_berry",
     "plain": true,
-    "primaryStat": "agi",
-    "primaryBoost": 2,
+    "boosts": ["agi"],
+    "statCap": 7,
     "description": "Stewed berries, and what was to hand. It fills a plate."
   },
   {
@@ -77,8 +77,8 @@
     "method": "cook",
     "lead": "taters",
     "plain": true,
-    "primaryStat": "vit",
-    "primaryBoost": 2,
+    "boosts": ["vit"],
+    "statCap": 7,
     "description": "Boiled taters, and what was to hand. It fills a plate."
   },
   {
@@ -88,8 +88,8 @@
     "method": "cook",
     "lead": "brookcress",
     "plain": true,
-    "primaryStat": "wil",
-    "primaryBoost": 2,
+    "boosts": ["wil"],
+    "statCap": 7,
     "description": "Wilted cress, and what was to hand. It fills a plate."
   },
   {
@@ -98,7 +98,6 @@
     "class": "hoh",
     "method": "cook",
     "staple": "honey",
-    "heroIngredient": "athelas",
     "hohLevel": 1,
     "treatsWoundTypes": [
       "physical"

@@ -15,9 +15,9 @@ function makeFixtureDir() {
   fs.writeFileSync(path.join(dir, 'recipes.json'), JSON.stringify([
     {
       id: 'hearthbread', name: 'Hearthbread', band: 'greycloaks', class: 'food',
-      tier: 1, cookLevel: 1, heroIngredient: 'hearthgrain',
+      cookLevel: 1,
       ingredients: [{ id: 'hearthgrain', qty: 2 }],
-      primaryStat: 'vit', primaryBoost: 2,
+      boosts: ['vit'],
       description: 'Simple daily bread.',
     },
   ]));

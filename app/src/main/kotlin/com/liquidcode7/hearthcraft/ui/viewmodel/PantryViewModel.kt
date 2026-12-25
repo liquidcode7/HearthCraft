@@ -2,8 +2,6 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.liquidcode7.hearthcraft.data.model.rankAt
-import com.liquidcode7.hearthcraft.data.model.rankedDisplayName
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
@@ -49,25 +47,8 @@ class PantryViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     val preparedFood: StateFlow<List<PreparedFoodDetail>> = inventory.observePreparedFood()
-        .map { foods ->
-            foods.mapNotNull { pf ->
-                val recipe = gameData.recipes.find { it.id == pf.recipeId && it.recipeClass != "hoh" } ?: return@mapNotNull null
-                val rank = recipe.rankAt(pf.rank)
-                PreparedFoodDetail(
-                    recipeId = pf.recipeId,
-                    name = recipe.rankedDisplayName(pf.rank),
-                    buffType = recipe.buffType,
-                    buffStrength = rank.primaryBoost,
-                    quantity = pf.quantity,
-                    grade = pf.grade,
-                    rank = pf.rank,
-                    primaryStat = recipe.primaryStat,
-                    primaryBoost = rank.primaryBoost,
-                    secondaryStat = recipe.secondaryStat,
-                    secondaryBoost = rank.secondaryBoost
-                )
-            }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+        .map { preparedMeals(it, gameData.recipes) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val allIngredients: StateFlow<List<IngredientStock>> = inventory.observeIngredients()
         .map { items ->

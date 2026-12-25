@@ -48,7 +48,7 @@ fun nameWhileCooking(recipes: List<Recipe>, recipeId: String, discovered: Set<St
 
 /** Healing recipes come from books. Food is worked out in the kitchen instead. */
 fun isHealingKnown(recipe: Recipe, foundGrimoires: Set<String>): Boolean =
-    recipe.recipeClass == "hoh" && "hoh_t${recipe.tier}" in foundGrimoires
+    recipe.recipeClass == "hoh" && "hoh_t${recipe.hohTier}" in foundGrimoires
 
 @Serializable
 private data class StarterItem(val id: String, val qty: Int)

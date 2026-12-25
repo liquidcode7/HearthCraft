@@ -3,7 +3,6 @@ package com.liquidcode7.hearthcraft.data.repository
 import com.liquidcode7.hearthcraft.data.db.BandMemberState
 import com.liquidcode7.hearthcraft.data.db.dao.BandMemberStateDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohSessionDao
-import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.MemberStats
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
@@ -12,7 +11,6 @@ import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
 import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.MemberInput
-import com.liquidcode7.hearthcraft.engine.Plate
 import com.liquidcode7.hearthcraft.engine.memberInput
 import com.liquidcode7.hearthcraft.engine.partyOrder
 import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
@@ -110,7 +108,7 @@ class BandRepository @Inject constructor(
                 member           = member,
                 curves           = gameData.growthCurves,
                 level            = levelOf(state),
-                plate            = memberFood[member.id]?.toPlate(),
+                plate            = memberFood[member.id]?.plate,
                 draughtPotency   = draughtPotency,
                 recoveryBuffMult = if (state?.recoveryBuffPending == true)
                     EncounterEngine.recoveryBuffMultiplier(state.recoveryBuffGrade, state.recoveryBuffTier)
@@ -119,6 +117,3 @@ class BandRepository @Inject constructor(
         }
     }
 }
-
-private fun PreparedFoodDetail.toPlate() =
-    Plate(primaryStat, primaryBoost, secondaryStat, secondaryBoost, Grade.fromOrdinal(grade))
