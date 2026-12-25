@@ -176,6 +176,11 @@ function effect(dish) {
 }
 
 // ---- Setup ----
+// A fight lists both Fighters. Only the chosen one goes.
+const party = () => fight().people.filter(p => !p.build || p.build === $('build').value);
+const personLabel = p => `${p.name}, ${ROLES[p.role] ?? p.role}`;
+const showNames = () => party().forEach(p => $('name_' + p.role).textContent = personLabel(p));
+
 function pickFight() {
   const f = fight();
   $('level').value = f.level;
@@ -184,14 +189,14 @@ function pickFight() {
     return el('label', {className: 'field'}, el('span', {textContent: label}), input);
   }));
   const dishes = data.dishes.filter(d => f.dishes.includes(d.id)).sort((a, b) => a.tier - b.tier || a.name.localeCompare(b.name));
-  $('people').replaceChildren(...f.people.map(p => {
-    const dish = el('select', {id: 'dish_' + p.role, ariaLabel: p.name + "'s dish"}, el('option', {value: '', textContent: 'Hungry'}),
+  $('people').replaceChildren(...party().map(p => {
+    const dish = el('select', {id: 'dish_' + p.role, ariaLabel: (ROLES[p.role] ?? p.role) + "'s dish"}, el('option', {value: '', textContent: 'Hungry'}),
       ...dishes.map(d => el('option', {value: d.id, textContent: `${d.name} (${effect(d)}, tier ${d.tier})`})));
-    const grade = el('select', {id: 'grade_' + p.role, ariaLabel: p.name + "'s dish quality"},
+    const grade = el('select', {id: 'grade_' + p.role, ariaLabel: (ROLES[p.role] ?? p.role) + "'s dish quality"},
       ...data.grades.map(g => el('option', {value: g, textContent: g[0] + g.slice(1).toLowerCase(), selected: g === 'FINE'})));
     const home = el('input', {type: 'checkbox', id: 'home_' + p.role, onchange: e => dish.disabled = grade.disabled = e.target.checked});
     const box = el('div', {className: 'person'},
-      el('div', {className: 'top'}, el('strong', {textContent: `${p.name}, ${ROLES[p.role] ?? p.role}`}), el('label', {}, home, ' stays home')),
+      el('div', {className: 'top'}, el('strong', {id: 'name_' + p.role, textContent: personLabel(p)}), el('label', {}, home, ' stays home')),
       el('div', {className: 'plate'}, dish, grade));
     box.style.setProperty('--role', `var(--${p.role})`);
     return box;
@@ -240,7 +245,7 @@ async function refresh() {
 function setup() {
   if (!Number.isInteger(Number($('level').value))) throw new Error('The band level has to be a whole number.');
   const food = {}, missing = [];
-  for (const {role} of fight().people) {
+  for (const {role} of party()) {
     if ($('home_' + role).checked) missing.push(role);
     else if ($('dish_' + role).value) food[role] = {dish: $('dish_' + role).value, grade: $('grade_' + role).value};
   }
@@ -313,11 +318,11 @@ function drawTick() {
 
 // ---- Results ----
 const run = () => busy(async () => {
-  const f = fight(), asked = setup(), s = await ask('/api/run', {setup: asked, fights: FIGHTS, seed: SEED});
+  const f = fight(), eaters = party(), asked = setup(), s = await ask('/api/run', {setup: asked, fights: FIGHTS, seed: SEED});
   const pct = n => (100 * n / s.fights).toFixed(1) + '%';
   $('noresults').hidden = true; $('summary').hidden = false;
   const changed = ENEMY.filter(([key]) => key in asked.changes).map(([key, label]) => `${label.toLowerCase()} ${asked.changes[key]}`).join(', ');
-  const ate = f.people.map(p => {
+  const ate = eaters.map(p => {
     const meal = asked.food[p.role];
     if (asked.missing.includes(p.role)) return `${p.name} stayed home`;
     return meal ? `${p.name} ate ${data.dishes.find(d => d.id === meal.dish).name} (${meal.grade.toLowerCase()})` : `${p.name} went hungry`;
@@ -350,6 +355,7 @@ const run = () => busy(async () => {
 
 for (const t of document.querySelectorAll('[data-tab]')) t.onclick = () => showTab(t.dataset.tab);
 $('fight').onchange = pickFight;
+$('build').onchange = showNames;
 $('watch').onclick = $('again').onclick = watch;
 $('run').onclick = run;
 $('play').onclick = () => { if (!playing && tick >= replay.ticks.length - 1) tick = 0; setPlaying(!playing); };

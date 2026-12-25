@@ -6,7 +6,7 @@ import com.liquidcode7.hearthcraft.data.db.dao.HohSessionDao
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.MemberStats
-import com.liquidcode7.hearthcraft.data.model.growthCurveKeyForRole
+import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.model.levelForCombatXp
 import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
 import com.liquidcode7.hearthcraft.data.model.BandMember
@@ -30,8 +30,7 @@ class BandRepository @Inject constructor(
     fun observeMemberStates(): Flow<List<BandMemberState>> = dao.observeAll()
 
     suspend fun initMembers(bandId: String) {
-        gameData.bandMembers
-            .filter { it.bandId == bandId }
+        membersOf(bandId)
             .forEach { member ->
                 dao.upsert(BandMemberState(memberId = member.id))
             }
@@ -74,8 +73,7 @@ class BandRepository @Inject constructor(
     }
 
     suspend fun aliveMemberIds(bandId: String): List<String> =
-        gameData.bandMembers
-            .filter { it.bandId == bandId }
+        membersOf(bandId)
             .filter { dao.get(it.id)?.isAlive != false }
             .map { it.id }
 
@@ -85,20 +83,16 @@ class BandRepository @Inject constructor(
         }
     }
 
-    private suspend fun fighterBuild(): String = player.get()?.fighterBuild ?: "ranged"
+    private suspend fun membersOf(bandId: String): List<BandMember> =
+        chosenMembers(gameData.bandMembers, bandId, player.get()?.fighterBuild ?: "ranged")
 
     private fun levelOf(state: BandMemberState?): Int = levelForCombatXp(state?.combatXp ?: 0)
 
-    private suspend fun currentStats(member: BandMember, state: BandMemberState?): MemberStats {
-        val fighterBuild = fighterBuild()
-        val curveKey = growthCurveKeyForRole(member.role, fighterBuild)
-        val curve = gameData.growthCurves.find { it.role == curveKey }
-        return memberStatsAtLevel(member, curve, levelOf(state), fighterBuild)
-    }
+    private fun currentStats(member: BandMember, state: BandMemberState?): MemberStats =
+        memberStatsAtLevel(member, gameData.growthCurves, levelOf(state))
 
     suspend fun maxVitality(bandId: String): Int =
-        gameData.bandMembers
-            .filter { it.bandId == bandId }
+        membersOf(bandId)
             .mapNotNull { member ->
                 val state = dao.get(member.id)
                 if (state?.isAlive == false) null else currentStats(member, state).vitality.toInt()
@@ -110,14 +104,12 @@ class BandRepository @Inject constructor(
         draughtPotency: Float,
         memberFood: Map<String, PreparedFoodDetail?>   // memberId → food detail (null = no food)
     ): List<MemberInput> {
-        val build = fighterBuild()
-        return partyOrder(gameData.bandMembers.filter { it.bandId == bandId }).map { member ->
+        return partyOrder(membersOf(bandId)).map { member ->
             val state = dao.get(member.id)
             memberInput(
                 member           = member,
                 curves           = gameData.growthCurves,
                 level            = levelOf(state),
-                fighterBuild     = build,
                 plate            = memberFood[member.id]?.toPlate(),
                 draughtPotency   = draughtPotency,
                 recoveryBuffMult = if (state?.recoveryBuffPending == true)

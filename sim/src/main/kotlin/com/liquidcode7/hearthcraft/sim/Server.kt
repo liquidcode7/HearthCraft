@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.sim
 
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
+import com.liquidcode7.hearthcraft.engine.partyOrder
 import com.liquidcode7.hearthcraft.engine.TickSnapshot
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
@@ -20,7 +21,7 @@ private const val REQUEST_SECONDS = "10"  // a phone that drops off the Wi-Fi mi
 @Serializable private data class RunRequest(val setup: FightSetup, val fights: Int, val seed: Long)
 @Serializable private data class Problem(val error: String)
 
-@Serializable private data class Person(val id: String, val name: String, val role: String)
+@Serializable private data class Person(val id: String, val name: String, val role: String, val build: String?)
 @Serializable private data class FightInfo(
     val id: String, val name: String, val level: Int, val people: List<Person>, val dishes: List<String>,
     val resolve: Int, val drain: Float, val spike: Float, val spikeIntervalSec: Int, val physMitPct: Float
@@ -108,10 +109,8 @@ private fun pageData(data: GameData): PageData {
     return PageData(
         fights = data.fights.map { fight ->
             val stage = fight.stages.first()
-            val people = rolesIn(data, fight.bandId).map { role ->
-                val member = data.members.first { it.bandId == fight.bandId && it.role.lowercase() == role }
-                Person(member.id, member.name, role)
-            }
+            val people = partyOrder(data.members.filter { it.bandId == fight.bandId })
+                .map { Person(it.id, it.name, it.role.lowercase(), it.fighterBuild) }
             FightInfo(
                 fight.id, fight.name, fight.recLevel, people,
                 dishesFor(data, fight.bandId).map { it.id },

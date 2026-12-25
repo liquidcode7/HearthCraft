@@ -152,11 +152,13 @@ private fun MemberRow(member: BandMemberWithState, onClick: () -> Unit) {
                             )
                         }
                     }
-                    Text(
-                        member.personality,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    if (member.personality.isNotEmpty()) {
+                        Text(
+                            member.personality,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
                 Text(statusLabel, style = MaterialTheme.typography.labelSmall, color = statusColor)
             }

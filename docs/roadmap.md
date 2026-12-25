@@ -12,7 +12,7 @@ Rewritten 25 December 2026. `design/master-design.md` says what we're building. 
 | 2 | 1. Documents | Small | Done, 25 December 2026 |
 | 3 | Bug fixes | Small | Done, 25 December 2026. Not yet tried on a phone |
 | 4 | 3. Simulator | Medium | Done, 25 December 2026. `tools/sim.sh help` |
-| 5 | 2. Ingredients and recipes | Large | **Next** |
+| 5 | 2. Ingredients and recipes | Large | **In progress** |
 | 6 | 4. Food and stats | Medium | |
 | 7 | 5. Gathering | Large | |
 | 8 | 6. Bree-land's fights (6a, 6b, 6c) | Very large | |
@@ -31,7 +31,7 @@ The simulator moved ahead of ingredients. It records how today's fights play bef
 
 **2. Ingredients and recipes.** New data files for Bree-land only, filling the pot, and recipe discovery. Old saves are wiped, so no migrations. Also in this phase:
 - Borin replaces Hollis, "the company" replaces "Greycloaks," and the choice of people and the second band go away.
-- The melee Fighter joins as their own person. They need a name, a personality and a favorite food by then.
+- The melee Fighter joins as their own person. Done, as a placeholder with stats and no name or background. Wes will write them later.
 - The Prepare tab goes, along with `generate_data.py` and its spreadsheets. The recipe browser is updated.
 - Android backup is turned off.
 

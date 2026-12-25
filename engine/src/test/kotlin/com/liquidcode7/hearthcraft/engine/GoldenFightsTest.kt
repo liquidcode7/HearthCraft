@@ -48,10 +48,15 @@ class GoldenFightsTest {
     // No fight has wound types that need a roll, so give them some to cover that code too.
     private val woundSpecs = listOf(GrievousWoundSpec("physical", chance = 0.5f), GrievousWoundSpec("will", chance = 0.5f))
 
+    // These were recorded when a melee Fighter was the same person with Might and Agility swapped.
+    private fun meleeTwin(member: BandMember): BandMember =
+        if (member.role.lowercase() != "fighter") member
+        else member.copy(fighterBuild = "melee", startingMight = member.startingAgility, startingAgility = member.startingMight)
+
     private fun party(bandId: String, level: Int, build: String, plan: Plan): List<MemberInput> =
-        partyOrder(members.filter { it.bandId == bandId }).map { member ->
+        partyOrder(members.filter { it.bandId == bandId }).map { if (build == "melee") meleeTwin(it) else it }.map { member ->
             memberInput(
-                member, curves, level, build, plan.plateFor(member.role.lowercase(), build), plan.potency, plan.restBonus
+                member, curves, level, plan.plateFor(member.role.lowercase(), build), plan.potency, plan.restBonus
             )
         }
 

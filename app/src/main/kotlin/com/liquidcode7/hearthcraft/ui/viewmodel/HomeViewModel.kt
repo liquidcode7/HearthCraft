@@ -8,6 +8,7 @@ import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.db.GrowingSlot
 import com.liquidcode7.hearthcraft.data.db.MissionSession
 import com.liquidcode7.hearthcraft.data.db.PlayerState
+import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.GrowingRepository
@@ -113,7 +114,7 @@ class HomeViewModel @Inject constructor(
         band.observeMemberStates()
     ) { state, states ->
         val bandId = state?.chosenBandId ?: return@combine 0
-        val memberIds = gameData.bandMembers.filter { it.bandId == bandId }.map { it.id }.toSet()
+        val memberIds = chosenMembers(gameData.bandMembers, bandId, state.fighterBuild).map { it.id }.toSet()
         states.count { it.memberId in memberIds && it.isAlive != false }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
@@ -122,7 +123,7 @@ class HomeViewModel @Inject constructor(
         band.observeMemberStates()
     ) { state, states ->
         val bandId = state?.chosenBandId ?: return@combine 0
-        val memberIds = gameData.bandMembers.filter { it.bandId == bandId }.map { it.id }.toSet()
+        val memberIds = chosenMembers(gameData.bandMembers, bandId, state.fighterBuild).map { it.id }.toSet()
         states.count { it.memberId in memberIds && it.isAlive != false && it.woundStatus != "healthy" }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 

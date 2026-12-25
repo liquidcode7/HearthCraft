@@ -10,7 +10,7 @@ import com.liquidcode7.hearthcraft.data.db.EncounterTicks
 import com.liquidcode7.hearthcraft.data.db.MissionSession
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.Band
-import com.liquidcode7.hearthcraft.data.model.growthCurveKeyForRole
+import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.model.levelForCombatXp
 import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
@@ -134,15 +134,11 @@ class BandViewModel @Inject constructor(
         playerState
     ) { states, bandId, pState ->
         if (bandId == null) return@combine emptyList()
-        val fighterBuild = pState?.fighterBuild ?: "ranged"
-        gameData.bandMembers
-            .filter { it.bandId == bandId }
+        chosenMembers(gameData.bandMembers, bandId, pState?.fighterBuild ?: "ranged")
             .map { member ->
                 val state = states.find { it.memberId == member.id }
                 val level = levelForCombatXp(state?.combatXp ?: 0)
-                val curveKey = growthCurveKeyForRole(member.role, fighterBuild)
-                val curve = gameData.growthCurves.find { it.role == curveKey }
-                val stats = memberStatsAtLevel(member, curve, level, fighterBuild)
+                val stats = memberStatsAtLevel(member, gameData.growthCurves, level)
                 BandMemberWithState(
                     memberId = member.id,
                     name = member.name,
@@ -161,7 +157,7 @@ class BandViewModel @Inject constructor(
                     vitality = stats.vitality.roundToInt(),
                     will = stats.will.roundToInt(),
                     fate = stats.fate.roundToInt(),
-                    fighterBuild = fighterBuild
+                    fighterBuild = member.fighterBuild ?: "ranged"
                 )
             }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

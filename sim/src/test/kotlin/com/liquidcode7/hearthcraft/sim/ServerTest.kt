@@ -42,6 +42,7 @@ class ServerTest {
         val text = ask("/api/data").second
         assertTrue(text.contains("greycloaks_wolf_master"))
         assertTrue(text.contains("goodmans_stew"))
+        assertTrue(text.contains(""""id":"melee_fighter","name":"Melee Fighter","role":"fighter","build":"melee""""))
     }
 
     @Test

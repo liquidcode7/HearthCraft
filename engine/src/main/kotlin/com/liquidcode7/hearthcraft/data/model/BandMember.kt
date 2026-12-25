@@ -11,9 +11,14 @@ data class BandMember(
     val foodPreference: String,
     val quirkNote: String,
     val role: String = "",
+    val fighterBuild: String? = null,   // "ranged" or "melee" when the player chooses between two Fighters
     val startingMight: Int = 2,
     val startingAgility: Int = 2,
     val startingVitality: Int = 3,
     val startingWill: Int = 3,
     val startingFate: Int = 2
 )
+
+/** The people in this playthrough: the whole band, minus the Fighter the player didn't pick. */
+fun chosenMembers(members: List<BandMember>, bandId: String, fighterBuild: String): List<BandMember> =
+    members.filter { it.bandId == bandId && (it.fighterBuild == null || it.fighterBuild == fighterBuild) }

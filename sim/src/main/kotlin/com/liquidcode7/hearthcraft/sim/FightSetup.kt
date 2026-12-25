@@ -6,6 +6,7 @@ import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.GrievousWoundSpec
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.Stage
+import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.engine.MemberInput
 import com.liquidcode7.hearthcraft.engine.Plate
 import com.liquidcode7.hearthcraft.engine.memberInput
@@ -49,7 +50,7 @@ fun findFight(data: GameData, id: String): Encounter =
     data.fights.find { it.id == id } ?: throw BadSetup("There's no fight called \"$id\".")
 
 fun rolesIn(data: GameData, bandId: String): List<String> =
-    partyOrder(data.members.filter { it.bandId == bandId }).map { it.role.lowercase() }
+    partyOrder(data.members.filter { it.bandId == bandId }).map { it.role.lowercase() }.distinct()   // two Fighters, one place
 
 /** The dishes a band can eat: everyone's, plus its own. */
 fun dishesFor(data: GameData, bandId: String): List<Recipe> =
@@ -61,14 +62,14 @@ private fun findDish(data: GameData, bandId: String, id: String): Recipe =
 fun prepare(data: GameData, setup: FightSetup): PreparedFight {
     val fight = findFight(data, setup.fightId)
     checkParty(rolesIn(data, fight.bandId), setup)
-    val party = partyOrder(data.members.filter { it.bandId == fight.bandId })
+    val party = partyOrder(chosenMembers(data.members, fight.bandId, setup.fighterBuild))
         .filter { it.role.lowercase() !in setup.missing }
         .map { member ->
             val plate = setup.food[member.role.lowercase()]?.let { meal ->
                 val dish = findDish(data, fight.bandId, meal.dish)
                 Plate(dish.primaryStat, dish.primaryBoost, dish.secondaryStat, dish.secondaryBoost, meal.grade)
             }
-            memberInput(member, data.curves, setup.level, setup.fighterBuild, plate, setup.potency)
+            memberInput(member, data.curves, setup.level, plate, setup.potency)
         }
     return PreparedFight(changed(fight.stages.first(), setup.changes), party, fight.grievousWoundSpecs)
 }

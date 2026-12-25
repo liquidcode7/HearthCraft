@@ -85,7 +85,7 @@ Rewritten 25 December 2026 from `docs/redesign.md`. The design it replaced is in
 | Warden | Borin Ironmantle (DECIDED) | Dwarf. Moved over from the parked Undermarch band, replacing Hollis |
 | Keeper | Cael | Elf. Keeps a journal reaching back to the Elder Days. Sent from Rivendell to watch the road |
 | Fighter, ranged | Mira | Woman of Bree, raised in the company |
-| Fighter, melee | Not named yet | To write |
+| Fighter, melee | "Melee Fighter," a placeholder with stats only | To write |
 | Provisioner | The player (DECIDED) | Hobbit. Never fights |
 
 - No racial stats or bonuses. A character's people shows in who they are, how they talk and what they like to eat.
@@ -580,7 +580,7 @@ Don't build this until Wes has played Bree-land and said it's fun.
 | Question | Needed by |
 |---|---|
 | How does the player judge how hard a fight is, once the odds label is gone? | Phase 6 |
-| The melee Fighter's name, people, personality, favorite food, and reason for leaving Bree | Name and basics by Phase 2. Story by Phase 6 |
+| The melee Fighter's name, people, personality, favorite food, and reason for leaving Bree. A placeholder stands in until then | Phase 6 |
 | What the player character is called. Use "the provisioner" until then | Any time |
 | A real name for Dawnwort | Lone-lands |
 | What fatigue does | Trollshaws |

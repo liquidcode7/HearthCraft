@@ -35,10 +35,13 @@ class FightSetupTest {
     }
 
     @Test
-    fun `the melee fighter swaps Might and Agility`() {
-        val ranged = party(wolves)[1]
-        val melee = party(wolves.copy(fighterBuild = "melee"))[1]
-        assertEquals(ranged.agility, melee.might, 0.001f)
+    fun `the melee fighter is someone else and mirrors the ranged one`() {
+        val ranged = party(wolves)
+        val melee = party(wolves.copy(fighterBuild = "melee"))
+        assertEquals(listOf("mira"), ranged.filter { it.role == "fighter" }.map { it.id })
+        assertEquals(listOf("melee_fighter"), melee.filter { it.role == "fighter" }.map { it.id })
+        assertEquals(ranged[1].copy(id = "melee_fighter", might = ranged[1].agility, agility = ranged[1].might), melee[1])
+        assertEquals(ranged - ranged[1], melee - melee[1])
     }
 
     @Test

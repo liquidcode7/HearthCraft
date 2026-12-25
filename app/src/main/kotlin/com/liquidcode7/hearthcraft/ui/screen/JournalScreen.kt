@@ -227,11 +227,13 @@ private fun CharacterCard(member: BandMemberWithState) {
                 Text(statusLabel, style = MaterialTheme.typography.labelMedium, color = statusColor)
             }
             Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                member.personality,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (member.personality.isNotEmpty()) {
+                Text(
+                    member.personality,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             if (member.isAlive) {
                 Spacer(modifier = Modifier.height(12.dp))
                 JournalStatBar(label = "VIT", value = member.vitality)

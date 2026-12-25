@@ -4,7 +4,6 @@ import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.GrowthCurve
 import com.liquidcode7.hearthcraft.data.model.gradeMultiplier
-import com.liquidcode7.hearthcraft.data.model.growthCurveKeyForRole
 import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
 
 /** What one member ate before the fight. */
@@ -37,13 +36,11 @@ fun memberInput(
     member: BandMember,
     curves: List<GrowthCurve>,
     level: Int,
-    fighterBuild: String,
     plate: Plate?,
     draughtPotency: Float = 0f,
     recoveryBuffMult: Float = 1f
 ): MemberInput {
-    val curve = curves.find { it.role == growthCurveKeyForRole(member.role, fighterBuild) }
-    val stats = memberStatsAtLevel(member, curve, level, fighterBuild)
+    val stats = memberStatsAtLevel(member, curves, level)
     fun bonus(stat: String) = plate?.boostFor(stat) ?: 0f
     return MemberInput(
         id               = member.id,
