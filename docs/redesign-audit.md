@@ -50,7 +50,13 @@ Each row in the tables below counts once. Similar files share a row.
 
 ### Questions for you
 
-My pick is in bold.
+**Answered 25 December 2026.** My original pick is in bold. Wes changed or commented on three:
+
+- **3:** two different people, not one Mira with two weapons. The melee Fighter uses Might and gets Bullroarer's Five-Iron. Mira stays ranged with Black Arrow.
+- **4:** no limit on Dark Hours. My worry about four was wrong: with four people, only three can come before the first inspiration pops, so the chance stays at 78% or less.
+- **6:** removing the label is fine. How to show difficulty instead is open.
+
+They didn't comment on the other 12, so those picks are the working plan. They're marked PROPOSED in the design doc.
 
 1. **Can the simulator go before the ingredients?** **Yes.** Players won't notice it, it records today's fights before anything changes, and it lets me check the new dishes in Phase 2.
 2. **When should I fix the bugs listed below?** **Fix the wrong-dish, shared-dish, melee and double-payout bugs in a short pass before Phase 2.** The rest are in code we're replacing.

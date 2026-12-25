@@ -1,828 +1,596 @@
-# HearthCraft — Master Design Document
-**Redesign: 30 June 2026**
-**Status: Active. All prior design docs archived in `legacy/`.**
+# HearthCraft: Master Design
 
-> This document is the single source of truth. Everything that contradicts it
-> is legacy. Everything that contradicts this and is newer belongs in this document.
-> Update here first, then update the code.
+Rewritten 25 December 2026 from `docs/redesign.md`. The design it replaced is in git history.
 
----
+**This describes the game we're building, not the game as it is today.** `docs/roadmap.md` says what's built. Check the code before relying on a claim here.
 
-## 1. Vision
-
-An offline Android game set in high fantasy. The player is the indispensable
-provisioner behind a roving band of fighters — the one who gathers, grows,
-cooks, and sustains them. The player never fights. Without the player's craft,
-the band is nothing.
-
-The player's title is **[PLACEHOLDER — not yet decided]**. Do not use
-"Hearthwright" or "warlock-culinarian" — both deprecated. Use "the player"
-or "the provisioner" in code and UI until the title is locked.
-
-This is not a cozy cooking sim. It is a specialist identity fantasy rooted in
-craft, deep knowledge, and a war that needs winning. The long-term destination
-is a full raid RPG fought across named battlegrounds from Middle-earth's history,
-with the cooking game as its indispensable foundation.
-
-One game. No version gates. F-Droid target.
+- **[DECIDED]** is settled. Only Wes changes it.
+- **[PROPOSED]** is the working plan. Build from it, but Wes can change it at any time.
+- A heading's tag covers everything under it unless a line says otherwise. Untagged text is explanation.
+- When a decision changes, change it here in the same commit as the code.
 
 ---
 
-## 2. What This Game Is Not — Ever
+## 1. The game
 
-- No multiplayer, trading, or leaderboards
-- No cloud saves or accounts
-- No ads or IAP of any kind
-- No internet requirement
-- No real-money transactions
+**[DECIDED]**
+- An offline Android game set in Middle-earth. You're the hobbit who cooks for a small company of fighters. You never fight. What you put on their plates decides whether they come home.
+- There is one band, a mixed company of different peoples.
+- The food should feel really homey.
+- It will never have multiplayer, trading, leaderboards, accounts, cloud saves, ads, purchases, or anything that needs the internet.
 
----
+**[PROPOSED]**
+- It's a personal project for now. F-Droid is no longer a goal. A public release would need the rights holders' permission first.
+- **Tone in one line:** the world is hard, and the meal is the one warm thing in it.
+- Names, places and story text live in the data files, not in Kotlin.
+- The separate Elf and Dwarf bands stay parked, and so does the second band that unlocks at cooking level 10. The choice of people at the start goes away.
+- Android backup is turned off, because it can copy saves to Google's servers.
+- **The test for any new rule:** if you can't explain it to a player in one short sentence, leave it out.
 
-## 3. The Three Peoples and Their Bands
+### Voice
 
-Three playable peoples, each with one active 4-member band. Men are designed
-first and serve as the template. Elves (Mithlost) and Dwarves (Undermarch) are
-parked pending redesign — their old data remains in the codebase for reference
-but is not being built toward.
-
-| People | Band Name | Home Region |
-|--------|-----------|-------------|
-| Men | Greycloaks | Bree-land |
-| Elves | Mithlost | Ered Luin / Celondim — *pending redesign* |
-| Dwarves | Undermarch | Thorin's Halls — *pending redesign* |
-
-Each band has exactly four members, one per role:
-
-| Role | Function |
-|------|----------|
-| Captain | Hybrid damage, Dread anchor, jack of all trades |
-| Warden | Primary damage/tank (physical) |
-| Keeper | Arcane damage + sole healer |
-| Fighter | Pure DPS |
+**[PROPOSED]** Carried over from the old design, because it still fits:
+- Characters have weight. They're people in a bad situation, not a fantasy party.
+- After-action text is specific. It says what went wrong and who it happened to.
+- Plain words. No jokes about "just cooking."
 
 ---
 
-## 4. Stats
+## 2. The journey
 
-Five stats apply to all band members. They grow over time and are boosted by food.
+**[DECIDED]**
+- The band starts in Bree-land and follows the Fellowship's route east. The first version ends at Rivendell, which has harder dungeons or raids and higher-end cooking. Hollin, Caradhras, Moria and beyond come later.
+- Each zone has its own level range, food, ingredients and challenges.
+- The band moves around the Fellowship, sometimes ahead of them on the road and sometimes behind.
+- Bree-land's main path has no ailments. A hidden boss may have one.
 
-| Stat | Code | What It Drives |
-|------|------|----------------|
-| Might | mig | Physical damage, physical defence |
-| Agility | agi | Speed-based damage, evasion |
-| Vitality | vit | Morale pool (health), resilience |
-| Will | wil | Magical damage, healing magnitude, Dread resistance |
-| Fate | fat | Streak trigger rate, Inspiration odds |
+**[PROPOSED]**
+- Each fight says where the band is: **ahead** (scouting, clearing the way) or **behind** (dealing with what was stirred up, or what is following).
+- Apart from one night under the same roof, the band never meets the Ring-bearer's party on the road. Nothing they do changes the book's events.
 
-**Fate food does not exist and will never exist.** Fate is a character stat only.
-Feeding Fate would make the streak system untunable. This is a hard rule.
+### How they get caught up in it
 
-### 4.1 Leveling
+**[DECIDED]**
+- The hobbit cooks at the Prancing Pony in Bree, and the company lodges there. The Bree-land chapter is ordinary trouble around town in the summer and autumn before Frodo arrives.
+- The chapter ends on the night Frodo's party stays at the inn. The hobbit cooks their supper without knowing who they are. In the night the Black Riders come.
+- By morning, Strider has left with four hobbits. Butterbur is sick with guilt, because he forgot to send on a letter Gandalf left with him months ago. He asks the company to look out for them on the road.
+- So they go because someone asked, and because it was right. They don't know about the Ring until Rivendell.
+- Strider's party keeps off the road and goes through the wild. The company takes the road, which is why they're sometimes ahead and sometimes behind.
+- Each has a reason to say yes. Aldric is kin to the Rangers. Cael was sent from Rivendell to watch the road. Borin has heard that a messenger from Mordor came to the Dwarves asking about a hobbit and a ring. Mira's home is Bree. The melee Fighter's reason isn't written yet.
 
-Each band member has their own combat level (cap **50**), driven by combat XP
-earned per mission: Victory grants XP, Stalemate grants a smaller amount,
-Defeat grants none — the same "no reward on defeat" shape already used for
-mission rewards.
+**[PROPOSED]** At Rivendell they learn the truth and join Elrond's scouts, who search the land for about two months before the Fellowship leaves. That's what the raids are.
 
-A member's stat at their current level is `startingStat × (1 + growthRate) ^
-(level − 1)` — compound growth, not flat-linear, so a level-50 veteran is
-dramatically stronger than a level-1 recruit rather than only modestly so.
-Growth rates are **per role**, not per named individual, and follow each
-role's documented primary/secondary stats above: the primary stat grows
-fastest (3.5%/level), a single secondary stat grows at roughly half that
-(2.0%/level), other stats grow slowly (1.0%/level). The Captain is a special
-case: its two secondaries (Fate and Vitality) each grow at 1.0%/level so
-their combined elevated growth matches every other role's single-secondary
-budget, rather than each getting the full secondary rate. These are
-placeholder magnitudes pending balance validation via the harness, not
-locked numbers.
+### Zones
 
----
+**[PROPOSED]**
 
-## 5. Band Roles — Mechanical Design
-
-### 5.1 Captain
-
-- **Primary stat:** Will
-- **Secondary stats:** Fate, Vitality *(two secondaries — unique to Captain)*
-- **Damage type:** Hybrid physical + magical. Partial armor immunity because
-  neither damage type alone is fully blocked by armor or by Will resistance.
-- **Special:** The only role whose Will negates Dread.
-  `willCut = captainWil / 100`. Higher Captain Will = less Dread suppression
-  on the party.
-- **Identity:** Jack of all trades and indispensable. Hits hard — harder than
-  you'd expect — but not a full DPS like Keeper or Fighter. The band cannot
-  function without them.
-
-### 5.2 Warden
-
-- **Primary stat:** Vitality
-- **Secondary stat:** Might
-- **Damage type:** Physical
-- **Identity:** The wall. Takes hits, deals reliable physical damage. High
-  Vitality ceiling — harder to kill than anyone else.
-
-### 5.3 Keeper
-
-- **Primary stat:** Will
-- **Secondary stat:** Vitality
-- **Damage type:** Magical (arcane)
-- **Identity:** The arcane team member. Does slightly less damage than Fighter
-  if completely uninterrupted — this is by design. When healing is needed,
-  they heal. When it isn't, they hit.
-
-**Keeper healing mechanics:**
-
-| Mechanic | Rule |
-|----------|------|
-| HoT slot 1 | Independent HoT on any member including self |
-| HoT slot 2 | Second independent HoT on any member including self |
-| HoT reapply | Can only reapply a HoT slot when that slot's effect has expired, not both |
-| Triage heal | Single-target burst when a member drops critically low |
-| Group heal | AoE heal, lower per-member than triage |
-| Rescue burst | Emergency heal, capped at 5 uses per fight |
-| Self-heal | Eligible for all of the above |
-| DPS | Fires in every gap where no heal action is needed |
-| Streak crit-heal | Can crit-heal during a streak (healing counts as an action) |
-
-The Keeper never stops contributing. Every tick is either a heal action or a
-damage action. There are no idle ticks.
-
-### 5.4 Fighter
-
-Two builds, same secondary stat:
-
-- **Ranged** — Primary: Agility. Secondary: Fate.
-- **Melee** — Primary: Might. Secondary: Fate.
-- **Damage type:** Physical (both builds)
-- **Identity:** Pure DPS. High Fate secondary means they trigger streaks often —
-  but so would any member with equivalent Fate. High Fate is a character trait,
-  not a role privilege.
-
-For Men (Greycloaks), the player chooses melee or ranged once, at character
-creation — permanent for that save. Elves and Dwarves are pending redesign
-(§3); their Fighter build, if any, isn't decided yet.
+| Zone | Levels | New challenge | Main boss |
+|---|---|---|---|
+| Bree-land | 1–10 | Feeding the band well | Wolf-Master |
+| Lone-lands | 11–20 | Armor, and dread around Weathertop | Rhudaur Men |
+| Trollshaws | 21–30 | Huge hits and fatigue | Troll band |
+| Rivendell | 30 | Raids that mix everything | To design |
 
 ---
 
-## 6. Combat Model — Model B
+## 3. The company
 
-**Food provides stat boosts only. Food does not provide HP/s. Ever.**
+**[DECIDED]** They have no name. They aren't trying to found anything. The game calls them "the company." The player never sees "Greycloaks."
 
-The old HP/s model produced fight-or-wipe cliffs with no interesting middle
-ground. Model B removes this entirely. The Keeper is the sole source of
-in-combat healing. Food makes the party stronger. The Keeper keeps them alive.
+**[PROPOSED, except where marked]**
 
-### 6.1 Stat Boosts from Food
-
-Food boosts Might, Agility, Vitality, or Will — raising the relevant combat
-outputs for whoever eats it. Higher Vitality = bigger morale pool = more
-survivable. Higher Will = Keeper heals more and hits harder. Etc.
-
-There is no correct food for a given character or fight. The player reads the
-fight, reads failure, and adjusts. A Keeper fed Vitality food survives longer;
-a Keeper fed Will food heals harder and hits harder. Both are valid. Neither
-is the answer.
-
-### 6.2 The Streak System (Universal Crits)
-
-Every role participates equally. No naming, no role-specific treatment.
-
-| Property | Value |
-|----------|-------|
-| Trigger rate | `Fate × k` per tick, after a ~20-second refractory period |
-| Duration | 5 ticks |
-| Multiplier | 1.5× on all actions during the streak |
-| Individual crits | Do not exist. The streak IS the crit mechanic. |
-| Expected bonus DPS | ~4–5% over a full fight at high Fate. Meaningful, not decisive. |
-
-A Warden with high Fate food would streak as often as a Fighter with high Fate.
-Fate is the lever; the role is not.
-
-### 6.3 The Inspiration System
-
-Separate from Streak (§6.2) and role-specific. Where Streak is a small,
-universal, no-narrative crit, Inspiration is rare, powerful, and named per
-role — the moment a fight turns. Trigger chance is Fate-driven and low by
-design; these should feel earned, not routine.
-
-**Shared trigger formula:** `min(0.35, base + ownFate × 0.003)`, evaluated
-per-tick against the role's own trigger condition (below). Each member's own
-Fate feeds their own Inspiration only. The cap is raised from an earlier
-0.25 now that Fate cannot be boosted by food (§6.1, §7.2) — a high-Fate
-veteran earning a better shot via leveling is a legitimate payoff, not a
-food-stacking exploit, so the cap can sit a little higher without the
-mechanic feeling scripted. All base rates and this cap are placeholders
-pending balance-harness validation, same as everything else in this
-document.
-
-**Warden — Horn of Gondor.** Trigger: a "crisis edge" — the tick where the
-count of standing members below 35% HP rises from under 2 to 2 or more.
-Effect: for a 20-tick window, all incoming spike damage redirects to the
-Warden regardless of normal targeting, and the Warden's HP is floored at 1
-for the duration — he cannot be downed or take a wound from it.
-
-**Fighter — Black Arrow (ranged build) / Bullroarer's Five-Iron (melee
-build).** Same mechanical effect, different flavor per build. Trigger is
-the literal embodiment of "forecast of defeat, not accumulated death":
-evaluated only after 40% of the fight's duration has elapsed, chance rises
-linearly from 0 toward a low cap as the fight drags on, only while the
-party's current DPS pace would not kill the boss before time runs out.
-Effect: burns 18% of the boss's remaining resolve directly against a
-killable target; against an unkillable target, burns 15% off the survival
-clock instead. (Originally 35% resolve burn — deliberately cut to 18%
-because 35% was rescuing fights that should have been lost to bad
-provisioning, which breaks the "preparation must matter" rule.)
-
-**Keeper — Hands of Healing.** Trigger: fires when a member's wound count
-reaches the grievous threshold (5 wounds). Effect: fully resets that
-member's wounds and restores them to 40% of max HP. Capped at **2 uses per
-fight** — a hard resource limit, not "uncapped but rare."
-
-**Captain — Wrath, Ruin, and the Red Dawn.** Trigger: the same crisis-edge
-condition as Horn of Gondor. Two effects, both active every time it fires:
-
-1. Direct: heals all active members 30% of max HP (can revive someone
-   downed) and grants the whole party a ×2.0 DPS multiplier for 15 ticks.
-   This is the Captain's core identity — making the whole party better at
-   what they already do, not doing it for them.
-2. Unlocks each other role's use-condition for a window, rather than
-   raising their trigger chance: the Warden's horn can fire without needing
-   its own crisis-edge to be true; the Fighter's inspiration can fire the
-   moment its roll succeeds without waiting past the 40%-elapsed gate; the
-   Keeper's heal can target whichever standing member has the most wounds,
-   even if they haven't reached grievous yet, instead of requiring someone
-   already at the brink. A minor, deliberately weak boost to the other
-   three's raw trigger chance also applies — kept small because making
-   defensive/healing tools fire *more often* would undercut the tension
-   these mechanics exist to create; loosening *when* they're allowed to
-   fire is the real lever.
-
-**Status:** documented and implemented (see `EncounterEngine.kt`). This
-mechanic existed in an earlier form before the 30 June 2026 redesign
-(different name conventions, different numeric scale) and was rebuilt fresh
-for the current stat scale and four-role structure rather than ported
-as-is.
-
-### 6.4 Dread
-
-Dread suppresses all healing by a percentage (multiplicative). Raw healing food
-cannot outmuscle it — 45% of extra healing is still lost. Only Hope preparations
-(which remove the Dread multiplier) fully counter it.
-
-The Captain's Will reduces Dread's effect on the party: `willCut = captainWil / 100`.
-The Captain is the sole anchor for this. A band without a functioning Captain
-in a Dread encounter is fighting uphill.
-
-### 6.5 Despair (formerly Shadow)
-
-Shadow is renamed **Despair**. Drains Will and Fate over time. Radiance
-preparations counter it.
-
-### 6.6 Maladies
-
-| Malady | Effect | Counter |
-|--------|--------|---------|
-| Cold | Reduces DPS rate AND healing rate simultaneously | Warmth preparations |
-| Disease | Reduces healing AND Inspiration odds | Hale preparations |
-
-Cold is a double-bind: it punishes both the damage dealers and the Keeper at
-the same time. It cannot be outrun by raw stat investment alone. Warmth is the
-answer.
-
-### 6.7 Fight Structure
-
-Three fight shapes:
-
-| Shape | Win condition |
-|-------|---------------|
-| Kill fight | Boss has resolve pool; burn it down before timer |
-| Survival fight | No kill condition; hold out until timer |
-| Escape / outlast | Narratively different from survival, mechanically identical |
-
-Encounter JSON tags which shape applies.
-
-### 6.8 Wound Severity & Recovery
-
-A lost encounter (DEFEAT) assigns each member a wound severity based on how
-many times they went down during the fight:
-
-| Down-count | Severity | Recovery |
-|------------|----------|----------|
-| 1-2 | Wounded (light) | Auto-heals after 18 minutes — time only, no food or prep involved |
-| 3-4 | Wounded (heavy) | Auto-heals after 30 minutes — time only |
-| 5+  | Grievously wounded | See §9.1 — requires Houses of Healing, does not auto-heal |
-
-**Wounds never kill.** There is no death-by-combat-wound mechanic. Permadeath,
-if designed later, is a separate system (see roadmap Phase 2B).
-
-**HoH-availability safety net:** while the player has no visible/craftable HoH
-recipe at all, a 5+ down-count result is capped at "Wounded (heavy)" with an
-extended 2-hour recovery instead of becoming a genuine grievous wound. This is
-deliberately harsh — a real penalty for under-provisioning, not a soft nudge —
-since starting areas have no HoH recipe available at all and this is the only
-consequence a new player faces for this outcome. The safety net switches off
-automatically the moment a real HoH recipe becomes available to the player —
-it is not a permanent difficulty reduction.
-
-### 6.9 Damage Types
-
-Every role's damage is either physical or magical. Physical damage (Warden, Fighter, and
-the Might-driven portion of Captain's hybrid damage) is reduced by encounter armor
-(`physMitPct`, countered by Potency draughts as already documented in §7.3). Magical
-damage (Keeper's full damage, and the Will-driven portion of Captain's hybrid damage)
-bypasses armor entirely — full raw damage, always. There is no enemy-side magic
-resistance stat yet; this is a deliberate simplification until a specific encounter needs
-enemies resistant to magic.
-
-Captain's split is stat-weighted, not fixed: of the `might * 0.9 + will * 0.6` hybrid
-rawDps formula (§5.1), the `might * 0.9` term is physical and the `will * 0.6` term is
-magical. A Captain built with more Will naturally deals more armor-immune damage — this
-falls out of the existing formula, not a new number.
-
-Magical damage carries a named type, tied to who is casting it (character-driven until
-weapons exist, weapon-driven after):
-
-| Role | Magic type | Lore character |
+| Role | Who | People |
 |---|---|---|
-| Keeper (default) | **Light** | Grace of the Valar; the fire of Aman and Elbereth's starlight |
-| Captain (default) | **Westernesse** | The strength of Númenorean heritage; ancient craftsmanship and the lineage of kings |
+| Captain | Aldric | Man, of the old chieftains' line |
+| Warden | Borin Ironmantle (DECIDED) | Dwarf. Moved over from the parked Undermarch band, replacing Hollis |
+| Keeper | Cael | Elf. Keeps a journal reaching back to the Elder Days. Sent from Rivendell to watch the road |
+| Fighter, ranged | Mira | Woman of Bree, raised in the company |
+| Fighter, melee | Not named yet | To write |
+| Provisioner | The player (DECIDED) | Hobbit. Never fights |
 
-The type name is documentation only in this pass — no code field carries it yet, since
-nothing reads it (no UI shows damage type, no bane-affinity logic exists to match
-against it). It becomes a real field the moment either is built.
+- No racial stats or bonuses. A character's people shows in who they are, how they talk and what they like to eat.
+- The field book (section 8) is Cael's journal, shared with the player.
 
-**Enemy category tags** (§12 encounters) mark what an enemy *is*, for the future
-gear/bane system: a legendary weapon will eventually carry a magic damage type of its
-own (**Beleriand** — First Age elvish/dwarven power, vs. orc-kind; **Mormegil** — the
-Black Sword's doom, vs. dragon-kind), and when a weapon's type matches an enemy's
-category vulnerability, a bane multiplier will fire. No bane fires without a weapon, and
-weapons don't exist yet — the tags are authored now purely so that system has data to
-read later.
+### Choosing the Fighter
 
-| Category | Vulnerable to | Notes |
+**[DECIDED]**
+- The player chooses a melee or a ranged Fighter.
+- They are two different people. Mira is the ranged one.
+- The melee Fighter mirrors her, with Might in place of Agility and Bullroarer's Five-Iron in place of Black Arrow.
+
+**[PROPOSED]**
+- The choice is made once, at the start, and lasts for that save. The other one isn't in that playthrough.
+- They are equally strong. Their damage is the same, and so is the size of their inspiration.
+- Each has their own personality, favorite food and story.
+
+### Stats
+
+Five stats: Might, Agility, Vitality, Will and Fate. Food can raise any of them except Fate.
+
+**[DECIDED]** Each character has two stats that matter, and they do different things: one helps win faster, one helps last longer. That makes a single-stat dish a real choice.
+
+| | Win faster | Last longer |
 |---|---|---|
-| `orc` | Beleriand | Orcs, goblins, Uruk-hai |
-| `dragon` | Mormegil | Drakes, dragons |
-| `shadow` | Light | Shadow-creatures, spiders, Balrog-adjacent |
-| `wraith` | Westernesse | Ringwraiths, Barrow-wights, Dead Men of Dunharrow |
-| `nature` | *(none defined yet)* | Huorns and other nature-creatures |
+| Captain | Might: physical damage, and a stronger presence | Will: Light damage, and the hands of a healer |
+| Warden | Might: hits harder | Vitality: more health |
+| Fighter, melee | Might: big damage, some toughness | Vitality: more health |
+| Fighter, ranged | Agility: big damage, some dodge | Vitality: more health |
+| Keeper | Will: stronger magic and healing | Vitality: stays standing to keep healing |
 
-**Explicitly deferred:** the bane multiplier itself (needs weapons — gear system, not yet
-designed), incoming (enemy-side) typed damage such as Shadow/Wraith damage dealt *to* the
-party (needs a dedicated design session — see `legacy/brainstorm/damage-types-bane-affinities-design.md`
-for the open questions), and any UI surfacing of damage type or category.
+The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROPOSED.
 
----
+**[PROPOSED]** Every stat also protects everyone in one way:
 
-## 7. The Provisioning System
+| Stat | What it does for everyone |
+|---|---|
+| Might | Toughness: each hit hurts a little less |
+| Agility | Dodge: a chance to avoid a hit completely |
+| Vitality | Health |
+| Will | Resists dread (DECIDED) |
 
-### 7.1 Slots
+- Toughness and dodge only work against hits, never against a steady drain. Health works against both.
+- Keep toughness and dodge clearly weaker than the survival you'd get from Vitality food. Otherwise the damage stat is always the best pick.
+- The ranged Fighter has less base health than the melee Fighter and relies on dodge.
+- For the Warden and Fighter, Will only resists dread. It never frightens or weakens enemies, for anyone (DECIDED).
 
-Each band of 4 members has **8 provisioning slots**:
+**[PROPOSED]** Damage targets, with the Fighter at 100: Keeper 75, Captain 75, Warden 35.
 
-- 4 food slots — one per member
-- 4 draught slots — one per member
+### Fate and streaks
 
-The player assigns food and a draught to each member individually before a
-mission. These are not party-wide. The Captain's food is the Captain's food.
+**[PROPOSED]** Kept from the old design:
+- **No Fate food, ever.** Fate only grows with levels.
+- Fate decides how often a member goes on a **streak**: 5 seconds where everything they do is 1.5 times as strong, then at least 20 seconds before another can start. It works the same for every role.
+- Fate no longer affects inspirations.
 
-### 7.2 Food
+### Growing
 
-- Provides stat boosts only (see §6.1)
-- Tier → breadth: higher tiers cover more stats per dish
-- Quality → depth: higher quality = larger magnitude per stat boosted
-- Any recipe can be given to any member — no food is locked to a role
-- No Fate food. Ever.
+**[PROPOSED]**
+- Members earn XP from fights: full for a win, a little for a draw, none for a loss.
+- A stat at a given level is `starting stat × (1 + growth rate) ^ (level − 1)`. Growth rates belong to the role.
+- The band's cap in code is 50. This version uses 1–30.
 
-Quality **multiplies** a dish's authored stat boost — Crude softly reduces
-it below the authored value, Fine is the 1.0x baseline ("tier-appropriate"
-reference point), Pristine amplifies it well beyond authored. Placeholder
-values, tuned via the balance harness:
+### The Captain
 
-| Grade | Multiplier |
-|-------|-----------|
-| Crude | 0.7x |
-| Common | 0.85x |
-| Fine | 1.0x (baseline) |
-| Superb | 1.3x |
-| Pristine | 1.7x |
+**[DECIDED]**
+- He is the heart of the game, modeled on Aragorn. He fights, heals and inspires, good at all three and master of none. Playing without him should feel frightening.
+- His total damage is below the Fighter, about even with the Keeper, and above the Warden.
+- His damage is half physical and half Light. The Light half is the terror he strikes into enemies, like Aragorn at the Pelennor Fields with the Star of Elendil on his brow. That terror is flavor text, not a separate effect.
+- He has the hands of a healer.
 
-No food at all is worse than any grade of food — going into an on-level
-fight unprovisioned should be a clear loss.
+**[PROPOSED]**
+- **Even stats:** equal starting Might and Will, growing at the same rate.
+- **Presence:** while he is standing, the other three hit harder (start at 15%) and resist dread better. It is always on. Might makes it stronger.
+- **When he falls, it stops at once,** and the fight screen and battle report say so. The report also shows how much his presence added.
+- **Healing:** every so often he goes to whoever is worst off. If they have an ailment, he lifts it for a while. If nobody has one, he gives a small heal instead. More Will makes both stronger. He helps one person at a time, so draughts still matter. Build this from his existing heal, which fires every 12 ticks.
+- **The Keeper heals wounds. The Captain lifts ailments.** Keep those jobs separate.
+- **Short-handed missions:** the player can send the band with someone missing, after a clear warning. Without this, nobody ever feels his absence.
 
-### 7.3 Draughts
+### The Keeper
 
-Per-member. Not party-wide.
-
-| Type | Effect |
-|------|--------|
-| Potency | Armor penetration — applies only to that member's physical attacks |
-| Warmth | Counters cold malady |
-| Hale | Counters disease malady |
-| Alert | Counters torpor / fatigue |
-| Radiance | Counters Despair |
-| Hope | Counters Dread (later tiers) |
-
-A potency draught on the Warden affects only the Warden's attacks. A potency
-draught on the Keeper affects only the Keeper's attacks (which are magical —
-potency may have no effect, or reduced effect, depending on encounter armor
-type). This creates genuine per-member prep decisions.
+**[PROPOSED]** Kept from the old design. Every second he either heals or attacks, and is never idle.
+- He can keep two steady heals going at once, on anyone including himself.
+- When someone is close to falling, he gives them a big single heal.
+- He can heal the whole band at once, for less each.
+- He can bring back someone who has gone down, 5 times per fight. These are his **pick-ups**.
 
 ---
 
-## 8. The Craft System
+## 4. Fights
 
-### 8.1 The Kitchen — One Interface, All Crafting
+**[DECIDED]**
+- There are different types of fight, and each has its own way to win. More types can come later.
+- The player picks which fight to take on, and prepares for it. Good preparation is what wins.
+- Food makes the band stronger. It never heals during a fight.
 
-Everything the player crafts happens in the kitchen. There is no separate prep
-station. The distinction between "preparing an ingredient" and "cooking a dish"
-is time and complexity, not location.
+**[PROPOSED]** The first three types:
 
-**Prepared ingredients** (butter, cheese, rendered fat, smoked fish, bone broth,
-salted pork, etc.) are crafted in the kitchen first, placed in the pantry, and
-then used as ingredients in higher-tier recipes. A player who keeps a well-stocked
-pantry of prepared goods cooks faster. A player who doesn't must wait for prep
-before they can cook.
+| Type | How you win | Favors |
+|---|---|---|
+| Defeat | Bring it down before it overwhelms you. It gets more dangerous the longer it lasts | Racing |
+| Hold | Still be standing when time runs out. It can't be killed | Outlasting |
+| Fend off | Hurt it enough that it gives up, partway through its health. It hits very hard until then | A mix |
 
-This is intentional. The production chain — render fat today, use it in tomorrow's
-campaign ration — is part of the provisioner identity.
+- The test for a new type: it must need a different food plan. If two types want the same meals, they are the same type.
+- The mission screen names the type and how to win, in one plain line, before the player picks food.
+- The troll fight is a Hold until dawn, when they turn to stone.
+- The odds label (Outmatched to Crushing) goes away in Phase 6. It solves the fight for you before you send anyone. **How to show a fight's difficulty instead is an open question** (section 13).
 
-### 8.2 Recipe Tiers
+### The break in the middle
 
-Tiers represent breadth of stat coverage:
+**[PROPOSED]**
+- Halfway through, the band falls back to catch their breath and the player sees how it's going.
+- The player can send one thing they packed: a draught, a meal or a poultice.
+- If they aren't there, the band carries on without it after a few minutes. It's never required.
+- The result is worked out in two halves, one before the break and one after.
 
-| Tier | Stat coverage | Notes |
-|------|---------------|-------|
-| T1 | 1 stat | Starter dishes. Core region ingredients only. |
-| T2 | 1 primary + 1 secondary | Uses region ingredients + first prepared goods |
-| T3 | Wider coverage | May require prepared ingredients from sub-regions |
-| T4+ | Multi-stat | High-prep, high-reward |
+### Bree-land's fights
 
-T1 recipes **never** require ingredients from a sub-region the player hasn't
-reached. This is a hard rule.
+**[PROPOSED]**
 
-The number of cooking tiers required for the full campaign is an **open design
-question** — the breadth model may run out around T5 if tiers are too narrowly
-spaced. Design the Men's arc first, then extrapolate.
+| Fight | Type | What it teaches |
+|---|---|---|
+| Neekerbreekers | Hold | A slow drain. Racing fails, because the swarm can't be killed |
+| Wolves | Fend off | Fast, frequent hits. Break the pack's nerve |
+| Wolf-Master (main boss) | Defeat | Hard hits on everyone. Outlasting fails, because the pack keeps growing |
+| Barrow-wight (hidden boss) | Defeat | Cold, which slows both damage and healing |
 
-### 8.3 Grimoires
+The goblins and Rhudaur Men move to the Lone-lands, levels 11–20. The Barrow-wight loses its dread, so Weathertop introduces it.
 
-Three grimoire classes:
+**The Barrow-wight side quest:**
+1. You find the barrow and probably lose. The report says the cold got into them.
+2. That loss gives the clue for the Warmth draught (section 7).
+3. You go back prepared and win.
+4. You find the Barrow-blade (section 9).
 
-| Class | Source | Unlocks |
-|-------|--------|---------|
-| Cooking grimoire | Region boss drops | Food recipes at that tier |
-| Draught grimoire | Miniboss and boss drops | Draught recipes at that tier |
-| HoH grimoire | Miniboss and boss drops | Houses of Healing preparations |
+### Win-rate targets
 
-Grimoires are not guaranteed drops — they gate meaningful progression. A player
-who hasn't found the Tier 2 cooking grimoire cannot cook Tier 2 food, regardless
-of Cook level or Band level.
+**[DECIDED, for now]** For a band at the fight's level:
 
-**Individual draught recipe discovery:** Individual draught recipes can also be
-found as drops from minibosses or expedition rewards — bypassing the grimoire
-requirement for that specific recipe only. A found recipe is permanently unlocked.
+| Preparation | Win rate |
+|---|---|
+| Right plan, Fine food | About 70% |
+| Right plan, Pristine food | About 90% |
+| Wrong plan, Fine food | Under 25% |
+| No food | Close to 0% |
 
-**T1 recipes never require a grimoire.** Cooking T1 food and T1 draughts are
-starter knowledge, always available from the beginning. Only T2+ requires a grimoire.
-
-**Drop sources for Bree-land arc:**
-
-| Encounter | Drop |
-|-----------|------|
-| Wolf-Master (miniboss, band level 7) | Draught grimoire T2, HoH grimoire T1 |
-| Rhudaur Men (region boss, band level 9) | Cooking grimoire T2 |
-
-**Implementation note — class naming:** In the data layer the "Cooking grimoire" class identifier is `"cooking"` (IDs: `cooking_t2`, etc.). Food recipes carry `recipeClass = "food"`. The `isRecipeVisible()` function maps `"food"` → `"cooking"` when building the grimoire lookup key. Draught and HoH class names are consistent (`"draught"`, `"hoh"`) between recipes and grimoires and require no mapping.
-
-### 8.4 Three-Lock Progression
-
-Advancing to a new tier requires **all three** (for T2+ only):
-
-1. Band level — the band must have reached the threshold
-2. Cook level — the provisioner's skill must be sufficient
-3. Grimoire — the recipe book for that class and tier must have been found
-
-Missing any one of the three means the tier is locked. This creates meaningful
-pacing and prevents over-preparation.
-
-Individual recipe discovery (draught only) bypasses the grimoire lock for that
-specific recipe, but cook level and band level still apply.
+**Check in the simulator:**
+- Racing with everyone fails Hold fights, and outlasting with everyone fails Defeat fights.
+- The Captain's Might and Will are both worth picking.
+- Losing the Captain hurts more than losing anyone else, but an easy fight can still be won without him.
+- Melee and ranged Fighters win about equally often.
 
 ---
 
-## 9. Houses of Healing
+## 5. Inspirations
 
-A third, fully independent craft track alongside cooking and draught-making.
+**[DECIDED]**
+- An inspiration is a last, desperate act that turns the tide, as in the books. They're powerful and unique to each character, but not so rare that players don't know about them.
+- They come in a **Dark Hour**, when the fight is about to be lost.
+- There is no limit on how many Dark Hours a fight can have.
+- Food raises the chance of one popping, but never its power. The overall chance in a fight stays under 80%.
+- One inspiration makes the next more likely.
 
-### 9.1 What It Does
+### When a Dark Hour comes
 
-Houses of Healing is the **only mechanic capable of clearing grievous wounds**.
-A grievous wound cannot be walked off or outcooked. It requires a Houses of
-Healing preparation and time.
+**[PROPOSED]** Both must be true:
+1. Someone is down and isn't getting back up: they're out for good, or the Keeper is down or has used all his pick-ups.
+2. A second person is down too, or below 35% health.
 
-It does not instantly heal. It accelerates recovery and, at higher quality,
-applies a **recovery buff**: elevated incoming healing for the first fight after
-the member returns. The buff magnitude and duration scale with preparation quality.
+- At least one person must still be standing to answer.
+- Each new Dark Hour needs someone new to go down and stay down. Someone who was brought back counts as new if they fall again.
+- The fight slows and the screen darkens, so the player knows what this is.
 
-The recovery buff is elevated incoming healing only — **not** damage reduction.
-Damage reduction was judged too powerful and excluded.
+### The roll
 
-See §6.8 for the current wound severity thresholds and the pre-HoH softlock
-safety net that applies before any HoH recipe exists.
+**[PROPOSED]** One per Dark Hour for the whole band, set by the average food quality of whoever is still standing. If it pops, pick at random from those standing who haven't had theirs yet. Each person's inspiration can pop once per fight.
 
-### 9.2 Separate System
+| No food | Crude | Common | Fine | Superb | Pristine |
+|---|---|---|---|---|---|
+| 15% | 20% | 25% | 30% | 35% | 40% |
 
-| Property | Value |
-|----------|-------|
-| Leveling | Independent from cooking level |
-| Recipes | Own recipe list — healing preparations, not food |
-| Grimoires | HoH grimoires, dropped from minibosses and bosses |
-| Interface | Kitchen (same space, distinct track) |
+**Why no limit still fits under 80%:** each Dark Hour needs someone new to stay down, and someone must still be standing. With four people, that's three at most before the first inspiration pops. At Pristine, three rolls give a 78% chance of at least one. This only holds while nothing but an inspiration can bring back someone who has stayed down, so check it again if that ever changes.
 
-### 9.3 First Recipe
+**Hope Kindled:** when one pops, the band is kindled for 60 seconds. After 30 seconds, someone else who is standing gets a roll at a flat 50%, with no new Dark Hour needed. If it pops, the band is kindled again. The longest chain is four.
 
-**Athelas preparation** — the first discoverable HoH recipe. Requires athelas
-(forageable in Bree-land) and a HoH grimoire. This is the player's introduction
-to the system and the Keeper's most important tool in the early game.
+### What each one does
 
----
+**[PROPOSED, except where marked]**
 
-## 10. Ingredient System
+| Who | Inspiration | Effect |
+|---|---|---|
+| Aldric | Red Dawn | **Everyone gets back up, even someone out for good, and everyone hits harder for a while (DECIDED).** Everyone heals 50% of their health, loses 2 wounds, and is freed from ailments. Damage doubles for 60 seconds, with no cost afterward |
+| Borin | Baruk Khazâd! | For 30 seconds he takes every hit meant for anyone and can't go down. He heals to full first. At the end he strikes back with all the damage he took |
+| Cael | Grace | **Brings back one person who is out for good (DECIDED),** with all their wounds cleared, at 40% health. If nobody is out, he clears the most wounded person's wounds. He also gets 3 pick-ups back, and for 30 seconds his healing is doubled and his healing shield can grow twice as big |
+| Mira | Black Arrow | **One huge hit, based on the enemy's max health (DECIDED):** start at 25%. Armor doesn't reduce it and Red Dawn doesn't double it. In a Hold fight, it takes 15% off the clock instead |
+| The melee Fighter | Bullroarer's Five-Iron (DECIDED) | The same effect and numbers as Black Arrow, with its own story |
 
-### 10.1 Regional Separation
+- Anyone who was out for good and got up through Red Dawn still goes to the Houses of Healing afterward. Someone Grace brought back doesn't, unless they go out again.
+- Each character's page shows their inspiration from the start, with a line of story. The battle report says whether a Dark Hour came and who answered.
+- This replaces the four separate triggers in the code, and Red Dawn unlocking the others.
 
-Ingredients are hard-separated by region. A Bree-land ingredient does not appear
-in Thorin's Halls content. Ironroot is a Dwarven ingredient — it should never
-appear in Greycloaks recipes. This is enforced at the data level.
-
-Cross-region ingredients become available when the band **travels to that region**.
-Reaching the Lone-Lands unlocks Lone-Lands ingredients. Going back to Bree-land
-does not re-enable Lone-Lands foraging.
-
-### 10.2 Source Rules
-
-| Source type | Rule |
-|-------------|------|
-| Forage | Location-locked. You find what grows where you are. |
-| Hunt / Fish | Location-locked. You catch what lives where you are. |
-| Farm / Cultivate | Portable once seeded. Initial seeds require being in-region. After first acquisition, can be grown at home regardless of where the band is. |
-| Husbandry | Portable. Your animals stay with you. |
-| Water / Draw | Local. You draw from wherever you are. |
-| Processed / Prepared | Produced in the kitchen from other ingredients. Follow their source inputs. |
-
-**All plants are farmable once acquired.** There is no such thing as a permanently
-forage-only plant. If you find sloe in the wild, you now have sloe-stock to
-cultivate. The `cultivatable: true` flag on plant ingredients signals this to
-the engine.
-
-### 10.3 Prepared Ingredients
-
-Intermediate kitchen products that feed into higher-tier recipes:
-
-| Prepared ingredient | Source | Method |
-|--------------------|--------|--------|
-| Butter | Milk × 2 | Churn |
-| Hard Cheese | Milk × 2 | Press |
-| Rendered Fat | Rabbit or Hog Meat × 2 | Render |
-| Smoked River Trout | River Trout × 1 | Smoke |
-| Salted Pork | Hog Meat × 1 | Cure |
-| Bone Broth | Marrow bones (future) | Long simmer |
-| Deer Haunch (dried) | Deer Haunch × 1 — Lone-Lands | Cure/dry |
+**Check in the simulator:** how often a Dark Hour comes, how often a band wins from there, and that a wrong plan still wins under 25% of the time. If inspirations save too many bad plans, lower the chances before weakening the effects. Also check that Borin's strike doesn't end hard-hitting fights by itself.
 
 ---
 
-## 11. Men — Ingredient Roster (Bree-land)
+## 6. Levels, food and quality
 
-### 11.1 Bree-land Core — Available from Start
+**[DECIDED]**
+- Food belongs to a zone. Level-by-level food is too granular.
+- Cook level decides when you can start making food that boosts more than one stat. That comes slowly, because the game will grow well past Moria.
+- One food per main stat in each zone.
+- Every food is a full meal with meat, berries, a grain, root or nut, and herbs. What it leans toward decides the stat.
+- No multi-stat "super foods."
 
-**Grains — Farm/Cultivate**
+**[PROPOSED]** The word "tier" goes away. There are three things to track:
 
-| ID | Name | Primary | Secondary | Notes |
-|----|------|---------|-----------|-------|
-| `hearthgrain` | Hearthgrain | vit | mig | Short-stalked kitchen grain. The foundation. |
-| `barleycorn` | Barleycorn | vit | mig | Heavier. Ales and breads. |
-| `rye_stalk` | Rye Stalk | vit | — | Dark grain. Dense flat loaves. |
-| `oat_sheaf` | Oat-sheaf | vit | wil | Steady. Porridge, bannock, field rations. |
+| Thing | What it decides |
+|---|---|
+| Zone | Which food it is |
+| Cook level | What you can make, and its best possible quality |
+| Quality | How good this particular dish is |
 
-**Root Vegetables & Alliums — Farm/Cultivate**
+### The rules
 
-| ID | Name | Primary | Secondary | Notes |
-|----|------|---------|-----------|-------|
-| `goodmans_taters` | Goodman's Taters | vit | — | Potatoes. |
-| `parsnip` | Parsnip | vit | — | Sweet when roasted. |
-| `turnip` | Turnip | vit | — | Humble. Filling. Keeps well. |
-| `leek` | Leek | agi | wil | Sharp, clean. Goes in everything. |
-| `onion` | Onion | vit | — | The base of half the cooking in Bree-land. |
-| `brackenroot` | Brackenroot | mig | vit | Dense fern-root. Bitter raw, purplish roasted. What rangers carry. *Replaces `ironroot` — name was too Dwarven.* |
+**[PROPOSED]**
 
-**Herbs — Farm/Cultivate**
+1. **One scale.** Dungeons, band and cook level all use 1–30 for this version. At 10 levels a zone, Hollin and Caradhras would be 31–40 and Moria 41–50.
+2. **Food is a percentage of the eater's stat, with a cap set by the zone.** Higher-zone food gives a low-level band nothing extra. Old food fades as the band outgrows its cap.
+3. **Quality sets the percentage.** Pristine should be worth about 3 levels over Fine. Check that in the simulator.
 
-| ID | Name | Primary | Secondary | Hazard | Notes |
-|----|------|---------|-----------|--------|-------|
-| `common_thyme` | Common Thyme | vit | wil | — | Kitchen herb. Preserves and broths. |
-| `pipeweed_leaf` | Pipeweed Leaf | wil | — | — | Infusion only. A particular calm. Uncommon. |
+   | Crude | Common | Fine | Superb | Pristine |
+   |---|---|---|---|---|
+   | 30% | 35% | 40% | 47% | 55% |
 
-**Mushrooms — Farm/Cultivate**
-
-| ID | Name | Primary | Notes |
-|----|------|---------|-------|
-| `pale_cap` | Pale Cap | vit | Cultivated. Mild, reliable. |
-
-**Berries — Farm/Cultivate**
-
-| ID | Name | Primary | Notes |
-|----|------|---------|-------|
-| `duskberry` | Duskberry | agi | Small dark berries, tart. |
-
-**Berries & Fruits — Wild Forage (cultivatable once found)**
-
-| ID | Name | Primary | Secondary | Hazard | Rarity | Notes |
-|----|------|---------|-----------|--------|--------|-------|
-| `hedgerow_berry` | Hedgerow Berry | agi | mig | — | c | Mixed dark fruits of the hedgerow. |
-| `sloe` | Sloe | agi | — | potency | c | Bitter wild plum. Bitters, draughts. |
-| `crabapple` | Crabapple | agi | vit | — | c | Sharp. Best cooked down. |
-| `wanderer_fig` | Wanderer Fig | agi | — | — | c | Small wild fig along old roads. |
-| `rosehip` | Rosehip | vit | wil | — | u | High hips from the briar. Recovery preparations. |
-| `bilberry` | Bilberry | wil | — | alert | u | Bitter moorland berry. Fog resistance. |
-
-**Greens & Herbs — Wild Forage (cultivatable once found)**
-
-| ID | Name | Primary | Secondary | Hazard | Rarity | Notes |
-|----|------|---------|-----------|--------|--------|-------|
-| `brookcress` | Brookcress | agi | wil | potency | c | Peppery streamside green. |
-| `sorrel` | Sorrel | agi | wil | — | c | Sour leaf. Wakes the mind. |
-| `meadowsweet` | Meadowsweet | wil | — | — | c | Sweet herb of riverbanks. Infusions. |
-| `willowherb` | Willowherb | vit | wil | — | c | Tall pink herb of riverbanks and clearings. |
-| `nettleleaf` | Nettleleaf | mig | vit | — | c | Stinging nettle. Blanched: rich and green. *Moved from Lone-Lands — grows anywhere.* |
-| `yarrow` | Yarrow | vit | — | hale | u | Old healing herb. Bitter. Recovery draughts. |
-| `feverfew` | Feverfew | — | — | hale | u | Bitter headache herb. Disease counter. |
-| `heartflame_pepper` | Heartflame Pepper | — | — | warmth | c | Intense delayed heat. Used carefully. |
-| `athelas` | Athelas | — | — | hale | u | Looks like a weed. In the right hands, extraordinary. |
-
-**Mushrooms — Wild Forage (cultivatable once found)**
-
-| ID | Name | Primary | Secondary | Rarity | Notes |
-|----|------|---------|-----------|--------|-------|
-| `stormcap` | Stormcap | agi | — | c | Springs up after rain. Timing matters. |
-| `chetwood_browncap` | Chetwood Browncap | mig | vit | c | Common woodland mushroom. Earthy and dense. |
-| `blushcap` | Blushcap | agi | — | u | Faintly pink. Delicate; quick to cook. |
-
-**Hunt & Fish**
-
-| ID | Name | Primary | Secondary | Rarity | Notes |
-|----|------|---------|-----------|--------|-------|
-| `rabbit` | Rabbit | agi | vit | c | Lean. Quick to cook. |
-| `hog_meat` | Hog Meat | mig | vit | c | Wild pig from Chetwood margins. |
-| `river_trout` | River Trout | — | — | c | Chetwood rivers. Raw input for smoking. |
-
-**Husbandry**
-
-| ID | Name | Primary | Secondary | Notes |
-|----|------|---------|-----------|-------|
-| `hens_egg` | Hen's Egg | vit | — | From a kept coop. |
-| `milk` | Milk | vit | — | Dairy. Base for butter and cheese. |
-| `forest_honey` | Forest Honey | vit | wil | Dark honey. Managed hives or wild. |
-| `field_honey` | Field Honey | vit | — | Lighter honey, clover-fed. |
-
-**Water — Draw**
-
-| ID | Name | Rarity | Notes |
-|----|------|--------|-------|
-| `bree_well_water` | Bree Well-water | c | Common well. Base for soups and draughts. |
-| `brandywine_water` | Brandywine Water | c | River water. Mild, faintly earthy. |
-| `chetwood_spring` | Chetwood Spring Water | u | Cold spring. Cleaner than the well. |
-
-**Prepared Ingredients — Kitchen**
-
-| ID | Name | Primary | Secondary | From | Method |
-|----|------|---------|-----------|------|--------|
-| `butter` | Butter | vit | mig | milk × 2 | Churn |
-| `hard_cheese` | Hard Cheese | vit | wil | milk × 2 | Press |
-| `rendered_fat` | Rendered Fat | mig | vit | rabbit or hog_meat × 2 | Render |
-| `smoked_river_trout` | Smoked River Trout | mig | agi | river_trout × 1 | Smoke |
-| `salted_pork` | Salted Pork | mig | vit | hog_meat × 1 | Cure |
+4. **Cook level sets the best quality.** You enter a zone able to make Fine. Superb opens 4 levels in, and Pristine 8 levels in.
+5. **XP:** early levels in a zone come fast, and the last few are slow.
+6. **Recipe Rank is removed.** Cook level takes over its job. Cooking grimoires go too.
+7. **Sweeping old dungeons is allowed,** with reduced XP and loot.
+8. **Two-stat food starts at Rivendell** (cook level 30), using the dishes the player already knows. The lead stat gets the full percentage and the second gets half. Third and fourth stats come well after Moria, so don't design them now. Store a dish's boosts as a list so they can be added later.
 
 ---
 
-### 11.2 Bree Wildlands / Lone-Lands — Unlocks on Arrival
+## 7. The kitchen
 
-The band reaches the Lone-Lands by advancing past the Bree-land arc. All
-Lone-Lands ingredients unlock at that point. Returning to Bree-land does not
-re-enable Lone-Lands foraging, but any plant seeds already acquired can continue
-to be farmed at the home base.
+**[PROPOSED]** The two cooking slots and the cooking timers stay. The Prepare tab (churning, smoking, curing) goes away, because staples stock themselves.
 
-**Wild Forage (cultivatable once found)**
+### The pot
 
-| ID | Name | Primary | Secondary | Hazard | Rarity | Notes |
-|----|------|---------|-----------|--------|--------|-------|
-| `thornberry` | Thornberry | agi | mig | — | c | Tough wild berry with thorned canes. |
-| `old_forest_mushroom` | Old Forest Mushroom | wil | — | — | u | From the Old Forest fringe. Unusual. |
-| `marshwort` | Marshwort | — | — | hale | u | Swamp-edge herb. Disease resistance. |
-| `pale_fen_cap` | Pale Fen-cap | wil | — | — | u | Ghostly mushroom of the Midgewater Marshes. |
-| `road_herb` | Road-herb | agi | vit | — | c | Tough low herb along the old roads. |
-| `chetwood_acorn` | Chetwood Acorn | vit | mig | — | c | Ground into flour. Bitter until treated. |
-| `wolf_moss` | Wolf-moss | — | — | alert | r | Dark lichen from deep forest floors. Rare. |
+**[PROPOSED]** 2 of the lead ingredient, 1 each of the other three, plus 1 staple. The lead counts double toward quality, and the staple doesn't count. Each pot makes 2 servings. A two-stat dish uses 3 lead, 2 second, 1 each of the other two, plus the staple.
 
-**Hunt & Fish**
+| Lead | Stat |
+|---|---|
+| Meat | Might |
+| Berries | Agility |
+| Roots, grains, nuts | Vitality |
+| Greens, herbs | Will |
 
-| ID | Name | Primary | Secondary | Rarity | Notes |
-|----|------|---------|-----------|--------|-------|
-| `eel` | Eel | — | — | c | Bree Wildlands rivers. |
-| `deer_haunch` | Deer Haunch | mig | vit | u | Old forest hunting. |
+### Bree-land's menu
 
-**Prepared Ingredients — Kitchen**
+**[PROPOSED]**
 
-| ID | Name | Primary | Secondary | From | Method |
-|----|------|---------|-----------|------|--------|
-| `deer_haunch_dried` | Deer Haunch (dried) | mig | vit | deer_haunch × 1 | Cure/dry |
+| Dish | Lead | Staple | The meal |
+|---|---|---|---|
+| Ploughman's Plate | Hog | Butter | Thick roast pork, berry sauce, buttered taters, cress |
+| Hedgerow Hand Pie | Hedgerow berry | Flour | Crust full of dark berries, a little pork, tater and cress |
+| Goodman's Stew | Taters | Onion | Thick tater stew, pork, cress, sharp berries |
+| Brookcress Bannock | Brookcress | Flour | Green-flecked griddle bread stuffed with pork and tater, berry jam |
+| Warmth draught | Heartflame pepper | Honey | |
 
----
+### Recipe discovery
 
-## 12. Men — Campaign Structure (Bree-land Arc)
+**[DECIDED]** Players discover some recipes by experimenting in the kitchen, in the spirit of Guild Wars 2. It has to stay realistic to build.
 
-| Band Level | Encounter | Notes |
-|------------|-----------|-------|
-| 1–3 | Neekerbreekers (Midgewater Marshes) | Tutorial-tier. Introduces the drain mechanic. |
-| 3–5 | Wolves (Chetwood) | First threat-type variety. |
-| 5–7 | Goblins | Armor introduced. Potency becomes relevant. |
-| 7 | Wolf-Master | Miniboss. Drops HoH grimoire (first). |
-| 9 | Rhudaur Men | Region boss. Drops cooking grimoire. Dread introduced. |
-| — | Barrow-wight | Return vault encounter. Optional. High difficulty. |
+**[PROPOSED]**
+- The player fills the pot: a lead ingredient, the other three, and one staple. **The lead and the staple together decide the dish.** That makes 16 pairings per zone, and 4 of them are the zone's real dishes.
+- The right pairing discovers the dish, gives bonus cooking XP, and adds it to the recipe book for good. After that it's one tap to make again.
+- **No pot is ever wasted.** Any other pairing makes a plain supper: the same stat, one quality step lower.
+- A plain supper leaves a hint about the staple, such as "It wants a crust around it." The field book and the band's comments give hints too.
+- Goodman's Stew is known from the start, so the player always has one real dish.
+- Draughts work the same way: 2 of the remedy ingredient plus 1 staple. The field book hints at each one. A curious player can find Warmth before ever losing to the Barrow-wight.
+- It's a plain lookup table in the recipe data. No procedural recipes. Unused pairings leave room for more dishes later.
 
-Starter regions cap at band level 10. The Lone-Lands arc follows.
+### Recipe count
 
-Encounters also carry a **difficulty** tag — easy, medium, hard, or
-**boss** — independent of the campaign table above. Difficulty scales how
-much a dish's Quality matters: easy encounters are winnable on Common (and
-forgiving even on Crude, so a new player is never hard-blocked by lack of
-access to rare ingredients); boss encounters are the one category where
-even Pristine, tier-appropriate food doesn't guarantee a win — they're
-meant to be a real test. (Barrow-wight, above, is a natural fit for this
-category.)
+**[PROPOSED]** 17 in total. Rivendell adds none.
 
-### 12.1 Progression Locks
-
-Three locks gate advancement. All three must be satisfied:
-
-1. **Band level** — earned through missions
-2. **Cook level** — earned through crafting
-3. **Grimoire** — dropped from bosses and minibosses
-
-Missing any one = the next tier is locked. This is intentional pacing.
+| | Food | Draughts | Cures |
+|---|---|---|---|
+| Bree-land | 4 | 1 | 1 |
+| Lone-lands | 4 | 2 | 0 |
+| Trollshaws | 4 | 1 | 0 |
 
 ---
 
-## 13. Recipe Changes from Ingredient Redesign
+## 8. Ingredients, gathering and the garden
 
-Four existing Greycloaks recipes referenced `ironroot` — now `brackenroot`:
+### Ingredients
 
-| Recipe ID | Change |
-|-----------|--------|
-| `hearth_and_hops` | `ironroot` → `brackenroot` |
-| `rangers_fare` | `ironroot` → `brackenroot` |
-| `heartflame_broth` | `ironroot` → `brackenroot` |
-| `restorative_broth` | `ironroot` → `brackenroot` |
+**[DECIDED]** Scrap the old ingredient lists and start over.
 
-`field_and_fen_potage` used `willowherb` (formerly Wildwood/Cardolan) — clean
-now that willowherb is a core Bree-land ingredient.
+**[PROPOSED]** 21 ingredients, down from 163. Each has one job.
+
+| | Bree-land | Lone-lands | Trollshaws |
+|---|---|---|---|
+| Meat | Hog | Venison | Mutton |
+| Berries | Hedgerow berry | Thornberry | Bilberry |
+| Roots, grains, nuts | Taters | Burdock | Chestnut |
+| Greens, herbs | Brookcress | Heather tips | Wood sorrel |
+| Draughts | Heartflame pepper | Sloe, Dawnwort* | Wolf-moss |
+| Wounds | Athelas | (athelas) | (athelas) |
+
+- **Staples everywhere:** flour, onion, butter, honey. They stay stocked by themselves. The hive, coop and dairy go away.
+- \* Placeholder name Claude made up.
+- Kingsfoil is another name for athelas in Tolkien, so it isn't a separate ingredient.
+
+### Gathering
+
+**[DECIDED]**
+- The challenge of cooking is in finding the ingredients: knowing the right place to look. Cooking itself is the reward, with no minigame.
+- A field book fills in as the player learns the land.
+- The player should never have to wait for rain, or repeat a trip because it came up short.
+- Hard-to-find plants can eventually be grown at home, but unlocking that takes real effort.
+
+**[PROPOSED]** Going out:
+- One outing at a time, about as long as a fight (25 minutes). The player picks a place, not an ingredient.
+- **Every trip brings home enough of that place's main ingredient for at least one pot.** Knowledge and weather change the quality, never whether you get it. No rare-drop rolls.
+- **Weather moves when the player does.** It changes after each outing, not by the clock, and the next weather is always shown. Some place is always at its best, so there's always a good trip to take.
+- Knowing a place raises the quality you find there. Being there in its best weather raises it again. Cook level still limits the finished dish.
+- The gathering level goes away. The field book replaces it.
+
+**[PROPOSED]** Bree-land's places:
+
+| Place | Main find | Best weather |
+|---|---|---|
+| The Chetwood | Hog | After rain, when tracks are fresh |
+| Hedgerows below Bree-hill | Hedgerow berry | A dry spell |
+| Streams near Staddle | Brookcress | After rain |
+| A sheltered south slope | Heartflame pepper | A dry spell |
+| Old camps on the East Road | Athelas | Frost, when little else is green |
+
+### The field book
+
+**[PROPOSED]**
+- One page per ingredient. Each trip adds a line: where it grows, what weather it likes, how the band takes to it.
+- A page is complete once the player has found that ingredient at its best three times.
+
+### The garden
+
+**[PROPOSED, except where marked]**
+- It starts with one bed, planted with taters.
+- A complete page lets the player bring home a cutting of that plant. Digging the bed for it then costs two outings of work.
+- Three beds at most in this version, so the player chooses what's worth growing. Beds can be replanted.
+- **The player chooses the quality when they plant, and is guaranteed to get it (DECIDED).** Any bed can grow any quality. Better crops cost more of what was gathered, need fertilizer, and take longer.
+
+  | Crop | Plant this many | Compost | Ready after |
+  |---|---|---|---|
+  | Fine | 1 | 0 | 1 outing |
+  | Superb | 3 | 3 | 3 outings |
+  | Pristine | 5 | 8 | 6 outings |
+
+- What you plant can be any quality. Every crop gives 8 back.
+- **Compost comes from cooking.** Each pot leaves scraps worth 1 compost. It can't be gathered or bought.
+- The cost is paid every time. Beds don't improve or remember anything.
+- These numbers are first guesses. Tune them by playing.
+- Meat can't be grown. It's always hunted.
 
 ---
 
-## 14. Open Design Questions
+## 9. Draughts, ailments, damage types and relics
 
-These are real open threads, not oversights. Answer them before implementing
-the affected systems.
+**[DECIDED]**
+- Each zone has draughts for the ailments you can meet there.
+- All magic damage is **Light** damage, whoever casts it.
+- Nobody deals **Westernesse** damage innately, including the Captain. It only comes from relics.
+- **Armor does nothing against Light damage.** That gives the player a second answer to armor if they can't or don't bring Potency.
 
-| Question | Why it matters |
-|----------|----------------|
-| Player title | Every string in the UI waits on this |
-| Warden's primary and secondary stats | ~~Locked: primary Vitality, secondary Might~~ |
-| How many cooking tiers for full campaign | Breadth model may run out at T5 — needs projection |
-| Exact Lone-Lands unlock trigger | On arrival at first Lone-Lands encounter? On completing Bree-land boss? |
-| North Downs / Weather Hills as Men sub-region 3 | Needed before designing that arc |
-| What happens at band convergence (all three peoples in same area) | Cross-band provisioning implications |
-| Elves redesign (Mithlost) | After Men arc is built |
-| Dwarves redesign (Undermarch) | After Men arc is built |
-| HoH leveling curve | Before implementing HoH |
-| Recipe tier structure beyond T2 for Men | Before writing T3+ recipes |
+### Draughts
+
+**[PROPOSED]**
+
+| Zone | Draughts |
+|---|---|
+| Bree-land | Warmth (cold), only for the hidden boss |
+| Lone-lands | Potency (armor), Hope (dread) |
+| Trollshaws | Alert (fatigue) |
+
+- Each member gets one draught, made in the kitchen and used up by the mission. It protects only that member, for the whole fight. Harder fights mix two problems to force a split.
+- Hope doesn't exist in the data yet and needs writing.
+
+### Ailments
+
+**[PROPOSED]**
+- **Cold** slows both damage and healing.
+- **Dread** cuts what each member does, both damage and healing. That member's own Will decides how big the cut is.
+  - Work it out once at the start of the fight from their fed Will. Dread never lowers Will itself, or the two would feed each other in a loop.
+- **Fatigue** isn't designed yet. It belongs to the Trollshaws.
+
+### Damage types
+
+**[PROPOSED, except where marked]**
+- Two answers to armor: brew Potency so weapons get through, or feed Will to the Captain and Keeper and lean on Light. Check in the simulator that both can win an armored fight and neither always wins.
+- The goblins' 90% armor is too high for that (DECIDED). Start around 50% and tune it.
+- Shadow creatures being weak to Light is left off until a zone has some.
+
+### Relics
+
+**[PROPOSED]** Wes's idea, and the scope isn't final. Hidden bosses drop rare gear.
+- A relic is a named, one-of-a-kind item. Each member can carry one, and the player chooses who.
+- It does one unusual thing. It is not a flat stat boost, because the band's strength should come from food.
+- No common gear, upgrades, crafting or gear shop.
+- Build only the **Barrow-blade** for now, from the Barrow-wight. Its bearer isn't weakened by dread, and their physical hits become Westernesse damage, which hits wights and wraiths harder. Armor still reduces it. It helps at Weathertop but is never required.
 
 ---
 
-## 15. Voice and Tone
+## 10. Wounds and the Houses of Healing
 
-*(Preserved from legacy `voice-tone.md` — still authoritative.)*
+**Wounds never kill.** Nobody in the company dies.
 
-The provisioner is not a cook who stumbled into a war. They are an expert in
-hostile conditions whose craft is the difference between the band surviving and
-not. The writing reflects this: no whimsy, no cozy, no self-deprecating humor
-about "just cooking." The recipes are terse and honest. The after-action text
-is specific and direct. The world is hard and the food is what keeps it manageable.
+**[PROPOSED]** How badly someone is hurt depends on how many times they went down in the fight:
 
-Characters have weight. The Greycloaks are not a fantasy party. They are
-people in a bad situation being kept alive by one very capable provisioner.
+| Times down | Wound | Recovery |
+|---|---|---|
+| 1–2 | Light | Rests 18 minutes |
+| 3–4 | Heavy | Rests 30 minutes |
+| 5 or more | Grievous. They're out for good in that fight | Needs the Houses of Healing |
+
+Today only a lost fight wounds anyone. Phase 6 changes that so wins and draws can too, because Red Dawn's rule needs it.
+
+### Houses of Healing
+
+**[DECIDED]** It stays in the game.
+
+**[PROPOSED]** Wes's idea, not final: it's open from the very start, with no XP or levels. Healing tomes give big jumps in skill instead. They drop from main bosses, so every player gets them.
+
+| Tomes found | Best cure you can make | Recovery time |
+|---|---|---|
+| 0 (start) | Common | 3 hours |
+| 1 (Wolf-Master) | Fine | 2 hours |
+| 2 (Rhudaur Men) | Superb | 1.5 hours |
+| 3 (Troll band) | Pristine | 1 hour |
+
+- A Crude cure takes 4 hours.
+- Physical wounds only, and one cure: **Athelas Poultice,** made from 2 athelas and 1 honey. It's known from the start.
+- The player can always get athelas. Start them with enough for two cures, make it findable from the first day, and let the player earn the right to grow it.
+- A healthy Keeper speeds up recovery but is never required.
+- These go away: healing XP and levels, the healing grimoires, the 2-hour rest that stood in for having no recipe, and stronger healing for one fight after recovery. That last one rewards getting badly hurt.
 
 ---
 
-*End of document. Update here before updating code.*
+## 11. The simulator
+
+**[DECIDED]** We need a fight simulator to balance with, both headless and with a GUI for testing by hand and seeing results.
+
+**[PROPOSED]** One engine, used everywhere:
+- The fight engine lives in a plain Kotlin module with no Android code. The app, the headless simulator and the GUI all use it.
+- **Headless:** a command that runs thousands of fights from the real JSON data files and prints win rates. It takes the fight, band level, each member's food and quality, draughts, who is missing, and what is sent at the break. A fixed random seed makes results repeatable.
+- **Plan grid:** one command that tries every food plan against a fight and shows the win rate for each. This is the main balancing tool.
+- **GUI:** a local web page served by the same Kotlin code, so it opens on any computer or phone on the home network. Pick a fight and a band, run one fight and watch it, or run 1,000 and see the results.
+- The GUI can override numbers (enemy health, drain, hits, armor) for quick testing, and shows the changed values so they can be copied into the data files.
+- Once it works, the two old simulators are deleted.
+
+---
+
+## 12. Later: burgling
+
+Don't build this until Wes has played Bree-land and said it's fun.
+
+**[DECIDED]** The hobbit provisioner can burgle. It brings back something physical, as Bilbo did, and it can also scout.
+
+**[PROPOSED, except where marked]**
+- It uses an outing, so the player gathers less.
+- The player goes in one step at a time and chooses after each: go deeper, or get out.
+
+  | How deep | What you get |
+  |---|---|
+  | 1 | Who hits hardest, and how |
+  | 2 | What they're weak to |
+  | 3 | A look at three things. You can carry one |
+
+- The three things are always useful in different ways: something the enemy needs (the fight starts easier), a fine ingredient, or a clue to a secret such as a hidden boss. The player chooses which to take.
+- **There's a small chance that one of the three is Pristine, and a very small chance that it's a rare relic (DECIDED).** It's a surprise bonus. No fight may ever need one, and the game never shows the odds.
+- If you're caught, you keep what you learned but carry nothing out, and the fight starts harder.
+- No burgling level.
+
+---
+
+## 13. Open and parked
+
+### Open questions
+
+| Question | Needed by |
+|---|---|
+| How does the player judge how hard a fight is, once the odds label is gone? | Phase 6 |
+| The melee Fighter's name, people, personality, favorite food, and reason for leaving Bree | Name and basics by Phase 2. Story by Phase 6 |
+| What the player character is called. Use "the provisioner" until then | Any time |
+| A real name for Dawnwort | Lone-lands |
+| What fatigue does | Trollshaws |
+| Rivendell's raids and boss | Rivendell |
+
+### Parked
+
+Keep the code or data, hide it from the player, and don't design for it.
+
+- **The Market and gold.** The Market is parked (DECIDED). It will have a use later, but there's no plan for it yet. **[PROPOSED]** Seeds are the only thing gold buys, so gold is hidden when the new garden arrives in Phase 5. Keep the saved field.
+- **The Elf and Dwarf bands** (Mithlost and Undermarch), and the second-band unlock.
+- **Beleriand and Mormegil damage,** and other weaknesses by enemy type.
+- **Despair, disease and other wound types,** with their Radiance and Hale draughts. No zone in this version uses them.

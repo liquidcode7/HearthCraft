@@ -1,5 +1,7 @@
 # HearthCraft redesign: Claude Code prompt
 
+> **Folded in (25 December 2026).** The design now lives in `design/master-design.md` and the phase plan in `docs/roadmap.md`. Where they differ from this, they win. Kept as the original brief, and for section 9, which describes the code before the redesign.
+
 ---
 
 ## Your task

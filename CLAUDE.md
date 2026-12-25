@@ -55,14 +55,14 @@ For small changes, one line is enough. Don't re-explain things already taught.
 ## Where the truth is
 
 1. **What Wes says in this session**
-2. `docs/redesign.md`: the current redesign, until Phase 1 folds it into the design doc
-3. `design/master-design.md`: the full design
+2. `design/master-design.md`: the full design
+3. `docs/roadmap.md`: the order we build it in, and where we are
 4. The code, for what the game does *today*
 
 - Docs have been wrong about the code before. Check the code before you repeat a claim from a doc.
-- **[DECIDED]** in the redesign means settled. **[PROPOSED]** means it's the plan, but Wes can still change it. Never turn PROPOSED into DECIDED yourself.
+- **[DECIDED]** in the design doc means settled. **[PROPOSED]** means it's the plan, but Wes can still change it. Never turn PROPOSED into DECIDED yourself.
 - When a decision changes, update the design doc in the same commit. Docs and code have to agree.
-- `legacy/` is history. Never build from it.
+- `legacy/`, `docs/superpowers/` and `docs/redesign.md` are history. Never build from them.
 
 ---
 
