@@ -83,7 +83,7 @@ class EncounterWorker @AssistedInject constructor(
         val stage = encounter.stages.firstOrNull()
         // The report lists everyone who went. Someone at home may have recovered since.
         val went = report?.let { parseWounds(it.woundsJson).keys } ?: band.aliveMemberIds(bandId).toSet()
-        val members = band.memberInputsForBand(bandId, inputData.getFloat(KEY_DRAUGHT_POTENCY, 0f), emptyMap(), went)
+        val members = band.memberInputsForBand(bandId, emptyMap(), emptyMap(), went)
         val rerun = if (stage == null || members.isEmpty()) null else EncounterEngine.resolve(
             stage, members,
             seed = report?.encounterId?.hashCode()?.toLong() ?: Random.nextLong(),
@@ -219,20 +219,17 @@ class EncounterWorker @AssistedInject constructor(
     companion object {
         const val KEY_ENCOUNTER_ID    = "encounterId"
         const val KEY_BAND_ID         = "bandId"
-        const val KEY_DRAUGHT_POTENCY = "draughtPotency"
         const val NOTIFICATION_ID     = 3
 
         fun buildRequest(
             encounterId: String,
             bandId: String,
-            draughtPotency: Float,
             durationMs: Long
         ): OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<EncounterWorker>()
                 .setInputData(workDataOf(
                     KEY_ENCOUNTER_ID    to encounterId,
-                    KEY_BAND_ID         to bandId,
-                    KEY_DRAUGHT_POTENCY to draughtPotency
+                    KEY_BAND_ID         to bandId
                 ))
                 .setInitialDelay(durationMs, TimeUnit.MILLISECONDS)
                 .build()

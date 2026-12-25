@@ -33,7 +33,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.HungryGuest
 import com.liquidcode7.hearthcraft.data.model.Inn
-import com.liquidcode7.hearthcraft.engine.describe
 import com.liquidcode7.hearthcraft.ui.viewmodel.PantrySortMode
 import com.liquidcode7.hearthcraft.ui.viewmodel.PantryViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
@@ -43,6 +42,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewModel()) {
     val displayedIngredients by viewModel.displayedIngredients.collectAsState()
     val preparedFood by viewModel.preparedFood.collectAsState()
+    val draughts by viewModel.draughts.collectAsState()
     val money by viewModel.money.collectAsState()
     val guest by viewModel.guest.collectAsState()
     val filters by viewModel.filters.collectAsState()
@@ -170,7 +170,7 @@ fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewM
                         Column(modifier = Modifier.weight(1f)) {
                             Text(food.name, style = MaterialTheme.typography.bodyMedium)
                             Text(
-                                food.plate?.describe().orEmpty(),
+                                food.effect,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -190,7 +190,33 @@ fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewM
                 }
             }
         }
+
+        if (draughts.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(20.dp))
+            Text("Draughts", style = MaterialTheme.typography.titleSmall)
+            Spacer(modifier = Modifier.height(8.dp))
+            draughts.forEach { DraughtCard(it) }
+        }
     }
+    }
+}
+
+@Composable
+private fun DraughtCard(draught: PreparedFoodDetail) {
+    Card(modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(draught.name, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    draught.effect,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            GradeBadge(draught.grade)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("×${draught.quantity}", style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 

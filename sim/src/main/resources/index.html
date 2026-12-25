@@ -78,6 +78,7 @@
             <label class="field"><span>Band level</span><input id="level" type="number" min="1" max="50"></label>
             <label class="field"><span>Fighter</span><select id="build"><option value="ranged">Ranged</option><option value="melee">Melee</option></select></label>
           </div>
+          <label class="field"><span>Warmth draught, for everyone going</span><select id="warmth"></select></label>
           <label class="field"><span>Potency draught</span><select id="potency"><option value="0">None</option><option value="45">45</option><option value="65">65</option></select></label>
         </div></div>
         <div class="panel"><h2>Enemy</h2><div class="body">
@@ -138,8 +139,8 @@ const ROLES = {warden:'Warden', fighter:'Fighter', keeper:'Keeper', captain:'Cap
 const STATS = {mig:'Might', agi:'Agility', vit:'Vitality', wil:'Will'};
 const INSPIRATIONS = {horn:'Horn of Gondor', dawn:'Red Dawn', blackArrow:"Black Arrow", grace:'Grace'};
 const ENEMY = [['resolve','Health'],['drain','Drain'],['spike','Hit size'],['spikeIntervalSec','Seconds between hits'],['physMitPct','Armor %'],
-  ['growthPctPerMin','Grows % a minute'],['breaksAtPct','Gives up at % health'],['durationSec','Length in seconds']];
-const WHOLE = ['resolve', 'spikeIntervalSec', 'durationSec'];
+  ['growthPctPerMin','Grows % a minute'],['breaksAtPct','Gives up at % health'],['cold','Cold %'],['durationSec','Length in seconds']];
+const WHOLE = ['resolve', 'spikeIntervalSec', 'cold', 'durationSec'];
 const HOME_BAND = 'greycloaks_';
 let data, replay, tick = 0, playing = false, lastFrame = 0;
 
@@ -243,12 +244,13 @@ async function refresh() {
 
 function setup() {
   if (!Number.isInteger(Number($('level').value))) throw new Error('The band level has to be a whole number.');
-  const food = {}, missing = [];
+  const food = {}, warmth = {}, missing = [];
   for (const {role} of party()) {
     if ($('home_' + role).checked) missing.push(role);
     else if ($('dish_' + role).value) food[role] = {dish: $('dish_' + role).value, grade: $('grade_' + role).value};
+    if (!$('home_' + role).checked && $('warmth').value) warmth[role] = $('warmth').value;
   }
-  return {fightId: fight().id, level: Number($('level').value), food, missing,
+  return {fightId: fight().id, level: Number($('level').value), food, warmth, missing,
     potency: Number($('potency').value), fighterBuild: $('build').value, changes: changes()};
 }
 
@@ -327,6 +329,7 @@ const run = () => busy(async () => {
     return meal ? `${p.name} ate ${data.dishes.find(d => d.id === meal.dish).name} (${meal.grade.toLowerCase()})` : `${p.name} went hungry`;
   });
   $('what').textContent = `${f.name}, level ${asked.level}, ${asked.fighterBuild} Fighter` + (asked.potency ? `, potency ${asked.potency}` : '') +
+    ($('warmth').value ? `, ${$('warmth').value.toLowerCase()} Warmth for everyone` : '') +
     (changed ? `, with ${changed}` : '') + `. ${ate.join(', ')}.`;
   $('winrate').textContent = `Won ${pct(s.wins)}`;
   const parts = [['Won', s.wins, 'good'], ['Ran out of time', s.stalemates, 'stale'], ['Lost', s.defeats, 'bad']];
@@ -363,6 +366,8 @@ $('scrub').oninput = e => { setPlaying(false); tick = Number(e.target.value); dr
 showTab('setup');
 busy(async () => {
   data = await ask('/api/data');
+  $('warmth').replaceChildren(el('option', {value: '', textContent: 'None'}),
+    ...data.grades.map(g => el('option', {value: g, textContent: g[0] + g.slice(1).toLowerCase()})));
   const options = fights => fights.map(f => el('option', {value: f.id, textContent: `${f.name} (level ${f.level})`}));
   $('fight').append(...options(data.fights));
   pickFight();

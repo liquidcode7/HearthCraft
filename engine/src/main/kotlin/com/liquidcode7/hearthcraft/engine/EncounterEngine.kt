@@ -94,7 +94,8 @@ data class MemberInput(
     val baseHealth: Float = BASE_HEALTH, // health before Vitality adds to it
     val draughtPotency: Float = 0f,
     val recoveryBuffMult: Float = 1.0f, // post-recovery incoming heal multiplier; 1.0 = no buff
-    val unfedVitality: Float = vitality // before food. Most of the Keeper's light comes from this
+    val unfedVitality: Float = vitality, // before food. Most of the Keeper's light comes from this
+    val warmth: Float = 0f              // how much of the cold their draught keeps out. 0 = none, 1 = all
 )
 
 data class EncounterResult(
@@ -231,6 +232,9 @@ object EncounterEngine {
         fun presence(): Float = if (captainStands()) 1f + presenceBonus(captain!!.input) else LOST_HEART_DAMAGE
         fun hurtMore(): Float = if (captainStands()) 1f else LOST_HEART_HURT
 
+        // Cold slows whatever someone does, whether that's fighting or healing.
+        fun chill(m: MS): Float = 1f - stage.cold / 100f * (1f - m.input.warmth)
+
         val lightAtStart = keeper?.input?.let {
             LIGHT_PER_VITALITY * (it.unfedVitality + LIGHT_FROM_FOOD * (it.vitality - it.unfedVitality))
         } ?: 0f
@@ -335,7 +339,7 @@ object EncounterEngine {
             // ── Keeper HoT ticks ──────────────────────────────────────────────────
             if (keeper != null && !keeper.grievous && keeper.hp > 0) {
                 val keepStreak = streaks[keeper.input.id]
-                val healMult = if (keepStreak != null && keepStreak.active > 0) STREAK_MULT else 1f
+                val healMult = (if (keepStreak != null && keepStreak.active > 0) STREAK_MULT else 1f) * chill(keeper)
                 for (hot in listOfNotNull(hot1, hot2)) {
                     val target = party.find { it.input.id == hot.targetId }
                     if (target != null && !target.grievous && target.hp > 0) {
@@ -360,7 +364,7 @@ object EncounterEngine {
                     val target = standing().minByOrNull { it.hp / it.maxHp }
                     if (target != null) {
                         val streakMult = if ((streaks[captain.input.id]?.active ?: 0) > 0) STREAK_MULT else 1f
-                        val delivered = applyHeal(target, captain.input.will * CAPTAIN_HEAL_MUL * streakMult * target.recoveryBuffMult)
+                        val delivered = applyHeal(target, captain.input.will * CAPTAIN_HEAL_MUL * streakMult * chill(captain) * target.recoveryBuffMult)
                         healingAcc[captain.input.id] = (healingAcc[captain.input.id] ?: 0f) + delivered
                         captainHealFlashTargetId = target.input.id
                         captainHealFlashTicks = CAPTAIN_HEAL_FLASH_TICKS
@@ -391,7 +395,7 @@ object EncounterEngine {
             for (m in standing().filter { it.input.role != "keeper" }) {
                 val s = streaks[m.input.id]
                 val lift = if (m === captain) 1f else presenceNow
-                val mult = (if (s != null && s.active > 0) STREAK_MULT else 1f) * dawnDpsMult * lift
+                val mult = (if (s != null && s.active > 0) STREAK_MULT else 1f) * dawnDpsMult * lift * chill(m)
                 val raw = rawDps(m.input).toFloat() * mult * jMul
                 val physFrac = physicalFraction(m.input)
                 val dmg = raw * physFrac * (1f - effArmor) + raw * (1f - physFrac)
@@ -574,7 +578,7 @@ object EncounterEngine {
             if (keeper != null && !keeper.grievous && keeper.hp > 0) {
                 val healPerTick = keeper.input.will * HOT_HEAL_MUL
                 val keepStreak = streaks[keeper.input.id]
-                val healMult = if (keepStreak != null && keepStreak.active > 0) STREAK_MULT else 1f
+                val healMult = (if (keepStreak != null && keepStreak.active > 0) STREAK_MULT else 1f) * chill(keeper)
                 if (triageCooldown > 0) triageCooldown--
                 groupHealTimer--
 

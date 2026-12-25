@@ -108,7 +108,7 @@ fun JournalScreen(
                         "Meals" to "A meal raises one of the eater's stats by a percentage, so it does most for someone already strong in it.",
                         "Quality" to "Better cooking gives a bigger percentage: 30% for Crude, 40% for Fine, 55% for Pristine.",
                         "Bree-land food" to "Only the first 7 points of a stat count. A band that outgrows Bree-land needs food from further off.",
-                        "Potency" to "A draught that cuts through armor. Armor only stops physical damage."
+                        "Draughts" to "A draught protects whoever drinks it, for one fight. The better it is, the more it keeps out."
                     ).forEach { (effect, desc) ->
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(effect, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)

@@ -70,6 +70,16 @@ class MissionsScreenTest {
     }
 
     @Test
+    fun `the report names whoever the cold got into`() {
+        val cold = report("DEFEAT", endedAtSec = 500).copy(coldIds = "borin,mira,cael")
+        val named = { id: String -> id.replaceFirstChar { it.uppercase() } }
+        assertEquals("The cold got into Borin, Mira and Cael. It slowed everything they did by 25%.", coldReport(cold, 25, named))
+        assertEquals("The cold got into Borin. It slowed everything they did by 25%.", coldReport(cold.copy(coldIds = "borin"), 25, named))
+        assertEquals(null, coldReport(cold.copy(coldIds = ""), 25, named))
+        assertEquals(null, coldLine(stage(FightType.DEFEAT)))
+    }
+
+    @Test
     fun `a win reads differently for each type`() {
         val win = report(outcome = "VICTORY", endedAtSec = 1000, durationSec = 1000)
         val stories = FightType.entries.map { buildCombatNarrative(win, totalWounds = 0, type = it) }

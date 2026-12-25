@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
+import com.liquidcode7.hearthcraft.data.model.COLD
 import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.BattleFind
 import com.liquidcode7.hearthcraft.data.db.FieldNote
@@ -75,7 +76,7 @@ class BandViewModel @Inject constructor(
     private data class OddsQuery(
         val encounter: EncounterDetail?,
         val foodMap: Map<String, PreparedFoodDetail?>,
-        val draught: Float,
+        val draughts: Map<String, PreparedFoodDetail?>,
         val bandId: String?,
         val going: Set<String>
     )
@@ -139,6 +140,8 @@ class BandViewModel @Inject constructor(
         val maxVit = memberList.filter { it.isAlive }.maxOfOrNull { it.vitality } ?: 0
         val cookLvl = state?.cookingLevel ?: 1
         val grown = canGrow(state, pages)
+        val known = state?.discoveredRecipeIds.orEmpty().split(",")
+        val knowsWarmth = gameData.recipes.any { it.hazardEffect == COLD && it.id in known }
         encounterRepo.forBand(bandId).map { enc ->
             EncounterDetail(
                 encounterId          = enc.id,
@@ -151,8 +154,9 @@ class BandViewModel @Inject constructor(
                 rewardMoneyMax       = enc.rewardMoneyMax,
                 rewardMultiplier     = enc.rewardMultiplier,
                 findLine             = findLine(enc, possibleFinds(enc, grown), ::ingredientName),
-                physMitPct           = enc.stages.first().physMitPct,
                 stage                = enc.stages.first(),
+                knowsWarmth          = knowsWarmth,
+                coldClue             = enc.coldClue,
                 isUnlocked           = maxVit >= enc.recLevel && cookLvl >= enc.requiredCookingLevel
             )
         }
@@ -210,15 +214,20 @@ class BandViewModel @Inject constructor(
     private val _selectedEncounter = MutableStateFlow<EncounterDetail?>(null)
     val selectedEncounter: StateFlow<EncounterDetail?> = _selectedEncounter.asStateFlow()
 
-    private val _draughtPotency = MutableStateFlow(0f)
-    val draughtPotency: StateFlow<Float> = _draughtPotency.asStateFlow()
+    private val _memberDraughts = MutableStateFlow<Map<String, PreparedFoodDetail?>>(emptyMap())
+    val memberDraughts: StateFlow<Map<String, PreparedFoodDetail?>> = _memberDraughts.asStateFlow()
 
     fun assignFoodToMember(memberId: String, food: PreparedFoodDetail?) {
         _memberFood.value = _memberFood.value + (memberId to food)
     }
-    fun clearMemberFood() { _memberFood.value = emptyMap() }
+    fun assignDraughtToMember(memberId: String, draught: PreparedFoodDetail?) {
+        _memberDraughts.value = _memberDraughts.value + (memberId to draught)
+    }
+    private fun clearProvisions() {
+        _memberFood.value = emptyMap()
+        _memberDraughts.value = emptyMap()
+    }
     fun selectEncounter(detail: EncounterDetail?) { _selectedEncounter.value = detail }
-    fun setDraught(potency: Float) { _draughtPotency.value = potency }
 
     private fun canGrow(state: PlayerState?, pages: Map<String, FieldNote>): Set<String> =
         plantable(gameData.garden, gameData.ingredients, pages, state?.cuttings.orEmpty()).map { it.id }.toSet()
@@ -229,15 +238,15 @@ class BandViewModel @Inject constructor(
         val enc       = encounterRepo.get(encounter.encounterId) ?: return
         val going     = members.value.filter { it.isFit }.map { it.memberId }.toSet()
         val foodMap   = _memberFood.value.filterKeys { it in going }
-        val draught   = _draughtPotency.value
+        val draughts  = draughtsToTake(encounter.stage, _memberDraughts.value, going)
         viewModelScope.launch {
             if (sessions.activeEncounter(bandId) != null) return@launch
             // Pre-compute fight to find actual end time — band may die early.
             val stage = enc.stages.firstOrNull() ?: return@launch
             val members = band.memberInputsForBand(
                 bandId         = bandId,
-                draughtPotency = draught,
                 memberFood     = foodMap,
+                memberDraughts = draughts,
                 going          = going
             )
             if (members.isEmpty()) return@launch
@@ -267,6 +276,7 @@ class BandViewModel @Inject constructor(
                 keeperHealUptime         = keeperUptime,
                 presenceDamage           = result.presenceDamage,
                 captainDownSec           = result.captainDownSec,
+                coldIds                  = slowedByCold(stage, members).joinToString(","),
                 foundId                  = find?.ingredientId.orEmpty(),
                 foundCutting             = find?.isCutting == true
             )
@@ -286,10 +296,9 @@ class BandViewModel @Inject constructor(
             val request = EncounterWorker.buildRequest(
                 encounterId    = encounter.encounterId,
                 bandId         = bandId,
-                draughtPotency = draught,
                 durationMs     = actualDelayMs
             )
-            val plates = foodMap.values.filterNotNull().map { Serving(it.recipeId, it.grade) }
+            val plates = (foodMap.values + draughts.values).filterNotNull().map { Serving(it.recipeId, it.grade) }
             val sent = transactions.run {
                 // Checked again here because a double tap can get this far twice.
                 if (sessions.activeEncounter(bandId) != null) return@run false
@@ -300,7 +309,6 @@ class BandViewModel @Inject constructor(
                     EncounterSession(
                         bandId         = bandId,
                         encounterId    = encounter.encounterId,
-                        draughtPotency = draught,
                         startedAtMs    = System.currentTimeMillis(),
                         durationMs     = actualDelayMs,
                         workRequestId  = request.id.toString()
@@ -310,7 +318,7 @@ class BandViewModel @Inject constructor(
                 true
             }
             if (!sent) return@launch
-            clearMemberFood()
+            clearProvisions()
             _selectedEncounter.value = null
         }
     }
@@ -320,8 +328,8 @@ class BandViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            combine(_selectedEncounter, _memberFood, _draughtPotency, activeBandId, members) { encounter, foodMap, draught, bandId, band ->
-                OddsQuery(encounter, foodMap, draught, bandId, band.filter { it.isFit }.map { it.memberId }.toSet())
+            combine(_selectedEncounter, _memberFood, _memberDraughts, activeBandId, members) { encounter, foodMap, draughts, bandId, band ->
+                OddsQuery(encounter, foodMap, draughts, bandId, band.filter { it.isFit }.map { it.memberId }.toSet())
             }.collectLatest { query ->
                 _oddsLabel.value = null
                 val encounter = query.encounter ?: return@collectLatest
@@ -329,7 +337,7 @@ class BandViewModel @Inject constructor(
                 val enc = encounterRepo.get(encounter.encounterId) ?: return@collectLatest
                 val stage = enc.stages.firstOrNull() ?: return@collectLatest
                 val members = withContext(Dispatchers.Default) {
-                    band.memberInputsForBand(bandId, query.draught, query.foodMap, query.going)
+                    band.memberInputsForBand(bandId, query.foodMap, draughtsToTake(stage, query.draughts, query.going), query.going)
                 }
                 if (members.isEmpty()) return@collectLatest
                 _oddsLabel.value = withContext(Dispatchers.Default) {

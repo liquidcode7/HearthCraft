@@ -23,7 +23,8 @@ private fun goalLine(stage: Stage) = when (stage.objective) {
 private fun enemyLine(stage: Stage) =
     "Enemy: drain ${number(stage.drain)}, hits ${number(stage.spike)} about every " +
         "${stage.spikeIntervalSec}s, armor ${number(stage.physMitPct)}%" +
-        (if (stage.growthPctPerMin > 0f) ", growing ${number(stage.growthPctPerMin)}% a minute" else "")
+        (if (stage.growthPctPerMin > 0f) ", growing ${number(stage.growthPctPerMin)}% a minute" else "") +
+        (if (stage.cold > 0) ", cold ${stage.cold}%" else "")
 
 /** The changed numbers, written the way encounters.json has them. */
 fun changesForDataFile(changes: EnemyChanges): String = listOfNotNull(
@@ -34,7 +35,8 @@ fun changesForDataFile(changes: EnemyChanges): String = listOfNotNull(
     changes.physMitPct?.let { "\"physMitPct\": ${number(it)}" },
     changes.growthPctPerMin?.let { "\"growthPctPerMin\": ${number(it)}" },
     changes.breaksAtPct?.let { "\"breaksAtPct\": ${number(it)}" },
-    changes.durationSec?.let { "\"durationSec\": $it" }
+    changes.durationSec?.let { "\"durationSec\": $it" },
+    changes.cold?.let { "\"cold\": $it" }
 ).joinToString(", ")
 
 private fun header(data: GameData, setup: FightSetup): List<String> {
@@ -43,6 +45,7 @@ private fun header(data: GameData, setup: FightSetup): List<String> {
     return listOfNotNull(
         "${fight.name}, level ${setup.level}, ${setup.fighterBuild} Fighter" +
             (if (setup.potency > 0) ", potency ${number(setup.potency)}" else "") +
+            (if (setup.warmth.isNotEmpty()) ", Warmth for the ${setup.warmth.entries.joinToString { "${it.key} (${it.value.displayName})" }}" else "") +
             (if (setup.missing.isNotEmpty()) ", without the ${setup.missing.joinToString(" and ")}" else ""),
         goalLine(prepare(data, setup).stage),
         enemyLine(prepare(data, setup).stage),

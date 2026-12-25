@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.db.CookingSession
+import com.liquidcode7.hearthcraft.data.model.COLD
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.STAT_NAMES
@@ -204,7 +205,7 @@ private fun PotGuessText(guess: PotGuess) {
     val (title, text) = when (guess) {
         is PotGuess.Known -> guess.dish.name to guess.dish.description
         is PotGuess.Plain -> guess.supper.name to (guess.hint ?: guess.supper.description)
-        PotGuess.Untried -> "Something new" to "You haven't tried this yet. At worst it makes a plain supper."
+        PotGuess.Untried -> "Something new" to "You haven't tried this yet. At worst it makes something plain."
     }
     Text(title, style = MaterialTheme.typography.titleSmall)
     Text(text, style = MaterialTheme.typography.bodySmall)
@@ -222,7 +223,8 @@ private fun PotGuessText(guess: PotGuess) {
 
 /** "Raises Might". The amount depends on quality, so it's shown on the finished plate. */
 internal fun dishEffect(dish: Recipe): String =
-    if (dish.boosts.isEmpty()) "" else "Raises " + dish.boosts.joinToString(" and ") { STAT_NAMES[it] ?: it }
+    if (dish.hazardEffect == COLD) "Keeps out the cold"
+    else if (dish.boosts.isEmpty()) "" else "Raises " + dish.boosts.joinToString(" and ") { STAT_NAMES[it] ?: it }
 
 @Composable
 internal fun PotLineRow(line: PotLine, name: String, onGrade: (Grade) -> Unit) {

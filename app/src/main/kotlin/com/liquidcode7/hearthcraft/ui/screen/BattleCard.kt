@@ -48,7 +48,8 @@ internal fun BattleCard(
     startedAtMs: Long,
     durationMs: Long,
     ticks: EncounterTicks?,
-    members: List<BandMemberWithState>
+    members: List<BandMemberWithState>,
+    coldIds: Set<String>
 ) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(startedAtMs) {
@@ -162,12 +163,15 @@ internal fun BattleCard(
                                 )
                             }
                         }
-                        if (hasStreak || hasHot) {
-                            Row(modifier = Modifier.padding(start = 64.dp)) {
+                        val isCold = member.memberId in coldIds
+                        if (hasStreak || hasHot || isCold) {
+                            Row(modifier = Modifier.padding(start = 64.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                if (isCold) {
+                                    Text("COLD", style = MaterialTheme.typography.labelSmall, color = COLD_COLOR)
+                                }
                                 if (hasStreak) {
                                     Text("STREAK", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
                                 }
-                                if (hasStreak && hasHot) Spacer(modifier = Modifier.width(6.dp))
                                 if (hasHot) {
                                     Text("HOT", style = MaterialTheme.typography.labelSmall, color = Color(0xFF4CAF50))
                                 }
@@ -311,6 +315,7 @@ internal fun HpBar(fraction: Float, color: Color, modifier: Modifier = Modifier)
     }
 }
 
+private val COLD_COLOR = Color(0xFF2196F3)
 private val LIGHT_COLOR = Color(0xFFFFE082)
 private val PHYSICAL_DAMAGE_COLOR = Color(0xFFFF9800)
 private val MAGICAL_DAMAGE_COLOR = Color(0xFF2196F3)

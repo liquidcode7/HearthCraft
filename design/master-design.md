@@ -222,7 +222,7 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
    - The roll is settled with the fight, so closing the app can't change it.
    - **1 win in 3** (Wes, 25 December 2026). It's either 2 Superb athelas, which is one poultice, or a cutting the player can grow without finishing that page. A cutting they can already grow never turns up.
    - This replaces the 1 to 3 ingredients every win used to give. Gold and XP still come with every win.
-   - Heartflame pepper joins the list once Warmth gives it a use. The player can always gather athelas and Heartflame pepper themselves too (section 8), so bad luck never leaves them without.
+   - The Wolf-Master and the Barrow-wight can also give 2 Superb heartflame pepper, which is one pot of Warmth. The player can always gather athelas and Heartflame pepper themselves too (section 8), so bad luck never leaves them without.
 
 ### The break in the middle
 
@@ -247,7 +247,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 
 **The Barrow-wight side quest:**
 1. You find the barrow and probably lose. The report says the cold got into them.
-2. That loss gives the clue for the Warmth draught (section 7).
+2. That loss gives the clue for the Warmth draught (section 7). Built: the report names who the cold got into, and Cael thinks of the pepper on the south slope. The clue stops once the player knows Warmth.
 3. You go back prepared and win.
 4. You find the Barrow-blade (section 9).
 
@@ -258,12 +258,12 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 | Neekerbreekers | about 3% | about 72% | 5 minutes at most |
 | Wolves | about 72% | about 20% | 3 to 4 minutes |
 | Wolf-Master | about 70% | about 3% | 4 minutes |
-| Barrow-wight | about 68% | about 2% | 4 to 5 minutes |
+| Barrow-wight, everyone with Fine Warmth | about 71% | about 2% | 4 to 5 minutes |
 
 - The Wolves are the open choice: the Warden, Keeper and Captain can each eat for damage or for lasting.
 - If the Captain goes down and stays down, the band still wins about 10–20% of the time with Fine food, and about 35% in the Hold.
 - Going without him from the start is a loss at any level, apart from about 1 in 10 against the Neekerbreekers with a level 10 band and Pristine food.
-- The Barrow-wight's cold isn't built, so it plays as a plain Defeat for now.
+- The Barrow-wight without Warmth: about 0% with Fine food, and 8% with Pristine. With only two people warmed, 8 to 26%, depending on who.
 
 ### Win-rate targets
 
@@ -410,7 +410,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 - **No pot is ever wasted.** Any other pairing makes a plain supper: the same stat, one quality step lower.
 - A plain supper leaves a hint about the staple, such as "It wants a crust around it." The field book and the band's comments give hints too.
 - Goodman's Stew is known from the start, so the player always has one real dish.
-- Draughts work the same way: 2 of the remedy ingredient plus 1 staple. The field book hints at each one. A curious player can find Warmth before ever losing to the Barrow-wight.
+- Draughts work the same way: 2 of the remedy ingredient plus 1 staple, and nothing else. The wrong staple makes a plain brew, one quality step lower. (Built for Warmth.) The field book hints at each one. A curious player can find Warmth before ever losing to the Barrow-wight.
 - It's a plain lookup table in the recipe data. No procedural recipes. Unused pairings leave room for more dishes later.
 
 ### Serving the guests
@@ -547,13 +547,13 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 | Lone-lands | Potency (armor), Hope (dread) |
 | Trollshaws | Alert (fatigue) |
 
-- Each member gets one draught, made in the kitchen and used up by the mission. It protects only that member, for the whole fight. Harder fights mix two problems to force a split.
+- Each member gets one draught, made in the kitchen and used up by the mission. It protects only that member, for the whole fight. Built for Warmth. The game only offers it for a cold fight, so none is wasted. Harder fights mix two problems to force a split.
 - Hope doesn't exist in the data yet and needs writing.
 
 ### Ailments
 
 **[PROPOSED]**
-- **Cold** slows both damage and healing.
+- **Cold** slows both damage and healing. Built: 25% in the barrow, for anyone without Warmth. A better draught keeps out more of it, from 60% at Crude to all of it at Pristine.
 - **Dread** cuts what each member does, both damage and healing. That member's own Will decides how big the cut is.
   - Work it out once at the start of the fight from their fed Will. Dread never lowers Will itself, or the two would feed each other in a loop.
 - **Fatigue** isn't designed yet. It belongs to the Trollshaws.

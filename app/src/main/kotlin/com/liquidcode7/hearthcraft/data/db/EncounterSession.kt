@@ -7,7 +7,6 @@ import androidx.room.PrimaryKey
 data class EncounterSession(
     @PrimaryKey val bandId: String,
     val encounterId: String,
-    val draughtPotency: Float = 0f,
     val startedAtMs: Long,
     val durationMs: Long,
     val workRequestId: String

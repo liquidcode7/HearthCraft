@@ -38,7 +38,7 @@ data class Stage(
     val dread: Int = 0,
     val shadow: Int = 0,
     val disease: Int = 0,
-    val cold: Int = 0,
+    val cold: Int = 0,                 // how much it slows the damage and healing of anyone without Warmth, in percent
     val heat: Int = 0,
     val wakefulness: Int = 0,
     val siphonDamage: Float = 0f,      // damage dealt to a random member per siphon tick
@@ -61,6 +61,7 @@ data class Encounter(
     val rewardMoneyMin: Int,
     val rewardMoneyMax: Int,
     val rewardMultiplier: Int,
+    val coldClue: String = "",                  // said after the cold gets into them, until the player works out Warmth
     val finds: List<String> = emptyList(),      // ingredients the band might come across after a win
     val cuttings: List<String> = emptyList(),   // plants they might bring back a cutting of, for the garden
     val findOneIn: Int = 0,                     // the chance of finding one of those. 0 means never

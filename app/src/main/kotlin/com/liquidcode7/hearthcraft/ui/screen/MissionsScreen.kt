@@ -19,7 +19,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -43,7 +42,6 @@ import com.liquidcode7.hearthcraft.data.model.FIND_GRADE
 import com.liquidcode7.hearthcraft.data.model.FIND_SIZE
 import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.engine.watchingMs
-import com.liquidcode7.hearthcraft.engine.describe
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.EncounterDetail
@@ -60,8 +58,9 @@ fun MissionsScreen(
     val encounters by bandViewModel.encounters.collectAsState()
     val selectedEncounter by bandViewModel.selectedEncounter.collectAsState()
     val memberFood by bandViewModel.memberFood.collectAsState()
-    val draughtPotency by bandViewModel.draughtPotency.collectAsState()
+    val memberDraughts by bandViewModel.memberDraughts.collectAsState()
     val preparedFood by inventoryViewModel.preparedFood.collectAsState()
+    val draughts by inventoryViewModel.draughts.collectAsState()
     val activeEncounterSession by bandViewModel.activeEncounterSession.collectAsState()
     val combatReport by bandViewModel.combatReport.collectAsState()
     val encounterTicks by bandViewModel.encounterTicks.collectAsState()
@@ -84,6 +83,8 @@ fun MissionsScreen(
         Text("Missions", style = MaterialTheme.typography.headlineMedium)
         Spacer(modifier = Modifier.height(12.dp))
 
+        val coldIds = combatReport?.coldIds.orEmpty().split(",").toSet()
+
         // ── Active mission timer ───────────────────────────────────────────
         activeEncounterSession?.let { session ->
             val encounter = encounters.find { it.encounterId == session.encounterId }
@@ -94,7 +95,8 @@ fun MissionsScreen(
                 startedAtMs  = session.startedAtMs,
                 durationMs   = session.durationMs,
                 ticks        = encounterTicks,
-                members      = members
+                members      = members,
+                coldIds      = coldIds
             )
             return@Column
         }
@@ -115,7 +117,8 @@ fun MissionsScreen(
                 startedAtMs  = watchingSince,
                 durationMs   = lengthMs,
                 ticks        = encounterTicks,
-                members      = members
+                members      = members,
+                coldIds      = coldIds
             )
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(onClick = { replayStartedAtMs = null }, modifier = Modifier.fillMaxWidth()) {
@@ -126,9 +129,14 @@ fun MissionsScreen(
 
         // ── Post-fight readout ─────────────────────────────────────────────
         if (combatReport != null) {
+            val fought = encounters.find { it.encounterId == combatReport!!.encounterId }
             CombatReportCard(
                 report = combatReport!!,
-                type = encounters.find { it.encounterId == combatReport!!.encounterId }?.stage?.objective ?: FightType.DEFEAT,
+                type = fought?.stage?.objective ?: FightType.DEFEAT,
+                coldLines = listOfNotNull(
+                    coldReport(combatReport!!, fought?.stage?.cold ?: 0) { id -> members.find { it.memberId == id }?.name ?: id },
+                    fought?.coldClue?.takeIf { it.isNotEmpty() && !fought.knowsWarmth && combatReport!!.coldIds.isNotEmpty() }
+                ),
                 ingredientName = bandViewModel::ingredientName,
                 grimoireName = bandViewModel::grimoireName,
                 onWatchAgain = if (encounterTicks != null) ({ replayStartedAtMs = System.currentTimeMillis() }) else null,
@@ -140,53 +148,54 @@ fun MissionsScreen(
         // ── Provisioning ────────────────────────────────────────────────────
         Text("Provisioning", style = MaterialTheme.typography.titleSmall)
         Spacer(modifier = Modifier.height(6.dp))
-        if (preparedFood.isEmpty()) {
+        val coldStage = selectedEncounter?.stage?.takeIf { it.cold > 0 }
+        val offersDraughts = coldStage != null && draughts.isNotEmpty()
+        if (preparedFood.isEmpty() && !offersDraughts) {
             Text(
                 "Nothing cooked. Head to Kitchen first.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
-            var pickingFor by remember { mutableStateOf<String?>(null) }
-            pickingFor?.let { memberId ->
-                FoodPickerDialog(
+            var feeding by remember { mutableStateOf<String?>(null) }
+            feeding?.let { memberId ->
+                ProvisionPickerDialog(
+                    title = "Choose food",
                     options = platesLeftFor(memberId, preparedFood, memberFood),
-                    onSelect = { food -> bandViewModel.assignFoodToMember(memberId, food); pickingFor = null },
-                    onDismiss = { pickingFor = null }
+                    onSelect = { food -> bandViewModel.assignFoodToMember(memberId, food); feeding = null },
+                    onDismiss = { feeding = null }
+                )
+            }
+            var warming by remember { mutableStateOf<String?>(null) }
+            warming?.let { memberId ->
+                ProvisionPickerDialog(
+                    title = "Choose a draught",
+                    options = platesLeftFor(memberId, draughts, memberDraughts),
+                    onSelect = { draught -> bandViewModel.assignDraughtToMember(memberId, draught); warming = null },
+                    onDismiss = { warming = null }
                 )
             }
             members.filter { it.isFit }.forEach { member ->
-                val food = memberFood[member.memberId]
                 Card(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(member.name, style = MaterialTheme.typography.bodyMedium)
-                            Text(
-                                member.role.replaceFirstChar { it.titlecase() },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            if (food != null) {
-                                Text(
-                                    listOfNotNull(food.name, food.plate?.describe()).joinToString("  "),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            } else {
-                                Text("Unfed", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                            }
-                        }
-                        TextButton(onClick = { pickingFor = member.memberId }) {
-                            Text(if (food != null) "Change" else "Assign")
-                        }
-                        if (food != null) {
-                            TextButton(onClick = { bandViewModel.assignFoodToMember(member.memberId, null) }) {
-                                Text("Clear")
-                            }
-                        }
+                    Column(modifier = Modifier.fillMaxWidth().padding(10.dp)) {
+                        Text(member.name, style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            member.role.replaceFirstChar { it.titlecase() },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        ProvisionRow(
+                            item = memberFood[member.memberId],
+                            missing = "Unfed",
+                            onPick = { feeding = member.memberId },
+                            onClear = { bandViewModel.assignFoodToMember(member.memberId, null) }
+                        )
+                        if (offersDraughts) ProvisionRow(
+                            item = memberDraughts[member.memberId],
+                            missing = "Nothing against the cold",
+                            onPick = { warming = member.memberId },
+                            onClear = { bandViewModel.assignDraughtToMember(member.memberId, null) }
+                        )
                     }
                 }
                 Spacer(modifier = Modifier.height(4.dp))
@@ -225,22 +234,6 @@ fun MissionsScreen(
             Text("Band Status", style = MaterialTheme.typography.titleSmall)
             Spacer(modifier = Modifier.height(6.dp))
             BandReadyPanel(members = members, memberFood = memberFood)
-        }
-
-        // ── Draught selector (only if armored encounter selected) ──────────
-        if ((selectedEncounter?.physMitPct ?: 0f) > 0f) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text("Draught", style = MaterialTheme.typography.labelLarge)
-            Spacer(modifier = Modifier.height(4.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(0f to "None", 45f to "Entry (45)", 65f to "Mid (65)").forEach { (potency, label) ->
-                    FilterChip(
-                        selected = draughtPotency == potency,
-                        onClick = { bandViewModel.setDraught(potency) },
-                        label = { Text(label) }
-                    )
-                }
-            }
         }
 
         // ── Send button ────────────────────────────────────────────────────
@@ -341,12 +334,8 @@ private fun EncounterCard(
             Spacer(modifier = Modifier.height(4.dp))
             Text(encounter.flavorLine, style = MaterialTheme.typography.bodySmall)
             Spacer(modifier = Modifier.height(4.dp))
-            if (encounter.physMitPct > 0f) {
-                Text(
-                    "Armored foes — bring a potency draught",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.error
-                )
+            if (encounter.knowsWarmth) coldLine(encounter.stage)?.let { line ->
+                Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
             encounter.findLine?.let { Text(it, style = MaterialTheme.typography.labelSmall) }
             Text(
@@ -410,6 +399,7 @@ private fun BandReadyPanel(
 private fun CombatReportCard(
     report: CombatReport,
     type: FightType,
+    coldLines: List<String>,    // who the cold got into, and what might have helped
     ingredientName: (String) -> String,
     grimoireName: (String) -> String,
     onWatchAgain: (() -> Unit)?,
@@ -453,6 +443,10 @@ private fun CombatReportCard(
             Text("${report.encounterName} — $headerText", style = MaterialTheme.typography.titleSmall)
             Spacer(modifier = Modifier.height(8.dp))
             Text(narrative, style = MaterialTheme.typography.bodySmall)
+            coldLines.forEach { line ->
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(line, style = MaterialTheme.typography.bodyMedium)
+            }
             Spacer(modifier = Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Fought: $fightDuration", style = MaterialTheme.typography.labelSmall)
@@ -584,7 +578,7 @@ internal fun shortHandedWarning(members: List<BandMemberWithState>): String? {
     val (going, home) = members.filter { it.isAlive }.partition { it.isFit }
     if (home.isEmpty()) return null
     val names = home.map { it.name }
-    val who = if (names.size == 1) "${names.single()} is" else "${names.dropLast(1).joinToString(", ")} and ${names.last()} are"
+    val who = namesTogether(names) + if (names.size == 1) " is" else " are"
     if (going.isEmpty()) return "$who wounded. Nobody is fit to go until someone recovers."
     val captainLine = if (home.any { it.role.lowercase() == "captain" }) " Without the Captain they will lose heart, and few come through that." else ""
     return "$who wounded and will stay home. The others can go, but it will be much harder.$captainLine"
@@ -637,20 +631,36 @@ internal fun buildCombatNarrative(report: CombatReport, totalWounds: Int, type: 
     }
 }
 
+/** One thing someone is taking, or what they're missing, with buttons to change it. */
 @Composable
-private fun FoodPickerDialog(
+private fun ProvisionRow(item: PreparedFoodDetail?, missing: String, onPick: () -> Unit, onClear: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            if (item == null) missing else "${item.name}  ${item.effect}",
+            style = MaterialTheme.typography.bodySmall,
+            color = if (item == null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f)
+        )
+        TextButton(onClick = onPick) { Text(if (item != null) "Change" else "Assign") }
+        if (item != null) TextButton(onClick = onClear) { Text("Clear") }
+    }
+}
+
+@Composable
+private fun ProvisionPickerDialog(
+    title: String,
     options: List<PreparedFoodDetail>,
     onSelect: (PreparedFoodDetail) -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Choose food") },
+        title = { Text(title) },
         text = {
             Column {
                 if (options.isEmpty()) {
                     Text(
-                        "Every plate is already spoken for. Cook more in the Kitchen.",
+                        "There's none left to give out. Make more in the Kitchen.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 } else {
@@ -659,13 +669,11 @@ private fun FoodPickerDialog(
                             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(food.name)
-                                    food.plate?.let { plate ->
-                                        Text(
-                                            plate.describe(),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
+                                    Text(
+                                        food.effect,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
                                 }
                                 GradeBadge(food.grade)
                                 Spacer(modifier = Modifier.width(6.dp))

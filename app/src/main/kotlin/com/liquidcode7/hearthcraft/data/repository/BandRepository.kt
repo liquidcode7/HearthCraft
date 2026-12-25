@@ -99,8 +99,8 @@ class BandRepository @Inject constructor(
 
     suspend fun memberInputsForBand(
         bandId: String,
-        draughtPotency: Float,
         memberFood: Map<String, PreparedFoodDetail?>,  // memberId → food detail (null = no food)
+        memberDraughts: Map<String, PreparedFoodDetail?>,
         going: Set<String>                             // memberIds. Everyone else stays home
     ): List<MemberInput> {
         return partyOrder(membersOf(bandId)).filter { it.id in going }.map { member ->
@@ -110,10 +110,10 @@ class BandRepository @Inject constructor(
                 curves           = gameData.growthCurves,
                 level            = levelOf(state),
                 plate            = memberFood[member.id]?.plate,
-                draughtPotency   = draughtPotency,
                 recoveryBuffMult = if (state?.recoveryBuffPending == true)
                     EncounterEngine.recoveryBuffMultiplier(state.recoveryBuffGrade, state.recoveryBuffTier)
-                else 1.0f
+                else 1.0f,
+                warmth           = memberDraughts[member.id]?.coldKeptOut ?: 0f
             )
         }
     }

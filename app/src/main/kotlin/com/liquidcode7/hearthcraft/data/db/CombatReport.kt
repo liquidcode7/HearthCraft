@@ -21,6 +21,7 @@ data class CombatReport(
     val keeperHealUptime: Int = 0, // keeperHealTicks / totalTicks * 100 as Int
     val presenceDamage: Float = 0f, // damage the others did only because the Captain stood with them
     val captainDownSec: Int = 0,
+    val coldIds: String = "",       // comma-separated, whoever the cold slowed
     val moneyGranted: Int = 0,
     val foundId: String = "",       // what they'll bring home if anything, settled when they were sent
     val foundCutting: Boolean = false,

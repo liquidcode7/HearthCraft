@@ -29,6 +29,12 @@ class FightSetupTest {
     }
 
     @Test
+    fun `Warmth protects only the person who drank it, and better Warmth protects more`() {
+        val some = party(wolves.copy(warmth = mapOf("warden" to Grade.FINE, "fighter" to Grade.PRISTINE)))
+        assertEquals(listOf(0.8f, 1f, 0f, 0f), some.map { it.warmth })
+    }
+
+    @Test
     fun `better cooking makes a stronger dish`() {
         fun vitality(grade: Grade) = party(wolves.copy(food = mapOf("warden" to Meal("goodmans_stew", grade))))[0].vitality
         assertTrue(vitality(Grade.PRISTINE) > vitality(Grade.FINE))
@@ -63,6 +69,9 @@ class FightSetupTest {
         assertTrue(problem(wolves.copy(missing = setOf("warden", "fighter", "keeper", "captain"))).contains("nobody"))
         assertTrue(problem(wolves.copy(level = 0)).contains("level"))
         assertTrue(problem(wolves.copy(fighterBuild = "magic")).contains("magic"))
+        assertTrue(problem(wolves.copy(warmth = mapOf("burglar" to Grade.FINE))).contains("burglar"))
+        assertTrue(problem(wolves.copy(warmth = mapOf("captain" to Grade.FINE), missing = setOf("captain"))).contains("captain"))
+        assertTrue(problem(wolves.copy(changes = EnemyChanges(cold = 101))).contains("cold"))
         assertTrue(problem(wolves.copy(potency = -1f)).contains("potency"))
         assertTrue(problem(wolves.copy(changes = EnemyChanges(resolve = 0))).contains("health"))
         assertTrue(problem(wolves.copy(changes = EnemyChanges(spikeIntervalSec = 0))).contains("hits"))

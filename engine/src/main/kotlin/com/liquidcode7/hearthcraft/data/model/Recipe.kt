@@ -11,6 +11,12 @@ data class RecipeIngredient(
 
 private const val COOK_TIME_MS = 5L * 60_000   // a pot is about as long as a short break
 
+const val FOOD_CLASS = "food"
+const val DRAUGHT_CLASS = "draught"
+
+/** What a Warmth draught keeps out. */
+const val COLD = "cold"
+
 /** The stats food can raise. Never Fate. */
 val STAT_NAMES = mapOf("mig" to "Might", "agi" to "Agility", "vit" to "Vitality", "wil" to "Will")
 
@@ -24,10 +30,10 @@ data class Recipe(
     val cookLevel: Int = 1,
     val boosts: List<String> = emptyList(),   // the stats this food raises. The first gets the full percentage.
     val statCap: Float = 0f,           // food only counts this many points of a stat. Set by the zone.
-    val hazardEffect: String? = null,
+    val hazardEffect: String? = null,  // draughts only: what it protects the drinker from
     val description: String = "",
     val ingredients: List<RecipeIngredient> = emptyList(),
-    val lead: String? = null,          // food only: the ingredient that leads the pot
+    val lead: String? = null,          // the ingredient that leads the pot
     val staple: String? = null,        // the staple that makes this dish
     val plain: Boolean = false,        // what a lead makes with any other staple
     val hint: String = "",             // said after a plain supper with the same lead

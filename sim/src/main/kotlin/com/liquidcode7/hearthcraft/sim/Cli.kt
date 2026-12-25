@@ -9,7 +9,7 @@ private const val DEFAULT_GRID_FIGHTS = 200   // about 7 points either way, enou
 private const val DEFAULT_TOP = 15
 
 private val SETUP_OPTIONS = setOf(
-    "level", "food", "potency", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "seconds", "fights", "seed"
+    "level", "food", "warmth", "potency", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "seconds", "fights", "seed"
 )
 private val GRID_OPTIONS = SETUP_OPTIONS - "food" + setOf("grade", "top")
 
@@ -24,6 +24,8 @@ val HELP = """
     For fight and grid:
       --level 5            The band's level (normally the fight's own level)
       --fighter melee      The melee Fighter (normally ranged)
+      --warmth fine        Everyone drinks Warmth of this quality. For some of them:
+                           --warmth keeper=fine,captain=pristine
       --potency 65         The potency draught's strength (the game has 45 and 65)
       --missing captain    Who stays home, separated by commas
       --fights 1000        How many fights to run
@@ -32,6 +34,7 @@ val HELP = """
                            Try different enemy numbers
       --growth 10          How much harder it hits each minute, in percent
       --breaks-at 40       The percent of health a Fend off enemy gives up at
+      --cold 35            How much the cold slows anyone without Warmth, in percent
       --seconds 900        How long the fight can last. Players see it at three times speed
 
     For fight:
@@ -102,12 +105,14 @@ fun readSetup(data: GameData, options: Options): FightSetup {
     val meals = options.list("food").map(::readMeal)
     val fedTwice = meals.groupBy { it.first }.entries.firstOrNull { it.value.size > 1 }
     if (fedTwice != null) throw BadSetup("The ${fedTwice.key} has two dishes. It's one each.")
+    val missing = options.list("missing").toSet()
     return FightSetup(
         fightId = fight.id,
         level = options.int("level") ?: fight.recLevel,
         food = meals.toMap(),
+        warmth = readWarmth(options.list("warmth"), rolesIn(data, fight.bandId) - missing),
         potency = options.float("potency") ?: 0f,
-        missing = options.list("missing").toSet(),
+        missing = missing,
         fighterBuild = options.text("fighter") ?: "ranged",
         changes = EnemyChanges(
             resolve = options.int("health"),
@@ -117,7 +122,8 @@ fun readSetup(data: GameData, options: Options): FightSetup {
             physMitPct = options.float("armor"),
             growthPctPerMin = options.float("growth"),
             breaksAtPct = options.float("breaks-at"),
-            durationSec = options.int("seconds")
+            durationSec = options.int("seconds"),
+            cold = options.int("cold")
         )
     )
 }
@@ -127,6 +133,13 @@ private fun readMeal(text: String): Pair<String, Meal> {
     val meal = text.substringAfter("=", missingDelimiterValue = "")
     if (meal.isEmpty()) throw BadSetup("Food looks like warden=goodmans_stew:fine, not \"$text\".")
     return role to Meal(meal.substringBefore(":"), readGrade(meal.substringAfter(":", missingDelimiterValue = "fine")))
+}
+
+/** Either one quality for everyone going, or a quality for each person named. */
+private fun readWarmth(parts: List<String>, going: List<String>): Map<String, Grade> {
+    val everyone = parts.singleOrNull()?.takeIf { "=" !in it }
+    if (everyone != null) return going.associateWith { readGrade(everyone) }
+    return parts.associate { it.substringBefore("=") to readGrade(it.substringAfter("=")) }
 }
 
 private fun readGrade(text: String): Grade =

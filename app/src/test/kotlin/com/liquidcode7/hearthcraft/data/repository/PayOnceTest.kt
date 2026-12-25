@@ -33,7 +33,7 @@ class PayOnceTest {
     private suspend fun startCooking() =
         store.sessions.startCookingInSlot(CookingSession(0, DISH, 0L, 1L, JOB))
     private suspend fun startFight() =
-        store.sessions.startEncounter(EncounterSession(BAND, "wolves", 0f, 0L, 1L, JOB))
+        store.sessions.startEncounter(EncounterSession(BAND, "wolves", 0L, 1L, JOB))
     private suspend fun startForage() =
         store.sessions.startGathering(GatheringSession(stopsJson = "[]", startedAtMs = 0L, durationMs = 1L, workRequestId = JOB))
     @Test

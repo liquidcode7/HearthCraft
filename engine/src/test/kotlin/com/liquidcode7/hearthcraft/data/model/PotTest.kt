@@ -27,6 +27,11 @@ class PotTest {
     }
 
     @Test
+    fun `a draught takes two of its lead and nothing else`() {
+        assertEquals(listOf(RecipeIngredient("pepper", 2)), potIngredients("pepper", listOf("hog", "berry", "tater", "cress")))
+    }
+
+    @Test
     fun `a plain supper is one quality step lower`() {
         assertEquals(Grade.COMMON, servedGrade(plainBerry, Grade.FINE))
         assertEquals(Grade.FINE, servedGrade(pie, Grade.FINE))

@@ -8,6 +8,7 @@ import com.liquidcode7.hearthcraft.data.model.GrievousWoundSpec
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
+import com.liquidcode7.hearthcraft.data.model.coldKeptOut
 import com.liquidcode7.hearthcraft.engine.MemberInput
 import com.liquidcode7.hearthcraft.engine.plate
 import com.liquidcode7.hearthcraft.engine.memberInput
@@ -32,7 +33,8 @@ data class EnemyChanges(
     val physMitPct: Float? = null,
     val growthPctPerMin: Float? = null,
     val breaksAtPct: Float? = null,
-    val durationSec: Int? = null
+    val durationSec: Int? = null,
+    val cold: Int? = null
 )
 
 /** Everything needed to run a fight. People are named by role: "warden", "captain" and so on. */
@@ -41,6 +43,7 @@ data class FightSetup(
     val fightId: String,
     val level: Int,
     val food: Map<String, Meal> = emptyMap(),
+    val warmth: Map<String, Grade> = emptyMap(),   // who drank a Warmth draught, and how good it was
     val potency: Float = 0f,
     val missing: Set<String> = emptySet(),
     val fighterBuild: String = "ranged",
@@ -72,7 +75,7 @@ fun prepare(data: GameData, setup: FightSetup): PreparedFight {
         .filter { it.role.lowercase() !in setup.missing }
         .map { member ->
             val plate = setup.food[member.role.lowercase()]?.let { findDish(data, fight.bandId, it.dish).plate(it.grade) }
-            memberInput(member, data.curves, setup.level, plate, setup.potency)
+            memberInput(member, data.curves, setup.level, plate, setup.potency, warmth = setup.warmth[member.role.lowercase()]?.let(::coldKeptOut) ?: 0f)
         }
     return PreparedFight(changed(fight.stages.first(), setup.changes), party, fight.grievousWoundSpecs)
 }
@@ -81,11 +84,13 @@ private fun checkParty(roles: List<String>, setup: FightSetup) {
     check(setup.level in 1..COMBAT_MAX_LEVEL) { "The level has to be 1 to $COMBAT_MAX_LEVEL." }
     check(setup.fighterBuild in listOf("ranged", "melee")) { "The fighter is ranged or melee, not \"${setup.fighterBuild}\"." }
     check(setup.potency.isFinite() && setup.potency >= 0f) { "The draught's potency can't be below 0." }
-    val unknown = (setup.food.keys + setup.missing).firstOrNull { it !in roles }
+    val unknown = (setup.food.keys + setup.warmth.keys + setup.missing).firstOrNull { it !in roles }
     check(unknown == null) { "There's no \"$unknown\" in this band. It has: ${roles.joinToString()}." }
     check(!setup.missing.containsAll(roles)) { "Then nobody is fighting." }
     val absentEater = setup.food.keys.firstOrNull { it in setup.missing }
     check(absentEater == null) { "The $absentEater is missing, so they can't eat." }
+    val absentDrinker = setup.warmth.keys.firstOrNull { it in setup.missing }
+    check(absentDrinker == null) { "The $absentDrinker is missing, so they can't drink." }
 }
 
 private fun changed(stage: Stage, changes: EnemyChanges): Stage {
@@ -97,7 +102,8 @@ private fun changed(stage: Stage, changes: EnemyChanges): Stage {
         physMitPct = changes.physMitPct ?: stage.physMitPct,
         growthPctPerMin = changes.growthPctPerMin ?: stage.growthPctPerMin,
         breaksAtPct = changes.breaksAtPct ?: stage.breaksAtPct,
-        durationSec = changes.durationSec ?: stage.durationSec
+        durationSec = changes.durationSec ?: stage.durationSec,
+        cold = changes.cold ?: stage.cold
     )
     check(result.resolve > 0 || result.objective == FightType.HOLD) { "The enemy's health has to be above 0." }
     check(result.drain.isFinite() && result.drain >= 0f) { "The drain can't be below 0." }
@@ -106,6 +112,7 @@ private fun changed(stage: Stage, changes: EnemyChanges): Stage {
     check(result.physMitPct in 0f..100f) { "The armor has to be 0 to 100." }
     check(result.growthPctPerMin.isFinite() && result.growthPctPerMin >= 0f) { "The growth can't be below 0." }
     check(result.breaksAtPct in 0f..99f) { "The health it gives up at has to be 0 to 99." }
+    check(result.cold in 0..100) { "The cold has to be 0 to 100." }
     check(result.durationSec in 1..MAX_SECONDS) { "The length has to be 1 to $MAX_SECONDS seconds." }
     return result
 }

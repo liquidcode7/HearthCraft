@@ -93,6 +93,27 @@
     "description": "Wilted cress, and what was to hand. It fills a plate."
   },
   {
+    "id": "warmth_draught",
+    "name": "Warmth Draught",
+    "class": "draught",
+    "method": "brew",
+    "lead": "heartflame_pepper",
+    "staple": "honey",
+    "hazardEffect": "cold",
+    "description": "Heartflame pepper steeped in honey, thick and red. It burns going down, and goes on burning.",
+    "hint": "It wants something sweet to take the edge off."
+  },
+  {
+    "id": "plain_pepper_brew",
+    "name": "Plain Pepper Brew",
+    "class": "draught",
+    "method": "brew",
+    "lead": "heartflame_pepper",
+    "plain": true,
+    "hazardEffect": "cold",
+    "description": "Hot pepper in hot water, and what was to hand. Hard to swallow."
+  },
+  {
     "id": "athelas_poultice",
     "name": "Athelas Poultice",
     "class": "hoh",

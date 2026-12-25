@@ -75,5 +75,7 @@ class FoodDataTest {
         )
         assertTrue(shown.getValue("wolves").breaksAtPct in 1f..99f)
         assertTrue(shown.values.filter { it.objective == FightType.DEFEAT }.all { it.growthPctPerMin > 0f })
+        assertEquals("only the barrow is cold", listOf("barrow_wight"), shown.filterValues { it.cold > 0 }.keys.toList())
+        assertTrue("nobody can answer armor in Bree-land yet", shown.values.all { it.physMitPct == 0f })
     }
 }

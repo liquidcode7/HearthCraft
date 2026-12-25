@@ -3,10 +3,13 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
 import com.liquidcode7.hearthcraft.data.model.Crop
+import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.engine.Plate
+import com.liquidcode7.hearthcraft.engine.describe
 import com.liquidcode7.hearthcraft.engine.plate
+import kotlin.math.roundToInt
 
 // Shared UI data classes used across multiple ViewModels.
 
@@ -21,13 +24,17 @@ data class PreparedFoodDetail(
     val name: String,
     val quantity: Int,
     val grade: Int = 0,            // ordinal of Grade enum; 0=Crude
-    val plate: Plate? = null       // what eating it does
-)
+    val plate: Plate? = null,      // what eating it does
+    val coldKeptOut: Float = 0f    // draughts only: the share of the cold it keeps out
+) {
+    val effect: String
+        get() = plate?.describe() ?: if (coldKeptOut > 0f) "Keeps out ${(coldKeptOut * 100).roundToInt()}% of the cold" else ""
+}
 
-/** Everything in the pantry someone can eat. Treatments share the same table, so they're left out. */
+/** Everything in the pantry someone can eat. Treatments and draughts share the same table, so they're left out. */
 fun preparedMeals(stock: List<PreparedFood>, recipes: List<Recipe>): List<PreparedFoodDetail> =
     stock.mapNotNull { row ->
-        val dish = recipes.find { it.id == row.recipeId && it.recipeClass != "hoh" } ?: return@mapNotNull null
+        val dish = recipes.find { it.id == row.recipeId && it.recipeClass == FOOD_CLASS } ?: return@mapNotNull null
         PreparedFoodDetail(dish.id, dish.name, row.quantity, row.grade, dish.plate(Grade.fromOrdinal(row.grade)))
     }
 
@@ -136,8 +143,9 @@ data class EncounterDetail(
     val rewardMoneyMax: Int,
     val rewardMultiplier: Int,
     val findLine: String?,  // the chance of bringing something home, or null if there's nothing to find
-    val physMitPct: Float,  // from stage[0] — used to show "brings a draught" hint
     val stage: Stage,       // how it's won, and what it takes
+    val knowsWarmth: Boolean,
+    val coldClue: String,
     val isUnlocked: Boolean // recLevel <= band's max vitality AND cookingLevel >= requiredCookingLevel
 )
 

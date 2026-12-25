@@ -77,7 +77,8 @@ class KitchenViewModel @Inject constructor(
     private val transactions: Transactions
 ) : ViewModel() {
 
-    val leads: List<Ingredient> = gameData.ingredients.filter { it.kind in POT_KINDS }
+    val leads: List<Ingredient> = potLeads(gameData.ingredients, gameData.recipes)
+    private val mains: List<String> = leads.filter { it.kind in POT_KINDS }.map { it.id }
     val staples: List<Ingredient> = gameData.ingredients.filter { it.kind == STAPLE_KIND }
     private val dishes: List<Recipe> = gameData.recipes.filter { it.lead != null && !it.plain }
     val dishCount: Int = dishes.size
@@ -116,7 +117,7 @@ class KitchenViewModel @Inject constructor(
     fun ingredientName(id: String): String = gameData.ingredients.find { it.id == id }?.name ?: id
     fun nameWhileCooking(id: String, known: List<Recipe>): String =
         nameWhileCooking(gameData.recipes, id, known.map { it.id }.toSet())
-    fun ingredientsOf(dish: Recipe): List<RecipeIngredient> = potIngredients(dish.lead.orEmpty(), leads.map { it.id })
+    fun ingredientsOf(dish: Recipe): List<RecipeIngredient> = potIngredients(dish.lead.orEmpty(), mains)
 
     // Opens on the dish everyone knows.
     private fun firstPot(): PotChoice {
@@ -128,7 +129,7 @@ class KitchenViewModel @Inject constructor(
         pot: PotChoice, pantry: List<InventoryItem>, state: PlayerState, known: Set<String>, tried: Set<String>
     ): PotState {
         val dish = dishFor(gameData.recipes, pot.lead, pot.staple)
-        val lines = potLines(potIngredients(pot.lead, leads.map { it.id }), pantry, pot.grades)
+        val lines = potLines(potIngredients(pot.lead, mains), pantry, pot.grades)
         return PotState(
             choice = pot,
             guess = guess(dish, pot, known, tried),
@@ -159,7 +160,7 @@ class KitchenViewModel @Inject constructor(
         val slot = listOf(0, 1).firstOrNull { sessions.activeCookingSlot(it) == null } ?: return
         val pantry = inventory.allIngredients()
         val dish = dishFor(gameData.recipes, pot.lead, pot.staple)
-        val lines = potLines(potIngredients(pot.lead, leads.map { it.id }), pantry, pot.grades)
+        val lines = potLines(potIngredients(pot.lead, mains), pantry, pot.grades)
         if (!lines.all { it.isEnough }) return
         val state = player.get() ?: return
         val planned = potQuality(dish, lines, state.cookingLevel).grade

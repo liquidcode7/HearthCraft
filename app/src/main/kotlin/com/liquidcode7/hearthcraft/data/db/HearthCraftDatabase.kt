@@ -34,7 +34,7 @@ import com.liquidcode7.hearthcraft.data.db.dao.SeedStockDao
         HohCookingSession::class,
         FieldNote::class,
     ],
-    version = 33,
+    version = 34,
     exportSchema = true
 )
 abstract class HearthCraftDatabase : RoomDatabase() {

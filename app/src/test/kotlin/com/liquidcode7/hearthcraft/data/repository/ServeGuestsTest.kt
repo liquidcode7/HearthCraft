@@ -43,6 +43,20 @@ class ServeGuestsTest {
     }
 
     @Test
+    fun `the hungry guest never asks for a draught`() = runBlocking {
+        dao.state = PlayerState(discoveredRecipeIds = "warmth,stew")
+        val known = listOf(
+            Recipe("warmth", "Warmth", recipeClass = "draught", lead = "pepper", staple = "honey"),
+            Recipe("stew", "Stew", lead = "taters", staple = "onion")
+        )
+        repeat(20) {
+            guests.welcomeGuest(pony, known)
+            assertEquals("stew", dao.state!!.guestDishId)
+            dao.state = dao.state!!.copy(guestName = "", guestDishId = "")
+        }
+    }
+
+    @Test
     fun `better food pays better, and there's a price for every quality`() {
         assertEquals(Grade.entries.size, pony.gold.size)
         assertEquals(pony.gold.sorted().distinct(), pony.gold)

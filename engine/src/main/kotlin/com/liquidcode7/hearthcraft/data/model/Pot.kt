@@ -9,9 +9,10 @@ const val STAPLE_KIND = "staple"
 const val SERVINGS_PER_POT = 2
 private const val LEAD_QTY = 2
 
-/** What a pot uses up: two of the lead, one of each of the others. The staple is free. */
+/** What a pot uses up: two of the lead, one of each of the others. The staple is free. A draught is only its lead. */
 fun potIngredients(lead: String, mains: List<String>): List<RecipeIngredient> =
-    listOf(RecipeIngredient(lead, LEAD_QTY)) + mains.filter { it != lead }.map { RecipeIngredient(it, 1) }
+    listOf(RecipeIngredient(lead, LEAD_QTY)) +
+        (if (lead in mains) mains - lead else emptyList()).map { RecipeIngredient(it, 1) }
 
 /** The lead and the staple decide the dish. A pairing that isn't a real dish makes a plain supper. */
 fun dishFor(recipes: List<Recipe>, lead: String, staple: String): Recipe =

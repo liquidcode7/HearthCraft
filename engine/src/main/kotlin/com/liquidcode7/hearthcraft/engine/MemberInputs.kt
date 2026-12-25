@@ -44,7 +44,8 @@ fun memberInput(
     level: Int,
     plate: Plate?,
     draughtPotency: Float = 0f,
-    recoveryBuffMult: Float = 1f
+    recoveryBuffMult: Float = 1f,
+    warmth: Float = 0f
 ): MemberInput {
     val stats = memberStatsAtLevel(member, curves, level)
     fun fed(stat: String, own: Float) = own + (plate?.boostFor(stat, own) ?: 0f)
@@ -59,6 +60,7 @@ fun memberInput(
         baseHealth       = member.baseHealth.toFloat(),
         draughtPotency   = draughtPotency,
         recoveryBuffMult = recoveryBuffMult,
-        unfedVitality    = stats.vitality
+        unfedVitality    = stats.vitality,
+        warmth           = warmth
     )
 }

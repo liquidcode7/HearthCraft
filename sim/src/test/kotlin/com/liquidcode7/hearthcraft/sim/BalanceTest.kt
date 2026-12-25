@@ -21,7 +21,7 @@ class BalanceTest {
 
     private fun winRate(fightId: String, level: Int, grade: Grade, potency: Float = 0f, changes: EnemyChanges = EnemyChanges(),
                         dishes: Map<String, String> = dishFor): Float {
-        val setup = FightSetup(fightId, level, dishes.mapValues { Meal(it.value, grade) }, potency, changes = changes)
+        val setup = FightSetup(fightId, level, dishes.mapValues { Meal(it.value, grade) }, potency = potency, changes = changes)
         return runMany(prepare(realData, setup), FIGHTS, seed = 0).winPct
     }
 
@@ -49,11 +49,25 @@ class BalanceTest {
         assertTrue("it should matter: $rates", rates.last() > rates.first() + 5f)
     }
 
-    /** What everyone ate, in the order Warden, Fighter, Keeper, Captain. */
+    private val warmForAll = dishFor.mapValues { Grade.FINE }
+
+    @Test
+    fun `the barrow is nearly always lost without Warmth, and better Warmth helps`() {
+        fun rate(meals: Grade, warmth: Map<String, Grade>): Float {
+            val food = dishFor.keys.zip(fightsHard.toList()).associate { (role, dish) -> role to Meal(dish, meals) }
+            return runMany(prepare(realData, FightSetup("greycloaks_barrow_wight", 8, food, warmth)), FIGHTS, seed = 0).winPct
+        }
+        assertTrue("no Warmth", rate(Grade.FINE, emptyMap()) < 5f)
+        assertTrue("fine cooking doesn't make up for it", rate(Grade.PRISTINE, emptyMap()) < 20f)
+        assertTrue("half the band warm", rate(Grade.FINE, warmForAll.filterKeys { it in listOf("fighter", "captain") }) in 10f..45f)
+        assertNeverDrops("Better Warmth", Grade.entries.map { grade -> rate(Grade.FINE, dishFor.mapValues { grade }) })
+    }
+
+    /** What everyone ate, in the order Warden, Fighter, Keeper, Captain. Everyone has Warmth, which only matters in the barrow. */
     private fun winRate(fight: String, vararg dishes: String): Float {
         val data = findFight(realData, "greycloaks_$fight")
-        val food = listOf("warden", "fighter", "keeper", "captain").zip(dishes.toList()).associate { (role, dish) -> role to Meal(dish, Grade.FINE) }
-        return runMany(prepare(realData, FightSetup(data.id, data.recLevel, food)), FIGHTS, seed = 0).winPct
+        val food = dishFor.keys.zip(dishes.toList()).associate { (role, dish) -> role to Meal(dish, Grade.FINE) }
+        return runMany(prepare(realData, FightSetup(data.id, data.recLevel, food, warmth = warmForAll)), FIGHTS, seed = 0).winPct
     }
 
     private val fightsHard = arrayOf("ploughmans_plate", "hedgerow_hand_pie", "brookcress_bannock", "ploughmans_plate")
@@ -77,7 +91,7 @@ class BalanceTest {
         for (id in listOf("wolves", "wolf_master", "barrow_wight")) {
             val fight = findFight(realData, "greycloaks_$id")
             val food = dishFor.mapValues { Meal(it.value, Grade.FINE) }
-            val ready = prepare(realData, FightSetup(fight.id, fight.recLevel, food))
+            val ready = prepare(realData, FightSetup(fight.id, fight.recLevel, food, warmth = warmForAll))
             val lostHim = (1L..FIGHTS).map { EncounterEngine.resolve(ready.stage, ready.party, it, recordTicks = false) }
                 .filter { it.captainDownSec > 20 }
             val won = 100f * lostHim.count { it.outcome == Outcome.VICTORY } / lostHim.size
