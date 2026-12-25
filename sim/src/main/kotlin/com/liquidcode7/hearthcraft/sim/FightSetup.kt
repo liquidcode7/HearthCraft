@@ -54,7 +54,7 @@ fun rolesIn(data: GameData, bandId: String): List<String> =
 
 /** The dishes a band can eat: everyone's, plus its own. */
 fun dishesFor(data: GameData, bandId: String): List<Recipe> =
-    data.recipes.filter { it.recipeClass == "food" && it.band in listOf("all", bandId) }
+    data.recipes.filter { it.recipeClass == "food" && !it.plain && it.band in listOf("all", bandId) }
 
 private fun findDish(data: GameData, bandId: String, id: String): Recipe =
     dishesFor(data, bandId).find { it.id == id } ?: throw BadSetup("This band has no dish called \"$id\".")

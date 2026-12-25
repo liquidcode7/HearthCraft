@@ -35,6 +35,11 @@ data class Recipe(
     val hazardEffect: String? = null,
     val description: String = "",
     val ingredients: List<RecipeIngredient> = emptyList(),
+    val lead: String? = null,          // food only: the ingredient that leads the pot
+    val staple: String? = null,        // the staple that makes this dish
+    val plain: Boolean = false,        // what a lead makes with any other staple
+    val hint: String = "",             // said after a plain supper with the same lead
+    val knownAtStart: Boolean = false,
     val heroIngredient: String = "",   // id of the hero ingredient (counts double in grade resolution)
     val hohLevel: Int = 0,             // minimum HoH level to craft (only relevant when recipeClass == "hoh")
     val treatsWoundTypes: List<String> = emptyList(), // wound type ids this recipe treats, e.g. ["physical", "will"]

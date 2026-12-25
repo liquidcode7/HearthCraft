@@ -42,14 +42,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.db.GrowingSlot
-import com.liquidcode7.hearthcraft.data.model.HarvestItem
 import com.liquidcode7.hearthcraft.ui.viewmodel.ForageTargetDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.GatheringViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.HarvestReadout
 import com.liquidcode7.hearthcraft.ui.viewmodel.SeedDetail
-import com.liquidcode7.hearthcraft.worker.CoopWorker
-import com.liquidcode7.hearthcraft.worker.DairyWorker
-import com.liquidcode7.hearthcraft.worker.HiveWorker
 import com.liquidcode7.hearthcraft.ui.util.formatMs
 import kotlinx.coroutines.delay
 
@@ -58,9 +54,6 @@ import kotlinx.coroutines.delay
 fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
     val farmPlot by viewModel.farmPlot.collectAsState()
     val gardenSlots by viewModel.gardenSlots.collectAsState()
-    val hiveSlot by viewModel.hiveSlot.collectAsState()
-    val coopSlot by viewModel.coopSlot.collectAsState()
-    val dairySlot by viewModel.dairySlot.collectAsState()
     val forageSession by viewModel.forageSession.collectAsState()
     val seeds by viewModel.seeds.collectAsState()
     val lastHarvest by viewModel.lastHarvest.collectAsState()
@@ -72,12 +65,11 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
     val subTab by viewModel.gatherSubTab.collectAsState()
     val growingReady by viewModel.growingReadyCount.collectAsState()
     val wildReady by viewModel.wildReady.collectAsState()
-    val producersReady by viewModel.producersReadyCount.collectAsState()
 
     var pickingSlot by remember { mutableStateOf<String?>(null) }
     var pickingForageTarget by remember { mutableStateOf(false) }
 
-    val pagerState = rememberPagerState(pageCount = { 3 })
+    val pagerState = rememberPagerState(pageCount = { 2 })
     LaunchedEffect(subTab) { if (pagerState.currentPage != subTab) pagerState.animateScrollToPage(subTab) }
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }
@@ -124,10 +116,7 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
             GatherStatusStrip(
                 farmPlot = farmPlot,
                 gardenSlots = gardenSlots,
-                forageSession = forageSession,
-                hiveSlot = hiveSlot,
-                coopSlot = coopSlot,
-                dairySlot = dairySlot
+                forageSession = forageSession
             )
         }
 
@@ -149,15 +138,6 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
                     BadgedBox(badge = {
                         if (wildReady) Badge()
                     }) { Text("Wild") }
-                }
-            )
-            Tab(
-                selected = subTab == 2,
-                onClick = { viewModel.selectGatherSubTab(2) },
-                text = {
-                    BadgedBox(badge = {
-                        if (producersReady > 0) Badge { Text(producersReady.toString()) }
-                    }) { Text("Producers") }
                 }
             )
         }
@@ -187,12 +167,6 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
                     onStartForage = { viewModel.startForage() },
                     onCollectForage = { viewModel.collectForage() },
                     onDismissNudge = { viewModel.dismissPostForageNudge() }
-                )
-                2 -> ProducersTab(
-                    hiveSlot = hiveSlot,
-                    coopSlot = coopSlot,
-                    dairySlot = dairySlot,
-                    onCollect = { viewModel.collectGrowingSlot(it) }
                 )
             }
         }
@@ -250,54 +224,6 @@ private fun GrowingSlotCard(
                         )
                     }
                     SlotTimer(startedAtMs = slot.plantedAtMs, durationMs = slot.durationMs)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HiveCard(slot: GrowingSlot?, onHarvest: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        when {
-            slot?.pendingResultJson != null -> {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Hive", style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            "Honey is ready.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    Button(onClick = onHarvest) { Text("Harvest") }
-                }
-            }
-            slot != null -> {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text("Hive", style = MaterialTheme.typography.bodyMedium)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "Honey maturing — ",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        SlotTimer(startedAtMs = slot.plantedAtMs, durationMs = slot.durationMs)
-                    }
-                }
-            }
-            else -> {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text("Hive", style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        "Starting…",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
             }
         }
@@ -421,7 +347,7 @@ private fun SeedPickerDialog(
             Column {
                 if (seeds.isEmpty()) {
                     Text(
-                        "No seeds available. Forage to find some, or buy them at the Market.",
+                        "No seeds available. Every harvest gives some back, and foraging finds more.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 } else {
@@ -531,84 +457,6 @@ private fun ForageTargetDialog(
     )
 }
 
-@Composable
-private fun CoopCard(slot: GrowingSlot?, onCollect: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        when {
-            slot?.pendingResultJson != null -> {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Coop", style = MaterialTheme.typography.bodyMedium)
-                        Text("Eggs are ready.", style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary)
-                    }
-                    Button(onClick = onCollect) { Text("Collect") }
-                }
-            }
-            slot != null -> {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text("Coop", style = MaterialTheme.typography.bodyMedium)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Hens laying — ", style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        SlotTimer(startedAtMs = slot.plantedAtMs, durationMs = slot.durationMs)
-                    }
-                }
-            }
-            else -> {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text("Coop", style = MaterialTheme.typography.bodyMedium)
-                    Text("Starting…", style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DairyCard(slot: GrowingSlot?, onCollect: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        when {
-            slot?.pendingResultJson != null -> {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Dairy", style = MaterialTheme.typography.bodyMedium)
-                        Text("Milk is ready.", style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary)
-                    }
-                    Button(onClick = onCollect) { Text("Collect") }
-                }
-            }
-            slot != null -> {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text("Dairy", style = MaterialTheme.typography.bodyMedium)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Milking — ", style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        SlotTimer(startedAtMs = slot.plantedAtMs, durationMs = slot.durationMs)
-                    }
-                }
-            }
-            else -> {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text("Dairy", style = MaterialTheme.typography.bodyMedium)
-                    Text("Starting…", style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-    }
-}
-
 private fun isForageTimerElapsed(session: com.liquidcode7.hearthcraft.data.db.GatheringSession): Boolean =
     System.currentTimeMillis() >= session.startedAtMs + session.durationMs
 
@@ -616,10 +464,7 @@ private fun isForageTimerElapsed(session: com.liquidcode7.hearthcraft.data.db.Ga
 private fun GatherStatusStrip(
     farmPlot: GrowingSlot?,
     gardenSlots: List<GrowingSlot?>,
-    forageSession: com.liquidcode7.hearthcraft.data.db.GatheringSession?,
-    hiveSlot: GrowingSlot?,
-    coopSlot: GrowingSlot?,
-    dairySlot: GrowingSlot?
+    forageSession: com.liquidcode7.hearthcraft.data.db.GatheringSession?
 ) {
     val items = buildList {
         if (farmPlot != null && farmPlot.pendingResultJson == null)
@@ -630,20 +475,11 @@ private fun GatherStatusStrip(
         }
         if (forageSession != null && forageSession.pendingResultJson == null)
             add("Forage" to Pair(forageSession.startedAtMs, forageSession.durationMs))
-        if (hiveSlot != null && hiveSlot.pendingResultJson == null)
-            add("Hive" to Pair(hiveSlot.plantedAtMs, hiveSlot.durationMs))
-        if (coopSlot != null && coopSlot.pendingResultJson == null)
-            add("Coop" to Pair(coopSlot.plantedAtMs, coopSlot.durationMs))
-        if (dairySlot != null && dairySlot.pendingResultJson == null)
-            add("Dairy" to Pair(dairySlot.plantedAtMs, dairySlot.durationMs))
     }
     val readyItems = buildList {
         if (farmPlot?.pendingResultJson != null) add("Farm")
         gardenSlots.forEachIndexed { i, slot -> if (slot?.pendingResultJson != null) add("Bed ${i + 1}") }
         if (forageSession?.pendingResultJson != null) add("Forage")
-        if (hiveSlot?.pendingResultJson != null) add("Hive")
-        if (coopSlot?.pendingResultJson != null) add("Coop")
-        if (dairySlot?.pendingResultJson != null) add("Dairy")
     }
 
     if (items.isEmpty() && readyItems.isEmpty()) return
@@ -852,49 +688,6 @@ private fun WildTab(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(16.dp))
-    }
-}
-
-@Composable
-private fun ProducersTab(
-    hiveSlot: GrowingSlot?,
-    coopSlot: GrowingSlot?,
-    dairySlot: GrowingSlot?,
-    onCollect: (String) -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp)
-    ) {
-        SectionHeader("Hive")
-        Spacer(modifier = Modifier.height(4.dp))
-        Text("Tend your hive for a steady supply of honey.", style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(modifier = Modifier.height(8.dp))
-        HiveCard(slot = hiveSlot, onHarvest = { onCollect(HiveWorker.SLOT_ID) })
-
-        Spacer(modifier = Modifier.height(20.dp))
-        HorizontalDivider()
-        Spacer(modifier = Modifier.height(20.dp))
-        SectionHeader("Coop")
-        Spacer(modifier = Modifier.height(4.dp))
-        Text("Your hens lay steadily. Collect eggs every 15 minutes.", style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(modifier = Modifier.height(8.dp))
-        CoopCard(slot = coopSlot, onCollect = { onCollect(CoopWorker.SLOT_ID) })
-
-        Spacer(modifier = Modifier.height(20.dp))
-        HorizontalDivider()
-        Spacer(modifier = Modifier.height(20.dp))
-        SectionHeader("Dairy")
-        Spacer(modifier = Modifier.height(4.dp))
-        Text("Keep your cow milked. Ready every 20 minutes.", style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(modifier = Modifier.height(8.dp))
-        DairyCard(slot = dairySlot, onCollect = { onCollect(DairyWorker.SLOT_ID) })
         Spacer(modifier = Modifier.height(16.dp))
     }
 }

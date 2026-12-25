@@ -40,20 +40,15 @@ class GameDataRepository @Inject constructor(
         json.decodeFromString(context.assets.open("data/$filename").bufferedReader().readText())
 }
 
-fun isRecipeVisible(recipe: Recipe, foundGrimoires: Set<String>, discoveredIds: Set<String>): Boolean {
-    if (recipe.id in discoveredIds) return true
-    if (recipe.tier == 1 && recipe.recipeClass != "hoh") return true
-    // "food" recipes are gated by "cooking" grimoires; all other classes match 1:1.
-    val grimoireClass = if (recipe.recipeClass == "food") "cooking" else recipe.recipeClass
-    return "${grimoireClass}_t${recipe.tier}" in foundGrimoires
+/** The name to show while [recipeId] cooks. A new dish's name is the reward, so it waits until the pot is done. */
+fun nameWhileCooking(recipes: List<Recipe>, recipeId: String, discovered: Set<String>): String {
+    val dish = recipes.find { it.id == recipeId } ?: return recipeId
+    return if (dish.plain || dish.id in discovered) dish.name else "Something new"
 }
 
-fun hasVisibleRecipeOfClass(
-    recipes: List<Recipe>,
-    recipeClass: String,
-    foundGrimoires: Set<String>,
-    discoveredIds: Set<String>
-): Boolean = recipes.any { it.recipeClass == recipeClass && isRecipeVisible(it, foundGrimoires, discoveredIds) }
+/** Healing recipes come from books. Food is worked out in the kitchen instead. */
+fun isHealingKnown(recipe: Recipe, foundGrimoires: Set<String>): Boolean =
+    recipe.recipeClass == "hoh" && "hoh_t${recipe.tier}" in foundGrimoires
 
 @Serializable
 private data class StarterItem(val id: String, val qty: Int)

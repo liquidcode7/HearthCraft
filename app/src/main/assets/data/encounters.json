@@ -14,10 +14,9 @@
     "rewardMultiplier": 1,
     "durationMs": 1500000,
     "rewardTable": [
-      "meadowsweet",
-      "stormcap",
-      "duskberry",
-      "nettleleaf"
+      "brookcress",
+      "hedgerow_berry",
+      "taters"
     ],
     "grievousWoundSpecs": [
       {
@@ -61,10 +60,9 @@
     "rewardMultiplier": 2,
     "durationMs": 1500000,
     "rewardTable": [
-      "rabbit",
-      "rosehip",
+      "hog",
       "hedgerow_berry",
-      "yarrow"
+      "athelas"
     ],
     "grievousWoundSpecs": [
       {
@@ -108,20 +106,15 @@
     "rewardMultiplier": 4,
     "durationMs": 1500000,
     "rewardTable": [
-      "wolf_moss",
-      "marshwort",
-      "thornberry",
-      "road_herb"
+      "taters",
+      "hog",
+      "heartflame_pepper"
     ],
     "enemyCategory": "orc",
     "grievousWoundSpecs": [
       {
         "woundType": "physical",
         "guaranteed": true
-      },
-      {
-        "woundType": "poison",
-        "chance": 0.2
       }
     ],
     "stages": [
@@ -160,23 +153,14 @@
     "rewardMultiplier": 5,
     "durationMs": 1500000,
     "rewardTable": [
-      "hog_meat",
-      "chetwood_browncap",
+      "hog",
       "heartflame_pepper",
       "athelas"
-    ],
-    "grimoireDrops": [
-      "draught_t2",
-      "hoh_t1"
     ],
     "grievousWoundSpecs": [
       {
         "woundType": "physical",
         "guaranteed": true
-      },
-      {
-        "woundType": "will",
-        "chance": 0.25
       }
     ],
     "stages": [
@@ -199,6 +183,9 @@
         "wakefulness": 0,
         "stageFlavor": "The pack lands on whoever is most exposed. No one is safe."
       }
+    ],
+    "grimoireDrops": [
+      "hoh_t1"
     ]
   },
   {
@@ -216,22 +203,14 @@
     "rewardMultiplier": 6,
     "durationMs": 1800000,
     "rewardTable": [
-      "deer_haunch",
-      "eel",
-      "pale_fen_cap",
-      "road_herb"
-    ],
-    "grimoireDrops": [
-      "cooking_t2"
+      "hog",
+      "taters",
+      "athelas"
     ],
     "grievousWoundSpecs": [
       {
         "woundType": "physical",
         "guaranteed": true
-      },
-      {
-        "woundType": "corruption",
-        "chance": 0.3
       }
     ],
     "stages": [
@@ -275,19 +254,14 @@
     "durationMs": 1800000,
     "rewardTable": [
       "athelas",
-      "meadowsweet",
-      "willowherb",
-      "yarrow"
+      "brookcress",
+      "heartflame_pepper"
     ],
     "enemyCategory": "wraith",
     "grievousWoundSpecs": [
       {
-        "woundType": "corruption",
+        "woundType": "physical",
         "guaranteed": true
-      },
-      {
-        "woundType": "will",
-        "chance": 0.3
       }
     ],
     "stages": [

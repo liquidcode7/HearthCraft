@@ -1,6 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
-import androidx.compose.foundation.layout.Arrangement
+import com.liquidcode7.hearthcraft.ui.viewmodel.PotLine
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,13 +28,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.liquidcode7.hearthcraft.data.db.InventoryItem
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.HohViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.InventoryViewModel
-import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedHohItemDetail
 import kotlinx.coroutines.delay
 
 @Composable
@@ -46,11 +43,10 @@ fun HouseOfHealingScreen(
 ) {
     val members by bandViewModel.members.collectAsState()
     val recipes by hohViewModel.visibleHohRecipes.collectAsState()
-    val inventoryItems by hohViewModel.hohInventoryItems.collectAsState()
     val session by hohViewModel.hohCookingSession.collectAsState()
     val xpProgress by hohViewModel.hohXpProgress.collectAsState()
+    val lines by hohViewModel.lines.collectAsState()
     val selectedRecipe by hohViewModel.selectedRecipe.collectAsState()
-    val selectedGrades by hohViewModel.selectedIngredientGrades.collectAsState()
     val preparedItems by inventoryViewModel.preparedHohItems.collectAsState()
 
     val recovering = members.filter { it.isAlive && it.woundStatus != "healthy" }
@@ -155,10 +151,10 @@ fun HouseOfHealingScreen(
                 HohRecipeCard(
                     recipe = recipe,
                     isSelected = recipe.id == selectedRecipe?.id,
-                    inventoryItems = inventoryItems,
-                    selectedGrades = selectedGrades,
+                    lines = lines,
+                    ingredientName = hohViewModel::ingredientName,
                     onSelect = { hohViewModel.selectRecipe(recipe) },
-                    onGradeChosen = { ingId, grade -> hohViewModel.setIngredientGrade(ingId, grade) },
+                    onGradeChosen = hohViewModel::chooseGrade,
                     onCraft = { hohViewModel.startCrafting() }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -171,10 +167,10 @@ fun HouseOfHealingScreen(
 private fun HohRecipeCard(
     recipe: Recipe,
     isSelected: Boolean,
-    inventoryItems: List<InventoryItem>,
-    selectedGrades: Map<String, Int>,
+    lines: List<PotLine>,
+    ingredientName: (String) -> String,
     onSelect: () -> Unit,
-    onGradeChosen: (String, Int) -> Unit,
+    onGradeChosen: (String, Grade) -> Unit,
     onCraft: () -> Unit
 ) {
     Card(
@@ -193,29 +189,16 @@ private fun HohRecipeCard(
             )
             if (isSelected) {
                 Spacer(modifier = Modifier.height(8.dp))
-                recipe.ingredients.forEach { ing ->
-                    val chosenGrade = selectedGrades[ing.id] ?: 0
-                    val availableGrades = Grade.entries.filter { g ->
-                        (inventoryItems.find { it.ingredientId == ing.id && it.grade == g.ordinal }?.quantity ?: 0) >= ing.qty
-                    }
-                    Text("${ing.id} ×${ing.qty}", style = MaterialTheme.typography.labelSmall)
-                    if (availableGrades.size > 1) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            availableGrades.forEach { g ->
-                                FilterChip(
-                                    selected = chosenGrade == g.ordinal,
-                                    onClick = { onGradeChosen(ing.id, g.ordinal) },
-                                    label = { Text(g.displayName, style = MaterialTheme.typography.labelSmall) }
-                                )
-                            }
-                        }
-                    } else if (availableGrades.size == 1) {
-                        GradeBadge(availableGrades.first().ordinal)
-                    }
+                lines.forEach { line ->
+                    PotLineRow(line, ingredientName(line.id), onGrade = { onGradeChosen(line.id, it) })
+                }
+                recipe.staple?.let {
+                    Text("${ingredientName(it)}, always in stock", style = MaterialTheme.typography.labelSmall)
                 }
                 Spacer(modifier = Modifier.height(8.dp))
-                Button(onClick = onCraft, modifier = Modifier.fillMaxWidth()) {
-                    Text("Brew")
+                val hasEverything = lines.all { it.isEnough }
+                Button(onClick = onCraft, enabled = hasEverything, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (hasEverything) "Brew" else "Not enough ingredients")
                 }
             }
         }

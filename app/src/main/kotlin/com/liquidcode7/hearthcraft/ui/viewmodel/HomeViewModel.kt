@@ -1,11 +1,12 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.repository.nameWhileCooking
+import kotlinx.coroutines.flow.Flow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.db.EncounterSession
 import com.liquidcode7.hearthcraft.data.db.GatheringSession
-import com.liquidcode7.hearthcraft.data.db.GrowingSlot
 import com.liquidcode7.hearthcraft.data.db.MissionSession
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
@@ -54,13 +55,16 @@ class HomeViewModel @Inject constructor(
     val cookingSession1: StateFlow<CookingSession?> = sessions.observeCookingSlot(1)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    val cookingRecipeName0: StateFlow<String?> = sessions.observeCookingSlot(0)
-        .map { s -> s?.let { gameData.recipes.find { r -> r.id == s.recipeId }?.name } }
+    val cookingRecipeName0: StateFlow<String?> = cookingName(0)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    val cookingRecipeName1: StateFlow<String?> = sessions.observeCookingSlot(1)
-        .map { s -> s?.let { gameData.recipes.find { r -> r.id == s.recipeId }?.name } }
+    val cookingRecipeName1: StateFlow<String?> = cookingName(1)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    private fun cookingName(slot: Int): Flow<String?> =
+        combine(sessions.observeCookingSlot(slot), player.observeDiscoveredIds()) { session, known ->
+            session?.let { nameWhileCooking(gameData.recipes, it.recipeId, known) }
+        }
 
     val anyCookingActive: StateFlow<Boolean> = combine(
         cookingSession0,
@@ -95,15 +99,6 @@ class HomeViewModel @Inject constructor(
         growing.observeGardenSlots()
     ) { farm, garden -> (if (farm != null) 1 else 0) + garden.size }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
-
-    val hiveSlot: StateFlow<GrowingSlot?> = growing.observeSlot("hive_0")
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    val coopSlot: StateFlow<GrowingSlot?> = growing.observeSlot("coop_0")
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    val dairySlot: StateFlow<GrowingSlot?> = growing.observeSlot("dairy_0")
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val activeBandName: StateFlow<String> = player.observe()
         .map { state -> gameData.bands.find { it.id == state?.chosenBandId }?.name ?: "" }

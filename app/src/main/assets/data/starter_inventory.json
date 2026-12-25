@@ -1,24 +1,24 @@
 {
   "greycloaks": [
     {
-      "id": "hearthgrain",
+      "id": "taters",
       "qty": 4
     },
     {
-      "id": "goodmans_taters",
-      "qty": 3
-    },
-    {
-      "id": "pale_cap",
-      "qty": 3
-    },
-    {
-      "id": "field_honey",
+      "id": "hog",
       "qty": 2
     },
     {
-      "id": "common_thyme",
-      "qty": 3
+      "id": "hedgerow_berry",
+      "qty": 2
+    },
+    {
+      "id": "brookcress",
+      "qty": 2
+    },
+    {
+      "id": "athelas",
+      "qty": 4
     }
   ]
 }

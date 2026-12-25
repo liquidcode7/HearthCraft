@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.worker
 
+import com.liquidcode7.hearthcraft.data.model.SERVINGS_PER_POT
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -13,13 +14,10 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.liquidcode7.hearthcraft.HearthCraftApp
 import com.liquidcode7.hearthcraft.MainActivity
-import com.liquidcode7.hearthcraft.data.model.Recipe
-import com.liquidcode7.hearthcraft.data.model.resolvedRankOrdinal
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
-import com.liquidcode7.hearthcraft.data.repository.isRecipeVisible
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit
@@ -36,45 +34,22 @@ class CookingWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result {
         val recipeId = inputData.getString(KEY_RECIPE_ID) ?: return Result.failure()
-        val recipe = gameData.recipes.find { it.id == recipeId } ?: return Result.failure()
+        val staple = inputData.getString(KEY_STAPLE) ?: return Result.failure()
+        val dish = gameData.recipes.find { it.id == recipeId } ?: return Result.failure()
         val slot = inputData.getInt(KEY_SLOT, 0)
         val dishGrade = inputData.getInt(KEY_DISH_GRADE, 0)
 
-        val paid = sessions.finishCooking(slot, id.toString()) { payForDish(recipe, dishGrade) }
-        if (paid) notify("Cooking Complete", "${recipe.name} is ready.", NOTIFICATION_ID + slot)
-
-        return Result.success()
-    }
-
-    private suspend fun payForDish(recipe: Recipe, dishGrade: Int) {
-        val oldLevel = player.get()?.cookingLevel ?: 1
-        val rankOrdinal = if (recipe.recipeClass == "food") recipe.resolvedRankOrdinal(oldLevel) else 0
-
-        val isFirstCook = inventory.preparedFoodQty(recipe.id) == 0
-        inventory.addPreparedFood(recipe.id, dishGrade, rankOrdinal)
-        val cookingXp = if (isFirstCook) PlayerRepository.XP_COOK_FIRST else PlayerRepository.XP_COOK_REPEAT
-        player.addCookingXp(cookingXp)
-
-        // Always discover the recipe you just cooked
-        player.discoverRecipe(recipe.id)
-
-        // If cooking XP caused a level-up, auto-discover all recipes now accessible
-        val newLevel = player.get()?.cookingLevel ?: 1
-        if (newLevel > oldLevel) {
-            val snapshot = player.get()
-            val bandId = snapshot?.chosenBandId.orEmpty()
-            val currentDiscovered = snapshot?.discoveredRecipeIds
-                ?.split(",")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
-            val foundGrimoires = player.getFoundGrimoireIds()
-            val toDiscover = gameData.recipes.filter { recipe ->
-                recipe.cookLevel <= newLevel
-                    && recipe.recipeClass != "hoh"
-                    && recipe.id !in currentDiscovered
-                    && (recipe.band == bandId || recipe.band == "all")
-                    && isRecipeVisible(recipe, foundGrimoires, currentDiscovered)
-            }.map { it.id }
-            player.discoverRecipes(toDiscover)
+        var isDiscovery = false
+        val paid = sessions.finishCooking(slot, id.toString()) {
+            repeat(SERVINGS_PER_POT) { inventory.addPreparedFood(dish.id, dishGrade) }
+            isDiscovery = player.learnFromPot(dish, staple)
+            player.addCookingXp(PlayerRepository.XP_COOK + if (isDiscovery) PlayerRepository.XP_COOK_DISCOVERY else 0)
         }
+        if (paid) {
+            val title = if (isDiscovery) "You worked out a new dish" else "Cooking complete"
+            notify(title, "${dish.name} is ready.", NOTIFICATION_ID + slot)
+        }
+        return Result.success()
     }
 
     private fun notify(title: String, text: String, id: Int) {
@@ -101,14 +76,16 @@ class CookingWorker @AssistedInject constructor(
 
     companion object {
         const val KEY_RECIPE_ID  = "recipeId"
+        const val KEY_STAPLE     = "staple"
         const val KEY_SLOT       = "slot"
         const val KEY_DISH_GRADE = "dishGrade"
         const val NOTIFICATION_ID = 2
 
-        fun buildRequest(recipeId: String, durationMs: Long, slot: Int = 0, dishGrade: Int = 0): OneTimeWorkRequest =
+        fun buildRequest(recipeId: String, staple: String, durationMs: Long, slot: Int, dishGrade: Int): OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<CookingWorker>()
                 .setInputData(workDataOf(
                     KEY_RECIPE_ID  to recipeId,
+                    KEY_STAPLE     to staple,
                     KEY_SLOT       to slot,
                     KEY_DISH_GRADE to dishGrade
                 ))

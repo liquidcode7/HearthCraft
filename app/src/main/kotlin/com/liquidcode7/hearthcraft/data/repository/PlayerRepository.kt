@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.db.dao.PlayerStateDao
 import kotlinx.coroutines.flow.Flow
@@ -64,13 +65,23 @@ class PlayerRepository @Inject constructor(
         return state.discoveredRecipeIds.split(",").filter { it.isNotBlank() }.toSet()
     }
 
-    suspend fun discoverRecipe(recipeId: String) {
-        val state = dao.get() ?: return
-        val current = state.discoveredRecipeIds
-            .split(",").filter { it.isNotBlank() }.toMutableSet()
-        if (current.add(recipeId)) {
-            dao.upsert(state.copy(discoveredRecipeIds = current.joinToString(",")))
-        }
+    /** Every "lead+staple" the player has cooked. See [pairing]. */
+    fun observeTriedPairings(): Flow<Set<String>> = dao.observe().map { state ->
+        state?.triedPairings.orEmpty().split(",").filter { it.isNotBlank() }.toSet()
+    }
+
+    /** Remembers what a finished pot taught the player. Returns true if they just discovered [dish]. */
+    suspend fun learnFromPot(dish: Recipe, staple: String): Boolean {
+        val state = dao.get() ?: return false
+        val lead = dish.lead ?: return false
+        val tried = state.triedPairings.split(",").filter { it.isNotBlank() }.toSet()
+        val known = state.discoveredRecipeIds.split(",").filter { it.isNotBlank() }.toSet()
+        val isDiscovery = !dish.plain && dish.id !in known
+        dao.upsert(state.copy(
+            triedPairings = (tried + pairing(lead, staple)).joinToString(","),
+            discoveredRecipeIds = (if (isDiscovery) known + dish.id else known).joinToString(",")
+        ))
+        return isDiscovery
     }
 
     suspend fun discoverRecipes(recipeIds: Collection<String>) {
@@ -143,17 +154,9 @@ class PlayerRepository @Inject constructor(
         }
     }
 
-    suspend fun markStarterPantryReceived() {
-        val state = dao.get() ?: return
-        if (!state.hasReceivedStarterPantry) {
-            dao.upsert(state.copy(hasReceivedStarterPantry = true))
-        }
-    }
-
-    fun observeHasReceivedStarterPantry(): Flow<Boolean> =
-        dao.observe().map { it?.hasReceivedStarterPantry ?: false }
-
     companion object {
+
+        fun pairing(lead: String, staple: String) = "$lead+$staple"
 
         // Tier boundaries for cooking: every cook tier is a flat 20 levels wide.
         private val COOK_TIER_BOUNDARIES = setOf(20, 40, 60, 80)
@@ -222,8 +225,8 @@ class PlayerRepository @Inject constructor(
         }
 
         // XP awarded per event — mirrors xp_lab.js CONFIG constants
-        const val XP_COOK_REPEAT       = 28   // base repeat-cook reward (before any DR)
-        const val XP_COOK_FIRST        = 35   // first time cooking a given recipe
+        const val XP_COOK              = 28   // any finished pot
+        const val XP_COOK_DISCOVERY    = 56   // on top of that, for working out a new dish: worth two more pots
         const val XP_COOK_WIN          = 22   // provisioned a winning mission
         const val XP_GATHER_SESSION    = 15   // one forage or farm/garden session
         const val XP_GATHER_WIN        = 65   // your ingredient fed a winning mission

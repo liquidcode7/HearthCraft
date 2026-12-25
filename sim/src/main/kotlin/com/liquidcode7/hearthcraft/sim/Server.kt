@@ -117,7 +117,7 @@ private fun pageData(data: GameData): PageData {
                 stage.resolve, stage.drain, stage.spike, stage.spikeIntervalSec, stage.physMitPct
             )
         },
-        dishes = data.recipes.filter { it.recipeClass == "food" }.map { DishInfo(it.id, it.name, it.tier, it.primaryStat, it.primaryBoost, it.secondaryStat, it.secondaryBoost) },
+        dishes = data.recipes.filter { it.recipeClass == "food" && !it.plain }.map { DishInfo(it.id, it.name, it.tier, it.primaryStat, it.primaryBoost, it.secondaryStat, it.secondaryBoost) },
         grades = Grade.entries
     )
 }

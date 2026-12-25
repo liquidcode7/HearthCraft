@@ -2,7 +2,6 @@ package com.liquidcode7.hearthcraft.sim
 
 import com.liquidcode7.hearthcraft.data.model.Grade
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -11,15 +10,10 @@ class PlanGridTest {
     private fun grid(setup: FightSetup, fights: Int = 10) = planGrid(realData, setup, tier = 1, Grade.FINE, fights, seed = 1)
 
     @Test
-    fun `dishes that do the same thing are only tried once`() {
+    fun `there's one choice for each stat`() {
         val choices = gridChoices(realData, "greycloaks", tier = 1)
         assertEquals(4, choices.size)   // Might, Agility, Vitality, Will
-        assertTrue(choices.single { it.dishes.contains("goodmans_stew") }.dishes.contains("hearthbread"))
-    }
-
-    @Test
-    fun `dishes that hurt whoever eats them are left out`() {
-        assertFalse(gridChoices(realData, "greycloaks", tier = 1).any { "fernys_treacle" in it.dishes })
+        assertTrue(choices.all { it.dishes.size == 1 })
     }
 
     @Test

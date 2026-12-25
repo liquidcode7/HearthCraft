@@ -13,6 +13,9 @@ interface InventoryDao {
     @Query("SELECT * FROM inventory_items")
     fun observeAll(): Flow<List<InventoryItem>>
 
+    @Query("SELECT * FROM inventory_items")
+    suspend fun getAll(): List<InventoryItem>
+
     @Query("SELECT * FROM inventory_items WHERE ingredientId = :id AND grade = :grade")
     suspend fun get(id: String, grade: Int): InventoryItem?
 

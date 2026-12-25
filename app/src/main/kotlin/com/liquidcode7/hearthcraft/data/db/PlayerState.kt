@@ -23,8 +23,8 @@ data class PlayerState(
     val discoveredIngredientIds: String = "",
     @ColumnInfo(defaultValue = "0")
     val hasSeenPostForageNudge: Boolean = false,
-    @ColumnInfo(defaultValue = "0")
-    val hasReceivedStarterPantry: Boolean = false,
+    @ColumnInfo(defaultValue = "")
+    val triedPairings: String = "",     // "lead+staple" for every pot cooked, separated by commas
     @ColumnInfo(defaultValue = "")
     val foundGrimoireIds: String = "",
     @ColumnInfo(defaultValue = "ranged")

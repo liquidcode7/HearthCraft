@@ -62,6 +62,8 @@ class InventoryRepository @Inject constructor(
         }
     }
 
+    suspend fun allIngredients(): List<InventoryItem> = inventoryDao.getAll()
+
     /** Total quantity of [id] across all grades. */
     suspend fun ingredientQty(id: String): Int = inventoryDao.totalQuantity(id)
 

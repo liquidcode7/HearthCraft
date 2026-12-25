@@ -364,7 +364,6 @@ $('scrub').oninput = e => { setPlaying(false); tick = Number(e.target.value); dr
 showTab('setup');
 busy(async () => {
   data = await ask('/api/data');
-  const ours = f => f.id.startsWith(HOME_BAND);
   const options = fights => fights.map(f => el('option', {value: f.id, textContent: `${f.name} (level ${f.level})`}));
   $('fight').append(...options(data.fights));
   pickFight();

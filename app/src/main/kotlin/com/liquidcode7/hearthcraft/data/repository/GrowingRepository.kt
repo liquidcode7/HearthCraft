@@ -5,7 +5,6 @@ import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.db.dao.GrowingSlotDao
 import com.liquidcode7.hearthcraft.data.model.HarvestItem
 import kotlinx.coroutines.flow.Flow
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -48,43 +47,13 @@ class GrowingRepository @Inject constructor(
             true
         }
 
-    // Returns true if items were added, false if at cap.
-    // Cap check and write use the same DB read — no TOCTOU with player collect.
-    suspend fun addToPendingResult(
-        id: String,
-        newItems: List<HarvestItem>,
-        maxQty: Int = Int.MAX_VALUE
-    ): Boolean {
-        val existing = dao.get(id)?.pendingResultJson
-        val current = if (existing != null) {
-            runCatching { Json.decodeFromString<List<HarvestItem>>(existing) }.getOrNull() ?: emptyList()
-        } else emptyList()
-        if (current.sumOf { it.quantity } >= maxQty) return false
-        val merged = (current + newItems)
-            .groupBy { it.ingredientId }
-            .map { (_, group) -> group.first().copy(quantity = group.sumOf { it.quantity }) }
-        dao.setPendingResult(id, Json.encodeToString(merged))
-        return true
-    }
-
     /** Hands the harvest to [store] and empties the slot as one save. */
     suspend fun collectAndClearSlot(id: String, store: suspend (List<HarvestItem>) -> Unit): List<HarvestItem> =
-        collect(id, store) { dao.delete(id) }
-
-    // For producer slots (hive/coop/dairy): keeps the slot row alive so workers always
-    // have a valid row to write into on their next cycle.
-    suspend fun collectAndClearPendingOnly(id: String, store: suspend (List<HarvestItem>) -> Unit): List<HarvestItem> =
-        collect(id, store) { dao.clearPendingResult(id) }
-
-    private suspend fun collect(
-        id: String,
-        store: suspend (List<HarvestItem>) -> Unit,
-        empty: suspend () -> Unit
-    ): List<HarvestItem> = transactions.run {
-        val json = dao.get(id)?.pendingResultJson ?: return@run emptyList()
-        val items = runCatching { Json.decodeFromString<List<HarvestItem>>(json) }.getOrNull() ?: emptyList()
-        store(items)
-        empty()
-        items
-    }
+        transactions.run {
+            val json = dao.get(id)?.pendingResultJson ?: return@run emptyList()
+            val items = runCatching { Json.decodeFromString<List<HarvestItem>>(json) }.getOrNull() ?: emptyList()
+            store(items)
+            dao.delete(id)
+            items
+        }
 }

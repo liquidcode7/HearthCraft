@@ -23,7 +23,7 @@ The first version runs from Bree to Rivendell.
 
 The game is being redesigned around a smaller first version. **The app doesn't match the design yet.**
 
-- **Today:** you can gather, grow, cook, send a band to fight, and read the report. It still uses the older design, with a choice of peoples, a long ingredient list and tiered recipes.
+- **Today:** you can gather, grow, cook, send a band to fight, and read the report. The company, the ingredients and the kitchen follow the new design. Gathering, fights and healing still use the older one.
 - **What it's becoming:** [`design/master-design.md`](design/master-design.md)
 - **What's next:** [`docs/roadmap.md`](docs/roadmap.md)
 

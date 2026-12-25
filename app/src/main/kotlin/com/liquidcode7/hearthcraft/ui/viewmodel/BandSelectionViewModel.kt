@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.db.Transactions
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
@@ -22,7 +23,8 @@ class BandSelectionViewModel @Inject constructor(
     private val gameData: GameDataRepository,
     private val player: PlayerRepository,
     private val band: BandRepository,
-    private val inventory: InventoryRepository
+    private val inventory: InventoryRepository,
+    private val transactions: Transactions
 ) : ViewModel() {
 
     private val _fighterBuild = MutableStateFlow("ranged")
@@ -36,16 +38,28 @@ class BandSelectionViewModel @Inject constructor(
     fun confirmSelection() {
         viewModelScope.launch {
             val company = gameData.bands.single().id
-            player.init(company, _fighterBuild.value)
-            band.initMembers(company)
-            giveStarterSeeds()
+            // One save, and only once, so a double tap or a crash can't give two pantries or none.
+            transactions.run {
+                if (player.get() != null) return@run
+                player.init(company, _fighterBuild.value)
+                band.initMembers(company)
+                stockTheKitchen(company)
+            }
             _navigateToMain.emit(Unit)
         }
     }
 
-    private suspend fun giveStarterSeeds() {
-        listOf("duskberry_seed", "pale_cap_seed", "hearthgrain_seed").forEach { seedId ->
-            inventory.addSeed(seedId, 3)
-        }
+    // Enough for two pots of the one dish the player knows, two poultices, and taters to plant.
+    private suspend fun stockTheKitchen(company: String) {
+        val pantry = gameData.starterInventoryFor(company)
+        pantry.forEach { (id, qty) -> inventory.addIngredient(id, qty) }
+        player.discoverIngredients(pantry.map { it.first })
+        player.discoverRecipes(gameData.recipes.filter { it.knownAtStart }.map { it.id })
+        inventory.addSeed(STARTER_SEED, STARTER_SEED_QTY)
+    }
+
+    private companion object {
+        const val STARTER_SEED = "taters_seed"
+        const val STARTER_SEED_QTY = 3
     }
 }

@@ -24,7 +24,7 @@ import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
-import com.liquidcode7.hearthcraft.data.repository.hasVisibleRecipeOfClass
+import com.liquidcode7.hearthcraft.data.repository.isHealingKnown
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.Outcome
 import dagger.assisted.Assisted
@@ -117,9 +117,8 @@ class EncounterWorker @AssistedInject constructor(
                 "No Result" to "${encounter.name} — the band held but couldn't finish it."
             }
             else -> { // DEFEAT
-                val hohAvailable = hasVisibleRecipeOfClass(
-                    gameData.recipes, "hoh", player.getFoundGrimoireIds(), player.getDiscoveredRecipeIds()
-                )
+                val foundGrimoires = player.getFoundGrimoireIds()
+                val hohAvailable = gameData.recipes.any { isHealingKnown(it, foundGrimoires) }
                 val safetyNetTriggered = applyWounds(result.wounds, hohAvailable, result.grievousWoundTypes)
                 "Mission Failed" to if (safetyNetTriggered) {
                     "${encounter.name} — the band was nearly overwhelmed. Without a healer's " +

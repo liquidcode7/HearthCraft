@@ -3,7 +3,6 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import com.liquidcode7.hearthcraft.data.db.GatheringSession
@@ -15,12 +14,9 @@ import com.liquidcode7.hearthcraft.data.repository.GrowingRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
-import com.liquidcode7.hearthcraft.worker.CoopWorker
-import com.liquidcode7.hearthcraft.worker.DairyWorker
 import com.liquidcode7.hearthcraft.worker.FarmWorker
 import com.liquidcode7.hearthcraft.worker.GardenWorker
 import com.liquidcode7.hearthcraft.worker.GatheringWorker
-import com.liquidcode7.hearthcraft.worker.HiveWorker
 import com.liquidcode7.hearthcraft.worker.enqueueAndWait
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -73,28 +69,11 @@ class GatheringViewModel @Inject constructor(
         .map { xpProgress(it?.gatheringXp ?: 0) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), XpProgress(1, 0, 100))
 
-    val hiveSlot: StateFlow<GrowingSlot?> = growing.observeSlot(HiveWorker.SLOT_ID)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    val coopSlot: StateFlow<GrowingSlot?> = growing.observeSlot(CoopWorker.SLOT_ID)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    val dairySlot: StateFlow<GrowingSlot?> = growing.observeSlot(DairyWorker.SLOT_ID)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    init {
-        viewModelScope.launch {
-            if (growing.getSlot(HiveWorker.SLOT_ID) == null) startHive()
-            if (growing.getSlot(CoopWorker.SLOT_ID) == null) startCoop()
-            if (growing.getSlot(DairyWorker.SLOT_ID) == null) startDairy()
-        }
-    }
-
     val gardenSlots: StateFlow<List<GrowingSlot?>> = growing.observeGardenSlots()
         .map { planted -> (0..1).map { i -> planted.find { it.id == "garden_$i" } } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), List(2) { null })
 
-    // Sub-tab selection: 0 = Growing, 1 = Wild, 2 = Producers
+    // Sub-tab selection: 0 = Growing, 1 = Wild
     private val _gatherSubTab = MutableStateFlow(0)
     val gatherSubTab: StateFlow<Int> = _gatherSubTab.asStateFlow()
     fun selectGatherSubTab(tab: Int) { _gatherSubTab.value = tab }
@@ -113,13 +92,6 @@ class GatheringViewModel @Inject constructor(
         .map { it?.pendingResultJson != null }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-    // Badge: number of producers (hive/coop/dairy) with a result waiting
-    val producersReadyCount: StateFlow<Int> = combine(
-        hiveSlot, coopSlot, dairySlot
-    ) { hive, coop, dairy ->
-        listOf(hive, coop, dairy).count { it?.pendingResultJson != null }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
-
     val seeds: StateFlow<List<SeedDetail>> = inventory.observeSeeds()
         .map { stocks ->
             stocks.filter { it.quantity > 0 }.map { stock ->
@@ -131,7 +103,6 @@ class GatheringViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Only shows forageable ingredients the player has already discovered.
-    // Excludes process-type items (e.g. smoked trout) — those can't be foraged directly.
     val foragableIngredients: StateFlow<List<ForageTargetDetail>> = combine(
         player.observe(),
         player.observeDiscoveredIngredientIds()
@@ -140,7 +111,6 @@ class GatheringViewModel @Inject constructor(
         val regions = GatheringWorker.foragableRegions(bandId)
         gameData.ingredients.filter { ingredient ->
             ingredient.gatheringMode == GatheringWorker.MODE_FORAGE &&
-            ingredient.gatherType != "process" &&
             (regions.isEmpty() || regions.any { ingredient.region.contains(it) }) &&
             discoveredIds.contains(ingredient.id)
         }.map { ForageTargetDetail(it.id, it.name, it.rarity) }
@@ -192,59 +162,6 @@ class GatheringViewModel @Inject constructor(
         WorkManager.getInstance(context).enqueueAndWait(request)
     }
 
-    fun startHive() {
-        viewModelScope.launch {
-            if (growing.getSlot(HiveWorker.SLOT_ID) != null) return@launch
-            val state = player.get() ?: return@launch
-            val (honeyId, _) = HiveWorker.honeyForBand(state.chosenBandId)
-            val request = HiveWorker.buildRequest(DURATION_HIVE_MS)
-            WorkManager.getInstance(context)
-                .enqueueUniqueWork(HiveWorker.SLOT_ID, ExistingWorkPolicy.KEEP, request)
-            growing.plantSlot(
-                id            = HiveWorker.SLOT_ID,
-                type          = "hive",
-                ingredientId  = honeyId,
-                plantedAtMs   = System.currentTimeMillis(),
-                durationMs    = DURATION_HIVE_MS,
-                workRequestId = request.id.toString()
-            )
-        }
-    }
-
-    fun startCoop() {
-        viewModelScope.launch {
-            if (growing.getSlot(CoopWorker.SLOT_ID) != null) return@launch
-            val request = CoopWorker.buildRequest(DURATION_COOP_MS)
-            WorkManager.getInstance(context)
-                .enqueueUniqueWork(CoopWorker.SLOT_ID, ExistingWorkPolicy.KEEP, request)
-            growing.plantSlot(
-                id            = CoopWorker.SLOT_ID,
-                type          = "coop",
-                ingredientId  = "hens_egg",
-                plantedAtMs   = System.currentTimeMillis(),
-                durationMs    = DURATION_COOP_MS,
-                workRequestId = request.id.toString()
-            )
-        }
-    }
-
-    fun startDairy() {
-        viewModelScope.launch {
-            if (growing.getSlot(DairyWorker.SLOT_ID) != null) return@launch
-            val request = DairyWorker.buildRequest(DURATION_DAIRY_MS)
-            WorkManager.getInstance(context)
-                .enqueueUniqueWork(DairyWorker.SLOT_ID, ExistingWorkPolicy.KEEP, request)
-            growing.plantSlot(
-                id            = DairyWorker.SLOT_ID,
-                type          = "dairy",
-                ingredientId  = "milk",
-                plantedAtMs   = System.currentTimeMillis(),
-                durationMs    = DURATION_DAIRY_MS,
-                workRequestId = request.id.toString()
-            )
-        }
-    }
-
     fun startForage() {
         viewModelScope.launch {
             val state = player.get() ?: return@launch
@@ -291,16 +208,9 @@ class GatheringViewModel @Inject constructor(
         }
     }
 
-    private val selfReschedulingTypes = setOf("hive", "coop", "dairy")
-
     fun collectGrowingSlot(slotId: String) {
         viewModelScope.launch {
-            val slot = growing.getSlot(slotId)
-            val items = if (slot?.type in selfReschedulingTypes) {
-                growing.collectAndClearPendingOnly(slotId, ::storeHarvest)
-            } else {
-                growing.collectAndClearSlot(slotId, ::storeHarvest)
-            }
+            val items = growing.collectAndClearSlot(slotId, ::storeHarvest)
             if (items.isEmpty()) return@launch
             _lastHarvest.value = HarvestReadout(
                 items = items,
@@ -337,8 +247,5 @@ class GatheringViewModel @Inject constructor(
         const val DURATION_GARDEN_MS = 4 * 60 * 1000L
         const val DURATION_FORAGE_MS = 3 * 60 * 1000L
         const val DURATION_FORAGE_TARGETED_MS = 5 * 60 * 1000L
-        const val DURATION_HIVE_MS  = 10 * 60 * 1000L
-        const val DURATION_COOP_MS  = 15 * 60 * 1000L
-        const val DURATION_DAIRY_MS = 20 * 60 * 1000L
     }
 }

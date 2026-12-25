@@ -1,0 +1,58 @@
+package com.liquidcode7.hearthcraft
+
+import com.liquidcode7.hearthcraft.data.model.Encounter
+import com.liquidcode7.hearthcraft.data.model.Ingredient
+import com.liquidcode7.hearthcraft.data.model.POT_KINDS
+import com.liquidcode7.hearthcraft.data.model.Recipe
+import com.liquidcode7.hearthcraft.data.model.STAPLE_KIND
+import com.liquidcode7.hearthcraft.data.model.dishFor
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Checks the real food files hang together. */
+class FoodDataTest {
+    private val json = Json { ignoreUnknownKeys = true }
+    private inline fun <reified T> load(name: String): List<T> =
+        json.decodeFromString(javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText())
+
+    private val ingredients: List<Ingredient> = load("ingredients")
+    private val recipes: List<Recipe> = load("recipes")
+    private val leads = ingredients.filter { it.kind in POT_KINDS }.map { it.id }
+    private val staples = ingredients.filter { it.kind == STAPLE_KIND }.map { it.id }
+
+    @Test
+    fun `the zone has one ingredient of each pot kind and four staples`() {
+        assertEquals(POT_KINDS, ingredients.filter { it.kind in POT_KINDS }.map { it.kind })
+        assertEquals(4, staples.size)
+    }
+
+    @Test
+    fun `16 pairings make four real dishes, one for each stat, and the rest are plain suppers`() {
+        val dishes = leads.flatMap { lead -> staples.map { dishFor(recipes, lead, it) } }
+        assertEquals(16, dishes.size)
+        assertEquals(setOf("mig", "agi", "vit", "wil"), dishes.filterNot { it.plain }.map { it.primaryStat }.toSet())
+        assertEquals(12, dishes.count { it.plain })
+    }
+
+    @Test
+    fun `a plain supper gives the same stat as the real dish with that lead`() {
+        for (lead in leads) {
+            assertEquals(1, recipes.filter { it.lead == lead }.map { it.primaryStat to it.primaryBoost }.distinct().size)
+        }
+    }
+
+    @Test
+    fun `every real dish has a hint, and only Goodman's Stew is known from the start`() {
+        val real = recipes.filter { it.lead != null && !it.plain }
+        assertTrue(real.all { it.hint.isNotBlank() })
+        assertEquals(listOf("goodmans_stew"), recipes.filter { it.knownAtStart }.map { it.id })
+    }
+
+    @Test
+    fun `fights only pay out ingredients that exist and have to be gathered`() {
+        val gathered = ingredients.filter { it.kind != STAPLE_KIND }.map { it.id }
+        assertTrue(load<Encounter>("encounters").flatMap { it.rewardTable }.all { it in gathered })
+    }
+}

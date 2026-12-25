@@ -47,7 +47,7 @@ class CliTest {
         assertTrue(problem("fight wolves --top 5").contains("--top"))
         assertTrue(problem("dance").contains("dance"))
         assertTrue(problem("fight wolves --seed 1 --seed 2").contains("--seed"))
-        assertTrue(problem("fight wolves --food warden=goodmans_stew,warden=hearthbread").contains("warden"))
+        assertTrue(problem("fight wolves --food warden=goodmans_stew,warden=ploughmans_plate").contains("warden"))
         assertTrue(problem("grid wolves --top 0").contains("--top"))
     }
 

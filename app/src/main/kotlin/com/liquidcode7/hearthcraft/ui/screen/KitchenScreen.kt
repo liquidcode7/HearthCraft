@@ -1,71 +1,48 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInParent
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.db.CookingSession
-import com.liquidcode7.hearthcraft.data.db.GrowingSlot
-import com.liquidcode7.hearthcraft.data.db.InventoryItem
 import com.liquidcode7.hearthcraft.data.model.Grade
-import com.liquidcode7.hearthcraft.data.model.Ingredient
 import com.liquidcode7.hearthcraft.data.model.Recipe
-import com.liquidcode7.hearthcraft.data.model.gradeMultiplier
-import com.liquidcode7.hearthcraft.data.model.rankAt
-import com.liquidcode7.hearthcraft.data.model.rankedDisplayName
-import com.liquidcode7.hearthcraft.data.model.resolvedRankOrdinal
-import com.liquidcode7.hearthcraft.ui.viewmodel.KitchenViewModel
-import com.liquidcode7.hearthcraft.ui.viewmodel.RecipeFilterState
-import com.liquidcode7.hearthcraft.ui.viewmodel.RecipeSortMode
-import com.liquidcode7.hearthcraft.ui.viewmodel.RecipeTier
-import com.liquidcode7.hearthcraft.ui.viewmodel.expandedStateFor
+import com.liquidcode7.hearthcraft.data.model.SERVINGS_PER_POT
 import com.liquidcode7.hearthcraft.ui.util.formatMs
+import com.liquidcode7.hearthcraft.ui.viewmodel.KitchenViewModel
+import com.liquidcode7.hearthcraft.ui.viewmodel.PotGuess
+import com.liquidcode7.hearthcraft.ui.viewmodel.PotLine
+import com.liquidcode7.hearthcraft.ui.viewmodel.PotState
 import kotlinx.coroutines.delay
-import kotlin.math.roundToInt
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun KitchenScreen(
     onViewRecipes: () -> Unit,
@@ -74,514 +51,248 @@ fun KitchenScreen(
 ) {
     val session0 by viewModel.session0.collectAsState()
     val session1 by viewModel.session1.collectAsState()
-    val bothBusy = session0 != null && session1 != null
-    val selectedRecipe by viewModel.selectedRecipe.collectAsState()
-    val inventoryItems by viewModel.inventoryItems.collectAsState()
-    val tieredRecipes by viewModel.tieredRecipes.collectAsState()
-    val displayedTieredRecipes by viewModel.displayedTieredRecipes.collectAsState()
-    val recipeFilters by viewModel.recipeFilters.collectAsState()
-    val recipeSort by viewModel.recipeSort.collectAsState()
-    val playerState by viewModel.playerState.collectAsState()
-    val selectedTab by viewModel.selectedTab.collectAsState()
-    val processSlot by viewModel.processSlot.collectAsState()
-    val processIngredients = viewModel.processIngredients
-    val selectedProcessIngredient by viewModel.selectedProcessIngredient.collectAsState()
     val cookingXp by viewModel.cookingXpProgress.collectAsState()
-    val cookingLevel = playerState?.cookingLevel ?: 1
+    val knownDishes by viewModel.knownDishes.collectAsState()
+    val pot by viewModel.pot.collectAsState()
 
-    Column(modifier = Modifier.fillMaxSize()) {
-
-        // ── Fixed top section (tab bar) ─────────────────────────────────────
-        Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
-            Text("Kitchen", style = MaterialTheme.typography.headlineMedium)
-            Spacer(modifier = Modifier.height(4.dp))
-            KitchenXpBar(level = cookingXp.level, earned = cookingXp.earned, needed = cookingXp.needed)
-            Spacer(modifier = Modifier.height(8.dp))
-
-            TabRow(selectedTabIndex = selectedTab) {
-                Tab(selected = selectedTab == 0, onClick = { viewModel.selectTab(0) }, text = { Text("Recipes") })
-                Tab(selected = selectedTab == 1, onClick = { viewModel.selectTab(1) }, text = { Text("Prepare") })
-            }
-        }
-
-        HorizontalDivider()
-
-        val pagerState = rememberPagerState(pageCount = { 2 })
-        LaunchedEffect(selectedTab) { if (pagerState.currentPage != selectedTab) pagerState.animateScrollToPage(selectedTab) }
-        LaunchedEffect(pagerState) {
-            snapshotFlow { pagerState.settledPage }
-                .collect { settled -> if (settled != selectedTab) viewModel.selectTab(settled) }
-        }
-
-        HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
-            when (page) {
-                0 -> RecipesTabContent(
-                    onViewRecipes = onViewRecipes,
-                    onViewPantry = onViewPantry,
-                    session0 = session0,
-                    session1 = session1,
-                    bothBusy = bothBusy,
-                    selectedRecipe = selectedRecipe,
-                    inventoryItems = inventoryItems,
-                    cookingLevel = cookingLevel,
-                    tieredRecipes = tieredRecipes,
-                    displayedTieredRecipes = displayedTieredRecipes,
-                    recipeFilters = recipeFilters,
-                    recipeSort = recipeSort,
-                    viewModel = viewModel
-                )
-                1 -> Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp)
-                ) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    ProcessPanel(
-                        viewModel = viewModel,
-                        processSlot = processSlot,
-                        processIngredients = processIngredients,
-                        selectedProcessIngredient = selectedProcessIngredient,
-                        inventoryItems = inventoryItems
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun RecipesTabContent(
-    onViewRecipes: () -> Unit,
-    onViewPantry: () -> Unit,
-    session0: CookingSession?,
-    session1: CookingSession?,
-    bothBusy: Boolean,
-    selectedRecipe: Recipe?,
-    inventoryItems: List<InventoryItem>,
-    cookingLevel: Int,
-    tieredRecipes: List<RecipeTier>,
-    displayedTieredRecipes: List<RecipeTier>,
-    recipeFilters: RecipeFilterState,
-    recipeSort: RecipeSortMode,
-    viewModel: KitchenViewModel
-) {
-    val expandedTierOverrides by viewModel.expandedTierOverrides.collectAsState()
-    Column(modifier = Modifier.fillMaxSize()) {
-
-        // ── Pinned: nav buttons, kilns, recipe detail panel ─────────────────
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-            Spacer(modifier = Modifier.height(12.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onViewRecipes, modifier = Modifier.weight(1f)) { Text("Recipe Book") }
-                OutlinedButton(onClick = onViewPantry, modifier = Modifier.weight(1f)) { Text("Pantry") }
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CookingSlotCard(slot = 0, session = session0, viewModel = viewModel, modifier = Modifier.weight(1f))
-                CookingSlotCard(slot = 1, session = session1, viewModel = viewModel, modifier = Modifier.weight(1f))
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-
-            if (selectedRecipe != null) {
-                val predictedGrade by viewModel.predictedDishGrade.collectAsState()
-                RecipeDetailPanel(
-                    recipe = selectedRecipe,
-                    inventoryItems = inventoryItems,
-                    cookingLevel = cookingLevel,
-                    predictedGrade = predictedGrade,
-                    viewModel = viewModel
-                )
-                if (!bothBusy) {
-                    val freeSlot = if (session0 == null) 0 else 1
-                    Button(
-                        onClick = { viewModel.startCooking(freeSlot) },
-                        enabled = viewModel.canCook(selectedRecipe, inventoryItems),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Start Cooking")
-                    }
-                }
-            } else {
-                Text(
-                    "Select a recipe below to see details.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-        }
-
-        HorizontalDivider()
-
-        // ── Scrolls independently: tier quick-jump, filters, sort, recipe list ──
-        val listScrollState = rememberScrollState()
-        val tierPositions = remember { mutableStateMapOf<String, Int>() }
-
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(listScrollState)
-                .padding(horizontal = 16.dp)
-        ) {
-            Spacer(modifier = Modifier.height(12.dp))
-
-            if (tieredRecipes.isNotEmpty()) {
-                Text("Jump to tier", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(modifier = Modifier.height(4.dp))
-                var pendingJumpTarget by remember { mutableStateOf<String?>(null) }
-                LaunchedEffect(pendingJumpTarget, tierPositions[pendingJumpTarget]) {
-                    val target = pendingJumpTarget ?: return@LaunchedEffect
-                    tierPositions[target]?.let { y -> listScrollState.animateScrollTo(y) }
-                    pendingJumpTarget = null
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    tieredRecipes.forEach { tier ->
-                        AssistChip(
-                            onClick = {
-                                viewModel.expandTierOnly(tier.label, tieredRecipes.map { it.label })
-                                pendingJumpTarget = tier.label
-                            },
-                            label = { Text(tier.label, style = MaterialTheme.typography.labelSmall) }
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text("Filter", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(modifier = Modifier.height(4.dp))
-                FilterChip(
-                    selected = recipeFilters.cookableOnly,
-                    onClick = { viewModel.setRecipeFilters(recipeFilters.copy(cookableOnly = !recipeFilters.cookableOnly)) },
-                    label = { Text("Cookable now", style = MaterialTheme.typography.labelSmall) }
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                FilterChipRow(
-                    options = listOf("food" to "Food", "draught" to "Draught"),
-                    selected = recipeFilters.classFilter,
-                    onToggle = { key -> viewModel.setRecipeFilters(recipeFilters.copy(classFilter = toggledSet(recipeFilters.classFilter, key))) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                FilterChipRow(
-                    options = listOf("mig" to "Might", "agi" to "Agility", "vit" to "Vitality", "wil" to "Will"),
-                    selected = recipeFilters.statFilter,
-                    onToggle = { key -> viewModel.setRecipeFilters(recipeFilters.copy(statFilter = toggledSet(recipeFilters.statFilter, key))) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text("Sort", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(modifier = Modifier.height(4.dp))
-                SortSelector(
-                    options = listOf(
-                        RecipeSortMode.TIER to "By Tier",
-                        RecipeSortMode.ALPHABETICAL to "Alphabetical",
-                        RecipeSortMode.LEVEL to "By Level"
-                    ),
-                    selectedOption = recipeSort,
-                    onSelect = { viewModel.setRecipeSort(it) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-
-            Text("Select a Recipe", style = MaterialTheme.typography.titleSmall)
-            Spacer(modifier = Modifier.height(8.dp))
-
-            if (tieredRecipes.isEmpty()) {
-                Text(
-                    "No recipes unlocked yet. Find a Grimoire to unlock the next tier.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else if (displayedTieredRecipes.all { it.recipes.isEmpty() }) {
-                Text(
-                    "No recipes match the current filters.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                displayedTieredRecipes.forEach { tier ->
-                    val isUnlocked = cookingLevel >= tier.minLevel
-                    val isExpanded = expandedStateFor(expandedTierOverrides, tier.label, isUnlocked)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .onGloballyPositioned { coords -> tierPositions[tier.label] = coords.positionInParent().y.roundToInt() }
-                            .clickable { viewModel.toggleTierExpanded(tier.label, isUnlocked) },
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            (if (isExpanded) "▾ " else "▸ ") + tier.label,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (isUnlocked) MaterialTheme.colorScheme.onSurface
-                                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.weight(1f)
-                        )
-                        if (!isUnlocked) {
-                            Text(
-                                "Reach Lv ${tier.minLevel}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    if (isExpanded) {
-                        Spacer(modifier = Modifier.height(6.dp))
-                        tier.recipes.forEach { recipe ->
-                            val canCook = isUnlocked && !bothBusy && viewModel.canCook(recipe, inventoryItems)
-                            RecipeRow(
-                                recipe = recipe,
-                                canCook = canCook,
-                                isSelected = recipe.id == selectedRecipe?.id,
-                                isLocked = !isUnlocked,
-                                onClick = { if (isUnlocked) viewModel.selectRecipe(recipe) }
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                        }
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-    }
-}
-
-@Composable
-private fun RecipeRow(
-    recipe: Recipe,
-    canCook: Boolean,
-    isSelected: Boolean,
-    isLocked: Boolean = false,
-    onClick: () -> Unit
-) {
-    Card(
-        onClick = onClick,
-        border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+    Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .alpha(if (isLocked) 0.4f else 1f),
-        colors = CardDefaults.cardColors(
-            containerColor = if (canCook && !isLocked) MaterialTheme.colorScheme.surface
-                            else MaterialTheme.colorScheme.surfaceVariant
-        )
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp)
     ) {
-        val stat = recipe.primaryStat
-        val hazard = recipe.hazardEffect
-        val statTag = when {
-            recipe.penalty && stat != null ->
-                when (stat) { "mig"->"−M"; "agi"->"−A"; "vit"->"−V"; "wil"->"−W"; else->"−" }
-            stat != null ->
-                when (stat) { "mig"->"M"; "agi"->"A"; "vit"->"V"; "wil"->"W"; else->stat }
-            hazard != null ->
-                when (hazard) { "potency"->"P"; "hale"->"H"; "warmth"->"Warm"; "radiance"->"R"; "alert"->"Alt"; else->hazard }
-            else -> ""
+        Text("Kitchen", style = MaterialTheme.typography.headlineMedium)
+        Spacer(modifier = Modifier.height(4.dp))
+        KitchenXpBar(level = cookingXp.level, earned = cookingXp.earned, needed = cookingXp.needed)
+        Spacer(modifier = Modifier.height(12.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onViewRecipes, modifier = Modifier.weight(1f)) { Text("Recipe Book") }
+            OutlinedButton(onClick = onViewPantry, modifier = Modifier.weight(1f)) { Text("Pantry") }
         }
-        val isDraught = hazard != null
-        val tagColor = when {
-            recipe.penalty -> MaterialTheme.colorScheme.error
-            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        Spacer(modifier = Modifier.height(12.dp))
+        // The name of a new dish is the reward, so it waits until the pot is done.
+        val nameOnFire = { id: String -> viewModel.nameWhileCooking(id, knownDishes) }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CookingSlotCard("Fire 1", session0, nameOnFire, Modifier.weight(1f))
+            CookingSlotCard("Fire 2", session1, nameOnFire, Modifier.weight(1f))
         }
-        Row(modifier = Modifier.padding(12.dp)) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    recipe.name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (!isLocked && canCook) MaterialTheme.colorScheme.onSurface
-                            else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (statTag.isNotEmpty()) {
-                    Text(
-                        statTag,
-                        style = if (isDraught) MaterialTheme.typography.labelSmall.copy(fontStyle = FontStyle.Italic)
-                                else MaterialTheme.typography.labelSmall,
-                        color = tagColor
-                    )
-                }
-            }
-            Text(
-                when {
-                    isLocked -> "🔒"
-                    canCook -> "✓"
-                    else -> "✗"
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = when {
-                    isLocked -> MaterialTheme.colorScheme.onSurfaceVariant
-                    canCook -> MaterialTheme.colorScheme.primary
-                    else -> MaterialTheme.colorScheme.error
-                }
+
+        val current = pot ?: return@Column
+        KitchenHeading("Dishes you know")
+        ChoiceChips(
+            options = knownDishes,
+            label = { it.name },
+            isSelected = { (current.guess as? PotGuess.Known)?.dish == it },
+            onSelect = viewModel::chooseDish
+        )
+        KitchenHeading("Lead with")
+        ChoiceChips(
+            options = viewModel.leads,
+            label = { it.name },
+            isSelected = { it.id == current.choice.lead },
+            onSelect = { viewModel.chooseLead(it.id) }
+        )
+        KitchenHeading("Add a staple")
+        ChoiceChips(
+            options = viewModel.staples,
+            label = { it.name },
+            isSelected = { it.id == current.choice.staple },
+            onSelect = { viewModel.chooseStaple(it.id) }
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        PotCard(
+            pot = current,
+            hasFreeFire = session0 == null || session1 == null,
+            ingredientName = viewModel::ingredientName,
+            onGrade = viewModel::chooseGrade,
+            onCook = viewModel::startCooking
+        )
+    }
+}
+
+@Composable
+private fun KitchenHeading(text: String) {
+    Spacer(modifier = Modifier.height(16.dp))
+    Text(text, style = MaterialTheme.typography.titleSmall)
+    Spacer(modifier = Modifier.height(4.dp))
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun <T> ChoiceChips(
+    options: List<T>,
+    label: (T) -> String,
+    isSelected: (T) -> Boolean,
+    onSelect: (T) -> Unit
+) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { option ->
+            FilterChip(
+                selected = isSelected(option),
+                onClick = { onSelect(option) },
+                label = { Text(label(option)) }
             )
         }
     }
 }
 
 @Composable
-private fun RecipeDetailPanel(
-    recipe: Recipe,
-    inventoryItems: List<InventoryItem>,
-    cookingLevel: Int,
-    predictedGrade: Pair<Grade, Boolean>?,
-    viewModel: KitchenViewModel
+private fun PotCard(
+    pot: PotState,
+    hasFreeFire: Boolean,
+    ingredientName: (String) -> String,
+    onGrade: (String, Grade) -> Unit,
+    onCook: () -> Unit
 ) {
-    val selectedGrades by viewModel.selectedIngredientGrades.collectAsState()
-
-    val statName: String? = when (recipe.primaryStat) {
-        "mig" -> "Might"; "agi" -> "Agility"
-        "vit" -> "Vitality"; "wil" -> "Will"
-        else -> recipe.primaryStat
-    }
-    val currentRank = recipe.rankAt(recipe.resolvedRankOrdinal(cookingLevel))
-    val gradeToUse = predictedGrade?.first ?: Grade.FINE
-    val scaledBoost = (currentRank.primaryBoost * gradeMultiplier(gradeToUse)).roundToInt()
-    val hazard = recipe.hazardEffect
-    val effectLine = when {
-        recipe.penalty && statName != null -> "$statName $scaledBoost"
-        recipe.primaryStat != null && statName != null -> "$statName +$scaledBoost"
-        hazard != null -> when (hazard) {
-            "warmth" -> "Warmth (cold resist)"
-            "alert" -> "Alert (fatigue resist)"
-            "hale" -> "Hale (disease resist)"
-            "potency" -> "Potency (armor penetration)"
-            "radiance" -> "Radiance (shadow resist)"
-            else -> hazard
-        }
-        else -> "Sustaining"
-    }
-
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
-            Text(
-                recipe.rankedDisplayName(recipe.resolvedRankOrdinal(cookingLevel)),
-                style = MaterialTheme.typography.titleSmall
-            )
-            Text(recipe.description, style = MaterialTheme.typography.bodySmall)
+            PotGuessText(pot.guess)
             Spacer(modifier = Modifier.height(8.dp))
+            pot.lines.forEach { line ->
+                PotLineRow(line, ingredientName(line.id), onGrade = { onGrade(line.id, it) })
+            }
             Text(
-                effectLine,
-                style = MaterialTheme.typography.labelMedium,
-                color = if (recipe.penalty) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                "${ingredientName(pot.choice.staple)}, always in stock",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-
-            if (predictedGrade != null) {
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "Predicted: ",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    GradeBadge(predictedGrade.first.ordinal)
-                    if (predictedGrade.second) {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            "Cook Lv caps this",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-
             Spacer(modifier = Modifier.height(8.dp))
-            Text("Ingredients:", style = MaterialTheme.typography.labelMedium)
-            recipe.ingredients.forEach { ing ->
-                val name = viewModel.ingredientName(ing.id)
-                val isHero = ing.id == recipe.heroIngredient
-                val chosenGrade = selectedGrades[ing.id] ?: 0
-                val availableGrades = Grade.entries.filter { g ->
-                    (inventoryItems.find { it.ingredientId == ing.id && it.grade == g.ordinal }?.quantity ?: 0) >= ing.qty
-                }
-                val have = inventoryItems.filter { it.ingredientId == ing.id }.sumOf { it.quantity }
-
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        if (isHero) "★ $name  $have/${ing.qty}"
-                        else "• $name  $have/${ing.qty}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (have >= ing.qty) MaterialTheme.colorScheme.onSurface
-                                else MaterialTheme.colorScheme.error,
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (isHero) {
-                        Text(
-                            "hero",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+            if (pot.hasEverything) PotQualityRow(pot)
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(
+                onClick = onCook,
+                enabled = pot.hasEverything && hasFreeFire,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    when {
+                        !pot.hasEverything -> "Not enough ingredients"
+                        !hasFreeFire -> "Both fires are busy"
+                        else -> "Cook $SERVINGS_PER_POT servings"
                     }
-                }
-                if (availableGrades.size > 1) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        availableGrades.forEach { g ->
-                            FilterChip(
-                                selected = chosenGrade == g.ordinal,
-                                onClick = { viewModel.setIngredientGrade(ing.id, g.ordinal) },
-                                label = { Text(g.displayName, style = MaterialTheme.typography.labelSmall) }
-                            )
-                        }
-                    }
-                } else if (availableGrades.size == 1) {
-                    GradeBadge(availableGrades.first().ordinal)
-                }
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun PotGuessText(guess: PotGuess) {
+    val (title, text) = when (guess) {
+        is PotGuess.Known -> guess.dish.name to guess.dish.description
+        is PotGuess.Plain -> guess.supper.name to (guess.hint ?: guess.supper.description)
+        PotGuess.Untried -> "Something new" to "You haven't tried this yet. At worst it makes a plain supper."
+    }
+    Text(title, style = MaterialTheme.typography.titleSmall)
+    Text(text, style = MaterialTheme.typography.bodySmall)
+    val dish = when (guess) {
+        is PotGuess.Known -> guess.dish
+        is PotGuess.Plain -> guess.supper
+        PotGuess.Untried -> return
+    }
+    Text(
+        dishEffect(dish),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.primary
+    )
+}
+
+/** "Raises Might". The amount depends on quality, so it's shown on the finished plate. */
+internal fun dishEffect(dish: Recipe): String = when (dish.primaryStat) {
+    "mig" -> "Raises Might"
+    "agi" -> "Raises Agility"
+    "vit" -> "Raises Vitality"
+    "wil" -> "Raises Will"
+    else -> ""
+}
+
+@Composable
+internal fun PotLineRow(line: PotLine, name: String, onGrade: (Grade) -> Unit) {
+    Text(
+        "$name  ${line.have}/${line.need}",
+        style = MaterialTheme.typography.bodySmall,
+        color = if (line.isEnough) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error
+    )
+    if (line.choices.size > 1) {
+        ChoiceChips(
+            options = line.choices,
+            label = { it.displayName },
+            isSelected = { it == line.chosen },
+            onSelect = onGrade
+        )
+    } else if (line.isEnough) {
+        val chosen = line.chosen
+        if (chosen != null) GradeBadge(chosen.ordinal)
+        else Text("Mixed. Counts as the worst of them.", style = MaterialTheme.typography.labelSmall)
+    }
+    Spacer(modifier = Modifier.height(4.dp))
+}
+
+@Composable
+private fun PotQualityRow(pot: PotState) {
+    // Saying the exact quality of an untried pot would give away whether it's a real dish.
+    if (pot.guess == PotGuess.Untried) return
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Will come out ", style = MaterialTheme.typography.labelMedium)
+        GradeBadge(pot.quality.grade.ordinal)
+        if (pot.quality.isCapped) {
+            Text(
+                "  Your cooking level holds this back",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
 
 @Composable
 private fun CookingSlotCard(
-    slot: Int,
+    label: String,
     session: CookingSession?,
-    viewModel: KitchenViewModel,
+    recipeName: (String) -> String,
     modifier: Modifier = Modifier
 ) {
-    val slotLabel = if (slot == 0) "Kiln 1" else "Kiln 2"
-    if (session != null) {
-        var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-        LaunchedEffect(session.startedAtMs) {
-            while (true) { now = System.currentTimeMillis(); delay(1000L) }
-        }
-        val remaining = maxOf(0L, session.startedAtMs + session.durationMs - now)
-        val recipeName = viewModel.recipes.find { it.id == session.recipeId }?.name ?: session.recipeId
-        Card(
-            modifier = modifier,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-        ) {
-            Column(modifier = Modifier.padding(10.dp)) {
-                Text(slotLabel, style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(recipeName, style = MaterialTheme.typography.bodySmall, maxLines = 1)
-                Text(formatMs(remaining), style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary)
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(
+            containerColor = if (session != null) MaterialTheme.colorScheme.secondaryContainer
+                             else MaterialTheme.colorScheme.surfaceVariant
+        )
+    ) {
+        Column(modifier = Modifier.padding(10.dp)) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (session == null) {
+                Text(
+                    "Open",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                return@Column
             }
-        }
-    } else {
-        Card(
-            modifier = modifier,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-        ) {
-            Column(modifier = Modifier.padding(10.dp)) {
-                Text(slotLabel, style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Open", style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+            LaunchedEffect(session.startedAtMs) {
+                while (true) { now = System.currentTimeMillis(); delay(1000L) }
             }
+            Text(recipeName(session.recipeId), style = MaterialTheme.typography.bodySmall, maxLines = 1)
+            Text(
+                formatMs(maxOf(0L, session.startedAtMs + session.durationMs - now)),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
         }
     }
 }
 
 @Composable
 private fun KitchenXpBar(level: Int, earned: Int, needed: Int) {
-    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             "Cooking lv$level",
             style = MaterialTheme.typography.labelSmall,
@@ -598,146 +309,4 @@ private fun KitchenXpBar(level: Int, earned: Int, needed: Int) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
-}
-
-@Composable
-private fun ProcessPanel(
-    viewModel: KitchenViewModel,
-    processSlot: GrowingSlot?,
-    processIngredients: List<Ingredient>,
-    selectedProcessIngredient: Ingredient?,
-    inventoryItems: List<InventoryItem>
-) {
-    when {
-        processSlot?.pendingResultJson != null -> {
-            val ingredientName = viewModel.ingredientName(processSlot.ingredientId ?: "")
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-            ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text("Preparation complete", style = MaterialTheme.typography.titleSmall)
-                    Text(ingredientName, style = MaterialTheme.typography.bodyMedium)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Button(onClick = { viewModel.collectProcess() }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Collect")
-                    }
-                }
-            }
-        }
-        processSlot != null -> {
-            val ingredientName = viewModel.ingredientName(processSlot.ingredientId ?: "")
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-            ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text("Preparing: $ingredientName", style = MaterialTheme.typography.titleSmall)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        ProcessTimer(startedAtMs = processSlot.plantedAtMs, durationMs = processSlot.durationMs)
-                        Text(
-                            " remaining",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
-        else -> {
-            if (processIngredients.isEmpty()) {
-                Text(
-                    "No processable items available. Gather raw ingredients first.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                Text("Select an item to prepare:", style = MaterialTheme.typography.titleSmall)
-                Spacer(modifier = Modifier.height(8.dp))
-                processIngredients.forEach { ingredient ->
-                    val canDo = viewModel.canProcess(ingredient, inventoryItems)
-                    val isSelected = ingredient.id == selectedProcessIngredient?.id
-                    ProcessItemRow(
-                        ingredient = ingredient,
-                        canProcess = canDo,
-                        isSelected = isSelected,
-                        inventoryItems = inventoryItems,
-                        viewModel = viewModel,
-                        onClick = { viewModel.selectProcessIngredient(if (isSelected) null else ingredient) }
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                }
-                if (selectedProcessIngredient != null) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Button(
-                        onClick = { viewModel.startProcess(selectedProcessIngredient) },
-                        enabled = viewModel.canProcess(selectedProcessIngredient, inventoryItems),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Start Preparing")
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProcessItemRow(
-    ingredient: Ingredient,
-    canProcess: Boolean,
-    isSelected: Boolean,
-    inventoryItems: List<InventoryItem>,
-    viewModel: KitchenViewModel,
-    onClick: () -> Unit
-) {
-    val qtyMap = remember(inventoryItems) {
-        inventoryItems.groupBy { it.ingredientId }.mapValues { (_, rows) -> rows.sumOf { it.quantity } }
-    }
-    Card(
-        onClick = onClick,
-        border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = if (canProcess) MaterialTheme.colorScheme.surface
-                            else MaterialTheme.colorScheme.surfaceVariant
-        )
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    ingredient.name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f)
-                )
-                Text(
-                    ingredient.processType?.replaceFirstChar { it.uppercase() } ?: "",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            ingredient.processInputs?.forEach { input ->
-                val have = qtyMap[input.id] ?: 0
-                val name = viewModel.ingredientName(input.id)
-                Text(
-                    "• $name  $have/${input.qty}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (have >= input.qty) MaterialTheme.colorScheme.onSurface
-                            else MaterialTheme.colorScheme.error
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProcessTimer(startedAtMs: Long, durationMs: Long) {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(startedAtMs) { while (true) { now = System.currentTimeMillis(); delay(1000L) } }
-    val remaining = maxOf(0L, startedAtMs + durationMs - now)
-    Text(
-        formatMs(remaining),
-        style = MaterialTheme.typography.headlineSmall,
-        color = MaterialTheme.colorScheme.primary
-    )
 }
