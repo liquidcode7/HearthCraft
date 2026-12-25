@@ -7,12 +7,35 @@
 
 ## Current Status — 25 December 2026
 
-**Phase:** the redesign. The audit (Phase 0), documents (Phase 1), bug-fix pass, simulator (Phase 3) and new ingredients and recipes (Phase 2) are done.
-**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Foraging, the garden, fights and healing still use the older rules, pointed at the new food. Food gives a percentage of the eater's stat, up to a cap. The database is at version 26, and old saves are wiped.
-**Known problems:** the balance is unchecked on purpose until the big changes are in, and the Wolf-Master still can't be beaten at his level. That keeps healing locked, so the 2-hour rest stays until Phase 7. The Market can't be reached. Nothing since the July game has run on a phone or emulator.
-**Next:** food and stats (Phase 4), once Wes says go. The full order is in `docs/roadmap.md`.
+**Phase:** the redesign. Phases 0 to 4 are done: audit, documents, bug fixes, simulator, new ingredients and recipes, and food and stats.
+**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. Foraging, the garden and healing still use the older rules. The database is at version 27, and old saves are wiped.
+**Known problems:** the Keeper's meal decides most fights and the other three matter much less. A band without its Captain never wins, so short-handed missions (Phase 6) need their own tuning. The Market can't be reached. Nothing since the July game has run on a phone or emulator.
+**Next:** Phase 5, once Wes says go. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 28 — 25 December 2026
+**Food and stats**
+
+**What was built:**
+- A dish raises a stat by 30% (Crude) to 55% (Pristine), counting only the first 7 points of it. Recipe Rank and food tiers are gone.
+- A new cook can make Fine. Superb opens at cook level 5 and Pristine at 9. Each new zone starts out quick to level in again.
+- Might softens hits, Agility dodges some, and Fate only decides streaks. Neither Might nor Agility helps against a steady drain.
+- The Captain has equal Might and Will. While he stands, the others hit 15% harder at the start, more with Might. The fight screen says when he's down, and the report says what he added.
+- His healing is four times stronger than it was. Before, it was too small to notice.
+- The Journal only describes effects that exist.
+
+**Retuned:** all six Bree-land fights, by enemy health, hits and drain. With the best plan I found, Fine wins 66 to 79% and Pristine 92 to 93%. Going hungry wins 0%. Before the retune, the first two fights were won with almost any food and the Wolf-Master was never beaten.
+
+**Found:** swapping the Keeper's Will meal for a Vitality one drops wins from about 75% to 5%. Swapping anyone else's costs a few points, or about 15 for the Captain. The fight types in Phase 6 may fix this.
+
+**Decided by Wes:** nothing new. The size of the cap, toughness, dodge and the Captain's heal are my first guesses.
+
+**Tests removed because their rule is gone:** ranks, tiers, the second copy of the quality rules, and the old damage formulas.
+
+**Not tested:** anything on a phone or emulator.
 
 ---
 

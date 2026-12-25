@@ -12,6 +12,7 @@ data class BandMember(
     val quirkNote: String,
     val role: String = "",
     val fighterBuild: String? = null,   // "ranged" or "melee" when the player chooses between two Fighters
+    val baseHealth: Int = 30,           // health before Vitality adds to it
     val startingMight: Int = 2,
     val startingAgility: Int = 2,
     val startingVitality: Int = 3,

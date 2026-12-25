@@ -32,7 +32,7 @@ import com.liquidcode7.hearthcraft.data.db.dao.SeedStockDao
         EncounterTicks::class,
         HohCookingSession::class,
     ],
-    version = 26,
+    version = 27,
     exportSchema = true
 )
 abstract class HearthCraftDatabase : RoomDatabase() {

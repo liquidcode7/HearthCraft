@@ -19,6 +19,8 @@ data class CombatReport(
     val dpsJson: String = "",     // "memberId:damage,..." for all members
     val healJson: String = "",    // "memberId:healing,..." (keeper only populated)
     val keeperHealUptime: Int = 0, // keeperHealTicks / totalTicks * 100 as Int
+    val presenceDamage: Float = 0f, // damage the others did only because the Captain stood with them
+    val captainDownSec: Int = 0,
     val moneyGranted: Int = 0,
     val ingredientsGrantedJson: String = "", // "ingredientId:qty,ingredientId:qty,..."
     val grimoireIdsGrantedJson: String = "", // comma-separated, usually empty

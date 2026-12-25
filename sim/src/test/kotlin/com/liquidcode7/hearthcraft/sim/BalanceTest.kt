@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.sim
 
 import com.liquidcode7.hearthcraft.data.model.Grade
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -39,4 +40,17 @@ class BalanceTest {
     @Test
     fun `a stronger draught helps against the goblins' armor`() =
         assertNeverDrops("A stronger draught", listOf(0f, 45f, 65f).map { winRate("greycloaks_goblins", 5, Grade.COMMON, it) })
+
+    @Test
+    fun `over a fight the Keeper and Captain do about 75 to the Fighter's 100, and the Warden 35`() {
+        for (build in listOf("ranged", "melee")) {
+            // Hits soft enough that nobody goes down, so this measures damage and nothing else.
+            val setup = FightSetup("greycloaks_wolves", level = 1, fighterBuild = build, changes = EnemyChanges(drain = 1f, spike = 5f))
+            val damage = runMany(prepare(realData, setup), 200, seed = 0).members.associate { it.role to it.avgDamage }
+            fun share(role: String) = 100f * damage.getValue(role) / damage.getValue("fighter")
+            assertEquals(75f, share("keeper"), 3f)
+            assertEquals(75f, share("captain"), 3f)
+            assertEquals(35f, share("warden"), 3f)
+        }
+    }
 }

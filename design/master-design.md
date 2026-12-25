@@ -135,6 +135,8 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 
 **[PROPOSED]** Damage targets, with the Fighter at 100: Keeper 75, Captain 75, Warden 35.
 
+**Numbers in the game now** (first guesses, set in Phase 4): 5 Might takes about 8% off a hit. 5 Agility avoids about 1 hit in 7. Both keep growing but slow down as they rise. Each Fighter's damage comes only from their own stat. Mira's base health is 24 and everyone else's is 30, before Vitality adds to it.
+
 ### Fate and streaks
 
 **[PROPOSED]** Kept from the old design:
@@ -161,7 +163,7 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - **Even stats:** equal starting Might and Will, growing at the same rate.
 - **Presence:** while he is standing, the other three hit harder (start at 15%) and resist dread better. It is always on. Might makes it stronger.
 - **When he falls, it stops at once,** and the fight screen and battle report say so. The report also shows how much his presence added.
-- **Healing:** every so often he goes to whoever is worst off. If they have an ailment, he lifts it for a while. If nobody has one, he gives a small heal instead. More Will makes both stronger. He helps one person at a time, so draughts still matter. Build this from his existing heal, which fires every 12 ticks.
+- **Healing:** every so often he goes to whoever is worst off. If they have an ailment, he lifts it for a while. If nobody has one, he gives a small heal instead. More Will makes both stronger. He helps one person at a time, so draughts still matter. Build this from his existing heal, which fires every 12 ticks. (In the game now: only the small heal, 4 health per point of Will. Lifting ailments and resisting dread wait for Phase 6.)
 - **The Keeper heals wounds. The Captain lifts ailments.** Keep those jobs separate.
 - **Short-handed missions:** the player can send the band with someone missing, after a clear warning. Without this, nobody ever feels his absence.
 

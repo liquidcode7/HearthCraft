@@ -89,4 +89,21 @@ class MissionsScreenTest {
             buildCombatNarrative(r, totalWounds = 5)
         )
     }
+
+    @Test
+    fun `the report says how much the Captain's presence added`() {
+        val line = presenceLine(report("VICTORY", 600).copy(presenceDamage = 4210.7f))
+        assertEquals("The Captain's presence added 4210 damage to the others.", line)
+    }
+
+    @Test
+    fun `the report says when his presence stopped`() {
+        val line = presenceLine(report("DEFEAT", 600).copy(presenceDamage = 900f, captainDownSec = 130))
+        assertEquals("The Captain's presence added 900 damage to the others. It stopped while he was down, for 2m 10s.", line)
+    }
+
+    @Test
+    fun `nothing is said when he wasn't there`() {
+        assertEquals(null, presenceLine(report("VICTORY", 600)))
+    }
 }

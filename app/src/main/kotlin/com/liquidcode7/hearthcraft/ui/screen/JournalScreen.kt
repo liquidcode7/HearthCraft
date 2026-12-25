@@ -81,11 +81,12 @@ fun JournalScreen(
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     listOf(
-                        "Vitality (VIT)" to "Endurance and staying power. Higher VIT lets the band survive longer engagements.",
-                        "Might (MGT)" to "Raw strength. Determines how hard each strike lands.",
-                        "Agility (AGI)" to "Speed and precision. Improves evasion and hit rate under pressure.",
-                        "Will (WIL)" to "Mental fortitude. Resists fear, shadow, and the weight of long campaigns.",
-                        "Fate (FAT)" to "Resilience against the unseen. Reduces the chance of grievous wounds and sudden death."
+                        "Might (MGT)" to "Every hit hurts a little less. The Warden, the Captain and a melee Fighter strike harder with it.",
+                        "Agility (AGI)" to "A chance to avoid a hit completely. A ranged Fighter strikes harder with it.",
+                        "Vitality (VIT)" to "More health. The surest way to last longer, and the only one that helps against a steady drain.",
+                        "Will (WIL)" to "The Keeper's magic and healing, and the Captain's Light and healing hands. Others get little from it for now.",
+                        "Fate (FAT)" to "How often someone goes on a streak: a few seconds where everything they do is half again as strong. No food raises it.",
+                        "The Captain's presence" to "While he stands, the others hit harder. His Might makes it stronger. It stops the moment he falls."
                     ).forEach { (stat, desc) ->
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(stat, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
@@ -96,7 +97,7 @@ fun JournalScreen(
 
             // ── Food effects ──────────────────────────────────────────────
             Spacer(modifier = Modifier.height(20.dp))
-            JournalSection("Food Effects")
+            JournalSection("Food")
             Spacer(modifier = Modifier.height(8.dp))
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -104,17 +105,10 @@ fun JournalScreen(
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     listOf(
-                        "Healing"      to "Closes wounds of all kinds. Works on wounded members.",
-                        "Deep Healing" to "Treats grievous wounds. Required for the worst injuries.",
-                        "Might"        to "Raises combat effectiveness. Scales with cooking level.",
-                        "Agility"      to "Improves hit rate and evasion.",
-                        "Vitality"     to "Increases endurance. Affects how long the band lasts.",
-                        "Will"         to "Resists fear, shadow, and dark magic.",
-                        "Warmth"       to "Resists cold and bitter conditions on the march.",
-                        "Radiance"     to "Wards against shadow and evil influence.",
-                        "Alert"        to "Resists fatigue. Useful on long expeditions.",
-                        "Potency"      to "Penetrates heavy armor. Effective against armored foes.",
-                        "Hale"         to "Resists disease and infection during extended campaigns."
+                        "Meals" to "A meal raises one of the eater's stats by a percentage, so it does most for someone already strong in it.",
+                        "Quality" to "Better cooking gives a bigger percentage: 30% for Crude, 40% for Fine, 55% for Pristine.",
+                        "Bree-land food" to "Only the first 7 points of a stat count. A band that outgrows Bree-land needs food from further off.",
+                        "Potency" to "A draught that cuts through armor. Armor only stops physical damage."
                     ).forEach { (effect, desc) ->
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(effect, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)

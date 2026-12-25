@@ -7,10 +7,10 @@
     "personality": "Descended from the old chieftains. Has led this company for twenty years and knows every one of them the way you know kin — their tells, their limits, what they need before they know they need it. Speaks little among strangers. Among his own, he is warmer than he appears.",
     "foodPreference": "earthy",
     "quirkNote": "Food that grounds you. He eats the same way he leads — nothing wasted, everything deliberate.",
-    "startingMight": 3,
+    "startingMight": 4,
     "startingAgility": 2,
     "startingVitality": 4,
-    "startingWill": 5,
+    "startingWill": 4,
     "startingFate": 4
   },
   {
@@ -22,6 +22,7 @@
     "personality": "Grew up in this company — she has known Aldric since she was small. There is a quiet certainty to her that comes not from arrogance but from having always known what she was and why. She notices what others miss and files it away. Shares what matters, when it matters.",
     "foodPreference": "light",
     "quirkNote": "Light before a hunt. She's been saying it since she was twelve and the others have stopped arguing.",
+    "baseHealth": 24,
     "startingMight": 3,
     "startingAgility": 5,
     "startingVitality": 3,

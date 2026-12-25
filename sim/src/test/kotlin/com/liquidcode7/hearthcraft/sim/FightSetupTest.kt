@@ -40,7 +40,7 @@ class FightSetupTest {
         val melee = party(wolves.copy(fighterBuild = "melee"))
         assertEquals(listOf("mira"), ranged.filter { it.role == "fighter" }.map { it.id })
         assertEquals(listOf("melee_fighter"), melee.filter { it.role == "fighter" }.map { it.id })
-        assertEquals(ranged[1].copy(id = "melee_fighter", might = ranged[1].agility, agility = ranged[1].might), melee[1])
+        assertEquals(ranged[1].copy(id = "melee_fighter", might = ranged[1].agility, agility = ranged[1].might, baseHealth = 30f), melee[1])
         assertEquals(ranged - ranged[1], melee - melee[1])
     }
 

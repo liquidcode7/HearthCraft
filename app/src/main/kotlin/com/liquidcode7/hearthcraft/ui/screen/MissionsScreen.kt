@@ -533,6 +533,14 @@ private fun BattleInProgressCard(
                         }
                     }
                 }
+                val captain = members.find { it.role.lowercase() == "captain" }
+                if (captain != null && snapshot.memberHp[captain.memberId] == 0f) {
+                    Text(
+                        "${captain.name} is down. Without him, the others hit softer.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // ── Live Damage & Healing ─────────────────────────────────────
@@ -666,9 +674,7 @@ private fun CombatReportCard(
         "DEFEAT"   -> MaterialTheme.colorScheme.errorContainer to "Fallen"
         else       -> MaterialTheme.colorScheme.secondaryContainer to "No Result"
     }
-    val minutesFought = report.endedAtSec / 60
-    val secondsFought = report.endedAtSec % 60
-    val fightDuration = if (minutesFought > 0) "${minutesFought}m ${secondsFought}s" else "${secondsFought}s"
+    val fightDuration = minutesAndSeconds(report.endedAtSec)
 
     // Parse DPS and heal maps for the bar chart.
     val dpsMap: Map<String, Float> = remember(report.dpsJson) {
@@ -733,6 +739,11 @@ private fun CombatReportCard(
                         Text(dmg.toInt().toString(), style = MaterialTheme.typography.labelSmall)
                     }
                 }
+            }
+
+            presenceLine(report)?.let { line ->
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(line, style = MaterialTheme.typography.bodySmall)
             }
 
             // ── Keeper healing uptime ─────────────────────────────────────────
@@ -819,6 +830,16 @@ private fun CombatReportCard(
             }
         }
     }
+}
+
+private fun minutesAndSeconds(sec: Int): String = if (sec >= 60) "${sec / 60}m ${sec % 60}s" else "${sec}s"
+
+/** What the Captain gave the others, and what losing him cost. Null when he wasn't there. */
+internal fun presenceLine(report: CombatReport): String? {
+    if (report.presenceDamage <= 0f) return null
+    val added = "The Captain's presence added ${report.presenceDamage.toInt()} damage to the others."
+    if (report.captainDownSec == 0) return added
+    return "$added It stopped while he was down, for ${minutesAndSeconds(report.captainDownSec)}."
 }
 
 internal fun buildCombatNarrative(report: CombatReport, totalWounds: Int): String {

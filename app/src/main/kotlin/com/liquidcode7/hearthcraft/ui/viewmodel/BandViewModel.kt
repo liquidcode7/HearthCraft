@@ -252,7 +252,9 @@ class BandViewModel @Inject constructor(
                 createdAtMs              = System.currentTimeMillis(),
                 dpsJson                  = result.damageByMember.entries.joinToString(",") { "${it.key}:${it.value}" },
                 healJson                 = result.healingByMember.entries.joinToString(",") { "${it.key}:${it.value}" },
-                keeperHealUptime         = keeperUptime
+                keeperHealUptime         = keeperUptime,
+                presenceDamage           = result.presenceDamage,
+                captainDownSec           = result.captainDownSec
             )
 
             // Persist tick snapshots for in-progress health bar replay.

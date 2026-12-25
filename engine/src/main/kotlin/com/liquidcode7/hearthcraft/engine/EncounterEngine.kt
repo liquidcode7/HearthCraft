@@ -12,6 +12,13 @@ private const val RESCUE_CAP   = 5
 private const val WARD_CAP     = 3
 const val GRIEVOUS_WOUNDS      = 5       // knocked down this many times, and they are out for the rest of the fight
 private const val SHIELD_CAP_MUL = 10f   // shield cap = vitality × SHIELD_CAP_MUL — scales with Vitality like morale, so it stays meaningful at high level rather than a flat cap trivialized by growth
+// Toughness, dodge and presence all follow stat / (stat + this number), so they start near
+// zero, keep growing, and can never reach 100%. A bigger number means a weaker effect.
+private const val TOUGHNESS_SCALE = 60f    // 5 Might takes about 8% off a hit
+private const val DODGE_SCALE     = 30f    // 5 Agility avoids about 1 hit in 7
+private const val PRESENCE_SCALE  = 22.7f  // the Captain's starting 4 Might lifts the others by 15%
+private const val BASE_HEALTH     = 30f
+private const val HEALTH_PER_VITALITY = 32f
 private const val JITTER       = 0.10f
 private const val SHADOW_FLOOR = 0.55f   // used when shadow encounters are added (V2)
 private const val SHADOW_RATE  = 0.0011f // per-tick stat drain per point of shadow severity (V2)
@@ -25,13 +32,10 @@ private const val TRIAGE_COOLDOWN = 2      // 1-tick minimum gap between triage 
 private const val GROUP_HEAL_IV   = 5      // ticks between group heals
 private const val GROUP_HEAL_MUL  = 1.5f   // groupHeal per member = keeper.will × GROUP_HEAL_MUL
 
-// Captain burst-heal constants — a minor healing utility layered on top of Captain's DPS,
-// deliberately smaller/rarer than Keeper's kit (not a second healer). A single instant
-// heal on a cooldown rather than a multi-tick HoT — a per-tick trickle this small is
-// imperceptible, so it's delivered as one visible chunk instead. Free: firing this does
-// not consume Captain's DPS action for the tick.
+// The Captain's healing: one small burst on whoever is worst off, on top of his fighting.
+// Deliberately smaller and rarer than the Keeper's.
 private const val CAPTAIN_HEAL_INTERVAL    = 12    // ticks between casts
-private const val CAPTAIN_HEAL_MUL         = 1.0f  // heal = captain.will × CAPTAIN_HEAL_MUL, delivered as a single burst
+private const val CAPTAIN_HEAL_MUL         = 4.0f  // heal = captain.will × this. At the start, about an eighth of someone's health
 private const val CAPTAIN_HEAL_FLASH_TICKS = 5     // ticks the heal badge stays visible after the instant burst (mirrors BLACK_ARROW_FLASH_TICKS/GRACE_FLASH_TICKS — same "one-shot effect, no natural window" precedent)
 
 // Streak constants
@@ -40,11 +44,7 @@ private const val STREAK_REFRACTORY = 20     // ticks before streak can re-trigg
 private const val STREAK_DURATION   = 5      // streak active ticks
 private const val STREAK_MULT       = 1.5f   // DPS/heal multiplier during streak
 
-// Inspiration constants — see master-design.md §6.3. Rare, powerful, per-role.
-// Base rates are deliberately low; the shared Fate formula and 0.35 cap apply
-// to all four. Placeholders pending balance-harness validation.
-private const val FATE_INSP_COEF   = 0.003f // trigger chance += ownFate × this
-private const val FATE_INSP_CAP    = 0.35f  // raised from 0.25 now that Fate is un-cookable
+// Inspirations are rare and powerful, one for each role. Fate has no say in them.
 private const val HORN_BASE        = 0.15f  // crisisEdge is a single-shot trigger (fires once per crisis onset,
                                              // not every tick during it) -- rates need to be much higher than a
                                              // per-tick roll to actually fire more than once in a rare while.
@@ -81,6 +81,7 @@ data class MemberInput(
     val vitality: Float,
     val will: Float,
     val fate: Float,
+    val baseHealth: Float = BASE_HEALTH, // health before Vitality adds to it
     val draughtPotency: Float = 0f,
     val recoveryBuffMult: Float = 1.0f  // post-recovery incoming heal multiplier; 1.0 = no buff
 )
@@ -100,7 +101,9 @@ data class EncounterResult(
     val memberMaxHp: Map<String, Float> = emptyMap(), // memberId → maxHp (static; used by replay UI)
     val snapshots: List<TickSnapshot> = emptyList(),  // per-tick state for in-progress replay
     val inspirationsFired: Map<String, Int> = emptyMap(), // "horn"|"dawn"|"blackArrow"|"grace" → times fired
-    val physFractionByMember: Map<String, Float> = emptyMap() // memberId → post-mitigation physical fraction of damage output (static per fight; complement is the magical fraction)
+    val physFractionByMember: Map<String, Float> = emptyMap(), // memberId → post-mitigation physical fraction of damage output (static per fight; complement is the magical fraction)
+    val presenceDamage: Float = 0f, // how much of the others' damage came from the Captain standing with them
+    val captainDownSec: Int = 0     // how long the others fought on without him
 )
 
 object EncounterEngine {
@@ -196,6 +199,8 @@ object EncounterEngine {
         var boss = stage.resolve.toFloat()
         var rescues = 0
         var wardGuards = 0
+        var presenceDamage = 0f
+        var captainDownSec = 0
 
         // Per-member combat accumulators — surfaced on EncounterResult for the recap UI.
         val damageAcc   = party.associate { it.input.id to 0f }.toMutableMap()
@@ -210,6 +215,9 @@ object EncounterEngine {
         val keeper = party.find { it.input.role == "keeper" }
         val fighter = party.find { it.input.role == "fighter" }
         val captain = party.find { it.input.role == "captain" }
+
+        // What the others' damage is multiplied by. It stops the moment he falls.
+        fun presence(): Float = if (captain != null && captain in standing()) 1f + presenceBonus(captain.input) else 1f
 
         // Keeper HoT state — two independent slots
         data class HoT(val targetId: String, var ticksLeft: Int, val healPerTick: Float)
@@ -285,7 +293,9 @@ object EncounterEngine {
             memberMaxHp = party.associate { it.input.id to it.maxHp },
             snapshots = snapshots,
             inspirationsFired = inspirationCounts.toMap(),
-            physFractionByMember = physFractionByMember
+            physFractionByMember = physFractionByMember,
+            presenceDamage = presenceDamage,
+            captainDownSec = captainDownSec
         )
 
         for (t in 1..stage.durationSec) {
@@ -324,7 +334,8 @@ object EncounterEngine {
                 if (captainHealCooldown <= 0) {
                     val target = standing().minByOrNull { it.hp / it.maxHp }
                     if (target != null) {
-                        val delivered = applyHeal(target, captain.input.will * CAPTAIN_HEAL_MUL * target.recoveryBuffMult)
+                        val streakMult = if ((streaks[captain.input.id]?.active ?: 0) > 0) STREAK_MULT else 1f
+                        val delivered = applyHeal(target, captain.input.will * CAPTAIN_HEAL_MUL * streakMult * target.recoveryBuffMult)
                         healingAcc[captain.input.id] = (healingAcc[captain.input.id] ?: 0f) + delivered
                         captainHealFlashTargetId = target.input.id
                         captainHealFlashTicks = CAPTAIN_HEAL_FLASH_TICKS
@@ -349,14 +360,18 @@ object EncounterEngine {
             // ── DPS against boss (non-keeper) ────────────────────────────────────
             val jMul = 1f + rng.nextFloat() * 2 * JITTER - JITTER
             val dawnDpsMult = if (dawnWindow > 0) DAWN_DPS_MULT else 1f
+            val presenceNow = presence()
+            if (captain != null && captain !in standing()) captainDownSec++
             var nonKeeperDps = 0f
             for (m in standing().filter { it.input.role != "keeper" }) {
                 val s = streaks[m.input.id]
-                val mult = (if (s != null && s.active > 0) STREAK_MULT else 1f) * dawnDpsMult
+                val lift = if (m === captain) 1f else presenceNow
+                val mult = (if (s != null && s.active > 0) STREAK_MULT else 1f) * dawnDpsMult * lift
                 val raw = rawDps(m.input).toFloat() * mult * jMul
                 val physFrac = physicalFraction(m.input)
                 val dmg = raw * physFrac * (1f - effArmor) + raw * (1f - physFrac)
                 nonKeeperDps += dmg
+                presenceDamage += dmg - dmg / lift
                 damageAcc[m.input.id] = (damageAcc[m.input.id] ?: 0f) + dmg
             }
             boss -= nonKeeperDps
@@ -401,7 +416,7 @@ object EncounterEngine {
                 if (hornActive) {
                     // Horn of Gondor: every spike redirects to the Warden regardless of
                     // normal targeting, and he cannot be downed by it during the window.
-                    applyDamage(warden!!, spikeRoll, invulnerable = true)
+                    applyDamage(warden!!, softened(spikeRoll, warden.input), invulnerable = true)
                 } else {
                     val standingList = standing()
                     if (standingList.isNotEmpty()) {
@@ -410,12 +425,15 @@ object EncounterEngine {
                         val wardenCanGuard = warden != null && !warden.grievous && warden.hp > 0 &&
                             warden.input.id != target.input.id && wardGuards < WARD_CAP
 
-                        if (isKeeperTarget && wardenCanGuard && wouldDown(target, spikeRoll)) {
+                        val isDodged = rng.nextFloat() < dodgeChance(target.input)
+                        if (isDodged) {
+                            // Missed completely.
+                        } else if (isKeeperTarget && wardenCanGuard && wouldDown(target, softened(spikeRoll, target.input))) {
                             // Warden intercepts killing blow on Keeper
-                            applyDamage(warden!!, spikeRoll)
+                            applyDamage(warden!!, softened(spikeRoll, warden.input))
                             wardGuards++
                         } else {
-                            applyDamage(target, spikeRoll)
+                            applyDamage(target, softened(spikeRoll, target.input))
                         }
                     }
                 }
@@ -443,7 +461,7 @@ object EncounterEngine {
 
             // Warden — Horn of Gondor. Captain's Red Dawn unlocks it without crisisEdge.
             if (warden != null && !warden.grievous && warden.hp > 0 && !hornFired && (crisisEdge || dawnUnlocked)) {
-                val chance = min(FATE_INSP_CAP, HORN_BASE + warden.input.fate * FATE_INSP_COEF + dawnInspBoost)
+                val chance = HORN_BASE + dawnInspBoost
                 if (rng.nextFloat() < chance) {
                     hornFired = true
                     hornWindow = HORN_DURATION
@@ -453,7 +471,7 @@ object EncounterEngine {
 
             // Captain — Wrath, Ruin, and the Red Dawn.
             if (captain != null && !captain.grievous && captain.hp > 0 && !dawnFired && crisisEdge) {
-                val chance = min(FATE_INSP_CAP, DAWN_BASE + captain.input.fate * FATE_INSP_COEF)
+                val chance = DAWN_BASE
                 if (rng.nextFloat() < chance) {
                     dawnFired = true
                     dawnWindow = DAWN_DURATION
@@ -474,7 +492,7 @@ object EncounterEngine {
                     val timeToKill = if (avgDps > 0f) boss / avgDps else Float.MAX_VALUE
                     if (timeToKill > timeRemaining) {
                         val rise = min(BLACK_ARROW_CAP, max(0f, elapsedFrac - BLACK_ARROW_GATE) * BLACK_ARROW_CAP * 2.5f)
-                        val chance = min(FATE_INSP_CAP, rise + fighter.input.fate * FATE_INSP_COEF + dawnInspBoost)
+                        val chance = rise + dawnInspBoost
                         if (rng.nextFloat() < chance) {
                             blackArrowFired = true
                             inspirationCounts["blackArrow"] = 1
@@ -502,7 +520,7 @@ object EncounterEngine {
                     newlyGrievousThisTick.firstOrNull()?.let { id -> party.find { it.input.id == id } }
                 }
                 if (graceTarget != null) {
-                    val chance = min(FATE_INSP_CAP, GRACE_BASE + keeper.input.fate * FATE_INSP_COEF + dawnInspBoost)
+                    val chance = GRACE_BASE + dawnInspBoost
                     if (rng.nextFloat() < chance) {
                         graceTarget.wounds = 0
                         graceTarget.grievous = false
@@ -574,7 +592,9 @@ object EncounterEngine {
                 // written directly rather than routed through physicalFraction since the
                 // role is fixed here.
                 if (!actionTaken) {
-                    val keeperDmg = rawDps(keeper.input) * healMult * dawnDpsMult * jMul
+                    val lift = presence()
+                    val keeperDmg = rawDps(keeper.input) * healMult * dawnDpsMult * jMul * lift
+                    presenceDamage += keeperDmg - keeperDmg / lift
                     boss -= keeperDmg
                     damageAcc[keeper.input.id] = (damageAcc[keeper.input.id] ?: 0f) + keeperDmg
                     keeperDpsTicksCount++
@@ -631,23 +651,27 @@ object EncounterEngine {
 
     // ── Top-level helpers (no MS dependency) ─────────────────────────────────
 
-    private fun morale(m: MemberInput): Float = (30f + m.vitality * 32f).roundToInt().toFloat()
+    private fun morale(m: MemberInput): Float = (m.baseHealth + m.vitality * HEALTH_PER_VITALITY).roundToInt().toFloat()
 
-    // Captain damage-split constants — equal by design so the physical/magical split
-    // (physicalFraction, below) is purely stat-driven with no fixed lean.
-    private const val CAPTAIN_MIGHT_COEF = 2.0f
-    private const val CAPTAIN_WILL_COEF  = 2.0f
+    private fun share(stat: Float, scale: Float) = stat / (stat + scale)
 
-    // Fighter damage constant — both builds (Ranged: Agility primary/Fate secondary;
-    // Melee: Might primary/Fate secondary) share this single symmetric coefficient so
-    // their exact stat-mirror-image builds produce identical output.
-    private const val FIGHTER_COEF = 2.33f
+    internal fun dodgeChance(m: MemberInput): Float = share(m.agility, DODGE_SCALE)
+    private fun softened(hit: Float, m: MemberInput): Float = hit * (1f - share(m.might, TOUGHNESS_SCALE))
+    private fun presenceBonus(captain: MemberInput): Float = share(captain.might, PRESENCE_SCALE)
+
+    // Damage per point of the stat each role hits with. Aims for these totals over a fight,
+    // with the Fighter at 100: Keeper 75 (after the time he spends healing), Captain 75, Warden 35.
+    private const val WARDEN_COEF  = 1.3f
+    private const val FIGHTER_COEF = 3.73f
+    private const val KEEPER_COEF  = 3.5f
+    private const val CAPTAIN_COEF = 2.0f   // counted for both Might and Will, so his damage is half and half
 
     internal fun rawDps(m: MemberInput): Float = when (m.role) {
-        "warden"  -> m.might * 1.5f
-        "fighter" -> m.might * FIGHTER_COEF + m.agility * FIGHTER_COEF
-        "keeper"  -> m.will * 2.7f
-        "captain" -> m.might * CAPTAIN_MIGHT_COEF + m.will * CAPTAIN_WILL_COEF
+        "warden"  -> m.might * WARDEN_COEF
+        // Each Fighter only hits with their own stat, which is always their higher one.
+        "fighter" -> max(m.might, m.agility) * FIGHTER_COEF
+        "keeper"  -> m.will * KEEPER_COEF
+        "captain" -> (m.might + m.will) * CAPTAIN_COEF
         else      -> 0f
     }
 
@@ -659,10 +683,8 @@ object EncounterEngine {
         "warden", "fighter" -> 1f
         "keeper" -> 0f
         "captain" -> {
-            val physTerm = m.might * CAPTAIN_MIGHT_COEF
-            val magicTerm = m.will * CAPTAIN_WILL_COEF
-            val total = physTerm + magicTerm
-            if (total > 0f) physTerm / total else 1f
+            val total = m.might + m.will
+            if (total > 0f) m.might / total else 1f
         }
         else -> 1f
     }
