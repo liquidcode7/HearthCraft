@@ -6,10 +6,10 @@ import com.liquidcode7.hearthcraft.data.db.dao.HohSessionDao
 import com.liquidcode7.hearthcraft.data.model.gradeMultiplier
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Recipe
-import com.liquidcode7.hearthcraft.data.model.GrowthCurve
+import com.liquidcode7.hearthcraft.data.model.MemberStats
 import com.liquidcode7.hearthcraft.data.model.growthCurveKeyForRole
 import com.liquidcode7.hearthcraft.data.model.levelForCombatXp
-import com.liquidcode7.hearthcraft.data.model.statAtLevel
+import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
 import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.MemberInput
@@ -83,22 +83,11 @@ class BandRepository @Inject constructor(
         }
     }
 
-    private suspend fun growthCurveFor(member: BandMember): GrowthCurve? {
+    private suspend fun currentStats(member: BandMember, state: BandMemberState?): MemberStats {
         val fighterBuild = player.get()?.fighterBuild ?: "ranged"
-        val key = growthCurveKeyForRole(member.role, fighterBuild)
-        return gameData.growthCurves.find { it.role == key }
-    }
-
-    private suspend fun currentStats(member: BandMember, state: BandMemberState?): FloatArray {
-        val curve = growthCurveFor(member)
-        val level = levelForCombatXp(state?.combatXp ?: 0)
-        return floatArrayOf(
-            curve?.let { statAtLevel(member.startingMight,    it.migGrowth, level) } ?: member.startingMight.toFloat(),
-            curve?.let { statAtLevel(member.startingAgility,  it.agiGrowth, level) } ?: member.startingAgility.toFloat(),
-            curve?.let { statAtLevel(member.startingVitality, it.vitGrowth, level) } ?: member.startingVitality.toFloat(),
-            curve?.let { statAtLevel(member.startingWill,     it.wilGrowth, level) } ?: member.startingWill.toFloat(),
-            curve?.let { statAtLevel(member.startingFate,     it.fatGrowth, level) } ?: member.startingFate.toFloat()
-        )
+        val curveKey = growthCurveKeyForRole(member.role, fighterBuild)
+        val curve = gameData.growthCurves.find { it.role == curveKey }
+        return memberStatsAtLevel(member, curve, levelForCombatXp(state?.combatXp ?: 0), fighterBuild)
     }
 
     suspend fun maxVitality(bandId: String): Int =
@@ -106,7 +95,7 @@ class BandRepository @Inject constructor(
             .filter { it.bandId == bandId }
             .mapNotNull { member ->
                 val state = dao.get(member.id)
-                if (state?.isAlive == false) null else currentStats(member, state)[2].toInt()
+                if (state?.isAlive == false) null else currentStats(member, state).vitality.toInt()
             }
             .maxOrNull() ?: 0
 
@@ -135,11 +124,11 @@ class BandRepository @Inject constructor(
                 MemberInput(
                     id             = member.id,
                     role           = member.role.lowercase(),
-                    might          = stats[0] + bonus("mig"),
-                    agility        = stats[1] + bonus("agi"),
-                    vitality       = stats[2] + bonus("vit"),
-                    will           = stats[3] + bonus("wil"),
-                    fate           = stats[4],
+                    might          = stats.might + bonus("mig"),
+                    agility        = stats.agility + bonus("agi"),
+                    vitality       = stats.vitality + bonus("vit"),
+                    will           = stats.will + bonus("wil"),
+                    fate           = stats.fate,
                     draughtPotency = draughtPotency,
                     recoveryBuffMult = if (state?.recoveryBuffPending == true)
                         EncounterEngine.recoveryBuffMultiplier(state.recoveryBuffGrade, state.recoveryBuffTier)

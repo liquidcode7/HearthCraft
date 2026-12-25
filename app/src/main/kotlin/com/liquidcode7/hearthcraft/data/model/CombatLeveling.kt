@@ -40,3 +40,32 @@ fun levelForCombatXp(xp: Int): Int {
     }
     return lo + 1
 }
+
+data class MemberStats(
+    val might: Float,
+    val agility: Float,
+    val vitality: Float,
+    val will: Float,
+    val fate: Float
+)
+
+/**
+ * The one place a member's stats are worked out, so the screen and the fight always agree.
+ *
+ * The data file gives the Fighter ranged stats: high Agility, low Might. A melee Fighter
+ * is the same person the other way round, so those two starting stats trade places.
+ */
+fun memberStatsAtLevel(member: BandMember, curve: GrowthCurve?, level: Int, fighterBuild: String): MemberStats {
+    fun grown(starting: Int, growth: Float?) =
+        if (growth == null) starting.toFloat() else statAtLevel(starting, growth, level)
+    val isMeleeFighter = member.role.lowercase() == "fighter" && fighterBuild == "melee"
+    val startingMight = if (isMeleeFighter) member.startingAgility else member.startingMight
+    val startingAgility = if (isMeleeFighter) member.startingMight else member.startingAgility
+    return MemberStats(
+        might    = grown(startingMight, curve?.migGrowth),
+        agility  = grown(startingAgility, curve?.agiGrowth),
+        vitality = grown(member.startingVitality, curve?.vitGrowth),
+        will     = grown(member.startingWill, curve?.wilGrowth),
+        fate     = grown(member.startingFate, curve?.fatGrowth)
+    )
+}
