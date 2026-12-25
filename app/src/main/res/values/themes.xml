@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.HearthCraft" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- The app is always dark. The background shows for a moment while it starts. -->
+    <style name="Theme.HearthCraft" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/door</item>
+    </style>
 </resources>

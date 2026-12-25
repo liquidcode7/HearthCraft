@@ -8,8 +8,6 @@ import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.db.EncounterSession
 import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.db.PlayerState
-import com.liquidcode7.hearthcraft.data.model.chosenMembers
-import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.GardenRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
@@ -30,8 +28,7 @@ class HomeViewModel @Inject constructor(
     private val player: PlayerRepository,
     private val sessions: SessionRepository,
     private val garden: GardenRepository,
-    private val gameData: GameDataRepository,
-    private val band: BandRepository
+    private val gameData: GameDataRepository
 ) : ViewModel() {
 
     val playerState: StateFlow<PlayerState?> = player.observe()
@@ -65,12 +62,6 @@ class HomeViewModel @Inject constructor(
             session?.let { nameWhileCooking(gameData.recipes, it.recipeId, known) }
         }
 
-    val anyCookingActive: StateFlow<Boolean> = combine(
-        cookingSession0,
-        cookingSession1
-    ) { s0, s1 -> s0 != null || s1 != null }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
     @OptIn(ExperimentalCoroutinesApi::class)
     val encounterSession: StateFlow<EncounterSession?> = player.observe()
         .flatMapLatest { state ->
@@ -86,32 +77,6 @@ class HomeViewModel @Inject constructor(
 
     val activeGrowingCount: StateFlow<Int> = garden.observeBeds()
         .map { beds -> beds.count { it.ingredientId != null } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
-
-    val activeBandName: StateFlow<String> = player.observe()
-        .map { state -> gameData.bands.find { it.id == state?.chosenBandId }?.name ?: "" }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
-
-    val aliveMemberCount: StateFlow<Int> = combine(
-        player.observe(),
-        band.observeMemberStates()
-    ) { state, states ->
-        val bandId = state?.chosenBandId ?: return@combine 0
-        val memberIds = chosenMembers(gameData.bandMembers, bandId, state.fighterBuild).map { it.id }.toSet()
-        states.count { it.memberId in memberIds && it.isAlive != false }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
-
-    val woundedMemberCount: StateFlow<Int> = combine(
-        player.observe(),
-        band.observeMemberStates()
-    ) { state, states ->
-        val bandId = state?.chosenBandId ?: return@combine 0
-        val memberIds = chosenMembers(gameData.bandMembers, bandId, state.fighterBuild).map { it.id }.toSet()
-        states.count { it.memberId in memberIds && it.isAlive != false && it.woundStatus != "healthy" }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
-
-    val discoveredCount: StateFlow<Int> = player.observeDiscoveredIds()
-        .map { it.size }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     private fun xpProgressFor(totalXp: Int, track: PlayerRepository.Track): XpProgress {

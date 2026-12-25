@@ -1,7 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,20 +11,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,11 +28,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.HungryGuest
 import com.liquidcode7.hearthcraft.data.model.Inn
+import com.liquidcode7.hearthcraft.ui.theme.Brass
+import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.PantrySortMode
 import com.liquidcode7.hearthcraft.ui.viewmodel.PantryViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewModel()) {
     val displayedIngredients by viewModel.displayedIngredients.collectAsState()
@@ -49,31 +44,17 @@ fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewM
     val filters by viewModel.filters.collectAsState()
     val sortMode by viewModel.sortMode.collectAsState()
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            TopAppBar(
-                windowInsets = WindowInsets(0),    // the main screen already leaves room for the status bar
-                title = { Text("Pantry") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(innerPadding)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = SCREEN_EDGE, vertical = 12.dp)
     ) {
-        Spacer(modifier = Modifier.height(4.dp))
+        ScreenTitle("Pantry", onBack)
+        Spacer(modifier = Modifier.height(8.dp))
         Text(
-            "Gold: $money",
-            style = MaterialTheme.typography.bodyLarge,
+            "${readable(money.toFloat())} gold",
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.primary
         )
 
@@ -122,8 +103,8 @@ fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewM
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(12.dp)) {
+            Entry {
+                Column(modifier = Modifier.padding(vertical = 12.dp)) {
                     displayedIngredients.forEachIndexed { i, stock ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -164,12 +145,8 @@ fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewM
             )
             Spacer(modifier = Modifier.height(8.dp))
             preparedFood.forEach { food ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 4.dp)
-                ) {
-                    Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Entry {
+                    Row(modifier = Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(food.name, style = MaterialTheme.typography.bodyMedium)
                             Text(
@@ -186,7 +163,7 @@ fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewM
                         val gold = viewModel.inn.gold[food.grade] * viewModel.inn.guestGoldTimes
                         Button(
                             onClick = { viewModel.serveGuest(food) },
-                            modifier = Modifier.padding(horizontal = 12.dp)
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
                         ) { Text("Serve the hungry guest: $gold gold, ${viewModel.inn.guestCookXp} XP") }
                     }
                     ServeRow(viewModel.inn, food, onServe = { viewModel.serve(food, it) })
@@ -201,13 +178,12 @@ fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewM
             draughts.forEach { DraughtCard(it) }
         }
     }
-    }
 }
 
 @Composable
 private fun DraughtCard(draught: PreparedFoodDetail) {
-    Card(modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Entry {
+        Row(modifier = Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(draught.name, style = MaterialTheme.typography.bodyMedium)
                 Text(
@@ -225,8 +201,8 @@ private fun DraughtCard(draught: PreparedFoodDetail) {
 
 @Composable
 private fun GuestCard(inn: Inn, guest: HungryGuest?, dishName: String) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp)) {
+    Entry {
+        Column(modifier = Modifier.padding(vertical = 12.dp)) {
             Text(inn.name, style = MaterialTheme.typography.titleSmall)
             Spacer(modifier = Modifier.height(4.dp))
             if (guest == null) {
@@ -249,12 +225,20 @@ private fun GuestCard(inn: Inn, guest: HungryGuest?, dishName: String) {
 @Composable
 private fun ServeRow(inn: Inn, food: PreparedFoodDetail, onServe: (count: Int) -> Unit) {
     val gold = inn.gold[food.grade]
-    Column {
-        TextButton(onClick = { onServe(1) }) { Text("Serve one: $gold gold, ${inn.cookXp} XP") }
+    Row(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        ServeButton("Serve one", gold, inn.cookXp, Modifier.weight(1f)) { onServe(1) }
         if (food.quantity > 1) {
-            TextButton(onClick = { onServe(food.quantity) }) {
-                Text("Serve all: ${gold * food.quantity} gold, ${inn.cookXp * food.quantity} XP")
-            }
+            ServeButton("Serve all ${food.quantity}", gold * food.quantity, inn.cookXp * food.quantity, Modifier.weight(1f)) { onServe(food.quantity) }
+        }
+    }
+}
+
+@Composable
+private fun ServeButton(label: String, gold: Int, xp: Int, modifier: Modifier, onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(10.dp), contentPadding = PaddingValues(6.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(label, color = Brass)
+            Text("$gold gold, $xp XP", style = MaterialTheme.typography.bodySmall, color = Sage)
         }
     }
 }

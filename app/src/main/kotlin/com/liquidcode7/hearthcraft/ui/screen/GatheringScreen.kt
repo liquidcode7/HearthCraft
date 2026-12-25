@@ -16,7 +16,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -26,19 +25,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.liquidcode7.hearthcraft.data.db.GatheringSession
+import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.GatheringViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.HarvestReadout
-import com.liquidcode7.hearthcraft.ui.util.formatMs
-import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -67,30 +62,24 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
     }
     Column(modifier = Modifier.fillMaxSize()) {
         // ── Fixed header (does not scroll) ────────────────────────────────
-        Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 0.dp)) {
-            Text("Gathering", style = MaterialTheme.typography.headlineMedium)
-            Spacer(modifier = Modifier.height(4.dp))
-            XpBar(
-                label = "Gathering",
-                level = gatheringXp.level,
-                earned = gatheringXp.earned,
-                needed = gatheringXp.needed
-            )
+        Column(modifier = Modifier.padding(start = SCREEN_EDGE, end = SCREEN_EDGE, top = 12.dp)) {
+            ScreenTitle("Gathering")
             Spacer(modifier = Modifier.height(8.dp))
-            // Status strip — quick glance at what's running
-            GatherStatusStrip(bedsReady, forageSession)
+            SkillBar("Gathering", gatheringXp.level, gatheringXp.earned, gatheringXp.needed)
         }
 
         // ── Sub-tab row ───────────────────────────────────────────────────
-        TabRow(selectedTabIndex = subTab, modifier = Modifier.padding(horizontal = 16.dp)) {
+        TabRow(selectedTabIndex = subTab, modifier = Modifier.padding(horizontal = SCREEN_EDGE)) {
             Tab(
                 selected = subTab == 0,
                 onClick = { viewModel.selectGatherSubTab(0) },
+                unselectedContentColor = Sage,
                 text = { BadgedBox(badge = { if (wildReady) Badge() }) { Text("Go out") } }
             )
             Tab(
                 selected = subTab == 1,
                 onClick = { viewModel.selectGatherSubTab(1) },
+                unselectedContentColor = Sage,
                 text = {
                     // Beside the word, because a badge with a number covers its last letter.
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -102,6 +91,7 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
             Tab(
                 selected = subTab == 2,
                 onClick = { viewModel.selectGatherSubTab(2) },
+                unselectedContentColor = Sage,
                 text = { Text("Field book") }
             )
         }
@@ -155,7 +145,7 @@ private fun HarvestResultDialog(readout: HarvestReadout, onDismiss: () -> Unit) 
                         )
                         if (item.isNew) {
                             Text(
-                                "NEW",
+                                "New",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -195,60 +185,7 @@ private fun HarvestResultDialog(readout: HarvestReadout, onDismiss: () -> Unit) 
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Take All") }
+            TextButton(onClick = onDismiss) { Text("Take it all") }
         }
-    )
-}
-
-@Composable
-private fun XpBar(label: String, level: Int, earned: Int, needed: Int) {
-    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-        Text(
-            "$label lv$level",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(80.dp)
-        )
-        LinearProgressIndicator(
-            progress = { earned.toFloat() / needed.toFloat().coerceAtLeast(1f) },
-            modifier = Modifier.weight(1f).height(6.dp)
-        )
-        Text(
-            "  $earned/$needed",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun GatherStatusStrip(bedsReady: Int, outing: GatheringSession?) {
-    if (bedsReady == 0 && outing == null) return
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        if (outing?.pendingResultJson != null) StripReady("Your find")
-        if (bedsReady > 0) StripReady("Garden")
-        if (outing != null && outing.pendingResultJson == null) {
-            StripTimer(label = "Out", startedAtMs = outing.startedAtMs, durationMs = outing.durationMs)
-        }
-    }
-}
-
-@Composable
-private fun StripReady(name: String) {
-    Text("$name: ready", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-}
-
-@Composable
-private fun StripTimer(label: String, startedAtMs: Long, durationMs: Long) {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(startedAtMs) { while (true) { now = System.currentTimeMillis(); delay(1000L) } }
-    val remaining = maxOf(0L, startedAtMs + durationMs - now)
-    Text(
-        "$label: ${formatMs(remaining)}",
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }

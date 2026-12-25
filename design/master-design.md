@@ -553,7 +553,7 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 | Lone-lands | Potency (armor), Hope (dread) |
 | Trollshaws | Alert (fatigue) |
 
-- Each member gets one draught, made in the kitchen and used up by the mission. It protects only that member, for the whole fight. Built for Warmth. The game only offers it for a cold fight, so none is wasted. Harder fights mix two problems to force a split.
+- Each member gets one draught, made in the kitchen and used up by the mission. It protects only that member, for the whole fight. Built for Warmth. Draughts can be handed out before any fight, and the Missions screen never says which fight wants one (Wes, 25 December 2026). In a fight that isn't cold it stays in the pantry, so none is wasted. Harder fights mix two problems to force a split.
 - Hope doesn't exist in the data yet and needs writing.
 
 ### Ailments
@@ -673,3 +673,16 @@ Keep the code or data, hide it from the player, and don't design for it.
 - **The Elf and Dwarf bands** (Mithlost and Undermarch), and the second-band unlock.
 - **Beleriand and Mormegil damage,** and other weaknesses by enemy type.
 - **Despair, disease and other wound types,** with their Radiance and Hale draughts. No zone in this version uses them.
+
+## 14. The look
+
+Wes approved this on 25 December 2026. It's Bag End's round green door at dusk, kept as plain as an MMO's fight screen.
+
+- Deep green, milk-white words and one brass color. Brass marks what you can press and what's running. The phone's own colors and light mode don't change it.
+- Circles are for people and for anything with a timer. Everything else is words and thin lines, not boxes.
+- Things you can tap look like buttons.
+- **The meters are the star of a fight.** The company's damage a second is the biggest number. Under it, one bar for each person, ranked, with their total, damage a second and share. The bars change places as the lead changes. Healing has its own.
+- Each person keeps one color everywhere.
+- Someone's whole tile is their health bar: green, then orange at half, then red at a quarter.
+- A Dark Hour takes the green out of the whole screen until it passes.
+- The Missions screen never says what a fight needs. Working that out is the player's job.

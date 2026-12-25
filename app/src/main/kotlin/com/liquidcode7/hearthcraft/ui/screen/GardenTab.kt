@@ -9,7 +9,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -60,8 +59,8 @@ private fun SmallNote(text: String) {
 
 @Composable
 private fun BedCard(bed: BedDetail, onPlant: () -> Unit, onHarvest: (plantAgain: Boolean) -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Entry {
+        Column(modifier = Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Bed ${bed.id + 1}", style = MaterialTheme.typography.titleSmall)
             if (bed.cropName == null) {
                 SmallNote("Bare earth.")

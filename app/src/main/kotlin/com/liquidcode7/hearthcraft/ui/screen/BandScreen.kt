@@ -10,30 +10,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import com.liquidcode7.hearthcraft.data.model.Band
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.liquidcode7.hearthcraft.ui.theme.Danger
+import com.liquidcode7.hearthcraft.ui.theme.Risky
+import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
-import com.liquidcode7.hearthcraft.ui.util.formatMs
-import kotlinx.coroutines.delay
 
 @Composable
 fun BandScreen(
+    onBack: () -> Unit = {},
     onOpenJournal: () -> Unit = {},
     bandViewModel: BandViewModel = hiltViewModel()
 ) {
@@ -46,22 +41,21 @@ fun BandScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp)
+            .padding(horizontal = SCREEN_EDGE, vertical = 12.dp)
     ) {
-        Text("Band", style = MaterialTheme.typography.headlineMedium)
+        ScreenTitle("The company", onBack)
         Spacer(modifier = Modifier.height(8.dp))
 
         activeEncounterSession?.let { session ->
-            MissionActiveCard(
-                missionName = encounters.find { it.encounterId == session.encounterId }?.name ?: session.encounterId,
-                startedAtMs = session.startedAtMs,
-                durationMs = session.durationMs
-            )
+            Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                TimerRing(
+                    name = encounters.find { it.encounterId == session.encounterId }?.name ?: session.encounterId,
+                    kind = "Fighting", startedAtMs = session.startedAtMs, durationMs = session.durationMs, color = Danger
+                )
+            }
             Spacer(modifier = Modifier.height(16.dp))
         }
 
-        Text("Members", style = MaterialTheme.typography.titleSmall)
-        Spacer(modifier = Modifier.height(8.dp))
         members.forEach { member ->
             MemberRow(member = member, onClick = onOpenJournal)
             Spacer(modifier = Modifier.height(4.dp))
@@ -69,20 +63,17 @@ fun BandScreen(
 
         if (!hasAliveMembers) {
             Spacer(modifier = Modifier.height(16.dp))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+            Entry {
+                Column(modifier = Modifier.padding(horizontal = SCREEN_EDGE, vertical = 12.dp)) {
                     Text(
                         "The band has fallen.",
                         style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer
+                        color = Danger
                     )
                     Text(
                         "No members remain. There is no one left to send.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer
+                        color = Danger
                     )
                 }
             }
@@ -95,17 +86,14 @@ private fun MemberRow(member: BandMemberWithState, onClick: () -> Unit) {
     val (statusLabel, statusColor) = when {
         !member.isAlive -> "Fallen" to MaterialTheme.colorScheme.error
         member.woundStatus == "grievously_wounded" -> "Grievous Wound" to MaterialTheme.colorScheme.error
-        member.woundStatus == "wounded" -> "Wounded" to Color(0xFFFF9800)
-        else -> "Active" to MaterialTheme.colorScheme.primary
+        member.woundStatus == "wounded" -> "Wounded" to Risky
+        else -> "Ready" to Sage
     }
-    Card(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Column(modifier = Modifier.padding(10.dp)) {
+    Entry(onClick = onClick) {
+        Column(modifier = Modifier.padding(vertical = 12.dp)) {
             Row {
-                Column(modifier = Modifier.weight(1f)) {
+                Face(member.name, member.role)
+                Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(member.name, style = MaterialTheme.typography.bodyMedium)
                         if (member.role.isNotEmpty()) {
@@ -130,43 +118,11 @@ private fun MemberRow(member: BandMemberWithState, onClick: () -> Unit) {
             if (member.isAlive) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    "VIT ${member.vitality}  MGT ${member.might}  AGI ${member.agility}  WIL ${member.will}  FAT ${member.fate}",
+                    "Vitality ${member.vitality}, Might ${member.might}, Agility ${member.agility}, Will ${member.will}, Fate ${member.fate}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun MissionActiveCard(missionName: String, startedAtMs: Long, durationMs: Long) {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(startedAtMs) {
-        while (true) {
-            now = System.currentTimeMillis()
-            delay(1000L)
-        }
-    }
-    val remainingMs = maxOf(0L, startedAtMs + durationMs - now)
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text("Mission in progress", style = MaterialTheme.typography.titleSmall)
-            Text(missionName, style = MaterialTheme.typography.bodyMedium)
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                formatMs(remainingMs),
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-            Text(
-                "remaining",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
         }
     }
 }

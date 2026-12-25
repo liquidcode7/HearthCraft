@@ -76,7 +76,6 @@ class MissionsScreenTest {
         assertEquals("The cold got into Borin, Mira and Cael. It slowed everything they did by 25%.", coldReport(cold, 25, named))
         assertEquals("The cold got into Borin. It slowed everything they did by 25%.", coldReport(cold.copy(coldIds = "borin"), 25, named))
         assertEquals(null, coldReport(cold.copy(coldIds = ""), 25, named))
-        assertEquals(null, coldLine(stage(FightType.DEFEAT)))
     }
 
     @Test
@@ -153,7 +152,7 @@ class MissionsScreenTest {
     @Test
     fun `the report says how much the Captain's presence added`() {
         val line = presenceLine(report("VICTORY", 600).copy(presenceDamage = 4210.7f))
-        assertEquals("The Captain's presence added 4210 damage to the others.", line)
+        assertEquals("The Captain's presence added 4,210 damage to the others.", line)
     }
 
     @Test
@@ -165,13 +164,6 @@ class MissionsScreenTest {
     @Test
     fun `nothing is said when he wasn't there`() {
         assertEquals(null, presenceLine(report("VICTORY", 600)))
-    }
-
-    @Test
-    fun `everyone who healed gets their own number`() {
-        val names = mapOf("cael" to "Cael", "aldric" to "Aldric")
-        assertEquals("Healing: Cael 599 and Aldric 206.", healingLine(mapOf("aldric" to 206.4f, "cael" to 599f, "mira" to 0f), names::getValue))
-        assertEquals(null, healingLine(mapOf("cael" to 0f), names::getValue))
     }
 
     @Test

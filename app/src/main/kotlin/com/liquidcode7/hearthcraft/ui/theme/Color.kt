@@ -2,10 +2,35 @@ package com.liquidcode7.hearthcraft.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// The round green door at dusk.
+val Door = Color(0xFF12291F)
+val DoorRaised = Color(0xFF1C3A2D)
+val DoorLine = Color(0xFF2E5142)
+val Milk = Color(0xFFEDF1E4)
+val Sage = Color(0xFFA9C0B1)
+val Brass = Color(0xFFE2B14C)      // what you can press, and what's on the fire
+val OnBrass = Color(0xFF1D1A0C)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+// A Dark Hour takes the green away.
+val Night = Color(0xFF0D0B12)
+val NightRaised = Color(0xFF1D1822)
+
+// Good to bad. The mission colors, health and wounds all use these.
+val Danger = Color(0xFFEB7366)
+val Risky = Color(0xFFE8944A)
+val Possible = Color(0xFFE5C84E)
+val Good = Color(0xFF7FBF73)
+val Sure = Color(0xFF6FB0D8)
+
+// Health fills a whole tile with white words on top, so these are deeper.
+val HealthGood = Color(0xFF3C7A46)
+val HealthLow = Color(0xFFA0602A)
+val HealthBad = Color(0xFF9E3A32)
+
+// One color for each person, on every meter.
+val CaptainColor = Color(0xFF95701F)
+val FighterColor = Color(0xFFA64A33)
+val KeeperColor = Color(0xFF2F719C)
+val WardenColor = Color(0xFF6C5C92)
+
+val KeeperLightColor = Color(0xFFF4E6A4)

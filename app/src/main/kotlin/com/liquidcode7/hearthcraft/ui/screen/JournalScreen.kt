@@ -10,14 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,12 +17,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.model.InspirationInfo
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.STAT_NAMES
+import com.liquidcode7.hearthcraft.ui.theme.Risky
+import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.JournalViewModel
@@ -56,13 +49,10 @@ fun JournalScreen(
                 .padding(start = 4.dp, end = 16.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-            }
-            Text("Journal", style = MaterialTheme.typography.headlineMedium)
+            ScreenTitle("Journal", onBack)
         }
 
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+        Column(modifier = Modifier.padding(horizontal = SCREEN_EDGE)) {
             // ── Characters ─────────────────────────────────────────────────
             Spacer(modifier = Modifier.height(8.dp))
             JournalSection("Characters")
@@ -76,17 +66,14 @@ fun JournalScreen(
             Spacer(modifier = Modifier.height(8.dp))
             JournalSection("Stats")
             Spacer(modifier = Modifier.height(8.dp))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-            ) {
-                Column(modifier = Modifier.padding(12.dp)) {
+            Entry {
+                Column(modifier = Modifier.padding(vertical = 12.dp)) {
                     listOf(
-                        "Might (MGT)" to "Every hit hurts a little less. The Warden, the Captain and a melee Fighter strike harder with it.",
-                        "Agility (AGI)" to "A chance to avoid a hit completely. A ranged Fighter strikes harder with it.",
-                        "Vitality (VIT)" to "More health. The surest way to last longer, and the only one that helps against a steady drain.",
-                        "Will (WIL)" to "The Keeper's magic and healing, and the Captain's Light and healing hands. Others get little from it for now.",
-                        "Fate (FAT)" to "How often someone goes on a streak: a few seconds where everything they do is half again as strong. No food raises it.",
+                        "Might" to "Every hit hurts a little less. The Warden, the Captain and a melee Fighter strike harder with it.",
+                        "Agility" to "A chance to avoid a hit completely. A ranged Fighter strikes harder with it.",
+                        "Vitality" to "More health. The surest way to last longer, and the only one that helps against a steady drain.",
+                        "Will" to "The Keeper's magic and healing, and the Captain's Light and healing hands. Others get little from it for now.",
+                        "Fate" to "How often someone goes on a streak: a few seconds where everything they do is half again as strong. No food raises it.",
                         "The Captain's presence" to "While he stands, the others hit harder. His Might makes it stronger. It stops the moment he falls."
                     ).forEach { (stat, desc) ->
                         Spacer(modifier = Modifier.height(8.dp))
@@ -100,11 +87,8 @@ fun JournalScreen(
             Spacer(modifier = Modifier.height(20.dp))
             JournalSection("Food")
             Spacer(modifier = Modifier.height(8.dp))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-            ) {
-                Column(modifier = Modifier.padding(12.dp)) {
+            Entry {
+                Column(modifier = Modifier.padding(vertical = 12.dp)) {
                     listOf(
                         "Meals" to "A meal raises one of the eater's stats by a percentage, so it does most for someone already strong in it.",
                         "Quality" to "Better cooking gives a bigger percentage: 30% for Crude, 40% for Fine, 55% for Pristine.",
@@ -174,20 +158,18 @@ private fun CharacterCard(member: BandMemberWithState, inspirations: List<Inspir
     val (statusLabel, statusColor) = when {
         !member.isAlive -> "Fallen" to MaterialTheme.colorScheme.error
         member.woundStatus == "grievously_wounded" -> "Grievous Wound" to MaterialTheme.colorScheme.error
-        member.woundStatus == "wounded" -> "Wounded" to Color(0xFFFF9800)
-        else -> "Active" to MaterialTheme.colorScheme.primary
+        member.woundStatus == "wounded" -> "Wounded" to Risky
+        else -> "Ready" to Sage
     }
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+    Entry {
+        Column(modifier = Modifier.padding(vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
+                Face(member.name, member.role)
+                Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
                     Text(member.name, style = MaterialTheme.typography.titleMedium)
                     if (member.role.isNotEmpty()) {
                         Text(
-                            "${member.role} — Level ${member.level}",
+                            "${member.role.replaceFirstChar { it.titlecase() }}, level ${member.level}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.tertiary
                         )
@@ -205,15 +187,15 @@ private fun CharacterCard(member: BandMemberWithState, inspirations: List<Inspir
             }
             if (member.isAlive) {
                 Spacer(modifier = Modifier.height(12.dp))
-                JournalStatBar(label = "VIT", value = member.vitality)
+                JournalStatBar(label = "Vitality", value = member.vitality)
                 Spacer(modifier = Modifier.height(4.dp))
-                JournalStatBar(label = "MGT", value = member.might)
+                JournalStatBar(label = "Might", value = member.might)
                 Spacer(modifier = Modifier.height(4.dp))
-                JournalStatBar(label = "AGI", value = member.agility)
+                JournalStatBar(label = "Agility", value = member.agility)
                 Spacer(modifier = Modifier.height(4.dp))
-                JournalStatBar(label = "WIL", value = member.will)
+                JournalStatBar(label = "Will", value = member.will)
                 Spacer(modifier = Modifier.height(4.dp))
-                JournalStatBar(label = "FAT", value = member.fate)
+                JournalStatBar(label = "Fate", value = member.fate)
                 inspirations.forEach { inspiration ->
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(inspiration.name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
@@ -227,11 +209,8 @@ private fun CharacterCard(member: BandMemberWithState, inspirations: List<Inspir
 @Composable
 private fun JournalStatBar(label: String, value: Int, max: Int = 10) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(30.dp))
-        LinearProgressIndicator(
-            progress = { value.toFloat() / max.coerceAtLeast(value) },
-            modifier = Modifier.weight(1f).height(8.dp)
-        )
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(64.dp))
+        Bar(value.toFloat() / max.coerceAtLeast(value), Sage, Modifier.weight(1f))
         Text(" $value", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(28.dp))
     }
 }

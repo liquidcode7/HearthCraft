@@ -9,7 +9,7 @@
 
 **Phase:** the redesign. Phases 0 to 5 are built. Phase 6, Bree-land's fights, is under way.
 **What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony. Fights play at three times speed with live meters, and can be watched again. The Keeper heals from a light that runs out. The barrow is cold, and Warmth is a draught you brew. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The database is at version 35, and old saves are wiped.
-**Known problems:** going without the Keeper almost always loses. The Market can't be reached. The House of Healing has no back arrow, only the phone's own back.
+**Known problems:** going without the Keeper almost always loses. The Market can't be reached.
 **Next:** Phase 6c: the break, the Barrow-blade and the Bree-land story. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
@@ -105,6 +105,16 @@
 - Visits to cooking level 10: 50 for someone who serves everything (was 51), and 82 for someone who never serves (was 69).
 
 **Not tested:** on screen, any inspiration but the Black Arrow; the Garden badge after moving it; serving at the Pony; Wes's own phone. `keeperHealUptime` is still a column in the saved report but nothing shows it. Drop it the next time the database changes.
+
+**Built, the new look:**
+- Every screen is redrawn. The rules are in section 14 of the design doc. No fight rule, number or save changed.
+- The fight screen is now big ranked damage and healing meters. The physical and magic split is off the bars, because one color for each person reads faster. The saved report still holds that split and the Keeper's healing uptime, and nothing shows them. Drop both the next time the save changes.
+- The report shows each person's damage a second and share too. The sentence about who healed is gone, with its test, because the healing meter says it.
+- Home is one big ring for whatever matters most, small rings for the rest, and the company below. The "Where to" cards are gone.
+- **Decided by Wes:** the Missions screen doesn't point at the cold. Draughts can be added before any fight, once you have some. The line about the cold is gone from the mission too, even after Warmth is known. The report after a loss still gives the clue.
+- **Decided by Wes:** choosing a meal is a real button.
+- Fonts are Alegreya and Alegreya Sans, both free under the Open Font License. The licenses are in `licenses/`.
+- Wes asked about small 8-bit animations for inspirations. Not started.
 
 ---
 

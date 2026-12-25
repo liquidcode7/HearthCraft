@@ -1,6 +1,5 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
-import com.liquidcode7.hearthcraft.ui.viewmodel.PotLine
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,9 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,10 +29,12 @@ import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.HohViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.InventoryViewModel
+import com.liquidcode7.hearthcraft.ui.viewmodel.PotLine
 import kotlinx.coroutines.delay
 
 @Composable
 fun HouseOfHealingScreen(
+    onBack: () -> Unit = {},
     hohViewModel: HohViewModel = hiltViewModel(),
     bandViewModel: BandViewModel = hiltViewModel(),
     inventoryViewModel: InventoryViewModel = hiltViewModel()
@@ -60,20 +58,11 @@ fun HouseOfHealingScreen(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = SCREEN_EDGE, vertical = 12.dp)
     ) {
-        Text("House of Healing", style = MaterialTheme.typography.headlineMedium)
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            "HoH Level ${xpProgress.level} — ${xpProgress.earned}/${xpProgress.needed} XP",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        ScreenTitle("House of Healing", onBack)
         Spacer(modifier = Modifier.height(8.dp))
-        LinearProgressIndicator(
-            progress = { xpProgress.earned.toFloat() / xpProgress.needed.coerceAtLeast(1) },
-            modifier = Modifier.fillMaxWidth()
-        )
+        SkillBar("Healing", xpProgress.level, xpProgress.earned, xpProgress.needed)
 
         // ── Wounded / recovering ─────────────────────────────────────────
         Spacer(modifier = Modifier.height(20.dp))
@@ -83,8 +72,8 @@ fun HouseOfHealingScreen(
             Text("No one needs treatment.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             recovering.forEach { member ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(12.dp)) {
+                Entry {
+                    Column(modifier = Modifier.padding(vertical = 12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(member.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                             Text(
@@ -173,14 +162,8 @@ private fun HohRecipeCard(
     onGradeChosen: (String, Grade) -> Unit,
     onCraft: () -> Unit
 ) {
-    Card(
-        onClick = onSelect,
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
-        )
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+    Entry(onClick = onSelect) {
+        Column(modifier = Modifier.padding(vertical = 12.dp)) {
             Text(recipe.name, style = MaterialTheme.typography.bodyMedium)
             Text(
                 recipe.treatsWoundTypes.joinToString(", "),
