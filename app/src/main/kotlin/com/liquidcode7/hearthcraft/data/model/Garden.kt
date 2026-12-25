@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.data.model
 
 import com.liquidcode7.hearthcraft.data.db.FieldNote
+import com.liquidcode7.hearthcraft.data.db.PlayerState
 import kotlinx.serialization.Serializable
 
 /** The rules of the garden, from garden.json. Crops grow while the player is out, one stop at a time. */
@@ -21,9 +22,15 @@ data class Crop(val grade: Grade, val plants: Int, val compost: Int, val stops: 
 /** The place id of a stop spent digging at home instead of going somewhere. */
 const val GARDEN_STOP = "garden"
 
-/** What the player can grow: the starting crop, and any plant whose field book page is finished. */
-fun plantable(garden: Garden, ingredients: List<Ingredient>, pages: Map<String, FieldNote>): List<Ingredient> =
-    ingredients.filter { it.cultivatable && (it.id == garden.startingCrop || pages[it.id]?.isComplete == true) }
+/** Plants the band brought back a cutting of. */
+val PlayerState.cuttings: Set<String> get() = cuttingIds.split(",").filter { it.isNotBlank() }.toSet()
+
+/** What the player can grow: the starting crop, any plant whose field book page is finished, and any cutting they've been brought. */
+fun plantable(
+    garden: Garden, ingredients: List<Ingredient>, pages: Map<String, FieldNote>, cuttings: Set<String>
+): List<Ingredient> = ingredients.filter {
+    it.cultivatable && (it.id == garden.startingCrop || it.id in cuttings || pages[it.id]?.isComplete == true)
+}
 
 /**
  * How many it takes to plant this crop. The plainest starting crop is free to anyone who has run

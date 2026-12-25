@@ -14,6 +14,7 @@ import com.liquidcode7.hearthcraft.data.model.FINDS_TO_FINISH
 import com.liquidcode7.hearthcraft.data.model.Place
 import com.liquidcode7.hearthcraft.data.model.Stop
 import com.liquidcode7.hearthcraft.data.model.betterChance
+import com.liquidcode7.hearthcraft.data.model.cuttings
 import com.liquidcode7.hearthcraft.data.model.dayLengthMs
 import com.liquidcode7.hearthcraft.data.model.isBestWeatherKnown
 import com.liquidcode7.hearthcraft.data.model.isComplete
@@ -97,7 +98,7 @@ class GatheringViewModel @Inject constructor(
     ) { state, pages, chosen, dug ->
         val weathers = state?.forecast.orEmpty().split(",").mapNotNull { id -> land.weathers.find { it.id == id } }
         val chance = betterChance(land, state?.gatheringLevel ?: 1)
-        val canDig = canDig(gardenRules, dug.size, plantable(gardenRules, gameData.ingredients, pages))
+        val canDig = canDig(gardenRules, dug.size, plantable(gardenRules, gameData.ingredients, pages, state?.cuttings.orEmpty()))
         val stopsToDig = gardenRules.stopsToDig - (state?.stopsDug ?: 0)
         land.partsOfDay.zip(weathers).mapIndexed { i, (name, weather) ->
             val places = land.places.map { placeDetail(it, pages[it.ingredientId], weather.id, chance) }
@@ -218,7 +219,8 @@ class GatheringViewModel @Inject constructor(
     val garden: StateFlow<GardenDetail?> = combine(
         player.observe(), beds.observeBeds(), inventory.observeIngredients(), fieldBook.observe()
     ) { state, dug, pantry, pages ->
-        gardenDetail(gardenRules, state ?: return@combine null, dug, pantry, plantable(gardenRules, gameData.ingredients, pages))
+        if (state == null) return@combine null
+        gardenDetail(gardenRules, state, dug, pantry, plantable(gardenRules, gameData.ingredients, pages, state.cuttings))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun plant(bedId: Int, ingredientId: String, crop: Crop) {

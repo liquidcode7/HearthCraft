@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.data.repository
 
 import com.liquidcode7.hearthcraft.data.model.HungryGuest
 import com.liquidcode7.hearthcraft.data.model.Recipe
+import com.liquidcode7.hearthcraft.data.model.cuttings
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.db.dao.PlayerStateDao
 import kotlinx.coroutines.flow.Flow
@@ -52,6 +53,11 @@ class PlayerRepository @Inject constructor(
     suspend fun setStopsDug(stops: Int) {
         val state = dao.get() ?: return
         dao.upsert(state.copy(stopsDug = stops))
+    }
+
+    suspend fun addCutting(ingredientId: String) {
+        val state = dao.get() ?: return
+        dao.upsert(state.copy(cuttingIds = (state.cuttings + ingredientId).joinToString(",")))
     }
 
     suspend fun addPractice(amount: Int) {

@@ -12,11 +12,9 @@
     "rewardMoneyMin": 15,
     "rewardMoneyMax": 25,
     "rewardMultiplier": 1,
-    "rewardTable": [
-      "brookcress",
-      "hedgerow_berry",
-      "taters"
-    ],
+    "finds": ["athelas"],
+    "cuttings": ["brookcress"],
+    "findOneIn": 3,
     "grievousWoundSpecs": [
       {
         "woundType": "physical",
@@ -57,11 +55,9 @@
     "rewardMoneyMin": 40,
     "rewardMoneyMax": 60,
     "rewardMultiplier": 2,
-    "rewardTable": [
-      "hog",
-      "hedgerow_berry",
-      "athelas"
-    ],
+    "finds": ["athelas"],
+    "cuttings": ["hedgerow_berry"],
+    "findOneIn": 3,
     "grievousWoundSpecs": [
       {
         "woundType": "physical",
@@ -102,11 +98,9 @@
     "rewardMoneyMin": 100,
     "rewardMoneyMax": 150,
     "rewardMultiplier": 4,
-    "rewardTable": [
-      "taters",
-      "hog",
-      "heartflame_pepper"
-    ],
+    "finds": ["athelas"],
+    "cuttings": ["athelas"],
+    "findOneIn": 3,
     "enemyCategory": "orc",
     "grievousWoundSpecs": [
       {
@@ -148,11 +142,9 @@
     "rewardMoneyMin": 80,
     "rewardMoneyMax": 120,
     "rewardMultiplier": 5,
-    "rewardTable": [
-      "hog",
-      "heartflame_pepper",
-      "athelas"
-    ],
+    "finds": ["athelas"],
+    "cuttings": ["hedgerow_berry", "athelas"],
+    "findOneIn": 3,
     "grievousWoundSpecs": [
       {
         "woundType": "physical",
@@ -197,11 +189,9 @@
     "rewardMoneyMin": 200,
     "rewardMoneyMax": 280,
     "rewardMultiplier": 6,
-    "rewardTable": [
-      "hog",
-      "taters",
-      "athelas"
-    ],
+    "finds": ["athelas"],
+    "cuttings": ["athelas"],
+    "findOneIn": 3,
     "grievousWoundSpecs": [
       {
         "woundType": "physical",
@@ -246,11 +236,9 @@
     "rewardMoneyMin": 300,
     "rewardMoneyMax": 400,
     "rewardMultiplier": 8,
-    "rewardTable": [
-      "athelas",
-      "brookcress",
-      "heartflame_pepper"
-    ],
+    "finds": ["athelas"],
+    "cuttings": ["brookcress", "athelas"],
+    "findOneIn": 3,
     "enemyCategory": "wraith",
     "grievousWoundSpecs": [
       {

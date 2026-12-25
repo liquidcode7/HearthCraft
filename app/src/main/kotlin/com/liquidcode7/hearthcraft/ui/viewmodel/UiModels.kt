@@ -131,6 +131,7 @@ data class EncounterDetail(
     val rewardMoneyMin: Int,
     val rewardMoneyMax: Int,
     val rewardMultiplier: Int,
+    val findLine: String?,  // the chance of bringing something home, or null if there's nothing to find
     val physMitPct: Float,  // from stage[0] — used to show "brings a draught" hint
     val bossResolve: Int,   // from stage[0] — the boss's total HP-equivalent, shown pre-battle
     val objective: String,  // from stage[0] — "kill" | "survive" | "retrieve"

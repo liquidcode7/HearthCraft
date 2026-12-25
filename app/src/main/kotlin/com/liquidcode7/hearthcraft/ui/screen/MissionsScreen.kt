@@ -38,6 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.liquidcode7.hearthcraft.data.model.FIND_GRADE
+import com.liquidcode7.hearthcraft.data.model.FIND_SIZE
 import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.engine.watchingMs
 import com.liquidcode7.hearthcraft.engine.describe
@@ -350,6 +352,7 @@ private fun EncounterCard(
                     color = MaterialTheme.colorScheme.error
                 )
             }
+            encounter.findLine?.let { Text(it, style = MaterialTheme.typography.labelSmall) }
             Text(
                 "Reward: ${encounter.rewardMoneyMin * encounter.rewardMultiplier}–${encounter.rewardMoneyMax * encounter.rewardMultiplier} gold",
                 style = MaterialTheme.typography.labelSmall,
@@ -536,16 +539,10 @@ private fun CombatReportCard(
 
             // ── Rewards ────────────────────────────────────────────────────────
             if (report.outcome != "DEFEAT") {
-                val grantedIngredients: Map<String, Int> = remember(report.ingredientsGrantedJson) {
-                    report.ingredientsGrantedJson.split(",").mapNotNull { entry ->
-                        val parts = entry.split(":")
-                        if (parts.size == 2) parts[0] to (parts[1].toIntOrNull() ?: 0) else null
-                    }.toMap()
-                }
                 val grantedGrimoires: List<String> = remember(report.grimoireIdsGrantedJson) {
                     report.grimoireIdsGrantedJson.split(",").filter { it.isNotBlank() }
                 }
-                if (report.moneyGranted > 0 || grantedIngredients.isNotEmpty() || grantedGrimoires.isNotEmpty() || report.xpGranted > 0) {
+                if (report.moneyGranted > 0 || report.foundId.isNotEmpty() || grantedGrimoires.isNotEmpty() || report.xpGranted > 0) {
                     Spacer(modifier = Modifier.height(10.dp))
                     HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f))
                     Spacer(modifier = Modifier.height(8.dp))
@@ -554,8 +551,12 @@ private fun CombatReportCard(
                     if (report.moneyGranted > 0) {
                         Text("+${report.moneyGranted} gold", style = MaterialTheme.typography.bodySmall)
                     }
-                    grantedIngredients.forEach { (id, qty) ->
-                        Text("+$qty ${ingredientName(id)}", style = MaterialTheme.typography.bodySmall)
+                    if (report.foundId.isNotEmpty()) {
+                        Text(
+                            foundLine(report, ingredientName),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     }
                     if (report.xpGranted > 0) {
                         Text("+${report.xpGranted} band XP", style = MaterialTheme.typography.bodySmall)
@@ -579,6 +580,12 @@ private fun CombatReportCard(
             }
         }
     }
+}
+
+internal fun foundLine(report: CombatReport, ingredientName: (String) -> String): String {
+    val name = ingredientName(report.foundId)
+    return if (report.foundCutting) "They brought you a $name cutting. You can grow it at home now."
+    else "They found $FIND_SIZE ${FIND_GRADE.displayName} $name on the way home."
 }
 
 // The report counts in the time the player watched, not the fight's own seconds.

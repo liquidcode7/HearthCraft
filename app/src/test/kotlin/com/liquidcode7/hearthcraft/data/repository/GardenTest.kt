@@ -8,6 +8,7 @@ import com.liquidcode7.hearthcraft.data.model.FINDS_TO_FINISH
 import com.liquidcode7.hearthcraft.data.model.Garden
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Ingredient
+import com.liquidcode7.hearthcraft.data.model.cuttings
 import com.liquidcode7.hearthcraft.data.model.plantable
 import com.liquidcode7.hearthcraft.ui.viewmodel.canDig
 import kotlinx.coroutines.flow.first
@@ -155,16 +156,26 @@ class GardenTest {
     fun `a finished page is what opens up a new plant and a new bed`() {
         val started = mapOf(BERRY to FieldNote(BERRY, trips = 5, bestFinds = FINDS_TO_FINISH - 1))
         val finished = mapOf(BERRY to FieldNote(BERRY, trips = 5, bestFinds = FINDS_TO_FINISH))
-        assertEquals(listOf(TATERS), plantable(rules, ingredients, started).map { it.id })
-        assertFalse(canDig(rules, beds = 1, plantable(rules, ingredients, started)))
-        assertEquals(setOf(TATERS, BERRY), plantable(rules, ingredients, finished).map { it.id }.toSet())
-        assertTrue(canDig(rules, beds = 1, plantable(rules, ingredients, finished)))
+        assertEquals(listOf(TATERS), plantable(rules, ingredients, started, emptySet()).map { it.id })
+        assertFalse(canDig(rules, beds = 1, plantable(rules, ingredients, started, emptySet())))
+        assertEquals(setOf(TATERS, BERRY), plantable(rules, ingredients, finished, emptySet()).map { it.id }.toSet())
+        assertTrue(canDig(rules, beds = 1, plantable(rules, ingredients, finished, emptySet())))
+    }
+
+    @Test
+    fun `a cutting brought home can be grown without finishing its page`() = runBlocking {
+        player.addCutting(BERRY)
+        player.addCutting(BERRY)
+        val cuttings = dao.state!!.cuttings
+        assertEquals(setOf(BERRY), cuttings)
+        assertTrue(plantable(rules, ingredients, emptyMap(), cuttings).any { it.id == BERRY })
+        assertTrue(canDig(rules, beds = 1, plantable(rules, ingredients, emptyMap(), cuttings)))
     }
 
     @Test
     fun `meat can't be grown`() {
         val hog = mapOf("hog" to FieldNote("hog", trips = 9, bestFinds = 9))
-        assertFalse(plantable(rules, ingredients, hog).any { it.id == "hog" })
+        assertFalse(plantable(rules, ingredients, hog, emptySet()).any { it.id == "hog" })
     }
 
     @Test

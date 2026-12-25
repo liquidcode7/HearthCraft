@@ -22,7 +22,8 @@ data class CombatReport(
     val presenceDamage: Float = 0f, // damage the others did only because the Captain stood with them
     val captainDownSec: Int = 0,
     val moneyGranted: Int = 0,
-    val ingredientsGrantedJson: String = "", // "ingredientId:qty,ingredientId:qty,..."
+    val foundId: String = "",       // what they'll bring home if anything, settled when they were sent
+    val foundCutting: Boolean = false,
     val grimoireIdsGrantedJson: String = "", // comma-separated, usually empty
     val xpGranted: Int = 0
 )

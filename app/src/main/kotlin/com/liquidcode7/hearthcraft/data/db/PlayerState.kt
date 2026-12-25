@@ -36,4 +36,5 @@ data class PlayerState(
     val compost: Int = 0,
     val stopsWalked: Int = 0,           // every stop ever made. The garden grows by it
     val stopsDug: Int = 0,              // work done so far on the next garden bed
+    val cuttingIds: String = "",        // plants brought home as cuttings, separated by commas
 )

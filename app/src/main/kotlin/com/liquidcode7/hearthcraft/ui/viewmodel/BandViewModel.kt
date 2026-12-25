@@ -4,6 +4,15 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
+import com.liquidcode7.hearthcraft.data.model.Encounter
+import com.liquidcode7.hearthcraft.data.model.BattleFind
+import com.liquidcode7.hearthcraft.data.db.FieldNote
+import com.liquidcode7.hearthcraft.data.db.PlayerState
+import com.liquidcode7.hearthcraft.data.model.cuttings
+import com.liquidcode7.hearthcraft.data.model.plantable
+import com.liquidcode7.hearthcraft.data.model.possibleFinds
+import com.liquidcode7.hearthcraft.data.model.rollFind
+import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
 import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.EncounterSession
 import com.liquidcode7.hearthcraft.data.db.EncounterTicks
@@ -19,6 +28,7 @@ import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.Serving
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
+import com.liquidcode7.hearthcraft.engine.Outcome
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.OddsLabel
 import com.liquidcode7.hearthcraft.engine.OddsEstimator
@@ -58,7 +68,8 @@ class BandViewModel @Inject constructor(
     private val sessions: SessionRepository,
     private val player: PlayerRepository,
     private val combatRepo: CombatRepository,
-    private val transactions: Transactions
+    private val transactions: Transactions,
+    private val fieldBook: FieldBookRepository
 ) : ViewModel() {
 
     private data class OddsQuery(
@@ -121,10 +132,12 @@ class BandViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     val encounters: StateFlow<List<EncounterDetail>> = combine(
-        activeBandId, members, cookingLevel
-    ) { bandId, memberList, cookLvl ->
+        activeBandId, members, playerState, fieldBook.observe()
+    ) { bandId, memberList, state, pages ->
         if (bandId == null) return@combine emptyList()
         val maxVit = memberList.filter { it.isAlive }.maxOfOrNull { it.vitality } ?: 0
+        val cookLvl = state?.cookingLevel ?: 1
+        val grown = canGrow(state, pages)
         encounterRepo.forBand(bandId).map { enc ->
             EncounterDetail(
                 encounterId          = enc.id,
@@ -136,6 +149,7 @@ class BandViewModel @Inject constructor(
                 rewardMoneyMin       = enc.rewardMoneyMin,
                 rewardMoneyMax       = enc.rewardMoneyMax,
                 rewardMultiplier     = enc.rewardMultiplier,
+                findLine             = findLine(enc, possibleFinds(enc, grown), ::ingredientName),
                 physMitPct           = enc.stages.firstOrNull()?.physMitPct ?: 0f,
                 bossResolve          = enc.stages.firstOrNull()?.resolve ?: 0,
                 objective            = enc.stages.firstOrNull()?.objective ?: "kill",
@@ -212,6 +226,9 @@ class BandViewModel @Inject constructor(
     fun selectEncounter(detail: EncounterDetail?) { _selectedEncounter.value = detail }
     fun setDraught(potency: Float) { _draughtPotency.value = potency }
 
+    private fun canGrow(state: PlayerState?, pages: Map<String, FieldNote>): Set<String> =
+        plantable(gameData.garden, gameData.ingredients, pages, state?.cuttings.orEmpty()).map { it.id }.toSet()
+
     fun sendOnEncounter() {
         val encounter = _selectedEncounter.value ?: return
         val bandId    = activeBandId.value ?: return
@@ -237,6 +254,7 @@ class BandViewModel @Inject constructor(
             val keeperUptime = if (result.keeperHealTicks + result.keeperDpsTicks > 0)
                 (result.keeperHealTicks * 100) / (result.keeperHealTicks + result.keeperDpsTicks)
             else 0
+            val find = if (result.outcome == Outcome.VICTORY) rollFind(enc, canGrow(player.get(), fieldBook.pages())) else null
             val report = CombatReport(
                 bandId                   = bandId,
                 encounterId              = enc.id,
@@ -253,7 +271,9 @@ class BandViewModel @Inject constructor(
                 healJson                 = result.healingByMember.entries.joinToString(",") { "${it.key}:${it.value}" },
                 keeperHealUptime         = keeperUptime,
                 presenceDamage           = result.presenceDamage,
-                captainDownSec           = result.captainDownSec
+                captainDownSec           = result.captainDownSec,
+                foundId                  = find?.ingredientId.orEmpty(),
+                foundCutting             = find?.isCutting == true
             )
 
             // Persist tick snapshots for in-progress health bar replay.
@@ -323,4 +343,11 @@ class BandViewModel @Inject constructor(
             }
         }
     }
+}
+
+/** "1 in 3 chance to bring home Athelas or a Brookcress cutting". */
+internal fun findLine(encounter: Encounter, possible: List<BattleFind>, nameOf: (String) -> String): String? {
+    if (encounter.findOneIn <= 0 || possible.isEmpty()) return null
+    val names = possible.map { if (it.isCutting) "a ${nameOf(it.ingredientId)} cutting" else nameOf(it.ingredientId) }
+    return "1 in ${encounter.findOneIn} chance to bring home ${names.joinToString(" or ")}"
 }

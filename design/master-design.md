@@ -213,13 +213,15 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 
 ### How a mission goes
 
-**[PROPOSED]** Agreed with Wes, 25 December 2026. Step 1 is built, step 2 isn't.
+**[PROPOSED]** Agreed with Wes, 25 December 2026. Both steps are built.
 1. **The fight starts as soon as the player sends the band.** There is no travel before or after. It plays at three times speed, so a typical win takes about 3 to 5 minutes, with damage and healing meters running. The player can watch it, or close the app and replay it later.
 2. **After a win, there's a random chance they bring home one thing** they found near the fight. It arrives with the battle report. After a loss they never do.
    - It's never needed to win the next fight.
    - The chance is shown before the player sends them.
    - The roll is settled with the fight, so closing the app can't change it.
-   - Still to set: the chance, and what each place offers. Athelas, Heartflame pepper and garden cuttings are the candidates. The player can always gather athelas and Heartflame pepper themselves too (section 8), so bad luck never leaves them without.
+   - **1 win in 3** (Wes, 25 December 2026). It's either 2 Superb athelas, which is one poultice, or a cutting the player can grow without finishing that page. A cutting they can already grow never turns up.
+   - This replaces the 1 to 3 ingredients every win used to give. Gold and XP still come with every win.
+   - Heartflame pepper joins the list once Warmth gives it a use. The player can always gather athelas and Heartflame pepper themselves too (section 8), so bad luck never leaves them without.
 
 ### The break in the middle
 

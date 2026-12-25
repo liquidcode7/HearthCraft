@@ -59,6 +59,6 @@ class FoodDataTest {
     @Test
     fun `fights only pay out ingredients that exist and have to be gathered`() {
         val gathered = ingredients.filter { it.kind != STAPLE_KIND }.map { it.id }
-        assertTrue(load<Encounter>("encounters").flatMap { it.rewardTable }.all { it in gathered })
+        assertTrue(load<Encounter>("encounters").flatMap { it.finds + it.cuttings }.all { it in gathered })
     }
 }

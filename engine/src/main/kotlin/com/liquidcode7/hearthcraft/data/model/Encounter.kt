@@ -47,7 +47,9 @@ data class Encounter(
     val rewardMoneyMin: Int,
     val rewardMoneyMax: Int,
     val rewardMultiplier: Int,
-    val rewardTable: List<String>,
+    val finds: List<String> = emptyList(),      // ingredients the band might come across after a win
+    val cuttings: List<String> = emptyList(),   // plants they might bring back a cutting of, for the garden
+    val findOneIn: Int = 0,                     // the chance of finding one of those. 0 means never
     val enemyCategory: String? = null, // "orc"|"dragon"|"shadow"|"wraith"|"nature"|null — bane-affinity target, inert until weapons exist (master-design.md §6.9)
     val grimoireDrops: List<String> = emptyList(),
     val grievousWoundSpecs: List<GrievousWoundSpec> = emptyList(), // wound infliction config

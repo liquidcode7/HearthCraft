@@ -27,7 +27,7 @@ fun gardenDetail(
     }
     val note = when {
         beds.size >= garden.mostBeds -> "There's no room for another bed."
-        !canDig(garden, beds.size, plantable) -> "Finish a page in the field book to bring home a cutting and dig another bed."
+        !canDig(garden, beds.size, plantable) -> "Finish a page in the field book to grow that plant and dig another bed. The company sometimes brings back a cutting too."
         else -> "You can dig another bed. Choose it when you plan your day. Stops still needed: ${garden.stopsToDig - state.stopsDug}."
     }
     return GardenDetail(beds.map { bedDetail(garden, state, it, plantable) }, state.compost, toGrow, note)

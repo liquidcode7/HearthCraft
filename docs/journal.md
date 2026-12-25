@@ -8,9 +8,9 @@
 ## Current Status — 25 December 2026
 
 **Phase:** the redesign. Phases 0 to 5 are built. Phase 6, Bree-land's fights, is under way.
-**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony. Fights play at three times speed with live meters, and can be watched again. Healing still uses the older rules. The database is at version 32, and old saves are wiped.
+**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony. Fights play at three times speed with live meters, and can be watched again. Healing still uses the older rules. The database is at version 33, and old saves are wiped.
 **Known problems:** the Keeper's meal decides most fights and the other three matter much less. A band without its Captain never wins, so short-handed missions (Phase 6) need their own tuning. The Market can't be reached. Nothing since the July game has run on a phone or emulator.
-**Next:** the rest of Phase 6a, starting with the random find after a win. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
+**Next:** the rest of Phase 6a, starting with the fight types. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
@@ -44,7 +44,7 @@
 - The hungry guest at the Pony: one guest wants one dish, with no timer, and pays 30 cooking XP. The next one comes when you're home from a day out. Without that wait, stocking one of everything would earn the big reward over and over.
 - Cooking levels now cost 115 instead of 95, so the guest doesn't shorten the game: Pristine at visit 42, level 10 at 54. A player who ignores the guest gets there at about 52 and 65.
 - Practice: each hungry guest adds 10%, and "Cook with care" in the kitchen spends all of it for that chance of one step better, past the cooking level's limit. The simulator gives about five sure pots in Bree-land and no change in pace.
-- The save file changed (version 32), so old saves start over.
+- The save file changed (version 33), so old saves start over.
 
 - The new garden: beds grow by stops walked, the player picks the quality, compost comes from cooking, and a finished field book page opens a new plant and a new bed. It replaces the farm plot, the timed beds and seeds.
 - The first numbers left 640 ingredients unused, so crops give 5 instead of 8 and take longer. Cooking levels cost 125 instead of 115 to hold the pace.
@@ -55,6 +55,7 @@
 - Fights play at three times speed: typically 3 to 5 minutes for a win, where they took 9 to 14.
 - The meters show damage and healing per second as well as the total, and move three times a second.
 - Wounds appear when they happen. The screen used to show everyone's final count from the start.
+- One win in three brings home a find: 2 Superb athelas, or a cutting for the garden. It replaces 1 to 3 Crude ingredients every time. Heartflame is left out until the Warmth draught gives it a use.
 - "Watch again" on the battle report replays the fight.
 - Fixed: the Captain's bar drew too little of his magic damage.
 - No fight rule changed. All 512 recorded fights match the old recording once the new live wound count is left out, so it was re-recorded.
