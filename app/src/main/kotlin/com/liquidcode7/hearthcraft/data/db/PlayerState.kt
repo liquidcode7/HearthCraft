@@ -29,6 +29,5 @@ data class PlayerState(
     val foundGrimoireIds: String = "",
     @ColumnInfo(defaultValue = "ranged")
     val fighterBuild: String = "ranged",
-    val weather: String = "",           // ids from land.json
-    val nextWeather: String = "",
+    val forecast: String = "",          // today's weather ids from land.json, morning first, separated by commas
 )

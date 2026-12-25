@@ -8,7 +8,7 @@
 ## Current Status — 25 December 2026
 
 **Phase:** the redesign. Phases 0 to 4 are done: audit, documents, bug fixes, simulator, new ingredients and recipes, and food and stats.
-**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by picking a place, and the weather and what you know decide how good the find is. The garden and healing still use the older rules. The database is at version 28, and old saves are wiped.
+**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden and healing still use the older rules. The database is at version 29, and old saves are wiped.
 **Known problems:** the Keeper's meal decides most fights and the other three matter much less. A band without its Captain never wins, so short-handed missions (Phase 6) need their own tuning. The Market can't be reached. Nothing since the July game has run on a phone or emulator.
 **Next:** the rest of Phase 5: the new garden, then hiding the Market, gold and the gathering level. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`.
@@ -29,12 +29,13 @@
 
 **Built, Phase 5 part 1:**
 - Five places, three kinds of weather, and a field book with a page for each thing you find. The text and numbers are in `land.json`.
-- Every trip brings home 4 of what grows there. Quality has no luck in it. Random foraging, targets and seeds from foraging are gone.
-- The weather changes when you get home, never by the clock.
+- Every stop brings home 4 of what grows there. Quality has no luck in it. Random foraging, targets and seeds from foraging are gone.
+- **Plan your day:** up to three stops, 10 minutes each, with the forecast shown. Coming home starts a new day. This replaced a single 25-minute trip the same day it was built.
+- The idea came from reading Idle Fantasy's code. Its trips are an hour long but you queue three and leave it alone, and you come home to a lot. What it lacks is any reason to know the land.
 
-**Decided (small choices, easy to change):** the steps from Common to Pristine, 4 a trip, and weather that never repeats twice running.
+**Decided (small choices, easy to change):** the steps from Common to Pristine, 4 a stop, and weather that never repeats twice running.
 
-**To watch:** a trip is 25 minutes, as the design says, and used to be 3 to 5. Four main ingredients could mean a long wait for a first pot of something new.
+**To watch:** a full day brings home 12 things. Only playing will say if that's too little or too much. In the design, the garden's growing times now count stops. They'll need tuning once it's built.
 
 **Not tested:** the new screens on a phone or emulator.
 

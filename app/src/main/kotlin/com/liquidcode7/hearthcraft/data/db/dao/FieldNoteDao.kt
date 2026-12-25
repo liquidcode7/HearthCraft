@@ -13,8 +13,8 @@ interface FieldNoteDao {
     @Query("SELECT * FROM field_notes")
     fun observeAll(): Flow<List<FieldNote>>
 
-    @Query("SELECT * FROM field_notes WHERE ingredientId = :ingredientId")
-    suspend fun get(ingredientId: String): FieldNote?
+    @Query("SELECT * FROM field_notes")
+    suspend fun getAll(): List<FieldNote>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(note: FieldNote)

@@ -1,5 +1,6 @@
 {
-  "outingMinutes": 25,
+  "partsOfDay": ["Morning", "Noon", "Evening"],
+  "minutesPerStop": 10,
   "haul": 4,
   "weathers": [
     { "id": "after_rain", "name": "After rain", "note": "Everything drips, and the ground is soft." },

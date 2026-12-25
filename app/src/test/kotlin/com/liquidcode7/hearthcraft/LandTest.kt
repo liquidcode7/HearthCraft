@@ -1,15 +1,19 @@
 package com.liquidcode7.hearthcraft
 
 import com.liquidcode7.hearthcraft.data.db.FieldNote
+import com.liquidcode7.hearthcraft.data.model.Find
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Ingredient
 import com.liquidcode7.hearthcraft.data.model.Land
+import com.liquidcode7.hearthcraft.data.model.Stop
 import com.liquidcode7.hearthcraft.data.model.afterTrip
+import com.liquidcode7.hearthcraft.data.model.dayLengthMs
+import com.liquidcode7.hearthcraft.data.model.dayOut
+import com.liquidcode7.hearthcraft.data.model.forecast
 import com.liquidcode7.hearthcraft.data.model.isBestWeatherKnown
 import com.liquidcode7.hearthcraft.data.model.isComplete
 import com.liquidcode7.hearthcraft.data.model.linesLearned
 import com.liquidcode7.hearthcraft.data.model.qualityFound
-import com.liquidcode7.hearthcraft.data.model.weatherAfter
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -86,10 +90,40 @@ class LandTest {
     }
 
     @Test
-    fun `the weather always changes, and every kind comes round`() {
-        val random = Random(7)
-        val seen = generateSequence(land.weathers.first().id) { weatherAfter(land, it, random) }.take(60).toList()
-        seen.zipWithNext().forEach { (now, next) -> assertNotEquals(now, next) }
-        assertEquals(land.weathers.map { it.id }.toSet(), seen.toSet())
+    fun `a day's forecast has weather for each part of it, never the same twice running`() {
+        val days = (1..40).map { forecast(land, Random(it)) }
+        assertTrue(days.all { it.size == land.partsOfDay.size })
+        days.flatMap { it.zipWithNext() }.forEach { (now, next) -> assertNotEquals(now, next) }
+        assertEquals(land.weathers.map { it.id }.toSet(), days.flatten().toSet())
+    }
+
+    @Test
+    fun `every stop in a day brings home its own find`() {
+        val day = dayOut(land, listOf(Stop("chetwood", "after_rain"), Stop("old_camps", "frost")), emptyMap())
+        assertEquals(
+            listOf(Find("hog", Grade.FINE, land.haul), Find("athelas", Grade.FINE, land.haul)),
+            day.finds
+        )
+        assertEquals(setOf("hog", "athelas"), day.pages.keys)
+    }
+
+    @Test
+    fun `what the morning teaches helps in the evening`() {
+        val day = dayOut(land, listOf(Stop("chetwood", "frost"), Stop("chetwood", "after_rain")), emptyMap())
+        assertEquals(listOf(Grade.COMMON, Grade.SUPERB), day.finds.map { it.grade })
+        assertEquals(FieldNote("hog", trips = 2, bestFinds = 1), day.pages["hog"])
+    }
+
+    @Test
+    fun `two stops that find the same thing come home as one pile`() {
+        val known = mapOf("hog" to note(1))
+        val day = dayOut(land, listOf(Stop("chetwood", "frost"), Stop("chetwood", "dry_spell")), known)
+        assertEquals(listOf(Find("hog", Grade.FINE, land.haul * 2)), day.finds)
+    }
+
+    @Test
+    fun `a day only takes as long as its stops`() {
+        assertEquals(land.minutesPerStop * 60_000L, dayLengthMs(land, stops = 1))
+        assertEquals(land.minutesPerStop * 3 * 60_000L, dayLengthMs(land, stops = 3))
     }
 }

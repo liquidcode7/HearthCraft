@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -19,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -28,33 +30,51 @@ import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.model.FINDS_TO_FINISH
 import com.liquidcode7.hearthcraft.ui.util.formatMs
 import com.liquidcode7.hearthcraft.ui.viewmodel.FieldPageDetail
+import com.liquidcode7.hearthcraft.ui.viewmodel.PartOfDayDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.PlaceDetail
-import com.liquidcode7.hearthcraft.ui.viewmodel.WeatherDetail
 import kotlinx.coroutines.delay
 
-/** The weather, and where to go in it. */
+/** Plan the day: a place for the morning, noon and evening, each with its own weather. */
 @Composable
 fun OutingTab(
-    weather: WeatherDetail?,
-    places: List<PlaceDetail>,
+    day: List<PartOfDayDetail>,
     outing: GatheringSession?,
-    outingMinutes: Int,
-    placeName: (String) -> String,
+    minutesPerStop: Int,
+    routeOf: (GatheringSession) -> String,
     showKitchenNudge: Boolean,
-    onGo: (String) -> Unit,
+    onPlan: (partOfDay: Int, placeId: String?) -> Unit,
+    onSetOut: () -> Unit,
     onCollect: () -> Unit,
     onDismissNudge: () -> Unit
 ) {
+    var choosingFor by remember { mutableStateOf<Int?>(null) }
+    choosingFor?.let { part ->
+        val partOfDay = day.getOrNull(part) ?: return@let
+        PlaceDialog(
+            partOfDay = partOfDay,
+            onChoose = { onPlan(part, it); choosingFor = null },
+            onDismiss = { choosingFor = null }
+        )
+    }
+
     ScrollingColumn {
-        if (weather != null) WeatherCard(weather)
-        if (outing != null) OutingCard(outing, placeName(outing.placeId), onCollect)
         if (showKitchenNudge) KitchenNudge(onDismissNudge)
+        if (outing != null) {
+            OutingCard(outing, routeOf(outing), onCollect)
+            return@ScrollingColumn
+        }
+        Text("Plan your day", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Pick a place. A trip takes $outingMinutes minutes and always brings something home. The weather changes when you get back.",
+            "Each stop takes $minutesPerStop minutes and always brings something home. Skip any you like.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        places.forEach { PlaceCard(it, canGo = outing == null, onGo = { onGo(it.placeId) }) }
+        day.forEachIndexed { part, detail -> PartOfDayCard(detail, onChoose = { choosingFor = part }) }
+
+        val stops = day.count { it.chosen != null }
+        Button(onClick = onSetOut, enabled = stops > 0, modifier = Modifier.fillMaxWidth()) {
+            Text(if (stops > 0) "Set out: ${stops * minutesPerStop} minutes" else "Pick somewhere to go")
+        }
     }
 }
 
@@ -80,21 +100,64 @@ private fun ScrollingColumn(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun WeatherCard(weather: WeatherDetail) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text("Today: ${weather.now}", style = MaterialTheme.typography.titleMedium)
-            Text(weather.note, style = MaterialTheme.typography.bodySmall)
-            Text("Next: ${weather.next}", style = MaterialTheme.typography.labelMedium)
+private fun PartOfDayCard(part: PartOfDayDetail, onChoose: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("${part.name}: ${part.weatherName.lowercase()}", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    part.weatherNote,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (part.chosen != null) {
+                    Text(part.chosen.name, style = MaterialTheme.typography.bodyMedium)
+                    ExpectedFind(part.chosen)
+                }
+            }
+            OutlinedButton(onClick = onChoose) { Text(if (part.chosen == null) "Choose" else "Change") }
         }
     }
 }
 
 @Composable
-private fun OutingCard(outing: GatheringSession, placeName: String, onCollect: () -> Unit) {
+private fun PlaceDialog(partOfDay: PartOfDayDetail, onChoose: (String?) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("${partOfDay.name}: ${partOfDay.weatherName.lowercase()}") },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                partOfDay.places.forEach { place ->
+                    TextButton(onClick = { onChoose(place.placeId) }, modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Text(place.name, style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                place.note,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            ExpectedFind(place)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onChoose(null) }) { Text("Go nowhere") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
+}
+
+@Composable
+private fun ExpectedFind(place: PlaceDetail) {
+    Text(
+        whatToExpect(place),
+        style = MaterialTheme.typography.labelMedium,
+        color = if (place.isAtItsBest) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+    )
+}
+
+@Composable
+private fun OutingCard(outing: GatheringSession, route: String, onCollect: () -> Unit) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(outing.startedAtMs) { while (true) { now = System.currentTimeMillis(); delay(1000L) } }
     val remaining = outing.startedAtMs + outing.durationMs - now
@@ -104,7 +167,7 @@ private fun OutingCard(outing: GatheringSession, placeName: String, onCollect: (
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
-            Text(placeName, style = MaterialTheme.typography.titleSmall)
+            Text(route, style = MaterialTheme.typography.titleSmall)
             when {
                 outing.pendingResultJson != null ->
                     Button(onClick = onCollect, modifier = Modifier.fillMaxWidth()) { Text("See what you found") }
@@ -115,33 +178,11 @@ private fun OutingCard(outing: GatheringSession, placeName: String, onCollect: (
     }
 }
 
-@Composable
-private fun PlaceCard(place: PlaceDetail, canGo: Boolean, onGo: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(place.name, style = MaterialTheme.typography.titleSmall)
-                Text(
-                    place.note,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    whatToExpect(place),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (place.isAtItsBest) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                )
-            }
-            OutlinedButton(onClick = onGo, enabled = canGo) { Text("Go") }
-        }
-    }
-}
-
 private fun whatToExpect(place: PlaceDetail): String = when {
     place.findName == null -> "You haven't been here yet."
     place.quality == null -> "${place.findName}. You don't know its weather yet."
-    place.isAtItsBest -> "${place.quality.displayName} ${place.findName}. At its best today."
-    else -> "${place.quality.displayName} ${place.findName} today. Best: ${place.bestWeatherName?.lowercase()}."
+    place.isAtItsBest -> "${place.quality.displayName} ${place.findName}. At its best."
+    else -> "${place.quality.displayName} ${place.findName}. Best: ${place.bestWeatherName?.lowercase()}."
 }
 
 @Composable

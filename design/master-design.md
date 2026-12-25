@@ -438,12 +438,13 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20. The Barrow-w
 - Hard-to-find plants can eventually be grown at home, but unlocking that takes real effort.
 
 **[PROPOSED]** Going out:
-- One outing at a time, about 25 minutes. The player picks a place, not an ingredient.
-- **Every trip brings home enough of that place's main ingredient for at least one pot.** Knowledge and weather change the quality, never whether you get it. No rare-drop rolls.
-- **Weather moves when the player does.** It changes after each outing, not by the clock, and the next weather is always shown. Some place is always at its best, so there's always a good trip to take.
+- **Plan your day.** The player sees the weather for morning, noon and evening, and picks a place for each, not an ingredient. Any of them can be skipped. One day out at a time. (Agreed with Wes after looking at Idle Fantasy, which queues three trips so you can leave it alone.)
+- A stop takes 10 minutes, so a full day is 30.
+- **Every stop brings home enough of that place's main ingredient for at least one pot.** Knowledge and weather change the quality, never whether you get it. No rare-drop rolls.
+- **Weather moves when the player does.** Coming home starts a new day with a new forecast. It never changes by the clock. Some place is always at its best, so there's always a good stop to make.
 - Knowing a place raises the quality you find there. Being there in its best weather raises it again. Cook level still limits the finished dish.
   - A first trip finds Common. It's one step better if you've been before, one if it's the best weather, and one if the page is finished. So Pristine takes a finished page and the right day. There's no luck in it. (First guess.)
-  - Each trip brings home 4. (First guess.)
+  - Each stop brings home 4. What a stop teaches already counts at the next one. (First guess.)
   - A place doesn't say what grows there until you've been, or what weather it likes until your second trip or your first find at its best.
 - The gathering level goes away. The field book replaces it.
 
@@ -467,15 +468,15 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20. The Barrow-w
 
 **[PROPOSED, except where marked]**
 - It starts with one bed, planted with taters.
-- A complete page lets the player bring home a cutting of that plant. Digging the bed for it then costs two outings of work.
+- A complete page lets the player bring home a cutting of that plant. Digging the bed for it then costs two stops of work.
 - Three beds at most in this version, so the player chooses what's worth growing. Beds can be replanted.
 - **The player chooses the quality when they plant, and is guaranteed to get it (DECIDED).** Any bed can grow any quality. Better crops cost more of what was gathered, need fertilizer, and take longer.
 
   | Crop | Plant this many | Compost | Ready after |
   |---|---|---|---|
-  | Fine | 1 | 0 | 1 outing |
-  | Superb | 3 | 3 | 3 outings |
-  | Pristine | 5 | 8 | 6 outings |
+  | Fine | 1 | 0 | 1 stop |
+  | Superb | 3 | 3 | 3 stops |
+  | Pristine | 5 | 8 | 6 stops |
 
 - What you plant can be any quality. Every crop gives 8 back.
 - **Compost comes from cooking.** Each pot leaves scraps worth 1 compost. It can't be gathered or bought.
@@ -585,7 +586,7 @@ Don't build this until Wes has played Bree-land and said it's fun.
 **[DECIDED]** The hobbit provisioner can burgle. It brings back something physical, as Bilbo did, and it can also scout.
 
 **[PROPOSED, except where marked]**
-- It uses an outing, so the player gathers less.
+- It uses a stop in the day, so the player gathers less.
 - The player goes in one step at a time and chooses after each: go deeper, or get out.
 
   | How deep | What you get |

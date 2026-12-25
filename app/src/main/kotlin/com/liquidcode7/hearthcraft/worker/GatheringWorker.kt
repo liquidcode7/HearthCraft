@@ -12,9 +12,8 @@ import androidx.work.WorkerParameters
 import com.liquidcode7.hearthcraft.HearthCraftApp
 import com.liquidcode7.hearthcraft.MainActivity
 import com.liquidcode7.hearthcraft.data.model.HarvestItem
-import com.liquidcode7.hearthcraft.data.model.afterTrip
-import com.liquidcode7.hearthcraft.data.model.qualityFound
-import com.liquidcode7.hearthcraft.data.model.weatherAfter
+import com.liquidcode7.hearthcraft.data.model.dayOut
+import com.liquidcode7.hearthcraft.data.model.forecast
 import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
@@ -38,23 +37,17 @@ class GatheringWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result {
         val trip = sessions.activeGathering()?.takeIf { it.workRequestId == id.toString() } ?: return Result.success()
-        val place = gameData.land.places.find { it.id == trip.placeId } ?: return Result.failure()
-        val ingredient = gameData.ingredients.find { it.id == place.ingredientId } ?: return Result.failure()
-        val page = fieldBook.page(ingredient.id)
-
-        val find = HarvestItem(
-            ingredientId = ingredient.id,
-            name = ingredient.name,
-            quantity = gameData.land.haul,
-            rarity = ingredient.rarity,
-            grade = qualityFound(place, page, trip.weather).ordinal
-        )
-        val paid = sessions.finishForage(id.toString(), Json.encodeToString(listOf(find))) {
-            fieldBook.write(afterTrip(place, page, trip.weather))
-            player.moveWeather { weatherAfter(gameData.land, it) }
+        val day = dayOut(gameData.land, Json.decodeFromString(trip.stopsJson), fieldBook.pages())
+        val harvest = day.finds.map { find ->
+            val ingredient = gameData.ingredients.first { it.id == find.ingredientId }
+            HarvestItem(ingredient.id, ingredient.name, find.quantity, ingredient.rarity, find.grade.ordinal)
+        }
+        val paid = sessions.finishForage(id.toString(), Json.encodeToString(harvest)) {
+            fieldBook.write(day.pages.values)
+            player.startNewDay(forecast(gameData.land))
             player.addGatheringXp(PlayerRepository.XP_GATHER_SESSION)   // still sets garden yields, until the new garden
         }
-        if (paid) notify("You're home", "${place.name}: tap to see what you found.", NOTIFICATION_ID)
+        if (paid) notify("You're home", "Tap to see what you found.", NOTIFICATION_ID)
         return Result.success()
     }
 

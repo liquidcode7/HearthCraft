@@ -58,8 +58,7 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
     val lastHarvest by viewModel.lastHarvest.collectAsState()
     val gatheringLevel by viewModel.gatheringLevel.collectAsState()
     val gatheringXp by viewModel.gatheringXpProgress.collectAsState()
-    val places by viewModel.places.collectAsState()
-    val weather by viewModel.weather.collectAsState()
+    val day by viewModel.day.collectAsState()
     val fieldPages by viewModel.fieldPages.collectAsState()
     val showPostForageNudge by viewModel.showPostForageNudge.collectAsState()
     val subTab by viewModel.gatherSubTab.collectAsState()
@@ -150,13 +149,13 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
                     onCollect = { viewModel.collectGrowingSlot(it) }
                 )
                 0 -> OutingTab(
-                    weather = weather,
-                    places = places,
+                    day = day,
                     outing = forageSession,
-                    outingMinutes = viewModel.outingMinutes,
-                    placeName = { viewModel.placeName(it) },
+                    minutesPerStop = viewModel.minutesPerStop,
+                    routeOf = { viewModel.routeOf(it) },
                     showKitchenNudge = showPostForageNudge,
-                    onGo = { viewModel.goTo(it) },
+                    onPlan = { part, placeId -> viewModel.planStop(part, placeId) },
+                    onSetOut = { viewModel.setOut() },
                     onCollect = { viewModel.collectForage() },
                     onDismissNudge = { viewModel.dismissPostForageNudge() }
                 )
