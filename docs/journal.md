@@ -37,7 +37,7 @@
 
 **Not tested:** anything on a phone or emulator. The new kitchen screen has been compiled but never seen running.
 
-**Decided by Wes afterwards:** no athelas in the starting pantry. The Houses of Healing plan is open again: it should be an unlock with its own discovery and healing system, and never leave the player stuck. Section 10 has the notes.
+**Decided by Wes afterwards:** no athelas in the starting pantry. The Houses of Healing plan is open again: it should be an unlock with its own discovery and healing system, and rest should always heal ordinary wounds. Later in the game some things will need the Houses, with plenty of warning. Section 10 has the notes.
 
 **What's next:** food and stats (Phase 4), once Wes says go.
 

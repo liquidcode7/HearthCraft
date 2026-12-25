@@ -521,7 +521,8 @@ Today only a lost fight wounds anyone. Phase 6 changes that so wins and draws ca
 
 **Open: Wes is still working this out.** What they want so far (25 December 2026):
 - It's an unlock of some kind, not open from the very start.
-- The player is never stuck without a way to heal.
+- Rest always heals ordinary wounds, just slowly. The Houses are the better way, so finding them is a reward and not having them is never a wall.
+- Later in the game, some things can't be healed without the Houses. The player gets plenty of warning before they can meet one.
 - It has its own discovery and its own healing system, separate from the kitchen.
 - The player doesn't start with athelas.
 
