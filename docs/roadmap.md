@@ -45,7 +45,7 @@ The simulator moved ahead of ingredients. It records how today's fights play bef
 - **6c:** the break in the middle, and the Barrow-blade.
 - The Bree-land story goes in here too: the Pony, the night of the Black Riders, Butterbur's request.
 
-**7. Houses of Healing.** Cut down as designed, including the Wolf-Master's tome.
+**7. Houses of Healing.** Needs a design from Wes first. See section 10 of the design doc for what they want so far.
 
 **8. Stop and play.** Wes plays Bree-land for about two weeks. Nothing gets designed or built further until they say it's fun.
 

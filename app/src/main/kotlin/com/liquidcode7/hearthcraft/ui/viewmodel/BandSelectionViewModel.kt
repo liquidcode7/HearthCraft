@@ -49,7 +49,7 @@ class BandSelectionViewModel @Inject constructor(
         }
     }
 
-    // Enough for two pots of the one dish the player knows, two poultices, and taters to plant.
+    // Enough for two pots of the one dish the player knows, and taters to plant.
     private suspend fun stockTheKitchen(company: String) {
         val pantry = gameData.starterInventoryFor(company)
         pantry.forEach { (id, qty) -> inventory.addIngredient(id, qty) }

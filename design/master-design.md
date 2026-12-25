@@ -519,20 +519,15 @@ Today only a lost fight wounds anyone. Phase 6 changes that so wins and draws ca
 
 **[DECIDED]** It stays in the game.
 
-**[PROPOSED]** Wes's idea, not final: it's open from the very start, with no XP or levels. Healing tomes give big jumps in skill instead. They drop from main bosses, so every player gets them.
+**Open: Wes is still working this out.** What they want so far (25 December 2026):
+- It's an unlock of some kind, not open from the very start.
+- The player is never stuck without a way to heal.
+- It has its own discovery and its own healing system, separate from the kitchen.
+- The player doesn't start with athelas.
 
-| Tomes found | Best cure you can make | Recovery time |
-|---|---|---|
-| 0 (start) | Common | 3 hours |
-| 1 (Wolf-Master) | Fine | 2 hours |
-| 2 (Rhudaur Men) | Superb | 1.5 hours |
-| 3 (Troll band) | Pristine | 1 hour |
+Until that's designed, the game keeps today's rules: the Wolf-Master's book unlocks Athelas Poultice (2 athelas and 1 honey), and before that a grievous wound is a 2-hour rest.
 
-- A Crude cure takes 4 hours.
-- Physical wounds only, and one cure: **Athelas Poultice,** made from 2 athelas and 1 honey. It's known from the start.
-- The player can always get athelas. Start them with enough for two cures, make it findable from the first day, and let the player earn the right to grow it.
-- A healthy Keeper speeds up recovery but is never required.
-- These go away: healing XP and levels, the healing grimoires, the 2-hour rest that stood in for having no recipe, and stronger healing for one fight after recovery. That last one rewards getting badly hurt.
+**The earlier plan, which Wes isn't happy with.** Don't build it. It had healing open from the start with no XP or levels, one cure known from the start, and tomes from main bosses that made cures better and faster.
 
 ---
 
@@ -581,6 +576,7 @@ Don't build this until Wes has played Bree-land and said it's fun.
 |---|---|
 | How does the player judge how hard a fight is, once the odds label is gone? | Phase 6 |
 | The melee Fighter's name, people, personality, favorite food, and reason for leaving Bree. A placeholder stands in until then | Phase 6 |
+| How the Houses of Healing unlock, and how discovery and healing work there (section 10) | Phase 7 |
 | What the player character is called. Use "the provisioner" until then | Any time |
 | A real name for Dawnwort | Lone-lands |
 | What fatigue does | Trollshaws |
