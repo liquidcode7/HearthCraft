@@ -1,6 +1,5 @@
 package com.liquidcode7.hearthcraft.data.db
 
-import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.liquidcode7.hearthcraft.data.db.dao.BandMemberStateDao
@@ -35,17 +34,8 @@ import com.liquidcode7.hearthcraft.data.db.dao.SeedStockDao
         EncounterTicks::class,
         HohCookingSession::class,
     ],
-    version = 22,
-    exportSchema = true,
-    autoMigrations = [
-        AutoMigration(from = 5, to = 6),
-        AutoMigration(from = 6, to = 7),
-        AutoMigration(from = 7, to = 8),
-        AutoMigration(from = 8, to = 9),
-        AutoMigration(from = 9, to = 10),
-        AutoMigration(from = 11, to = 12),
-        AutoMigration(from = 12, to = 13),
-    ]
+    version = 23,
+    exportSchema = true
 )
 abstract class HearthCraftDatabase : RoomDatabase() {
     abstract fun playerStateDao(): PlayerStateDao

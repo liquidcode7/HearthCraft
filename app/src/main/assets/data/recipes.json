@@ -10,17 +10,38 @@
     "heroIngredient": "goodmans_taters",
     "description": "Dense roasted taters and browncap with hearthgrain flatbread. Hits like a working meal should.",
     "ingredients": [
-      { "id": "goodmans_taters", "qty": 2 },
-      { "id": "hearthgrain",     "qty": 1 },
-      { "id": "chetwood_browncap","qty": 1 }
+      {
+        "id": "goodmans_taters",
+        "qty": 2
+      },
+      {
+        "id": "hearthgrain",
+        "qty": 1
+      },
+      {
+        "id": "chetwood_browncap",
+        "qty": 1
+      }
     ],
     "primaryStat": "mig",
     "primaryBoost": 2,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 2 },
-      { "cookLevelOffset": 7, "primaryBoost": 2 },
-      { "cookLevelOffset": 14, "primaryBoost": 3 },
-      { "cookLevelOffset": 20, "primaryBoost": 3 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 3
+      }
     ]
   },
   {
@@ -34,8 +55,14 @@
     "heroIngredient": "hens_egg",
     "description": "An insult to the palate and most likely to the ethics of food sourcing. Thick, dark, and faintly sweet in a way that suggests the sweetness has something to apologize for. No one who can cook will make this willingly.",
     "ingredients": [
-      { "id": "hens_egg",    "qty": 2 },
-      { "id": "nettleleaf",  "qty": 1 }
+      {
+        "id": "hens_egg",
+        "qty": 2
+      },
+      {
+        "id": "nettleleaf",
+        "qty": 1
+      }
     ],
     "primaryStat": "vit",
     "primaryBoost": -2,
@@ -52,17 +79,38 @@
     "heroIngredient": "hedgerow_berry",
     "description": "Tart berry and cress stuffed into a short pastry. Light and fast.",
     "ingredients": [
-      { "id": "hedgerow_berry", "qty": 2 },
-      { "id": "hearthgrain",    "qty": 1 },
-      { "id": "brookcress",     "qty": 1 }
+      {
+        "id": "hedgerow_berry",
+        "qty": 2
+      },
+      {
+        "id": "hearthgrain",
+        "qty": 1
+      },
+      {
+        "id": "brookcress",
+        "qty": 1
+      }
     ],
     "primaryStat": "agi",
     "primaryBoost": 2,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 2 },
-      { "cookLevelOffset": 7, "primaryBoost": 2 },
-      { "cookLevelOffset": 14, "primaryBoost": 3 },
-      { "cookLevelOffset": 20, "primaryBoost": 3 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 3
+      }
     ]
   },
   {
@@ -76,17 +124,38 @@
     "heroIngredient": "goodmans_taters",
     "description": "The stew that keeps a household going. Plain, honest, deeply sustaining.",
     "ingredients": [
-      { "id": "goodmans_taters", "qty": 2 },
-      { "id": "pale_cap",        "qty": 1 },
-      { "id": "hearthgrain",     "qty": 1 }
+      {
+        "id": "goodmans_taters",
+        "qty": 2
+      },
+      {
+        "id": "pale_cap",
+        "qty": 1
+      },
+      {
+        "id": "hearthgrain",
+        "qty": 1
+      }
     ],
     "primaryStat": "vit",
     "primaryBoost": 2,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 2 },
-      { "cookLevelOffset": 7, "primaryBoost": 2 },
-      { "cookLevelOffset": 14, "primaryBoost": 3 },
-      { "cookLevelOffset": 20, "primaryBoost": 3 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 3
+      }
     ]
   },
   {
@@ -100,17 +169,38 @@
     "heroIngredient": "brookcress",
     "description": "Unleavened flatbread sharp with cress and sweetened with honey. Clears the head.",
     "ingredients": [
-      { "id": "brookcress",    "qty": 2 },
-      { "id": "hearthgrain",   "qty": 1 },
-      { "id": "forest_honey",  "qty": 1 }
+      {
+        "id": "brookcress",
+        "qty": 2
+      },
+      {
+        "id": "hearthgrain",
+        "qty": 1
+      },
+      {
+        "id": "forest_honey",
+        "qty": 1
+      }
     ],
     "primaryStat": "wil",
     "primaryBoost": 2,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 2 },
-      { "cookLevelOffset": 7, "primaryBoost": 2 },
-      { "cookLevelOffset": 14, "primaryBoost": 3 },
-      { "cookLevelOffset": 20, "primaryBoost": 3 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 3
+      }
     ]
   },
   {
@@ -124,9 +214,18 @@
     "heroIngredient": "sloe",
     "description": "Bitter and sharp. Teaches the band to cut through what resists them.",
     "ingredients": [
-      { "id": "sloe",         "qty": 2 },
-      { "id": "brookcress",   "qty": 1 },
-      { "id": "forest_honey", "qty": 1 }
+      {
+        "id": "sloe",
+        "qty": 2
+      },
+      {
+        "id": "brookcress",
+        "qty": 1
+      },
+      {
+        "id": "forest_honey",
+        "qty": 1
+      }
     ],
     "hazardEffect": "potency"
   },
@@ -141,20 +240,48 @@
     "heroIngredient": "salted_pork",
     "description": "Long-simmered pork and brackenroot. The kind of meal you eat when the road gets hard.",
     "ingredients": [
-      { "id": "salted_pork",  "qty": 2 },
-      { "id": "brackenroot",     "qty": 1 },
-      { "id": "barleycorn",   "qty": 1 },
-      { "id": "onion",        "qty": 1 }
+      {
+        "id": "salted_pork",
+        "qty": 2
+      },
+      {
+        "id": "brackenroot",
+        "qty": 1
+      },
+      {
+        "id": "barleycorn",
+        "qty": 1
+      },
+      {
+        "id": "onion",
+        "qty": 1
+      }
     ],
     "primaryStat": "mig",
     "primaryBoost": 4,
     "secondaryStat": "vit",
     "secondaryBoost": 2,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 4, "secondaryBoost": 2 },
-      { "cookLevelOffset": 7, "primaryBoost": 5, "secondaryBoost": 2 },
-      { "cookLevelOffset": 14, "primaryBoost": 5, "secondaryBoost": 3 },
-      { "cookLevelOffset": 20, "primaryBoost": 6, "secondaryBoost": 3 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 4,
+        "secondaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 5,
+        "secondaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 5,
+        "secondaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 6,
+        "secondaryBoost": 3
+      }
     ]
   },
   {
@@ -168,19 +295,44 @@
     "heroIngredient": "rabbit",
     "description": "Roasted rabbit with hedgerow berries and thyme. Quick fire, good result.",
     "ingredients": [
-      { "id": "rabbit",         "qty": 2 },
-      { "id": "hedgerow_berry", "qty": 1 },
-      { "id": "common_thyme",   "qty": 1 }
+      {
+        "id": "rabbit",
+        "qty": 2
+      },
+      {
+        "id": "hedgerow_berry",
+        "qty": 1
+      },
+      {
+        "id": "common_thyme",
+        "qty": 1
+      }
     ],
     "primaryStat": "agi",
     "primaryBoost": 4,
     "secondaryStat": "mig",
     "secondaryBoost": 2,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 4, "secondaryBoost": 2 },
-      { "cookLevelOffset": 7, "primaryBoost": 5, "secondaryBoost": 2 },
-      { "cookLevelOffset": 14, "primaryBoost": 5, "secondaryBoost": 3 },
-      { "cookLevelOffset": 20, "primaryBoost": 6, "secondaryBoost": 3 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 4,
+        "secondaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 5,
+        "secondaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 5,
+        "secondaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 6,
+        "secondaryBoost": 3
+      }
     ]
   },
   {
@@ -194,20 +346,48 @@
     "heroIngredient": "goodmans_taters",
     "description": "A thicker stew with willowherb. Something calming about it besides the filling.",
     "ingredients": [
-      { "id": "goodmans_taters", "qty": 2 },
-      { "id": "willowherb",      "qty": 1 },
-      { "id": "leek",            "qty": 1 },
-      { "id": "pale_cap",        "qty": 1 }
+      {
+        "id": "goodmans_taters",
+        "qty": 2
+      },
+      {
+        "id": "willowherb",
+        "qty": 1
+      },
+      {
+        "id": "leek",
+        "qty": 1
+      },
+      {
+        "id": "pale_cap",
+        "qty": 1
+      }
     ],
     "primaryStat": "vit",
     "primaryBoost": 4,
     "secondaryStat": "wil",
     "secondaryBoost": 2,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 4, "secondaryBoost": 2 },
-      { "cookLevelOffset": 7, "primaryBoost": 5, "secondaryBoost": 2 },
-      { "cookLevelOffset": 14, "primaryBoost": 5, "secondaryBoost": 3 },
-      { "cookLevelOffset": 20, "primaryBoost": 6, "secondaryBoost": 3 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 4,
+        "secondaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 5,
+        "secondaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 5,
+        "secondaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 6,
+        "secondaryBoost": 3
+      }
     ]
   },
   {
@@ -221,19 +401,44 @@
     "heroIngredient": "oat_sheaf",
     "description": "Dense oat cake cut with sorrel. Sweet-sour, clarifying.",
     "ingredients": [
-      { "id": "oat_sheaf",    "qty": 2 },
-      { "id": "forest_honey", "qty": 1 },
-      { "id": "sorrel",       "qty": 1 }
+      {
+        "id": "oat_sheaf",
+        "qty": 2
+      },
+      {
+        "id": "forest_honey",
+        "qty": 1
+      },
+      {
+        "id": "sorrel",
+        "qty": 1
+      }
     ],
     "primaryStat": "wil",
     "primaryBoost": 4,
     "secondaryStat": "agi",
     "secondaryBoost": 2,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 4, "secondaryBoost": 2 },
-      { "cookLevelOffset": 7, "primaryBoost": 5, "secondaryBoost": 2 },
-      { "cookLevelOffset": 14, "primaryBoost": 5, "secondaryBoost": 3 },
-      { "cookLevelOffset": 20, "primaryBoost": 6, "secondaryBoost": 3 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 4,
+        "secondaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 5,
+        "secondaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 5,
+        "secondaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 6,
+        "secondaryBoost": 3
+      }
     ]
   },
   {
@@ -247,8 +452,14 @@
     "heroIngredient": "bilberry",
     "description": "Tastes terrible. Works. Combats the fog that long dark roads put in the mind.",
     "ingredients": [
-      { "id": "bilberry",     "qty": 3 },
-      { "id": "meadowsweet",  "qty": 1 }
+      {
+        "id": "bilberry",
+        "qty": 3
+      },
+      {
+        "id": "meadowsweet",
+        "qty": 1
+      }
     ],
     "hazardEffect": "alert"
   },
@@ -263,9 +474,18 @@
     "heroIngredient": "yarrow",
     "description": "Old cure for old trouble. Bitter and honest. Disease-counter.",
     "ingredients": [
-      { "id": "yarrow",       "qty": 2 },
-      { "id": "meadowsweet",  "qty": 1 },
-      { "id": "rosehip",      "qty": 1 }
+      {
+        "id": "yarrow",
+        "qty": 2
+      },
+      {
+        "id": "meadowsweet",
+        "qty": 1
+      },
+      {
+        "id": "rosehip",
+        "qty": 1
+      }
     ],
     "hazardEffect": "hale"
   },
@@ -280,20 +500,48 @@
     "heroIngredient": "smoked_river_trout",
     "description": "River trout with stormcap and butter. Fast, hot, excellent.",
     "ingredients": [
-      { "id": "smoked_river_trout", "qty": 2 },
-      { "id": "stormcap",           "qty": 1 },
-      { "id": "butter",             "qty": 1 },
-      { "id": "leek",               "qty": 1 }
+      {
+        "id": "smoked_river_trout",
+        "qty": 2
+      },
+      {
+        "id": "stormcap",
+        "qty": 1
+      },
+      {
+        "id": "butter",
+        "qty": 1
+      },
+      {
+        "id": "leek",
+        "qty": 1
+      }
     ],
     "primaryStat": "mig",
     "primaryBoost": 6,
     "secondaryStat": "agi",
     "secondaryBoost": 3,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 6, "secondaryBoost": 3 },
-      { "cookLevelOffset": 7, "primaryBoost": 7, "secondaryBoost": 3 },
-      { "cookLevelOffset": 14, "primaryBoost": 8, "secondaryBoost": 4 },
-      { "cookLevelOffset": 20, "primaryBoost": 9, "secondaryBoost": 4 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 6,
+        "secondaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 7,
+        "secondaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 8,
+        "secondaryBoost": 4
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 9,
+        "secondaryBoost": 4
+      }
     ]
   },
   {
@@ -307,8 +555,14 @@
     "heroIngredient": "heartflame_pepper",
     "description": "Hot and sustaining. Counters the cold.",
     "ingredients": [
-      { "id": "hearthgrain",       "qty": 2 },
-      { "id": "heartflame_pepper", "qty": 1 }
+      {
+        "id": "hearthgrain",
+        "qty": 2
+      },
+      {
+        "id": "heartflame_pepper",
+        "qty": 1
+      }
     ],
     "hazardEffect": "warmth"
   },
@@ -323,18 +577,40 @@
     "heroIngredient": "brackenroot",
     "description": "What rangers carry when they travel long and fight hard at the end of it.",
     "ingredients": [
-      { "id": "brackenroot",  "qty": 2 },
-      { "id": "pale_cap",  "qty": 1 }
+      {
+        "id": "brackenroot",
+        "qty": 2
+      },
+      {
+        "id": "pale_cap",
+        "qty": 1
+      }
     ],
     "primaryStat": "mig",
     "primaryBoost": 8,
     "secondaryStat": "vit",
     "secondaryBoost": 4,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 8, "secondaryBoost": 4 },
-      { "cookLevelOffset": 7, "primaryBoost": 9, "secondaryBoost": 5 },
-      { "cookLevelOffset": 14, "primaryBoost": 10, "secondaryBoost": 5 },
-      { "cookLevelOffset": 20, "primaryBoost": 12, "secondaryBoost": 6 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 8,
+        "secondaryBoost": 4
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 9,
+        "secondaryBoost": 5
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 10,
+        "secondaryBoost": 5
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 12,
+        "secondaryBoost": 6
+      }
     ]
   },
   {
@@ -348,376 +624,18 @@
     "heroIngredient": "heartflame_pepper",
     "description": "Warming broth. Keeps a person warm in conditions that shouldn't be survived.",
     "ingredients": [
-      { "id": "heartflame_pepper", "qty": 2 },
-      { "id": "brackenroot",          "qty": 1 },
-      { "id": "hearthgrain",       "qty": 1 }
-    ],
-    "hazardEffect": "warmth"
-  },
-  {
-    "id": "hale_loaf",
-    "name": "Hale Loaf",
-    "band": "mithlost",
-    "class": "food",
-    "method": "bake",
-    "tier": 1,
-    "cookLevel": 1,
-    "heroIngredient": "pale_waybread_grain",
-    "description": "Dense coastal bread. The Mithlost don't waste a meal on ceremony.",
-    "ingredients": [
-      { "id": "pale_waybread_grain", "qty": 2 },
-      { "id": "white_nectar",        "qty": 1 },
-      { "id": "shorewrack_greens",   "qty": 1 }
-    ],
-    "primaryStat": "mig",
-    "primaryBoost": 2
-  },
-  {
-    "id": "leafwater_salad",
-    "name": "Leafwater Salad",
-    "band": "mithlost",
-    "class": "food",
-    "method": "brew",
-    "tier": 1,
-    "cookLevel": 1,
-    "heroIngredient": "shorewrack_greens",
-    "description": "Fresh sea-greens with sunpetal. Light and quick. Elvish field food.",
-    "ingredients": [
-      { "id": "shorewrack_greens", "qty": 2 },
-      { "id": "sunpetal_herb",     "qty": 1 },
-      { "id": "white_nectar",      "qty": 1 }
-    ],
-    "primaryStat": "agi",
-    "primaryBoost": 2
-  },
-  {
-    "id": "springwater_broth",
-    "name": "Springwater Broth",
-    "band": "mithlost",
-    "class": "food",
-    "method": "cook",
-    "tier": 1,
-    "cookLevel": 1,
-    "heroIngredient": "springwater_lhun",
-    "description": "A clean broth. Deceptively sustaining.",
-    "ingredients": [
-      { "id": "springwater_lhun",  "qty": 2 },
-      { "id": "shorewrack_greens", "qty": 1 },
-      { "id": "sunpetal_herb",     "qty": 1 }
-    ],
-    "primaryStat": "vit",
-    "primaryBoost": 2
-  },
-  {
-    "id": "starflower_wafer",
-    "name": "Starflower Wafer",
-    "band": "mithlost",
-    "class": "food",
-    "method": "bake",
-    "tier": 1,
-    "cookLevel": 1,
-    "heroIngredient": "sunpetal_herb",
-    "description": "Thin, precise, clarifying. A Mithlost clarity dish — solid, not a tea.",
-    "ingredients": [
-      { "id": "sunpetal_herb",      "qty": 2 },
-      { "id": "moonpetal",          "qty": 1 },
-      { "id": "pale_waybread_grain","qty": 1 }
-    ],
-    "primaryStat": "wil",
-    "primaryBoost": 2
-  },
-  {
-    "id": "keenwater_tincture",
-    "name": "Keenwater Tincture",
-    "band": "mithlost",
-    "class": "draught",
-    "method": "brew",
-    "tier": 1,
-    "cookLevel": 5,
-    "heroIngredient": "springwater_lhun",
-    "description": "Precise and cold. Teaches armor-cutting through purity of preparation.",
-    "ingredients": [
-      { "id": "springwater_lhun", "qty": 2 },
-      { "id": "moonpetal",        "qty": 1 },
-      { "id": "sunpetal_herb",    "qty": 1 }
-    ],
-    "hazardEffect": "potency"
-  },
-  {
-    "id": "saltfish_and_kelp",
-    "name": "Saltfish and Kelp",
-    "band": "mithlost",
-    "class": "food",
-    "method": "cook",
-    "tier": 2,
-    "cookLevel": 5,
-    "heroIngredient": "lhun_saltfish",
-    "description": "Preserved fish and kelp in a clean broth. The real Mithlost sustaining meal.",
-    "ingredients": [
-      { "id": "lhun_saltfish", "qty": 2 },
-      { "id": "tidal_kelp",    "qty": 1 },
-      { "id": "lhun_sage",     "qty": 1 }
-    ],
-    "primaryStat": "mig",
-    "primaryBoost": 4,
-    "secondaryStat": "vit",
-    "secondaryBoost": 2
-  },
-  {
-    "id": "silver_leek_omelette",
-    "name": "Silver Leek Omelette",
-    "band": "mithlost",
-    "class": "food",
-    "method": "cook",
-    "tier": 2,
-    "cookLevel": 5,
-    "heroIngredient": "seabird_egg",
-    "description": "Eggs cooked fast with leek and cress. Elvish precision in a pan.",
-    "ingredients": [
-      { "id": "seabird_egg",  "qty": 2 },
-      { "id": "silver_leek",  "qty": 1 },
-      { "id": "tidal_cress",  "qty": 1 }
-    ],
-    "primaryStat": "agi",
-    "primaryBoost": 4,
-    "secondaryStat": "wil",
-    "secondaryBoost": 2
-  },
-  {
-    "id": "fennel_and_cheese_bake",
-    "name": "Fennel and Cheese Bake",
-    "band": "mithlost",
-    "class": "food",
-    "method": "bake",
-    "tier": 2,
-    "cookLevel": 6,
-    "heroIngredient": "fennel_bulb",
-    "description": "Baked fennel with cheese on waybread. Substantial and refined.",
-    "ingredients": [
-      { "id": "fennel_bulb",          "qty": 2 },
-      { "id": "pressed_herb_cheese",  "qty": 1 },
-      { "id": "pale_waybread_grain",  "qty": 1 }
-    ],
-    "primaryStat": "vit",
-    "primaryBoost": 4,
-    "secondaryStat": "wil",
-    "secondaryBoost": 2
-  },
-  {
-    "id": "moonpetal_tisane",
-    "name": "Moonpetal Tisane",
-    "band": "mithlost",
-    "class": "draught",
-    "method": "brew",
-    "tier": 2,
-    "cookLevel": 6,
-    "heroIngredient": "moonpetal",
-    "description": "Smells like a forest at midnight. Shadow-counter tendency.",
-    "ingredients": [
-      { "id": "moonpetal",       "qty": 3 },
-      { "id": "ironbark_resin",  "qty": 1 }
-    ],
-    "hazardEffect": "radiance"
-  },
-  {
-    "id": "silvern_wake_draught",
-    "name": "Silvern Wake Draught",
-    "band": "mithlost",
-    "class": "draught",
-    "method": "brew",
-    "tier": 2,
-    "cookLevel": 4,
-    "heroIngredient": "silvern_mint",
-    "description": "Elvish anti-torpor preparation. Precise, cold, effective.",
-    "ingredients": [
-      { "id": "silvern_mint",  "qty": 2 },
-      { "id": "sunpetal_herb", "qty": 1 },
-      { "id": "white_nectar",  "qty": 1 }
-    ],
-    "hazardEffect": "alert"
-  },
-  {
-    "id": "delvers_hash",
-    "name": "Delver's Hash",
-    "band": "undermarch",
-    "class": "food",
-    "method": "cook",
-    "tier": 1,
-    "cookLevel": 1,
-    "heroIngredient": "deepcap",
-    "description": "Chopped and roasted in a flat pan over hall-fire. Dense, earthy, strong.",
-    "ingredients": [
-      { "id": "deepcap",     "qty": 2 },
-      { "id": "stone_root",  "qty": 1 },
-      { "id": "smoked_goat", "qty": 1 }
-    ],
-    "primaryStat": "mig",
-    "primaryBoost": 2
-  },
-  {
-    "id": "quickfoot_skewer",
-    "name": "Quickfoot Skewer",
-    "band": "undermarch",
-    "class": "food",
-    "method": "cook",
-    "tier": 1,
-    "cookLevel": 1,
-    "heroIngredient": "smoked_goat",
-    "description": "Goat and mushroom on a skewer. Dwarf fast-food. Surprisingly good.",
-    "ingredients": [
-      { "id": "smoked_goat", "qty": 2 },
-      { "id": "rockmoss",    "qty": 1 },
-      { "id": "deepcap",     "qty": 1 }
-    ],
-    "primaryStat": "agi",
-    "primaryBoost": 2
-  },
-  {
-    "id": "stoneroot_stew",
-    "name": "Stoneroot Stew",
-    "band": "undermarch",
-    "class": "food",
-    "method": "cook",
-    "tier": 1,
-    "cookLevel": 1,
-    "heroIngredient": "stone_root",
-    "description": "The stew that every Undermarch member grew up eating. Plain, strong, keeps all day.",
-    "ingredients": [
-      { "id": "stone_root",    "qty": 2 },
-      { "id": "deepcap",       "qty": 1 },
-      { "id": "mountain_malt", "qty": 1 }
-    ],
-    "primaryStat": "vit",
-    "primaryBoost": 2
-  },
-  {
-    "id": "rockmoss_crispbread",
-    "name": "Rockmoss Crispbread",
-    "band": "undermarch",
-    "class": "food",
-    "method": "bake",
-    "tier": 1,
-    "cookLevel": 1,
-    "heroIngredient": "rockmoss",
-    "description": "Hard flatbread with rockmoss. Bitter. Clarifying in the dwarf manner.",
-    "ingredients": [
-      { "id": "rockmoss",      "qty": 2 },
-      { "id": "mountain_malt", "qty": 1 },
-      { "id": "deepcap",       "qty": 1 }
-    ],
-    "primaryStat": "wil",
-    "primaryBoost": 2
-  },
-  {
-    "id": "ironbite_stout",
-    "name": "Ironbite Stout",
-    "band": "undermarch",
-    "class": "draught",
-    "method": "brew",
-    "tier": 1,
-    "cookLevel": 5,
-    "heroIngredient": "mountain_malt",
-    "description": "A flat stout brewed for penetration, not pleasure. The best one.",
-    "ingredients": [
-      { "id": "mountain_malt",    "qty": 2 },
-      { "id": "hallspring_water", "qty": 1 },
-      { "id": "deepcap",          "qty": 1 }
-    ],
-    "hazardEffect": "potency"
-  },
-  {
-    "id": "marrow_and_malt_broth",
-    "name": "Marrow and Malt Broth",
-    "band": "undermarch",
-    "class": "food",
-    "method": "cook",
-    "tier": 2,
-    "cookLevel": 5,
-    "heroIngredient": "dried_marrow_bone",
-    "description": "Long-simmered marrow broth. Rich to the point of guilt.",
-    "ingredients": [
-      { "id": "dried_marrow_bone", "qty": 2 },
-      { "id": "mountain_malt",     "qty": 1 },
-      { "id": "cave_onion",        "qty": 1 },
-      { "id": "stone_root",        "qty": 1 }
-    ],
-    "primaryStat": "mig",
-    "primaryBoost": 4,
-    "secondaryStat": "vit",
-    "secondaryBoost": 2
-  },
-  {
-    "id": "goat_and_ironfoot",
-    "name": "Goat and Ironfoot",
-    "band": "undermarch",
-    "class": "food",
-    "method": "cook",
-    "tier": 2,
-    "cookLevel": 5,
-    "heroIngredient": "smoked_goat",
-    "description": "Roasted goat with ironfoot mushroom. The deep sage makes it.",
-    "ingredients": [
-      { "id": "smoked_goat",     "qty": 2 },
-      { "id": "ironfoot_shroom", "qty": 1 },
-      { "id": "deep_sage",       "qty": 1 }
-    ],
-    "primaryStat": "agi",
-    "primaryBoost": 4,
-    "secondaryStat": "mig",
-    "secondaryBoost": 2
-  },
-  {
-    "id": "deepcap_and_malt_loaf",
-    "name": "Deepcap and Malt Loaf",
-    "band": "undermarch",
-    "class": "food",
-    "method": "bake",
-    "tier": 2,
-    "cookLevel": 6,
-    "heroIngredient": "deepcap",
-    "description": "Dense mushroom bread. The stone_honey version is better but costs more.",
-    "ingredients": [
-      { "id": "deepcap",       "qty": 2 },
-      { "id": "mountain_malt", "qty": 1 },
-      { "id": "cave_onion",    "qty": 1 },
-      { "id": "malt_syrup",    "qty": 1 }
-    ],
-    "primaryStat": "vit",
-    "primaryBoost": 4,
-    "secondaryStat": "mig",
-    "secondaryBoost": 2
-  },
-  {
-    "id": "stonewort_cure",
-    "name": "Stonewort Cure",
-    "band": "undermarch",
-    "class": "draught",
-    "method": "brew",
-    "tier": 2,
-    "cookLevel": 4,
-    "heroIngredient": "stonewort",
-    "description": "The traditional Undermarch disease-counter. Terrible taste. Works.",
-    "ingredients": [
-      { "id": "stonewort",        "qty": 2 },
-      { "id": "bitter_bulb",      "qty": 1 },
-      { "id": "hallspring_water", "qty": 1 }
-    ],
-    "hazardEffect": "hale"
-  },
-  {
-    "id": "coldwort_warming_ale",
-    "name": "Coldwort Warming Ale",
-    "band": "undermarch",
-    "class": "draught",
-    "method": "brew",
-    "tier": 2,
-    "cookLevel": 5,
-    "heroIngredient": "coldwort",
-    "description": "Brewed to survive the passes. Warmth-counter. A necessity, not a pleasure.",
-    "ingredients": [
-      { "id": "coldwort",          "qty": 2 },
-      { "id": "mountain_thyme",    "qty": 1 },
-      { "id": "mountain_ale_flat", "qty": 1 }
+      {
+        "id": "heartflame_pepper",
+        "qty": 2
+      },
+      {
+        "id": "brackenroot",
+        "qty": 1
+      },
+      {
+        "id": "hearthgrain",
+        "qty": 1
+      }
     ],
     "hazardEffect": "warmth"
   },
@@ -732,16 +650,34 @@
     "heroIngredient": "hearthgrain",
     "description": "Dense sweet bread. Not exciting. Deeply reliable.",
     "ingredients": [
-      { "id": "hearthgrain",  "qty": 2 },
-      { "id": "forest_honey", "qty": 1 }
+      {
+        "id": "hearthgrain",
+        "qty": 2
+      },
+      {
+        "id": "forest_honey",
+        "qty": 1
+      }
     ],
     "primaryStat": "vit",
     "primaryBoost": 2,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 2 },
-      { "cookLevelOffset": 7, "primaryBoost": 2 },
-      { "cookLevelOffset": 14, "primaryBoost": 3 },
-      { "cookLevelOffset": 20, "primaryBoost": 3 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 3
+      }
     ]
   },
   {
@@ -755,36 +691,35 @@
     "heroIngredient": "wanderer_fig",
     "description": "Light fare for people who eat on the move.",
     "ingredients": [
-      { "id": "wanderer_fig", "qty": 2 },
-      { "id": "duskberry",    "qty": 1 }
+      {
+        "id": "wanderer_fig",
+        "qty": 2
+      },
+      {
+        "id": "duskberry",
+        "qty": 1
+      }
     ],
     "primaryStat": "agi",
     "primaryBoost": 2,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 2 },
-      { "cookLevelOffset": 7, "primaryBoost": 2 },
-      { "cookLevelOffset": 14, "primaryBoost": 3 },
-      { "cookLevelOffset": 20, "primaryBoost": 3 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 3
+      }
     ]
-  },
-  {
-    "id": "contemplative_tea",
-    "name": "Contemplative Tea",
-    "band": "mithlost",
-    "class": "draught",
-    "method": "brew",
-    "tier": 1,
-    "cookLevel": 1,
-    "heroIngredient": "sunpetal_herb",
-    "description": "A contemplative infusion that clarifies the mind.",
-    "ingredients": [
-      { "id": "sunpetal_herb", "qty": 2 },
-      { "id": "moonpetal",     "qty": 1 }
-    ],
-    "primaryStat": "wil",
-    "primaryBoost": 2,
-    "secondaryStat": "agi",
-    "secondaryBoost": 1
   },
   {
     "id": "restorative_broth",
@@ -797,8 +732,14 @@
     "heroIngredient": "yarrow",
     "description": "Long-simmered. Tissue repairs; ache recedes.",
     "ingredients": [
-      { "id": "brackenroot", "qty": 1 },
-      { "id": "yarrow",   "qty": 2 }
+      {
+        "id": "brackenroot",
+        "qty": 1
+      },
+      {
+        "id": "yarrow",
+        "qty": 2
+      }
     ],
     "hazardEffect": "hale"
   },
@@ -813,17 +754,38 @@
     "heroIngredient": "parsnip",
     "description": "Boiled roots in well-water, plain and filling. What you eat when there's nothing else.",
     "ingredients": [
-      { "id": "parsnip",         "qty": 2 },
-      { "id": "turnip",          "qty": 1 },
-      { "id": "bree_well_water", "qty": 1 }
+      {
+        "id": "parsnip",
+        "qty": 2
+      },
+      {
+        "id": "turnip",
+        "qty": 1
+      },
+      {
+        "id": "bree_well_water",
+        "qty": 1
+      }
     ],
     "primaryStat": "vit",
     "primaryBoost": 2,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 2 },
-      { "cookLevelOffset": 7, "primaryBoost": 2 },
-      { "cookLevelOffset": 14, "primaryBoost": 3 },
-      { "cookLevelOffset": 20, "primaryBoost": 3 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 3
+      }
     ]
   },
   {
@@ -837,19 +799,44 @@
     "heroIngredient": "pipeweed_leaf",
     "description": "Rye crumble laced with dried pipe-leaf. Calms the nerves before a hard road.",
     "ingredients": [
-      { "id": "pipeweed_leaf",   "qty": 2 },
-      { "id": "rye_stalk",       "qty": 1 },
-      { "id": "brandywine_water", "qty": 1 }
+      {
+        "id": "pipeweed_leaf",
+        "qty": 2
+      },
+      {
+        "id": "rye_stalk",
+        "qty": 1
+      },
+      {
+        "id": "brandywine_water",
+        "qty": 1
+      }
     ],
     "primaryStat": "wil",
     "primaryBoost": 4,
     "secondaryStat": "vit",
     "secondaryBoost": 2,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 4, "secondaryBoost": 2 },
-      { "cookLevelOffset": 7, "primaryBoost": 5, "secondaryBoost": 2 },
-      { "cookLevelOffset": 14, "primaryBoost": 5, "secondaryBoost": 3 },
-      { "cookLevelOffset": 20, "primaryBoost": 6, "secondaryBoost": 3 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 4,
+        "secondaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 5,
+        "secondaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 5,
+        "secondaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 6,
+        "secondaryBoost": 3
+      }
     ]
   },
   {
@@ -863,17 +850,38 @@
     "heroIngredient": "crabapple",
     "description": "Tart crabapple and blushcap, quick to bake, quicker to eat.",
     "ingredients": [
-      { "id": "crabapple",      "qty": 2 },
-      { "id": "blushcap",       "qty": 1 },
-      { "id": "chetwood_spring", "qty": 1 }
+      {
+        "id": "crabapple",
+        "qty": 2
+      },
+      {
+        "id": "blushcap",
+        "qty": 1
+      },
+      {
+        "id": "chetwood_spring",
+        "qty": 1
+      }
     ],
     "primaryStat": "agi",
     "primaryBoost": 2,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 2 },
-      { "cookLevelOffset": 7, "primaryBoost": 2 },
-      { "cookLevelOffset": 14, "primaryBoost": 3 },
-      { "cookLevelOffset": 20, "primaryBoost": 3 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 3
+      }
     ]
   },
   {
@@ -887,19 +895,44 @@
     "heroIngredient": "rendered_fat",
     "description": "Cheese and rendered fat baked into a heavy crust. Sits like a stone, in a good way.",
     "ingredients": [
-      { "id": "rendered_fat", "qty": 2 },
-      { "id": "hard_cheese",  "qty": 1 },
-      { "id": "spring_water", "qty": 1 }
+      {
+        "id": "rendered_fat",
+        "qty": 2
+      },
+      {
+        "id": "hard_cheese",
+        "qty": 1
+      },
+      {
+        "id": "spring_water",
+        "qty": 1
+      }
     ],
     "primaryStat": "mig",
     "primaryBoost": 4,
     "secondaryStat": "vit",
     "secondaryBoost": 2,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 4, "secondaryBoost": 2 },
-      { "cookLevelOffset": 7, "primaryBoost": 5, "secondaryBoost": 2 },
-      { "cookLevelOffset": 14, "primaryBoost": 5, "secondaryBoost": 3 },
-      { "cookLevelOffset": 20, "primaryBoost": 6, "secondaryBoost": 3 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 4,
+        "secondaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 5,
+        "secondaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 5,
+        "secondaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 6,
+        "secondaryBoost": 3
+      }
     ]
   },
   {
@@ -913,18 +946,40 @@
     "heroIngredient": "deer_haunch_dried",
     "description": "Cured haunch roasted slow over acorn-wood embers. Lone-Lands fare, built for the long watch.",
     "ingredients": [
-      { "id": "deer_haunch_dried", "qty": 2 },
-      { "id": "chetwood_acorn",    "qty": 1 }
+      {
+        "id": "deer_haunch_dried",
+        "qty": 2
+      },
+      {
+        "id": "chetwood_acorn",
+        "qty": 1
+      }
     ],
     "primaryStat": "mig",
     "primaryBoost": 6,
     "secondaryStat": "vit",
     "secondaryBoost": 3,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 6, "secondaryBoost": 3 },
-      { "cookLevelOffset": 7, "primaryBoost": 7, "secondaryBoost": 3 },
-      { "cookLevelOffset": 14, "primaryBoost": 8, "secondaryBoost": 4 },
-      { "cookLevelOffset": 20, "primaryBoost": 9, "secondaryBoost": 4 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 6,
+        "secondaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 7,
+        "secondaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 8,
+        "secondaryBoost": 4
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 9,
+        "secondaryBoost": 4
+      }
     ]
   },
   {
@@ -938,16 +993,34 @@
     "heroIngredient": "old_forest_mushroom",
     "description": "Deep-wood mushrooms simmered plain. Quiets the mind more than the tongue.",
     "ingredients": [
-      { "id": "old_forest_mushroom", "qty": 2 },
-      { "id": "pale_fen_cap",        "qty": 1 }
+      {
+        "id": "old_forest_mushroom",
+        "qty": 2
+      },
+      {
+        "id": "pale_fen_cap",
+        "qty": 1
+      }
     ],
     "primaryStat": "wil",
     "primaryBoost": 2,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 2 },
-      { "cookLevelOffset": 7, "primaryBoost": 2 },
-      { "cookLevelOffset": 14, "primaryBoost": 3 },
-      { "cookLevelOffset": 20, "primaryBoost": 3 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 3
+      }
     ]
   },
   {
@@ -961,19 +1034,44 @@
     "heroIngredient": "thornberry",
     "description": "Thornberry and road-herb, chewed on the move. Keeps the legs going.",
     "ingredients": [
-      { "id": "thornberry",    "qty": 2 },
-      { "id": "road_herb",     "qty": 1 },
-      { "id": "moorgrass_seed", "qty": 1 }
+      {
+        "id": "thornberry",
+        "qty": 2
+      },
+      {
+        "id": "road_herb",
+        "qty": 1
+      },
+      {
+        "id": "moorgrass_seed",
+        "qty": 1
+      }
     ],
     "primaryStat": "agi",
     "primaryBoost": 4,
     "secondaryStat": "vit",
     "secondaryBoost": 2,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 4, "secondaryBoost": 2 },
-      { "cookLevelOffset": 7, "primaryBoost": 5, "secondaryBoost": 2 },
-      { "cookLevelOffset": 14, "primaryBoost": 5, "secondaryBoost": 3 },
-      { "cookLevelOffset": 20, "primaryBoost": 6, "secondaryBoost": 3 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 4,
+        "secondaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 5,
+        "secondaryBoost": 2
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 5,
+        "secondaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 6,
+        "secondaryBoost": 3
+      }
     ]
   },
   {
@@ -987,8 +1085,14 @@
     "heroIngredient": "marshwort",
     "description": "Bitter marsh-root, boiled thin. Keeps the fever off the Fen-crossers.",
     "ingredients": [
-      { "id": "marshwort",       "qty": 2 },
-      { "id": "bree_well_water", "qty": 1 }
+      {
+        "id": "marshwort",
+        "qty": 2
+      },
+      {
+        "id": "bree_well_water",
+        "qty": 1
+      }
     ],
     "hazardEffect": "hale"
   },
@@ -1003,8 +1107,14 @@
     "heroIngredient": "wolf_moss",
     "description": "Grey moss off the wolf-dens, bitter enough to keep any watchman awake.",
     "ingredients": [
-      { "id": "wolf_moss",       "qty": 2 },
-      { "id": "mountain_sorrel", "qty": 1 }
+      {
+        "id": "wolf_moss",
+        "qty": 2
+      },
+      {
+        "id": "mountain_sorrel",
+        "qty": 1
+      }
     ],
     "hazardEffect": "alert"
   },
@@ -1019,19 +1129,44 @@
     "heroIngredient": "peat_smoked_grouse",
     "description": "Smoked grouse off the Hills, mushroom-stewed. Warms even a North Downs wind.",
     "ingredients": [
-      { "id": "peat_smoked_grouse", "qty": 2 },
-      { "id": "fell_mushroom",      "qty": 1 },
-      { "id": "hillwort",           "qty": 1 }
+      {
+        "id": "peat_smoked_grouse",
+        "qty": 2
+      },
+      {
+        "id": "fell_mushroom",
+        "qty": 1
+      },
+      {
+        "id": "hillwort",
+        "qty": 1
+      }
     ],
     "primaryStat": "mig",
     "primaryBoost": 6,
     "secondaryStat": "vit",
     "secondaryBoost": 3,
     "ranks": [
-      { "cookLevelOffset": 0, "primaryBoost": 6, "secondaryBoost": 3 },
-      { "cookLevelOffset": 7, "primaryBoost": 7, "secondaryBoost": 3 },
-      { "cookLevelOffset": 14, "primaryBoost": 8, "secondaryBoost": 4 },
-      { "cookLevelOffset": 20, "primaryBoost": 9, "secondaryBoost": 4 }
+      {
+        "cookLevelOffset": 0,
+        "primaryBoost": 6,
+        "secondaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 7,
+        "primaryBoost": 7,
+        "secondaryBoost": 3
+      },
+      {
+        "cookLevelOffset": 14,
+        "primaryBoost": 8,
+        "secondaryBoost": 4
+      },
+      {
+        "cookLevelOffset": 20,
+        "primaryBoost": 9,
+        "secondaryBoost": 4
+      }
     ]
   },
   {
@@ -1045,8 +1180,14 @@
     "heroIngredient": "bitter_crowberry",
     "description": "Sharp crowberries, boiled down bitter. The old Downs-remedy for a bone-deep chill.",
     "ingredients": [
-      { "id": "bitter_crowberry", "qty": 2 },
-      { "id": "hillwort",         "qty": 1 }
+      {
+        "id": "bitter_crowberry",
+        "qty": 2
+      },
+      {
+        "id": "hillwort",
+        "qty": 1
+      }
     ],
     "hazardEffect": "warmth"
   },
@@ -1060,12 +1201,23 @@
     "cookLevel": 1,
     "hohLevel": 1,
     "heroIngredient": "athelas",
-    "treatsWoundTypes": ["physical"],
+    "treatsWoundTypes": [
+      "physical"
+    ],
     "description": "A simple athelas compress that begins the healing of a physical wound.",
     "ingredients": [
-      { "id": "athelas",   "qty": 2 },
-      { "id": "kingsfoil", "qty": 1 },
-      { "id": "honey",     "qty": 1 }
+      {
+        "id": "athelas",
+        "qty": 2
+      },
+      {
+        "id": "kingsfoil",
+        "qty": 1
+      },
+      {
+        "id": "honey",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1078,12 +1230,23 @@
     "cookLevel": 1,
     "hohLevel": 2,
     "heroIngredient": "yarrow",
-    "treatsWoundTypes": ["physical"],
+    "treatsWoundTypes": [
+      "physical"
+    ],
     "description": "Yarrow bound with healing clay draws out wound fever.",
     "ingredients": [
-      { "id": "yarrow",       "qty": 2 },
-      { "id": "healing_clay", "qty": 1 },
-      { "id": "spring_water", "qty": 1 }
+      {
+        "id": "yarrow",
+        "qty": 2
+      },
+      {
+        "id": "healing_clay",
+        "qty": 1
+      },
+      {
+        "id": "spring_water",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1096,12 +1259,23 @@
     "cookLevel": 1,
     "hohLevel": 1,
     "heroIngredient": "wormwood",
-    "treatsWoundTypes": ["poison"],
+    "treatsWoundTypes": [
+      "poison"
+    ],
     "description": "Sharp and bitter. Drives poison from the blood.",
     "ingredients": [
-      { "id": "wormwood",     "qty": 2 },
-      { "id": "rue",          "qty": 1 },
-      { "id": "spring_water", "qty": 1 }
+      {
+        "id": "wormwood",
+        "qty": 2
+      },
+      {
+        "id": "rue",
+        "qty": 1
+      },
+      {
+        "id": "spring_water",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1114,11 +1288,19 @@
     "cookLevel": 1,
     "hohLevel": 2,
     "heroIngredient": "blackthorn_berry",
-    "treatsWoundTypes": ["poison"],
+    "treatsWoundTypes": [
+      "poison"
+    ],
     "description": "Dark berry infusion that purges venom. Crude but effective.",
     "ingredients": [
-      { "id": "blackthorn_berry", "qty": 2 },
-      { "id": "spring_water",     "qty": 1 }
+      {
+        "id": "blackthorn_berry",
+        "qty": 2
+      },
+      {
+        "id": "spring_water",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1131,12 +1313,23 @@
     "cookLevel": 1,
     "hohLevel": 1,
     "heroIngredient": "willow_bark",
-    "treatsWoundTypes": ["disease"],
+    "treatsWoundTypes": [
+      "disease"
+    ],
     "description": "Old remedy against wasting and fever. Bitter and reliable.",
     "ingredients": [
-      { "id": "willow_bark",  "qty": 2 },
-      { "id": "feverfew",     "qty": 1 },
-      { "id": "spring_water", "qty": 1 }
+      {
+        "id": "willow_bark",
+        "qty": 2
+      },
+      {
+        "id": "feverfew",
+        "qty": 1
+      },
+      {
+        "id": "spring_water",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1149,12 +1342,23 @@
     "cookLevel": 1,
     "hohLevel": 3,
     "heroIngredient": "pipeweed",
-    "treatsWoundTypes": ["will"],
+    "treatsWoundTypes": [
+      "will"
+    ],
     "description": "An infusion that stills the trembling mind of a will-broken warrior.",
     "ingredients": [
-      { "id": "pipeweed",       "qty": 2 },
-      { "id": "linden_blossom", "qty": 1 },
-      { "id": "spring_water",   "qty": 1 }
+      {
+        "id": "pipeweed",
+        "qty": 2
+      },
+      {
+        "id": "linden_blossom",
+        "qty": 1
+      },
+      {
+        "id": "spring_water",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1167,11 +1371,19 @@
     "cookLevel": 1,
     "hohLevel": 2,
     "heroIngredient": "linden_blossom",
-    "treatsWoundTypes": ["will"],
+    "treatsWoundTypes": [
+      "will"
+    ],
     "description": "Gentle and warm. Draws the shadow-fear from a wounded mind.",
     "ingredients": [
-      { "id": "linden_blossom", "qty": 2 },
-      { "id": "spring_water",   "qty": 1 }
+      {
+        "id": "linden_blossom",
+        "qty": 2
+      },
+      {
+        "id": "spring_water",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1184,12 +1396,24 @@
     "cookLevel": 1,
     "hohLevel": 5,
     "heroIngredient": "athelas",
-    "treatsWoundTypes": ["physical", "will"],
+    "treatsWoundTypes": [
+      "physical",
+      "will"
+    ],
     "description": "Athelas draws out wound-shadow while pipeweed settles the fractured will.",
     "ingredients": [
-      { "id": "athelas",          "qty": 2 },
-      { "id": "pipeweed",         "qty": 1 },
-      { "id": "rendered_beeswax", "qty": 1 }
+      {
+        "id": "athelas",
+        "qty": 2
+      },
+      {
+        "id": "pipeweed",
+        "qty": 1
+      },
+      {
+        "id": "rendered_beeswax",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1202,12 +1426,24 @@
     "cookLevel": 1,
     "hohLevel": 6,
     "heroIngredient": "bloodmoss",
-    "treatsWoundTypes": ["physical", "poison"],
+    "treatsWoundTypes": [
+      "physical",
+      "poison"
+    ],
     "description": "Bloodmoss packed into the wound with wormwood. Draws out venom and seals raw flesh.",
     "ingredients": [
-      { "id": "bloodmoss",    "qty": 2 },
-      { "id": "wormwood",     "qty": 1 },
-      { "id": "healing_clay", "qty": 1 }
+      {
+        "id": "bloodmoss",
+        "qty": 2
+      },
+      {
+        "id": "wormwood",
+        "qty": 1
+      },
+      {
+        "id": "healing_clay",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1220,12 +1456,24 @@
     "cookLevel": 1,
     "hohLevel": 5,
     "heroIngredient": "yarrow",
-    "treatsWoundTypes": ["physical", "disease"],
+    "treatsWoundTypes": [
+      "physical",
+      "disease"
+    ],
     "description": "Yarrow halts the bleeding while feverfew fights the wasting sickness.",
     "ingredients": [
-      { "id": "yarrow",   "qty": 2 },
-      { "id": "feverfew", "qty": 1 },
-      { "id": "honey",    "qty": 1 }
+      {
+        "id": "yarrow",
+        "qty": 2
+      },
+      {
+        "id": "feverfew",
+        "qty": 1
+      },
+      {
+        "id": "honey",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1238,12 +1486,24 @@
     "cookLevel": 1,
     "hohLevel": 7,
     "heroIngredient": "wormwood",
-    "treatsWoundTypes": ["poison", "disease"],
+    "treatsWoundTypes": [
+      "poison",
+      "disease"
+    ],
     "description": "A compound remedy against venom and wasting. Unpleasant to take; effective.",
     "ingredients": [
-      { "id": "wormwood",     "qty": 2 },
-      { "id": "willow_bark",  "qty": 1 },
-      { "id": "spring_water", "qty": 1 }
+      {
+        "id": "wormwood",
+        "qty": 2
+      },
+      {
+        "id": "willow_bark",
+        "qty": 1
+      },
+      {
+        "id": "spring_water",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1256,12 +1516,24 @@
     "cookLevel": 1,
     "hohLevel": 6,
     "heroIngredient": "elderflower",
-    "treatsWoundTypes": ["disease", "will"],
+    "treatsWoundTypes": [
+      "disease",
+      "will"
+    ],
     "description": "Elderflower lifts both body and spirit. Disease and will-wound in one preparation.",
     "ingredients": [
-      { "id": "elderflower",    "qty": 2 },
-      { "id": "linden_blossom", "qty": 1 },
-      { "id": "spring_water",   "qty": 1 }
+      {
+        "id": "elderflower",
+        "qty": 2
+      },
+      {
+        "id": "linden_blossom",
+        "qty": 1
+      },
+      {
+        "id": "spring_water",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1274,12 +1546,23 @@
     "cookLevel": 1,
     "hohLevel": 9,
     "heroIngredient": "sandflower",
-    "treatsWoundTypes": ["corruption"],
+    "treatsWoundTypes": [
+      "corruption"
+    ],
     "description": "A salve drawn from the hardy sandflower of the Lone-lands wastes. One of the few remedies that touches Morgul-taint.",
     "ingredients": [
-      { "id": "sandflower",       "qty": 2 },
-      { "id": "rendered_beeswax", "qty": 1 },
-      { "id": "spring_water",     "qty": 1 }
+      {
+        "id": "sandflower",
+        "qty": 2
+      },
+      {
+        "id": "rendered_beeswax",
+        "qty": 1
+      },
+      {
+        "id": "spring_water",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1292,12 +1575,24 @@
     "cookLevel": 1,
     "hohLevel": 8,
     "heroIngredient": "shadowbane_moss",
-    "treatsWoundTypes": ["corruption", "physical"],
+    "treatsWoundTypes": [
+      "corruption",
+      "physical"
+    ],
     "description": "Dark moss pressed into the wound with clay and kingsfoil. Drives out corruption from raw flesh.",
     "ingredients": [
-      { "id": "shadowbane_moss", "qty": 2 },
-      { "id": "healing_clay",    "qty": 1 },
-      { "id": "kingsfoil",       "qty": 1 }
+      {
+        "id": "shadowbane_moss",
+        "qty": 2
+      },
+      {
+        "id": "healing_clay",
+        "qty": 1
+      },
+      {
+        "id": "kingsfoil",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1310,13 +1605,29 @@
     "cookLevel": 1,
     "hohLevel": 10,
     "heroIngredient": "athelas",
-    "treatsWoundTypes": ["physical", "will", "corruption"],
+    "treatsWoundTypes": [
+      "physical",
+      "will",
+      "corruption"
+    ],
     "description": "Cultivated athelas in full compound. The definitive counter to wound-shadow, broken will, and Morgul-taint.",
     "ingredients": [
-      { "id": "athelas",          "qty": 2 },
-      { "id": "sandflower",       "qty": 1 },
-      { "id": "pipeweed",         "qty": 1 },
-      { "id": "rendered_beeswax", "qty": 1 }
+      {
+        "id": "athelas",
+        "qty": 2
+      },
+      {
+        "id": "sandflower",
+        "qty": 1
+      },
+      {
+        "id": "pipeweed",
+        "qty": 1
+      },
+      {
+        "id": "rendered_beeswax",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1329,13 +1640,29 @@
     "cookLevel": 1,
     "hohLevel": 11,
     "heroIngredient": "bloodmoss",
-    "treatsWoundTypes": ["physical", "poison", "disease"],
+    "treatsWoundTypes": [
+      "physical",
+      "poison",
+      "disease"
+    ],
     "description": "A three-front remedy for the worst field wounds. Seals, purges, and fights wasting in one preparation.",
     "ingredients": [
-      { "id": "bloodmoss",   "qty": 2 },
-      { "id": "wormwood",    "qty": 1 },
-      { "id": "willow_bark", "qty": 1 },
-      { "id": "honey",       "qty": 1 }
+      {
+        "id": "bloodmoss",
+        "qty": 2
+      },
+      {
+        "id": "wormwood",
+        "qty": 1
+      },
+      {
+        "id": "willow_bark",
+        "qty": 1
+      },
+      {
+        "id": "honey",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1348,12 +1675,25 @@
     "cookLevel": 1,
     "hohLevel": 13,
     "heroIngredient": "silver_thread_lichen",
-    "treatsWoundTypes": ["corruption", "will", "disease"],
+    "treatsWoundTypes": [
+      "corruption",
+      "will",
+      "disease"
+    ],
     "description": "A precise and rare tincture. Silver-thread lichen pulls out corruption, will-shadow, and creeping illness together.",
     "ingredients": [
-      { "id": "silver_thread_lichen", "qty": 2 },
-      { "id": "elderflower",          "qty": 1 },
-      { "id": "spring_water",         "qty": 1 }
+      {
+        "id": "silver_thread_lichen",
+        "qty": 2
+      },
+      {
+        "id": "elderflower",
+        "qty": 1
+      },
+      {
+        "id": "spring_water",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1366,13 +1706,29 @@
     "cookLevel": 1,
     "hohLevel": 12,
     "heroIngredient": "yarrow",
-    "treatsWoundTypes": ["physical", "poison", "will"],
+    "treatsWoundTypes": [
+      "physical",
+      "poison",
+      "will"
+    ],
     "description": "For the wound that breaks both body and resolve. Yarrow, bloodmoss, and rue seal the flesh while linden blossom draws out the will-shadow.",
     "ingredients": [
-      { "id": "yarrow",         "qty": 2 },
-      { "id": "bloodmoss",      "qty": 1 },
-      { "id": "rue",            "qty": 1 },
-      { "id": "linden_blossom", "qty": 1 }
+      {
+        "id": "yarrow",
+        "qty": 2
+      },
+      {
+        "id": "bloodmoss",
+        "qty": 1
+      },
+      {
+        "id": "rue",
+        "qty": 1
+      },
+      {
+        "id": "linden_blossom",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1385,14 +1741,34 @@
     "cookLevel": 1,
     "hohLevel": 16,
     "heroIngredient": "athelas",
-    "treatsWoundTypes": ["physical", "will", "corruption", "poison"],
+    "treatsWoundTypes": [
+      "physical",
+      "will",
+      "corruption",
+      "poison"
+    ],
     "description": "A compound for grievous wounds of war. Only the most skilled provisioner can prepare it.",
     "ingredients": [
-      { "id": "athelas",               "qty": 2 },
-      { "id": "shadowbane_moss",       "qty": 1 },
-      { "id": "bloodmoss",             "qty": 1 },
-      { "id": "silver_thread_lichen",  "qty": 1 },
-      { "id": "rendered_beeswax",      "qty": 1 }
+      {
+        "id": "athelas",
+        "qty": 2
+      },
+      {
+        "id": "shadowbane_moss",
+        "qty": 1
+      },
+      {
+        "id": "bloodmoss",
+        "qty": 1
+      },
+      {
+        "id": "silver_thread_lichen",
+        "qty": 1
+      },
+      {
+        "id": "rendered_beeswax",
+        "qty": 1
+      }
     ]
   },
   {
@@ -1405,14 +1781,35 @@
     "cookLevel": 1,
     "hohLevel": 20,
     "heroIngredient": "miruvor_dilute",
-    "treatsWoundTypes": ["physical", "will", "corruption", "poison", "disease"],
+    "treatsWoundTypes": [
+      "physical",
+      "will",
+      "corruption",
+      "poison",
+      "disease"
+    ],
     "description": "The pinnacle of the healer's art. Miruvor dilute draws all wound-shadows at once. Rarely made; never forgotten.",
     "ingredients": [
-      { "id": "miruvor_dilute",        "qty": 1 },
-      { "id": "athelas",               "qty": 2 },
-      { "id": "sandflower",            "qty": 1 },
-      { "id": "bloodmoss",             "qty": 1 },
-      { "id": "silver_thread_lichen",  "qty": 1 }
+      {
+        "id": "miruvor_dilute",
+        "qty": 1
+      },
+      {
+        "id": "athelas",
+        "qty": 2
+      },
+      {
+        "id": "sandflower",
+        "qty": 1
+      },
+      {
+        "id": "bloodmoss",
+        "qty": 1
+      },
+      {
+        "id": "silver_thread_lichen",
+        "qty": 1
+      }
     ]
   }
 ]

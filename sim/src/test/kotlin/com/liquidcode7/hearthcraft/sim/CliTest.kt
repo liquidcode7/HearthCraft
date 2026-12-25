@@ -18,11 +18,6 @@ class CliTest {
     }
 
     @Test
-    fun `the parked bands' fights work by full name`() {
-        assertEquals("undermarch_wolves", setup("undermarch_wolves").fightId)
-    }
-
-    @Test
     fun `every option ends up in the setup`() {
         val setup = setup(
             "goblins --level 7 --food warden=goodmans_stew:pristine,fighter=ploughmans_plate --potency 65 " +

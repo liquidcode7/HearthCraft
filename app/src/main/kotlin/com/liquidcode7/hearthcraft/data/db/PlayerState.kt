@@ -8,7 +8,6 @@ import androidx.room.PrimaryKey
 data class PlayerState(
     @PrimaryKey val id: Int = 0,
     val chosenBandId: String = "",
-    val secondBandId: String = "",
     val gatheringLevel: Int = 1,
     val gatheringXp: Int = 0,
     val cookingLevel: Int = 1,
@@ -20,12 +19,8 @@ data class PlayerState(
     val money: Int = 0,
     @ColumnInfo(defaultValue = "")
     val discoveredRecipeIds: String = "",
-    @ColumnInfo(defaultValue = "0")
-    val hasSeenFoodStructureHints: Boolean = false,
     @ColumnInfo(defaultValue = "")
     val discoveredIngredientIds: String = "",
-    @ColumnInfo(defaultValue = "0")
-    val hasSeenExperimentHint: Boolean = false,
     @ColumnInfo(defaultValue = "0")
     val hasSeenPostForageNudge: Boolean = false,
     @ColumnInfo(defaultValue = "0")

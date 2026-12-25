@@ -366,8 +366,7 @@ busy(async () => {
   data = await ask('/api/data');
   const ours = f => f.id.startsWith(HOME_BAND);
   const options = fights => fights.map(f => el('option', {value: f.id, textContent: `${f.name} (level ${f.level})`}));
-  $('fight').append(el('optgroup', {label: 'Bree-land'}, ...options(data.fights.filter(ours))),
-    el('optgroup', {label: 'Parked bands'}, ...options(data.fights.filter(f => !ours(f)))));
+  $('fight').append(...options(data.fights));
   pickFight();
 });
 </script>

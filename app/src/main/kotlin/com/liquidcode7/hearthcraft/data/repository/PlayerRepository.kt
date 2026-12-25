@@ -46,8 +46,6 @@ class PlayerRepository @Inject constructor(
         if (newLevel != state.hohLevel) dao.setHohLevel(newLevel)
     }
 
-    suspend fun setSecondBand(bandId: String) = dao.setSecondBand(bandId)
-
     suspend fun spendMoney(amount: Int): Boolean {
         val rowsAffected = dao.spendMoney(amount)
         return rowsAffected > 0
@@ -135,20 +133,6 @@ class PlayerRepository @Inject constructor(
             .split(",").filter { it.isNotBlank() }.toMutableSet()
         if (current.addAll(ids)) {
             dao.upsert(state.copy(foundGrimoireIds = current.joinToString(",")))
-        }
-    }
-
-    suspend fun markHintsSeen() {
-        val state = dao.get() ?: return
-        if (!state.hasSeenFoodStructureHints) {
-            dao.upsert(state.copy(hasSeenFoodStructureHints = true))
-        }
-    }
-
-    suspend fun markExperimentHintSeen() {
-        val state = dao.get() ?: return
-        if (!state.hasSeenExperimentHint) {
-            dao.upsert(state.copy(hasSeenExperimentHint = true))
         }
     }
 

@@ -9,7 +9,6 @@ import com.liquidcode7.hearthcraft.data.db.EncounterSession
 import com.liquidcode7.hearthcraft.data.db.EncounterTicks
 import com.liquidcode7.hearthcraft.data.db.MissionSession
 import com.liquidcode7.hearthcraft.data.db.Transactions
-import com.liquidcode7.hearthcraft.data.model.Band
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.model.levelForCombatXp
 import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
@@ -49,8 +48,6 @@ import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
-private const val SECOND_BAND_UNLOCK_COOKING_LEVEL = 10
-
 @HiltViewModel
 class BandViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -74,59 +71,16 @@ class BandViewModel @Inject constructor(
     private val playerState = player.observe()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    // true = showing the second band; false = showing the primary band
-    private val _viewingSecond = MutableStateFlow(false)
-    val viewingSecond: StateFlow<Boolean> = _viewingSecond.asStateFlow()
-
     val cookingLevel: StateFlow<Int> = playerState
         .map { it?.cookingLevel ?: 1 }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1)
 
-    val isSecondBandUnlocked: StateFlow<Boolean> = cookingLevel
-        .map { it >= SECOND_BAND_UNLOCK_COOKING_LEVEL }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    val firstBandId: StateFlow<String?> = playerState
-        .map { it?.chosenBandId?.takeIf { id -> id.isNotEmpty() } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    val secondBandId: StateFlow<String?> = playerState
-        .map { it?.secondBandId?.takeIf { id -> id.isNotEmpty() } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    fun firstBandName(): String = gameData.bands.find { it.id == firstBandId.value }?.name ?: ""
-    fun secondBandName(): String = gameData.bands.find { it.id == secondBandId.value }?.name ?: ""
-
     fun ingredientName(id: String): String = gameData.ingredients.find { it.id == id }?.name ?: id
     fun grimoireName(id: String): String = gameData.grimoires.find { it.id == id }?.name ?: id
 
-    val availableBandsForUnlock: StateFlow<List<Band>> = playerState.map { state ->
-        val chosenId = state?.chosenBandId.orEmpty()
-        val secondId = state?.secondBandId.orEmpty()
-        gameData.bands.filter { it.id != chosenId && it.id != secondId }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    fun unlockSecondBand(bandId: String) {
-        viewModelScope.launch {
-            player.setSecondBand(bandId)
-            band.initMembers(bandId)
-        }
-    }
-
-    // The band ID currently being displayed
-    private val activeBandId: StateFlow<String?> = combine(
-        playerState, _viewingSecond
-    ) { state, viewingSecond ->
-        if (viewingSecond) state?.secondBandId?.takeIf { it.isNotEmpty() }
-        else state?.chosenBandId?.takeIf { it.isNotEmpty() }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    fun switchBand() {
-        if (!isSecondBandUnlocked.value) return
-        _viewingSecond.value = !_viewingSecond.value
-        clearMemberFood()
-        _selectedEncounter.value = null
-    }
+    private val activeBandId: StateFlow<String?> = playerState
+        .map { it?.chosenBandId?.takeIf { id -> id.isNotEmpty() } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val members: StateFlow<List<BandMemberWithState>> = combine(
         band.observeMemberStates(),

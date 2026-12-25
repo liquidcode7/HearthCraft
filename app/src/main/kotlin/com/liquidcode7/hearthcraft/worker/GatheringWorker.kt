@@ -122,11 +122,9 @@ class GatheringWorker @AssistedInject constructor(
         // "Special" catches "Special / Craft-Branch" universals for all bands.
         // Empty set (unknown band) falls back to unfiltered — safe default.
         fun foragableRegions(bandId: String): Set<String> = when (bandId) {
-            // Greycloaks start in Bree-land only. Lone-Lands and North Downs unlock on band
+            // The company starts in Bree-land only. Lone-Lands and North Downs unlock on band
             // progression — exact trigger is an open design question; expand this set then.
             "greycloaks" -> setOf("Bree", "Special")
-            "mithlost"   -> setOf("Celondim", "Ered Luin", "Special")
-            "undermarch" -> setOf("Thorin", "Misty Mountains", "Special")
             else         -> emptySet()
         }
 

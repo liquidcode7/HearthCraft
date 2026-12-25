@@ -1,6 +1,5 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,16 +29,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.liquidcode7.hearthcraft.data.model.Band
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandSelectionViewModel
 
-// page 0 = opening lore, page 1 = band selection, page 2 = welcome
+// page 0 = opening lore, page 1 = choosing the Fighter
 @Composable
 fun BandSelectionScreen(
     onBandSelected: () -> Unit,
     viewModel: BandSelectionViewModel = hiltViewModel()
 ) {
-    val firstBandId by viewModel.firstBandId.collectAsState()
+    val fighterBuild by viewModel.fighterBuild.collectAsState()
     var page by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
@@ -48,18 +46,8 @@ fun BandSelectionScreen(
 
     when (page) {
         0 -> OpeningPage(onContinue = { page = 1 })
-        1 -> SelectionPage(
-            bands = viewModel.bands,
-            selectedBandId = firstBandId,
-            title = "Choose Your Company",
-            subtitle = "One company rides with you from the start. Others may join when your craft is ready.",
-            onSelect = { viewModel.selectFirst(it) },
-            onConfirm = { page = 2 }
-        )
-        2 -> WelcomePage(
-            firstBandId = firstBandId ?: "",
-            firstName = viewModel.bands.find { it.id == firstBandId }?.name ?: "",
-            fighterBuild = viewModel.fighterBuild.collectAsState().value,
+        1 -> WelcomePage(
+            fighterBuild = fighterBuild,
             onFighterBuildSelected = { viewModel.selectFighterBuild(it) },
             onEnter = { viewModel.confirmSelection() }
         )
@@ -99,8 +87,8 @@ private fun OpeningPage(onContinue: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            "Three companies work these lands. Each has its reasons for staying. Each has a " +
-            "cost to keep — in blades, in patience, in food.",
+            "One company lodges at the Prancing Pony in Bree. They have their reasons for " +
+            "staying, and a cost to keep — in blades, in patience, in food.",
             style = MaterialTheme.typography.bodyMedium
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -117,61 +105,11 @@ private fun OpeningPage(onContinue: () -> Unit) {
 }
 
 @Composable
-private fun SelectionPage(
-    bands: List<Band>,
-    selectedBandId: String?,
-    title: String,
-    subtitle: String,
-    onSelect: (String) -> Unit,
-    onConfirm: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp)
-    ) {
-        Text(title, style = MaterialTheme.typography.headlineMedium)
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        bands.forEach { band ->
-            BandCard(
-                band = band,
-                isSelected = band.id == selectedBandId,
-                onClick = { onSelect(band.id) }
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-        Button(
-            onClick = onConfirm,
-            enabled = selectedBandId != null,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Confirm")
-        }
-    }
-}
-
-@Composable
 private fun WelcomePage(
-    firstBandId: String,
-    firstName: String,
     fighterBuild: String,
     onFighterBuildSelected: (String) -> Unit,
     onEnter: () -> Unit
 ) {
-    val (quote, speaker) = welcomeFor(firstBandId)
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -181,7 +119,7 @@ private fun WelcomePage(
             .padding(24.dp)
     ) {
         Spacer(modifier = Modifier.height(32.dp))
-        Text(firstName, style = MaterialTheme.typography.headlineMedium)
+        Text("The company", style = MaterialTheme.typography.headlineMedium)
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             "The first watch begins.",
@@ -194,72 +132,36 @@ private fun WelcomePage(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
-                Text("\"$quote\"", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    "\"The borderlands do not forgive the unprepared. Keep us fed. We'll do the rest.\"",
+                    style = MaterialTheme.typography.bodyLarge)
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    "— $speaker",
+                    "— Aldric",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
-        if (firstBandId == "greycloaks") {
-            Spacer(modifier = Modifier.height(24.dp))
-            Text("How does your Fighter fight?", style = MaterialTheme.typography.titleSmall)
-            Spacer(modifier = Modifier.height(8.dp))
-            Row {
-                FilterChip(
-                    selected = fighterBuild == "ranged",
-                    onClick = { onFighterBuildSelected("ranged") },
-                    label = { Text("Ranged") }
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                FilterChip(
-                    selected = fighterBuild == "melee",
-                    onClick = { onFighterBuildSelected("melee") },
-                    label = { Text("Melee") }
-                )
-            }
+        Spacer(modifier = Modifier.height(24.dp))
+        Text("How does your Fighter fight?", style = MaterialTheme.typography.titleSmall)
+        Spacer(modifier = Modifier.height(8.dp))
+        Row {
+            FilterChip(
+                selected = fighterBuild == "ranged",
+                onClick = { onFighterBuildSelected("ranged") },
+                label = { Text("Ranged") }
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            FilterChip(
+                selected = fighterBuild == "melee",
+                onClick = { onFighterBuildSelected("melee") },
+                label = { Text("Melee") }
+            )
         }
         Spacer(modifier = Modifier.height(48.dp))
         Button(onClick = onEnter, modifier = Modifier.fillMaxWidth()) {
             Text("Enter")
-        }
-    }
-}
-
-private fun welcomeFor(bandId: String): Pair<String, String> = when (bandId) {
-    "mithlost" -> Pair(
-        "We have kept our own counsel for a long time. That you are here suggests something has shifted. We will see what you are made of before we say more.",
-        "Aelindra"
-    )
-    "undermarch" -> Pair(
-        "You cook. We fight. Keep the food coming and we'll have nothing to argue about.",
-        "Borin Ironmantle"
-    )
-    "greycloaks" -> Pair(
-        "The borderlands do not forgive the unprepared. Keep us fed. We'll do the rest.",
-        "Aldric"
-    )
-    else -> Pair("Welcome.", "")
-}
-
-@Composable
-private fun BandCard(band: Band, isSelected: Boolean, onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(band.name, style = MaterialTheme.typography.titleMedium)
-            Text(
-                band.region,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(band.description, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

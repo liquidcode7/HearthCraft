@@ -1,0 +1,577 @@
+[
+  {
+    "id": "hale_loaf",
+    "name": "Hale Loaf",
+    "band": "mithlost",
+    "class": "food",
+    "method": "bake",
+    "tier": 1,
+    "cookLevel": 1,
+    "heroIngredient": "pale_waybread_grain",
+    "description": "Dense coastal bread. The Mithlost don't waste a meal on ceremony.",
+    "ingredients": [
+      {
+        "id": "pale_waybread_grain",
+        "qty": 2
+      },
+      {
+        "id": "white_nectar",
+        "qty": 1
+      },
+      {
+        "id": "shorewrack_greens",
+        "qty": 1
+      }
+    ],
+    "primaryStat": "mig",
+    "primaryBoost": 2
+  },
+  {
+    "id": "leafwater_salad",
+    "name": "Leafwater Salad",
+    "band": "mithlost",
+    "class": "food",
+    "method": "brew",
+    "tier": 1,
+    "cookLevel": 1,
+    "heroIngredient": "shorewrack_greens",
+    "description": "Fresh sea-greens with sunpetal. Light and quick. Elvish field food.",
+    "ingredients": [
+      {
+        "id": "shorewrack_greens",
+        "qty": 2
+      },
+      {
+        "id": "sunpetal_herb",
+        "qty": 1
+      },
+      {
+        "id": "white_nectar",
+        "qty": 1
+      }
+    ],
+    "primaryStat": "agi",
+    "primaryBoost": 2
+  },
+  {
+    "id": "springwater_broth",
+    "name": "Springwater Broth",
+    "band": "mithlost",
+    "class": "food",
+    "method": "cook",
+    "tier": 1,
+    "cookLevel": 1,
+    "heroIngredient": "springwater_lhun",
+    "description": "A clean broth. Deceptively sustaining.",
+    "ingredients": [
+      {
+        "id": "springwater_lhun",
+        "qty": 2
+      },
+      {
+        "id": "shorewrack_greens",
+        "qty": 1
+      },
+      {
+        "id": "sunpetal_herb",
+        "qty": 1
+      }
+    ],
+    "primaryStat": "vit",
+    "primaryBoost": 2
+  },
+  {
+    "id": "starflower_wafer",
+    "name": "Starflower Wafer",
+    "band": "mithlost",
+    "class": "food",
+    "method": "bake",
+    "tier": 1,
+    "cookLevel": 1,
+    "heroIngredient": "sunpetal_herb",
+    "description": "Thin, precise, clarifying. A Mithlost clarity dish — solid, not a tea.",
+    "ingredients": [
+      {
+        "id": "sunpetal_herb",
+        "qty": 2
+      },
+      {
+        "id": "moonpetal",
+        "qty": 1
+      },
+      {
+        "id": "pale_waybread_grain",
+        "qty": 1
+      }
+    ],
+    "primaryStat": "wil",
+    "primaryBoost": 2
+  },
+  {
+    "id": "keenwater_tincture",
+    "name": "Keenwater Tincture",
+    "band": "mithlost",
+    "class": "draught",
+    "method": "brew",
+    "tier": 1,
+    "cookLevel": 5,
+    "heroIngredient": "springwater_lhun",
+    "description": "Precise and cold. Teaches armor-cutting through purity of preparation.",
+    "ingredients": [
+      {
+        "id": "springwater_lhun",
+        "qty": 2
+      },
+      {
+        "id": "moonpetal",
+        "qty": 1
+      },
+      {
+        "id": "sunpetal_herb",
+        "qty": 1
+      }
+    ],
+    "hazardEffect": "potency"
+  },
+  {
+    "id": "saltfish_and_kelp",
+    "name": "Saltfish and Kelp",
+    "band": "mithlost",
+    "class": "food",
+    "method": "cook",
+    "tier": 2,
+    "cookLevel": 5,
+    "heroIngredient": "lhun_saltfish",
+    "description": "Preserved fish and kelp in a clean broth. The real Mithlost sustaining meal.",
+    "ingredients": [
+      {
+        "id": "lhun_saltfish",
+        "qty": 2
+      },
+      {
+        "id": "tidal_kelp",
+        "qty": 1
+      },
+      {
+        "id": "lhun_sage",
+        "qty": 1
+      }
+    ],
+    "primaryStat": "mig",
+    "primaryBoost": 4,
+    "secondaryStat": "vit",
+    "secondaryBoost": 2
+  },
+  {
+    "id": "silver_leek_omelette",
+    "name": "Silver Leek Omelette",
+    "band": "mithlost",
+    "class": "food",
+    "method": "cook",
+    "tier": 2,
+    "cookLevel": 5,
+    "heroIngredient": "seabird_egg",
+    "description": "Eggs cooked fast with leek and cress. Elvish precision in a pan.",
+    "ingredients": [
+      {
+        "id": "seabird_egg",
+        "qty": 2
+      },
+      {
+        "id": "silver_leek",
+        "qty": 1
+      },
+      {
+        "id": "tidal_cress",
+        "qty": 1
+      }
+    ],
+    "primaryStat": "agi",
+    "primaryBoost": 4,
+    "secondaryStat": "wil",
+    "secondaryBoost": 2
+  },
+  {
+    "id": "fennel_and_cheese_bake",
+    "name": "Fennel and Cheese Bake",
+    "band": "mithlost",
+    "class": "food",
+    "method": "bake",
+    "tier": 2,
+    "cookLevel": 6,
+    "heroIngredient": "fennel_bulb",
+    "description": "Baked fennel with cheese on waybread. Substantial and refined.",
+    "ingredients": [
+      {
+        "id": "fennel_bulb",
+        "qty": 2
+      },
+      {
+        "id": "pressed_herb_cheese",
+        "qty": 1
+      },
+      {
+        "id": "pale_waybread_grain",
+        "qty": 1
+      }
+    ],
+    "primaryStat": "vit",
+    "primaryBoost": 4,
+    "secondaryStat": "wil",
+    "secondaryBoost": 2
+  },
+  {
+    "id": "moonpetal_tisane",
+    "name": "Moonpetal Tisane",
+    "band": "mithlost",
+    "class": "draught",
+    "method": "brew",
+    "tier": 2,
+    "cookLevel": 6,
+    "heroIngredient": "moonpetal",
+    "description": "Smells like a forest at midnight. Shadow-counter tendency.",
+    "ingredients": [
+      {
+        "id": "moonpetal",
+        "qty": 3
+      },
+      {
+        "id": "ironbark_resin",
+        "qty": 1
+      }
+    ],
+    "hazardEffect": "radiance"
+  },
+  {
+    "id": "silvern_wake_draught",
+    "name": "Silvern Wake Draught",
+    "band": "mithlost",
+    "class": "draught",
+    "method": "brew",
+    "tier": 2,
+    "cookLevel": 4,
+    "heroIngredient": "silvern_mint",
+    "description": "Elvish anti-torpor preparation. Precise, cold, effective.",
+    "ingredients": [
+      {
+        "id": "silvern_mint",
+        "qty": 2
+      },
+      {
+        "id": "sunpetal_herb",
+        "qty": 1
+      },
+      {
+        "id": "white_nectar",
+        "qty": 1
+      }
+    ],
+    "hazardEffect": "alert"
+  },
+  {
+    "id": "delvers_hash",
+    "name": "Delver's Hash",
+    "band": "undermarch",
+    "class": "food",
+    "method": "cook",
+    "tier": 1,
+    "cookLevel": 1,
+    "heroIngredient": "deepcap",
+    "description": "Chopped and roasted in a flat pan over hall-fire. Dense, earthy, strong.",
+    "ingredients": [
+      {
+        "id": "deepcap",
+        "qty": 2
+      },
+      {
+        "id": "stone_root",
+        "qty": 1
+      },
+      {
+        "id": "smoked_goat",
+        "qty": 1
+      }
+    ],
+    "primaryStat": "mig",
+    "primaryBoost": 2
+  },
+  {
+    "id": "quickfoot_skewer",
+    "name": "Quickfoot Skewer",
+    "band": "undermarch",
+    "class": "food",
+    "method": "cook",
+    "tier": 1,
+    "cookLevel": 1,
+    "heroIngredient": "smoked_goat",
+    "description": "Goat and mushroom on a skewer. Dwarf fast-food. Surprisingly good.",
+    "ingredients": [
+      {
+        "id": "smoked_goat",
+        "qty": 2
+      },
+      {
+        "id": "rockmoss",
+        "qty": 1
+      },
+      {
+        "id": "deepcap",
+        "qty": 1
+      }
+    ],
+    "primaryStat": "agi",
+    "primaryBoost": 2
+  },
+  {
+    "id": "stoneroot_stew",
+    "name": "Stoneroot Stew",
+    "band": "undermarch",
+    "class": "food",
+    "method": "cook",
+    "tier": 1,
+    "cookLevel": 1,
+    "heroIngredient": "stone_root",
+    "description": "The stew that every Undermarch member grew up eating. Plain, strong, keeps all day.",
+    "ingredients": [
+      {
+        "id": "stone_root",
+        "qty": 2
+      },
+      {
+        "id": "deepcap",
+        "qty": 1
+      },
+      {
+        "id": "mountain_malt",
+        "qty": 1
+      }
+    ],
+    "primaryStat": "vit",
+    "primaryBoost": 2
+  },
+  {
+    "id": "rockmoss_crispbread",
+    "name": "Rockmoss Crispbread",
+    "band": "undermarch",
+    "class": "food",
+    "method": "bake",
+    "tier": 1,
+    "cookLevel": 1,
+    "heroIngredient": "rockmoss",
+    "description": "Hard flatbread with rockmoss. Bitter. Clarifying in the dwarf manner.",
+    "ingredients": [
+      {
+        "id": "rockmoss",
+        "qty": 2
+      },
+      {
+        "id": "mountain_malt",
+        "qty": 1
+      },
+      {
+        "id": "deepcap",
+        "qty": 1
+      }
+    ],
+    "primaryStat": "wil",
+    "primaryBoost": 2
+  },
+  {
+    "id": "ironbite_stout",
+    "name": "Ironbite Stout",
+    "band": "undermarch",
+    "class": "draught",
+    "method": "brew",
+    "tier": 1,
+    "cookLevel": 5,
+    "heroIngredient": "mountain_malt",
+    "description": "A flat stout brewed for penetration, not pleasure. The best one.",
+    "ingredients": [
+      {
+        "id": "mountain_malt",
+        "qty": 2
+      },
+      {
+        "id": "hallspring_water",
+        "qty": 1
+      },
+      {
+        "id": "deepcap",
+        "qty": 1
+      }
+    ],
+    "hazardEffect": "potency"
+  },
+  {
+    "id": "marrow_and_malt_broth",
+    "name": "Marrow and Malt Broth",
+    "band": "undermarch",
+    "class": "food",
+    "method": "cook",
+    "tier": 2,
+    "cookLevel": 5,
+    "heroIngredient": "dried_marrow_bone",
+    "description": "Long-simmered marrow broth. Rich to the point of guilt.",
+    "ingredients": [
+      {
+        "id": "dried_marrow_bone",
+        "qty": 2
+      },
+      {
+        "id": "mountain_malt",
+        "qty": 1
+      },
+      {
+        "id": "cave_onion",
+        "qty": 1
+      },
+      {
+        "id": "stone_root",
+        "qty": 1
+      }
+    ],
+    "primaryStat": "mig",
+    "primaryBoost": 4,
+    "secondaryStat": "vit",
+    "secondaryBoost": 2
+  },
+  {
+    "id": "goat_and_ironfoot",
+    "name": "Goat and Ironfoot",
+    "band": "undermarch",
+    "class": "food",
+    "method": "cook",
+    "tier": 2,
+    "cookLevel": 5,
+    "heroIngredient": "smoked_goat",
+    "description": "Roasted goat with ironfoot mushroom. The deep sage makes it.",
+    "ingredients": [
+      {
+        "id": "smoked_goat",
+        "qty": 2
+      },
+      {
+        "id": "ironfoot_shroom",
+        "qty": 1
+      },
+      {
+        "id": "deep_sage",
+        "qty": 1
+      }
+    ],
+    "primaryStat": "agi",
+    "primaryBoost": 4,
+    "secondaryStat": "mig",
+    "secondaryBoost": 2
+  },
+  {
+    "id": "deepcap_and_malt_loaf",
+    "name": "Deepcap and Malt Loaf",
+    "band": "undermarch",
+    "class": "food",
+    "method": "bake",
+    "tier": 2,
+    "cookLevel": 6,
+    "heroIngredient": "deepcap",
+    "description": "Dense mushroom bread. The stone_honey version is better but costs more.",
+    "ingredients": [
+      {
+        "id": "deepcap",
+        "qty": 2
+      },
+      {
+        "id": "mountain_malt",
+        "qty": 1
+      },
+      {
+        "id": "cave_onion",
+        "qty": 1
+      },
+      {
+        "id": "malt_syrup",
+        "qty": 1
+      }
+    ],
+    "primaryStat": "vit",
+    "primaryBoost": 4,
+    "secondaryStat": "mig",
+    "secondaryBoost": 2
+  },
+  {
+    "id": "stonewort_cure",
+    "name": "Stonewort Cure",
+    "band": "undermarch",
+    "class": "draught",
+    "method": "brew",
+    "tier": 2,
+    "cookLevel": 4,
+    "heroIngredient": "stonewort",
+    "description": "The traditional Undermarch disease-counter. Terrible taste. Works.",
+    "ingredients": [
+      {
+        "id": "stonewort",
+        "qty": 2
+      },
+      {
+        "id": "bitter_bulb",
+        "qty": 1
+      },
+      {
+        "id": "hallspring_water",
+        "qty": 1
+      }
+    ],
+    "hazardEffect": "hale"
+  },
+  {
+    "id": "coldwort_warming_ale",
+    "name": "Coldwort Warming Ale",
+    "band": "undermarch",
+    "class": "draught",
+    "method": "brew",
+    "tier": 2,
+    "cookLevel": 5,
+    "heroIngredient": "coldwort",
+    "description": "Brewed to survive the passes. Warmth-counter. A necessity, not a pleasure.",
+    "ingredients": [
+      {
+        "id": "coldwort",
+        "qty": 2
+      },
+      {
+        "id": "mountain_thyme",
+        "qty": 1
+      },
+      {
+        "id": "mountain_ale_flat",
+        "qty": 1
+      }
+    ],
+    "hazardEffect": "warmth"
+  },
+  {
+    "id": "contemplative_tea",
+    "name": "Contemplative Tea",
+    "band": "mithlost",
+    "class": "draught",
+    "method": "brew",
+    "tier": 1,
+    "cookLevel": 1,
+    "heroIngredient": "sunpetal_herb",
+    "description": "A contemplative infusion that clarifies the mind.",
+    "ingredients": [
+      {
+        "id": "sunpetal_herb",
+        "qty": 2
+      },
+      {
+        "id": "moonpetal",
+        "qty": 1
+      }
+    ],
+    "primaryStat": "wil",
+    "primaryBoost": 2,
+    "secondaryStat": "agi",
+    "secondaryBoost": 1
+  }
+]

@@ -57,7 +57,6 @@ class FightSetupTest {
         fun problem(setup: FightSetup) = assertThrows(BadSetup::class.java) { prepare(realData, setup) }.message!!
         assertTrue(problem(wolves.copy(fightId = "balrog")).contains("balrog"))
         assertTrue(problem(wolves.copy(food = mapOf("warden" to Meal("lembas", Grade.FINE)))).contains("lembas"))
-        assertTrue(problem(wolves.copy(food = mapOf("warden" to Meal("hale_loaf", Grade.FINE)))).contains("hale_loaf"))   // another band's dish
         assertTrue(problem(wolves.copy(food = mapOf("burglar" to Meal("goodmans_stew", Grade.FINE)))).contains("burglar"))
         assertTrue(problem(wolves.copy(food = mapOf("captain" to Meal("goodmans_stew", Grade.FINE)), missing = setOf("captain"))).contains("captain"))
         assertTrue(problem(wolves.copy(missing = setOf("burglar"))).contains("burglar"))

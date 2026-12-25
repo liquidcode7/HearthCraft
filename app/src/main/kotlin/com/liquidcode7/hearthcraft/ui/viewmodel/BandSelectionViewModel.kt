@@ -2,7 +2,6 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.liquidcode7.hearthcraft.data.model.Band
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
@@ -26,26 +25,19 @@ class BandSelectionViewModel @Inject constructor(
     private val inventory: InventoryRepository
 ) : ViewModel() {
 
-    val bands: List<Band> = gameData.bands
-
-    private val _firstBandId = MutableStateFlow<String?>(null)
-    val firstBandId: StateFlow<String?> = _firstBandId.asStateFlow()
-
     private val _fighterBuild = MutableStateFlow("ranged")
     val fighterBuild: StateFlow<String> = _fighterBuild.asStateFlow()
 
     private val _navigateToMain = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val navigateToMain: SharedFlow<Unit> = _navigateToMain.asSharedFlow()
 
-    fun selectFirst(id: String) { _firstBandId.value = id }
-
     fun selectFighterBuild(build: String) { _fighterBuild.value = build }
 
     fun confirmSelection() {
-        val first = _firstBandId.value ?: return
         viewModelScope.launch {
-            player.init(first, _fighterBuild.value)
-            band.initMembers(first)
+            val company = gameData.bands.single().id
+            player.init(company, _fighterBuild.value)
+            band.initMembers(company)
             giveStarterSeeds()
             _navigateToMain.emit(Unit)
         }

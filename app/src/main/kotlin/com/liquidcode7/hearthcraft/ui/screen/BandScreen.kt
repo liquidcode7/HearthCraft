@@ -12,9 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import com.liquidcode7.hearthcraft.data.model.Band
 import androidx.compose.runtime.Composable
@@ -26,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -45,11 +42,6 @@ fun BandScreen(
     val members by bandViewModel.members.collectAsState()
     val hasAliveMembers by bandViewModel.hasAliveMembers.collectAsState()
     val encounters by bandViewModel.encounters.collectAsState()
-    val viewingSecond by bandViewModel.viewingSecond.collectAsState()
-    val isSecondBandUnlocked by bandViewModel.isSecondBandUnlocked.collectAsState()
-    val firstBandId by bandViewModel.firstBandId.collectAsState()
-    val secondBandId by bandViewModel.secondBandId.collectAsState()
-    val availableBandsForUnlock by bandViewModel.availableBandsForUnlock.collectAsState()
 
     Column(
         modifier = Modifier
@@ -59,17 +51,6 @@ fun BandScreen(
     ) {
         Text("Band", style = MaterialTheme.typography.headlineMedium)
         Spacer(modifier = Modifier.height(8.dp))
-
-        if (secondBandId != null) {
-            BandSwitcher(
-                firstName = bandViewModel.firstBandName(),
-                secondName = bandViewModel.secondBandName(),
-                viewingSecond = viewingSecond,
-                isSecondUnlocked = isSecondBandUnlocked,
-                onSwitch = { bandViewModel.switchBand() }
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-        }
 
         if (activeMission != null || activeEncounterSession != null) {
             val encounterName = activeEncounterSession?.let { es ->
@@ -113,14 +94,6 @@ fun BandScreen(
                     )
                 }
             }
-        }
-
-        if (isSecondBandUnlocked && secondBandId == null && availableBandsForUnlock.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(20.dp))
-            SecondBandUnlockCard(
-                bands = availableBandsForUnlock,
-                onUnlock = { bandViewModel.unlockSecondBand(it) }
-            )
         }
     }
 }
@@ -171,84 +144,6 @@ private fun MemberRow(member: BandMemberWithState, onClick: () -> Unit) {
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun SecondBandUnlockCard(bands: List<Band>, onUnlock: (String) -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                "A second company is ready",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            )
-            Text(
-                "Your cooking has grown strong enough to sustain another band. Choose one.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            bands.forEach { band ->
-                OutlinedButton(
-                    onClick = { onUnlock(band.id) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 2.dp)
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(band.name, style = MaterialTheme.typography.bodySmall)
-                        Text(
-                            band.region,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BandSwitcher(
-    firstName: String,
-    secondName: String,
-    viewingSecond: Boolean,
-    isSecondUnlocked: Boolean,
-    onSwitch: () -> Unit
-) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        FilterChip(
-            selected = !viewingSecond,
-            onClick = { if (viewingSecond) onSwitch() },
-            label = { Text(firstName, style = MaterialTheme.typography.labelMedium) },
-            modifier = Modifier.weight(1f)
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        FilterChip(
-            selected = viewingSecond,
-            onClick = { if (!viewingSecond && isSecondUnlocked) onSwitch() },
-            enabled = isSecondUnlocked,
-            label = {
-                Column {
-                    Text(secondName, style = MaterialTheme.typography.labelMedium)
-                    if (!isSecondUnlocked) {
-                        Text(
-                            "Unlock at cooking 10",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            },
-            modifier = Modifier
-                .weight(1f)
-                .alpha(if (isSecondUnlocked) 1f else 0.6f)
-        )
     }
 }
 

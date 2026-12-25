@@ -102,5 +102,4 @@ class FakePlayerStateDao : PlayerStateDao {
     override suspend fun addHohXp(xp: Int) {}
     override suspend fun setHohLevel(level: Int) {}
     override suspend fun spendMoney(amount: Int): Int = 0
-    override suspend fun setSecondBand(bandId: String) {}
 }

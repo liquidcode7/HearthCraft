@@ -285,8 +285,6 @@ class KitchenViewModel @Inject constructor(
                 val universals = listOf("hearthbread", "wanderers_supper")
                 val bandStarters = when (state.chosenBandId) {
                     "greycloaks" -> listOf("ploughmans_plate", "brookcress_bannock")
-                    "mithlost"   -> listOf("springwater_broth", "contemplative_tea")
-                    "undermarch" -> listOf("delvers_hash", "rockmoss_crispbread")
                     else -> emptyList()
                 }
                 val toDiscover = (universals + bandStarters)
