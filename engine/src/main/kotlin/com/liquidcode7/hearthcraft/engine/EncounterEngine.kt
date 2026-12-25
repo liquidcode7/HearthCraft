@@ -10,7 +10,7 @@ import kotlin.random.Random
 private const val PEN_SCALE    = 80f
 private const val RESCUE_CAP   = 5
 private const val WARD_CAP     = 3
-private const val GRIEVOUS     = 5
+const val GRIEVOUS_WOUNDS      = 5       // knocked down this many times, and they are out for the rest of the fight
 private const val SHIELD_CAP_MUL = 10f   // shield cap = vitality × SHIELD_CAP_MUL — scales with Vitality like morale, so it stays meaningful at high level rather than a flat cap trivialized by growth
 private const val JITTER       = 0.10f
 private const val SHADOW_FLOOR = 0.55f   // used when shadow encounters are added (V2)
@@ -105,7 +105,14 @@ data class EncounterResult(
 
 object EncounterEngine {
 
-    fun resolve(stage: Stage, members: List<MemberInput>, seed: Long = System.nanoTime(), grievousWoundSpecs: List<GrievousWoundSpec> = emptyList()): EncounterResult {
+    /** Set [recordTicks] to false when nobody will watch the replay. The fight is the same, just much quicker to run. */
+    fun resolve(
+        stage: Stage,
+        members: List<MemberInput>,
+        seed: Long = System.nanoTime(),
+        grievousWoundSpecs: List<GrievousWoundSpec> = emptyList(),
+        recordTicks: Boolean = true
+    ): EncounterResult {
         val rng = Random(seed)
         val physMit = stage.physMitPct / 100f
         // Draught is party-wide (docs/combat-model.md: "one draught choice per encounter, applied to all party members").
@@ -157,7 +164,7 @@ object EncounterEngine {
                     m.hp = 1f
                 } else if (wasAbove && m.hp <= 0f) {
                     m.wounds++
-                    if (m.wounds >= GRIEVOUS && !m.grievous) {
+                    if (m.wounds >= GRIEVOUS_WOUNDS && !m.grievous) {
                         m.grievous = true
                         newlyGrievousThisTick.add(m.input.id)
                     }
@@ -259,6 +266,10 @@ object EncounterEngine {
             graceFlash = graceFlashTicks > 0
         )
 
+        fun recordTick(t: Int, bossVal: Float) {
+            if (recordTicks) snapshots.add(buildSnapshot(t, bossVal))
+        }
+
         // Builds an EncounterResult from current mutable state — used at every return site
         // below so new fields only ever need to be threaded through once.
         fun buildResult(outcome: Outcome, endedAtSec: Int, resolveRemainingFraction: Float): EncounterResult = EncounterResult(
@@ -350,7 +361,7 @@ object EncounterEngine {
             }
             boss -= nonKeeperDps
             if (boss <= 0f) {
-                snapshots.add(buildSnapshot(t, boss))
+                recordTick(t, boss)
                 return buildResult(Outcome.VICTORY, t, 0f)
             }
 
@@ -478,7 +489,7 @@ object EncounterEngine {
                 }
             }
             if (boss <= 0f) {
-                snapshots.add(buildSnapshot(t, boss))
+                recordTick(t, boss)
                 return buildResult(Outcome.VICTORY, t, 0f)
             }
 
@@ -572,12 +583,12 @@ object EncounterEngine {
 
             // Victory check after keeper DPS
             if (boss <= 0f) {
-                snapshots.add(buildSnapshot(t, boss))
+                recordTick(t, boss)
                 return buildResult(Outcome.VICTORY, t, 0f)
             }
 
             // ── Tick snapshot for in-progress replay ─────────────────────────
-            snapshots.add(buildSnapshot(t, boss))
+            recordTick(t, boss)
 
             // ── Check defeat ──────────────────────────────────────────────────
             if (standing().isEmpty()) {

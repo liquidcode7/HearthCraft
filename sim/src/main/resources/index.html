@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>HearthCraft fight simulator</title>
+<style>
+  :root{
+    --ink:#241a12;--parch:#efe6d2;--parch2:#e6dac0;--rule:#b9a47c;--roast:#4a2f1a;--ember:#a04f22;--soft:#5f4c33;
+    --bar:#cabfa3;--good:#4f7557;--stale:#b8843c;--bad:#9a3526;--shield:#4a6c93;
+    --warden:#2e6da4;--fighter:#c0392b;--keeper:#7d5a93;--captain:#93651f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--parch);color:var(--ink);font:16px/1.45 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;padding:14px;min-height:100vh}
+  .wrap{max-width:1000px;margin:0 auto}
+  h1{font-size:26px;font-weight:600;color:var(--roast);text-align:center;margin-bottom:12px}
+  button,select,input{font:inherit;color:var(--ink)}
+  .tabs{display:flex;gap:4px;border-bottom:2px solid var(--roast);margin-bottom:14px}
+  .tabs button{flex:1;padding:10px;border:1px solid var(--rule);border-bottom:none;border-radius:5px 5px 0 0;background:var(--parch2);cursor:pointer}
+  .tabs button[aria-selected=true]{background:var(--roast);color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+  .panel{background:#f7f0de;border:1px solid var(--rule);border-radius:4px;margin-bottom:14px;overflow:hidden}
+  .panel h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--roast);padding:7px 13px}
+  .body{padding:14px}
+  .field{display:block;margin-bottom:11px}
+  .field span{display:block;font-size:14px;color:var(--soft);margin-bottom:2px}
+  select,input[type=number]{width:100%;padding:8px;border:1px solid var(--rule);border-radius:4px;background:#fff;height:42px}
+  input.changed{border-color:var(--ember);box-shadow:0 0 0 1px var(--ember)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .person{border-left:5px solid var(--role);padding:0 0 4px 10px;margin-bottom:12px}
+  .person .top{display:flex;justify-content:space-between;margin-bottom:4px}
+  .person .plate{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+  .go{display:flex;gap:10px;flex-wrap:wrap}
+  .go button,.controls button{padding:12px 16px;border:1px solid var(--roast);border-radius:4px;background:var(--parch2);font-weight:600;cursor:pointer}
+  .go button{flex:1 1 200px}
+  .go .main{background:var(--ember);color:#fff}
+  button:disabled{opacity:.5;cursor:wait}
+  button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--shield);outline-offset:1px}
+  .copy{font:14px/1.5 ui-monospace,Menlo,monospace;background:var(--parch2);padding:9px;border-radius:4px;user-select:all;overflow-wrap:anywhere}
+  .note{font-size:14px;color:var(--soft)}
+  #problem{background:#f0d2cd;border:1px solid var(--bad);color:#6d2117;padding:10px 13px;border-radius:4px;margin-bottom:14px}
+  .track{position:relative;height:18px;background:var(--bar);border-radius:3px;overflow:hidden}
+  .fill{height:100%;background:var(--color,var(--good))}
+  .shield{position:absolute;left:0;bottom:0;height:6px;background:#d6e6f5;border-top:1px solid var(--ink)}
+  .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+  .fighter-card.down{opacity:.55}
+  .status{min-height:21px;font-size:14px;color:var(--soft)}
+  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .controls select{width:auto}
+  input[type=range]{width:100%;height:28px;accent-color:var(--ember)}
+  .verdict{font-size:22px;font-weight:700}
+  .outcomes{display:flex;height:34px;border-radius:4px;overflow:hidden;margin:10px 0;gap:2px}
+  .key{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--rule)}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:14px;color:var(--soft);font-weight:600}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>HearthCraft fight simulator</h1>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="setup">Setup</button>
+    <button role="tab" data-tab="live">Watch</button>
+    <button role="tab" data-tab="results">Results</button>
+  </div>
+  <div id="problem" role="alert" hidden></div>
+
+  <section id="setup">
+    <div class="grid">
+      <div>
+        <div class="panel"><h2>Fight</h2><div class="body">
+          <label class="field"><span>Which fight</span><select id="fight"></select></label>
+          <div class="two">
+            <label class="field"><span>Band level</span><input id="level" type="number" min="1" max="50"></label>
+            <label class="field"><span>Fighter</span><select id="build"><option value="ranged">Ranged</option><option value="melee">Melee</option></select></label>
+          </div>
+          <label class="field"><span>Potency draught</span><select id="potency"><option value="0">None</option><option value="45">45</option><option value="65">65</option></select></label>
+        </div></div>
+        <div class="panel"><h2>Enemy</h2><div class="body">
+          <div class="two" id="enemy"></div>
+          <p class="note" id="unchanged">These are the numbers in the data file. Change any of them to try something else.</p>
+          <div id="changed" hidden>
+            <p class="note">To keep these, copy them into this fight in encounters.json:</p>
+            <div class="copy" id="snippet"></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="panel"><h2>Who ate what</h2><div class="body" id="people"></div></div>
+    </div>
+    <div class="go">
+      <button id="watch">Watch one fight</button>
+      <button id="run" class="main">Run 1,000 fights</button>
+    </div>
+  </section>
+
+  <section id="live" hidden>
+    <p id="nolive">No fight yet. Set one up and press Watch one fight.</p>
+    <div id="fightview" hidden>
+      <div class="panel"><div class="body">
+        <div class="row"><strong id="enemyname"></strong><span id="enemyhp"></span></div>
+        <div class="track"><div class="fill" id="enemybar" style="--color:var(--bad)"></div></div>
+        <p class="status" id="fightstatus"></p>
+      </div></div>
+      <div class="controls">
+        <button id="play">Pause</button>
+        <button id="again">New fight</button>
+        <label>Speed <select id="speed"><option value="10">10×</option><option value="40" selected>40×</option><option value="150">150×</option></select></label>
+        <span id="clock"></span>
+      </div>
+      <input id="scrub" type="range" min="0" value="0" aria-label="Time in the fight">
+      <div class="grid" id="cards"></div>
+    </div>
+  </section>
+
+  <section id="results" hidden>
+    <p id="noresults">No results yet. Set up a fight and press Run 1,000 fights.</p>
+    <div id="summary" class="panel" hidden><div class="body">
+      <p id="what"></p>
+      <p class="verdict" id="winrate"></p>
+      <div class="outcomes" id="outcomes"></div>
+      <p class="row" id="legend"></p>
+      <p id="story" style="margin:10px 0"></p>
+      <div class="scroll"><table><thead><tr><th>Who</th><th>Damage</th><th>Healing</th><th>Wounds</th><th>Grievous</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p class="note" id="insp" style="margin-top:10px"></p>
+    </div></div>
+  </section>
+</div>
+
+<script>
+// This page only shows things. Every fight runs in the game's own engine on the server.
+const $ = id => document.getElementById(id);
+const FIGHTS = 1000, SEED = 1;
+const ROLES = {warden:'Warden', fighter:'Fighter', keeper:'Keeper', captain:'Captain'};
+const STATS = {mig:'Might', agi:'Agility', vit:'Vitality', wil:'Will'};
+const INSPIRATIONS = {horn:'Horn of Gondor', dawn:'Red Dawn', blackArrow:"Black Arrow", grace:'Grace'};
+const ENEMY = [['resolve','Health'],['drain','Drain'],['spike','Hit size'],['spikeIntervalSec','Seconds between hits'],['physMitPct','Armor %']];
+const WHOLE = ['resolve', 'spikeIntervalSec'];
+const HOME_BAND = 'greycloaks_';
+let data, replay, tick = 0, playing = false, lastFrame = 0;
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+const clock = sec => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
+const whole = n => Math.round(n).toLocaleString('en-US');
+const fight = () => data.fights.find(f => f.id === $('fight').value);
+
+function showTab(name) {
+  for (const t of document.querySelectorAll('[data-tab]')) {
+    t.setAttribute('aria-selected', t.dataset.tab === name);
+    $(t.dataset.tab).hidden = t.dataset.tab !== name;
+  }
+  if (name !== 'live') setPlaying(false);
+}
+function problem(text) { $('problem').textContent = text || ''; $('problem').hidden = !text; if (text) $('problem').scrollIntoView({block: 'nearest'}); }
+
+async function ask(path, body) {
+  let answer;
+  try { answer = await fetch(path, body && {method: 'POST', body: JSON.stringify(body)}); }
+  catch { throw new Error("Can't reach the simulator. Is it still running?"); }
+  const result = await answer.json();
+  if (!answer.ok) throw new Error(result.error);
+  return result;
+}
+
+function effect(dish) {
+  const part = (stat, boost) => stat ? [`${STATS[stat] ?? stat} ${boost > 0 ? '+' : ''}${boost}`] : [];
+  return [...part(dish.primaryStat, dish.primaryBoost), ...part(dish.secondaryStat, dish.secondaryBoost)].join(', ') || 'no stat bonus';
+}
+
+// ---- Setup ----
+function pickFight() {
+  const f = fight();
+  $('level').value = f.level;
+  $('enemy').replaceChildren(...ENEMY.map(([key, label]) => {
+    const input = el('input', {type: 'number', id: 'enemy_' + key, min: 0, step: 'any', value: f[key], oninput: showChanges});
+    return el('label', {className: 'field'}, el('span', {textContent: label}), input);
+  }));
+  const dishes = data.dishes.filter(d => f.dishes.includes(d.id)).sort((a, b) => a.tier - b.tier || a.name.localeCompare(b.name));
+  $('people').replaceChildren(...f.people.map(p => {
+    const dish = el('select', {id: 'dish_' + p.role, ariaLabel: p.name + "'s dish"}, el('option', {value: '', textContent: 'Hungry'}),
+      ...dishes.map(d => el('option', {value: d.id, textContent: `${d.name} (${effect(d)}, tier ${d.tier})`})));
+    const grade = el('select', {id: 'grade_' + p.role, ariaLabel: p.name + "'s dish quality"},
+      ...data.grades.map(g => el('option', {value: g, textContent: g[0] + g.slice(1).toLowerCase(), selected: g === 'FINE'})));
+    const home = el('input', {type: 'checkbox', id: 'home_' + p.role, onchange: e => dish.disabled = grade.disabled = e.target.checked});
+    const box = el('div', {className: 'person'},
+      el('div', {className: 'top'}, el('strong', {textContent: `${p.name}, ${ROLES[p.role] ?? p.role}`}), el('label', {}, home, ' stays home')),
+      el('div', {className: 'plate'}, dish, grade));
+    box.style.setProperty('--role', `var(--${p.role})`);
+    return box;
+  }));
+  showChanges();
+}
+
+function changes() {
+  const f = fight(), changed = {};
+  for (const [key, label] of ENEMY) {
+    const text = $('enemy_' + key).value;
+    if (text === '') throw new Error(`${label} is empty.`);
+    if (WHOLE.includes(key) && !Number.isInteger(Number(text))) throw new Error(`${label} has to be a whole number.`);
+    if (Number(text) !== f[key]) changed[key] = Number(text);
+  }
+  return changed;
+}
+function showChanges() {
+  for (const [key] of ENEMY) $('enemy_' + key).classList.toggle('changed', Number($('enemy_' + key).value) !== fight()[key]);
+  let changed = {};
+  try { changed = changes(); } catch { /* half-typed; Run will say so */ }
+  const lines = Object.entries(changed).map(([k, v]) => `"${k}": ${v}`);
+  $('snippet').textContent = lines.join(', ');
+  $('changed').hidden = !lines.length;
+  $('unchanged').hidden = !!lines.length;
+}
+
+// The data files may have been edited since the page opened. Take the new numbers, but
+// keep whatever has been picked or typed.
+async function refresh() {
+  const fresh = await ask('/api/data');
+  if (JSON.stringify(fresh) === JSON.stringify(data)) return;
+  const old = fight(), form = $('setup'), kept = {};
+  for (const input of form.querySelectorAll('select,input')) kept[input.id] = input.type === 'checkbox' ? input.checked : input.value;
+  for (const [key] of ENEMY) if (Number(kept['enemy_' + key]) === old[key]) delete kept['enemy_' + key];
+  data = fresh;
+  if (!fight()) throw new Error(`${old.name} is no longer in the data file. Reload the page.`);
+  pickFight();
+  for (const [id, value] of Object.entries(kept)) {
+    if (typeof value !== 'boolean') $(id).value = value;
+    else if (value) $(id).click();
+  }
+  showChanges();
+}
+
+function setup() {
+  if (!Number.isInteger(Number($('level').value))) throw new Error('The band level has to be a whole number.');
+  const food = {}, missing = [];
+  for (const {role} of fight().people) {
+    if ($('home_' + role).checked) missing.push(role);
+    else if ($('dish_' + role).value) food[role] = {dish: $('dish_' + role).value, grade: $('grade_' + role).value};
+  }
+  return {fightId: fight().id, level: Number($('level').value), food, missing,
+    potency: Number($('potency').value), fighterBuild: $('build').value, changes: changes()};
+}
+
+async function busy(job) {
+  problem('');
+  const buttons = [$('watch'), $('run'), $('again')];
+  buttons.forEach(b => b.disabled = true);
+  try { if (data) await refresh(); await job(); } catch (e) { problem(e.message); }
+  buttons.forEach(b => b.disabled = false);
+}
+
+// ---- Watch ----
+const watch = () => busy(async () => {
+  const f = fight(), person = id => f.people.find(p => p.id === id);
+  const seed = Math.floor(Math.random() * 1e9);
+  replay = await ask('/api/watch', {setup: setup(), seed});
+  $('nolive').hidden = true; $('fightview').hidden = false;
+  $('enemyname').textContent = f.name;
+  $('scrub').max = replay.ticks.length - 1;
+  $('cards').replaceChildren(...Object.keys(replay.maxHp).map(id => {
+    const card = el('div', {className: 'panel fighter-card', id: 'card_' + id}, el('div', {className: 'body'},
+      el('div', {className: 'row'}, el('strong', {textContent: person(id).name}), el('span', {id: 'hp_' + id})),
+      el('div', {className: 'track'}, el('div', {className: 'fill', id: 'bar_' + id}), el('div', {className: 'shield', id: 'shield_' + id})),
+      el('p', {className: 'status', id: 'status_' + id}),
+      el('p', {className: 'note', id: 'done_' + id})));
+    card.style.setProperty('--color', `var(--${person(id).role})`);
+    return card;
+  }));
+  tick = 0;
+  showTab('live'); setPlaying(true);
+});
+
+function setPlaying(on) {
+  playing = on && !!replay;
+  $('play').textContent = playing ? 'Pause' : 'Play';
+  if (playing) { lastFrame = performance.now(); requestAnimationFrame(frame); }
+}
+function frame(now) {
+  if (!playing) return;
+  tick = Math.min(replay.ticks.length - 1, tick + Math.max(0, now - lastFrame) / 1000 * Number($('speed').value));
+  lastFrame = now;
+  drawTick();
+  if (tick >= replay.ticks.length - 1) setPlaying(false); else requestAnimationFrame(frame);
+}
+function drawTick() {
+  const at = Math.floor(tick), t = replay.ticks[at], over = at === replay.ticks.length - 1;
+  $('scrub').value = at;
+  $('clock').textContent = `${clock(t.tick)} of ${clock(replay.durationSec)}`;
+  $('enemyhp').textContent = `${whole(t.bossResolve)} of ${whole(replay.resolve)}`;
+  $('enemybar').style.width = 100 * t.bossResolve / replay.resolve + '%';
+  const now = [t.hornActive && INSPIRATIONS.horn, t.dawnActive && INSPIRATIONS.dawn, t.blackArrowFlash && INSPIRATIONS.blackArrow, t.graceFlash && INSPIRATIONS.grace].filter(Boolean);
+  const ending = {VICTORY: 'Won', STALEMATE: 'Ran out of time', DEFEAT: 'Lost'}[replay.outcome];
+  $('fightstatus').textContent = over ? `${ending} at ${clock(replay.endedAtSec)}.` : now.join(', ');
+  for (const [id, max] of Object.entries(replay.maxHp)) {
+    const hp = t.memberHp[id], shield = t.memberReserve[id] ?? 0, down = hp <= 0;
+    $('card_' + id).classList.toggle('down', down);
+    $('hp_' + id).textContent = `${whole(hp)} of ${whole(max)}` + (shield >= 1 ? `, shield ${whole(shield)}` : '');
+    $('bar_' + id).style.width = 100 * hp / max + '%';
+    $('shield_' + id).style.width = Math.min(100, 100 * shield / max) + '%';
+    const wounds = replay.wounds[id];
+    $('status_' + id).textContent = over ? `${wounds} wound${wounds === 1 ? '' : 's'}` : down ? 'Down' :
+      [t.streakActive.includes(id) && 'On a streak', t.hotTargets.includes(id) && 'Being healed'].filter(Boolean).join(', ');
+    $('done_' + id).textContent = `Damage ${whole(t.cumDamage[id] ?? 0)}, healing ${whole(t.cumHeal[id] ?? 0)}`;
+  }
+}
+
+// ---- Results ----
+const run = () => busy(async () => {
+  const f = fight(), asked = setup(), s = await ask('/api/run', {setup: asked, fights: FIGHTS, seed: SEED});
+  const pct = n => (100 * n / s.fights).toFixed(1) + '%';
+  $('noresults').hidden = true; $('summary').hidden = false;
+  const changed = ENEMY.filter(([key]) => key in asked.changes).map(([key, label]) => `${label.toLowerCase()} ${asked.changes[key]}`).join(', ');
+  const ate = f.people.map(p => {
+    const meal = asked.food[p.role];
+    if (asked.missing.includes(p.role)) return `${p.name} stayed home`;
+    return meal ? `${p.name} ate ${data.dishes.find(d => d.id === meal.dish).name} (${meal.grade.toLowerCase()})` : `${p.name} went hungry`;
+  });
+  $('what').textContent = `${f.name}, level ${asked.level}, ${asked.fighterBuild} Fighter` + (asked.potency ? `, potency ${asked.potency}` : '') +
+    (changed ? `, with ${changed}` : '') + `. ${ate.join(', ')}.`;
+  $('winrate').textContent = `Won ${pct(s.wins)}`;
+  const parts = [['Won', s.wins, 'good'], ['Ran out of time', s.stalemates, 'stale'], ['Lost', s.defeats, 'bad']];
+  $('outcomes').replaceChildren(...parts.filter(p => p[1]).map(([label, n, color]) => {
+    const bar = el('div', {title: `${label}: ${pct(n)}`});
+    bar.style.cssText = `flex:${n};background:var(--${color})`;
+    return bar;
+  }));
+  $('legend').replaceChildren(...parts.map(([label, n, color]) => {
+    const key = el('span', {className: 'key'});
+    key.style.background = `var(--${color})`;
+    return el('span', {}, key, `${label} ${pct(n)}`);
+  }));
+  $('story').textContent = [
+    s.avgWinSec !== null && `A win takes ${clock(s.avgWinSec)} on average.`,
+    s.avgHealthLeftPct !== null && `When it isn't won, ${s.avgHealthLeftPct.toFixed(1)}% of the enemy is left.`
+  ].filter(Boolean).join(' ');
+  $('rows').replaceChildren(...s.members.map(m => el('tr', {}, ...[
+    f.people.find(p => p.id === m.id).name, whole(m.avgDamage), whole(m.avgHealing), m.avgWounds.toFixed(1), m.grievousPct.toFixed(1) + '%'
+  ].map(text => el('td', {textContent: text})))));
+  const inspired = Object.entries(s.inspirationPct).map(([k, v]) => `${INSPIRATIONS[k] ?? k} in ${v.toFixed(1)}% of fights`);
+  $('insp').textContent = `Inspirations: ${inspired.join(', ') || 'none'}. Averages over ${whole(s.fights)} fights.`;
+  showTab('results');
+});
+
+for (const t of document.querySelectorAll('[data-tab]')) t.onclick = () => showTab(t.dataset.tab);
+$('fight').onchange = pickFight;
+$('watch').onclick = $('again').onclick = watch;
+$('run').onclick = run;
+$('play').onclick = () => { if (!playing && tick >= replay.ticks.length - 1) tick = 0; setPlaying(!playing); };
+$('scrub').oninput = e => { setPlaying(false); tick = Number(e.target.value); drawTick(); };
+
+showTab('setup');
+busy(async () => {
+  data = await ask('/api/data');
+  const ours = f => f.id.startsWith(HOME_BAND);
+  const options = fights => fights.map(f => el('option', {value: f.id, textContent: `${f.name} (level ${f.level})`}));
+  $('fight').append(el('optgroup', {label: 'Bree-land'}, ...options(data.fights.filter(ours))),
+    el('optgroup', {label: 'Parked bands'}, ...options(data.fights.filter(f => !ours(f)))));
+  pickFight();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+package com.liquidcode7.hearthcraft.sim
+
+import com.liquidcode7.hearthcraft.data.model.COMBAT_MAX_LEVEL
+import com.liquidcode7.hearthcraft.data.model.Encounter
+import com.liquidcode7.hearthcraft.data.model.Grade
+import com.liquidcode7.hearthcraft.data.model.GrievousWoundSpec
+import com.liquidcode7.hearthcraft.data.model.Recipe
+import com.liquidcode7.hearthcraft.data.model.Stage
+import com.liquidcode7.hearthcraft.engine.MemberInput
+import com.liquidcode7.hearthcraft.engine.Plate
+import com.liquidcode7.hearthcraft.engine.memberInput
+import com.liquidcode7.hearthcraft.engine.partyOrder
+import kotlinx.serialization.Serializable
+
+/** Something about the request doesn't make sense. The message is written for a person. */
+class BadSetup(message: String) : Exception(message)
+
+@Serializable
+data class Meal(val dish: String, val grade: Grade = Grade.FINE)
+
+/** Enemy numbers to try instead of the ones in the data file. Null means leave it alone. */
+@Serializable
+data class EnemyChanges(
+    val resolve: Int? = null,
+    val drain: Float? = null,
+    val spike: Float? = null,
+    val spikeIntervalSec: Int? = null,
+    val physMitPct: Float? = null
+)
+
+/** Everything needed to run a fight. People are named by role: "warden", "captain" and so on. */
+@Serializable
+data class FightSetup(
+    val fightId: String,
+    val level: Int,
+    val food: Map<String, Meal> = emptyMap(),
+    val potency: Float = 0f,
+    val missing: Set<String> = emptySet(),
+    val fighterBuild: String = "ranged",
+    val changes: EnemyChanges = EnemyChanges()
+)
+
+/** A setup turned into what the engine takes. */
+class PreparedFight(val stage: Stage, val party: List<MemberInput>, val woundSpecs: List<GrievousWoundSpec>)
+
+private fun check(ok: Boolean, problem: () -> String) { if (!ok) throw BadSetup(problem()) }
+
+fun findFight(data: GameData, id: String): Encounter =
+    data.fights.find { it.id == id } ?: throw BadSetup("There's no fight called \"$id\".")
+
+fun rolesIn(data: GameData, bandId: String): List<String> =
+    partyOrder(data.members.filter { it.bandId == bandId }).map { it.role.lowercase() }
+
+/** The dishes a band can eat: everyone's, plus its own. */
+fun dishesFor(data: GameData, bandId: String): List<Recipe> =
+    data.recipes.filter { it.recipeClass == "food" && it.band in listOf("all", bandId) }
+
+private fun findDish(data: GameData, bandId: String, id: String): Recipe =
+    dishesFor(data, bandId).find { it.id == id } ?: throw BadSetup("This band has no dish called \"$id\".")
+
+fun prepare(data: GameData, setup: FightSetup): PreparedFight {
+    val fight = findFight(data, setup.fightId)
+    checkParty(rolesIn(data, fight.bandId), setup)
+    val party = partyOrder(data.members.filter { it.bandId == fight.bandId })
+        .filter { it.role.lowercase() !in setup.missing }
+        .map { member ->
+            val plate = setup.food[member.role.lowercase()]?.let { meal ->
+                val dish = findDish(data, fight.bandId, meal.dish)
+                Plate(dish.primaryStat, dish.primaryBoost, dish.secondaryStat, dish.secondaryBoost, meal.grade)
+            }
+            memberInput(member, data.curves, setup.level, setup.fighterBuild, plate, setup.potency)
+        }
+    return PreparedFight(changed(fight.stages.first(), setup.changes), party, fight.grievousWoundSpecs)
+}
+
+private fun checkParty(roles: List<String>, setup: FightSetup) {
+    check(setup.level in 1..COMBAT_MAX_LEVEL) { "The level has to be 1 to $COMBAT_MAX_LEVEL." }
+    check(setup.fighterBuild in listOf("ranged", "melee")) { "The fighter is ranged or melee, not \"${setup.fighterBuild}\"." }
+    check(setup.potency.isFinite() && setup.potency >= 0f) { "The draught's potency can't be below 0." }
+    val unknown = (setup.food.keys + setup.missing).firstOrNull { it !in roles }
+    check(unknown == null) { "There's no \"$unknown\" in this band. It has: ${roles.joinToString()}." }
+    check(!setup.missing.containsAll(roles)) { "Then nobody is fighting." }
+    val absentEater = setup.food.keys.firstOrNull { it in setup.missing }
+    check(absentEater == null) { "The $absentEater is missing, so they can't eat." }
+}
+
+private fun changed(stage: Stage, changes: EnemyChanges): Stage {
+    val result = stage.copy(
+        resolve = changes.resolve ?: stage.resolve,
+        drain = changes.drain ?: stage.drain,
+        spike = changes.spike ?: stage.spike,
+        spikeIntervalSec = changes.spikeIntervalSec ?: stage.spikeIntervalSec,
+        physMitPct = changes.physMitPct ?: stage.physMitPct
+    )
+    check(result.resolve > 0) { "The enemy's health has to be above 0." }
+    check(result.drain.isFinite() && result.drain >= 0f) { "The drain can't be below 0." }
+    check(result.spike.isFinite() && result.spike >= 0f) { "The size of the hits can't be below 0." }
+    check(result.spikeIntervalSec > 0) { "The time between hits has to be at least 1 second." }
+    check(result.physMitPct in 0f..100f) { "The armor has to be 0 to 100." }
+    return result
+}

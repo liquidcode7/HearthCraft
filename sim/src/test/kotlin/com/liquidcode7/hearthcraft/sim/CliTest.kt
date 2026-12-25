@@ -1,0 +1,81 @@
+package com.liquidcode7.hearthcraft.sim
+
+import com.liquidcode7.hearthcraft.data.model.Grade
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CliTest {
+    private fun run(line: String) = runCli(realData, line.split(" "))
+    private fun setup(line: String) = readSetup(realData, Options(line.split(" ")))
+
+    @Test
+    fun `a short fight name means our band's fight, at its own level`() {
+        val setup = setup("wolves")
+        assertEquals("greycloaks_wolves", setup.fightId)
+        assertEquals(3, setup.level)
+    }
+
+    @Test
+    fun `the parked bands' fights work by full name`() {
+        assertEquals("undermarch_wolves", setup("undermarch_wolves").fightId)
+    }
+
+    @Test
+    fun `every option ends up in the setup`() {
+        val setup = setup(
+            "goblins --level 7 --food warden=goodmans_stew:pristine,fighter=ploughmans_plate --potency 65 " +
+                "--fighter melee --missing captain,keeper --health 50000 --drain 9 --hit 80 --hit-every 12 --armor 40"
+        )
+        assertEquals(
+            FightSetup(
+                fightId = "greycloaks_goblins", level = 7,
+                food = mapOf("warden" to Meal("goodmans_stew", Grade.PRISTINE), "fighter" to Meal("ploughmans_plate", Grade.FINE)),
+                potency = 65f, missing = setOf("captain", "keeper"), fighterBuild = "melee",
+                changes = EnemyChanges(50000, 9f, 80f, 12, 40f)
+            ),
+            setup
+        )
+    }
+
+    @Test
+    fun `mistyped options are pointed out`() {
+        fun problem(line: String) = assertThrows(BadSetup::class.java) { run(line) }.message!!
+        assertTrue(problem("fight wolves --levle 4").contains("--levle"))
+        assertTrue(problem("fight wolves --level four").contains("four"))
+        assertTrue(problem("fight wolves --level").contains("--level"))
+        assertTrue(problem("fight wolves --food warden:stew").contains("warden:stew"))
+        assertTrue(problem("fight wolves --food warden=goodmans_stew:yummy").contains("yummy"))
+        assertTrue(problem("fight wolvs").contains("\"wolvs\""))
+        assertTrue(problem("fight").contains("which fight"))
+        assertTrue(problem("fight wolves --top 5").contains("--top"))
+        assertTrue(problem("dance").contains("dance"))
+        assertTrue(problem("fight wolves --seed 1 --seed 2").contains("--seed"))
+        assertTrue(problem("fight wolves --food warden=goodmans_stew,warden=hearthbread").contains("warden"))
+        assertTrue(problem("grid wolves --top 0").contains("--top"))
+    }
+
+    @Test
+    fun `running the same command twice prints the same thing`() {
+        val command = "fight wolves --food fighter=hedgerow_hand_pie --fights 40 --seed 3"
+        assertEquals(run(command), run(command))
+    }
+
+    @Test
+    fun `changed enemy numbers are printed ready for the data file`() {
+        assertTrue(run("fight wolves --health 50000 --armor 40 --fights 5").contains("\"resolve\": 50000, \"physMitPct\": 40"))
+    }
+
+    @Test
+    fun `the grid prints how many plans were tried`() {
+        assertTrue(run("grid wolves --fights 5 --missing captain,keeper").contains("16 plans"))
+    }
+
+    @Test
+    fun `list shows every fight and dish`() {
+        val text = run("list")
+        assertTrue(text.contains("wolf_master"))
+        assertTrue(text.contains("goodmans_stew"))
+    }
+}

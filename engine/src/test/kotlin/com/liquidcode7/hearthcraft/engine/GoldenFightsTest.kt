@@ -78,4 +78,15 @@ class GoldenFightsTest {
         val saved = File("build/golden-fights.txt").apply { parentFile.mkdirs(); writeText(now) }
         assertEquals("Fight rules changed. New recording: ${saved.absolutePath}", text("fights.txt"), now)
     }
+
+    @Test
+    fun `skipping the replay doesn't change the fight`() {
+        for (encounter in encounters) {
+            val stage = encounter.stages.first()
+            val party = party(encounter.bandId, encounter.recLevel, "ranged", plans[1])
+            val watched = EncounterEngine.resolve(stage, party, 1L, woundSpecs)
+            val unwatched = EncounterEngine.resolve(stage, party, 1L, woundSpecs, recordTicks = false)
+            assertEquals(watched.copy(snapshots = emptyList()), unwatched)
+        }
+    }
 }

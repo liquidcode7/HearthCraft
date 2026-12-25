@@ -1,0 +1,130 @@
+package com.liquidcode7.hearthcraft.sim
+
+import com.liquidcode7.hearthcraft.data.model.Grade
+
+// The only band the redesign keeps. Its fights can be typed without the band name.
+private const val HOME_BAND = "greycloaks"
+private const val DEFAULT_FIGHTS = 1000
+private const val DEFAULT_GRID_FIGHTS = 200   // about 7 points either way, enough to tell good plans from bad
+private const val DEFAULT_TOP = 15
+
+private val SETUP_OPTIONS = setOf(
+    "level", "food", "potency", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "fights", "seed"
+)
+private val GRID_OPTIONS = SETUP_OPTIONS - "food" + setOf("tier", "grade", "top")
+
+val HELP = """
+    HearthCraft fight simulator. Runs the game's own fight engine on the game's own data.
+
+      list                 Every fight and dish, with the names to type
+      fight NAME           Run one fight many times and print the win rate
+      grid NAME            Try every food plan and print the best and worst
+      serve                Open the simulator as a web page
+
+    For fight and grid:
+      --level 5            The band's level (normally the fight's own level)
+      --fighter melee      The melee Fighter (normally ranged)
+      --potency 65         The potency draught's strength (the game has 45 and 65)
+      --missing captain    Who stays home, separated by commas
+      --fights 1000        How many fights to run
+      --seed 1             Same seed, same results
+      --health, --drain, --hit, --hit-every, --armor
+                           Try different enemy numbers
+
+    For fight:
+      --food warden=goodmans_stew:fine,fighter=hedgerow_hand_pie:pristine
+                           Quality is crude, common, fine, superb or pristine. Anyone left out goes hungry.
+
+    For grid:
+      --tier 1             Which tier of dishes to use
+      --grade fine         How well they're cooked
+      --top 15             How many plans to print
+
+    For serve:
+      --port 8770
+""".trimIndent()
+
+/** Turns "NAME --level 5" into a name and a set of options. */
+class Options(args: List<String>) {
+    val name: String? = args.firstOrNull()?.takeIf { !it.startsWith("--") }
+    private val values: Map<String, String> = (if (name == null) args else args.drop(1)).chunked(2).associate { pair ->
+        val option = pair.first()
+        if (!option.startsWith("--")) throw BadSetup("I don't understand \"$option\".")
+        if (args.count { it == option } > 1) throw BadSetup("$option is there twice.")
+        if (pair.size < 2 || pair[1].startsWith("--")) throw BadSetup("$option needs a value after it.")
+        option.removePrefix("--") to pair[1]
+    }
+
+    fun allowOnly(known: Set<String>) {
+        val unknown = values.keys.firstOrNull { it !in known } ?: return
+        throw BadSetup("--$unknown isn't an option here. Try: ${known.joinToString { "--$it" }}.")
+    }
+
+    fun text(option: String): String? = values[option]
+    fun int(option: String): Int? = values[option]?.let { it.toIntOrNull() ?: throw BadSetup("--$option needs a whole number, not \"$it\".") }
+    fun float(option: String): Float? = values[option]?.let { it.toFloatOrNull() ?: throw BadSetup("--$option needs a number, not \"$it\".") }
+    fun list(option: String): List<String> = values[option]?.split(",").orEmpty()
+}
+
+fun runCli(data: GameData, args: List<String>): String {
+    val options = Options(args.drop(1))
+    return when (val command = args.firstOrNull()) {
+        null, "help", "--help" -> HELP
+        "list" -> listText(data)
+        "fight" -> {
+            options.allowOnly(SETUP_OPTIONS)
+            val setup = readSetup(data, options)
+            val seed = options.int("seed") ?: 1
+            val summary = runMany(prepare(data, setup), options.int("fights") ?: DEFAULT_FIGHTS, seed.toLong())
+            fightText(data, setup, summary, seed)
+        }
+        "grid" -> {
+            options.allowOnly(GRID_OPTIONS)
+            val setup = readSetup(data, options)
+            val tier = options.int("tier") ?: 1
+            val grade = readGrade(options.text("grade") ?: "fine")
+            val seed = options.int("seed") ?: 1
+            val fights = options.int("fights") ?: DEFAULT_GRID_FIGHTS
+            val top = options.int("top") ?: DEFAULT_TOP
+            if (top < 1) throw BadSetup("--top has to be at least 1.")
+            val plans = planGrid(data, setup, tier, grade, fights, seed.toLong())
+            gridText(data, setup, plans, tier, grade, top, seed)
+        }
+        else -> throw BadSetup("I don't know \"$command\". Try list, fight, grid or serve.")
+    }
+}
+
+fun readSetup(data: GameData, options: Options): FightSetup {
+    val name = options.name ?: throw BadSetup("Say which fight, like: fight wolves. \"list\" shows them all.")
+    val fight = data.fights.find { it.id == name || it.id == "${HOME_BAND}_$name" }
+        ?: throw BadSetup("There's no fight called \"$name\". \"list\" shows them all.")
+    val meals = options.list("food").map(::readMeal)
+    val fedTwice = meals.groupBy { it.first }.entries.firstOrNull { it.value.size > 1 }
+    if (fedTwice != null) throw BadSetup("The ${fedTwice.key} has two dishes. It's one each.")
+    return FightSetup(
+        fightId = fight.id,
+        level = options.int("level") ?: fight.recLevel,
+        food = meals.toMap(),
+        potency = options.float("potency") ?: 0f,
+        missing = options.list("missing").toSet(),
+        fighterBuild = options.text("fighter") ?: "ranged",
+        changes = EnemyChanges(
+            resolve = options.int("health"),
+            drain = options.float("drain"),
+            spike = options.float("hit"),
+            spikeIntervalSec = options.int("hit-every"),
+            physMitPct = options.float("armor")
+        )
+    )
+}
+
+private fun readMeal(text: String): Pair<String, Meal> {
+    val role = text.substringBefore("=")
+    val meal = text.substringAfter("=", missingDelimiterValue = "")
+    if (meal.isEmpty()) throw BadSetup("Food looks like warden=goodmans_stew:fine, not \"$text\".")
+    return role to Meal(meal.substringBefore(":"), readGrade(meal.substringAfter(":", missingDelimiterValue = "fine")))
+}
+
+private fun readGrade(text: String): Grade =
+    Grade.entries.find { it.name.equals(text, ignoreCase = true) }
+        ?: throw BadSetup("\"$text\" isn't a quality. Use ${Grade.entries.joinToString { it.name.lowercase() }}.")
