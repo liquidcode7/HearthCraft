@@ -262,7 +262,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 | Barrow-wight: damage, everyone with Fine Warmth | about 71% | about 2% | 4 to 5 minutes |
 
 - Damage for everyone wins about 3% against the Neekerbreekers and about 50% against the Wolves.
-- The right plan with Pristine food wins about 98% in all four, above the 90% target below. With Crude it wins 25 to 35%, and with no food 0 to 2%.
+- The right plan with Pristine food wins about 98% in all four. With Crude it wins 25 to 35%, and with no food 0 to 2%.
 - One level is worth about 20 points near an even fight, and two or three levels are worth about as much as going from Fine to Pristine. With no food, a band five levels over still wins only about 17% against the Neekerbreekers, 50% against the Wolves and 30% against the two bosses.
 - If the Captain goes down and stays down, the band still wins about 10–20% of the time with Fine food, and about 35% in the Hold.
 - Going without him from the start is a loss at any level, apart from about 1 in 10 against the Neekerbreekers with a level 10 band and Pristine food.
@@ -275,7 +275,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 | Preparation | Win rate |
 |---|---|
 | Right plan, Fine food | About 70% |
-| Right plan, Pristine food | About 90% |
+| Right plan, Pristine food | 90% or more (Wes, 25 December 2026) |
 | Wrong plan, Fine food | Under 25% |
 | No food | Close to 0% |
 

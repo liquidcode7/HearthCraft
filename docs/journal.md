@@ -10,7 +10,7 @@
 **Phase:** the redesign. Phases 0 to 5 are built. Phase 6, Bree-land's fights, is under way.
 **What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony. Fights play at three times speed with live meters, and can be watched again. The Keeper heals from a light that runs out. The barrow is cold, and Warmth is a draught you brew. The database is at version 34, and old saves are wiped.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Nothing since the July game has run on a phone or emulator.
-**Next:** Phase 6b, the Dark Hours. The four fights are balanced, apart from Pristine food winning more than its target. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
+**Next:** Phase 6b, the Dark Hours. The four fights are balanced. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
@@ -74,7 +74,7 @@
 - The best preparation is found by changing one person's meal at a time. It lands within about 5 points of trying all 256 plans. It takes a second or two on this computer and hasn't been timed on a phone.
 - Balancing: the Wolves went from 90,000 to 94,000 health. The right plan with Fine food won 86% there and wins about 70% now, like the other fights. Both Fighters are within about 4 points of each other everywhere.
 - Checked base stats and growth because Wes asked. They hold up for Bree-land, so nothing changed. For the Lone-lands, look at health: the Warden's Vitality grows 3.5% a level and the Fighter's 1%, so by level 30 the Warden has about three times the Fighter's health.
-- Open: Pristine food wins about 98%, and the target is 90%.
+- **Decided by Wes:** Pristine food winning about 98% is fine. The target is now "90% or more".
 - "Watch again" on the battle report replays the fight.
 - Fixed: the Captain's bar drew too little of his magic damage.
 - Up to there no fight rule had changed. All 512 recorded fights match the old recording once the new live wound count is left out, so it was re-recorded. The Light then changed the rules on purpose, and it was recorded again.
