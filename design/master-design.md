@@ -433,7 +433,7 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
   - It can beat the cooking level's limit by one step, and never makes a dish worse. Only for dishes the player knows.
   - About five sure pots in Bree-land if they save up every time. (First guess.)
 - Each zone has its own place to serve. The Forsaken Inn is the suggestion for the Lone-lands. The Trollshaws and Rivendell need theirs.
-- **Gold doesn't buy anything yet.** Fights pay far more gold than guests do, so balance the two once gold has a use.
+- **Gold doesn't buy anything yet.** Fights pay far more gold than guests do, so balance the two once gold has a use. The Barrow-wight pays 300 to 400, down from 2,400 to 3,200 (Wes, 25 December 2026).
 
 ### How long Bree-land takes
 

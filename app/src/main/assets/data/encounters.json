@@ -238,7 +238,7 @@
     "flavorLine": "The cold that comes off it is not natural. Few who go in come out.",
     "rewardMoneyMin": 300,
     "rewardMoneyMax": 400,
-    "rewardMultiplier": 8,
+    "rewardMultiplier": 1,
     "coldClue": "The heartflame pepper on the south slope might keep the cold out.",
     "finds": ["athelas", "heartflame_pepper"],
     "cuttings": ["brookcress", "athelas"],

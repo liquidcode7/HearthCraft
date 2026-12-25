@@ -100,6 +100,8 @@
 - Home said "Ready to send" and "4 active" with everyone wounded.
 - First names in fights, "HEALING" instead of "HOT", the Garden badge covering its label, a gap above the Pantry, and small grammar slips.
 
+**Decided by Wes:** the Barrow-wight pays 300 to 400 gold instead of 2,400 to 3,200.
+
 **Not tested:** on screen, any inspiration but the Black Arrow; the Garden badge after moving it; serving at the Pony; Wes's own phone. `keeperHealUptime` is still a column in the saved report but nothing shows it. Drop it the next time the database changes.
 
 ---
