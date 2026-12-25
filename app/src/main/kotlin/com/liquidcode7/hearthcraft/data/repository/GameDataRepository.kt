@@ -4,6 +4,7 @@ import android.content.Context
 import com.liquidcode7.hearthcraft.data.model.Band
 import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.Encounter
+import com.liquidcode7.hearthcraft.data.model.Garden
 import com.liquidcode7.hearthcraft.data.model.Grimoire
 import com.liquidcode7.hearthcraft.data.model.GrowthCurve
 import com.liquidcode7.hearthcraft.data.model.Ingredient
@@ -31,6 +32,7 @@ class GameDataRepository @Inject constructor(
     val growthCurves: List<GrowthCurve> by lazy { load("growth_curves.json") }
 
     val inns: List<Inn> by lazy { load("inns.json") }
+    val garden: Garden by lazy { json.decodeFromString(readData("garden.json")) }
     val land: Land by lazy { json.decodeFromString(readData("land.json")) }
 
     private val starterInventory: Map<String, List<StarterItem>> by lazy {

@@ -66,7 +66,7 @@ fun OutingTab(
         }
         Text("Plan your day", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Each stop takes $minutesPerStop minutes and always brings something home. Skip any you like.",
+            "Each stop takes $minutesPerStop minutes. Skip any you like.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -93,7 +93,7 @@ fun FieldBookTab(pages: List<FieldPageDetail>) {
 }
 
 @Composable
-private fun ScrollingColumn(content: @Composable () -> Unit) {
+internal fun ScrollingColumn(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -180,6 +180,7 @@ private fun OutingCard(outing: GatheringSession, route: String, onCollect: () ->
 }
 
 private fun whatToExpect(place: PlaceDetail): String {
+    if (place.digNote != null) return place.digNote
     if (place.findName == null) return "You haven't been here yet."
     if (place.quality == null) return "${place.findName}. You don't know its weather yet."
     val weather = if (place.isAtItsBest) "At its best." else "Best: ${place.bestWeatherName?.lowercase()}."

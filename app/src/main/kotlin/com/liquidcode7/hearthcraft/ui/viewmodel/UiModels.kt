@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
+import com.liquidcode7.hearthcraft.data.model.Crop
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.engine.Plate
@@ -58,12 +59,21 @@ data class BandMemberWithState(
     val fighterBuild: String = "ranged" // "ranged"|"melee" — only meaningful when role == "fighter", drives which Inspiration name/copy JournalScreen shows
 )
 
-data class SeedDetail(
-    val seedId: String,
-    val ingredientId: String,
-    val name: String,
-    val quantity: Int
+/** One garden bed. Empty when [cropName] is null. */
+data class BedDetail(
+    val id: Int,
+    val cropName: String?,
+    val grade: Grade,
+    val stopsLeft: Int,
+    val canPlantAgain: Boolean
 )
+
+data class GardenDetail(val beds: List<BedDetail>, val compost: Int, val toGrow: List<PlantDetail>, val note: String)
+
+/** Something the player can grow, and what each quality of it would cost. */
+data class PlantDetail(val ingredientId: String, val name: String, val owned: Int, val crops: List<CropDetail>)
+
+data class CropDetail(val crop: Crop, val plants: Int, val canAfford: Boolean)
 
 /** A place to go in one part of the day, showing only what the player has learned about it. */
 data class PlaceDetail(
@@ -74,7 +84,8 @@ data class PlaceDetail(
     val quality: Grade?,                // what they'd bring home. Null until they know its weather
     val bestWeatherName: String?,       // null until they've learned it
     val isAtItsBest: Boolean,           // only true once they know its weather
-    val betterPercent: Int              // the chance of one step better, from the gathering level
+    val betterPercent: Int,              // the chance of one step better, from the gathering level
+    val digNote: String? = null         // set when this stop is digging at home, and says how that's going
 )
 
 /** Morning, noon or evening: its weather, and where the player plans to be. */
@@ -98,7 +109,8 @@ data class FieldPageDetail(
 data class HarvestReadout(
     val items: List<com.liquidcode7.hearthcraft.data.model.HarvestItem>,
     val baseXp: Int,
-    val discoveryBonusXp: Int  // total bonus XP for all new discoveries this session
+    val discoveryBonusXp: Int,  // total bonus XP for all new discoveries this session
+    val note: String? = null   // anything else worth saying, like how the digging went
 )
 
 data class IngredientStock(

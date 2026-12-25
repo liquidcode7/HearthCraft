@@ -11,7 +11,7 @@ import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
-import com.liquidcode7.hearthcraft.data.repository.GrowingRepository
+import com.liquidcode7.hearthcraft.data.repository.GardenRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,7 +29,7 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val player: PlayerRepository,
     private val sessions: SessionRepository,
-    private val growing: GrowingRepository,
+    private val garden: GardenRepository,
     private val gameData: GameDataRepository,
     private val band: BandRepository
 ) : ViewModel() {
@@ -84,10 +84,8 @@ class HomeViewModel @Inject constructor(
         .map { es -> es?.let { gameData.encounters.find { e -> e.id == es.encounterId }?.name ?: es.encounterId } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    val activeGrowingCount: StateFlow<Int> = combine(
-        growing.observeFarmPlot(),
-        growing.observeGardenSlots()
-    ) { farm, garden -> (if (farm != null) 1 else 0) + garden.size }
+    val activeGrowingCount: StateFlow<Int> = garden.observeBeds()
+        .map { beds -> beds.count { it.ingredientId != null } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     val activeBandName: StateFlow<String> = player.observe()

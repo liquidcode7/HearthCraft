@@ -36,9 +36,6 @@ class PayOnceTest {
         store.sessions.startEncounter(EncounterSession(BAND, "wolves", 0f, 0L, 1L, JOB))
     private suspend fun startForage() =
         store.sessions.startGathering(GatheringSession(stopsJson = "[]", startedAtMs = 0L, durationMs = 1L, workRequestId = JOB))
-    private suspend fun plantBed() =
-        store.growing.plantSlot("garden_0", "garden", "taters", 0L, 1L, JOB)
-
     @Test
     fun `cooking pays once when its job runs twice`() = runBlocking {
         startCooking()
@@ -105,31 +102,12 @@ class PayOnceTest {
     }
 
     @Test
-    fun `a garden bed rewards once when its job runs twice`() = runBlocking {
-        plantBed()
-        store.growing.finishGrowing("garden_0", JOB, HARVEST) { payADish() }
-        store.growing.finishGrowing("garden_0", JOB, HARVEST) { payADish() }
-        assertEquals(1, dishes())
-        assertEquals(HARVEST, store.growing.getSlot("garden_0")?.pendingResultJson)
-    }
-
-    @Test
     fun `a forage haul isn't lost when the app dies while collecting it`() = runBlocking {
         startForage()
         store.sessions.finishForage(JOB, HARVEST) {}
         runCatching { store.sessions.collectForage { payThenDie() } }
         val collected = store.sessions.collectForage { payADish() }
         assertEquals(listOf(HarvestItem("taters", "Taters", 5, "common")), collected)
-        assertEquals(1, dishes())
-    }
-
-    @Test
-    fun `a harvest isn't lost when the app dies while collecting it`() = runBlocking {
-        plantBed()
-        store.growing.finishGrowing("garden_0", JOB, HARVEST) {}
-        runCatching { store.growing.collectAndClearSlot("garden_0") { payThenDie() } }
-        val collected = store.growing.collectAndClearSlot("garden_0") { payADish() }
-        assertEquals(1, collected.size)
         assertEquals(1, dishes())
     }
 }

@@ -14,7 +14,7 @@ Rewritten 25 December 2026. `design/master-design.md` says what we're building. 
 | 4 | 3. Simulator | Medium | Done, 25 December 2026. `tools/sim.sh help` |
 | 5 | 2. Ingredients and recipes | Large | Done, 25 December 2026. Not yet tried on a phone |
 | 6 | 4. Food and stats | Medium | Done, 25 December 2026 |
-| 7 | 5. Gathering | Large | Under way. Places, weather, the field book, serving at the Pony and the leveling pace are in. The garden is left |
+| 7 | 5. Gathering | Large | Under way. Places, weather, the field book, serving at the Pony, the leveling pace and the garden are in. Wes plays it next |
 | 8 | 6. Bree-land's fights (6a, 6b, 6c) | Very large | |
 | 9 | 7. Houses of Healing | Small to medium | |
 | 10 | 8. Stop and play | None | |

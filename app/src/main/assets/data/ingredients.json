@@ -15,6 +15,7 @@
     "region": "Bree-land",
     "gatheringMode": "forage",
     "primaryStat": "agi",
+    "cultivatable": true,
     "notes": "Mixed dark fruits of the hedgerow."
   },
   {
@@ -34,6 +35,7 @@
     "region": "Bree-land",
     "gatheringMode": "forage",
     "primaryStat": "wil",
+    "cultivatable": true,
     "notes": "Peppery streamside green."
   },
   {
@@ -42,6 +44,7 @@
     "kind": "remedy",
     "region": "Bree-land",
     "gatheringMode": "forage",
+    "cultivatable": true,
     "notes": "Intense, slow heat. Used carefully."
   },
   {
@@ -50,6 +53,7 @@
     "kind": "remedy",
     "region": "Bree-land",
     "gatheringMode": "forage",
+    "cultivatable": true,
     "notes": "Looks like a weed. In the right hands, extraordinary."
   },
   {

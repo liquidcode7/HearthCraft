@@ -27,9 +27,10 @@ class PlayerRepository @Inject constructor(
         ))
     }
 
-    suspend fun startNewDay(forecast: List<String>) {
+    /** Home again: new weather, and the garden has grown by the stops made. */
+    suspend fun startNewDay(forecast: List<String>, stopsWalked: Int) {
         val state = dao.get() ?: return
-        dao.upsert(state.copy(forecast = forecast.joinToString(",")))
+        dao.upsert(state.copy(forecast = forecast.joinToString(","), stopsWalked = state.stopsWalked + stopsWalked))
     }
 
     suspend fun seatGuest(guest: HungryGuest) {
@@ -41,6 +42,16 @@ class PlayerRepository @Inject constructor(
     suspend fun guestLeaves() {
         val state = dao.get() ?: return
         dao.upsert(state.copy(guestName = ""))
+    }
+
+    suspend fun addCompost(amount: Int) {
+        val state = dao.get() ?: return
+        dao.upsert(state.copy(compost = state.compost + amount))
+    }
+
+    suspend fun setStopsDug(stops: Int) {
+        val state = dao.get() ?: return
+        dao.upsert(state.copy(stopsDug = stops))
     }
 
     suspend fun addPractice(amount: Int) {
@@ -193,7 +204,7 @@ class PlayerRepository @Inject constructor(
 
         // Set with tools/economy.py so that cooking, gathering and the company all reach level 10
         // at about the same time, and Pristine is the reward for the last third of a zone.
-        private const val COOK_LEVEL_COST = 115.0
+        private const val COOK_LEVEL_COST = 125.0
 
         // Each zone covers this many cook levels.
         private const val LEVELS_PER_ZONE = 10
@@ -266,7 +277,6 @@ class PlayerRepository @Inject constructor(
         const val XP_COOK_DISCOVERY    = 56   // on top of that, for working out a new dish: worth two more pots
         const val XP_COOK_WIN          = 22   // provisioned a winning mission
         const val XP_GATHER_STOP       = 10   // each stop in a day out
-        const val XP_GATHER_HARVEST    = 3    // one garden bed. Small, because beds are quick and take no choosing yet
         const val XP_GATHER_DISCOVERY  = 20   // per newly discovered ingredient in a forage haul
 
         // XP awarded for Houses of Healing actions

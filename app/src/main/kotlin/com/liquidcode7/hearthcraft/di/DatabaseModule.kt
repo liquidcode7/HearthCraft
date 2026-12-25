@@ -9,7 +9,7 @@ import com.liquidcode7.hearthcraft.data.db.dao.CookingSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.EncounterSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.FieldNoteDao
 import com.liquidcode7.hearthcraft.data.db.dao.GatheringSessionDao
-import com.liquidcode7.hearthcraft.data.db.dao.GrowingSlotDao
+import com.liquidcode7.hearthcraft.data.db.dao.GardenBedDao
 import com.liquidcode7.hearthcraft.data.db.dao.EncounterTicksDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohCookingSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohSessionDao
@@ -49,7 +49,7 @@ object DatabaseModule {
     @Provides fun provideCookingSessionDao(db: HearthCraftDatabase): CookingSessionDao = db.cookingSessionDao()
     @Provides fun provideBandMemberStateDao(db: HearthCraftDatabase): BandMemberStateDao = db.bandMemberStateDao()
     @Provides fun provideSeedStockDao(db: HearthCraftDatabase): SeedStockDao = db.seedStockDao()
-    @Provides fun provideGrowingSlotDao(db: HearthCraftDatabase): GrowingSlotDao = db.growingSlotDao()
+    @Provides fun provideGardenBedDao(db: HearthCraftDatabase): GardenBedDao = db.gardenBedDao()
     @Provides fun provideEncounterSessionDao(db: HearthCraftDatabase): EncounterSessionDao = db.encounterSessionDao()
     @Provides fun provideCombatReportDao(db: HearthCraftDatabase): CombatReportDao = db.combatReportDao()
     @Provides fun provideHohSessionDao(db: HearthCraftDatabase): HohSessionDao = db.hohSessionDao()

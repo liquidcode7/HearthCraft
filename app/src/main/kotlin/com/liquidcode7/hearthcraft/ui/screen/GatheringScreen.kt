@@ -12,18 +12,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -33,7 +27,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -41,31 +34,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.liquidcode7.hearthcraft.data.db.GrowingSlot
+import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.ui.viewmodel.GatheringViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.HarvestReadout
-import com.liquidcode7.hearthcraft.ui.viewmodel.SeedDetail
 import com.liquidcode7.hearthcraft.ui.util.formatMs
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
-    val farmPlot by viewModel.farmPlot.collectAsState()
-    val gardenSlots by viewModel.gardenSlots.collectAsState()
+    val garden by viewModel.garden.collectAsState()
     val forageSession by viewModel.forageSession.collectAsState()
-    val seeds by viewModel.seeds.collectAsState()
     val lastHarvest by viewModel.lastHarvest.collectAsState()
-    val gatheringLevel by viewModel.gatheringLevel.collectAsState()
     val gatheringXp by viewModel.gatheringXpProgress.collectAsState()
     val day by viewModel.day.collectAsState()
     val fieldPages by viewModel.fieldPages.collectAsState()
     val showPostForageNudge by viewModel.showPostForageNudge.collectAsState()
     val subTab by viewModel.gatherSubTab.collectAsState()
-    val growingReady by viewModel.growingReadyCount.collectAsState()
     val wildReady by viewModel.wildReady.collectAsState()
 
-    var pickingSlot by remember { mutableStateOf<String?>(null) }
+    val bedsReady = garden?.beds.orEmpty().count { it.cropName != null && it.stopsLeft == 0 }
 
     val pagerState = rememberPagerState(pageCount = { 3 })
     LaunchedEffect(subTab) { if (pagerState.currentPage != subTab) pagerState.animateScrollToPage(subTab) }
@@ -77,19 +65,6 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
     if (lastHarvest != null) {
         HarvestResultDialog(readout = lastHarvest!!, onDismiss = { viewModel.clearLastHarvest() })
     }
-    if (pickingSlot != null) {
-        SeedPickerDialog(
-            seeds = seeds,
-            onSelect = { seedId ->
-                val slot = pickingSlot!!
-                if (slot == "farm_0") viewModel.plantFarm(seedId)
-                else viewModel.plantGarden(slot.last().digitToInt(), seedId)
-                pickingSlot = null
-            },
-            onDismiss = { pickingSlot = null }
-        )
-    }
-
     Column(modifier = Modifier.fillMaxSize()) {
         // ── Fixed header (does not scroll) ────────────────────────────────
         Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 0.dp)) {
@@ -103,11 +78,7 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
             )
             Spacer(modifier = Modifier.height(8.dp))
             // Status strip — quick glance at what's running
-            GatherStatusStrip(
-                farmPlot = farmPlot,
-                gardenSlots = gardenSlots,
-                forageSession = forageSession
-            )
+            GatherStatusStrip(bedsReady, forageSession)
         }
 
         // ── Sub-tab row ───────────────────────────────────────────────────
@@ -122,7 +93,7 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
                 onClick = { viewModel.selectGatherSubTab(1) },
                 text = {
                     BadgedBox(badge = {
-                        if (growingReady > 0) Badge { Text(growingReady.toString()) }
+                        if (bedsReady > 0) Badge { Text(bedsReady.toString()) }
                     }) { Text("Garden") }
                 }
             )
@@ -140,13 +111,10 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
             modifier = Modifier.fillMaxSize()
         ) { page ->
             when (page) {
-                1 -> GrowingTab(
-                    farmPlot = farmPlot,
-                    gardenSlots = gardenSlots,
-                    gatheringLevel = gatheringLevel,
-                    ingredientNameFor = { viewModel.ingredientName(it) },
-                    onPickSlot = { pickingSlot = it },
-                    onCollect = { viewModel.collectGrowingSlot(it) }
+                1 -> GardenTab(
+                    garden = garden,
+                    onPlant = { bed, plant, crop -> viewModel.plant(bed, plant, crop) },
+                    onHarvest = { bed, plantAgain -> viewModel.harvestBed(bed, plantAgain) }
                 )
                 0 -> OutingTab(
                     day = day,
@@ -160,63 +128,6 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
                     onDismissNudge = { viewModel.dismissPostForageNudge() }
                 )
                 2 -> FieldBookTab(fieldPages)
-            }
-        }
-    }
-}
-
-@Composable
-private fun SectionHeader(text: String) {
-    Text(text, style = MaterialTheme.typography.titleSmall)
-}
-
-@Composable
-private fun GrowingSlotCard(
-    slot: GrowingSlot?,
-    label: String,
-    ingredientNameFor: (String) -> String,
-    onPlant: () -> Unit,
-    onCollect: () -> Unit
-) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            when {
-                slot == null -> {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(label, style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            "Empty — plant a seed",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    OutlinedButton(onClick = onPlant) { Text("Plant") }
-                }
-                slot.pendingResultJson != null -> {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(label, style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            "Ready to harvest",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    Button(onClick = onCollect) { Text("Collect") }
-                }
-                else -> {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(label, style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            ingredientNameFor(slot.ingredientId ?: ""),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    SlotTimer(startedAtMs = slot.plantedAtMs, durationMs = slot.durationMs)
-                }
             }
         }
     }
@@ -257,6 +168,8 @@ private fun HarvestResultDialog(readout: HarvestReadout, onDismiss: () -> Unit) 
                         GradeBadge(grade = item.grade)
                     }
                 }
+                readout.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                if (totalXp == 0) return@Column
                 Spacer(modifier = Modifier.height(10.dp))
                 HorizontalDivider()
                 Spacer(modifier = Modifier.height(6.dp))
@@ -286,57 +199,6 @@ private fun HarvestResultDialog(readout: HarvestReadout, onDismiss: () -> Unit) 
 }
 
 @Composable
-private fun SlotTimer(startedAtMs: Long, durationMs: Long) {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(startedAtMs) { while (true) { now = System.currentTimeMillis(); delay(1000L) } }
-    val remaining = maxOf(0L, startedAtMs + durationMs - now)
-    Text(
-        formatMs(remaining),
-        style = MaterialTheme.typography.bodyMedium,
-        color = if (remaining == 0L) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurface
-    )
-}
-
-@Composable
-private fun SeedPickerDialog(
-    seeds: List<SeedDetail>,
-    onSelect: (String) -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Choose a seed to plant") },
-        text = {
-            Column {
-                if (seeds.isEmpty()) {
-                    Text(
-                        "No seeds available. Every harvest gives some back.",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                } else {
-                    seeds.forEach { seed ->
-                        TextButton(
-                            onClick = { onSelect(seed.seedId) },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(modifier = Modifier.fillMaxWidth()) {
-                                Text(seed.name, modifier = Modifier.weight(1f))
-                                Text("×${seed.quantity}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
-        }
-    )
-}
-
-@Composable
 private fun XpBar(label: String, level: Int, earned: Int, needed: Int) {
     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         Text(
@@ -358,46 +220,23 @@ private fun XpBar(label: String, level: Int, earned: Int, needed: Int) {
 }
 
 @Composable
-private fun GatherStatusStrip(
-    farmPlot: GrowingSlot?,
-    gardenSlots: List<GrowingSlot?>,
-    forageSession: com.liquidcode7.hearthcraft.data.db.GatheringSession?
-) {
-    val items = buildList {
-        if (farmPlot != null && farmPlot.pendingResultJson == null)
-            add("Farm" to Pair(farmPlot.plantedAtMs, farmPlot.durationMs))
-        gardenSlots.forEachIndexed { i, slot ->
-            if (slot != null && slot.pendingResultJson == null)
-                add("Bed ${i + 1}" to Pair(slot.plantedAtMs, slot.durationMs))
-        }
-        if (forageSession != null && forageSession.pendingResultJson == null)
-            add("Out" to Pair(forageSession.startedAtMs, forageSession.durationMs))
-    }
-    val readyItems = buildList {
-        if (farmPlot?.pendingResultJson != null) add("Farm")
-        gardenSlots.forEachIndexed { i, slot -> if (slot?.pendingResultJson != null) add("Bed ${i + 1}") }
-        if (forageSession?.pendingResultJson != null) add("Your find")
-    }
-
-    if (items.isEmpty() && readyItems.isEmpty()) return
-
-    Spacer(modifier = Modifier.height(4.dp))
+private fun GatherStatusStrip(bedsReady: Int, outing: GatheringSession?) {
+    if (bedsReady == 0 && outing == null) return
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        readyItems.forEach { name ->
-            Text(
-                "$name: ready",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
-        items.take(3).forEach { (name, times) ->
-            StripTimer(label = name, startedAtMs = times.first, durationMs = times.second)
+        if (outing?.pendingResultJson != null) StripReady("Your find")
+        if (bedsReady > 0) StripReady("Garden")
+        if (outing != null && outing.pendingResultJson == null) {
+            StripTimer(label = "Out", startedAtMs = outing.startedAtMs, durationMs = outing.durationMs)
         }
     }
-    Spacer(modifier = Modifier.height(4.dp))
+}
+
+@Composable
+private fun StripReady(name: String) {
+    Text("$name: ready", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
 }
 
 @Composable
@@ -410,61 +249,4 @@ private fun StripTimer(label: String, startedAtMs: Long, durationMs: Long) {
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-}
-
-@Composable
-private fun GrowingTab(
-    farmPlot: GrowingSlot?,
-    gardenSlots: List<GrowingSlot?>,
-    gatheringLevel: Int,
-    ingredientNameFor: (String) -> String,
-    onPickSlot: (String) -> Unit,
-    onCollect: (String) -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp)
-    ) {
-        SectionHeader("Farm Plot")
-        Spacer(modifier = Modifier.height(8.dp))
-        if (gatheringLevel < 5) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-            ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text(
-                        "Locked — reach Gathering level 5",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        } else {
-            GrowingSlotCard(
-                slot = farmPlot,
-                label = "Farm plot",
-                ingredientNameFor = ingredientNameFor,
-                onPlant = { if (farmPlot?.pendingResultJson == null) onPickSlot("farm_0") },
-                onCollect = { onCollect("farm_0") }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
-        SectionHeader("Garden (${gardenSlots.count { it != null }}/2 growing)")
-        Spacer(modifier = Modifier.height(8.dp))
-        gardenSlots.forEachIndexed { index, slot ->
-            GrowingSlotCard(
-                slot = slot,
-                label = "Bed ${index + 1}",
-                ingredientNameFor = ingredientNameFor,
-                onPlant = { if (slot?.pendingResultJson == null) onPickSlot("garden_$index") },
-                onCollect = { onCollect("garden_$index") }
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-    }
 }

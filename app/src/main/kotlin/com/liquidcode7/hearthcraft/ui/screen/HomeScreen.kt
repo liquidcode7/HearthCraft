@@ -139,7 +139,7 @@ fun HomeScreen(
             }
             if (growingCount > 0 && gSession == null && !anyCooking && !anyMissionActive) {
                 Text(
-                    "$growingCount plot${if (growingCount > 1) "s" else ""} growing",
+                    "$growingCount garden bed${if (growingCount > 1) "s" else ""} planted",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -164,7 +164,7 @@ fun HomeScreen(
                     Text(memberLine, style = MaterialTheme.typography.bodySmall)
                     if (growingCount > 0) {
                         Text(
-                            "$growingCount plot${if (growingCount > 1) "s" else ""} growing",
+                            "$growingCount garden bed${if (growingCount > 1) "s" else ""} planted",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -183,7 +183,7 @@ fun HomeScreen(
                 icon = Icons.Filled.Forest,
                 statusLine = when {
                     gSession != null -> "Out gathering"
-                    growingCount > 0 -> "$growingCount growing"
+                    growingCount > 0 -> "$growingCount planted"
                     else             -> "Ready"
                 },
                 onClick = { onNavigate("gather") },

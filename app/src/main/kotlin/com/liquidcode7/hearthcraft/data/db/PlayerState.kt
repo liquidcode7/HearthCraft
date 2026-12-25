@@ -33,4 +33,7 @@ data class PlayerState(
     val guestName: String = "",         // the hungry guest at the inn. Empty when nobody's waiting
     val guestDishId: String = "",       // what they want, or what the last one had
     val practice: Int = 0,              // the chance, out of 100, that cooking with care works
+    val compost: Int = 0,
+    val stopsWalked: Int = 0,           // every stop ever made. The garden grows by it
+    val stopsDug: Int = 0,              // work done so far on the next garden bed
 )

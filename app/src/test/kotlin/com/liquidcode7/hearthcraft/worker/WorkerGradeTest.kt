@@ -2,31 +2,10 @@ package com.liquidcode7.hearthcraft.worker
 
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.HarvestItem
-import com.liquidcode7.hearthcraft.data.model.rollGrade
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.random.Random
 
 class WorkerGradeTest {
-
-    // ── rollGrade integration ────────────────────────────────────────────────
-
-    @Test
-    fun `grade ordinal is always within valid range`() {
-        repeat(200) { seed ->
-            val grade = rollGrade(gatheringLevel = 0, random = Random(seed.toLong()))
-            assertTrue("Grade ordinal ${grade.ordinal} out of 0..4", grade.ordinal in 0..4)
-        }
-    }
-
-    @Test
-    fun `all gather-level variants produce a valid Grade`() {
-        for (level in 0..7) {
-            val grade = rollGrade(gatheringLevel = level, random = Random(level.toLong()))
-            assertTrue(grade.ordinal in 0..4)
-        }
-    }
 
     // ── Process grade preservation rule ─────────────────────────────────────
 
@@ -54,17 +33,6 @@ class WorkerGradeTest {
     }
 
     // ── HarvestItem grade default ────────────────────────────────────────────
-
-    @Test
-    fun `bonus seed items default to Crude grade`() {
-        val seedItem = HarvestItem(
-            ingredientId = "potato_seed",
-            name = "Potato Seed",
-            quantity = 2,
-            rarity = "bonus"
-        )
-        assertEquals(Grade.CRUDE.ordinal, seedItem.grade)
-    }
 
     @Test
     fun `HarvestItem carries assigned grade through serialization round-trip`() {

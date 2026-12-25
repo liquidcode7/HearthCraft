@@ -10,7 +10,7 @@
 **Phase:** the redesign. Phases 0 to 4 are done: audit, documents, bug fixes, simulator, new ingredients and recipes, and food and stats.
 **What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden and healing still use the older rules. The database is at version 29, and old saves are wiped.
 **Known problems:** the Keeper's meal decides most fights and the other three matter much less. A band without its Captain never wins, so short-handed missions (Phase 6) need their own tuning. The Market can't be reached. Nothing since the July game has run on a phone or emulator.
-**Next:** the rest of Phase 5: the new garden. Check it with `python3 tools/economy.py`, which assumes the garden covers all the taters. The full order is in `docs/roadmap.md`.
+**Next:** Phase 5 is built. Wes plays it on a phone before Phase 6 starts. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
@@ -44,7 +44,12 @@
 - The hungry guest at the Pony: one guest wants one dish, with no timer, and pays 30 cooking XP. The next one comes when you're home from a day out. Without that wait, stocking one of everything would earn the big reward over and over.
 - Cooking levels now cost 115 instead of 95, so the guest doesn't shorten the game: Pristine at visit 42, level 10 at 54. A player who ignores the guest gets there at about 52 and 65.
 - Practice: each hungry guest adds 10%, and "Cook with care" in the kitchen spends all of it for that chance of one step better, past the cooking level's limit. The simulator gives about five sure pots in Bree-land and no change in pace.
-- The save file changed (version 31), so old saves start over.
+- The save file changed (version 32), so old saves start over.
+
+- The new garden: beds grow by stops walked, the player picks the quality, compost comes from cooking, and a finished field book page opens a new plant and a new bed. It replaces the farm plot, the timed beds and seeds.
+- The first numbers left 640 ingredients unused, so crops give 5 instead of 8 and take longer. Cooking levels cost 125 instead of 115 to hold the pace.
+- The old random quality roll is gone, and so are its tests. Nothing used it once the farm went.
+- My additions: free Fine taters for anyone with none left, and a "Harvest and plant again" button to save taps.
 
 **Decided by Wes:** the gathering level stays, leveling should take more cooking than the fights use, spare meals go to the Pony for money, and each zone gets its own place to serve.
 

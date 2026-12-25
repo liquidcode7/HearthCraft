@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.model.forecast
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
+import com.liquidcode7.hearthcraft.data.repository.GardenRepository
 import com.liquidcode7.hearthcraft.data.repository.InnRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
@@ -27,6 +28,7 @@ class BandSelectionViewModel @Inject constructor(
     private val band: BandRepository,
     private val inventory: InventoryRepository,
     private val guests: InnRepository,
+    private val garden: GardenRepository,
     private val transactions: Transactions
 ) : ViewModel() {
 
@@ -47,23 +49,18 @@ class BandSelectionViewModel @Inject constructor(
                 player.init(company, _fighterBuild.value, forecast(gameData.land))
                 band.initMembers(company)
                 stockTheKitchen(company)
+                garden.plantFirstBed(gameData.garden)
                 guests.welcomeGuest(gameData.inns.first(), gameData.recipes)
             }
             _navigateToMain.emit(Unit)
         }
     }
 
-    // Enough for two pots of the one dish the player knows, and taters to plant.
+    // Enough for two pots of the one dish the player knows.
     private suspend fun stockTheKitchen(company: String) {
         val pantry = gameData.starterInventoryFor(company)
         pantry.forEach { (id, qty) -> inventory.addIngredient(id, qty) }
         player.discoverIngredients(pantry.map { it.first })
         player.discoverRecipes(gameData.recipes.filter { it.knownAtStart }.map { it.id })
-        inventory.addSeed(STARTER_SEED, STARTER_SEED_QTY)
-    }
-
-    private companion object {
-        const val STARTER_SEED = "taters_seed"
-        const val STARTER_SEED_QTY = 3
     }
 }

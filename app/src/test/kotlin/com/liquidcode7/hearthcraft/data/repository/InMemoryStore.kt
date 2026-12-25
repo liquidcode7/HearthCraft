@@ -3,15 +3,17 @@ package com.liquidcode7.hearthcraft.data.repository
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.db.EncounterSession
 import com.liquidcode7.hearthcraft.data.db.GatheringSession
-import com.liquidcode7.hearthcraft.data.db.GrowingSlot
+import com.liquidcode7.hearthcraft.data.db.GardenBed
 import com.liquidcode7.hearthcraft.data.db.HohCookingSession
+import com.liquidcode7.hearthcraft.data.db.InventoryItem
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.db.dao.CookingSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.EncounterSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.GatheringSessionDao
-import com.liquidcode7.hearthcraft.data.db.dao.GrowingSlotDao
+import com.liquidcode7.hearthcraft.data.db.dao.GardenBedDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohCookingSessionDao
+import com.liquidcode7.hearthcraft.data.db.dao.InventoryDao
 import com.liquidcode7.hearthcraft.data.db.dao.PreparedFoodDao
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -23,7 +25,8 @@ private data class Saved(
     val hohCooking: HohCookingSession? = null,
     val encounters: Map<String, EncounterSession> = emptyMap(),
     val gathering: GatheringSession? = null,
-    val slots: Map<String, GrowingSlot> = emptyMap()
+    val beds: Map<Int, GardenBed> = emptyMap(),
+    val ingredients: Map<Pair<String, Int>, InventoryItem> = emptyMap()
 )
 
 /**
@@ -109,25 +112,38 @@ class InMemoryStore {
         }
     }
 
-    private val slotDao = object : GrowingSlotDao {
-        private fun change(id: String, how: (GrowingSlot) -> GrowingSlot) {
-            val slot = saved.slots[id] ?: return
-            saved = saved.copy(slots = saved.slots + (id to how(slot)))
-        }
-        override fun observe(id: String) = flowOf(saved.slots[id])
-        override fun observeByType(type: String) = flowOf(saved.slots.values.filter { it.type == type })
-        override suspend fun get(id: String) = saved.slots[id]
-        override suspend fun upsert(slot: GrowingSlot) { saved = saved.copy(slots = saved.slots + (slot.id to slot)) }
-        override suspend fun delete(id: String) { saved = saved.copy(slots = saved.slots - id) }
-        override suspend fun setPendingResult(id: String, json: String) = change(id) { it.copy(pendingResultJson = json) }
-        override suspend fun updatePlantedAt(id: String, ms: Long) = change(id) { it.copy(plantedAtMs = ms) }
+    private val bedDao = object : GardenBedDao {
+        override fun observeAll() = flowOf(saved.beds.values.toList())
+        override suspend fun getAll() = saved.beds.values.toList()
+        override suspend fun get(id: Int) = saved.beds[id]
+        override suspend fun upsert(bed: GardenBed) { saved = saved.copy(beds = saved.beds + (bed.id to bed)) }
     }
 
-    val inventory = InventoryRepository(notUsedHere(), foodDao, notUsedHere())
+    private val ingredientDao = object : InventoryDao {
+        private fun change(id: String, grade: Int, by: Int) {
+            val item = saved.ingredients[id to grade] ?: return
+            saved = saved.copy(ingredients = saved.ingredients + ((id to grade) to item.copy(quantity = item.quantity + by)))
+        }
+        override fun observeAll() = flowOf(saved.ingredients.values.toList())
+        override suspend fun getAll() = saved.ingredients.values.toList()
+        override suspend fun get(id: String, grade: Int) = saved.ingredients[id to grade]
+        override suspend fun getAllGradesOf(id: String) = getAll().filter { it.ingredientId == id }.sortedBy { it.grade }
+        override suspend fun totalQuantity(id: String) = getAllGradesOf(id).sumOf { it.quantity }
+        override suspend fun upsert(item: InventoryItem) {
+            saved = saved.copy(ingredients = saved.ingredients + ((item.ingredientId to item.grade) to item))
+        }
+        override suspend fun addQuantity(id: String, grade: Int, amount: Int) = change(id, grade, amount)
+        override suspend fun removeQuantity(id: String, grade: Int, amount: Int) = change(id, grade, -amount)
+        override suspend fun deleteIfEmpty(id: String, grade: Int) {
+            if ((saved.ingredients[id to grade]?.quantity ?: 0) <= 0) saved = saved.copy(ingredients = saved.ingredients - (id to grade))
+        }
+    }
+
+    val inventory = InventoryRepository(ingredientDao, foodDao, notUsedHere())
     val sessions = SessionRepository(
         gatheringDao, cookingDao, encounterDao, notUsedHere(), hohCookingDao, transactions
     )
-    val growing = GrowingRepository(slotDao, transactions)
+    fun garden(player: PlayerRepository) = GardenRepository(bedDao, inventory, player, sessions, transactions)
 }
 
 /** A DAO the test never touches. Calling anything on it fails the test. */

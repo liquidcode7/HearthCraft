@@ -3,7 +3,6 @@ package com.liquidcode7.hearthcraft.data.model
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.random.Random
 
 class QualityUtilsTest {
 
@@ -104,30 +103,5 @@ class QualityUtilsTest {
             recipeUnlockLevel = 0
         )
         assertEquals(Grade.SUPERB, result)
-    }
-
-    // --- rollGrade ---
-
-    @Test
-    fun `rollGrade always returns a valid Grade`() {
-        repeat(1000) {
-            val grade = rollGrade(gatheringLevel = 0)
-            assertTrue(grade.ordinal in 0..4)
-        }
-    }
-
-    @Test
-    fun `rollGrade with high level skews toward higher grades`() {
-        // Run many rolls at level 0 and level 7; high level should average higher
-        val lowAvg = (1..500).map { rollGrade(0, random = Random(it.toLong())).ordinal }.average()
-        val highAvg = (1..500).map { rollGrade(7, random = Random(it.toLong())).ordinal }.average()
-        assertTrue("High gathering level should produce higher average grade", highAvg > lowAvg)
-    }
-
-    @Test
-    fun `rollGrade with aid uplift produces same or higher grades than without`() {
-        val noAid = (1..500).map { rollGrade(2, aidUplift = 0, random = Random(it.toLong())).ordinal }.average()
-        val withAid = (1..500).map { rollGrade(2, aidUplift = 2, random = Random(it.toLong())).ordinal }.average()
-        assertTrue("Aid uplift should raise average grade", withAid > noAid)
     }
 }

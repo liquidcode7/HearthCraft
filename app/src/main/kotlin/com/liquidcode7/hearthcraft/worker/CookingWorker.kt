@@ -46,6 +46,7 @@ class CookingWorker @AssistedInject constructor(
         var isDiscovery = false
         val paid = sessions.finishCooking(slot, id.toString()) {
             repeat(SERVINGS_PER_POT) { inventory.addPreparedFood(dish.id, dishGrade) }
+            player.addCompost(gameData.garden.compostPerPot)
             isDiscovery = player.learnFromPot(dish, staple)
             player.addCookingXp(PlayerRepository.XP_COOK + if (isDiscovery) PlayerRepository.XP_COOK_DISCOVERY else 0)
         }

@@ -415,8 +415,8 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20. The Barrow-w
 ### How long Bree-land takes
 
 **[PROPOSED]** From `tools/economy.py`. About 60 visits, or two weeks at four a day. A visit is one full day out, about three pots and one fight.
-- Cooking, gathering and the company all reach level 10 near the end, at about visits 54, 57 and 61.
-- Superb opens around visit 11 and Pristine around visit 42, so Pristine is the reward for the last third.
+- Cooking, gathering and the company all reach level 10 near the end, at about visits 51, 57 and 63.
+- Superb opens around visit 13 and Pristine around visit 41, so Pristine is the reward for the last third.
 - A full day's finds make about three pots and a fight eats two. There's always enough, and never enough to stop gathering.
 
 ### Recipe count
@@ -491,20 +491,23 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20. The Barrow-w
 
 **[PROPOSED, except where marked]**
 - It starts with one bed, planted with taters.
-- A complete page lets the player bring home a cutting of that plant. Digging the bed for it then costs two stops of work.
+- **It grows by the stops the player makes, not by the clock.** So going out is what feeds the garden, and it can never replace gathering.
+- A complete page brings home a cutting of that plant, and it can be grown from then on. A new bed costs two stops of digging, picked in the day's plan like any other place.
 - Three beds at most in this version, so the player chooses what's worth growing. Beds can be replanted.
 - **The player chooses the quality when they plant, and is guaranteed to get it (DECIDED).** Any bed can grow any quality. Better crops cost more of what was gathered, need fertilizer, and take longer.
 
   | Crop | Plant this many | Compost | Ready after |
   |---|---|---|---|
-  | Fine | 1 | 0 | 1 stop |
-  | Superb | 3 | 3 | 3 stops |
-  | Pristine | 5 | 8 | 6 stops |
+  | Fine | 1 | 0 | 2 stops |
+  | Superb | 2 | 3 | 4 stops |
+  | Pristine | 3 | 8 | 8 stops |
 
-- What you plant can be any quality. Every crop gives 8 back.
+- What you plant can be any quality, and the worst go in first. Every crop gives 5 back.
+- Taters only come from the garden, so a player with none left can always plant Fine taters for free. Otherwise cooking the last one would end the game.
+- The garden pays no gathering XP. That comes from going out.
 - **Compost comes from cooking.** Each pot leaves scraps worth 1 compost. It can't be gathered or bought.
 - The cost is paid every time. Beds don't improve or remember anything.
-- These numbers are first guesses. Tune them by playing.
+- These numbers come from `tools/economy.py`. The first guess (8 back, and faster crops) left about 640 ingredients unused by the end of Bree-land. These leave about 25.
 - Meat can't be grown. It's always hunted.
 
 ---
@@ -644,7 +647,7 @@ Don't build this until Wes has played Bree-land and said it's fun.
 
 Keep the code or data, hide it from the player, and don't design for it.
 
-- **The Market and gold.** The Market is parked (DECIDED). It will have a use later, but there's no plan for it yet. **[PROPOSED]** Gold stays visible, because guests pay in it (section 7). Seeds were the only thing it bought, and the new garden drops them.
+- **The Market and gold.** The Market is parked (DECIDED). It will have a use later, but there's no plan for it yet. **[PROPOSED]** Gold stays visible, because guests pay in it (section 7). Seeds were the only thing it bought, and the garden no longer uses them. The hidden Market still sells them until it gets a new purpose.
 - **The Elf and Dwarf bands** (Mithlost and Undermarch), and the second-band unlock.
 - **Beleriand and Mormegil damage,** and other weaknesses by enemy type.
 - **Despair, disease and other wound types,** with their Radiance and Hale draughts. No zone in this version uses them.
