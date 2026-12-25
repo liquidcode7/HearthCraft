@@ -166,7 +166,7 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - **When he falls, his presence stops at once,** and the fight screen and battle report say so. The report also shows how much his presence added.
 - **Healing:** every so often he goes to whoever is worst off. If they have an ailment, he lifts it for a while. If nobody has one, he gives a small heal instead. More Will makes both stronger. He helps one person at a time, so draughts still matter. Build this from his existing heal, which fires every 12 ticks. (In the game now: only the small heal, 4 health per point of Will. Lifting ailments and resisting dread wait for Phase 6.)
 - **The Keeper heals wounds. The Captain lifts ailments.** Keep those jobs separate.
-- **Short-handed missions (built):** anyone wounded stays home, and the player can send the rest after a clear warning. Without this, nobody ever feels his absence. A smaller band draws somewhat fewer attackers: an eighth fewer for each person missing. Everyone still earns XP, so nobody falls behind.
+- **Short-handed missions (built):** anyone wounded stays home, and the player can send the rest after a clear warning. Without this, nobody ever feels his absence. A smaller band is attacked just as hard. (It used to draw fewer attacks, until leaving the Fighter home turned out to win the Neekerbreekers.) Everyone still earns XP, so nobody falls behind.
 
 ### The Keeper
 
@@ -187,7 +187,7 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - About two thirds of his light is always there. Vitality raises the rest. Will makes his heals and attacks stronger but adds no light.
 - The Captain's heal drops to about a quarter of today's, so it can't make up for the limit.
 - **Tested against the Wolves:** stew and bannock were about equally good for Cael. When all his light came from Vitality, stew was the must-pick.
-- Not built yet, and waiting for Phase 6b: Laurelin's Grace would change to match: everyone who was out returns at 40% health with no wounds, his healing is doubled and takes no light for 30 seconds, and a third of his light returns (Wes settled the third). This changes a DECIDED line in section 5, so confirm it with Wes when we build it.
+- The Light of Laurelin gives him 30 seconds of healing that takes no light (section 5).
 - **Wording (settled by Wes):** he gives his light, and it fades. It is never burned, spent or consumed.
 
 ---
@@ -256,17 +256,17 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 
 | Fight | Right plan | Stew for everyone | Watch time |
 |---|---|---|---|
-| Neekerbreekers: stew, with Will for the Captain | about 76% | about 72% | 5 minutes at most |
-| Wolves: a mix of damage, stew for the Keeper, Will for the Captain | about 70% | about 12% | 4 minutes |
-| Wolf-Master: damage | about 69% | about 3% | 4 minutes |
-| Barrow-wight: damage, everyone with Fine Warmth | about 71% | about 2% | 4 to 5 minutes |
+| Neekerbreekers: stew, with Will for the Captain | about 75% | about 69% | 5 minutes at most |
+| Wolves: a mix of damage, stew for the Keeper, Will for the Captain | about 73% | about 21% | 4 minutes, and never more than 4m 50s |
+| Wolf-Master: damage | about 70% | about 22% | 4 minutes |
+| Barrow-wight: damage, everyone with Fine Warmth | about 67% | about 20% | 4 to 5 minutes |
 
-- Damage for everyone wins about 3% against the Neekerbreekers and about 50% against the Wolves.
-- The right plan with Pristine food wins about 98% in all four. With Crude it wins 25 to 35%, and with no food 0 to 2%.
-- One level is worth about 20 points near an even fight, and two or three levels are worth about as much as going from Fine to Pristine. With no food, a band five levels over still wins only about 17% against the Neekerbreekers, 50% against the Wolves and 30% against the two bosses.
-- If the Captain goes down and stays down, the band still wins about 10–20% of the time with Fine food, and about 35% in the Hold.
-- Going without him from the start is a loss at any level, apart from about 1 in 10 against the Neekerbreekers with a level 10 band and Pristine food.
-- The Barrow-wight without Warmth: about 0% with Fine food, and 8% with Pristine. With only two people warmed, 8 to 26%, depending on who.
+- Damage for everyone wins about 24% against the Neekerbreekers and about 60% against the Wolves.
+- The right plan with Pristine food wins 98% or more in all four. With Crude it wins 26 to 39%, and with no food 1 to 3%.
+- One level is worth about 15 to 20 points near an even fight, and two or three levels are worth about as much as going from Fine to Pristine. With no food, a band five levels over still wins only about 7% against the Neekerbreekers, 19% against the Wolves and 10 to 15% against the two bosses.
+- If the Captain goes down for long, the band still wins less than 30% of the time with Fine food.
+- Going without him from the start is nearly always a loss: about 2% against the Neekerbreekers at level 1, and at best about 1 in 4 there with a level 10 band and Pristine food.
+- The Barrow-wight without Warmth: about 3% with Fine food, and 9% with Pristine. With only two people warmed, 13 to 24%, depending on who.
 
 ### Win-rate targets
 
@@ -291,48 +291,49 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 
 **[DECIDED]**
 - An inspiration is a last, desperate act that turns the tide, as in the books. They're powerful and unique to each character, but not so rare that players don't know about them.
-- They come in a **Dark Hour**, when the fight is about to be lost.
+- They come in a **Dark Hour**, when the fight is about to be lost. The Keeper also has a second, offensive one with its own moment (Wes, 25 December 2026).
 - There is no limit on how many Dark Hours a fight can have.
 - Food raises the chance of one popping, but never its power. The overall chance in a fight stays under 80%.
 - One inspiration makes the next more likely.
 
 ### When a Dark Hour comes
 
-**[PROPOSED]** Both must be true:
-1. Someone is down and isn't getting back up: they're out for good, or the Keeper is down or has used all his pick-ups.
+**[PROPOSED, built]** Both must be true:
+1. Someone is down and isn't getting back up: they're out for good, or the Keeper is down or has too little light left to lift them.
 2. A second person is down too, or below 35% health.
 
 - At least one person must still be standing to answer.
 - Each new Dark Hour needs someone new to go down and stay down. Someone who was brought back counts as new if they fall again.
-- The fight slows and the screen darkens, so the player knows what this is.
+- The screen darkens for a few seconds, so the player knows what this is. Slowing the fight down as well isn't built.
 
 ### The roll
 
-**[PROPOSED]** One per Dark Hour for the whole band, set by the average food quality of whoever is still standing. If it pops, pick at random from those standing who haven't had theirs yet. Each person's inspiration can pop once per fight.
+**[PROPOSED, built]** One per Dark Hour for the whole band, set by the average food quality of whoever is still standing. If it pops, pick at random from those standing who haven't had theirs yet. Each person's inspiration can pop once per fight.
 
 | No food | Crude | Common | Fine | Superb | Pristine |
 |---|---|---|---|---|---|
-| 15% | 20% | 25% | 30% | 35% | 40% |
+| 3% | 12% | 15% | 18% | 21% | 24% |
 
-**Why no limit still fits under 80%:** each Dark Hour needs someone new to stay down, and someone must still be standing. With four people, that's three at most before the first inspiration pops. At Pristine, three rolls give a 78% chance of at least one. This only holds while nothing but an inspiration can bring back someone who has stayed down, so check it again if that ever changes.
+These started at 15% to 40%. That saved about half of all bad meal plans and let hungry bands win up to 1 fight in 5. In the simulator an inspiration now comes in about 33 to 44% of fights with the right meals and Fine food.
 
-**Hope Kindled:** when one pops, the band is kindled for 60 seconds. After 30 seconds, someone else who is standing gets a roll at a flat 50%, with no new Dark Hour needed. If it pops, the band is kindled again. The longest chain is four.
+**Hope Kindled:** 30 seconds after someone answers, someone else who is standing gets a roll at a flat 25%, with no new Dark Hour needed. If that one is answered too, it happens again.
 
 ### What each one does
 
-**[PROPOSED, except where marked]**
+Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first settings from the simulator.
 
 | Who | Inspiration | Effect |
 |---|---|---|
-| Aldric | Red Dawn | **Everyone gets back up, even someone out for good, and everyone hits harder for a while (DECIDED).** Everyone heals 50% of their health, loses 2 wounds, and is freed from ailments. Damage doubles for 60 seconds, with no cost afterward |
-| Borin | Baruk Khazâd! | For 30 seconds he takes every hit meant for anyone and can't go down. He heals to full first. At the end he strikes back with all the damage he took |
-| Cael | Grace | **Brings back one person who is out for good (DECIDED),** with all their wounds cleared, at 40% health. If nobody is out, he clears the most wounded person's wounds. He also gets 3 pick-ups back, and for 30 seconds his healing is doubled and his healing shield can grow twice as big |
-| Mira | Black Arrow | **One huge hit, based on the enemy's max health (DECIDED):** start at 25%. Armor doesn't reduce it and Red Dawn doesn't double it. In a Hold fight, it takes 15% off the clock instead |
-| The melee Fighter | Bullroarer's Five-Iron (DECIDED) | The same effect and numbers as Black Arrow, with its own story |
+| Aldric | Red Dawn | Everyone still standing heals 50% of their health and hits twice as hard for 60 seconds. Everyone loses 2 wounds, even those who are down. He gets nobody up himself, but someone out for good can come back within Cael's reach |
+| Cael | The Light of Laurelin | Everyone gets back up at 20% health, even those out for good. For 30 seconds his healing takes no light |
+| Cael | The lightning (Wes will name it) | For 30 seconds, 80% of his strikes are criticals of about 6 times the damage, each a different size |
+| Borin | Baruk Khazâd! **[PROPOSED]** | He heals to full. For 30 seconds he takes every blow meant for anyone and can't go down. Then he gives back 40 times what he took |
+| Mira | Black Arrow | **One huge hit, based on the enemy's max health (DECIDED):** 25%. Armor doesn't reduce it and Red Dawn doesn't double it. In a Hold fight, it takes 15% off the clock instead |
+| The melee Fighter | Bullroarer's Five-Iron (DECIDED) | The same effect and numbers as Black Arrow |
 
-- Anyone who was out for good and got up through Red Dawn still goes to the Houses of Healing afterward. Someone Grace brought back doesn't, unless they go out again.
-- Each character's page shows their inspiration from the start, with a line of story. The battle report says whether a Dark Hour came and who answered.
-- This replaces the four separate triggers in the code, and Red Dawn unlocking the others.
+- **The lightning doesn't answer a Dark Hour.** When the enemy is down to its last quarter, Cael gets one roll at the same chances. If Laurelin is under way, the roll waits until it ends. It never comes in a Hold. A Dark Hour is always Laurelin for him, because that's when he has no light left and has to protect people.
+- Someone Laurelin gets up keeps their wounds, so one more fall puts them out again, and they still go to the Houses of Healing afterward.
+- Each character's page shows their inspirations from the start. The battle report says whether a Dark Hour came and who answered. The names and descriptions are in `inspirations.json`.
 
 **Check in the simulator:** how often a Dark Hour comes, how often a band wins from there, and that a wrong plan still wins under 25% of the time. If inspirations save too many bad plans, lower the chances before weakening the effects. Also check that Borin's strike doesn't end hard-hitting fights by itself.
 
@@ -556,7 +557,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 ### Ailments
 
 **[PROPOSED]**
-- **Cold** slows both damage and healing. Built: 25% in the barrow, for anyone without Warmth. A better draught keeps out more of it, from 60% at Crude to all of it at Pristine.
+- **Cold** slows both damage and healing. Built: 45% in the barrow, for anyone without Warmth. A better draught keeps out more of it, from 60% at Crude to all of it at Pristine.
 - **Dread** cuts what each member does, both damage and healing. That member's own Will decides how big the cut is.
   - Work it out once at the start of the fight from their fed Will. Dread never lowers Will itself, or the two would feed each other in a loop.
 - **Fatigue** isn't designed yet. It belongs to the Trollshaws.

@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.sim
 
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Grade
+import com.liquidcode7.hearthcraft.data.model.inspirationName
 import com.liquidcode7.hearthcraft.data.model.STAT_NAMES
 import com.liquidcode7.hearthcraft.data.model.Stage
 
@@ -56,10 +57,6 @@ private fun header(data: GameData, setup: FightSetup): List<String> {
 private fun mealName(data: GameData, meal: Meal?): String =
     if (meal == null) "hungry" else "${data.recipes.first { it.id == meal.dish }.name} (${meal.grade.displayName})"
 
-private val INSPIRATION_NAMES = mapOf(
-    "horn" to "Horn of Gondor", "dawn" to "Red Dawn", "blackArrow" to "Black Arrow", "grace" to "Grace"
-)
-
 fun fightText(data: GameData, setup: FightSetup, summary: Summary, seed: Int): String = buildString {
     fun share(count: Int) = pct(100f * count / summary.fights)
     header(data, setup).forEach(::appendLine)
@@ -80,7 +77,9 @@ fun fightText(data: GameData, setup: FightSetup, summary: Summary, seed: Int): S
         )
     }
     appendLine()
-    val inspired = summary.inspirationPct.entries.joinToString { (id, share) -> "${INSPIRATION_NAMES[id] ?: id} in ${pct(share)}" }
+    appendLine("Dark Hours in ${pct(summary.darkHourPct)} of fights, answered in ${pct(summary.answeredPct)}." +
+        (summary.wonAfterAnswerPct?.let { " Those were won ${pct(it)} of the time." } ?: ""))
+    val inspired = summary.inspirationPct.entries.joinToString { (id, share) -> "${inspirationName(data.inspirations, id, setup.fighterBuild)} in ${pct(share)}" }
     append("Inspirations: ${inspired.ifEmpty { "none" }}")
 }
 

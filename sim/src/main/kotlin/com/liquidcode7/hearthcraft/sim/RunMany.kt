@@ -24,6 +24,9 @@ data class Summary(
     val defeats: Int,
     val avgWinSec: Int?,            // null when nothing was won
     val avgHealthLeftPct: Float?,   // how much of the enemy was left when we didn't win. Null when we always won, or when it can't be beaten.
+    val darkHourPct: Float,         // how many fights had at least one Dark Hour
+    val answeredPct: Float,         // and how many had an inspiration
+    val wonAfterAnswerPct: Float?,  // of those, how many were won. Null when nobody was inspired
     val inspirationPct: Map<String, Float>,
     val members: List<MemberSummary>
 ) {
@@ -50,6 +53,7 @@ fun runMany(fight: PreparedFight, fights: Int, seed: Long): Summary {
 
 private fun summarize(fight: PreparedFight, results: List<EncounterResult>): Summary {
     val (won, notWon) = results.partition { it.outcome == Outcome.VICTORY }
+    val answered = results.filter { it.inspired.isNotEmpty() }
     fun pct(count: Int) = 100f * count / results.size
     return Summary(
         fights = results.size,
@@ -58,7 +62,10 @@ private fun summarize(fight: PreparedFight, results: List<EncounterResult>): Sum
         defeats = results.count { it.outcome == Outcome.DEFEAT },
         avgWinSec = if (won.isEmpty()) null else won.map { it.endedAtSec }.average().roundToInt(),
         avgHealthLeftPct = if (notWon.isEmpty() || fight.stage.objective == FightType.HOLD) null else notWon.map { it.resolveRemainingFraction * 100 }.average().toFloat(),
-        inspirationPct = results.flatMap { r -> r.inspirationsFired.filterValues { it > 0 }.keys }.groupingBy { it }.eachCount().mapValues { pct(it.value) },
+        darkHourPct = pct(results.count { it.darkHours > 0 }),
+        answeredPct = pct(answered.size),
+        wonAfterAnswerPct = if (answered.isEmpty()) null else 100f * answered.count { it.outcome == Outcome.VICTORY } / answered.size,
+        inspirationPct = results.flatMap { it.inspired }.groupingBy { it }.eachCount().mapValues { pct(it.value) },
         members = fight.party.map { m ->
             MemberSummary(
                 id = m.id, role = m.role,

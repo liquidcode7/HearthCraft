@@ -35,7 +35,7 @@ private const val REQUEST_SECONDS = "10"  // a phone that drops off the Wi-Fi mi
 
 @Serializable private data class Replay(
     val type: FightType, val outcome: String, val endedAtSec: Int, val durationSec: Int, val resolve: Int,
-    val maxHp: Map<String, Float>, val wounds: Map<String, Int>, val inspirations: Map<String, Int>,
+    val maxHp: Map<String, Float>, val wounds: Map<String, Int>, val inspirations: List<String>,
     val ticks: List<TickSnapshot>
 )
 
@@ -102,7 +102,7 @@ private fun watch(data: GameData, request: WatchRequest): Replay {
     return Replay(
         type = fight.stage.objective, outcome = result.outcome.name, endedAtSec = result.endedAtSec, durationSec = fight.stage.durationSec,
         resolve = fight.stage.resolve, maxHp = result.memberMaxHp, wounds = result.woundsByMember,
-        inspirations = result.inspirationsFired.filterValues { it > 0 }, ticks = result.snapshots
+        inspirations = result.inspired, ticks = result.snapshots
     )
 }
 

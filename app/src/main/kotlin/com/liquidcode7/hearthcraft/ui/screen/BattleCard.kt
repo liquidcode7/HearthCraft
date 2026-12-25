@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.data.model.FightType
@@ -49,7 +51,8 @@ internal fun BattleCard(
     durationMs: Long,
     ticks: EncounterTicks?,
     members: List<BandMemberWithState>,
-    coldIds: Set<String>
+    coldIds: Set<String>,
+    inspirationName: (String) -> String
 ) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(startedAtMs) {
@@ -86,9 +89,13 @@ internal fun BattleCard(
     }
     val snapshot: TickSnapshot? = snapshots.getOrNull(currentTick)
 
+    // The card goes dark for a moment when the fight is nearly lost.
+    val lit = MaterialTheme.colorScheme.primaryContainer
+    val background by animateColorAsState(if (snapshot?.darkHour == true) Color.Black.copy(alpha = 0.6f).compositeOver(lit) else lit, label = "Dark Hour")
+
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        colors = CardDefaults.cardColors(containerColor = background)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
@@ -99,10 +106,9 @@ internal fun BattleCard(
             if (ticks != null && snapshot != null) {
                 val fighting = members.filter { it.memberId in snapshot.memberHp }    // anyone wounded stayed home
                 val activeBadges = buildList {
-                    if (snapshot.hornActive) add("HORN OF GONDOR" to MaterialTheme.colorScheme.tertiary)
-                    if (snapshot.dawnActive) add("RED DAWN" to Color(0xFFFFC107))
-                    if (snapshot.blackArrowFlash) add("BLACK ARROW" to Color(0xFF8D6E63))
-                    if (snapshot.graceFlash) add("GRACE" to Color(0xFF4CAF50))
+                    if (snapshot.darkHour) add("DARK HOUR" to MaterialTheme.colorScheme.error)
+                    snapshot.inspired.forEach { add(inspirationName(it).uppercase() to INSPIRATION_COLOR) }
+                    if (snapshot.critical > 0f) add("CRITICAL ${snapshot.critical.toInt()}" to MAGICAL_DAMAGE_COLOR)
                 }
                 if (activeBadges.isNotEmpty()) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 8.dp)) {
@@ -315,6 +321,7 @@ internal fun HpBar(fraction: Float, color: Color, modifier: Modifier = Modifier)
     }
 }
 
+private val INSPIRATION_COLOR = Color(0xFFFFC107)
 private val COLD_COLOR = Color(0xFF2196F3)
 private val LIGHT_COLOR = Color(0xFFFFE082)
 private val PHYSICAL_DAMAGE_COLOR = Color(0xFFFF9800)

@@ -7,6 +7,9 @@ import androidx.work.WorkManager
 import com.liquidcode7.hearthcraft.data.model.COLD
 import com.liquidcode7.hearthcraft.data.model.Chance
 import com.liquidcode7.hearthcraft.data.model.Encounter
+import com.liquidcode7.hearthcraft.data.model.InspirationInfo
+import com.liquidcode7.hearthcraft.data.model.inspirationName
+import com.liquidcode7.hearthcraft.data.model.inspirationsOf
 import com.liquidcode7.hearthcraft.data.model.BattleFind
 import com.liquidcode7.hearthcraft.data.db.FieldNote
 import com.liquidcode7.hearthcraft.data.db.PlayerState
@@ -92,6 +95,12 @@ class BandViewModel @Inject constructor(
     val cookingLevel: StateFlow<Int> = playerState
         .map { it?.cookingLevel ?: 1 }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1)
+
+    fun inspirationsOf(member: BandMemberWithState): List<InspirationInfo> =
+        inspirationsOf(gameData.inspirations, member.role, member.fighterBuild)
+
+    fun inspirationName(id: String): String =
+        inspirationName(gameData.inspirations, id, members.value.find { it.role.lowercase() == "fighter" }?.fighterBuild ?: "ranged")
 
     fun ingredientName(id: String): String = gameData.ingredients.find { it.id == id }?.name ?: id
     fun grimoireName(id: String): String = gameData.grimoires.find { it.id == id }?.name ?: id
@@ -277,6 +286,8 @@ class BandViewModel @Inject constructor(
                 presenceDamage           = result.presenceDamage,
                 captainDownSec           = result.captainDownSec,
                 coldIds                  = slowedByCold(stage, members).joinToString(","),
+                darkHours                = result.darkHours,
+                inspired                 = result.inspired.joinToString(","),
                 foundId                  = find?.ingredientId.orEmpty(),
                 foundCutting             = find?.isCutting == true
             )

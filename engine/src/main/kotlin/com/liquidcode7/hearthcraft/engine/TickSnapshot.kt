@@ -15,12 +15,11 @@ data class TickSnapshot(
     val wounds: Map<String, Int> = emptyMap(),        // memberId → times knocked down so far, only those who have been
     val light: Float = 0f,                    // how much of the Keeper's light is left, 0 to 1
     val streakActive: Set<String> = emptySet(),       // member ids currently inside a streak (1.5x DPS/heal) window
-    val hotTargets: Set<String> = emptySet(),         // member ids currently receiving a Keeper heal-over-time, and/or briefly flashing after Captain's instant burst heal (see Black Arrow/Grace flash precedent)
+    val hotTargets: Set<String> = emptySet(),         // member ids currently receiving a Keeper heal-over-time, and/or briefly flashing after Captain's instant burst heal
     val keeperHealing: Boolean = false,               // true if the Keeper's last-resolved action this tick was healing, not DPS
-    val hornActive: Boolean = false,                  // Horn of Gondor window active
-    val dawnActive: Boolean = false,                  // Red Dawn window active
-    val blackArrowFlash: Boolean = false,             // short artificial "just fired" pulse (Black Arrow has no natural window)
-    val graceFlash: Boolean = false                   // same, for Grace
+    val darkHour: Boolean = false,                    // true for a moment as each Dark Hour comes
+    val inspired: Set<String> = emptySet(),           // ids of the inspirations under way
+    val critical: Float = 0f                          // how hard this tick's lightning struck, if it was a critical
 )
 
 /** How many seconds of the fight go by in each real second, so a typical fight takes three to five minutes. */

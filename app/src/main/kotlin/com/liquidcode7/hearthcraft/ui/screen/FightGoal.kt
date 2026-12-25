@@ -9,7 +9,7 @@ internal fun goalLine(stage: Stage): String = when (stage.objective) {
     FightType.DEFEAT -> "Defeat: bring it down before it overwhelms you." +
         if (stage.growthPctPerMin > 0f) " It gets more dangerous the longer it lasts." else ""
     FightType.HOLD -> "Hold: be standing when ${minutesAndSeconds(stage.durationSec)} is up. It can't be beaten."
-    FightType.FEND_OFF -> "Fend off: hurt it enough and it gives up. It hits very hard until then."
+    FightType.FEND_OFF -> "Fend off: hurt it enough within ${minutesAndSeconds(stage.durationSec)} and it gives up. It hits very hard until then."
 }
 
 // Counted in the time the player watches, not the fight's own seconds.

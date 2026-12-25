@@ -61,6 +61,7 @@ fun memberInput(
         draughtPotency   = draughtPotency,
         recoveryBuffMult = recoveryBuffMult,
         unfedVitality    = stats.vitality,
+        grade            = plate?.grade,
         warmth           = warmth
     )
 }

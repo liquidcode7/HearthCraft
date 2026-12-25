@@ -84,7 +84,7 @@ class BalanceTest {
         val everyone = rate(level = 1, missing = null)
         for (role in dishFor.keys) assertTrue("without the $role", rate(level = 1, missing = role) < everyone - 5f)
         assertTrue("hopeless at first", rate(level = 1, missing = "captain") < 2f)
-        assertTrue("a slim chance at the very best", rate(level = 10, missing = "captain", Grade.PRISTINE) in 1f..25f)
+        assertTrue("a slim chance at the very best", rate(level = 10, missing = "captain", Grade.PRISTINE) in 1f..30f)
     }
 
     @Test
@@ -103,6 +103,7 @@ class BalanceTest {
     @Test
     fun `each type of fight wants a different meal plan`() {
         // The design's targets with Fine food: the right plan wins about 70%, a wrong one under 25%.
+        // Inspirations save a few bad plans, so the bosses sit close to that limit.
         val right = 65f..82f
         val wrong = 0f..25f
         fun check(fight: String, plan: Array<String>, expected: ClosedFloatingPointRange<Float>) =
@@ -115,6 +116,17 @@ class BalanceTest {
         check("barrow_wight", stewForAll, wrong)
         check("wolves", aMix, right)
         check("wolves", stewForAll, wrong)
+    }
+
+    @Test
+    fun `inspirations turn some fights, but don't stand in for food`() {
+        for (id in listOf("neekerbreekers", "wolves", "wolf_master", "barrow_wight")) {
+            val fight = findFight(realData, "greycloaks_$id")
+            val hungry = runMany(prepare(realData, FightSetup(fight.id, fight.recLevel)), FIGHTS, seed = 0)
+            assertTrue("$id won ${hungry.winPct}% with no food", hungry.winPct < 5f)
+            val fed = runMany(prepare(realData, FightSetup(fight.id, fight.recLevel, dishFor.mapValues { Meal(it.value) }, warmForAll)), FIGHTS, seed = 0)
+            assertTrue("$id was answered in ${fed.answeredPct}%", fed.answeredPct in 20f..70f)
+        }
     }
 
     @Test

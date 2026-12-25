@@ -22,6 +22,8 @@ data class CombatReport(
     val presenceDamage: Float = 0f, // damage the others did only because the Captain stood with them
     val captainDownSec: Int = 0,
     val coldIds: String = "",       // comma-separated, whoever the cold slowed
+    val darkHours: Int = 0,
+    val inspired: String = "",      // comma-separated ids of the inspirations, in order
     val moneyGranted: Int = 0,
     val foundId: String = "",       // what they'll bring home if anything, settled when they were sent
     val foundCutting: Boolean = false,

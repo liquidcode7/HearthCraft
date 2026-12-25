@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.engine
 
 import com.liquidcode7.hearthcraft.data.model.FightType
+import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.GrievousWoundSpec
 import com.liquidcode7.hearthcraft.data.model.Stage
 import kotlin.math.max
@@ -9,7 +10,6 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 
 private const val FULL_BAND    = 4
-private const val FEWER_HITS_EACH = 0.125f // how much of the attack goes elsewhere for each person missing. Double this, and leaving the Warden home pays
 private const val PEN_SCALE    = 80f
 private const val WARD_CAP     = 3
 const val GRIEVOUS_WOUNDS      = 5       // knocked down this many times, and they are out for the rest of the fight
@@ -46,40 +46,13 @@ private const val GROUP_HEAL_MUL  = 1.5f   // groupHeal per member = keeper.will
 // Deliberately smaller and rarer than the Keeper's.
 private const val CAPTAIN_HEAL_INTERVAL    = 12    // ticks between casts
 private const val CAPTAIN_HEAL_MUL         = 1.0f  // heal = captain.will × this. Small, so it can't make up for the Keeper running out
-private const val CAPTAIN_HEAL_FLASH_TICKS = 5     // ticks the heal badge stays visible after the instant burst (mirrors BLACK_ARROW_FLASH_TICKS/GRACE_FLASH_TICKS — same "one-shot effect, no natural window" precedent)
+private const val CAPTAIN_HEAL_FLASH_TICKS = 5     // ticks the heal badge stays visible after the instant burst
 
 // Streak constants
 private const val STREAK_K          = 0.002f // trigger prob per tick = fate × STREAK_K
 private const val STREAK_REFRACTORY = 20     // ticks before streak can re-trigger
 private const val STREAK_DURATION   = 5      // streak active ticks
 private const val STREAK_MULT       = 1.5f   // DPS/heal multiplier during streak
-
-// Inspirations are rare and powerful, one for each role. Fate has no say in them.
-private const val HORN_BASE        = 0.15f  // crisisEdge is a single-shot trigger (fires once per crisis onset,
-                                             // not every tick during it) -- rates need to be much higher than a
-                                             // per-tick roll to actually fire more than once in a rare while.
-private const val HORN_DURATION    = 20     // ticks: spike redirect + Warden invulnerability (long enough to reliably eat a spike, not just whiff)
-private const val DAWN_BASE        = 0.15f
-private const val DAWN_DURATION    = 15     // ticks: party DPS x2 + unlocks other roles' conditions
-private const val DAWN_HEAL_FRAC   = 0.30f  // fraction of max HP healed to all active members
-private const val DAWN_DPS_MULT    = 2.0f
-private const val DAWN_INSP_BOOST  = 0.03f  // weak: Captain unlocks conditions, doesn't mainly raise odds
-private const val DAWN_BOOST_DECAY = 0.005f // per tick
-private const val GRACE_BASE       = 0.15f  // same single-shot-per-onset reasoning as Horn/Dawn
-private const val GRACE_MAX_USES   = 2      // hard cap per fight, not "uncapped but rare"
-private const val GRACE_REVIVE_FRAC = 0.40f // HP restored, as a fraction of max
-private const val BLACK_ARROW_GATE = 0.4f   // fraction of fight elapsed before eligible
-private const val BLACK_ARROW_CAP  = 0.03f  // ceiling the rising chance approaches at elapsed=1.0
-private const val BLACK_ARROW_RESOLVE_BURN = 0.18f // fraction of boss resolve burned (killable)
-private const val BLACK_ARROW_CLOCK_BURN   = 0.15f // fraction of remaining time burned (unkillable)
-private const val CRISIS_HP_FRAC   = 0.35f  // "crisis edge": 2+ standing members below this % HP
-
-// Live-combat-visibility flash durations. Black Arrow and Grace are one-shot effects with
-// no natural ongoing window (unlike Horn/Dawn), so a live UI would only see them for a
-// single tick — often imperceptible at normal playback speed. These give the UI badge a
-// few ticks of visibility instead.
-private const val BLACK_ARROW_FLASH_TICKS = 5
-private const val GRACE_FLASH_TICKS       = 5
 
 enum class Outcome { VICTORY, DEFEAT, STALEMATE }
 
@@ -95,6 +68,7 @@ data class MemberInput(
     val draughtPotency: Float = 0f,
     val recoveryBuffMult: Float = 1.0f, // post-recovery incoming heal multiplier; 1.0 = no buff
     val unfedVitality: Float = vitality, // before food. Most of the Keeper's light comes from this
+    val grade: Grade? = null,           // how good their meal was. Null = hungry
     val warmth: Float = 0f              // how much of the cold their draught keeps out. 0 = none, 1 = all
 )
 
@@ -112,7 +86,8 @@ data class EncounterResult(
     val keeperDpsTicks: Int = 0,   // ticks keeper spent on DPS
     val memberMaxHp: Map<String, Float> = emptyMap(), // memberId → maxHp (static; used by replay UI)
     val snapshots: List<TickSnapshot> = emptyList(),  // per-tick state for in-progress replay
-    val inspirationsFired: Map<String, Int> = emptyMap(), // "horn"|"dawn"|"blackArrow"|"grace" → times fired
+    val darkHours: Int = 0,                      // how often it was nearly lost
+    val inspired: List<String> = emptyList(),    // which inspirations answered, in order
     val physFractionByMember: Map<String, Float> = emptyMap(), // memberId → post-mitigation physical fraction of damage output (static per fight; complement is the magical fraction)
     val presenceDamage: Float = 0f, // how much of the others' damage came from the Captain standing with them
     val captainDownSec: Int = 0     // how long the others fought on without him
@@ -160,13 +135,6 @@ object EncounterEngine {
         fun wouldDown(m: MS, damage: Float): Boolean =
             m.hp - damage <= 0f
 
-        // newlyGrievousThisTick is populated by applyDamage whenever a member crosses
-        // the grievous threshold — Hands of Healing's reactive trigger reads this list.
-        // Cleared at the top of each tick.
-        val newlyGrievousThisTick = mutableListOf<String>()
-
-        // invulnerable is true only for the Warden while Horn of Gondor's window is
-        // active — his HP floors at 1 instead of going down or wounding him.
         fun applyDamage(m: MS, damage: Float, invulnerable: Boolean = false) {
             if (damage > 0f && m.hp > 0f) {
                 m.hp -= damage
@@ -176,7 +144,6 @@ object EncounterEngine {
                     m.wounds++
                     if (m.wounds >= GRIEVOUS_WOUNDS && !m.grievous) {
                         m.grievous = true
-                        newlyGrievousThisTick.add(m.input.id)
                     }
                 }
             }
@@ -214,11 +181,7 @@ object EncounterEngine {
         var keeperHealTicksCount = 0
         var keeperDpsTicksCount  = 0
         val snapshots = mutableListOf<TickSnapshot>()
-        // A smaller band draws somewhat fewer attackers. Not few enough to make up for whoever is
-        // missing, or it would pay to leave someone at home.
-        val missing = (FULL_BAND - party.size).coerceAtLeast(0)
-        val hitEvery = stage.spikeIntervalSec / (1f - missing * FEWER_HITS_EACH)
-        var nextSpike = (hitEvery * rng.nextDouble(0.5, 1.5)).toFloat()
+        var nextSpike = (stage.spikeIntervalSec * rng.nextDouble(0.5, 1.5)).toFloat()
         var nextSiphon = if (stage.siphonIntervalSec > 0)
             (stage.siphonIntervalSec * rng.nextDouble(0.5, 1.5)).toFloat() else Float.MAX_VALUE
         val warden = party.find { it.input.role == "warden" }
@@ -235,6 +198,9 @@ object EncounterEngine {
         // Cold slows whatever someone does, whether that's fighting or healing.
         fun chill(m: MS): Float = 1f - stage.cold / 100f * (1f - m.input.warmth)
 
+        val secondsLeft = mutableMapOf<Inspiration, Int>()     // of each inspiration under way
+        fun during(what: Inspiration) = (secondsLeft[what] ?: 0) > 0
+
         val lightAtStart = keeper?.input?.let {
             LIGHT_PER_VITALITY * (it.unfedVitality + LIGHT_FROM_FOOD * (it.vitality - it.unfedVitality))
         } ?: 0f
@@ -242,8 +208,9 @@ object EncounterEngine {
 
         /** The Keeper heals someone, and it takes that much of his light. Someone well rested gets more from the same light. */
         fun giveLight(m: MS, amount: Float): Float {
-            val healed = applyHeal(m, min(amount, light) * m.recoveryBuffMult)
-            light -= healed / m.recoveryBuffMult
+            val free = during(Inspiration.LAURELIN)
+            val healed = applyHeal(m, (if (free) amount else min(amount, light)) * m.recoveryBuffMult)
+            if (!free) light -= healed / m.recoveryBuffMult
             return healed
         }
 
@@ -258,7 +225,7 @@ object EncounterEngine {
         // coincide on the same target; that's fine, same as Keeper's own two slots
         // already being independent of each other). captainHealFlashTargetId/Ticks are
         // purely cosmetic — they keep the last burst's target visible in hotTargets for
-        // a few ticks after an instant cast, mirroring the Black Arrow/Grace flash precedent.
+        // a few ticks after an instant cast.
         var captainHealCooldown = CAPTAIN_HEAL_INTERVAL
         var captainHealFlashTargetId: String? = null
         var captainHealFlashTicks = 0
@@ -267,22 +234,84 @@ object EncounterEngine {
         data class Streak(var refractory: Int = 0, var active: Int = 0)
         val streaks = party.associate { it.input.id to Streak() }.toMutableMap()
 
-        // Inspiration state — see master-design.md §6.3.
-        var hornFired = false
-        var hornWindow = 0          // ticks remaining: spike redirect + Warden invulnerability
-        var dawnFired = false
-        var dawnWindow = 0          // ticks remaining: party DPS x1.5 + unlocks other roles' conditions
-        var dawnInspBoost = 0f      // decaying bonus added to the other three's trigger chance
-        var blackArrowFired = false
-        var graceUses = 0
-        var wasCrisis = false       // previous tick's crisis state, for edge detection
-        var survivalClockBurnSec = 0 // ticks taken off the clock in a Hold
-        val inspirationCounts = mutableMapOf("horn" to 0, "dawn" to 0, "blackArrow" to 0, "grace" to 0)
+        // Dark Hours and inspirations
+        val inspired = mutableListOf<Inspiration>()
+        val answered = mutableSetOf<String>()       // each person has one inspiration in them
+        var stuckBefore = emptySet<String>()        // whoever was already past help, so each fall counts once
+        var darkHours = 0
+        var darkHourShown = 0
+        var kindledFor = 0
+        var takenByWarden = 0f
+        var secondsOffHold = 0
+        var lightningRolled = false
+        var critical = 0f
 
-        // Live-combat-visibility state.
-        var blackArrowFlashTicks = 0
-        var graceFlashTicks = 0
-        var keeperHealingThisTick = false  // set once the Keeper action block below resolves for the current tick; false by default on any snapshot taken earlier in the same tick (moot — the fight already ended on those)
+        var keeperHealingThisTick = false  // set once the Keeper has acted
+
+        fun tally(acc: MutableMap<String, Float>, m: MS, amount: Float) { acc[m.input.id] = (acc[m.input.id] ?: 0f) + amount }
+        fun canGiveLight() = light > 0f || during(Inspiration.LAURELIN)
+        fun canPickUp() = keeper != null && keeper in standing() &&
+            (during(Inspiration.LAURELIN) || light >= lightAtStart * PICK_UP_LIGHT)
+
+        /** Someone answers a Dark Hour. */
+        fun inspire(m: MS) {
+            val what = when (m.input.role) {
+                "warden"  -> Inspiration.BARUK_KHAZAD
+                "captain" -> Inspiration.RED_DAWN
+                "keeper"  -> Inspiration.LAURELIN
+                else      -> Inspiration.BLACK_ARROW
+            }
+            answered.add(m.input.id)
+            inspired.add(what)
+            secondsLeft[what] = what.seconds
+            kindledFor = KINDLED_SECONDS
+            when (what) {
+                Inspiration.LIGHTNING -> {}    // never answers a Dark Hour
+                Inspiration.RED_DAWN -> {
+                    standing().forEach { tally(healingAcc, m, applyHeal(it, DAWN_HEAL * it.maxHp)) }
+                    // Fewer wounds can put someone who was out for good back within the Keeper's reach.
+                    party.forEach { it.wounds = max(0, it.wounds - DAWN_WOUNDS); it.grievous = it.grievous && it.wounds >= GRIEVOUS_WOUNDS }
+                }
+                Inspiration.BARUK_KHAZAD -> { m.hp = m.maxHp; takenByWarden = 0f }
+                // They keep their wounds, so one more fall puts them out again.
+                Inspiration.LAURELIN -> party.filter { it !in standing() }.forEach {
+                    it.grievous = false
+                    it.hp = LAURELIN_HEALTH * it.maxHp
+                    tally(healingAcc, m, it.hp)
+                }
+                Inspiration.BLACK_ARROW -> if (holding) secondsOffHold = (stage.durationSec * ARROW_CLOCK).roundToInt() else {
+                    hurt(stage.resolve * ARROW_DAMAGE)
+                    tally(damageAcc, m, stage.resolve * ARROW_DAMAGE)
+                }
+            }
+        }
+
+        fun rollFor(chance: Float) {
+            val ready = standing().filter { it.input.id !in answered }
+            if (ready.isNotEmpty() && rng.nextFloat() < chance) inspire(ready.random(rng))
+        }
+
+        /** Near the end the Keeper gets one chance to go for the kill, whether or not things are going well. */
+        fun checkForLightning() {
+            if (lightningRolled || holding || keeper == null || keeper !in standing() || during(Inspiration.LAURELIN)) return
+            if (boss - beatenAt > (stage.resolve - beatenAt) * NEARLY_BEATEN) return
+            lightningRolled = true
+            if (rng.nextFloat() >= inspirationChance(standing().map { it.input.grade })) return
+            inspired.add(Inspiration.LIGHTNING)
+            secondsLeft[Inspiration.LIGHTNING] = Inspiration.LIGHTNING.seconds
+        }
+
+        /** The fight is nearly lost when someone can't be got back up and a second person is down or close to it. */
+        fun checkForDarkHour() {
+            val stuck = party.filter { it.grievous || (it.hp <= 0f && !canPickUp()) }.map { it.input.id }.toSet()
+            stuckBefore = stuckBefore intersect stuck       // someone brought back counts again if they fall
+            val inTrouble = party.count { it.grievous || it.hp < SECOND_IN_TROUBLE * it.maxHp }
+            if ((stuck - stuckBefore).isEmpty() || inTrouble < 2 || standing().isEmpty()) return
+            stuckBefore = stuck
+            darkHours++
+            darkHourShown = DARK_HOUR_SHOWN
+            rollFor(inspirationChance(standing().map { it.input.grade }))
+        }
 
         // Builds a TickSnapshot from current mutable state — used at every snapshot site
         // below so new fields only ever need to be threaded through once.
@@ -297,10 +326,9 @@ object EncounterEngine {
             streakActive = party.filter { (streaks[it.input.id]?.active ?: 0) > 0 }.map { it.input.id }.toSet(),
             hotTargets = setOfNotNull(hot1?.targetId, hot2?.targetId, if (captainHealFlashTicks > 0) captainHealFlashTargetId else null),
             keeperHealing = keeperHealingThisTick,
-            hornActive = hornWindow > 0,
-            dawnActive = dawnWindow > 0,
-            blackArrowFlash = blackArrowFlashTicks > 0,
-            graceFlash = graceFlashTicks > 0
+            darkHour = darkHourShown > 0,
+            inspired = Inspiration.entries.filter(::during).map { it.id }.toSet(),
+            critical = critical
         )
 
         fun recordTick(t: Int, bossVal: Float) {
@@ -321,20 +349,25 @@ object EncounterEngine {
             keeperDpsTicks = keeperDpsTicksCount,
             memberMaxHp = party.associate { it.input.id to it.maxHp },
             snapshots = snapshots,
-            inspirationsFired = inspirationCounts.toMap(),
+            darkHours = darkHours,
+            inspired = inspired.map { it.id },
             physFractionByMember = physFractionByMember,
             presenceDamage = presenceDamage,
             captainDownSec = captainDownSec
         )
 
         for (t in 1..stage.durationSec) {
-            newlyGrievousThisTick.clear()
-            if (hornWindow > 0) hornWindow--
-            if (dawnWindow > 0) dawnWindow--
-            if (blackArrowFlashTicks > 0) blackArrowFlashTicks--
-            if (graceFlashTicks > 0) graceFlashTicks--
             keeperHealingThisTick = false
-            if (dawnInspBoost > 0f) dawnInspBoost = max(0f, dawnInspBoost - DAWN_BOOST_DECAY)
+            critical = 0f
+            if (darkHourShown > 0) darkHourShown--
+            val heldTheLine = secondsLeft[Inspiration.BARUK_KHAZAD] == 1
+            for ((what, left) in secondsLeft) secondsLeft[what] = max(0, left - 1)
+            if (heldTheLine && warden != null) {
+                val back = takenByWarden * STRIKE_BACK * (1f - effArmor)
+                hurt(back)
+                tally(damageAcc, warden, back)
+            }
+            if (kindledFor > 0 && --kindledFor == 0) rollFor(KINDLED_CHANCE)
 
             // ── Keeper HoT ticks ──────────────────────────────────────────────────
             if (keeper != null && !keeper.grievous && keeper.hp > 0) {
@@ -388,7 +421,7 @@ object EncounterEngine {
 
             // ── DPS against boss (non-keeper) ────────────────────────────────────
             val jMul = 1f + rng.nextFloat() * 2 * JITTER - JITTER
-            val dawnDpsMult = if (dawnWindow > 0) DAWN_DPS_MULT else 1f
+            val dawnDpsMult = if (during(Inspiration.RED_DAWN)) DAWN_DAMAGE else 1f
             val presenceNow = presence()
             if (captain != null && captain !in standing()) captainDownSec++
             var nonKeeperDps = 0f
@@ -415,7 +448,7 @@ object EncounterEngine {
             val growth = 1f + stage.growthPctPerMin / 100f * (t / 60f)
             val drainPerMember = stage.drain * growth * hurtMore() / FULL_BAND
             for (m in standing()) {
-                applyDamage(m, drainPerMember, invulnerable = (hornWindow > 0 && m === warden))
+                applyDamage(m, drainPerMember, invulnerable = (during(Inspiration.BARUK_KHAZAD) && m === warden))
             }
             // TODO(v2): shadow drain tick — apply SHADOW_RATE drain to Will/Fate toward SHADOW_FLOOR per stage.shadow severity
 
@@ -429,7 +462,7 @@ object EncounterEngine {
                     if (stage.siphonDamage > 0f) {
                         val target = standingList.random(rng)
                         val siphonRoll = stage.siphonDamage * rng.nextFloat(0.8f, 1.2f)
-                        applyDamage(target, siphonRoll, invulnerable = (hornWindow > 0 && target === warden))
+                        applyDamage(target, siphonRoll, invulnerable = (during(Inspiration.BARUK_KHAZAD) && target === warden))
                     }
                     if (stage.siphonRefill > 0f) {
                         val refillRoll = stage.siphonRefill * rng.nextFloat(0.8f, 1.2f)
@@ -442,11 +475,10 @@ object EncounterEngine {
             // ── Spike ─────────────────────────────────────────────────────────
             if (t >= nextSpike) {
                 val spikeRoll = stage.spike * growth * hurtMore() * rng.nextFloat(0.7f, 1.3f)
-                val hornActive = hornWindow > 0 && warden != null && !warden.grievous && warden.hp > 0
-                if (hornActive) {
-                    // Horn of Gondor: every spike redirects to the Warden regardless of
-                    // normal targeting, and he cannot be downed by it during the window.
-                    applyDamage(warden!!, softened(spikeRoll, warden.input), invulnerable = true)
+                if (during(Inspiration.BARUK_KHAZAD) && warden != null) {
+                    val hit = softened(spikeRoll, warden.input)
+                    takenByWarden += hit
+                    applyDamage(warden, hit, invulnerable = true)
                 } else {
                     val standingList = standing()
                     if (standingList.isNotEmpty()) {
@@ -467,109 +499,30 @@ object EncounterEngine {
                         }
                     }
                 }
-                nextSpike = t + (hitEvery * rng.nextDouble(0.5, 1.5)).toFloat()
+                nextSpike = t + (stage.spikeIntervalSec * rng.nextDouble(0.5, 1.5)).toFloat()
             }
 
             // ── Keeper rescue ─────────────────────────────────────────────────
-            if (keeper != null && !keeper.grievous && keeper.hp > 0 && light >= lightAtStart * PICK_UP_LIGHT) {
+            if (canPickUp() && keeper != null) {
                 val downed = active().filter { it.hp <= 0 && it.input.id != keeper.input.id }
                 if (downed.isNotEmpty()) {
                     val rescued = downed.find { it === captain } ?: downed.first()   // everyone is lost without him
                     val taken = lightAtStart * PICK_UP_LIGHT
                     rescued.hp = min(taken, 40f + keeper.input.will * 4f) * rescued.recoveryBuffMult
-                    light -= taken
+                    if (!during(Inspiration.LAURELIN)) light -= taken
                     rescues++
                 }
             }
 
-            // ── Inspiration ───────────────────────────────────────────────────
-            // Rare, powerful, per-role. See master-design.md §6.3. Low trigger
-            // chance by design — these should feel earned, not routine.
-            val criticalCount = standing().count { it.hp < CRISIS_HP_FRAC * it.maxHp }
-            val isCrisis = criticalCount >= 2
-            val crisisEdge = isCrisis && !wasCrisis
-            wasCrisis = isCrisis
-            val dawnUnlocked = dawnWindow > 0
-
-            // Warden — Horn of Gondor. Captain's Red Dawn unlocks it without crisisEdge.
-            if (warden != null && !warden.grievous && warden.hp > 0 && !hornFired && (crisisEdge || dawnUnlocked)) {
-                val chance = HORN_BASE + dawnInspBoost
-                if (rng.nextFloat() < chance) {
-                    hornFired = true
-                    hornWindow = HORN_DURATION
-                    inspirationCounts["horn"] = 1
-                }
-            }
-
-            // Captain — Wrath, Ruin, and the Red Dawn.
-            if (captain != null && !captain.grievous && captain.hp > 0 && !dawnFired && crisisEdge) {
-                val chance = DAWN_BASE
-                if (rng.nextFloat() < chance) {
-                    dawnFired = true
-                    dawnWindow = DAWN_DURATION
-                    dawnInspBoost = DAWN_INSP_BOOST
-                    active().forEach { m -> applyHeal(m, DAWN_HEAL_FRAC * m.maxHp * m.recoveryBuffMult) }
-                    inspirationCounts["dawn"] = 1
-                }
-            }
-
-            // Fighter — Black Arrow / Bullroarer's Five-Iron. Forecast-of-defeat trigger:
-            // only eligible past the 40%-elapsed gate (or unlocked by Red Dawn), and only
-            // while the party's current DPS pace would not kill the boss in time.
-            if (fighter != null && !fighter.grievous && fighter.hp > 0 && !blackArrowFired) {
-                val elapsedFrac = t.toFloat() / stage.durationSec
-                if (elapsedFrac >= BLACK_ARROW_GATE || dawnUnlocked) {
-                    val avgDps = if (t > 0) damageAcc.values.sum() / t else 0f
-                    val timeRemaining = stage.durationSec - t
-                    val timeToKill = if (avgDps > 0f) (boss - beatenAt) / avgDps else Float.MAX_VALUE
-                    // Nothing kills what can't be beaten, so in a Hold it waits until the band is in trouble.
-                    val losing = if (holding) isCrisis else timeToKill > timeRemaining
-                    if (losing) {
-                        val rise = min(BLACK_ARROW_CAP, max(0f, elapsedFrac - BLACK_ARROW_GATE) * BLACK_ARROW_CAP * 2.5f)
-                        val chance = rise + dawnInspBoost
-                        if (rng.nextFloat() < chance) {
-                            blackArrowFired = true
-                            inspirationCounts["blackArrow"] = 1
-                            blackArrowFlashTicks = BLACK_ARROW_FLASH_TICKS
-                            if (!holding) {
-                                boss -= boss * BLACK_ARROW_RESOLVE_BURN
-                            } else {
-                                survivalClockBurnSec += (stage.durationSec * BLACK_ARROW_CLOCK_BURN).roundToInt()
-                            }
-                        }
-                    }
-                }
-            }
+            checkForDarkHour()
+            checkForLightning()
             if (beaten()) {
                 recordTick(t, boss)
                 return buildResult(Outcome.VICTORY, t, healthLeft())
             }
 
-            // Keeper — Hands of Healing. Fires reactively when a member hits grievous;
-            // Red Dawn unlocks proactive targeting of whoever's most wounded instead.
-            if (keeper != null && !keeper.grievous && keeper.hp > 0 && graceUses < GRACE_MAX_USES) {
-                val graceTarget = if (dawnUnlocked) {
-                    standing().filter { it.input.id != keeper.input.id && it.wounds > 0 }.maxByOrNull { it.wounds }
-                } else {
-                    newlyGrievousThisTick.firstOrNull()?.let { id -> party.find { it.input.id == id } }
-                }
-                if (graceTarget != null) {
-                    val chance = GRACE_BASE + dawnInspBoost
-                    if (rng.nextFloat() < chance) {
-                        graceTarget.wounds = 0
-                        graceTarget.grievous = false
-                        val healed = GRACE_REVIVE_FRAC * graceTarget.maxHp * graceTarget.recoveryBuffMult
-                        graceTarget.hp = healed
-                        graceUses++
-                        inspirationCounts["grace"] = graceUses
-                        graceFlashTicks = GRACE_FLASH_TICKS
-                        healingAcc[keeper.input.id] = (healingAcc[keeper.input.id] ?: 0f) + healed
-                    }
-                }
-            }
-
             // In a Hold, Black Arrow brings the end closer instead of hurting anything.
-            if (holding && survivalClockBurnSec > 0 && t >= stage.durationSec - survivalClockBurnSec && standing().isNotEmpty()) {
+            if (holding && secondsOffHold > 0 && t >= stage.durationSec - secondsOffHold && standing().isNotEmpty()) {
                 recordTick(t, boss)
                 return buildResult(Outcome.VICTORY, t, healthLeft())
             }
@@ -584,7 +537,7 @@ object EncounterEngine {
 
                 val actionTaken: Boolean
                 when {
-                    groupHealTimer <= 0 && light > 0f && standing().any { it.hp < it.maxHp } -> {
+                    groupHealTimer <= 0 && canGiveLight() && standing().any { it.hp < it.maxHp } -> {
                         val groupHeal = keeper.input.will * GROUP_HEAL_MUL * healMult
                         var totalGroupHeal = 0f
                         standing().forEach { m ->
@@ -599,14 +552,14 @@ object EncounterEngine {
                         val triageTarget = standing()
                             .filter { it.input.id != keeper.input.id }
                             .firstOrNull { it.hp < TRIAGE_HP * it.maxHp }
-                        if (triageTarget != null && triageCooldown == 0 && light > 0f) {
+                        if (triageTarget != null && triageCooldown == 0 && canGiveLight()) {
                             val delivered = giveLight(triageTarget, keeper.input.will * TRIAGE_MUL * healMult)
                             healingAcc[keeper.input.id] = (healingAcc[keeper.input.id] ?: 0f) + delivered
                             triageCooldown = TRIAGE_COOLDOWN
                             actionTaken = true
                             keeperHealTicksCount++
                         } else {
-                            if (light > 0f && (hot1 == null || hot2 == null)) {
+                            if (canGiveLight() && (hot1 == null || hot2 == null)) {
                                 val covered = setOfNotNull(hot1?.targetId, hot2?.targetId)
                                 val hotTarget = standing()
                                     .filter { it.input.id !in covered && it.hp < it.maxHp }
@@ -627,8 +580,11 @@ object EncounterEngine {
                 // role is fixed here.
                 if (!actionTaken) {
                     val lift = presence()
-                    val keeperDmg = rawDps(keeper.input) * healMult * dawnDpsMult * jMul * lift
+                    val isCritical = during(Inspiration.LIGHTNING) && rng.nextFloat() < CRIT_CHANCE
+                    val strike = if (isCritical) CRIT_DAMAGE * rng.nextFloat(1f - CRIT_SPREAD, 1f + CRIT_SPREAD) else 1f
+                    val keeperDmg = rawDps(keeper.input) * healMult * dawnDpsMult * jMul * lift * strike
                     if (lift > 1f) presenceDamage += keeperDmg - keeperDmg / lift
+                    if (isCritical) critical = keeperDmg
                     hurt(keeperDmg)
                     damageAcc[keeper.input.id] = (damageAcc[keeper.input.id] ?: 0f) + keeperDmg
                     keeperDpsTicksCount++

@@ -96,7 +96,8 @@ fun MissionsScreen(
                 durationMs   = session.durationMs,
                 ticks        = encounterTicks,
                 members      = members,
-                coldIds      = coldIds
+                coldIds      = coldIds,
+                inspirationName = bandViewModel::inspirationName
             )
             return@Column
         }
@@ -118,7 +119,8 @@ fun MissionsScreen(
                 durationMs   = lengthMs,
                 ticks        = encounterTicks,
                 members      = members,
-                coldIds      = coldIds
+                coldIds      = coldIds,
+                inspirationName = bandViewModel::inspirationName
             )
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(onClick = { replayStartedAtMs = null }, modifier = Modifier.fillMaxWidth()) {
@@ -137,6 +139,7 @@ fun MissionsScreen(
                     coldReport(combatReport!!, fought?.stage?.cold ?: 0) { id -> members.find { it.memberId == id }?.name ?: id },
                     fought?.coldClue?.takeIf { it.isNotEmpty() && !fought.knowsWarmth && combatReport!!.coldIds.isNotEmpty() }
                 ),
+                darkHourLine = darkHourLine(combatReport!!, bandViewModel::inspirationName),
                 ingredientName = bandViewModel::ingredientName,
                 grimoireName = bandViewModel::grimoireName,
                 onWatchAgain = if (encounterTicks != null) ({ replayStartedAtMs = System.currentTimeMillis() }) else null,
@@ -394,6 +397,7 @@ private fun CombatReportCard(
     report: CombatReport,
     type: FightType,
     coldLines: List<String>,    // who the cold got into, and what might have helped
+    darkHourLine: String?,
     ingredientName: (String) -> String,
     grimoireName: (String) -> String,
     onWatchAgain: (() -> Unit)?,
@@ -473,6 +477,11 @@ private fun CombatReportCard(
                         Text(dmg.toInt().toString(), style = MaterialTheme.typography.labelSmall)
                     }
                 }
+            }
+
+            darkHourLine?.let { line ->
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(line, style = MaterialTheme.typography.bodyMedium)
             }
 
             presenceLine(report)?.let { line ->

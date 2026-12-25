@@ -39,7 +39,7 @@ class MissionsScreenTest {
     @Test
     fun `the player is told how each type is won`() {
         assertEquals("Hold: be standing when 5m 0s is up. It can't be beaten.", goalLine(stage(FightType.HOLD)))
-        assertEquals("Fend off: hurt it enough and it gives up. It hits very hard until then.", goalLine(stage(FightType.FEND_OFF)))
+        assertEquals("Fend off: hurt it enough within 5m 0s and it gives up. It hits very hard until then.", goalLine(stage(FightType.FEND_OFF)))
         assertEquals("Defeat: bring it down before it overwhelms you.", goalLine(stage(FightType.DEFEAT)))
         assertEquals(
             "Defeat: bring it down before it overwhelms you. It gets more dangerous the longer it lasts.",

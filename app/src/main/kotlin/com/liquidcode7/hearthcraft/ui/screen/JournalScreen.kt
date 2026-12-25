@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.liquidcode7.hearthcraft.data.model.InspirationInfo
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.STAT_NAMES
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
@@ -67,7 +68,7 @@ fun JournalScreen(
             JournalSection("Characters")
             Spacer(modifier = Modifier.height(8.dp))
             members.forEach { member ->
-                CharacterCard(member)
+                CharacterCard(member, bandViewModel.inspirationsOf(member))
                 Spacer(modifier = Modifier.height(8.dp))
             }
 
@@ -108,6 +109,7 @@ fun JournalScreen(
                         "Meals" to "A meal raises one of the eater's stats by a percentage, so it does most for someone already strong in it.",
                         "Quality" to "Better cooking gives a bigger percentage: 30% for Crude, 40% for Fine, 55% for Pristine.",
                         "Bree-land food" to "Only the first 7 points of a stat count. A band that outgrows Bree-land needs food from further off.",
+                        "Dark Hours" to "When someone can't get back up and a second person is close to it, one of the company may do something extraordinary. The better they ate, the likelier it is.",
                         "Draughts" to "A draught protects whoever drinks it, for one fight. The better it is, the more it keeps out."
                     ).forEach { (effect, desc) ->
                         Spacer(modifier = Modifier.height(8.dp))
@@ -168,7 +170,7 @@ private fun DiscoveredRecipeRow(recipe: Recipe) {
 }
 
 @Composable
-private fun CharacterCard(member: BandMemberWithState) {
+private fun CharacterCard(member: BandMemberWithState, inspirations: List<InspirationInfo>) {
     val (statusLabel, statusColor) = when {
         !member.isAlive -> "Fallen" to MaterialTheme.colorScheme.error
         member.woundStatus == "grievously_wounded" -> "Grievous Wound" to MaterialTheme.colorScheme.error
@@ -212,10 +214,10 @@ private fun CharacterCard(member: BandMemberWithState) {
                 JournalStatBar(label = "WIL", value = member.will)
                 Spacer(modifier = Modifier.height(4.dp))
                 JournalStatBar(label = "FAT", value = member.fate)
-                roleAbility(member.role, member.fighterBuild)?.let { (abilityName, abilityDesc) ->
+                inspirations.forEach { inspiration ->
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text(abilityName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    Text(abilityDesc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(inspiration.name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(inspiration.text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -232,21 +234,4 @@ private fun JournalStatBar(label: String, value: Int, max: Int = 10) {
         )
         Text(" $value", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(28.dp))
     }
-}
-
-internal fun roleAbility(role: String, fighterBuild: String = "ranged"): Pair<String, String>? = when (role.lowercase()) {
-    "warden" -> "The Horn of Gondor" to
-        "Kept for the direst hour, its call has never gone unanswered. When the company's peril turns to crisis, the horn sounds — and for a time, every blow meant for the fallen turns instead upon the one who blew it. While it sounds, he does not fall."
-    "fighter" -> if (fighterBuild == "melee") {
-        "Bullroarer's Five-Iron" to
-            "A blow swung with everything behind it, spent only when the fight is slipping away. Mail or hide, it makes no difference — it finds its mark clean, the way Bullroarer's swing once found Golfimbul's head and sent it a hundred yards down a rabbit-hole."
-    } else {
-        "Black Arrow" to
-            "An heirloom shot, spent only when the fight is slipping away. It cares nothing for mail or hide, and finds its mark plainly — as the Black Arrow once found the one bare scale."
-    }
-    "keeper" -> "Hands of Healing" to
-        "Named of old for a healer's hands, which are known by their grace. When a companion's wounds pile past bearing, the Keeper's touch clears them wholly and calls them back into the light — twice in a battle, and no more."
-    "captain" -> "Wrath, Ruin, and the Red Dawn" to
-        "Wrath, ruin, and a red dawn ere the sun rises — the Captain's call, and the company surges as one. Blows fall harder, the standing are made whole, the fallen lifted back to their feet. And for that little while, courage comes easier to every hand in the company."
-    else -> null
 }

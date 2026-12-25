@@ -62,7 +62,7 @@ class FightTypesTest {
     }
 
     @Test
-    fun `a smaller band draws fewer hits, but each person still takes more of them`() {
+    fun `a smaller band is hit just as often, so each person takes more of it`() {
         // Nobody dodges, heals or falls, so health lost is just the hits.
         fun lostEach(size: Int): Double {
             val people = (1..size).map { MemberInput("p$it", "warden", 0f, 0f, 1000f, 0f, 0f) }
@@ -72,7 +72,7 @@ class FightTypesTest {
             }.average() / size
         }
         val (three, four) = lostEach(3) to lostEach(4)
-        assertTrue("$three each for three, $four for four", three > four * 1.05 && three < four * 1.3)
+        assertTrue("$three each for three, $four for four", three > four * 1.25 && three < four * 1.42)
     }
 
     @Test

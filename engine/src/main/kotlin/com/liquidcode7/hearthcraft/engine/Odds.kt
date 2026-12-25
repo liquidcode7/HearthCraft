@@ -14,23 +14,30 @@ fun winChance(stage: Stage, party: List<MemberInput>, fights: Int = ODDS_FIGHTS)
 /**
  * The best win rate this band could get. [choices] has a list for each person: them after each
  * meal they could be given. Trying every combination is too slow for a phone, so this changes one
- * person's meal at a time and keeps whatever helps. It starts from everyone eating the same
- * thing, once for each meal, because the right plan can be all for lasting or all for damage.
+ * person's meal at a time and keeps whatever helps. It tries that from two
+ * starts, the best single meal for everyone and everyone fed for damage, because from only one
+ * it can get stuck on a plan that no single change improves.
  */
 fun bestWinChance(stage: Stage, choices: List<List<MemberInput>>): Float {
     if (choices.isEmpty()) return 0f
     val tried = mutableMapOf<List<MemberInput>, Float>()    // the search keeps coming back to the same plans
     fun score(plan: List<MemberInput>) = tried.getOrPut(plan) { howWell(stage, plan) }
 
-    var plan = choices.first().indices.map { meal -> choices.map { it[meal] } }.maxBy(::score)
-    repeat(SEARCH_ROUNDS) {
-        val before = plan
-        for (person in choices.indices) {
-            plan = choices[person].map { fed -> plan.toMutableList().also { it[person] = fed } }.maxBy(::score)
+    fun improved(start: List<MemberInput>): List<MemberInput> {
+        var plan = start
+        repeat(SEARCH_ROUNDS) {
+            val before = plan
+            for (person in choices.indices) {
+                plan = choices[person].map { fed -> plan.toMutableList().also { it[person] = fed } }.maxBy(::score)
+            }
+            if (plan == before) return plan
         }
-        if (plan == before) return winChance(stage, plan)
+        return plan
     }
-    return winChance(stage, plan)
+
+    val allTheSame = choices.first().indices.map { meal -> choices.map { it[meal] } }.maxBy(::score)
+    val allForDamage = choices.map { meals -> meals.maxBy(EncounterEngine::rawDps) }
+    return setOf(improved(allTheSame), improved(allForDamage)).maxOf { winChance(stage, it) }
 }
 
 private fun results(stage: Stage, party: List<MemberInput>, fights: Int) =

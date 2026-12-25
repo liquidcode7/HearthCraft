@@ -8,9 +8,9 @@
 ## Current Status — 25 December 2026
 
 **Phase:** the redesign. Phases 0 to 5 are built. Phase 6, Bree-land's fights, is under way.
-**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony. Fights play at three times speed with live meters, and can be watched again. The Keeper heals from a light that runs out. The barrow is cold, and Warmth is a draught you brew. The database is at version 34, and old saves are wiped.
+**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony. Fights play at three times speed with live meters, and can be watched again. The Keeper heals from a light that runs out. The barrow is cold, and Warmth is a draught you brew. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The database is at version 35, and old saves are wiped.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Nothing since the July game has run on a phone or emulator.
-**Next:** Phase 6b, the Dark Hours. The four fights are balanced. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
+**Next:** Phase 6c: the break, the Barrow-blade and the Bree-land story. Wes still has to name Cael's lightning. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
@@ -75,6 +75,13 @@
 - Balancing: the Wolves went from 90,000 to 94,000 health. The right plan with Fine food won 86% there and wins about 70% now, like the other fights. Both Fighters are within about 4 points of each other everywhere.
 - Checked base stats and growth because Wes asked. They hold up for Bree-land, so nothing changed. For the Lone-lands, look at health: the Warden's Vitality grows 3.5% a level and the Fighter's 1%, so by level 30 the Warden has about three times the Fighter's health.
 - **Decided by Wes:** Pristine food winning about 98% is fine. The target is now "90% or more".
+- Dark Hours and the five inspirations, replacing the four old triggers. The screen darkens, the replay names whoever answers, and each critical shows its number.
+- **Decided by Wes:** Cael raises everyone instead of Aldric. Grace is now the Light of Laurelin. Red Dawn also takes two wounds off everyone. Cael gets a second, offensive inspiration with spiky criticals, and it comes when the enemy is nearly beaten rather than in a Dark Hour.
+- The first chances were far too generous, so they went from 15–40% to 3–24%, Laurelin gets people up at 20% health, and every fight was tuned again. The Wolves now have a real time limit, because stew for everyone was winning 31%.
+- Leaving the Fighter home was winning the Neekerbreekers 95% of the time. The cause was a rule that smaller bands draw fewer attacks. The rule is gone.
+- The barrow's cold is 45%, because inspirations were making up for missing Warmth.
+- The "could be better prepared" line was wrong for the Wolves. The search for the best plan got stuck on stew, so it now starts from two places.
+- Not built: slowing the fight during a Dark Hour, and lifting ailments in Red Dawn.
 - "Watch again" on the battle report replays the fight.
 - Fixed: the Captain's bar drew too little of his magic damage.
 - Up to there no fight rule had changed. All 512 recorded fights match the old recording once the new live wound count is left out, so it was re-recorded. The Light then changed the rules on purpose, and it was recorded again.
