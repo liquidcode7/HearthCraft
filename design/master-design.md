@@ -210,7 +210,8 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - The test for a new type: it must need a different food plan. If two types want the same meals, they are the same type.
 - The mission screen names the type and how to win, in one plain line, before the player picks food.
 - The troll fight is a Hold until dawn, when they turn to stone.
-- The odds label (Outmatched to Crushing) goes away in Phase 6. It solves the fight for you before you send anyone. **How to show a fight's difficulty instead is an open question** (section 13).
+- **The mission you tap takes a color for how it looks for the band as they are (Wes, 25 December 2026).** Red is danger, orange is risky, yellow is possible, green is good, and blue is all but won. It counts their level, food, draughts and who has to stay home. There is no percentage.
+- Under it, one line says whether they're as ready as they can be for now or could be better prepared. "As ready as they can be" means the best meals and draughts the player's cooking level allows. It never says what would help. The color cut-offs and the wording are in `odds.json`.
 
 ### How a mission goes
 
@@ -247,7 +248,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 
 **The Barrow-wight side quest:**
 1. You find the barrow and probably lose. The report says the cold got into them.
-2. That loss gives the clue for the Warmth draught (section 7). Built: the report names who the cold got into, and Cael thinks of the pepper on the south slope. The clue stops once the player knows Warmth.
+2. That loss gives the clue for the Warmth draught (section 7). Built: the report names who the cold got into, and points to the pepper on the south slope. The clue stops once the player knows Warmth.
 3. You go back prepared and win.
 4. You find the Barrow-blade (section 9).
 
@@ -408,7 +409,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 - The player fills the pot: a lead ingredient, the other three, and one staple. **The lead and the staple together decide the dish.** That makes 16 pairings per zone, and 4 of them are the zone's real dishes.
 - The right pairing discovers the dish, gives bonus cooking XP, and adds it to the recipe book for good. After that it's one tap to make again.
 - **No pot is ever wasted.** Any other pairing makes a plain supper: the same stat, one quality step lower.
-- A plain supper leaves a hint about the staple, such as "It wants a crust around it." The field book and the band's comments give hints too.
+- A plain supper leaves a hint about the staple, such as "It wants a crust around it." The field book gives hints too.
 - Goodman's Stew is known from the start, so the player always has one real dish.
 - Draughts work the same way: 2 of the remedy ingredient plus 1 staple, and nothing else. The wrong staple makes a plain brew, one quality step lower. (Built for Warmth.) The field book hints at each one. A curious player can find Warmth before ever losing to the Barrow-wight.
 - It's a plain lookup table in the recipe data. No procedural recipes. Unused pairings leave room for more dishes later.
@@ -651,7 +652,6 @@ Don't build this until Wes has played Bree-land and said it's fun.
 
 | Question | Needed by |
 |---|---|
-| How does the player judge how hard a fight is, once the odds label is gone? | Phase 6 |
 | The melee Fighter's name, people, personality, favorite food, and reason for leaving Bree. A placeholder stands in until then | Phase 6 |
 | How the Houses of Healing unlock, and how discovery and healing work there (section 10) | Phase 7 |
 | What the player character is called. Use "the provisioner" until then | Any time |

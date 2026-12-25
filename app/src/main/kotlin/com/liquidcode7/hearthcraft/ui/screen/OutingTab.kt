@@ -84,7 +84,7 @@ fun FieldBookTab(pages: List<FieldPageDetail>) {
     ScrollingColumn {
         if (pages.isEmpty()) {
             Text(
-                "Cael has lent you the back half of a very old journal. It's blank. Go somewhere, and write down what you find.",
+                "Your field book is empty. Go somewhere, and write down what you find.",
                 style = MaterialTheme.typography.bodyMedium
             )
         }

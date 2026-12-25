@@ -10,6 +10,7 @@ import com.liquidcode7.hearthcraft.data.model.GrowthCurve
 import com.liquidcode7.hearthcraft.data.model.Ingredient
 import com.liquidcode7.hearthcraft.data.model.Inn
 import com.liquidcode7.hearthcraft.data.model.Land
+import com.liquidcode7.hearthcraft.data.model.OddsGuide
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.serialization.Serializable
@@ -33,6 +34,7 @@ class GameDataRepository @Inject constructor(
 
     val inns: List<Inn> by lazy { load("inns.json") }
     val garden: Garden by lazy { json.decodeFromString(readData("garden.json")) }
+    val oddsGuide: OddsGuide by lazy { json.decodeFromString(readData("odds.json")) }
     val land: Land by lazy { json.decodeFromString(readData("land.json")) }
 
     private val starterInventory: Map<String, List<StarterItem>> by lazy {

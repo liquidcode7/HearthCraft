@@ -1,7 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -35,8 +33,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.liquidcode7.hearthcraft.data.model.Chance
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.FIND_GRADE
 import com.liquidcode7.hearthcraft.data.model.FIND_SIZE
@@ -64,9 +64,9 @@ fun MissionsScreen(
     val activeEncounterSession by bandViewModel.activeEncounterSession.collectAsState()
     val combatReport by bandViewModel.combatReport.collectAsState()
     val encounterTicks by bandViewModel.encounterTicks.collectAsState()
-    val everyoneGoingIsFed by bandViewModel.everyoneGoingIsFed.collectAsState()
     val members by bandViewModel.members.collectAsState()
-    val oddsLabel by bandViewModel.oddsLabel.collectAsState()
+    val chance by bandViewModel.chance.collectAsState()
+    val readiness by bandViewModel.readiness.collectAsState()
 
     // Set while the player watches the last fight again.
     var replayStartedAtMs by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -220,8 +220,8 @@ fun MissionsScreen(
                 EncounterCard(
                     encounter = enc,
                     isSelected = enc.encounterId == selectedEncounter?.encounterId,
-                    provisioned = everyoneGoingIsFed,
-                    oddsLabel = if (enc.encounterId == selectedEncounter?.encounterId) oddsLabel else null,
+                    chance = chance,
+                    readiness = readiness,
                     onClick = { bandViewModel.selectEncounter(enc) }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -270,25 +270,36 @@ fun MissionsScreen(
     }
 }
 
+private fun colorOf(chance: Chance): Color = when (chance) {
+    Chance.DANGER   -> Color(0xFFD32F2F)    // red
+    Chance.RISKY    -> Color(0xFFF57C00)    // orange
+    Chance.POSSIBLE -> Color(0xFFFBC02D)    // yellow
+    Chance.GOOD     -> Color(0xFF43A047)    // green
+    Chance.SURE     -> Color(0xFF1E88E5)    // blue
+}
+
 @Composable
 private fun EncounterCard(
     encounter: EncounterDetail,
     isSelected: Boolean,
-    provisioned: Boolean,
-    oddsLabel: com.liquidcode7.hearthcraft.engine.OddsLabel?,
+    chance: Chance?,        // both are about the chosen fight, so only its card shows them
+    readiness: String?,
     onClick: () -> Unit
 ) {
-    val (difficultyLabel, difficultyColor) = when (encounter.difficulty) {
-        "easy"   -> "Routine"     to Color(0xFF4CAF50)
-        "medium" -> "Challenging" to Color(0xFFFF9800)
-        "hard"   -> "Dangerous"   to MaterialTheme.colorScheme.error
-        "boss"   -> "Boss"        to Color(0xFF6A1B9A)
-        else     -> encounter.difficulty to MaterialTheme.colorScheme.onSurfaceVariant
+    val difficultyLabel = when (encounter.difficulty) {
+        "easy"   -> "Routine"
+        "medium" -> "Challenging"
+        "hard"   -> "Dangerous"
+        "boss"   -> "Boss"
+        else     -> encounter.difficulty
     }
+    val chanceColor = if (isSelected) chance?.let(::colorOf) else null
 
     Card(
         onClick = onClick,
-        border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+        border = if (isSelected) BorderStroke(3.dp, chanceColor ?: MaterialTheme.colorScheme.outline) else null,
+        colors = if (chanceColor == null) CardDefaults.cardColors()
+                 else CardDefaults.cardColors(containerColor = chanceColor.copy(alpha = 0.25f).compositeOver(MaterialTheme.colorScheme.surface)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
@@ -299,9 +310,7 @@ private fun EncounterCard(
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Canvas(modifier = Modifier.size(8.dp)) { drawCircle(color = difficultyColor) }
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(difficultyLabel, style = MaterialTheme.typography.labelSmall, color = difficultyColor)
+                Text(difficultyLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(goalLine(encounter.stage), style = MaterialTheme.typography.bodyMedium)
@@ -314,22 +323,7 @@ private fun EncounterCard(
             }
             if (isSelected) {
                 Spacer(modifier = Modifier.height(4.dp))
-                val (oddsText, oddsColor) = when (oddsLabel) {
-                    com.liquidcode7.hearthcraft.engine.OddsLabel.OUTMATCHED -> "Outmatched" to MaterialTheme.colorScheme.error
-                    com.liquidcode7.hearthcraft.engine.OddsLabel.EVEN_FIGHT -> "Even Fight" to MaterialTheme.colorScheme.onSurfaceVariant
-                    com.liquidcode7.hearthcraft.engine.OddsLabel.FAVORED    -> "Favored" to MaterialTheme.colorScheme.primary
-                    com.liquidcode7.hearthcraft.engine.OddsLabel.CRUSHING   -> "Crushing" to Color(0xFF4CAF50)
-                    null -> "Calculating odds…" to MaterialTheme.colorScheme.onSurfaceVariant
-                }
-                Text(oddsText, style = MaterialTheme.typography.labelMedium, color = oddsColor)
-            }
-            if (!provisioned) {
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    "Band unprovisioned — actual difficulty higher",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.error
-                )
+                Text(readiness ?: "Weighing it up…", style = MaterialTheme.typography.bodyMedium)
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(encounter.flavorLine, style = MaterialTheme.typography.bodySmall)

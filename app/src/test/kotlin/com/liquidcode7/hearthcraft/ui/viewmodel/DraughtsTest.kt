@@ -45,6 +45,15 @@ class DraughtsTest {
     }
 
     @Test
+    fun `the best they could have is every real dish, as good as the cook can make it`() {
+        val early = bestMeals(recipes, cookingLevel = 1)
+        assertEquals(4, early.size)
+        assertTrue(early.all { it.grade == Grade.FINE.ordinal })
+        assertTrue(bestMeals(recipes, cookingLevel = 10).all { it.grade == Grade.PRISTINE.ordinal })
+        assertEquals("warmth_draught", bestDraught(recipes, cookingLevel = 1)?.recipeId)
+    }
+
+    @Test
     fun `nothing is drunk where it isn't cold, or by someone staying home`() {
         val assigned = mapOf("borin" to warmth, "mira" to warmth, "cael" to null)
         assertEquals(emptyMap<String, PreparedFoodDetail>(), draughtsToTake(stage(cold = 0), assigned, setOf("borin", "mira", "cael")))

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
 import com.liquidcode7.hearthcraft.data.model.COLD
+import com.liquidcode7.hearthcraft.data.model.Chance
 import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.BattleFind
 import com.liquidcode7.hearthcraft.data.db.FieldNote
@@ -31,8 +32,8 @@ import com.liquidcode7.hearthcraft.data.repository.Serving
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
 import com.liquidcode7.hearthcraft.engine.Outcome
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
-import com.liquidcode7.hearthcraft.engine.OddsLabel
-import com.liquidcode7.hearthcraft.engine.OddsEstimator
+import com.liquidcode7.hearthcraft.engine.bestWinChance
+import com.liquidcode7.hearthcraft.engine.winChance
 import com.liquidcode7.hearthcraft.engine.TickSnapshot
 import com.liquidcode7.hearthcraft.engine.watchingMs
 import com.liquidcode7.hearthcraft.worker.EncounterWorker
@@ -41,19 +42,20 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -73,12 +75,15 @@ class BandViewModel @Inject constructor(
     private val fieldBook: FieldBookRepository
 ) : ViewModel() {
 
-    private data class OddsQuery(
+    /** What the best preparation depends on. Changing the food doesn't, so it isn't worked out again for that. */
+    private data class BestQuery(val encounter: EncounterDetail?, val going: List<BandMemberWithState>, val bandId: String?, val cookingLevel: Int)
+
+    private data class NowQuery(
         val encounter: EncounterDetail?,
         val foodMap: Map<String, PreparedFoodDetail?>,
         val draughts: Map<String, PreparedFoodDetail?>,
-        val bandId: String?,
-        val going: Set<String>
+        val going: List<BandMemberWithState>,
+        val bandId: String?
     )
 
     private val playerState = player.observe()
@@ -206,11 +211,6 @@ class BandViewModel @Inject constructor(
         .map { it.values.any { food -> food != null } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-    val everyoneGoingIsFed: StateFlow<Boolean> = combine(members, _memberFood) { memberList, food ->
-        val going = memberList.filter { it.isFit }
-        going.isNotEmpty() && going.all { food[it.memberId] != null }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
     private val _selectedEncounter = MutableStateFlow<EncounterDetail?>(null)
     val selectedEncounter: StateFlow<EncounterDetail?> = _selectedEncounter.asStateFlow()
 
@@ -323,29 +323,49 @@ class BandViewModel @Inject constructor(
         }
     }
 
-    private val _oddsLabel = MutableStateFlow<OddsLabel?>(null)
-    val oddsLabel: StateFlow<OddsLabel?> = _oddsLabel.asStateFlow()
+    private val going: Flow<List<BandMemberWithState>> = members.map { list -> list.filter { it.isFit } }
 
-    init {
-        viewModelScope.launch {
-            combine(_selectedEncounter, _memberFood, _memberDraughts, activeBandId, members) { encounter, foodMap, draughts, bandId, band ->
-                OddsQuery(encounter, foodMap, draughts, bandId, band.filter { it.isFit }.map { it.memberId }.toSet())
-            }.collectLatest { query ->
-                _oddsLabel.value = null
-                val encounter = query.encounter ?: return@collectLatest
-                val bandId = query.bandId ?: return@collectLatest
-                val enc = encounterRepo.get(encounter.encounterId) ?: return@collectLatest
-                val stage = enc.stages.firstOrNull() ?: return@collectLatest
-                val members = withContext(Dispatchers.Default) {
-                    band.memberInputsForBand(bandId, query.foodMap, draughtsToTake(stage, query.draughts, query.going), query.going)
-                }
-                if (members.isEmpty()) return@collectLatest
-                _oddsLabel.value = withContext(Dispatchers.Default) {
-                    OddsEstimator.estimate(stage, members)
-                }
-            }
+    /** The chance of winning with what they've been given. Null while it's being worked out. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val chanceNow: StateFlow<Float?> = combine(_selectedEncounter, _memberFood, _memberDraughts, going, activeBandId, ::NowQuery)
+        .distinctUntilChanged()
+        .transformLatest { query ->
+            emit(null)
+            val stage = query.encounter?.stage ?: return@transformLatest
+            val bandId = query.bandId ?: return@transformLatest
+            val ids = query.going.map { it.memberId }.toSet()
+            emit(winChance(stage, band.memberInputsForBand(bandId, query.foodMap, draughtsToTake(stage, query.draughts, ids), ids)))
         }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)    // shared, so the color and the line under it don't each work it out
+
+    /** The chance if everyone had the best the player can cook, whatever is in the pantry. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val chanceAtBest: Flow<Float?> = combine(_selectedEncounter, going, activeBandId, cookingLevel, ::BestQuery)
+        .distinctUntilChanged()
+        .transformLatest { query ->
+            emit(null)
+            val stage = query.encounter?.stage ?: return@transformLatest
+            val bandId = query.bandId ?: return@transformLatest
+            val ids = query.going.map { it.memberId }.toSet()
+            val draught = if (stage.cold > 0) bestDraught(gameData.recipes, query.cookingLevel) else null
+            val everyoneEats = bestMeals(gameData.recipes, query.cookingLevel).map { meal ->
+                band.memberInputsForBand(bandId, ids.associateWith { meal }, ids.associateWith { draught }, ids)
+            }
+            emit(bestWinChance(stage, ids.indices.map { person -> everyoneEats.map { it[person] } }))
+        }
+
+    /** How the chosen fight looks for them as they are. Null when no fight is chosen or it isn't worked out yet. */
+    val chance: StateFlow<Chance?> = chanceNow
+        .map { now -> now?.let(gameData.oddsGuide::chance) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    /** Whether they could be any better prepared for it. Takes a little longer than the chance. */
+    val readiness: StateFlow<String?> = combine(chanceNow, chanceAtBest) { now, best ->
+        if (now == null || best == null) null else gameData.oddsGuide.readiness(now, best)
     }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 }
 
 /** "1 in 3 chance to bring home Athelas or a Brookcress cutting". */

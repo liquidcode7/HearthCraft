@@ -1,0 +1,9 @@
+{
+  "riskyFrom": 25,
+  "possibleFrom": 45,
+  "goodFrom": 65,
+  "sureFrom": 95,
+  "readyWithin": 8,
+  "ready": "This is as ready as they can be for now.",
+  "notReady": "They could be better prepared."
+}

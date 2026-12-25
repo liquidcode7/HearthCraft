@@ -239,7 +239,7 @@
     "rewardMoneyMin": 300,
     "rewardMoneyMax": 400,
     "rewardMultiplier": 8,
-    "coldClue": "Cael keeps thinking of the heartflame pepper on the south slope, and how one bite warmed him to the fingers.",
+    "coldClue": "The heartflame pepper on the south slope might keep the cold out.",
     "finds": ["athelas", "heartflame_pepper"],
     "cuttings": ["brookcress", "athelas"],
     "findOneIn": 3,

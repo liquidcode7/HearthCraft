@@ -3,12 +3,14 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
 import com.liquidcode7.hearthcraft.data.model.COLD
 import com.liquidcode7.hearthcraft.data.model.DRAUGHT_CLASS
+import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Ingredient
 import com.liquidcode7.hearthcraft.data.model.POT_KINDS
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.data.model.coldKeptOut
+import com.liquidcode7.hearthcraft.data.model.cookCeiling
 import com.liquidcode7.hearthcraft.engine.MemberInput
 
 /** Everything that can lead a pot: the four mains, and whatever a draught is brewed from. */
@@ -35,3 +37,14 @@ fun draughtsToTake(stage: Stage, assigned: Map<String, PreparedFoodDetail?>, goi
 /** Who went into the cold with nothing to keep it out. */
 fun slowedByCold(stage: Stage, party: List<MemberInput>): List<String> =
     if (stage.cold == 0) emptyList() else party.filter { it.warmth == 0f }.map { it.id }
+
+/** Every real dish, cooked as well as the player's level allows. */
+fun bestMeals(recipes: List<Recipe>, cookingLevel: Int): List<PreparedFoodDetail> =
+    preparedMeals(bestOf(recipes, FOOD_CLASS, cookingLevel), recipes)
+
+fun bestDraught(recipes: List<Recipe>, cookingLevel: Int): PreparedFoodDetail? =
+    preparedDraughts(bestOf(recipes, DRAUGHT_CLASS, cookingLevel), recipes).find { it.coldKeptOut > 0f }
+
+private fun bestOf(recipes: List<Recipe>, recipeClass: String, cookingLevel: Int): List<PreparedFood> =
+    recipes.filter { it.recipeClass == recipeClass && !it.plain }
+        .map { PreparedFood(it.id, cookCeiling(cookingLevel, it.cookLevel).ordinal, quantity = 1) }
