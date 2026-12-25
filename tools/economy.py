@@ -34,7 +34,7 @@ SUPERB_LEVEL, PRISTINE_LEVEL = 5, 9
 FINE, SUPERB, PRISTINE = 2, 3, 4
 
 # --- THE PLAYER ---
-WIN_CHANCE = [0.30, 0.52, 0.70, 0.80, 0.91]     # Crude to Pristine
+WIN_CHANCE = [0.26, 0.43, 0.67, 0.87, 0.97]     # Crude to Pristine
 DISHES = ["hog", "hedgerow_berry", "brookcress", "taters"]      # one dish for each main ingredient
 LEADS = ["hog", "hedgerow_berry", "brookcress", "brookcress"]   # what the best meal plan needs
 MOST_POTS = 4               # two cooking slots, filled twice

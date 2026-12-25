@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft
 
 import com.liquidcode7.hearthcraft.data.model.Encounter
+import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Ingredient
 import com.liquidcode7.hearthcraft.data.model.POT_KINDS
 import com.liquidcode7.hearthcraft.data.model.Recipe
@@ -60,5 +61,19 @@ class FoodDataTest {
     fun `fights only pay out ingredients that exist and have to be gathered`() {
         val gathered = ingredients.filter { it.kind != STAPLE_KIND }.map { it.id }
         assertTrue(load<Encounter>("encounters").flatMap { it.finds + it.cuttings }.all { it in gathered })
+    }
+
+    @Test
+    fun `Bree-land has one hold, one to fend off, and two to defeat`() {
+        val shown = load<Encounter>("encounters").filter { !it.parked }.associate { it.id.removePrefix("greycloaks_") to it.stages.single() }
+        assertEquals(
+            mapOf(
+                "neekerbreekers" to FightType.HOLD, "wolves" to FightType.FEND_OFF,
+                "wolf_master" to FightType.DEFEAT, "barrow_wight" to FightType.DEFEAT
+            ),
+            shown.mapValues { it.value.objective }
+        )
+        assertTrue(shown.getValue("wolves").breaksAtPct in 1f..99f)
+        assertTrue(shown.values.filter { it.objective == FightType.DEFEAT }.all { it.growthPctPerMin > 0f })
     }
 }

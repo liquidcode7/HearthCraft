@@ -1,0 +1,67 @@
+package com.liquidcode7.hearthcraft.engine
+
+import com.liquidcode7.hearthcraft.data.model.FightType
+import com.liquidcode7.hearthcraft.data.model.Stage
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The Keeper heals by giving of his own light. When he has given all he can, he can only fight. */
+class LightTest {
+    private fun stage(drain: Float = 0f, spike: Float = 0f, seconds: Int = 1500) = Stage(
+        stageId = "main", label = "test", type = "attrition", objective = FightType.HOLD, durationSec = seconds,
+        drain = drain, spike = spike, spikeIntervalSec = 10, physMitPct = 0f
+    )
+
+    private fun keeper(vitality: Float = 3f, unfed: Float = vitality, will: Float = 5f) =
+        MemberInput("keeper", "keeper", 0f, 0f, vitality, will, fate = 0f, unfedVitality = unfed)
+    private fun friend(vitality: Float = 60f, rest: Float = 1f) =
+        MemberInput("warden", "warden", 0f, 0f, vitality, 0f, fate = 0f, recoveryBuffMult = rest)
+
+    private fun healed(keeper: MemberInput, friend: MemberInput = friend()) =
+        EncounterEngine.resolve(stage(drain = 10f), listOf(friend, keeper), 1L).healingByMember.getValue("keeper")
+
+    @Test
+    fun `his light only ever goes down, and healing stops when it's gone`() {
+        val fight = EncounterEngine.resolve(stage(drain = 10f), listOf(friend(), keeper()), 1L).snapshots
+        assertEquals(1f, fight.first().light, 0.05f)
+        assertTrue(fight.zipWithNext().all { (before, after) -> after.light <= before.light })
+        val faded = fight.first { it.light <= 0f }
+        assertEquals(faded.cumHeal["keeper"], fight.last().cumHeal["keeper"])
+        assertTrue("he still fights", fight.last().cumDamage.getValue("keeper") > faded.cumDamage.getValue("keeper"))
+    }
+
+    @Test
+    fun `nobody hurt means no light given`() {
+        val fight = EncounterEngine.resolve(stage(), listOf(friend(), keeper()), 1L)
+        assertEquals(1f, fight.snapshots.last().light, 0f)
+        assertEquals(0, fight.keeperHealTicks)
+    }
+
+    @Test
+    fun `more Will heals faster but gives no more in all`() =
+        assertEquals(healed(keeper(will = 5f)), healed(keeper(will = 8f)), 1f)
+
+    @Test
+    fun `a Vitality meal adds to his light, but most of it is always there`() {
+        val unfed = healed(keeper(vitality = 3f))
+        val fed = healed(keeper(vitality = 4.5f, unfed = 3f))
+        assertTrue("$fed after $unfed", fed > unfed)
+        assertTrue("half again the Vitality gives much less than half again the light", fed < unfed * 1.25f)
+    }
+
+    @Test
+    fun `someone well rested gets more from the same light`() =
+        assertEquals(healed(keeper()) * 1.2f, healed(keeper().copy(recoveryBuffMult = 1.2f), friend(rest = 1.2f)), 2f)
+
+    @Test
+    fun `getting someone up takes light, and he can't do it without`() {
+        val fragile = friend(vitality = 0.5f)
+        val fights = (1L..40L).map { EncounterEngine.resolve(stage(spike = 60f), listOf(fragile, keeper(vitality = 8f)), it) }
+        val pickUps = fights.map { it.rescuesUsed }
+        assertTrue("$pickUps", pickUps.any { it > 0 })
+        assertTrue("never more than his light allows: $pickUps", pickUps.all { it <= 10 })
+        val fight = fights.first { it.rescuesUsed > 0 }
+        assertTrue(fight.snapshots.last().light <= 1f - 0.1f * fight.rescuesUsed + 0.001f)
+    }
+}

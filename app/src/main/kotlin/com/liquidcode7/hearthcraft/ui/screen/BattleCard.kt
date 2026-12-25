@@ -1,8 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -143,7 +141,6 @@ internal fun BattleCard(
                         else -> MaterialTheme.colorScheme.error
                     }
                     val wounds = snapshot.wounds[member.memberId] ?: 0
-                    val hasShield = (snapshot.memberReserve[member.memberId] ?: 0f) > 0f
                     val hasStreak = member.memberId in snapshot.streakActive
                     val hasHot = member.memberId in snapshot.hotTargets
                     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
@@ -154,16 +151,7 @@ internal fun BattleCard(
                                 modifier = Modifier.width(64.dp),
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .then(
-                                        if (hasShield) Modifier.border(BorderStroke(1.dp, Color(0xFF90CAF9)), RoundedCornerShape(4.dp))
-                                        else Modifier
-                                    )
-                            ) {
-                                HpBar(fraction = hpFraction, color = hpColor, modifier = Modifier.fillMaxWidth())
-                            }
+                            HpBar(fraction = hpFraction, color = hpColor, modifier = Modifier.weight(1f))
                             if (wounds > 0) {
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
@@ -186,6 +174,7 @@ internal fun BattleCard(
                         }
                     }
                 }
+                members.find { it.role.lowercase() == "keeper" && it.isAlive }?.let { KeeperLight(it.name, snapshot.light) }
                 val captain = members.find { it.role.lowercase() == "captain" }
                 if (captain != null && snapshot.memberHp[captain.memberId] == 0f) {
                     Text(
@@ -242,6 +231,23 @@ internal fun BattleCard(
             }
         }
     }
+}
+
+/** How much healing the Keeper has left to give. */
+@Composable
+private fun KeeperLight(name: String, left: Float) {
+    Spacer(modifier = Modifier.height(6.dp))
+    if (left <= 0f) {
+        Text(
+            "$name's light has faded. He can only fight now.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error
+        )
+        return
+    }
+    Text("$name's light", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+    Spacer(modifier = Modifier.height(2.dp))
+    HpBar(fraction = left, color = LIGHT_COLOR, modifier = Modifier.fillMaxWidth())
 }
 
 @Composable
@@ -304,6 +310,7 @@ internal fun HpBar(fraction: Float, color: Color, modifier: Modifier = Modifier)
     }
 }
 
+private val LIGHT_COLOR = Color(0xFFFFE082)
 private val PHYSICAL_DAMAGE_COLOR = Color(0xFFFF9800)
 private val MAGICAL_DAMAGE_COLOR = Color(0xFF2196F3)
 

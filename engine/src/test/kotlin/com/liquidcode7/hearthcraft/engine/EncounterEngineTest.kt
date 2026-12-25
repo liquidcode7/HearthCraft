@@ -173,8 +173,8 @@ class EncounterEngineTest {
 
     @Test
     fun `high fate band wins more often than low fate band on same encounter`() {
-        // Close enough to the time limit that a few more streaks decide it.
-        val midStage = stage(resolve = 95000, drain = 4f, spike = 25f, spikeIv = 12)
+        // Close enough that a few more streaks decide it.
+        val midStage = stage(resolve = 24000, drain = 1f, spike = 45f, spikeIv = 12)
         // Low fate: all members fate=2
         val lowFate = party().map { it.copy(fate = 2f) }
         // High fate: all members fate=20
@@ -192,11 +192,8 @@ class EncounterEngineTest {
 
     @Test
     fun `food stat boost increases DPS and improves outcome`() {
-        // Marginal encounter where stat boosts make a measurable difference. resolve
-        // bumped from 78000 -> 100000 after Captain's DPS buff (0.9/0.6 -> 2.0/2.0
-        // coefficients) raised overall party DPS enough that 78000 no longer
-        // discriminated (both the boosted and unboosted band hit the win-rate ceiling).
-        val midStage = stage(resolve = 100000, drain = 4f, spike = 25f, spikeIv = 12)
+        // Close enough that a better-fed band wins more often.
+        val midStage = stage(resolve = 24000, drain = 1f, spike = 45f, spikeIv = 12)
         // No food bonus
         var winsNoFood = 0
         repeat(200) { seed ->
@@ -296,7 +293,8 @@ class EncounterEngineTest {
         // Keeper's and Captain's cumulative healing increase in the same tick — i.e.
         // both are actively landing on fighter simultaneously, additively, with neither
         // blocking the other. Threshold below (40) leaves a wide margin under that.
-        val keeper = MemberInput("keeper", "keeper", 2f, 3f, 8f, 5f, 4f)
+        // Far more light than a real Keeper has, so it lasts long enough to watch.
+        val keeper = MemberInput("keeper", "keeper", 2f, 3f, 8f, 5f, 4f, unfedVitality = 100f)
         val captain = MemberInput("captain", "captain", 3f, 2f, 7f, 5f, 4f)
         val fighter = MemberInput("fighter", "fighter", 3f, 5f, 1f, 4f, 4f)
         val gentleStage = stage(resolve = 500000, drain = 9f, spike = 0f, spikeIv = 10000)

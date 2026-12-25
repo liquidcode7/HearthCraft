@@ -173,11 +173,11 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - He can keep two steady heals going at once, on anyone including himself.
 - When someone is close to falling, he gives them a big single heal.
 - He can heal the whole band at once, for less each.
-- He can bring back someone who has gone down, 5 times per fight. These are his **pick-ups**.
+- He can bring back someone who has gone down, as long as he has the light for it. These are his **pick-ups**.
 
 ### The Light of the Eldar
 
-**[PROPOSED]** Wes wants this. Not built. It goes in with the five-minute fights in Phase 6 (section 4), because it was only tested at about that length. Until then the Keeper heals as described above.
+**[PROPOSED]** Wes wants this. Built with the fight types in Phase 6, because a Hold means nothing while healing never runs out.
 
 "Cael heals by giving of his own light. When he has given all he can, he can only fight."
 - He starts each fight with all his light. It doesn't come back by itself.
@@ -186,7 +186,7 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - About two thirds of his light is always there. Vitality raises the rest. Will makes his heals and attacks stronger but adds no light.
 - The Captain's heal drops to about a quarter of today's, so it can't make up for the limit.
 - **Tested against the Wolves:** stew and bannock were about equally good for Cael. When all his light came from Vitality, stew was the must-pick.
-- Laurelin's Grace would change to match: everyone who was out returns at 40% health with no wounds, his healing is doubled and takes no light for 30 seconds, and a third of his light returns (Wes settled the third). This changes a DECIDED line in section 5, so confirm it with Wes when we build it.
+- Not built yet, and waiting for Phase 6b: Laurelin's Grace would change to match: everyone who was out returns at 40% health with no wounds, his healing is doubled and takes no light for 30 seconds, and a third of his light returns (Wes settled the third). This changes a DECIDED line in section 5, so confirm it with Wes when we build it.
 - **Wording (settled by Wes):** he gives his light, and it fades. It is never burned, spent or consumed.
 
 ---
@@ -198,7 +198,7 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - The player picks which fight to take on, and prepares for it. Good preparation is what wins.
 - Food makes the band stronger. It never heals during a fight.
 
-**[PROPOSED]** The first three types:
+**[PROPOSED]** The first three types. Built:
 
 | Type | How you win | Favors |
 |---|---|---|
@@ -242,13 +242,26 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 | Wolf-Master (main boss) | Defeat | Hard hits on everyone. Outlasting fails, because the pack keeps growing |
 | Barrow-wight (hidden boss) | Defeat | Cold, which slows both damage and healing |
 
-The goblins and Rhudaur Men move to the Lone-lands, levels 11–20. The Barrow-wight loses its dread, so Weathertop introduces it.
+The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidden until then. The Barrow-wight loses its dread, so Weathertop introduces it.
 
 **The Barrow-wight side quest:**
 1. You find the barrow and probably lose. The report says the cold got into them.
 2. That loss gives the clue for the Warmth draught (section 7).
 3. You go back prepared and win.
 4. You find the Barrow-blade (section 9).
+
+**Numbers in the game now**, from the simulator with Fine food at each fight's level:
+
+| Fight | Fed for damage | Stew for everyone | Watch time |
+|---|---|---|---|
+| Neekerbreekers | about 2% | about 70% | 5 minutes at most |
+| Wolves | about 68% | about 19% | 3 to 4 minutes |
+| Wolf-Master | about 69% | about 2% | 4 minutes |
+| Barrow-wight | about 71% | about 2% | 4 to 5 minutes |
+
+- The Wolves are the open choice: the Warden, Keeper and Captain can each eat for damage or for lasting.
+- Nobody wins any of them without the Captain yet. Going short-handed is a later part of Phase 6a.
+- The Barrow-wight's cold isn't built, so it plays as a plain Defeat for now.
 
 ### Win-rate targets
 
@@ -417,7 +430,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20. The Barrow-w
 ### How long Bree-land takes
 
 **[PROPOSED]** From `tools/economy.py`. About 60 visits, or two weeks at four a day. A visit is one full day out, about three pots and one fight.
-- Cooking, gathering and the company all reach level 10 near the end, at about visits 51, 57 and 63.
+- Cooking, gathering and the company all reach level 10 near the end, at about visits 51, 57 and 58.
 - Superb opens around visit 13 and Pristine around visit 41, so Pristine is the reward for the last third.
 - A full day's finds make about three pots and a fight eats two. There's always enough, and never enough to stop gathering.
 

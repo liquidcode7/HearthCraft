@@ -11,14 +11,15 @@ private const val FIGHTS = 3000
 
 /** Better food and better draughts have to help, using the real fights and dishes. */
 class BalanceTest {
-    // A dish suited to each person's job.
+    // A dish suited to each person's job. Good everywhere but a Hold, which wants stew.
     private val dishFor = mapOf(
         "warden" to "goodmans_stew", "fighter" to "hedgerow_hand_pie",
         "keeper" to "brookcress_bannock", "captain" to "brookcress_bannock"
     )
 
-    private fun winRate(fightId: String, level: Int, grade: Grade, potency: Float = 0f): Float {
-        val setup = FightSetup(fightId, level, dishFor.mapValues { Meal(it.value, grade) }, potency)
+    private fun winRate(fightId: String, level: Int, grade: Grade, potency: Float = 0f, changes: EnemyChanges = EnemyChanges(),
+                        dishes: Map<String, String> = dishFor): Float {
+        val setup = FightSetup(fightId, level, dishes.mapValues { Meal(it.value, grade) }, potency, changes = changes)
         return runMany(prepare(realData, setup), FIGHTS, seed = 0).winPct
     }
 
@@ -27,19 +28,51 @@ class BalanceTest {
 
     @Test
     fun `better cooking helps against the neekerbreekers`() =
-        assertNeverDrops("Better cooking", Grade.entries.map { winRate("greycloaks_neekerbreekers", 1, it) })
+        assertNeverDrops("Better cooking", Grade.entries.map { winRate("greycloaks_neekerbreekers", 1, it, dishes = dishFor.mapValues { "goodmans_stew" }) })
 
     @Test
     fun `better cooking helps against the wolves`() =
         assertNeverDrops("Better cooking", Grade.entries.map { winRate("greycloaks_wolves", 3, it) })
 
     @Test
-    fun `better cooking helps against the goblins`() =
-        assertNeverDrops("Better cooking", Grade.entries.map { winRate("greycloaks_goblins", 5, it) })
+    fun `better cooking helps against the wolf-master`() =
+        assertNeverDrops("Better cooking", Grade.entries.map { winRate("greycloaks_wolf_master", 7, it) })
 
     @Test
-    fun `a stronger draught helps against the goblins' armor`() =
-        assertNeverDrops("A stronger draught", listOf(0f, 45f, 65f).map { winRate("greycloaks_goblins", 5, Grade.COMMON, it) })
+    fun `a stronger draught helps against armor`() {
+        // No fight the player can reach has much armor yet, so put some on the wolf-master.
+        val armored = EnemyChanges(physMitPct = 50f)
+        val rates = listOf(0f, 45f, 65f).map { winRate("greycloaks_wolf_master", 7, Grade.PRISTINE, it, armored) }
+        assertNeverDrops("A stronger draught", rates)
+        assertTrue("it should matter: $rates", rates.last() > rates.first() + 5f)
+    }
+
+    /** What everyone ate, in the order Warden, Fighter, Keeper, Captain. */
+    private fun winRate(fight: String, vararg dishes: String): Float {
+        val data = findFight(realData, "greycloaks_$fight")
+        val food = listOf("warden", "fighter", "keeper", "captain").zip(dishes.toList()).associate { (role, dish) -> role to Meal(dish, Grade.FINE) }
+        return runMany(prepare(realData, FightSetup(data.id, data.recLevel, food)), FIGHTS, seed = 0).winPct
+    }
+
+    private val fightsHard = arrayOf("ploughmans_plate", "hedgerow_hand_pie", "brookcress_bannock", "ploughmans_plate")
+    private val stewForAll = Array(4) { "goodmans_stew" }
+
+    @Test
+    fun `each type of fight wants a different meal plan`() {
+        // The design's targets with Fine food: the right plan wins about 70%, a wrong one under 25%.
+        val right = 65f..82f
+        val wrong = 0f..25f
+        fun check(fight: String, plan: Array<String>, expected: ClosedFloatingPointRange<Float>) =
+            winRate(fight, *plan).let { assertTrue("$fight won $it, expected $expected", it in expected) }
+        check("neekerbreekers", stewForAll, right)
+        check("neekerbreekers", fightsHard, wrong)
+        check("wolf_master", fightsHard, right)
+        check("wolf_master", stewForAll, wrong)
+        check("barrow_wight", fightsHard, right)
+        check("barrow_wight", stewForAll, wrong)
+        check("wolves", fightsHard, right)
+        check("wolves", stewForAll, wrong)
+    }
 
     @Test
     fun `over a fight the Keeper and Captain do about 75 to the Fighter's 100, and the Warden 35`() {

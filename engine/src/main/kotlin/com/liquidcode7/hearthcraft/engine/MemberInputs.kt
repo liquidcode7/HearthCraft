@@ -58,6 +58,7 @@ fun memberInput(
         fate             = stats.fate,
         baseHealth       = member.baseHealth.toFloat(),
         draughtPotency   = draughtPotency,
-        recoveryBuffMult = recoveryBuffMult
+        recoveryBuffMult = recoveryBuffMult,
+        unfedVitality    = stats.vitality
     )
 }

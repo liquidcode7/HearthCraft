@@ -28,7 +28,7 @@ data class Stage(
     val type: String,           // "attrition" | "survival"
     val objective: FightType,
     val durationSec: Int,
-    val resolve: Int = 0,
+    val resolve: Int = 0,              // the enemy's health. A Hold has none, because it can't be beaten
     val drain: Float,
     val spike: Float,
     val spikeIntervalSec: Int,
@@ -67,5 +67,6 @@ data class Encounter(
     val enemyCategory: String? = null, // "orc"|"dragon"|"shadow"|"wraith"|"nature"|null — bane-affinity target, inert until weapons exist (master-design.md §6.9)
     val grimoireDrops: List<String> = emptyList(),
     val grievousWoundSpecs: List<GrievousWoundSpec> = emptyList(), // wound infliction config
+    val parked: Boolean = false,                // kept for a later zone, and hidden from the player
     val stages: List<Stage>
 )

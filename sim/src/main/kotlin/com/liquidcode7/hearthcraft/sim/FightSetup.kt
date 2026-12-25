@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.sim
 
 import com.liquidcode7.hearthcraft.data.model.COMBAT_MAX_LEVEL
 import com.liquidcode7.hearthcraft.data.model.Encounter
+import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.GrievousWoundSpec
 import com.liquidcode7.hearthcraft.data.model.Recipe
@@ -98,7 +99,7 @@ private fun changed(stage: Stage, changes: EnemyChanges): Stage {
         breaksAtPct = changes.breaksAtPct ?: stage.breaksAtPct,
         durationSec = changes.durationSec ?: stage.durationSec
     )
-    check(result.resolve > 0) { "The enemy's health has to be above 0." }
+    check(result.resolve > 0 || result.objective == FightType.HOLD) { "The enemy's health has to be above 0." }
     check(result.drain.isFinite() && result.drain >= 0f) { "The drain can't be below 0." }
     check(result.spike.isFinite() && result.spike >= 0f) { "The size of the hits can't be below 0." }
     check(result.spikeIntervalSec > 0) { "The time between hits has to be at least 1 second." }

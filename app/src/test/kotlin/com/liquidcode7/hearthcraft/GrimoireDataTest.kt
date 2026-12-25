@@ -45,7 +45,7 @@ class GrimoireDataTest {
         val raw = javaClass.classLoader!!.getResourceAsStream("data/encounters.json")!!
             .bufferedReader().readText()
         val rhIdx = raw.indexOf("greycloaks_rhudaur_men")
-        val snippet = raw.substring(rhIdx, rhIdx + 200)
+        val snippet = raw.substring(rhIdx, rhIdx + 250)
         assertTrue("recLevel should be 9 for rhudaur_men", snippet.contains("\"recLevel\": 9") || snippet.contains("\"recLevel\":9"))
     }
 }

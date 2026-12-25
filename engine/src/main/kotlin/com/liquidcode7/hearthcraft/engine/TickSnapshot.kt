@@ -13,7 +13,7 @@ data class TickSnapshot(
     val cumDamage: Map<String, Float> = emptyMap(),   // memberId → cumulative damage dealt as of this tick
     val cumHeal: Map<String, Float> = emptyMap(),     // memberId → cumulative healing delivered as of this tick (Keeper and/or Captain, non-zero)
     val wounds: Map<String, Int> = emptyMap(),        // memberId → times knocked down so far, only those who have been
-    val memberReserve: Map<String, Float> = emptyMap(), // memberId → current shield/reserve amount at this tick
+    val light: Float = 0f,                    // how much of the Keeper's light is left, 0 to 1
     val streakActive: Set<String> = emptySet(),       // member ids currently inside a streak (1.5x DPS/heal) window
     val hotTargets: Set<String> = emptySet(),         // member ids currently receiving a Keeper heal-over-time, and/or briefly flashing after Captain's instant burst heal (see Black Arrow/Grace flash precedent)
     val keeperHealing: Boolean = false,               // true if the Keeper's last-resolved action this tick was healing, not DPS

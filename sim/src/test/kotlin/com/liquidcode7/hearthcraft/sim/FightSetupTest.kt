@@ -49,7 +49,7 @@ class FightSetupTest {
         val stage = prepare(realData, wolves.copy(changes = EnemyChanges(resolve = 100, physMitPct = 50f))).stage
         assertEquals(100, stage.resolve)
         assertEquals(50f, stage.physMitPct, 0f)
-        assertEquals(3f, stage.drain, 0f)
+        assertEquals(findFight(realData, wolves.fightId).stages.first().drain, stage.drain, 0f)
     }
 
     @Test

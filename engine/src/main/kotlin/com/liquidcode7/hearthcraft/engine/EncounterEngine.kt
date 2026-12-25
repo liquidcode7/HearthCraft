@@ -9,10 +9,8 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 
 private const val PEN_SCALE    = 80f
-private const val RESCUE_CAP   = 5
 private const val WARD_CAP     = 3
 const val GRIEVOUS_WOUNDS      = 5       // knocked down this many times, and they are out for the rest of the fight
-private const val SHIELD_CAP_MUL = 10f   // shield cap = vitality × SHIELD_CAP_MUL — scales with Vitality like morale, so it stays meaningful at high level rather than a flat cap trivialized by growth
 // Toughness, dodge and presence all follow stat / (stat + this number), so they start near
 // zero, keep growing, and can never reach 100%. A bigger number means a weaker effect.
 private const val TOUGHNESS_SCALE = 60f    // 5 Might takes about 8% off a hit
@@ -23,6 +21,11 @@ private const val HEALTH_PER_VITALITY = 32f
 private const val JITTER       = 0.10f
 private const val SHADOW_FLOOR = 0.55f   // used when shadow encounters are added (V2)
 private const val SHADOW_RATE  = 0.0011f // per-tick stat drain per point of shadow severity (V2)
+
+// The Light of the Eldar. The Keeper heals by giving of his own light, and it doesn't come back.
+private const val LIGHT_PER_VITALITY = 200f    // about as much as the whole band's health
+private const val LIGHT_FROM_FOOD    = 1f / 3f // how much of a Vitality meal reaches his light. More, and stew is his only good meal
+private const val PICK_UP_LIGHT      = 0.10f   // share of his starting light to get a fallen friend up
 
 // Keeper healing constants
 private const val HOT_DURATION    = 8      // ticks per HoT application
@@ -36,7 +39,7 @@ private const val GROUP_HEAL_MUL  = 1.5f   // groupHeal per member = keeper.will
 // The Captain's healing: one small burst on whoever is worst off, on top of his fighting.
 // Deliberately smaller and rarer than the Keeper's.
 private const val CAPTAIN_HEAL_INTERVAL    = 12    // ticks between casts
-private const val CAPTAIN_HEAL_MUL         = 4.0f  // heal = captain.will × this. At the start, about an eighth of someone's health
+private const val CAPTAIN_HEAL_MUL         = 1.0f  // heal = captain.will × this. Small, so it can't make up for the Keeper running out
 private const val CAPTAIN_HEAL_FLASH_TICKS = 5     // ticks the heal badge stays visible after the instant burst (mirrors BLACK_ARROW_FLASH_TICKS/GRACE_FLASH_TICKS — same "one-shot effect, no natural window" precedent)
 
 // Streak constants
@@ -84,7 +87,8 @@ data class MemberInput(
     val fate: Float,
     val baseHealth: Float = BASE_HEALTH, // health before Vitality adds to it
     val draughtPotency: Float = 0f,
-    val recoveryBuffMult: Float = 1.0f  // post-recovery incoming heal multiplier; 1.0 = no buff
+    val recoveryBuffMult: Float = 1.0f, // post-recovery incoming heal multiplier; 1.0 = no buff
+    val unfedVitality: Float = vitality // before food. Most of the Keeper's light comes from this
 )
 
 data class EncounterResult(
@@ -140,7 +144,6 @@ object EncounterEngine {
             val input: MemberInput,
             var hp: Float = morale(input),
             val maxHp: Float = morale(input),
-            var reserve: Float = 0f,
             var wounds: Int = 0,
             var grievous: Boolean = false,
             val recoveryBuffMult: Float = input.recoveryBuffMult
@@ -148,7 +151,7 @@ object EncounterEngine {
 
         // Local helpers that operate on the inner MS class
         fun wouldDown(m: MS, damage: Float): Boolean =
-            (m.hp - max(0f, damage - m.reserve)) <= 0f
+            m.hp - damage <= 0f
 
         // newlyGrievousThisTick is populated by applyDamage whenever a member crosses
         // the grievous threshold — Hands of Healing's reactive trigger reads this list.
@@ -158,15 +161,11 @@ object EncounterEngine {
         // invulnerable is true only for the Warden while Horn of Gondor's window is
         // active — his HP floors at 1 instead of going down or wounding him.
         fun applyDamage(m: MS, damage: Float, invulnerable: Boolean = false) {
-            val absorbedByReserve = min(m.reserve, damage)
-            m.reserve -= absorbedByReserve
-            val remainder = damage - absorbedByReserve
-            if (remainder > 0f && m.hp > 0f) {
-                val wasAbove = m.hp > 0f
-                m.hp -= remainder
+            if (damage > 0f && m.hp > 0f) {
+                m.hp -= damage
                 if (invulnerable && m.hp < 1f) {
                     m.hp = 1f
-                } else if (wasAbove && m.hp <= 0f) {
+                } else if (m.hp <= 0f) {
                     m.wounds++
                     if (m.wounds >= GRIEVOUS_WOUNDS && !m.grievous) {
                         m.grievous = true
@@ -176,21 +175,11 @@ object EncounterEngine {
             }
         }
 
-        // Heals a member for `amount`. Any portion that would overheal past maxHp
-        // converts into reserve (a passive shield, capped per-member by their own
-        // Vitality) instead of being wasted — this is what lets HoTs/group-heal
-        // generate real defensive value on an already-topped-off target, rather
-        // than only mattering when someone is actively low. Returns the total
-        // value delivered (heal + shield granted), for the recap UI's healing
-        // accumulator.
+        /** Heals up to full, and returns how much that was. */
         fun applyHeal(m: MS, amount: Float): Float {
-            val toHp = min(m.maxHp - m.hp, amount)
-            m.hp += toHp
-            val overheal = amount - toHp
-            val shieldCap = m.input.vitality * SHIELD_CAP_MUL
-            val toReserve = min(shieldCap - m.reserve, max(0f, overheal))
-            m.reserve += toReserve
-            return toHp + toReserve
+            val given = min(m.maxHp - m.hp, amount)
+            m.hp += given
+            return given
         }
 
         val party = members.map { MS(it) }.toMutableList()
@@ -228,6 +217,18 @@ object EncounterEngine {
 
         // What the others' damage is multiplied by. It stops the moment he falls.
         fun presence(): Float = if (captain != null && captain in standing()) 1f + presenceBonus(captain.input) else 1f
+
+        val lightAtStart = keeper?.input?.let {
+            LIGHT_PER_VITALITY * (it.unfedVitality + LIGHT_FROM_FOOD * (it.vitality - it.unfedVitality))
+        } ?: 0f
+        var light = lightAtStart
+
+        /** The Keeper heals someone, and it takes that much of his light. Someone well rested gets more from the same light. */
+        fun giveLight(m: MS, amount: Float): Float {
+            val healed = applyHeal(m, min(amount, light) * m.recoveryBuffMult)
+            light -= healed / m.recoveryBuffMult
+            return healed
+        }
 
         // Keeper HoT state — two independent slots
         data class HoT(val targetId: String, var ticksLeft: Int, val healPerTick: Float)
@@ -275,7 +276,7 @@ object EncounterEngine {
             cumDamage = damageAcc.toMap(),
             cumHeal = healingAcc.toMap(),
             wounds = party.filter { it.wounds > 0 }.associate { it.input.id to it.wounds },
-            memberReserve = party.associate { it.input.id to it.reserve },
+            light = if (lightAtStart > 0f) light / lightAtStart else 0f,
             streakActive = party.filter { (streaks[it.input.id]?.active ?: 0) > 0 }.map { it.input.id }.toSet(),
             hotTargets = setOfNotNull(hot1?.targetId, hot2?.targetId, if (captainHealFlashTicks > 0) captainHealFlashTargetId else null),
             keeperHealing = keeperHealingThisTick,
@@ -325,7 +326,7 @@ object EncounterEngine {
                 for (hot in listOfNotNull(hot1, hot2)) {
                     val target = party.find { it.input.id == hot.targetId }
                     if (target != null && !target.grievous && target.hp > 0) {
-                        val delivered = applyHeal(target, hot.healPerTick * healMult * target.recoveryBuffMult)
+                        val delivered = giveLight(target, hot.healPerTick * healMult)
                         healingAcc[keeper.input.id] = (healingAcc[keeper.input.id] ?: 0f) + delivered
                     }
                     hot.ticksLeft--
@@ -453,11 +454,13 @@ object EncounterEngine {
             }
 
             // ── Keeper rescue ─────────────────────────────────────────────────
-            if (keeper != null && !keeper.grievous && keeper.hp > 0 && rescues < RESCUE_CAP) {
+            if (keeper != null && !keeper.grievous && keeper.hp > 0 && light >= lightAtStart * PICK_UP_LIGHT) {
                 val downed = active().filter { it.hp <= 0 && it.input.id != keeper.input.id }
                 if (downed.isNotEmpty()) {
                     val rescued = downed.first()
-                    rescued.hp = (40f + keeper.input.will * 4f) * rescued.recoveryBuffMult
+                    val taken = lightAtStart * PICK_UP_LIGHT
+                    rescued.hp = min(taken, 40f + keeper.input.will * 4f) * rescued.recoveryBuffMult
+                    light -= taken
                     rescues++
                 }
             }
@@ -502,7 +505,9 @@ object EncounterEngine {
                     val avgDps = if (t > 0) damageAcc.values.sum() / t else 0f
                     val timeRemaining = stage.durationSec - t
                     val timeToKill = if (avgDps > 0f) (boss - beatenAt) / avgDps else Float.MAX_VALUE
-                    if (timeToKill > timeRemaining) {
+                    // Nothing kills what can't be beaten, so in a Hold it waits until the band is in trouble.
+                    val losing = if (holding) isCrisis else timeToKill > timeRemaining
+                    if (losing) {
                         val rise = min(BLACK_ARROW_CAP, max(0f, elapsedFrac - BLACK_ARROW_GATE) * BLACK_ARROW_CAP * 2.5f)
                         val chance = rise + dawnInspBoost
                         if (rng.nextFloat() < chance) {
@@ -562,11 +567,11 @@ object EncounterEngine {
 
                 val actionTaken: Boolean
                 when {
-                    groupHealTimer <= 0 -> {
+                    groupHealTimer <= 0 && light > 0f && standing().any { it.hp < it.maxHp } -> {
                         val groupHeal = keeper.input.will * GROUP_HEAL_MUL * healMult
                         var totalGroupHeal = 0f
                         standing().forEach { m ->
-                            totalGroupHeal += applyHeal(m, groupHeal * m.recoveryBuffMult)
+                            totalGroupHeal += giveLight(m, groupHeal)
                         }
                         healingAcc[keeper.input.id] = (healingAcc[keeper.input.id] ?: 0f) + totalGroupHeal
                         groupHealTimer = GROUP_HEAL_IV
@@ -577,17 +582,17 @@ object EncounterEngine {
                         val triageTarget = standing()
                             .filter { it.input.id != keeper.input.id }
                             .firstOrNull { it.hp < TRIAGE_HP * it.maxHp }
-                        if (triageTarget != null && triageCooldown == 0) {
-                            val delivered = applyHeal(triageTarget, keeper.input.will * TRIAGE_MUL * healMult * triageTarget.recoveryBuffMult)
+                        if (triageTarget != null && triageCooldown == 0 && light > 0f) {
+                            val delivered = giveLight(triageTarget, keeper.input.will * TRIAGE_MUL * healMult)
                             healingAcc[keeper.input.id] = (healingAcc[keeper.input.id] ?: 0f) + delivered
                             triageCooldown = TRIAGE_COOLDOWN
                             actionTaken = true
                             keeperHealTicksCount++
                         } else {
-                            if (hot1 == null || hot2 == null) {
+                            if (light > 0f && (hot1 == null || hot2 == null)) {
                                 val covered = setOfNotNull(hot1?.targetId, hot2?.targetId)
                                 val hotTarget = standing()
-                                    .filter { it.input.id !in covered }
+                                    .filter { it.input.id !in covered && it.hp < it.maxHp }
                                     .minByOrNull { it.hp / it.maxHp }
                                 if (hotTarget != null) {
                                     val h = HoT(hotTarget.input.id, HOT_DURATION, healPerTick)
@@ -674,7 +679,7 @@ object EncounterEngine {
     // with the Fighter at 100: Keeper 75 (after the time he spends healing), Captain 75, Warden 35.
     private const val WARDEN_COEF  = 1.3f
     private const val FIGHTER_COEF = 3.73f
-    private const val KEEPER_COEF  = 3.5f
+    private const val KEEPER_COEF  = 3.05f
     private const val CAPTAIN_COEF = 2.0f   // counted for both Might and Will, so his damage is half and half
 
     internal fun rawDps(m: MemberInput): Float = when (m.role) {

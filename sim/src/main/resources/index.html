@@ -42,7 +42,6 @@
   #problem{background:#f0d2cd;border:1px solid var(--bad);color:#6d2117;padding:10px 13px;border-radius:4px;margin-bottom:14px}
   .track{position:relative;height:18px;background:var(--bar);border-radius:3px;overflow:hidden}
   .fill{height:100%;background:var(--color,var(--good))}
-  .shield{position:absolute;left:0;bottom:0;height:6px;background:#d6e6f5;border-top:1px solid var(--ink)}
   .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
   .fighter-card.down{opacity:.55}
   .status{min-height:21px;font-size:14px;color:var(--soft)}
@@ -272,7 +271,7 @@ const watch = () => busy(async () => {
   $('cards').replaceChildren(...Object.keys(replay.maxHp).map(id => {
     const card = el('div', {className: 'panel fighter-card', id: 'card_' + id}, el('div', {className: 'body'},
       el('div', {className: 'row'}, el('strong', {textContent: person(id).name}), el('span', {id: 'hp_' + id})),
-      el('div', {className: 'track'}, el('div', {className: 'fill', id: 'bar_' + id}), el('div', {className: 'shield', id: 'shield_' + id})),
+      el('div', {className: 'track'}, el('div', {className: 'fill', id: 'bar_' + id})),
       el('p', {className: 'status', id: 'status_' + id}),
       el('p', {className: 'note', id: 'done_' + id})));
     card.style.setProperty('--color', `var(--${person(id).role})`);
@@ -299,19 +298,19 @@ function drawTick() {
   $('scrub').value = at;
   $('clock').textContent = `${clock(t.tick)} of ${clock(replay.durationSec)}`;
   $('enemyhp').textContent = replay.type === 'hold' ? "Can't be beaten. Hold out." : `${whole(t.bossResolve)} of ${whole(replay.resolve)}`;
-  $('enemybar').style.width = 100 * t.bossResolve / replay.resolve + '%';
+  $('enemybar').style.width = (replay.type === 'hold' ? 100 : 100 * t.bossResolve / replay.resolve) + '%';
   const now = [t.hornActive && INSPIRATIONS.horn, t.dawnActive && INSPIRATIONS.dawn, t.blackArrowFlash && INSPIRATIONS.blackArrow, t.graceFlash && INSPIRATIONS.grace].filter(Boolean);
   const ending = {VICTORY: 'Won', STALEMATE: 'Ran out of time', DEFEAT: 'Lost'}[replay.outcome];
   $('fightstatus').textContent = over ? `${ending} at ${clock(replay.endedAtSec)}.` : now.join(', ');
   for (const [id, max] of Object.entries(replay.maxHp)) {
-    const hp = t.memberHp[id], shield = t.memberReserve[id] ?? 0, down = hp <= 0;
+    const hp = t.memberHp[id], down = hp <= 0;
     $('card_' + id).classList.toggle('down', down);
-    $('hp_' + id).textContent = `${whole(hp)} of ${whole(max)}` + (shield >= 1 ? `, shield ${whole(shield)}` : '');
+    $('hp_' + id).textContent = `${whole(hp)} of ${whole(max)}`;
     $('bar_' + id).style.width = 100 * hp / max + '%';
-    $('shield_' + id).style.width = Math.min(100, 100 * shield / max) + '%';
     const wounds = replay.wounds[id];
     $('status_' + id).textContent = over ? `${wounds} wound${wounds === 1 ? '' : 's'}` : down ? 'Down' :
-      [t.streakActive.includes(id) && 'On a streak', t.hotTargets.includes(id) && 'Being healed'].filter(Boolean).join(', ');
+      [t.streakActive.includes(id) && 'On a streak', t.hotTargets.includes(id) && 'Being healed',
+       person(id).role === 'keeper' && `Light left ${whole(100 * t.light)}%`].filter(Boolean).join(', ');
     $('done_' + id).textContent = `Damage ${whole(t.cumDamage[id] ?? 0)}, healing ${whole(t.cumHeal[id] ?? 0)}`;
   }
 }
