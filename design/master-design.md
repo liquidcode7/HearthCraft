@@ -162,7 +162,7 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 **[PROPOSED]**
 - **Even stats:** equal starting Might and Will, growing at the same rate.
 - **Presence:** while he is standing, the other three hit harder (start at 15%) and resist dread better. It is always on. Might makes it stronger.
-- **Losing him is nearly always the end (Wes, 25 December 2026).** He is the heart of the fight. Without him the others lose heart: they hit 30% softer and everything hurts them 25% more. It's the same whether he falls or stayed home, and it lifts if he gets back up.
+- **Losing him is nearly always the end (Wes, 25 December 2026).** He is the heart of the fight. Without him the others lose heart: they hit 30% softer and everything hurts them 25% more. It's the same whether he falls or stayed home, and it lifts if he gets back up. If he and someone else are down together, the Keeper gets him up first.
 - **When he falls, his presence stops at once,** and the fight screen and battle report say so. The report also shows how much his presence added.
 - **Healing:** every so often he goes to whoever is worst off. If they have an ailment, he lifts it for a while. If nobody has one, he gives a small heal instead. More Will makes both stronger. He helps one person at a time, so draughts still matter. Build this from his existing heal, which fires every 12 ticks. (In the game now: only the small heal, 4 health per point of Will. Lifting ailments and resisting dread wait for Phase 6.)
 - **The Keeper heals wounds. The Captain lifts ailments.** Keep those jobs separate.

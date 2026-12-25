@@ -470,7 +470,7 @@ object EncounterEngine {
             if (keeper != null && !keeper.grievous && keeper.hp > 0 && light >= lightAtStart * PICK_UP_LIGHT) {
                 val downed = active().filter { it.hp <= 0 && it.input.id != keeper.input.id }
                 if (downed.isNotEmpty()) {
-                    val rescued = downed.first()
+                    val rescued = downed.find { it === captain } ?: downed.first()   // everyone is lost without him
                     val taken = lightAtStart * PICK_UP_LIGHT
                     rescued.hp = min(taken, 40f + keeper.input.will * 4f) * rescued.recoveryBuffMult
                     light -= taken

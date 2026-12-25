@@ -67,4 +67,17 @@ class LightTest {
         val fight = fights.first { it.rescuesUsed > 0 }
         assertTrue(fight.snapshots.last().light <= 1f - 0.1f * fight.rescuesUsed + 0.001f)
     }
+
+    @Test
+    fun `when the Captain and someone else fall together, he gets the Captain up first`() {
+        // The same health and a steady drain, so both go down in the same second.
+        val frail = friend(vitality = 1f)
+        val fight = EncounterEngine.resolve(
+            stage(drain = 100f), listOf(frail, keeper(vitality = 60f, will = 0f), captain.copy(vitality = 1f)), 1L
+        ).snapshots
+        val fell = fight.first { it.wounds.isNotEmpty() }
+        assertEquals(setOf("warden", "captain"), fell.wounds.keys)
+        assertTrue("the Captain is up", fell.memberHp.getValue("captain") > 0f)
+        assertEquals("the other waits", 0f, fell.memberHp.getValue("warden"), 0f)
+    }
 }

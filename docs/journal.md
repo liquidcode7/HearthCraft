@@ -62,6 +62,7 @@
 - The goblins and Rhudaur Men are hidden until the Lone-lands. They were built around endless healing.
 - In a Hold, Black Arrow waits until the band is in trouble. It still goes off in most of the ones that are won. Phase 6b replaces its rule.
 - **Decided by Wes:** losing Aldric is mostly a death sentence, because he's the heart of the combat. Without him the others hit 30% softer and are hurt 25% more. Before this, a band that lost him still won 27% to 55% of the time.
+- **Decided by Wes:** the Keeper gets the Captain up before anyone else. It rarely comes up yet: in 1,000 runs of each Bree-land fight with the right plan and Fine food, the Keeper's light was always gone by the time the Captain fell, so nobody could be picked up and no win rate moved.
 - Going short-handed: the wounded stay home and the rest can go, after a warning. It used to block the whole band until everyone healed. A smaller band draws an eighth fewer hits for each person missing. Taking the full share off made it pay to leave Borin at home.
 - "Watch again" on the battle report replays the fight.
 - Fixed: the Captain's bar drew too little of his magic damage.
