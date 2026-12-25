@@ -60,11 +60,11 @@ class BandRepository @Inject constructor(
         hohSessionDao.delete(memberId)
     }
 
-    // Clears the pending recovery buff for all members of a band after an encounter.
+    // Clears the pending recovery buff for everyone who was in the fight.
     // The buff is one-shot — it fires on the first mission after HoH recovery and is
     // then consumed regardless of encounter outcome.
-    suspend fun consumeRecoveryBuffs(bandId: String) {
-        aliveMemberIds(bandId).forEach { id ->
+    suspend fun consumeRecoveryBuffs(memberIds: Set<String>) {
+        memberIds.forEach { id ->
             val state = dao.get(id) ?: return@forEach
             if (state.recoveryBuffPending) dao.consumeRecoveryBuff(id)
         }
@@ -100,9 +100,10 @@ class BandRepository @Inject constructor(
     suspend fun memberInputsForBand(
         bandId: String,
         draughtPotency: Float,
-        memberFood: Map<String, PreparedFoodDetail?>   // memberId → food detail (null = no food)
+        memberFood: Map<String, PreparedFoodDetail?>,  // memberId → food detail (null = no food)
+        going: Set<String>                             // memberIds. Everyone else stays home
     ): List<MemberInput> {
-        return partyOrder(membersOf(bandId)).map { member ->
+        return partyOrder(membersOf(bandId)).filter { it.id in going }.map { member ->
             val state = dao.get(member.id)
             memberInput(
                 member           = member,

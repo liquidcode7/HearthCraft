@@ -59,7 +59,7 @@ class EncounterWorker @AssistedInject constructor(
         sessions.finishEncounter(bandId, id.toString()) {
             news = applyOutcome(bandId, encounter, result)
             // Recovery buffs fire once, on the first mission after treatment, whatever the outcome.
-            band.consumeRecoveryBuffs(bandId)
+            band.consumeRecoveryBuffs(result.wounds.keys)
         }
         news?.let { (title, text) -> notify(title, text) }
         return Result.success()
@@ -81,7 +81,9 @@ class EncounterWorker @AssistedInject constructor(
         // the seed is fixed so a repeat gives the same wound types, and the report still
         // decides the outcome.
         val stage = encounter.stages.firstOrNull()
-        val members = band.memberInputsForBand(bandId, inputData.getFloat(KEY_DRAUGHT_POTENCY, 0f), emptyMap())
+        // The report lists everyone who went. Someone at home may have recovered since.
+        val went = report?.let { parseWounds(it.woundsJson).keys } ?: band.aliveMemberIds(bandId).toSet()
+        val members = band.memberInputsForBand(bandId, inputData.getFloat(KEY_DRAUGHT_POTENCY, 0f), emptyMap(), went)
         val rerun = if (stage == null || members.isEmpty()) null else EncounterEngine.resolve(
             stage, members,
             seed = report?.encounterId?.hashCode()?.toLong() ?: Random.nextLong(),

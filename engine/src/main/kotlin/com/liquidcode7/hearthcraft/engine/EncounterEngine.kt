@@ -8,6 +8,8 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
+private const val FULL_BAND    = 4
+private const val FEWER_HITS_EACH = 0.125f // how much of the attack goes elsewhere for each person missing. Double this, and leaving the Warden home pays
 private const val PEN_SCALE    = 80f
 private const val WARD_CAP     = 3
 const val GRIEVOUS_WOUNDS      = 5       // knocked down this many times, and they are out for the rest of the fight
@@ -15,6 +17,10 @@ const val GRIEVOUS_WOUNDS      = 5       // knocked down this many times, and th
 // zero, keep growing, and can never reach 100%. A bigger number means a weaker effect.
 private const val TOUGHNESS_SCALE = 60f    // 5 Might takes about 8% off a hit
 private const val DODGE_SCALE     = 30f    // 5 Agility avoids about 1 hit in 7
+// Without the Captain, the others lose heart. Strong enough that losing him usually loses the
+// fight, and not so strong that it always does.
+private const val LOST_HEART_DAMAGE = 0.7f  // the others hit this much as hard
+private const val LOST_HEART_HURT   = 1.25f // and everything hurts them this much more
 private const val PRESENCE_SCALE  = 22.7f  // the Captain's starting 4 Might lifts the others by 15%
 private const val BASE_HEALTH     = 30f
 private const val HEALTH_PER_VITALITY = 32f
@@ -207,7 +213,11 @@ object EncounterEngine {
         var keeperHealTicksCount = 0
         var keeperDpsTicksCount  = 0
         val snapshots = mutableListOf<TickSnapshot>()
-        var nextSpike = (stage.spikeIntervalSec * rng.nextDouble(0.5, 1.5)).toFloat()
+        // A smaller band draws somewhat fewer attackers. Not few enough to make up for whoever is
+        // missing, or it would pay to leave someone at home.
+        val missing = (FULL_BAND - party.size).coerceAtLeast(0)
+        val hitEvery = stage.spikeIntervalSec / (1f - missing * FEWER_HITS_EACH)
+        var nextSpike = (hitEvery * rng.nextDouble(0.5, 1.5)).toFloat()
         var nextSiphon = if (stage.siphonIntervalSec > 0)
             (stage.siphonIntervalSec * rng.nextDouble(0.5, 1.5)).toFloat() else Float.MAX_VALUE
         val warden = party.find { it.input.role == "warden" }
@@ -215,8 +225,11 @@ object EncounterEngine {
         val fighter = party.find { it.input.role == "fighter" }
         val captain = party.find { it.input.role == "captain" }
 
-        // What the others' damage is multiplied by. It stops the moment he falls.
-        fun presence(): Float = if (captain != null && captain in standing()) 1f + presenceBonus(captain.input) else 1f
+        // What the others' damage is multiplied by. The moment he falls they lose heart, and they
+        // never had it if he stayed home.
+        fun captainStands() = captain != null && captain in standing()
+        fun presence(): Float = if (captainStands()) 1f + presenceBonus(captain!!.input) else LOST_HEART_DAMAGE
+        fun hurtMore(): Float = if (captainStands()) 1f else LOST_HEART_HURT
 
         val lightAtStart = keeper?.input?.let {
             LIGHT_PER_VITALITY * (it.unfedVitality + LIGHT_FROM_FOOD * (it.vitality - it.unfedVitality))
@@ -383,7 +396,7 @@ object EncounterEngine {
                 val physFrac = physicalFraction(m.input)
                 val dmg = raw * physFrac * (1f - effArmor) + raw * (1f - physFrac)
                 nonKeeperDps += dmg
-                presenceDamage += dmg - dmg / lift
+                if (lift > 1f) presenceDamage += dmg - dmg / lift
                 damageAcc[m.input.id] = (damageAcc[m.input.id] ?: 0f) + dmg
             }
             hurt(nonKeeperDps)
@@ -396,7 +409,7 @@ object EncounterEngine {
             // Each member always soaks drain/4. Losing a member never increases
             // pressure on survivors — the cascade was removed by design.
             val growth = 1f + stage.growthPctPerMin / 100f * (t / 60f)
-            val drainPerMember = stage.drain * growth / 4f
+            val drainPerMember = stage.drain * growth * hurtMore() / FULL_BAND
             for (m in standing()) {
                 applyDamage(m, drainPerMember, invulnerable = (hornWindow > 0 && m === warden))
             }
@@ -424,7 +437,7 @@ object EncounterEngine {
 
             // ── Spike ─────────────────────────────────────────────────────────
             if (t >= nextSpike) {
-                val spikeRoll = stage.spike * growth * rng.nextFloat(0.7f, 1.3f)
+                val spikeRoll = stage.spike * growth * hurtMore() * rng.nextFloat(0.7f, 1.3f)
                 val hornActive = hornWindow > 0 && warden != null && !warden.grievous && warden.hp > 0
                 if (hornActive) {
                     // Horn of Gondor: every spike redirects to the Warden regardless of
@@ -450,7 +463,7 @@ object EncounterEngine {
                         }
                     }
                 }
-                nextSpike = t + (stage.spikeIntervalSec * rng.nextDouble(0.5, 1.5)).toFloat()
+                nextSpike = t + (hitEvery * rng.nextDouble(0.5, 1.5)).toFloat()
             }
 
             // ── Keeper rescue ─────────────────────────────────────────────────
@@ -611,7 +624,7 @@ object EncounterEngine {
                 if (!actionTaken) {
                     val lift = presence()
                     val keeperDmg = rawDps(keeper.input) * healMult * dawnDpsMult * jMul * lift
-                    presenceDamage += keeperDmg - keeperDmg / lift
+                    if (lift > 1f) presenceDamage += keeperDmg - keeperDmg / lift
                     hurt(keeperDmg)
                     damageAcc[keeper.input.id] = (damageAcc[keeper.input.id] ?: 0f) + keeperDmg
                     keeperDpsTicksCount++

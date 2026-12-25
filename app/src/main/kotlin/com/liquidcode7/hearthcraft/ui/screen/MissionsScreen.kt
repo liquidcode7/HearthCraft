@@ -65,8 +65,7 @@ fun MissionsScreen(
     val activeEncounterSession by bandViewModel.activeEncounterSession.collectAsState()
     val combatReport by bandViewModel.combatReport.collectAsState()
     val encounterTicks by bandViewModel.encounterTicks.collectAsState()
-    val allAliveProvisioned by bandViewModel.allAliveProvisioned.collectAsState()
-    val allAliveHealthy by bandViewModel.allAliveHealthy.collectAsState()
+    val everyoneGoingIsFed by bandViewModel.everyoneGoingIsFed.collectAsState()
     val members by bandViewModel.members.collectAsState()
     val oddsLabel by bandViewModel.oddsLabel.collectAsState()
 
@@ -156,7 +155,7 @@ fun MissionsScreen(
                     onDismiss = { pickingFor = null }
                 )
             }
-            members.filter { it.isAlive }.forEach { member ->
+            members.filter { it.isFit }.forEach { member ->
                 val food = memberFood[member.memberId]
                 Card(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                     Row(
@@ -212,7 +211,7 @@ fun MissionsScreen(
                 EncounterCard(
                     encounter = enc,
                     isSelected = enc.encounterId == selectedEncounter?.encounterId,
-                    provisioned = allAliveProvisioned,
+                    provisioned = everyoneGoingIsFed,
                     oddsLabel = if (enc.encounterId == selectedEncounter?.encounterId) oddsLabel else null,
                     onClick = { bandViewModel.selectEncounter(enc) }
                 )
@@ -221,7 +220,7 @@ fun MissionsScreen(
         }
 
         // ── Band ready panel ───────────────────────────────────────────────
-        if (unlockedEncounters.isNotEmpty() && members.any { it.isAlive }) {
+        if (unlockedEncounters.isNotEmpty() && members.any { it.isFit }) {
             Spacer(modifier = Modifier.height(16.dp))
             Text("Band Status", style = MaterialTheme.typography.titleSmall)
             Spacer(modifier = Modifier.height(6.dp))
@@ -255,20 +254,17 @@ fun MissionsScreen(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
             }
-            if (!allAliveHealthy) {
-                Text(
-                    "A band member is wounded — wait for recovery.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error
-                )
+            val going = members.filter { it.isFit }
+            shortHandedWarning(members)?.let { warning ->
+                Text(warning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                 Spacer(modifier = Modifier.height(6.dp))
             }
             Button(
                 onClick = { bandViewModel.sendOnEncounter() },
-                enabled = allAliveHealthy,
+                enabled = going.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Send — ${selectedEncounter!!.name}")
+                Text(if (going.size < members.count { it.isAlive }) "Send them short-handed" else "Send — ${selectedEncounter!!.name}")
             }
         } else if (unlockedEncounters.isNotEmpty()) {
             Spacer(modifier = Modifier.height(16.dp))
@@ -367,24 +363,24 @@ private fun BandReadyPanel(
     members: List<BandMemberWithState>,
     memberFood: Map<String, PreparedFoodDetail?>
 ) {
-    val aliveMembersCount = members.count { it.isAlive }
-    val fedCount = members.count { it.isAlive && memberFood[it.memberId] != null }
+    val goingCount = members.count { it.isFit }
+    val fedCount = members.count { it.isFit && memberFood[it.memberId] != null }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = if (fedCount == aliveMembersCount && aliveMembersCount > 0)
+            containerColor = if (fedCount == goingCount && goingCount > 0)
                 MaterialTheme.colorScheme.primaryContainer
             else MaterialTheme.colorScheme.errorContainer
         )
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
-                "Band: $fedCount/$aliveMembersCount provisioned",
+                "Band: $fedCount/$goingCount provisioned",
                 style = MaterialTheme.typography.titleSmall
             )
             Spacer(modifier = Modifier.height(6.dp))
-            members.filter { it.isAlive }.forEach { member ->
+            members.filter { it.isFit }.forEach { member ->
                 val food = memberFood[member.memberId]
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
@@ -583,6 +579,17 @@ private fun CombatReportCard(
     }
 }
 
+/** Who's too hurt to go, and what that means. Null when everyone is going. */
+internal fun shortHandedWarning(members: List<BandMemberWithState>): String? {
+    val (going, home) = members.filter { it.isAlive }.partition { it.isFit }
+    if (home.isEmpty()) return null
+    val names = home.map { it.name }
+    val who = if (names.size == 1) "${names.single()} is" else "${names.dropLast(1).joinToString(", ")} and ${names.last()} are"
+    if (going.isEmpty()) return "$who wounded. Nobody is fit to go until someone recovers."
+    val captainLine = if (home.any { it.role.lowercase() == "captain" }) " Without the Captain they will lose heart, and few come through that." else ""
+    return "$who wounded and will stay home. The others can go, but it will be much harder.$captainLine"
+}
+
 internal fun foundLine(report: CombatReport, ingredientName: (String) -> String): String {
     val name = ingredientName(report.foundId)
     return if (report.foundCutting) "They brought you a $name cutting. You can grow it at home now."
@@ -594,7 +601,7 @@ internal fun presenceLine(report: CombatReport): String? {
     if (report.presenceDamage <= 0f) return null
     val added = "The Captain's presence added ${report.presenceDamage.toInt()} damage to the others."
     if (report.captainDownSec == 0) return added
-    return "$added It stopped while he was down, for ${minutesAndSeconds(report.captainDownSec)}."
+    return "$added He was down for ${minutesAndSeconds(report.captainDownSec)}, and they lost heart."
 }
 
 internal fun buildCombatNarrative(report: CombatReport, totalWounds: Int, type: FightType = FightType.DEFEAT): String {

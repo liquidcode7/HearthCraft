@@ -62,6 +62,20 @@ class FightTypesTest {
     }
 
     @Test
+    fun `a smaller band draws fewer hits, but each person still takes more of them`() {
+        // Nobody dodges, heals or falls, so health lost is just the hits.
+        fun lostEach(size: Int): Double {
+            val people = (1..size).map { MemberInput("p$it", "warden", 0f, 0f, 1000f, 0f, 0f) }
+            return (1L..20L).map { seed ->
+                val r = EncounterEngine.resolve(stage(FightType.DEFEAT, spike = 20f), people, seed)
+                (r.memberMaxHp.values.sum() - r.snapshots.last().memberHp.values.sum()).toDouble()
+            }.average() / size
+        }
+        val (three, four) = lostEach(3) to lostEach(4)
+        assertTrue("$three each for three, $four for four", three > four * 1.05 && three < four * 1.3)
+    }
+
+    @Test
     fun `an enemy that grows hurts more late in the fight than early on`() {
         fun lostBetween(result: EncounterResult, from: Int, to: Int): Float =
             result.snapshots[from].memberHp.values.sum() - result.snapshots[to].memberHp.values.sum()

@@ -76,7 +76,8 @@ class BandViewModel @Inject constructor(
         val encounter: EncounterDetail?,
         val foodMap: Map<String, PreparedFoodDetail?>,
         val draught: Float,
-        val bandId: String?
+        val bandId: String?,
+        val going: Set<String>
     )
 
     private val playerState = player.observe()
@@ -201,15 +202,9 @@ class BandViewModel @Inject constructor(
         .map { it.values.any { food -> food != null } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-    val allAliveProvisioned: StateFlow<Boolean> = combine(members, _memberFood) { memberList, food ->
-        val aliveMembers = memberList.filter { it.isAlive }
-        aliveMembers.isNotEmpty() && aliveMembers.all { food[it.memberId] != null }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    // A wounded member (light, heavy, or grievous) can't be sent on a mission until they recover.
-    val allAliveHealthy: StateFlow<Boolean> = members.map { memberList ->
-        val aliveMembers = memberList.filter { it.isAlive }
-        aliveMembers.isNotEmpty() && aliveMembers.all { it.woundStatus == "healthy" }
+    val everyoneGoingIsFed: StateFlow<Boolean> = combine(members, _memberFood) { memberList, food ->
+        val going = memberList.filter { it.isFit }
+        going.isNotEmpty() && going.all { food[it.memberId] != null }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     private val _selectedEncounter = MutableStateFlow<EncounterDetail?>(null)
@@ -232,17 +227,18 @@ class BandViewModel @Inject constructor(
         val encounter = _selectedEncounter.value ?: return
         val bandId    = activeBandId.value ?: return
         val enc       = encounterRepo.get(encounter.encounterId) ?: return
-        val foodMap   = _memberFood.value
+        val going     = members.value.filter { it.isFit }.map { it.memberId }.toSet()
+        val foodMap   = _memberFood.value.filterKeys { it in going }
         val draught   = _draughtPotency.value
         viewModelScope.launch {
             if (sessions.activeEncounter(bandId) != null) return@launch
-            if (!allAliveHealthy.value) return@launch
             // Pre-compute fight to find actual end time — band may die early.
             val stage = enc.stages.firstOrNull() ?: return@launch
             val members = band.memberInputsForBand(
                 bandId         = bandId,
                 draughtPotency = draught,
-                memberFood     = foodMap
+                memberFood     = foodMap,
+                going          = going
             )
             if (members.isEmpty()) return@launch
             val result = EncounterEngine.resolve(stage, members)
@@ -324,8 +320,8 @@ class BandViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            combine(_selectedEncounter, _memberFood, _draughtPotency, activeBandId) { encounter, foodMap, draught, bandId ->
-                OddsQuery(encounter, foodMap, draught, bandId)
+            combine(_selectedEncounter, _memberFood, _draughtPotency, activeBandId, members) { encounter, foodMap, draught, bandId, band ->
+                OddsQuery(encounter, foodMap, draught, bandId, band.filter { it.isFit }.map { it.memberId }.toSet())
             }.collectLatest { query ->
                 _oddsLabel.value = null
                 val encounter = query.encounter ?: return@collectLatest
@@ -333,7 +329,7 @@ class BandViewModel @Inject constructor(
                 val enc = encounterRepo.get(encounter.encounterId) ?: return@collectLatest
                 val stage = enc.stages.firstOrNull() ?: return@collectLatest
                 val members = withContext(Dispatchers.Default) {
-                    band.memberInputsForBand(bandId, query.draught, query.foodMap)
+                    band.memberInputsForBand(bandId, query.draught, query.foodMap, query.going)
                 }
                 if (members.isEmpty()) return@collectLatest
                 _oddsLabel.value = withContext(Dispatchers.Default) {

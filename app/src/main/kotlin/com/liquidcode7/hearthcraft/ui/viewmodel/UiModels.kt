@@ -58,7 +58,10 @@ data class BandMemberWithState(
     val will: Int = 0,
     val fate: Int = 0,
     val fighterBuild: String = "ranged" // "ranged"|"melee" — only meaningful when role == "fighter", drives which Inspiration name/copy JournalScreen shows
-)
+) {
+    /** Well enough to go on a mission. The wounded stay home until they recover. */
+    val isFit: Boolean get() = isAlive && woundStatus == "healthy"
+}
 
 /** One garden bed. Empty when [cropName] is null. */
 data class BedDetail(

@@ -4,6 +4,7 @@ import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.engine.FIGHT_SPEED
+import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -44,6 +45,28 @@ class MissionsScreenTest {
             "Defeat: bring it down before it overwhelms you. It gets more dangerous the longer it lasts.",
             goalLine(stage(FightType.DEFEAT, growth = 10f))
         )
+    }
+
+    private fun member(name: String, role: String, wounds: String = "healthy") =
+        BandMemberWithState(name.lowercase(), name, "", "", "", role, isAlive = true, woundStatus = wounds)
+
+    @Test
+    fun `the player is warned about who has to stay home`() {
+        val aldric = member("Aldric", "Captain")
+        val mira = member("Mira", "Fighter")
+        val cael = member("Cael", "Keeper")
+        val hurt = "wounded"
+        assertEquals(null, shortHandedWarning(listOf(aldric, mira, cael)))
+        assertEquals(
+            "Mira is wounded and will stay home. The others can go, but it will be much harder.",
+            shortHandedWarning(listOf(aldric, mira.copy(woundStatus = hurt), cael))
+        )
+        assertEquals(
+            "Aldric and Cael are wounded and will stay home. The others can go, but it will be much harder. " +
+                "Without the Captain they will lose heart, and few come through that.",
+            shortHandedWarning(listOf(aldric.copy(woundStatus = hurt), mira, cael.copy(woundStatus = "grievously_wounded")))
+        )
+        assertEquals("Mira is wounded. Nobody is fit to go until someone recovers.", shortHandedWarning(listOf(mira.copy(woundStatus = hurt))))
     }
 
     @Test
@@ -126,7 +149,7 @@ class MissionsScreenTest {
     @Test
     fun `the report says when his presence stopped`() {
         val line = presenceLine(report("DEFEAT", 600).copy(presenceDamage = 900f, captainDownSec = 130 * FIGHT_SPEED))
-        assertEquals("The Captain's presence added 900 damage to the others. It stopped while he was down, for 2m 10s.", line)
+        assertEquals("The Captain's presence added 900 damage to the others. He was down for 2m 10s, and they lost heart.", line)
     }
 
     @Test

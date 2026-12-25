@@ -1,6 +1,8 @@
 package com.liquidcode7.hearthcraft.sim
 
 import com.liquidcode7.hearthcraft.data.model.Grade
+import com.liquidcode7.hearthcraft.engine.EncounterEngine
+import com.liquidcode7.hearthcraft.engine.Outcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -56,6 +58,32 @@ class BalanceTest {
 
     private val fightsHard = arrayOf("ploughmans_plate", "hedgerow_hand_pie", "brookcress_bannock", "ploughmans_plate")
     private val stewForAll = Array(4) { "goodmans_stew" }
+
+    @Test
+    fun `being short-handed never helps, and going without the Captain is nearly always the end`() {
+        fun rate(level: Int, missing: String?, grade: Grade = Grade.FINE): Float {
+            val food = dishFor.keys.filter { it != missing }.associateWith { Meal("goodmans_stew", grade) }
+            val setup = FightSetup("greycloaks_neekerbreekers", level, food, missing = setOfNotNull(missing))
+            return runMany(prepare(realData, setup), FIGHTS, seed = 0).winPct
+        }
+        val everyone = rate(level = 1, missing = null)
+        for (role in dishFor.keys) assertTrue("without the $role", rate(level = 1, missing = role) < everyone - 5f)
+        assertTrue("hopeless at first", rate(level = 1, missing = "captain") < 2f)
+        assertTrue("a slim chance at the very best", rate(level = 10, missing = "captain", Grade.PRISTINE) in 1f..25f)
+    }
+
+    @Test
+    fun `losing the Captain partway through usually loses the fight`() {
+        for (id in listOf("wolves", "wolf_master", "barrow_wight")) {
+            val fight = findFight(realData, "greycloaks_$id")
+            val food = dishFor.mapValues { Meal(it.value, Grade.FINE) }
+            val ready = prepare(realData, FightSetup(fight.id, fight.recLevel, food))
+            val lostHim = (1L..FIGHTS).map { EncounterEngine.resolve(ready.stage, ready.party, it, recordTicks = false) }
+                .filter { it.captainDownSec > 20 }
+            val won = 100f * lostHim.count { it.outcome == Outcome.VICTORY } / lostHim.size
+            assertTrue("$id was still won $won% of ${lostHim.size}", won in 1f..30f)
+        }
+    }
 
     @Test
     fun `each type of fight wants a different meal plan`() {

@@ -10,7 +10,7 @@
 **Phase:** the redesign. Phases 0 to 5 are built. Phase 6, Bree-land's fights, is under way.
 **What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony. Fights play at three times speed with live meters, and can be watched again. Healing still uses the older rules. The database is at version 33, and old saves are wiped.
 **Known problems:** the Keeper's meal decides most fights and the other three matter much less. A band without its Captain never wins, so short-handed missions (Phase 6) need their own tuning. The Market can't be reached. Nothing since the July game has run on a phone or emulator.
-**Next:** the rest of Phase 6a, starting with going short-handed, since no fight can be won without the Captain. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
+**Next:** the rest of Phase 6a, starting with cold and the Warmth draught. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
@@ -61,6 +61,8 @@
 - Why both at once: with endless healing, a Hold was won by feeding everyone for damage. With the Light, that wins 2% and stew wins about 70%.
 - The goblins and Rhudaur Men are hidden until the Lone-lands. They were built around endless healing.
 - In a Hold, Black Arrow waits until the band is in trouble. It still goes off in most of the ones that are won. Phase 6b replaces its rule.
+- **Decided by Wes:** losing Aldric is mostly a death sentence, because he's the heart of the combat. Without him the others hit 30% softer and are hurt 25% more. Before this, a band that lost him still won 27% to 55% of the time.
+- Going short-handed: the wounded stay home and the rest can go, after a warning. It used to block the whole band until everyone healed. A smaller band draws an eighth fewer hits for each person missing. Taking the full share off made it pay to leave Borin at home.
 - "Watch again" on the battle report replays the fight.
 - Fixed: the Captain's bar drew too little of his magic damage.
 - Up to there no fight rule had changed. All 512 recorded fights match the old recording once the new live wound count is left out, so it was re-recorded. The Light then changed the rules on purpose, and it was recorded again.

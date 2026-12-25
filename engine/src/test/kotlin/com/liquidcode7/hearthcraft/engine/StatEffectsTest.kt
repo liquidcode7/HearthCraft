@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+private const val WITH_HIM = 1.15f / 0.7f     // his presence adds 15%, and losing heart takes 30%
 private const val ENDLESS = 100_000_000   // more health than anyone could get through
 
 /** What each stat does in a fight, and what the Captain brings to it. */
@@ -21,6 +22,17 @@ class StatEffectsTest {
     private fun healthLost(member: MemberInput, stage: Stage, seed: Long = 1L): Float {
         val r = EncounterEngine.resolve(stage, listOf(member), seed)
         return r.memberMaxHp.getValue(member.id) - r.snapshots.last().memberHp.getValue(member.id)
+    }
+
+    @Test
+    fun `without the Captain the others hit softer and everything hurts them more`() {
+        val steady = stage(drain = 0.4f)
+        val fighter = member("fighter", agility = 5f)
+        val led = EncounterEngine.resolve(steady, listOf(fighter, member("captain")), 1L)      // no Might, so no bonus to muddy it
+        val alone = EncounterEngine.resolve(steady, listOf(fighter), 1L)
+        fun lost(r: EncounterResult) = r.memberMaxHp.getValue("fighter") - r.snapshots.last().memberHp.getValue("fighter")
+        assertEquals(led.damageByMember.getValue("fighter") * 0.7f, alone.damageByMember.getValue("fighter"), 60f)
+        assertEquals(lost(led) * 1.25f, lost(alone), 0.5f)
     }
 
     // ── Might and Agility ────────────────────────────────────────────────────
@@ -77,9 +89,9 @@ class StatEffectsTest {
         EncounterEngine.resolve(stage, party, 1L).damageByMember.getValue(id)
 
     @Test
-    fun `the others hit about 15 percent harder while the Captain stands`() {
+    fun `the others hit much harder while the Captain stands`() {
         val alone = damage(listOf(warden), "warden")
-        assertEquals(1.15f, damage(listOf(warden, captain()), "warden") / alone, 0.01f)
+        assertEquals(WITH_HIM, damage(listOf(warden, captain()), "warden") / alone, 0.02f)
     }
 
     @Test
@@ -101,7 +113,7 @@ class StatEffectsTest {
         assertTrue(fellAt > 0)
         fun wardenPerSecond(from: Int, to: Int) =
             (r.snapshots[to].cumDamage.getValue("warden") - r.snapshots[from].cumDamage.getValue("warden")) / (to - from)
-        assertEquals(1.15f, wardenPerSecond(0, fellAt) / wardenPerSecond(fellAt, r.snapshots.lastIndex), 0.05f)
+        assertEquals(WITH_HIM, wardenPerSecond(0, fellAt) / wardenPerSecond(fellAt, r.snapshots.lastIndex), 0.05f)
         assertEquals(r.endedAtSec - (fellAt + 1), r.captainDownSec)
         val whileStanding = r.snapshots[fellAt].cumDamage.getValue("warden")
         assertEquals(whileStanding * (1 - 1 / 1.15f), r.presenceDamage, whileStanding * 0.01f)

@@ -96,6 +96,7 @@ internal fun BattleCard(
 
             // Boss resolve bar
             if (ticks != null && snapshot != null) {
+                val fighting = members.filter { it.memberId in snapshot.memberHp }    // anyone wounded stayed home
                 val activeBadges = buildList {
                     if (snapshot.hornActive) add("HORN OF GONDOR" to MaterialTheme.colorScheme.tertiary)
                     if (snapshot.dawnActive) add("RED DAWN" to Color(0xFFFFC107))
@@ -131,7 +132,7 @@ internal fun BattleCard(
                 // Per-member HP bars
                 Text("Band", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Spacer(modifier = Modifier.height(4.dp))
-                members.filter { it.isAlive }.forEach { member ->
+                fighting.forEach { member ->
                     val hp = snapshot.memberHp[member.memberId] ?: 0f
                     val maxHp = memberMaxHp[member.memberId] ?: 1f
                     val hpFraction = (hp / maxHp).coerceIn(0f, 1f)
@@ -174,11 +175,11 @@ internal fun BattleCard(
                         }
                     }
                 }
-                members.find { it.role.lowercase() == "keeper" && it.isAlive }?.let { KeeperLight(it.name, snapshot.light) }
+                fighting.find { it.role.lowercase() == "keeper" }?.let { KeeperLight(it.name, snapshot.light) }
                 val captain = members.find { it.role.lowercase() == "captain" }
                 if (captain != null && snapshot.memberHp[captain.memberId] == 0f) {
                     Text(
-                        "${captain.name} is down. Without him, the others hit softer.",
+                        "${captain.name} is down, and the others are losing heart.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -192,7 +193,7 @@ internal fun BattleCard(
                 if (anyDamageOrHeal) {
                     Text("Damage and healing", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     Spacer(modifier = Modifier.height(4.dp))
-                    members.filter { it.isAlive }.forEach { member ->
+                    fighting.forEach { member ->
                         val dmg = snapshot.cumDamage[member.memberId] ?: 0f
                         val heal = snapshot.cumHeal[member.memberId] ?: 0f
                         if (dmg > 0f) {

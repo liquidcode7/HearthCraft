@@ -18,12 +18,15 @@ class LightTest {
     private fun friend(vitality: Float = 60f, rest: Float = 1f) =
         MemberInput("warden", "warden", 0f, 0f, vitality, 0f, fate = 0f, recoveryBuffMult = rest)
 
+    // He only has to stand there, so nobody loses heart and the light is all that matters.
+    private val captain = MemberInput("captain", "captain", 0f, 0f, 200f, 0f, fate = 0f)
+
     private fun healed(keeper: MemberInput, friend: MemberInput = friend()) =
-        EncounterEngine.resolve(stage(drain = 10f), listOf(friend, keeper), 1L).healingByMember.getValue("keeper")
+        EncounterEngine.resolve(stage(drain = 10f), listOf(friend, keeper, captain.copy(recoveryBuffMult = friend.recoveryBuffMult)), 1L).healingByMember.getValue("keeper")
 
     @Test
     fun `his light only ever goes down, and healing stops when it's gone`() {
-        val fight = EncounterEngine.resolve(stage(drain = 10f), listOf(friend(), keeper()), 1L).snapshots
+        val fight = EncounterEngine.resolve(stage(drain = 10f), listOf(friend(), keeper(), captain), 1L).snapshots
         assertEquals(1f, fight.first().light, 0.05f)
         assertTrue(fight.zipWithNext().all { (before, after) -> after.light <= before.light })
         val faded = fight.first { it.light <= 0f }
