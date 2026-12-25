@@ -71,6 +71,7 @@ class BalanceTest {
     }
 
     private val fightsHard = arrayOf("ploughmans_plate", "hedgerow_hand_pie", "brookcress_bannock", "ploughmans_plate")
+    private val aMix = arrayOf("ploughmans_plate", "hedgerow_hand_pie", "goodmans_stew", "brookcress_bannock")
     private val stewForAll = Array(4) { "goodmans_stew" }
 
     @Test
@@ -112,7 +113,7 @@ class BalanceTest {
         check("wolf_master", stewForAll, wrong)
         check("barrow_wight", fightsHard, right)
         check("barrow_wight", stewForAll, wrong)
-        check("wolves", fightsHard, right)
+        check("wolves", aMix, right)
         check("wolves", stewForAll, wrong)
     }
 

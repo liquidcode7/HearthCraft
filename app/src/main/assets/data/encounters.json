@@ -70,7 +70,7 @@
         "type": "attrition",
         "objective": "fend_off",
         "durationSec": 1500,
-        "resolve": 90000,
+        "resolve": 94000,
         "drain": 0.15,
         "spike": 23.8,
         "spikeIntervalSec": 9,

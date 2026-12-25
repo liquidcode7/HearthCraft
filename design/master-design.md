@@ -254,14 +254,16 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 
 **Numbers in the game now**, from the simulator with Fine food at each fight's level:
 
-| Fight | Fed for damage | Stew for everyone | Watch time |
+| Fight | Right plan | Stew for everyone | Watch time |
 |---|---|---|---|
-| Neekerbreekers | about 3% | about 72% | 5 minutes at most |
-| Wolves | about 72% | about 20% | 3 to 4 minutes |
-| Wolf-Master | about 70% | about 3% | 4 minutes |
-| Barrow-wight, everyone with Fine Warmth | about 71% | about 2% | 4 to 5 minutes |
+| Neekerbreekers: stew, with Will for the Captain | about 76% | about 72% | 5 minutes at most |
+| Wolves: a mix of damage, stew for the Keeper, Will for the Captain | about 70% | about 12% | 4 minutes |
+| Wolf-Master: damage | about 69% | about 3% | 4 minutes |
+| Barrow-wight: damage, everyone with Fine Warmth | about 71% | about 2% | 4 to 5 minutes |
 
-- The Wolves are the open choice: the Warden, Keeper and Captain can each eat for damage or for lasting.
+- Damage for everyone wins about 3% against the Neekerbreekers and about 50% against the Wolves.
+- The right plan with Pristine food wins about 98% in all four, above the 90% target below. With Crude it wins 25 to 35%, and with no food 0 to 2%.
+- One level is worth about 20 points near an even fight, and two or three levels are worth about as much as going from Fine to Pristine. With no food, a band five levels over still wins only about 17% against the Neekerbreekers, 50% against the Wolves and 30% against the two bosses.
 - If the Captain goes down and stays down, the band still wins about 10–20% of the time with Fine food, and about 35% in the Hold.
 - Going without him from the start is a loss at any level, apart from about 1 in 10 against the Neekerbreekers with a level 10 band and Pristine food.
 - The Barrow-wight without Warmth: about 0% with Fine food, and 8% with Pristine. With only two people warmed, 8 to 26%, depending on who.
