@@ -68,11 +68,12 @@ def take(meals, best):
     return quality
 
 
-def play(rng, haul, cook_cost, cooks_extra, stops_a_visit, serves_spares, serves_guest):
+def play(rng, haul, cook_cost, cooks_extra, stops_a_visit, serves_spares, serves_guest, spends_practice_at):
     stock = {k: [0] * 5 for k in BEST_WEATHER}
     trips = dict.fromkeys(BEST_WEATHER, 0)
     best_finds = dict.fromkeys(BEST_WEATHER, 0)
     meals = {dish: [0] * 5 for dish in DISHES}
+    practice = careful_pots = careful_wins = 0
     wanted, guest_waiting, guests_fed = rng.choice(DISHES), True, 0
     cook_xp = gather_xp = fight_xp = 0
     pots = fights = gold = eaten = pristine_eaten = resting = turn = 0
@@ -120,7 +121,15 @@ def play(rng, haul, cook_cost, cooks_extra, stops_a_visit, serves_spares, serves
             taters = min(ceiling, SUPERB)
             used["taters"] = taters
             points = sum(used.values()) + used[lead]     # the main ingredient counts double
-            meals[lead][min(int(points / 5 + 0.5), ceiling)] += 2
+            quality = min(int(points / 5 + 0.5), ceiling)
+            # Cook with care, but never on a pot that can't come out better.
+            if practice >= spends_practice_at and quality < PRISTINE:
+                careful_pots += 1
+                if rng.random() * 100 < practice:
+                    quality += 1
+                    careful_wins += 1
+                practice = 0
+            meals[lead][quality] += 2
             cook_xp += XP_POT
             pots += 1
 
@@ -130,6 +139,7 @@ def play(rng, haul, cook_cost, cooks_extra, stops_a_visit, serves_spares, serves
             meals[wanted][worst] -= 1
             gold += PONY["gold"][worst] * PONY["guestGoldTimes"]
             cook_xp += PONY["guestCookXp"]
+            practice = min(100, practice + PONY["guestPractice"])
             guest_waiting = False
             guests_fed += 1
 
@@ -165,25 +175,27 @@ def play(rng, haul, cook_cost, cooks_extra, stops_a_visit, serves_spares, serves
         if len(reached) == 5:
             break
 
-    return {**reached, "pots": pots, "fights": fights, "gold": gold, "guests fed": guests_fed, "meals left": total(meals),
+    return {**reached, "pots": pots, "fights": fights, "gold": gold, "guests fed": guests_fed, "careful": careful_pots, "worked": careful_wins, "meals left": total(meals),
             "raw left": sum(map(sum, stock.values())), "pristine %": 100 * pristine_eaten / max(eaten, 1)}
 
 
 def show(title, haul=LAND["haul"], cook_cost=COOK_LEVEL_COST, cooks_extra=True, stops_a_visit=3, serves_spares=True,
-         serves_guest=True):
-    runs = [play(random.Random(seed), haul, cook_cost, cooks_extra, stops_a_visit, serves_spares, serves_guest)
+         serves_guest=True, spends_practice_at=100):
+    runs = [play(random.Random(seed), haul, cook_cost, cooks_extra, stops_a_visit, serves_spares, serves_guest, spends_practice_at)
             for seed in range(PLAYTHROUGHS)]
     middle = {name: round(median(run.get(name, LONGEST) for run in runs)) for name in
               ("superb", "pristine", "cook", "gather", "band", "pots", "fights", "meals left", "raw left", "gold", "guests fed",
-               "pristine %")}
+               "careful", "worked", "pristine %")}
     print(f"{title:32}" + "".join(f"{value:>11}" for value in middle.values()))
 
 
 if __name__ == "__main__":
     print(" " * 32 + "".join(f"{h:>11}" for h in (
         "Superb", "Pristine", "cook 10", "gather 10", "band 10", "pots", "fights", "meals left", "raw left", "gold", "guests fed",
-        "Pristine %")))
+        "careful", "worked", "Pristine %")))
     show("The game as it is")
+    show("Never cooks with care", spends_practice_at=101)
+    show("Gambles at 40% practice", spends_practice_at=40)
     show("Ignores the hungry guest", serves_guest=False)
     show("Serves nobody at all", serves_guest=False, serves_spares=False)
     show("Cooks only what's needed", cooks_extra=False)

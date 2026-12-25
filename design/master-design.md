@@ -348,7 +348,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20. The Barrow-w
    |---|---|---|---|---|
    | 30% | 35% | 40% | 47% | 55% |
 
-4. **Cook level sets the best quality.** You enter a zone able to make Fine. Superb opens 4 levels in, and Pristine 8 levels in.
+4. **Cook level sets the best quality.** You enter a zone able to make Fine. Superb opens 4 levels in, and Pristine 8 levels in. Cooking with care can beat this by one step (section 7).
 5. **XP:** early levels in a zone come fast, and the last few are slow.
 6. **Recipe Rank is removed.** Cook level takes over its job. Cooking grimoires go too.
 7. **Sweeping old dungeons is allowed,** with reduced XP and loot.
@@ -404,6 +404,11 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20. The Barrow-w
   - They only ask for dishes the player knows, and never the same one twice running if there's a choice.
   - They wait as long as it takes. The next one comes in when the player gets home from a day out.
   - It's there so the player has a reason to cook more than the few dishes that suit the company best. Keep it to one guest: no order board, reputation or guest quests.
+- **Practice and cooking with care** (Wes's idea: save up for the fight that matters). Each hungry guest served adds 10% practice, up to 100%. Ordinary plates add none.
+  - **Cook with care** spends all of it on one pot, for that chance of coming out one step better. It's spent whether it works or not.
+  - It's one pool for every dish, because the guest picks what they eat and the player couldn't steer it otherwise.
+  - It can beat the cooking level's limit by one step, and never makes a dish worse. Only for dishes the player knows.
+  - About five sure pots in Bree-land if they save up every time. (First guess.)
 - Each zone has its own place to serve. The Forsaken Inn is the suggestion for the Lone-lands. The Trollshaws and Rivendell need theirs.
 - **Gold doesn't buy anything yet.** Fights pay far more gold than guests do, so balance the two once gold has a use.
 

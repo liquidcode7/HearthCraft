@@ -14,7 +14,8 @@ data class Inn(
     val cookXp: Int,            // for each plate served
     val guests: List<String>,   // who might come in hungry for one dish
     val guestGoldTimes: Int,    // the hungry guest pays this many times the usual
-    val guestCookXp: Int        // and teaches this much, in place of cookXp
+    val guestCookXp: Int,       // and teaches this much, in place of cookXp
+    val guestPractice: Int      // and adds this much practice, out of 100
 )
 
 /** Someone at the inn who wants one dish. They wait until they get it. */

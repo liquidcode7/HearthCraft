@@ -14,6 +14,7 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.liquidcode7.hearthcraft.HearthCraftApp
 import com.liquidcode7.hearthcraft.MainActivity
+import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
@@ -21,6 +22,9 @@ import com.liquidcode7.hearthcraft.data.repository.SessionRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit
+
+/** Whether the pot was cooked with care, and how that went. */
+enum class Care { NONE, WORKED, MISSED }
 
 @HiltWorker
 class CookingWorker @AssistedInject constructor(
@@ -47,7 +51,13 @@ class CookingWorker @AssistedInject constructor(
         }
         if (paid) {
             val title = if (isDiscovery) "You worked out a new dish" else "Cooking complete"
-            notify(title, "${dish.name} is ready.", NOTIFICATION_ID + slot)
+            val quality = Grade.fromOrdinal(dishGrade).displayName
+            val text = when (Care.valueOf(inputData.getString(KEY_CARE) ?: Care.NONE.name)) {
+                Care.NONE -> "${dish.name} is ready."
+                Care.WORKED -> "Your practice paid off. ${dish.name} came out $quality."
+                Care.MISSED -> "Your practice didn't pay off this time. ${dish.name} came out $quality."
+            }
+            notify(title, text, NOTIFICATION_ID + slot)
         }
         return Result.success()
     }
@@ -79,15 +89,19 @@ class CookingWorker @AssistedInject constructor(
         const val KEY_STAPLE     = "staple"
         const val KEY_SLOT       = "slot"
         const val KEY_DISH_GRADE = "dishGrade"
+        const val KEY_CARE       = "care"
         const val NOTIFICATION_ID = 2
 
-        fun buildRequest(recipeId: String, staple: String, durationMs: Long, slot: Int, dishGrade: Int): OneTimeWorkRequest =
+        fun buildRequest(
+            recipeId: String, staple: String, durationMs: Long, slot: Int, dishGrade: Grade, care: Care
+        ): OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<CookingWorker>()
                 .setInputData(workDataOf(
                     KEY_RECIPE_ID  to recipeId,
                     KEY_STAPLE     to staple,
                     KEY_SLOT       to slot,
-                    KEY_DISH_GRADE to dishGrade
+                    KEY_DISH_GRADE to dishGrade.ordinal,
+                    KEY_CARE       to care.name
                 ))
                 .setInitialDelay(durationMs, TimeUnit.MILLISECONDS)
                 .build()

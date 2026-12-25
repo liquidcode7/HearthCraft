@@ -8,6 +8,7 @@
     "cookXp": 6,
     "guestGoldTimes": 3,
     "guestCookXp": 30,
+    "guestPractice": 10,
     "guests": [
       "A dwarf bound for the Blue Mountains",
       "A hobbit from Staddle",

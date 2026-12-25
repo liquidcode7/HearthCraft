@@ -7,6 +7,8 @@ import com.liquidcode7.hearthcraft.data.model.RecipeIngredient
 import com.liquidcode7.hearthcraft.data.model.resolveDishGrade
 import com.liquidcode7.hearthcraft.data.model.servedGrade
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
+import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
+import kotlin.random.Random
 
 /** One ingredient of the pot, next to what's in the pantry. */
 data class PotLine(
@@ -46,6 +48,15 @@ fun potQuality(dish: Recipe, lines: List<PotLine>, cookLevel: Int): PotQuality {
     val uncapped = resolveDishGrade(lead, others, cookLevel = Int.MAX_VALUE, dish.cookLevel)
     return PotQuality(servedGrade(dish, cooked), isCapped = cooked < uncapped)
 }
+
+/**
+ * Cooking with care: a chance, out of 100, of one step better than planned. It can beat the
+ * limit set by the cooking level. That's what makes it worth saving up for.
+ */
+fun cookWithCare(planned: Grade, practice: Int, random: Random = Random.Default): Grade =
+    if (random.nextInt(PlayerRepository.MAX_PRACTICE) < practice) oneBetter(planned) else planned
+
+fun oneBetter(grade: Grade): Grade = Grade.entries.getOrElse(grade.ordinal + 1) { grade }
 
 /** Takes everything on the list out of the pantry. */
 suspend fun InventoryRepository.takeLines(lines: List<PotLine>) = lines.forEach { line ->

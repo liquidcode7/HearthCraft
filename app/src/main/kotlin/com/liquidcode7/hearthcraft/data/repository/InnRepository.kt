@@ -29,6 +29,7 @@ class InnRepository @Inject constructor(
         player.guestLeaves()
         player.addMoney(inn.gold[plate.grade] * inn.guestGoldTimes)
         player.addCookingXp(inn.guestCookXp)
+        player.addPractice(inn.guestPractice)
         true
     }
 

@@ -32,4 +32,5 @@ data class PlayerState(
     val forecast: String = "",          // today's weather ids from land.json, morning first, separated by commas
     val guestName: String = "",         // the hungry guest at the inn. Empty when nobody's waiting
     val guestDishId: String = "",       // what they want, or what the last one had
+    val practice: Int = 0,              // the chance, out of 100, that cooking with care works
 )

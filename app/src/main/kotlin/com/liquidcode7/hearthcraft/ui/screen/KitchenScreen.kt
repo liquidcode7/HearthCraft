@@ -42,6 +42,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.KitchenViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.PotGuess
 import com.liquidcode7.hearthcraft.ui.viewmodel.PotLine
 import com.liquidcode7.hearthcraft.ui.viewmodel.PotState
+import com.liquidcode7.hearthcraft.ui.viewmodel.oneBetter
 import kotlinx.coroutines.delay
 
 @Composable
@@ -106,7 +107,8 @@ fun KitchenScreen(
             hasFreeFire = session0 == null || session1 == null,
             ingredientName = viewModel::ingredientName,
             onGrade = viewModel::chooseGrade,
-            onCook = viewModel::startCooking
+            onCook = { viewModel.startCooking() },
+            onCookWithCare = { viewModel.startCooking(withCare = true) }
         )
     }
 }
@@ -143,7 +145,8 @@ private fun PotCard(
     hasFreeFire: Boolean,
     ingredientName: (String) -> String,
     onGrade: (String, Grade) -> Unit,
-    onCook: () -> Unit
+    onCook: () -> Unit,
+    onCookWithCare: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -176,8 +179,24 @@ private fun PotCard(
                     }
                 )
             }
+            CareSection(pot, isEnabled = pot.hasEverything && hasFreeFire, onCookWithCare)
         }
     }
+}
+
+@Composable
+private fun CareSection(pot: PotState, isEnabled: Boolean, onCookWithCare: () -> Unit) {
+    if (pot.canCookWithCare && pot.hasEverything) {
+        OutlinedButton(onClick = onCookWithCare, enabled = isEnabled, modifier = Modifier.fillMaxWidth()) {
+            Text("Cook with care: ${pot.practice}% chance of ${oneBetter(pot.quality.grade).displayName}")
+        }
+    }
+    Text(
+        if (pot.practice == 0) "Practice: none yet. Feed the hungry guest at the inn to build some."
+        else "Practice: ${pot.practice}%. Cooking with care uses all of it, whether it works or not.",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 @Composable

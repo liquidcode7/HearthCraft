@@ -43,6 +43,18 @@ class PlayerRepository @Inject constructor(
         dao.upsert(state.copy(guestName = ""))
     }
 
+    suspend fun addPractice(amount: Int) {
+        val state = dao.get() ?: return
+        dao.upsert(state.copy(practice = minOf(MAX_PRACTICE, state.practice + amount)))
+    }
+
+    /** Uses up all the practice, and returns how much there was. */
+    suspend fun spendPractice(): Int {
+        val state = dao.get() ?: return 0
+        dao.upsert(state.copy(practice = 0))
+        return state.practice
+    }
+
     suspend fun addMoney(amount: Int) = dao.addMoney(amount)
 
     suspend fun addGatheringXp(xp: Int) {
@@ -174,6 +186,8 @@ class PlayerRepository @Inject constructor(
     }
 
     companion object {
+
+        const val MAX_PRACTICE = 100    // a sure thing
 
         fun pairing(lead: String, staple: String) = "$lead+$staple"
 

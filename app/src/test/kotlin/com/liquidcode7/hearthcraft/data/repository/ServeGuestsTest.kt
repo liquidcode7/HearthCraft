@@ -103,4 +103,22 @@ class ServeGuestsTest {
         assertTrue(dao.state!!.guestName in pony.guests)
         assertEquals(STEW, dao.state!!.guestDishId)
     }
+
+    @Test
+    fun `only the hungry guest builds practice`() = runBlocking {
+        waitingFor(STEW)
+        repeat(2) { store.inventory.addPreparedFood(STEW, FINE) }
+        guests.serve(pony, Serving(STEW, FINE), count = 1)
+        assertEquals(0, dao.state!!.practice)
+        guests.serveGuest(pony, Serving(STEW, FINE))
+        assertEquals(pony.guestPractice, dao.state!!.practice)
+    }
+
+    @Test
+    fun `practice stops at a sure thing, and spending it takes all of it`() = runBlocking {
+        val player = PlayerRepository(dao)
+        repeat(30) { player.addPractice(pony.guestPractice) }
+        assertEquals(PlayerRepository.MAX_PRACTICE, player.spendPractice())
+        assertEquals(0, player.spendPractice())
+    }
 }

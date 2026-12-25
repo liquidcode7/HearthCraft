@@ -43,7 +43,8 @@
 
 - The hungry guest at the Pony: one guest wants one dish, with no timer, and pays 30 cooking XP. The next one comes when you're home from a day out. Without that wait, stocking one of everything would earn the big reward over and over.
 - Cooking levels now cost 115 instead of 95, so the guest doesn't shorten the game: Pristine at visit 42, level 10 at 54. A player who ignores the guest gets there at about 52 and 65.
-- The save file changed (version 30), so old saves start over.
+- Practice: each hungry guest adds 10%, and "Cook with care" in the kitchen spends all of it for that chance of one step better, past the cooking level's limit. The simulator gives about five sure pots in Bree-land and no change in pace.
+- The save file changed (version 31), so old saves start over.
 
 **Decided by Wes:** the gathering level stays, leveling should take more cooking than the fights use, spare meals go to the Pony for money, and each zone gets its own place to serve.
 

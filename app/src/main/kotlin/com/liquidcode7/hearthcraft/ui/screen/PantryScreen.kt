@@ -208,7 +208,7 @@ private fun GuestCard(inn: Inn, guest: HungryGuest?, dishName: String) {
             } else {
                 Text("${guest.name} is hungry for $dishName.", style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "Pays ${inn.guestGoldTimes} times the usual gold, and ${inn.guestCookXp} cooking XP. No hurry.",
+                    "Pays ${inn.guestGoldTimes} times the usual gold, ${inn.guestCookXp} cooking XP and ${inn.guestPractice}% practice. No hurry.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
