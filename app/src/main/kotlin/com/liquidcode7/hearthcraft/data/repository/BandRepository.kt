@@ -4,10 +4,8 @@ import com.liquidcode7.hearthcraft.data.db.BandMemberState
 import com.liquidcode7.hearthcraft.data.db.dao.BandMemberStateDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohSessionDao
 import com.liquidcode7.hearthcraft.data.model.Recipe
-import com.liquidcode7.hearthcraft.data.model.MemberStats
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.model.levelForCombatXp
-import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
 import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.MemberInput
@@ -85,17 +83,6 @@ class BandRepository @Inject constructor(
         chosenMembers(gameData.bandMembers, bandId, player.get()?.fighterBuild ?: "ranged")
 
     private fun levelOf(state: BandMemberState?): Int = levelForCombatXp(state?.combatXp ?: 0)
-
-    private fun currentStats(member: BandMember, state: BandMemberState?): MemberStats =
-        memberStatsAtLevel(member, gameData.growthCurves, levelOf(state))
-
-    suspend fun maxVitality(bandId: String): Int =
-        membersOf(bandId)
-            .mapNotNull { member ->
-                val state = dao.get(member.id)
-                if (state?.isAlive == false) null else currentStats(member, state).vitality.toInt()
-            }
-            .maxOrNull() ?: 0
 
     suspend fun memberInputsForBand(
         bandId: String,

@@ -71,3 +71,7 @@ data class Encounter(
     val parked: Boolean = false,                // kept for a later zone, and hidden from the player
     val stages: List<Stage>
 )
+
+/** A fight opens once the company and the cook have both reached its level. */
+fun Encounter.isOpenTo(bandLevel: Int, cookingLevel: Int): Boolean =
+    bandLevel >= recLevel && cookingLevel >= requiredCookingLevel

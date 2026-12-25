@@ -23,6 +23,7 @@ import com.liquidcode7.hearthcraft.data.db.EncounterSession
 import com.liquidcode7.hearthcraft.data.db.EncounterTicks
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
+import com.liquidcode7.hearthcraft.data.model.isOpenTo
 import com.liquidcode7.hearthcraft.data.model.levelForCombatXp
 import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
@@ -143,15 +144,11 @@ class BandViewModel @Inject constructor(
             }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val maxVitality: StateFlow<Int> = members
-        .map { list -> list.filter { it.isAlive }.maxOfOrNull { it.vitality } ?: 0 }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
-
     val encounters: StateFlow<List<EncounterDetail>> = combine(
         activeBandId, members, playerState, fieldBook.observe()
     ) { bandId, memberList, state, pages ->
         if (bandId == null) return@combine emptyList()
-        val maxVit = memberList.filter { it.isAlive }.maxOfOrNull { it.vitality } ?: 0
+        val bandLevel = memberList.filter { it.isAlive }.maxOfOrNull { it.level } ?: 1
         val cookLvl = state?.cookingLevel ?: 1
         val grown = canGrow(state, pages)
         val known = state?.discoveredRecipeIds.orEmpty().split(",")
@@ -171,7 +168,7 @@ class BandViewModel @Inject constructor(
                 stage                = enc.stages.first(),
                 knowsWarmth          = knowsWarmth,
                 coldClue             = enc.coldClue,
-                isUnlocked           = maxVit >= enc.recLevel && cookLvl >= enc.requiredCookingLevel
+                isUnlocked           = enc.isOpenTo(bandLevel, cookLvl)
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

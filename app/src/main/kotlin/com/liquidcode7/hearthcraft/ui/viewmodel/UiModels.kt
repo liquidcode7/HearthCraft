@@ -146,7 +146,7 @@ data class EncounterDetail(
     val stage: Stage,       // how it's won, and what it takes
     val knowsWarmth: Boolean,
     val coldClue: String,
-    val isUnlocked: Boolean // recLevel <= band's max vitality AND cookingLevel >= requiredCookingLevel
+    val isUnlocked: Boolean
 )
 
 /** What [memberId] can be given: the pantry, minus the plates already given to the others. */

@@ -252,6 +252,8 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 3. You go back prepared and win.
 4. You find the Barrow-blade (section 9).
 
+**A fight opens at its level.** The company's highest level and the cook's level both have to reach it. Neekerbreekers 1 (cook 1), Wolves 3 (cook 5), Wolf-Master 7 (cook 5), Barrow-wight 8 (cook 10).
+
 **Numbers in the game now**, from the simulator with Fine food at each fight's level:
 
 | Fight | Right plan | Stew for everyone | Watch time |
