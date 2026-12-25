@@ -326,12 +326,12 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 |---|---|---|
 | Aldric | Red Dawn | Everyone still standing heals 50% of their health and hits twice as hard for 60 seconds. Everyone loses 2 wounds, even those who are down. He gets nobody up himself, but someone out for good can come back within Cael's reach |
 | Cael | The Light of Laurelin | Everyone gets back up at 20% health, even those out for good. For 30 seconds his healing takes no light |
-| Cael | The lightning (Wes will name it) | For 30 seconds, 80% of his strikes are criticals of about 6 times the damage, each a different size |
+| Cael | Wrath of Zirakzigil (named by Wes) | Lightning. For 30 seconds, 80% of his strikes are criticals of about 6 times the damage, each a different size |
 | Borin | Baruk Khazâd! **[PROPOSED]** | He heals to full. For 30 seconds he takes every blow meant for anyone and can't go down. Then he gives back 40 times what he took |
 | Mira | Black Arrow | **One huge hit, based on the enemy's max health (DECIDED):** 25%. Armor doesn't reduce it and Red Dawn doesn't double it. In a Hold fight, it takes 15% off the clock instead |
 | The melee Fighter | Bullroarer's Five-Iron (DECIDED) | The same effect and numbers as Black Arrow |
 
-- **The lightning doesn't answer a Dark Hour.** When the enemy is down to its last quarter, Cael gets one roll at the same chances. If Laurelin is under way, the roll waits until it ends. It never comes in a Hold. A Dark Hour is always Laurelin for him, because that's when he has no light left and has to protect people.
+- **Wrath of Zirakzigil doesn't answer a Dark Hour.** When the enemy is down to its last quarter, Cael gets one roll at the same chances. If Laurelin is under way, the roll waits until it ends. It never comes in a Hold. A Dark Hour is always Laurelin for him, because that's when he has no light left and has to protect people.
 - Someone Laurelin gets up keeps their wounds, so one more fall puts them out again, and they still go to the Houses of Healing afterward.
 - Each character's page shows their inspirations from the start. The battle report says whether a Dark Hour came and who answered. The names and descriptions are in `inspirations.json`.
 
