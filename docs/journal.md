@@ -139,6 +139,7 @@
 - They're no longer certain. A win has a 1 in 4 chance to bring home the next one: blade, bow, runes. The fight says so on the missions page while there's one left to find.
 - Each hits wraiths 5% harder, down from 10%, because all three at 10% won 95%. All three at 5% win about 84%.
 - The bow and runes are carried from the moment they're won, because only one person can use them.
+- Relics won't protect anyone from dread. Wes turned that down. What makes them special is that they deal Westernesse damage.
 
 ---
 

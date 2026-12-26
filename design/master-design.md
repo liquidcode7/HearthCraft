@@ -577,14 +577,14 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 - A relic is a named, one-of-a-kind item. Each member can carry one, and the player chooses who.
 - It does one unusual thing. It is not a flat stat boost, because the band's strength should come from food.
 - No common gear, upgrades, crafting or gear shop.
-- Build only the Barrow-wight's three for now. Each hits wights and wraiths harder, and each belongs to certain people:
-  - **Barrow-blade:** Aldric, Borin or a melee Fighter. The player picks who. Their weapon hits become Westernesse damage. Armor still reduces it.
+- Build only the Barrow-wight's three for now. All three deal Westernesse damage, which is why they hit wights and wraiths harder. Each belongs to certain people:
+  - **Barrow-blade:** Aldric, Borin or a melee Fighter. The player picks who. Armor still reduces its damage.
   - **Barrow bow:** a ranged Fighter only. It never turns up for a company without one.
   - **Barrow runes:** the Keeper only. They lift Cael's light against the enemy, not the healing.
 - A win over the Barrow-wight has a 1 in 4 chance to bring one home, in that order, until the company has all it can use. They're rarer than the ingredients, which are 1 in 3.
 - Each is 5% harder. With the right plan, Fine food and Fine Warmth, the Barrow-wight goes from about 68% to 72% with the blade, 79% with the bow too, and 84% with all three. At 10% each, all three won 95%, so it was cut. Going in without Warmth still loses, even with all three.
-- The bearer isn't weakened by dread. This waits for dread, in the Lone-lands. Relics help at Weathertop but are never required.
-- Built, except the dread half.
+- Relics don't protect anyone from dread (Wes's call). They help at Weathertop but are never required.
+- Built.
 
 ---
 
