@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,8 +9,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,12 +38,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.BuildConfig
+import com.liquidcode7.hearthcraft.R
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
 import com.liquidcode7.hearthcraft.ui.theme.DoorLine
@@ -54,8 +63,9 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.Running
 
 private val HEARTH_SIZE = 186.dp    // leaves room for a seat in each corner on a narrow phone
 private const val AWAY_ALPHA = 0.45f
+private const val HEARTH_ROWS = 100   // how much of the picture shows between the title and the company
 
-/** The company around the hearth, then what else is running, then the four places. */
+/** A picture of the hearth, the company around the table, then what else is running, then the four places. */
 @Composable
 fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit, bandViewModel: BandViewModel = hiltViewModel()) {
     val running by viewModel.running.collectAsState()
@@ -64,35 +74,43 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit, bandViewModel:
     val mist by viewModel.mist.collectAsState()
     val members by bandViewModel.members.collectAsState()
     val main = running.firstOrNull()
+    val room = backdropRoom(LocalConfiguration.current.screenWidthDp, HEARTH_ROWS).dp
 
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = SCREEN_EDGE, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        ScreenTitle(
-            when (main?.place) {
-                null           -> "The hearth is quiet"
-                Place.MISSIONS -> "The band is away"
-                else           -> "Something is on the fire"
-            }
+    Box(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        if (room > 0.dp) Image(
+            bitmap = ImageBitmap.imageResource(R.drawable.home_hearth), contentDescription = null,
+            contentScale = ContentScale.FillWidth, filterQuality = FilterQuality.None, modifier = Modifier.fillMaxWidth()
         )
-        AroundTheHearth(members, main, status.hasSecondFire, isFighting = main?.place == Place.MISSIONS, onGoTo)
-        // Two to a row, so the names and times always fit.
-        running.drop(1).chunked(2).forEach { pair ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                pair.forEach { AlsoRunning(it, Modifier.weight(1f), onClick = { onGoTo(it.place) }) }
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = SCREEN_EDGE, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            ScreenTitle(
+                when (main?.place) {
+                    null           -> "The hearth is quiet"
+                    Place.MISSIONS -> "The band is away"
+                    else           -> "Something is on the fire"
+                }
+            )
+            Spacer(Modifier.height(room))
+            AroundTheHearth(members, main, status.hasSecondFire, isFighting = main?.place == Place.MISSIONS, onGoTo)
+            // Two to a row, so the names and times always fit.
+            running.drop(1).chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    pair.forEach { AlsoRunning(it, Modifier.weight(1f), onClick = { onGoTo(it.place) }) }
+                }
             }
+            DayCard(route, viewModel.bree, mist, onOpenMap = { onGoTo(Place.MAP) })
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                BigButton(Icons.Filled.SportsBar, Place.PONY, status.pony, onGoTo, Modifier.weight(1f))
+                BigButton(Icons.Filled.Yard, Place.GARDEN, status.garden, onGoTo, Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                BigButton(Icons.Filled.Inventory2, Place.PANTRY, status.pantry, onGoTo, Modifier.weight(1f))
+                BigButton(Icons.Filled.Healing, Place.HEALING, status.healing, onGoTo, Modifier.weight(1f))
+            }
+            Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelSmall, color = Sage)
         }
-        DayCard(route, viewModel.bree, mist, onOpenMap = { onGoTo(Place.MAP) })
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            BigButton(Icons.Filled.SportsBar, Place.PONY, status.pony, onGoTo, Modifier.weight(1f))
-            BigButton(Icons.Filled.Yard, Place.GARDEN, status.garden, onGoTo, Modifier.weight(1f))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            BigButton(Icons.Filled.Inventory2, Place.PANTRY, status.pantry, onGoTo, Modifier.weight(1f))
-            BigButton(Icons.Filled.Healing, Place.HEALING, status.healing, onGoTo, Modifier.weight(1f))
-        }
-        Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelSmall, color = Sage)
     }
 }
 
