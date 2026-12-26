@@ -70,12 +70,13 @@ fun Ring(
     size: Dp,
     stroke: Dp,
     modifier: Modifier = Modifier,
+    fill: Color = DoorRaised,
     content: @Composable () -> Unit
 ) {
     Box(modifier = modifier.size(size).clip(CircleShape), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val width = stroke.toPx()
-            drawCircle(DoorRaised)
+            drawCircle(fill)
             drawCircle(DoorLine, radius = (this.size.minDimension - width) / 2, style = Stroke(width))
             if (fraction > 0f) drawArc(
                 color = color,
