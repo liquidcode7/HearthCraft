@@ -682,7 +682,7 @@ Keep the code or data, hide it from the player, and don't design for it.
 Wes approved this on 25 December 2026. It's Bag End's round green door at dusk, kept as plain as an MMO's fight screen.
 
 - Deep green, milk-white words and one brass color. Brass marks what you can press and what's running. The phone's own colors and light mode don't change it.
-- Circles are for people and for anything with a timer. Everything else is words and thin lines, not boxes.
+- Circles are for people and for anything with a timer.
 - Things you can tap look like buttons.
 - **The meters are the star of a fight.** The company's damage a second is the biggest number. Under it, one bar for each person, ranked, with their total, damage a second and share. The bars change places as the lead changes. Healing has its own.
 - Each person keeps one color everywhere.
