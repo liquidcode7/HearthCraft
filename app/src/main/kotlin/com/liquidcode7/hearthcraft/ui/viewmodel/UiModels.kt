@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.Relic
+import com.liquidcode7.hearthcraft.data.model.canBeCarriedBy
 import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
 import com.liquidcode7.hearthcraft.data.model.Crop
@@ -144,6 +146,7 @@ data class EncounterDetail(
     val rewardMoneyMax: Int,
     val rewardMultiplier: Int,
     val findLine: String?,  // the chance of bringing something home, or null if there's nothing to find
+    val relicLine: String?, // the same for a relic
     val stage: Stage,       // how it's won, and what it takes
     val enemyCategory: String?,
     val knowsWarmth: Boolean,
@@ -165,3 +168,6 @@ fun platesLeftFor(
 
 private fun PreparedFoodDetail.isSamePlateAs(other: PreparedFoodDetail): Boolean =
     recipeId == other.recipeId && grade == other.grade
+
+fun bearersOf(relic: Relic, members: List<BandMemberWithState>): List<BandMemberWithState> =
+    members.filter { relic.canBeCarriedBy(it.role, it.fighterBuild) }

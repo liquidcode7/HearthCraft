@@ -62,9 +62,9 @@ class PlayerRepository @Inject constructor(
     }
 
     /** Brings a relic home. Whoever already carries it keeps it. */
-    suspend fun addRelic(relicId: String) {
+    suspend fun addRelic(relicId: String, bearer: String) {
         val state = dao.get() ?: return
-        if (relicId !in state.relics) saveRelics(state, state.relics + (relicId to ""))
+        if (relicId !in state.relics) saveRelics(state, state.relics + (relicId to bearer))
     }
 
     suspend fun giveRelic(relicId: String, memberId: String) {

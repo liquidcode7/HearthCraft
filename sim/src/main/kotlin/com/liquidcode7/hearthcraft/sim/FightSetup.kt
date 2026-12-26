@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.sim
 
+import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.COMBAT_MAX_LEVEL
 import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.FightType
@@ -8,6 +9,7 @@ import com.liquidcode7.hearthcraft.data.model.GrievousWoundSpec
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.data.model.Stage
+import com.liquidcode7.hearthcraft.data.model.canBeCarriedBy
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.model.coldKeptOut
 import com.liquidcode7.hearthcraft.engine.MemberInput
@@ -73,6 +75,14 @@ private fun findDish(data: GameData, bandId: String, id: String): Recipe =
 private fun findRelic(data: GameData, id: String): Relic =
     data.relics.find { it.id == id } ?: throw BadSetup("There's no relic called \"$id\". There's: ${data.relics.joinToString { it.id }}.")
 
+private fun relicFor(member: BandMember, data: GameData, id: String): Relic {
+    val relic = findRelic(data, id)
+    check(relic.canBeCarriedBy(member.role, member.fighterBuild)) {
+        "${member.name} can't use the ${relic.name}. It's for: ${relic.carriedBy.joinToString()}."
+    }
+    return relic
+}
+
 fun prepare(data: GameData, setup: FightSetup): PreparedFight {
     val fight = findFight(data, setup.fightId)
     checkParty(rolesIn(data, fight.bandId), setup)
@@ -83,7 +93,7 @@ fun prepare(data: GameData, setup: FightSetup): PreparedFight {
             memberInput(
                 member, data.curves, setup.level, plate, setup.potency,
                 warmth = setup.warmth[member.role.lowercase()]?.let(::coldKeptOut) ?: 0f,
-                relic = setup.relics[member.role.lowercase()]?.let { findRelic(data, it) },
+                relic = setup.relics[member.role.lowercase()]?.let { relicFor(member, data, it) },
                 enemyCategory = fight.enemyCategory
             )
         }

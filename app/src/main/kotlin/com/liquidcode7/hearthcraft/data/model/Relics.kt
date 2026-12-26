@@ -6,9 +6,10 @@ import com.liquidcode7.hearthcraft.data.db.PlayerState
 val PlayerState.relics: Map<String, String>
     get() = relicBearers.split(",").filter { it.isNotBlank() }.associate { it.substringBefore(":") to it.substringAfter(":") }
 
-/** The relic waiting at the end of this fight. Null when there isn't one, or it's been won already. */
-fun relicToWin(all: List<Relic>, encounterId: String, won: Set<String>): Relic? =
-    all.find { it.foundIn == encounterId && it.id !in won }
+/** What they carry. A relic they can't use doesn't count, whatever the save says. */
+fun relicCarriedBy(member: BandMember, all: List<Relic>, bearers: Map<String, String>): Relic? =
+    all.find { bearers[it.id] == member.id && it.canBeCarriedBy(member.role, member.fighterBuild) }
 
-fun relicCarriedBy(memberId: String, all: List<Relic>, bearers: Map<String, String>): Relic? =
-    all.find { bearers[it.id] == memberId }
+/** Whoever carries it from the moment it's won: the only one who can, or nobody when the player has a choice. */
+fun firstBearer(relic: Relic, company: List<BandMember>): String =
+    company.filter { relic.canBeCarriedBy(it.role, it.fighterBuild) }.singleOrNull()?.id.orEmpty()

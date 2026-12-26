@@ -26,7 +26,7 @@ val HELP = """
       --fighter melee      The melee Fighter (normally ranged)
       --warmth fine        Everyone drinks Warmth of this quality. For some of them:
                            --warmth keeper=fine,captain=pristine
-      --relic fighter=barrow_blade
+      --relic warden=barrow_blade,fighter=barrow_bow,keeper=barrow_runes
                            Who carries a relic
       --potency 65         The potency draught's strength (the game has 45 and 65)
       --missing captain    Who stays home, separated by commas
@@ -139,7 +139,7 @@ private fun readMeal(text: String): Pair<String, Meal> {
 }
 
 private fun readRelic(text: String): Pair<String, String> {
-    if ("=" !in text) throw BadSetup("A relic looks like fighter=barrow_blade, not \"$text\".")
+    if ("=" !in text) throw BadSetup("A relic looks like warden=barrow_blade, not \"$text\".")
     return text.substringBefore("=") to text.substringAfter("=")
 }
 

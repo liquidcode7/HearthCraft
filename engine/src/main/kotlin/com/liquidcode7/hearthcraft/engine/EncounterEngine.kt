@@ -70,7 +70,7 @@ data class MemberInput(
     val unfedVitality: Float = vitality, // before food. Most of the Keeper's light comes from this
     val grade: Grade? = null,           // how good their meal was. Null = hungry
     val warmth: Float = 0f,             // how much of the cold their draught keeps out. 0 = none, 1 = all
-    val weaponBonus: Float = 1f         // how many times harder a relic makes their weapon hit this enemy
+    val relicBonus: Float = 1f          // how many times harder a relic makes their weapon hit this enemy, or the Keeper's light
 )
 
 data class EncounterResult(
@@ -432,7 +432,7 @@ object EncounterEngine {
                 val mult = (if (s != null && s.active > 0) STREAK_MULT else 1f) * dawnDpsMult * lift * chill(m)
                 val raw = rawDps(m.input).toFloat() * mult * jMul
                 val physFrac = physicalFraction(m.input)
-                val dmg = raw * physFrac * m.input.weaponBonus * (1f - effArmor) + raw * (1f - physFrac)
+                val dmg = raw * physFrac * m.input.relicBonus * (1f - effArmor) + raw * (1f - physFrac)
                 nonKeeperDps += dmg
                 if (lift > 1f) presenceDamage += dmg - dmg / lift
                 damageAcc[m.input.id] = (damageAcc[m.input.id] ?: 0f) + dmg
@@ -583,7 +583,7 @@ object EncounterEngine {
                     val lift = presence()
                     val isCritical = during(Inspiration.LIGHTNING) && rng.nextFloat() < CRIT_CHANCE
                     val strike = if (isCritical) CRIT_DAMAGE * rng.nextFloat(1f - CRIT_SPREAD, 1f + CRIT_SPREAD) else 1f
-                    val keeperDmg = rawDps(keeper.input) * healMult * dawnDpsMult * jMul * lift * strike
+                    val keeperDmg = rawDps(keeper.input) * healMult * dawnDpsMult * jMul * lift * strike * keeper.input.relicBonus
                     if (lift > 1f) presenceDamage += keeperDmg - keeperDmg / lift
                     if (isCritical) critical = keeperDmg
                     hurt(keeperDmg)

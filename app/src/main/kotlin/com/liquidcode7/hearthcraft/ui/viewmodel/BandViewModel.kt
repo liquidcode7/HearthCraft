@@ -19,7 +19,8 @@ import com.liquidcode7.hearthcraft.data.model.possibleFinds
 import com.liquidcode7.hearthcraft.data.model.rollFind
 import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.data.model.relicCarriedBy
-import com.liquidcode7.hearthcraft.data.model.relicToWin
+import com.liquidcode7.hearthcraft.data.model.nextRelic
+import com.liquidcode7.hearthcraft.data.model.rollRelic
 import com.liquidcode7.hearthcraft.data.model.relics
 import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
 import com.liquidcode7.hearthcraft.data.db.CombatReport
@@ -156,7 +157,7 @@ class BandViewModel @Inject constructor(
                     will = stats.will.roundToInt(),
                     fate = stats.fate.roundToInt(),
                     fighterBuild = member.fighterBuild ?: "ranged",
-                    relicId = relicCarriedBy(member.id, gameData.relics, pState?.relics.orEmpty())?.id
+                    relicId = relicCarriedBy(member, gameData.relics, pState?.relics.orEmpty())?.id
                 )
             }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -170,6 +171,7 @@ class BandViewModel @Inject constructor(
         val grown = canGrow(state, pages)
         val known = state?.discoveredRecipeIds.orEmpty().split(",")
         val knowsWarmth = gameData.recipes.any { it.hazardEffect == COLD && it.id in known }
+        val company = chosenMembers(gameData.bandMembers, bandId, state?.fighterBuild ?: "ranged")
         encounterRepo.forBand(bandId).map { enc ->
             EncounterDetail(
                 encounterId          = enc.id,
@@ -182,6 +184,7 @@ class BandViewModel @Inject constructor(
                 rewardMoneyMax       = enc.rewardMoneyMax,
                 rewardMultiplier     = enc.rewardMultiplier,
                 findLine             = findLine(enc, possibleFinds(enc, grown), ::ingredientName),
+                relicLine            = nextRelic(gameData.relics, enc.id, state?.relics.orEmpty().keys, company)?.let { "1 in ${it.oneIn} chance of a relic" },
                 stage                = enc.stages.first(),
                 enemyCategory        = enc.enemyCategory,
                 knowsWarmth          = knowsWarmth,
@@ -282,7 +285,7 @@ class BandViewModel @Inject constructor(
 
             // Store combat report so EncounterWorker can apply results and UI can show them.
             val find = if (result.outcome == Outcome.VICTORY) rollFind(enc, canGrow(player.get(), fieldBook.pages())) else null
-            val relic = if (result.outcome == Outcome.VICTORY) relicToWin(gameData.relics, enc.id, player.get()?.relics.orEmpty().keys) else null
+            val relic = if (result.outcome == Outcome.VICTORY) rollRelic(nextRelic(gameData.relics, enc.id, player.get()?.relics.orEmpty().keys, band.membersOf(bandId))) else null
             val report = CombatReport(
                 bandId                   = bandId,
                 encounterId              = enc.id,

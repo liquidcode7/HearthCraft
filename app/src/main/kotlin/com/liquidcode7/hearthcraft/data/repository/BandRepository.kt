@@ -81,7 +81,7 @@ class BandRepository @Inject constructor(
         }
     }
 
-    private suspend fun membersOf(bandId: String): List<BandMember> =
+    suspend fun membersOf(bandId: String): List<BandMember> =
         chosenMembers(gameData.bandMembers, bandId, player.get()?.fighterBuild ?: "ranged")
 
     private fun levelOf(state: BandMemberState?): Int = levelForCombatXp(state?.combatXp ?: 0)
@@ -105,7 +105,7 @@ class BandRepository @Inject constructor(
                     EncounterEngine.recoveryBuffMultiplier(state.recoveryBuffGrade, state.recoveryBuffTier)
                 else 1.0f,
                 warmth           = memberDraughts[member.id]?.coldKeptOut ?: 0f,
-                relic            = relicCarriedBy(member.id, gameData.relics, relicBearers),
+                relic            = relicCarriedBy(member, gameData.relics, relicBearers),
                 enemyCategory    = enemyCategory
             )
         }

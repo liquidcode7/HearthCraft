@@ -27,6 +27,7 @@ import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.theme.Risky
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
+import com.liquidcode7.hearthcraft.ui.viewmodel.bearersOf
 
 /** How a fight went: who did what, what it cost, and what they brought home. */
 @Composable
@@ -37,7 +38,7 @@ internal fun ReportView(
     lines: List<String>,        // the cold, and any Dark Hour
     ingredientName: (String) -> String,
     grimoireName: (String) -> String,
-    relic: Relic?,              // what they won, if this was the first time
+    relic: Relic?,              // what they won, if anything
     onWatchAgain: (() -> Unit)?,
     onDismiss: () -> Unit
 ) {
@@ -64,7 +65,7 @@ internal fun ReportView(
             Text(buildCombatNarrative(report, wounds.values.sum(), type), style = MaterialTheme.typography.bodyMedium)
             lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Risky) }
 
-            Rewards(report, ingredientName, grimoireName, relic)
+            Rewards(report, ingredientName, grimoireName, relic, members)
 
             val damage = numbersById(report.dpsJson)
             val healing = numbersById(report.healJson)
@@ -98,7 +99,7 @@ internal fun ReportView(
 }
 
 @Composable
-private fun Rewards(report: CombatReport, ingredientName: (String) -> String, grimoireName: (String) -> String, relic: Relic?) {
+private fun Rewards(report: CombatReport, ingredientName: (String) -> String, grimoireName: (String) -> String, relic: Relic?, members: List<BandMemberWithState>) {
     if (report.outcome == "DEFEAT") return
     val earned = listOfNotNull(
         "+${readable(report.moneyGranted.toFloat())} gold".takeIf { report.moneyGranted > 0 },
@@ -108,7 +109,7 @@ private fun Rewards(report: CombatReport, ingredientName: (String) -> String, gr
         if (earned.isNotEmpty()) Text(earned.joinToString("   "), style = MaterialTheme.typography.titleMedium, color = Brass)
         if (relic != null) {
             Text("They found the ${relic.name}.", style = MaterialTheme.typography.titleMedium, color = Brass)
-            Text("${relic.text} Choose who carries it on the company's page.", style = MaterialTheme.typography.bodyMedium)
+            Text("${relic.text} ${bearerNote(bearersOf(relic, members))}", style = MaterialTheme.typography.bodyMedium)
         }
         if (report.foundId.isNotEmpty()) Text(foundLine(report, ingredientName), style = MaterialTheme.typography.bodyMedium)
         report.grimoireIdsGrantedJson.split(",").filter { it.isNotBlank() }.forEach {
@@ -116,6 +117,9 @@ private fun Rewards(report: CombatReport, ingredientName: (String) -> String, gr
         }
     }
 }
+
+private fun bearerNote(bearers: List<BandMemberWithState>): String =
+    bearers.singleOrNull()?.let { "${firstName(it.name)} carries it." } ?: "Choose who carries it on the company's page."
 
 private fun foughtLine(report: CombatReport): String = listOfNotNull(
     "Fought for ${minutesAndSeconds(report.endedAtSec)}",

@@ -251,6 +251,7 @@ private fun OpenFight(fight: EncounterDetail, chance: Chance?, readiness: String
             Text(fight.flavorLine, style = MaterialTheme.typography.bodySmall, color = Sage)
             Text(statsLine(fight), style = MaterialTheme.typography.bodySmall)
             fight.findLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            fight.relicLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
     }
 }

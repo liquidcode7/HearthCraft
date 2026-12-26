@@ -67,6 +67,6 @@ fun memberInput(
         unfedVitality    = stats.vitality,
         grade            = plate?.grade,
         warmth           = warmth,
-        weaponBonus      = relic?.against(enemyCategory) ?: 1f
+        relicBonus       = relic?.against(enemyCategory) ?: 1f
     )
 }

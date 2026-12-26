@@ -35,10 +35,10 @@ class FightSetupTest {
     }
 
     @Test
-    fun `the Barrow-blade counts only for its bearer, and only in the barrow`() {
-        val carried = mapOf("fighter" to "barrow_blade")
-        fun bonuses(fight: String) = party(FightSetup(fight, level = 8, relics = carried)).map { it.weaponBonus }
-        assertEquals(listOf(1f, 1.1f, 1f, 1f), bonuses("greycloaks_barrow_wight"))
+    fun `a relic counts only for its bearer, and only in the barrow`() {
+        val carried = mapOf("fighter" to "barrow_bow")
+        fun bonuses(fight: String) = party(FightSetup(fight, level = 8, relics = carried)).map { it.relicBonus }
+        assertEquals(listOf(1f, 1.05f, 1f, 1f), bonuses("greycloaks_barrow_wight"))
         assertEquals(listOf(1f, 1f, 1f, 1f), bonuses("greycloaks_wolves"))
     }
 
@@ -81,6 +81,7 @@ class FightSetupTest {
         assertTrue(problem(wolves.copy(warmth = mapOf("captain" to Grade.FINE), missing = setOf("captain"))).contains("captain"))
         assertTrue(problem(wolves.copy(changes = EnemyChanges(cold = 101))).contains("cold"))
         assertTrue(problem(wolves.copy(relics = mapOf("fighter" to "sting"))).contains("sting"))
+        assertTrue(problem(wolves.copy(relics = mapOf("fighter" to "barrow_blade"))).contains("Mira can't use the Barrow-blade"))
         assertTrue(problem(wolves.copy(relics = mapOf("captain" to "barrow_blade"), missing = setOf("captain"))).contains("captain"))
         assertTrue(problem(wolves.copy(potency = -1f)).contains("potency"))
         assertTrue(problem(wolves.copy(changes = EnemyChanges(resolve = 0))).contains("health"))

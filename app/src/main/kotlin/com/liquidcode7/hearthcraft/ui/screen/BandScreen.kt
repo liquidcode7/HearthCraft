@@ -26,6 +26,7 @@ import com.liquidcode7.hearthcraft.ui.theme.Risky
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
+import com.liquidcode7.hearthcraft.ui.viewmodel.bearersOf
 
 @Composable
 fun BandScreen(
@@ -93,9 +94,14 @@ private fun RelicEntry(relic: Relic, members: List<BandMemberWithState>, onGive:
             Text(relic.name, style = MaterialTheme.typography.titleSmall)
             Text(relic.text, style = MaterialTheme.typography.bodySmall)
             Spacer(modifier = Modifier.height(8.dp))
+            val bearers = bearersOf(relic, members)
+            if (bearers.size == 1) {
+                Text("${firstName(bearers.first().name)} carries it.", style = MaterialTheme.typography.labelMedium, color = Sage)
+                return@Column
+            }
             Text("Who carries it", style = MaterialTheme.typography.labelMedium, color = Sage)
             SortSelector(
-                options = members.map { it.memberId to firstName(it.name) },
+                options = bearers.map { it.memberId to firstName(it.name) },
                 selectedOption = members.find { it.relicId == relic.id }?.memberId.orEmpty(),
                 onSelect = onGive
             )

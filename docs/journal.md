@@ -10,7 +10,7 @@
 **Phase:** the redesign. Phases 0 to 5 are built. Phase 6, Bree-land's fights, is under way.
 **What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony. Fights play at three times speed with live meters, and can be watched again. The Keeper heals from a light that runs out. The barrow is cold, and Warmth is a draught you brew. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The database is at version 35, and old saves are wiped.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached.
-**Next:** the rest of Phase 6c: the Bree-land story and the break. The Barrow-blade is in. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
+**Next:** the rest of Phase 6c: the Bree-land story and the break. The three barrow relics are in. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
@@ -133,6 +133,12 @@
 - It's settled when the band is sent, like the other finds, so closing the app can't lose it or give two.
 - The save file changed (version 36), so old saves start over. Two saved fields nothing showed are gone: the Keeper's healing uptime and the physical and magic split.
 - **Worth knowing:** nothing else in Bree-land is a wraith, so for now it's mostly a trophy. Weathertop is where it earns its place.
+
+**Changed, three barrow relics instead of one (Wes's call):**
+- The blade is for Aldric, Borin or a melee Fighter. A ranged Fighter gets the Barrow bow, and Cael gets the Barrow runes.
+- They're no longer certain. A win has a 1 in 4 chance to bring home the next one: blade, bow, runes. The fight says so on the missions page while there's one left to find.
+- Each hits wraiths 5% harder, down from 10%, because all three at 10% won 95%. All three at 5% win about 84%.
+- The bow and runes are carried from the moment they're won, because only one person can use them.
 
 ---
 

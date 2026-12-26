@@ -15,7 +15,7 @@ Rewritten 25 December 2026. `design/master-design.md` says what we're building. 
 | 5 | 2. Ingredients and recipes | Large | Done, 25 December 2026. Not yet tried on a phone |
 | 6 | 4. Food and stats | Medium | Done, 25 December 2026 |
 | 7 | 5. Gathering | Large | Built, 25 December 2026. Places, weather, the field book, serving at the Pony, the leveling pace and the garden are in. Not yet tried on a phone |
-| 8 | 6. Bree-land's fights (6a, 6b, 6c) | Very large | Under way. Shorter fights, live meters, the replay, finds after a win, the three fight types, the Light of the Eldar, going short-handed, cold with the Warmth draught, the mission colors, Dark Hours with the inspirations, and the Barrow-blade are in |
+| 8 | 6. Bree-land's fights (6a, 6b, 6c) | Very large | Under way. Shorter fights, live meters, the replay, finds after a win, the three fight types, the Light of the Eldar, going short-handed, cold with the Warmth draught, the mission colors, Dark Hours with the inspirations, and the barrow relics are in |
 | 9 | 7. Houses of Healing | Small to medium | |
 | 10 | 8. Stop and play | None | |
 | 11 | 9. Burgling | Medium | |
@@ -42,7 +42,7 @@ The simulator moved ahead of ingredients. It records how today's fights play bef
 **6. Bree-land's fights,** in three playable parts:
 - **6a:** five-minute fights with live meters, the Light of the Eldar, the fight types, real draughts, cold and Warmth, going short-handed, and balancing. The odds label goes, and a color on the mission replaces it.
 - **6b:** Dark Hours and inspirations, and each character's page showing theirs.
-- **6c:** the break in the middle, and the Barrow-blade.
+- **6c:** the break in the middle, and the barrow relics (built).
 - The Bree-land story goes in here too: the Pony, the night of the Black Riders, Butterbur's request.
 
 **7. Houses of Healing.** Needs a design from Wes first. See section 10 of the design doc for what they want so far.
