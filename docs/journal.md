@@ -8,7 +8,7 @@
 ## Current Status — 25 December 2026
 
 **Phase:** the redesign. Phases 0 to 5 are built. Phase 6, Bree-land's fights, is under way.
-**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony. Fights play at three times speed with live meters, and can be watched again. The Keeper heals from a light that runs out. The barrow is cold, and Warmth is a draught you brew. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The database is at version 36, and old saves are wiped.
+**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. The kitchen is a recipe book with gaps: you work out each missing dish from a clue, and a wrong guess makes a plain supper. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony. Fights play at three times speed with live meters, and can be watched again. The Keeper heals from a light that runs out. The barrow is cold, and Warmth is a draught you brew. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The database is at version 36, and old saves are wiped.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached.
 **Waiting on Wes:** what stats the relics carry, and how Westernesse damage works. Both are at the end of Session 29.
 **Next:** settle those two, then the rest of Phase 6c: the Bree-land story and the break. The three barrow relics are in. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
@@ -141,6 +141,19 @@
 - Each hits wraiths 5% harder, down from 10%, because all three at 10% won 95%. All three at 5% win about 84%.
 - The bow and runes are carried from the moment they're won, because only one person can use them.
 - Relics won't protect anyone from dread. Wes turned that down. What makes them special is that they deal Westernesse damage.
+
+**Changed, the kitchen screen (Wes picked it):**
+- Wes played it on the emulator and couldn't tell what the pot was for, what staples do, or that there were recipes to find. The pot is gone.
+- The kitchen opens on known dishes and gaps. A gap has a clue and asks how to cook it, with four answers, one for each staple. Rows and the slide-up panel follow Idle Fantasy: what you have out of what you need, how many pots, and dim when you're short. The clue used to come only after a wrong guess.
+- The separate Recipe Book page is gone, because the kitchen is now the book. So is the test for which ingredients can lead a pot, because players no longer pick the lead.
+- No recipe, number, timer or save changed.
+- The emulator works on LiquidArch: `~/Android/Sdk/emulator/emulator -avd Pixel_8`, then `./gradlew installDebug`.
+
+**Agreed by Wes "for now", not built: more tabs.** Five buttons at the bottom, with tabs inside them.
+- Home. Map, which is Gather renamed, with Go out, Garden and Field book. Kitchen, with Cook and Pantry. Company, with People, Gear and Healing. Missions.
+- Gear appears with the first relic. The drawn map comes after the Company and Kitchen tabs. Travel waits for the Lone-lands.
+
+**Pinned by Wes:** redesigning cooking and recipe discovery. The ideas are at the end of `future/wishlist.md`.
 
 **Still open, relics and damage types (nothing built or decided):**
 - Wes thinks the relics should have stats. Claude suggested one each: +1 Might on the blade, +1 Agility on the bow, +1 Will on the runes, which would also raise Cael's healing. Small, so food still decides fights. Check every Bree-land fight in the simulator with and without them.

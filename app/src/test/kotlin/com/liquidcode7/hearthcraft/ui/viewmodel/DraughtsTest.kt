@@ -3,7 +3,6 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Grade
-import com.liquidcode7.hearthcraft.data.model.Ingredient
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.data.model.dishFor
@@ -36,12 +35,6 @@ class DraughtsTest {
     fun `heartflame pepper and honey make Warmth, and any other staple makes a plain brew`() {
         assertEquals("warmth_draught", dishFor(recipes, "heartflame_pepper", "honey").id)
         for (staple in listOf("flour", "onion", "butter")) assertEquals("plain_pepper_brew", dishFor(recipes, "heartflame_pepper", staple).id)
-    }
-
-    @Test
-    fun `the pot can be led by the four mains or the pepper, and never by athelas`() {
-        val leads = potLeads(load<Ingredient>("ingredients"), recipes).map { it.id }
-        assertEquals(setOf("hog", "hedgerow_berry", "taters", "brookcress", "heartflame_pepper"), leads.toSet())
     }
 
     @Test

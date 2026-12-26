@@ -102,13 +102,7 @@ fun MainScreen() {
             }
             composable("gather")   { GatheringScreen() }
             composable("kitchen")  {
-                KitchenScreen(
-                    onViewRecipes = { navController.navigate("recipe_book") },
-                    onViewPantry  = { navController.navigate("pantry") }
-                )
-            }
-            composable("recipe_book") {
-                RecipeBookScreen(onBack = { navController.popBackStack() })
+                KitchenScreen(onViewPantry = { navController.navigate("pantry") })
             }
             composable("pantry") {
                 PantryScreen(onBack = { navController.popBackStack() })

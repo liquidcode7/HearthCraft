@@ -11,8 +11,8 @@ import kotlin.random.Random
 class CookWithCareTest {
     private val stew = Recipe("stew", "Stew", lead = "taters", staple = "onion")
 
-    private fun pot(grade: Grade, practice: Int, guess: PotGuess = PotGuess.Known(stew)) =
-        PotState(PotChoice("taters", "onion"), guess, emptyList(), PotQuality(grade, isCapped = false), practice)
+    private fun pot(grade: Grade, practice: Int, isKnown: Boolean = true) =
+        PotState(BookEntry(stew, isKnown, emptyList()), "onion", emptySet(), PotQuality(grade, isCapped = false), practice)
 
     @Test
     fun `full practice always gives exactly one step better`() {
@@ -38,6 +38,6 @@ class CookWithCareTest {
         assertTrue(pot(Grade.SUPERB, practice = 10).canCookWithCare)
         assertFalse(pot(Grade.PRISTINE, practice = 100).canCookWithCare)
         assertFalse(pot(Grade.FINE, practice = 0).canCookWithCare)
-        assertFalse(pot(Grade.FINE, practice = 50, guess = PotGuess.Untried).canCookWithCare)
+        assertFalse(pot(Grade.FINE, practice = 50, isKnown = false).canCookWithCare)
     }
 }

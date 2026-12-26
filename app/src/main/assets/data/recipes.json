@@ -2,6 +2,7 @@
   {
     "id": "ploughmans_plate",
     "name": "Ploughman's Plate",
+    "unknownName": "A pork dish",
     "class": "food",
     "method": "cook",
     "lead": "hog",
@@ -14,6 +15,7 @@
   {
     "id": "hedgerow_hand_pie",
     "name": "Hedgerow Hand Pie",
+    "unknownName": "A berry dish",
     "class": "food",
     "method": "cook",
     "lead": "hedgerow_berry",
@@ -26,6 +28,7 @@
   {
     "id": "goodmans_stew",
     "name": "Goodman's Stew",
+    "unknownName": "A tater dish",
     "class": "food",
     "method": "cook",
     "lead": "taters",
@@ -39,6 +42,7 @@
   {
     "id": "brookcress_bannock",
     "name": "Brookcress Bannock",
+    "unknownName": "A brookcress dish",
     "class": "food",
     "method": "cook",
     "lead": "brookcress",
@@ -95,6 +99,7 @@
   {
     "id": "warmth_draught",
     "name": "Warmth Draught",
+    "unknownName": "A pepper draught",
     "class": "draught",
     "method": "brew",
     "lead": "heartflame_pepper",

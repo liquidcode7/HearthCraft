@@ -350,3 +350,11 @@ it's in section 3 of the design doc.
 - **Each fight tests one stat, and everyone's counts.** Not tested.
 - **What they all showed:** feeding everyone their main stat wins almost everywhere, because a meal
   only raises a number and each person has one or two that matter.
+
+## Pinned by Wes, 25 December 2026: redesign cooking and recipe discovery
+
+Nothing here is decided. Wes thinks cooking, discovery and how recipes are handled need a redesign, and put it on hold.
+
+- **The problem:** every meal uses the same four ingredients, so the only real choice is a stat. Discovery is four riddles and then it's over. A staple only matters until its dish is found.
+- **Claude's suggestion:** every lead and staple makes a real dish, 16 in all. What you cook decides the stat, and how you cook it decides how it helps in a fight. Plain suppers go away. Clues come from guests at the Pony. It needs new fight effects and a rebalance of all six Bree-land fights.
+- **The cheaper option:** keep the four dishes, and learn them from guests, places and wins instead of riddles.

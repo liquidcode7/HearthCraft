@@ -12,5 +12,6 @@ data class Ingredient(
     val gatheringMode: String = "forage",
     val primaryStat: String? = null,
     val cultivatable: Boolean = false,
-    val notes: String = ""
+    val notes: String = "",
+    val cooking: String = ""           // staples only: what the cook does with it
 )

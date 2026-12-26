@@ -24,6 +24,7 @@ val STAT_NAMES = mapOf("mig" to "Might", "agi" to "Agility", "vit" to "Vitality"
 data class Recipe(
     val id: String,
     val name: String,
+    val unknownName: String = "",      // what the kitchen calls it until it's worked out
     val band: String = "all",
     @SerialName("class") val recipeClass: String = "food",
     val method: String = "simmer",
@@ -36,7 +37,7 @@ data class Recipe(
     val lead: String? = null,          // the ingredient that leads the pot
     val staple: String? = null,        // the staple that makes this dish
     val plain: Boolean = false,        // what a lead makes with any other staple
-    val hint: String = "",             // said after a plain supper with the same lead
+    val hint: String = "",             // the clue to its staple, shown until it's worked out
     val knownAtStart: Boolean = false,
     val hohTier: Int = 1,              // which healing book teaches it, and how strong it is
     val hohLevel: Int = 0,             // minimum HoH level to craft (only relevant when recipeClass == "hoh")

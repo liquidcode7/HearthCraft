@@ -59,6 +59,7 @@
   {
     "id": "flour",
     "name": "Flour",
+    "cooking": "Make a dough with flour",
     "kind": "staple",
     "region": "Bree-land",
     "gatheringMode": "staple",
@@ -67,6 +68,7 @@
   {
     "id": "onion",
     "name": "Onion",
+    "cooking": "Fry an onion first",
     "kind": "staple",
     "region": "Bree-land",
     "gatheringMode": "staple",
@@ -75,6 +77,7 @@
   {
     "id": "butter",
     "name": "Butter",
+    "cooking": "Melt butter over it",
     "kind": "staple",
     "region": "Bree-land",
     "gatheringMode": "staple",
@@ -83,6 +86,7 @@
   {
     "id": "honey",
     "name": "Honey",
+    "cooking": "Sweeten it with honey",
     "kind": "staple",
     "region": "Bree-land",
     "gatheringMode": "staple",

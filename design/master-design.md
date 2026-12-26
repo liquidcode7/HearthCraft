@@ -411,12 +411,14 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 **[DECIDED]** Players discover some recipes by experimenting in the kitchen, in the spirit of Guild Wars 2. It has to stay realistic to build.
 
 **[PROPOSED]**
-- The player fills the pot: a lead ingredient, the other three, and one staple. **The lead and the staple together decide the dish.** That makes 16 pairings per zone, and 4 of them are the zone's real dishes.
-- The right pairing discovers the dish, gives bonus cooking XP, and adds it to the recipe book for good. After that it's one tap to make again.
-- **No pot is ever wasted.** Any other pairing makes a plain supper: the same stat, one quality step lower.
-- A plain supper leaves a hint about the staple, such as "It wants a crust around it." The field book gives hints too.
+- **The kitchen is a recipe book with gaps in it** (Wes picked this on 25 December 2026, after the first pot screen gave him no idea what he was meant to do). Known dishes come first. Each unknown one shows as "A pork dish", with the stat it raises.
+- Opening a gap shows its clue, such as "It wants a crust around it," and asks "How will you cook it?" The four answers are the staples, worded as what the cook does: make a dough with flour, fry an onion first, melt butter over it, sweeten it with honey. The player picks one. (Wes couldn't tell what a staple was for when they were listed as ingredients.) The lead and the other ingredients are already decided by the dish.
+- **The lead and the staple together decide the dish.** That makes 16 pairings per zone, and 4 of them are the zone's real dishes.
+- The right staple discovers the dish, gives bonus cooking XP, and fills the gap for good. Its name stays hidden until the pot is done.
+- **No pot is ever wasted.** A wrong staple makes a plain supper: the same stat, one quality step lower. That staple then says "You tried this. It made a Plain Pork Supper," and can't be picked for that dish again.
+- Later zones can have vaguer clues.
 - Goodman's Stew is known from the start, so the player always has one real dish.
-- Draughts work the same way: 2 of the remedy ingredient plus 1 staple, and nothing else. The wrong staple makes a plain brew, one quality step lower. (Built for Warmth.) The field book hints at each one. A curious player can find Warmth before ever losing to the Barrow-wight.
+- Draughts work the same way: 2 of the remedy ingredient plus 1 staple, and nothing else. The wrong staple makes a plain brew, one quality step lower. (Built for Warmth.) The field book hints at each one. A curious player can find Warmth before ever losing to the Barrow-wight. Its gap only appears once the player has found the pepper, and doesn't say what the draught is for, so the kitchen never gives away the cold.
 - It's a plain lookup table in the recipe data. No procedural recipes. Unused pairings leave room for more dishes later.
 
 ### Serving the guests

@@ -5,14 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
 import com.liquidcode7.hearthcraft.data.db.CookingSession
-import com.liquidcode7.hearthcraft.data.db.InventoryItem
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Ingredient
-import com.liquidcode7.hearthcraft.data.model.POT_KINDS
 import com.liquidcode7.hearthcraft.data.model.Recipe
-import com.liquidcode7.hearthcraft.data.model.RecipeIngredient
 import com.liquidcode7.hearthcraft.data.model.STAPLE_KIND
 import com.liquidcode7.hearthcraft.data.model.dishFor
 import com.liquidcode7.hearthcraft.data.model.potIngredients
@@ -39,33 +36,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
-/** What the player has put in the pot so far. */
+/** Which dish is open, and what the player has picked for it. */
 data class PotChoice(
-    val lead: String,
-    val staple: String,
+    val dishId: String? = null,   // null means the book is showing
+    val staple: String? = null,
     val grades: Map<String, Grade> = emptyMap()
 )
-
-/** What the kitchen can say about the pot before it's cooked. */
-sealed interface PotGuess {
-    data class Known(val dish: Recipe) : PotGuess
-    data class Plain(val supper: Recipe, val hint: String?) : PotGuess
-    data object Untried : PotGuess
-}
-
-data class PotState(
-    val choice: PotChoice,
-    val guess: PotGuess,
-    val lines: List<PotLine>,
-    val quality: PotQuality,
-    val practice: Int
-) {
-    val hasEverything: Boolean get() = lines.all { it.isEnough }
-
-    /** Only for a dish the player knows, and only if it could come out better. */
-    val canCookWithCare: Boolean
-        get() = practice > 0 && guess is PotGuess.Known && quality.grade != Grade.PRISTINE
-}
 
 @HiltViewModel
 class KitchenViewModel @Inject constructor(
@@ -77,11 +53,7 @@ class KitchenViewModel @Inject constructor(
     private val transactions: Transactions
 ) : ViewModel() {
 
-    val leads: List<Ingredient> = potLeads(gameData.ingredients, gameData.recipes)
-    private val mains: List<String> = leads.filter { it.kind in POT_KINDS }.map { it.id }
     val staples: List<Ingredient> = gameData.ingredients.filter { it.kind == STAPLE_KIND }
-    private val dishes: List<Recipe> = gameData.recipes.filter { it.lead != null && !it.plain }
-    val dishCount: Int = dishes.size
 
     val session0: StateFlow<CookingSession?> = sessions.observeCookingSlot(0).keep(null)
     val session1: StateFlow<CookingSession?> = sessions.observeCookingSlot(1).keep(null)
@@ -90,81 +62,66 @@ class KitchenViewModel @Inject constructor(
         .map { xpProgress(it?.cookingXp ?: 0) }
         .keep(XpProgress(1, 0, 100))
 
-    val knownDishes: StateFlow<List<Recipe>> = player.observeDiscoveredIds()
-        .map { known -> dishes.filter { it.id in known } }
-        .keep(emptyList())
+    val knownIds: StateFlow<Set<String>> = player.observeDiscoveredIds().keep(emptySet())
 
-    private val choice = MutableStateFlow(firstPot())
+    private val choice = MutableStateFlow(PotChoice())
 
+    val book: StateFlow<List<BookEntry>> = combine(
+        choice, inventory.observeIngredients(), player.observeDiscoveredIds(), player.observeDiscoveredIngredientIds()
+    ) { picks, pantry, known, found ->
+        kitchenBook(gameData.recipes, gameData.ingredients, known, found, pantry, picks.grades)
+    }.keep(emptyList())
+
+    /** The open dish, or null while the book is showing. */
     val pot: StateFlow<PotState?> = combine(
-        choice, inventory.observeIngredients(), player.observe(), player.observeTriedPairings()
-    ) { pot, pantry, state, tried ->
-        val known = state?.discoveredRecipeIds.orEmpty().split(",").toSet()
-        potState(pot, pantry, state ?: PlayerState(), known, tried)
+        choice, book, player.observe(), player.observeTriedPairings()
+    ) { picks, entries, state, tried ->
+        entries.find { it.dish.id == picks.dishId }?.let { entry ->
+            PotState(
+                entry = entry,
+                staple = stapleInPot(entry, picks.staple, tried),
+                triedStaples = staples.map { it.id }.filter { pairing(entry.dish.lead.orEmpty(), it) in tried }.toSet(),
+                quality = potQuality(entry.dish, entry.lines, (state ?: PlayerState()).cookingLevel),
+                practice = state?.practice ?: 0
+            )
+        }
     }.keep(null)
 
-    fun chooseLead(id: String) { choice.value = choice.value.copy(lead = id) }
+    // The qualities stay picked, so cooking the good stuff twice doesn't mean picking it twice.
+    fun open(dish: Recipe) { choice.value = choice.value.copy(dishId = dish.id, staple = null) }
+    fun close() { choice.value = choice.value.copy(dishId = null, staple = null) }
     fun chooseStaple(id: String) { choice.value = choice.value.copy(staple = id) }
     fun chooseGrade(id: String, grade: Grade) {
         choice.value = choice.value.copy(grades = choice.value.grades + (id to grade))
     }
 
-    /** One tap to make something you already know. */
-    fun chooseDish(dish: Recipe) {
-        choice.value = choice.value.copy(lead = dish.lead ?: return, staple = dish.staple ?: return)
-    }
-
     fun ingredientName(id: String): String = gameData.ingredients.find { it.id == id }?.name ?: id
-    fun nameWhileCooking(id: String, known: List<Recipe>): String =
-        nameWhileCooking(gameData.recipes, id, known.map { it.id }.toSet())
-    fun ingredientsOf(dish: Recipe): List<RecipeIngredient> = potIngredients(dish.lead.orEmpty(), mains)
-
-    // Opens on the dish everyone knows.
-    private fun firstPot(): PotChoice {
-        val start = dishes.first { it.knownAtStart }
-        return PotChoice(lead = start.lead.orEmpty(), staple = start.staple.orEmpty())
-    }
-
-    private fun potState(
-        pot: PotChoice, pantry: List<InventoryItem>, state: PlayerState, known: Set<String>, tried: Set<String>
-    ): PotState {
-        val dish = dishFor(gameData.recipes, pot.lead, pot.staple)
-        val lines = potLines(potIngredients(pot.lead, mains), pantry, pot.grades)
-        return PotState(
-            choice = pot,
-            guess = guess(dish, pot, known, tried),
-            lines = lines,
-            quality = potQuality(dish, lines, state.cookingLevel),
-            practice = state.practice
-        )
-    }
-
-    private fun guess(dish: Recipe, pot: PotChoice, known: Set<String>, tried: Set<String>): PotGuess = when {
-        dish.id in known -> PotGuess.Known(dish)
-        pairing(pot.lead, pot.staple) !in tried -> PotGuess.Untried
-        // Once the real dish is known there's nothing left to hint at.
-        else -> PotGuess.Plain(dish, dishes.find { it.lead == pot.lead && it.id !in known }?.hint)
-    }
+    fun nameWhileCooking(id: String, known: Set<String>): String = nameWhileCooking(gameData.recipes, id, known)
 
     private val cookingMutex = Mutex()
 
     fun startCooking(withCare: Boolean = false) {
-        val pot = choice.value
+        val lead = pot.value?.entry?.dish?.lead ?: return
+        val staple = pot.value?.staple ?: return
+        val grades = choice.value.grades
+        // Closed first, so the second half of a double tap finds nothing to cook.
+        if (choice.value.dishId == null) return
+        close()
         viewModelScope.launch {
-            cookingMutex.withLock { transactions.run { cook(pot, withCare) } }
+            cookingMutex.withLock { transactions.run { cook(lead, staple, grades, withCare) } }
         }
     }
 
     // Takes the ingredients, fills the slot and starts the timer as one save.
-    private suspend fun cook(pot: PotChoice, withCare: Boolean) {
+    private suspend fun cook(lead: String, staple: String, grades: Map<String, Grade>, withCare: Boolean) {
         val slot = listOf(0, 1).firstOrNull { sessions.activeCookingSlot(it) == null } ?: return
         val pantry = inventory.allIngredients()
-        val dish = dishFor(gameData.recipes, pot.lead, pot.staple)
-        val lines = potLines(potIngredients(pot.lead, mains), pantry, pot.grades)
+        val dish = dishFor(gameData.recipes, lead, staple)
+        val lines = potLines(potIngredients(lead, mainsOf(gameData.ingredients)), pantry, grades)
         if (!lines.all { it.isEnough }) return
         val state = player.get() ?: return
         val planned = potQuality(dish, lines, state.cookingLevel).grade
-        // The second half of a double tap has no practice left. Stop it before it cooks a plain pot.
+        // Asked for care with no practice to spend. Don't quietly cook an ordinary pot.
         if (withCare && state.practice == 0) return
         // Settled now, not when the pot is done, so restarting the app can't roll it again.
         val grade = if (withCare) cookWithCare(planned, player.spendPractice()) else planned
@@ -175,7 +132,7 @@ class KitchenViewModel @Inject constructor(
         }
 
         inventory.takeLines(lines)
-        val request = CookingWorker.buildRequest(dish.id, pot.staple, dish.durationMs, slot, grade, care)
+        val request = CookingWorker.buildRequest(dish.id, staple, dish.durationMs, slot, grade, care)
         sessions.startCookingInSlot(
             CookingSession(
                 id = slot,
