@@ -73,9 +73,6 @@ class MapSpotsTest {
     }
 
     @Test
-    fun `every length of stay has a name`() = assertEquals(land.partsOfDay.size, land.stays.size)
-
-    @Test
     fun `a missing ingredient says where to go for it`() {
         assertEquals(Source("The Chetwood", "Gather", Place.MAP), sourceOf("boar", land, emptyMap()))
         assertEquals("Explore", sourceOf("trout", land, emptyMap()).button)

@@ -7,8 +7,7 @@ import kotlin.random.Random
 /** Everything about going out to gather and explore, from land.json. */
 @Serializable
 data class Land(
-    val partsOfDay: List<String>,   // each has its own weather, and staying through one counts as a stop
-    val stays: List<String>,        // what to call staying for one part of the day, two, and so on
+    val partsOfDay: List<String>,   // each has its own weather, and the player can make one stop in each
     val minutesPerStop: Int,
     val haul: Int,                  // how many of the thing they went for, or how many things exploring turns up
     val surprises: Int,             // other things a stop brings home besides

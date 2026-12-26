@@ -8,12 +8,12 @@
 ## Current Status — 26 December 2026
 
 **Phase:** Wes's "what to build next" page, 25 December 2026 (`design/what-to-build-next.md`). It wins over the design doc and the roadmap where they disagree. Steps 1 to 3, fights, cooking and finding food, are built and waiting for Wes to play them. Then step 4, the Lone-lands. The new menus from the branch `gui-work` are merged in.
-**What the app does today:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Cooking a dish builds practice in that dish, which improves its odds of Fine, Superb and Pristine. Cooking with care takes longer and improves them more. There is no cooking level, no draughts, and ingredients have no quality. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. Bree-land is a map you tap. Known places show what grows there and let you gather for a morning, half a day or all day. Unknown ones are a "?" in the mist to explore. It's one place a trip, and new places are always in the same spots. Anything you can't do yet says what's missing, with a button to go and get it. Going for a plant gives a clipping by the third trip, and a garden bed grows it for good. Gold buys a second fire, garden beds and a proper kitchen. Somewhere beautiful gives the company new strength for one fight. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals until he's too weary. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. The database is at version 38, and old saves are wiped.
+**What the app does today:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Cooking a dish builds practice in that dish, which improves its odds of Fine, Superb and Pristine. Cooking with care takes longer and improves them more. There is no cooking level, no draughts, and ingredients have no quality. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. Bree-land is a map you tap. Known places show what grows there and let you gather. Unknown ones are a "?" in the mist to explore. You fill a morning, noon and evening from the map, with different places or the same one. New places are always in the same spots. Anything you can't do yet says what's missing, with a button to go and get it. Going for a plant gives a clipping by the third trip, and a garden bed grows it for good. Gold buys a second fire, garden beds and a proper kitchen. Somewhere beautiful gives the company new strength for one fight. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals until he's too weary. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. The database is at version 38, and old saves are wiped.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. The gathering level does nothing yet. Wes is working out what it should do. Ingredients still pile up late in Bree-land.
 **Waiting on Wes:** playing steps 1 to 3, what the gathering level does, the beautiful place's name, line and picture, how the Houses of Healing work, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.6.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.7.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -82,6 +82,14 @@
 **Economy:** counting one trip a visit, the second fire comes around visit 14 instead of 9, and the Wolf-Master around 34 instead of 30. A player who makes two short trips in a visit will be quicker than that.
 
 **Checked:** the full build and its 342 tests. On the virtual phone: exploring south and north, coming home, the mist clearing, following a missing ingredient to the map, the mission's Cook button and the garden. The bare bed's Gather button wasn't seen, because it needs a second bed.
+
+### Planning the day on the map
+
+**Decided by Wes:** one place a trip was wrong. The player should fill the morning, noon and evening with different places for a good spread, and still be able to give one place half the day or all of it.
+
+**Built:** each place's panel picks the parts of the day to spend there, and a bar above the map shows the day with a Set out button. `tools/economy.py` is back to a day of mixed stops, so the slower start noted above no longer applies.
+
+**Checked:** the full build and its 347 tests. On the virtual phone, a day of Chetwood, streams and exploring east was planned, sent out and still running after an app update.
 
 ---
 

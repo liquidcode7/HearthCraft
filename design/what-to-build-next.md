@@ -63,7 +63,7 @@ If this can't be reached by changing the fight's numbers and timing, stop and te
 - **Gather [Wes]:** go straight to a place you've found. You always get what you went for, plus a few surprises. Meat is always hunted.
 - **Garden [Wes]:** grows a lot of exactly what you want. It takes a clipping, a bed and gold, all paid once.
 - Gathering the same plant gives a clipping by the third trip at the latest. [Rec]
-- You go from a map of Bree-land, one place a trip. [Wes, 26 December. It replaced the day planner.]
+- You plan the day on a map of Bree-land: morning, noon and evening. [Wes, 26 December.]
 
 **The camp**
 

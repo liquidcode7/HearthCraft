@@ -5,14 +5,22 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -20,8 +28,8 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,45 +51,52 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.ClosedSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.GatheringViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.KnownSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.MistySpot
+import com.liquidcode7.hearthcraft.ui.viewmodel.PartOfDay
 import com.liquidcode7.hearthcraft.ui.viewmodel.SightSpot
+import com.liquidcode7.hearthcraft.ui.viewmodel.StopPlan
+import com.liquidcode7.hearthcraft.ui.viewmodel.partsFor
+import com.liquidcode7.hearthcraft.ui.viewmodel.togglePart
 
 /** The map. Tap somewhere to see what's there, and to go. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapTab(viewModel: GatheringViewModel, wanted: String?, onSetOut: () -> Unit, onCook: () -> Unit) {
     val spots by viewModel.spots.collectAsState()
+    val day by viewModel.day.collectAsState()
     val outing by viewModel.forageSession.collectAsState()
     val showKitchenNudge by viewModel.showPostForageNudge.collectAsState()
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
 
     ScrollingColumn {
-        outing?.let { OutingCard(it, viewModel.whereTo(it), onCollect = viewModel::collectForage) }
+        outing?.let { OutingCard(it, viewModel.routeOf(it), onCollect = viewModel::collectForage) }
         if (showKitchenNudge) KitchenNudge(onCook = { viewModel.dismissPostForageNudge(); onCook() })
         if (outing == null) Text(
             when {
-                wanted == null -> "Tap somewhere to go."
+                wanted == null -> "Plan your day: tap somewhere on the map."
                 spots.any { it is KnownSpot && it.isWanted } -> "${viewModel.ingredientName(wanted)}: you know a place."
                 else -> "${viewModel.ingredientName(wanted)}: it's somewhere in the mist."
             },
             style = MaterialTheme.typography.titleSmall
         )
+        if (outing == null) DayBar(day, viewModel.minutesPerStop, onClear = viewModel::clearPart, onSetOut = { viewModel.setOut(); onSetOut() })
         BreeMap(spots, onOpen = { openId = it.id })
     }
 
     val open = spots.find { it.id == openId } ?: return
+    // Why another day can't be planned yet, or null when it can.
+    val blocker = outing?.let { if (it.pendingResultJson == null) "You're already out" else "See what you found first" }
     ModalBottomSheet(
         onDismissRequest = { openId = null },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = DoorRaised
     ) {
-        fun go(goingFor: String = "", stay: Int = 1) {
+        fun plan(stop: StopPlan, parts: Set<Int>) {
             openId = null
-            viewModel.setOut(open.id, goingFor, stay)
-            onSetOut()
+            viewModel.planStop(stop, parts)
         }
         when (open) {
-            is KnownSpot  -> KnownPanel(open, viewModel, wanted, isOut = outing != null, onGo = ::go)
-            is MistySpot  -> MistyPanel(open, viewModel.minutesPerStop, isOut = outing != null, onGo = { go() })
+            is KnownSpot  -> KnownPanel(open, viewModel, day, wanted, blocker = blocker, onPlan = ::plan)
+            is MistySpot  -> MistyPanel(open, day, blocker = blocker, onPlan = ::plan)
             is SightSpot  -> Panel { SightPicture(open.sight) }
             is ClosedSpot -> Panel {
                 Text(open.name, style = MaterialTheme.typography.headlineMedium)
@@ -102,14 +117,14 @@ private fun Panel(button: @Composable () -> Unit = {}, content: @Composable () -
     }
 }
 
-/** Somewhere they know: what's there, what they've learned, and how long to stay. */
+/** Somewhere they know: what's there, what they've learned, and when to go. */
 @Composable
-private fun KnownPanel(spot: KnownSpot, viewModel: GatheringViewModel, wanted: String?, isOut: Boolean, onGo: (goingFor: String, stay: Int) -> Unit) {
-    val weathers by viewModel.weathers.collectAsState()
-    var goingFor by rememberSaveable(spot.id) { mutableStateOf(wanted?.takeIf { spot.isWanted } ?: spot.targets.first().ingredientId) }
-    var stay by rememberSaveable(spot.id) { mutableIntStateOf(1) }
+private fun KnownPanel(spot: KnownSpot, viewModel: GatheringViewModel, day: List<PartOfDay>, wanted: String?, blocker: String?, onPlan: (StopPlan, Set<Int>) -> Unit) {
+    var goingFor by remember(spot.id) { mutableStateOf(wanted?.takeIf { spot.isWanted } ?: spot.targets.first().ingredientId) }
+    val stop = StopPlan(spot.id, goingFor)
+    var parts by remember(stop) { mutableStateOf(partsFor(stop, day.map { it.plan })) }
 
-    Panel(button = { GoButton("Gather here: ${stay * viewModel.minutesPerStop} minutes", isOut, onGo = { onGo(goingFor, stay) }) }) {
+    Panel(button = { PlanButton(parts, blocker, onPlan = { onPlan(stop, parts) }) }) {
         Text(spot.name, style = MaterialTheme.typography.headlineMedium)
         Text(spot.place.note, style = MaterialTheme.typography.bodyMedium)
         spot.lines.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
@@ -120,43 +135,76 @@ private fun KnownPanel(spot: KnownSpot, viewModel: GatheringViewModel, wanted: S
             spot.targets.forEach { Pick(it.name, isPicked = it.ingredientId == goingFor) { goingFor = it.ingredientId } }
         }
 
-        Text("How long will you stay?", style = MaterialTheme.typography.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            viewModel.stays.forEachIndexed { i, name -> Pick(name, isPicked = stay == i + 1) { stay = i + 1 } }
-        }
-        viewModel.partsOfDay.zip(weathers).take(stay).forEach { (part, weather) ->
-            val isBest = weather.id == spot.bestWeather
-            Text(
-                "$part: ${weather.name.lowercase()}" + if (isBest) ". This place is at its best." else "",
-                style = MaterialTheme.typography.bodySmall, color = if (isBest) Brass else Sage
-            )
-        }
+        WhenToGo(stop, day, parts, most = day.size, bestWeather = spot.bestWeather, onPick = { parts = it })
         Text(
             spot.bestWeather?.let { "Best in: ${viewModel.weatherName(it).lowercase()}." } ?: "You don't know its best weather yet.",
             style = MaterialTheme.typography.bodySmall, color = Sage
         )
-        val haul = viewModel.haul(spot, stay)
-        Text("Brings home ${haul.wanted} ${viewModel.ingredientName(goingFor).lowercase()}, and ${haul.surprises} surprises.", style = MaterialTheme.typography.bodyMedium)
+        if (parts.isNotEmpty()) {
+            val haul = viewModel.haul(spot, parts.map { day[it].weatherId })
+            Text("Brings home ${haul.wanted} ${viewModel.ingredientName(goingFor).lowercase()}, and ${haul.surprises} surprises.", style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 
 @Composable
-private fun MistyPanel(spot: MistySpot, minutes: Int, isOut: Boolean, onGo: () -> Unit) {
-    Panel(button = { GoButton("Explore: $minutes minutes", isOut, onGo) }) {
+private fun MistyPanel(spot: MistySpot, day: List<PartOfDay>, blocker: String?, onPlan: (StopPlan, Set<Int>) -> Unit) {
+    val stop = StopPlan(spot.id)
+    var parts by remember(stop) { mutableStateOf(partsFor(stop, day.map { it.plan })) }
+
+    Panel(button = { PlanButton(parts, blocker, onPlan = { onPlan(stop, parts) }) }) {
         Text(spot.name, style = MaterialTheme.typography.headlineMedium)
         Text(spot.way.note, style = MaterialTheme.typography.bodyMedium)
         Text(
             if (spot.isPartway && spot.tripsLeft == 1) "The mist is thinner. One more trip should do it." else "Nobody's told you what's out here.",
             style = MaterialTheme.typography.bodyMedium, color = Sage
         )
+        WhenToGo(stop, day, parts, most = spot.tripsLeft, bestWeather = null, onPick = { parts = it })
+    }
+}
+
+/** Which parts of the day to spend here. More than one means staying longer. */
+@Composable
+private fun WhenToGo(stop: StopPlan, day: List<PartOfDay>, picked: Set<Int>, most: Int, bestWeather: String?, onPick: (Set<Int>) -> Unit) {
+    Text(if (most > 1) "When will you go? Pick more than one to stay longer." else "When will you go?", style = MaterialTheme.typography.titleSmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        day.forEachIndexed { i, part -> Pick(part.name, isPicked = i in picked) { onPick(togglePart(i, picked, most)) } }
+        if (most >= day.size) Pick("All day", isPicked = picked.size == day.size) { onPick(day.indices.toSet()) }
+    }
+    day.forEachIndexed { i, part ->
+        val isBest = part.weatherId == bestWeather
+        val inTheWay = part.planName.takeIf { part.plan != null && part.plan != stop }
+        Text(
+            "${part.name}: ${part.weatherName.lowercase()}." + (if (isBest) " At its best." else "") +
+                (inTheWay?.let { if (i in picked) " Replaces $it." else " Planned: $it." } ?: ""),
+            style = MaterialTheme.typography.bodySmall, color = if (isBest) Brass else Sage
+        )
     }
 }
 
 @Composable
-private fun GoButton(label: String, isOut: Boolean, onGo: () -> Unit) {
-    Button(onClick = onGo, enabled = !isOut, modifier = Modifier.fillMaxWidth().padding(horizontal = SCREEN_EDGE, vertical = 8.dp)) {
-        Text(if (isOut) "You're already out" else label)
+private fun PlanButton(parts: Set<Int>, blocker: String?, onPlan: () -> Unit) {
+    Button(onClick = onPlan, enabled = blocker == null && parts.isNotEmpty(), modifier = Modifier.fillMaxWidth().padding(horizontal = SCREEN_EDGE, vertical = 8.dp)) {
+        Text(blocker ?: if (parts.isEmpty()) "Pick a time" else "Add to your day")
     }
+}
+
+/** The day so far. Tapping a filled part frees it again. */
+@Composable
+private fun DayBar(day: List<PartOfDay>, minutesPerStop: Int, onClear: (Int) -> Unit, onSetOut: () -> Unit) {
+    Row(modifier = Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        day.forEachIndexed { i, part ->
+            Tile(modifier = Modifier.weight(1f).fillMaxHeight(), isMarked = part.plan != null, onClick = if (part.plan == null) null else ({ onClear(i) })) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(part.name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                    if (part.plan != null) Icon(Icons.Filled.Close, contentDescription = "Clear ${part.name}", tint = Brass, modifier = Modifier.size(16.dp))
+                }
+                Text(if (part.plan == null) "Free" else part.planName, style = MaterialTheme.typography.labelSmall, color = if (part.plan == null) Sage else Brass)
+            }
+        }
+    }
+    val stops = day.count { it.plan != null }
+    if (stops > 0) Button(onClick = onSetOut, modifier = Modifier.fillMaxWidth()) { Text("Set out: ${stops * minutesPerStop} minutes") }
 }
 
 @Composable

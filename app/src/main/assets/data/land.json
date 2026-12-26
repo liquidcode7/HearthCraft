@@ -4,11 +4,6 @@
     "Noon",
     "Evening"
   ],
-  "stays": [
-    "Morning",
-    "Half a day",
-    "All day"
-  ],
   "minutesPerStop": 10,
   "haul": 3,
   "surprises": 2,

@@ -515,8 +515,8 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 - Hard-to-find plants can eventually be grown at home, but unlocking that takes real effort.
 
 **[PROPOSED]** Going out:
-- **The map (Wes, 26 December 2026).** Bree-land is a picture the player taps. Known places are marked, and unknown ones are a "?" in the mist. Tapping one opens its panel. Finding a place clears its mist. It replaces planning a day of three stops, because Wes felt exploring and gathering were muddled together.
-- **One place a trip.** Stay for the morning (10 minutes), half a day (20) or all day (30). Each part of the day has its own weather, so staying longer reaches the later ones. Each part counts as one trip for clippings and for what's learned.
+- **The map (Wes, 26 December 2026).** Bree-land is a picture the player taps. Known places are marked, and unknown ones are a "?" in the mist. Tapping one opens its panel. Finding a place clears its mist. It replaces picking places from a list, because Wes felt exploring and gathering were muddled together.
+- **Plan your day on the map (Wes, 26 December 2026).** The day has a morning, noon and evening, each with its own weather. Tap a place and pick which parts to spend there, then add it to the day. Go to three different places for a good spread, or give one place half the day or all of it to get a lot of one thing. Parts can be left free. Each takes 10 minutes, and counts as one trip for clippings and for what's learned.
 - A direction that takes two trips has thinner mist after the first.
 - **The Barrow-downs are on the map from the start, south-west of Bree (Wes).** They have a name and a lock, and nobody can go there yet. The barrow inside them stays secret.
 - **Anything you can't do yet says what's missing, with a button to go and get it (Wes).** A dish says where its ingredient grows. If nobody's found it, the button opens the map with the mist glowing. A mission says when nobody has a meal. A bare bed says how to get a clipping. It never says which meal a fight needs.

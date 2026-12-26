@@ -7,8 +7,8 @@ One "visit" is a player opening the app once: collect the finds, cook, send the 
 to a fight, serve the hungry guest and the spare meals, and go out again.
 
 What it assumes, so don't trust it for exact numbers:
-- Each visit is one trip. The player explores until there's nothing left to find. After that they
-  stay all day in one place, for whatever they're shortest of. Taters stay in the first bed, and each new bed grows
+- The player explores once a day until there's nothing left to find. The rest of the time they
+  go for whatever they're shortest of. Taters stay in the first bed, and each new bed grows
   the plant they're shortest of.
 - Gold goes on the second fire first, then beds, then the kitchen.
 - They cook the dish they have least of, and what the guest wants if they can.
@@ -98,16 +98,16 @@ def play(rng, stops_a_visit, most_pots, care):
 
     for visit in range(1, LONGEST + 1):
         # The first visit cooks from what the player starts with.
-        ways = [d for d in LAND["directions"] if explored[d["id"]] < len(d["finds"])]
-        choices = [(i, p) for p in PLACES.values() if p["id"] in known for i in p["ingredientIds"] if any(i in d for d in DISHES.values())]
-        target, place = min(choices, key=lambda c: (have(c[0]), rng.random()))
-        for stop in range(0 if visit == 1 else 1 if ways else stops_a_visit):
-            if ways:
+        for stop in range(stops_a_visit if visit > 1 else 0):
+            ways = [d for d in LAND["directions"] if explored[d["id"]] < len(d["finds"])]
+            if stop == 0 and ways:
                 way = rng.choice(ways)
                 known.add(way["finds"][explored[way["id"]]])
                 explored[way["id"]] += 1
                 haul = rng.choices(way["brings"], k=LAND["haul"])
             else:
+                choices = [(i, p) for p in PLACES.values() if p["id"] in known for i in p["ingredientIds"] if any(i in d for d in DISHES.values())]
+                target, place = min(choices, key=lambda c: (have(c[0]), rng.random()))
                 others = [i for i in place["ingredientIds"] if i != target]
                 # One stop in three happens to be in its best weather.
                 surprises = LAND["surprises"] + (LAND["bestWeatherSurprises"] if rng.random() < 1 / 3 else 0)
@@ -209,5 +209,4 @@ if __name__ == "__main__":
     show("Always cooks quickly", care=False)
     show("Two pots a visit", most_pots=2)
     show("Six pots a visit", most_pots=6)
-    show("Stays half a day", stops_a_visit=2)
-    show("Stays a morning", stops_a_visit=1)
+    show("Two stops a visit", stops_a_visit=2)
