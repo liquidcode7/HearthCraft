@@ -356,6 +356,12 @@
 
 **Words for Wes to approve:** the food guide's entries on meals, quality and Bree-land food.
 
+### A bit of everything
+
+**Asked for by Wes:** sometimes just send them somewhere and get some of whatever grows there.
+
+**Built:** a choice beside the ingredients at every place. It brings home the same 5 things as any stop, shared out evenly, so neither way is better.
+
 ---
 
 ## Session 31 — 26 December 2026

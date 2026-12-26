@@ -526,6 +526,7 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 - **The Barrow-downs are on the Missions map from the start, south-west of Bree (Wes).** They have a name and a lock, and nobody can go there yet. The barrow inside them stays secret.
 - **Anything you can't do yet says what's missing, with a button to go and get it (Wes).** A dish says where its ingredient grows. If nobody's found it, the button opens the map with the mist glowing. A mission says when nobody has a meal. A bare bed says how to get a clipping. It never says which meal a fight needs.
 - **Gather (Wes):** pick a place and one thing to go for. Each part of the day always gives 3 of it, plus 2 surprises from the same place.
+- **Or gather a bit of everything (Wes, 26 December 2026).** The same 5 things, shared out as evenly as they go between everything that grows there.
 - **Explore (Wes):** pick a "?". It takes 10 minutes. New places are always in the same spots, never luck. Every trip also brings home 3 things from along the way, so nobody comes home empty.
 - **There is no weather (DECIDED, Wes, 26 December 2026).** It used to give one extra ingredient in a place's best weather. It almost never changed where anyone went, and it was one more thing to remember.
 - **The gathering level raises the chance of a clipping (Wes, 26 December 2026).** That's its job.

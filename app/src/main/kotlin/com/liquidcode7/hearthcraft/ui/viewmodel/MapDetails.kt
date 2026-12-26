@@ -100,6 +100,8 @@ fun mistySpots(land: Land, explored: Map<String, Int>, isLost: Boolean): List<Mi
     }
 
 /** What this many parts of a day at one place bring home, before luck decides which surprises. */
-data class HaulDetail(val wanted: Int, val surprises: Int)
+data class HaulDetail(val wanted: Int, val surprises: Int) {
+    val total: Int get() = wanted + surprises
+}
 
 fun haulFor(land: Land, parts: Int): HaulDetail = HaulDetail(wanted = land.haul * parts, surprises = land.surprises * parts)

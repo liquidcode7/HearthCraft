@@ -66,6 +66,16 @@ class LandTest {
     }
 
     @Test
+    fun `a bit of everything is as much as any other stop, shared out evenly`() {
+        for (place in land.places) repeat(20) { seed ->
+            val day = go(Stop(place.id), seed = seed)
+            assertEquals(land.haul + land.surprises, day.total)
+            assertEquals(place.ingredientIds.toSet(), day.finds.map { it.ingredientId }.toSet())
+            assertTrue(day.finds.maxOf { it.quantity } - day.finds.minOf { it.quantity } <= 1)
+        }
+    }
+
+    @Test
     fun `two stops in one place come home as one pile each, and both count on its page`() {
         val day = go(Stop("chetwood", "boar"), Stop("chetwood", "boar"), before = Travels(mapOf("chetwood" to note(1))))
         assertEquals(day.finds.size, day.finds.distinctBy { it.ingredientId }.size)

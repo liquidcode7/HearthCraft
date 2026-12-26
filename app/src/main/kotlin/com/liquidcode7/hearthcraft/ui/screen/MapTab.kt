@@ -138,9 +138,10 @@ private fun KnownPanel(spot: KnownSpot, viewModel: GatheringViewModel, day: List
         Text("What will you look for?", style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             spot.targets.forEach { Pick(it.name, isPicked = it.ingredientId == goingFor) { goingFor = it.ingredientId } }
+            Pick("A bit of everything", isPicked = goingFor.isEmpty()) { goingFor = "" }
         }
 
-        Text(
+        if (goingFor.isNotEmpty()) Text(
             when (growing(goingFor)) {
                 Growing.NEVER          -> "Can't be grown at home."
                 Growing.NEEDS_CLIPPING -> "Can be grown at home, once you find a clipping."
@@ -152,7 +153,11 @@ private fun KnownPanel(spot: KnownSpot, viewModel: GatheringViewModel, day: List
         WhenToGo(stop, day, parts, most = day.size, onPick = { parts = it })
         if (parts.isNotEmpty()) {
             val haul = viewModel.haul(parts.size)
-            Text("Brings home ${haul.wanted} ${viewModel.ingredientName(goingFor).lowercase()}, and ${haul.surprises} surprises.", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                if (goingFor.isEmpty()) "Brings home ${haul.total} things, shared out between everything here."
+                else "Brings home ${haul.wanted} ${viewModel.ingredientName(goingFor).lowercase()}, and ${haul.surprises} surprises.",
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }

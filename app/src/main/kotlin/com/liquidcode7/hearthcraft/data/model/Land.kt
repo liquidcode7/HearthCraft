@@ -64,6 +64,7 @@ data class Place(
 
 /**
  * One stop in a day out: a place and what they went there for, or a direction to explore.
+ * At a place, an empty [goingFor] means a bit of everything there.
  * [minutes] is settled when they set out. It's 0 in a day saved by an older version.
  */
 @Serializable
@@ -160,12 +161,20 @@ private fun explore(land: Land, direction: Direction, day: DayOut, random: Rando
     )
 }
 
+/** As much as any other stop, shared out as evenly as it goes. Luck picks what they get one more of. */
+private fun aBitOfEverything(land: Land, place: Place, random: Random): List<Find> {
+    val order = place.ingredientIds.shuffled(random)
+    return List(land.haul + land.surprises) { Find(order[it % order.size], 1) }
+}
+
 private fun gather(land: Land, stop: Stop, day: DayOut, random: Random): DayOut {
     val place = land.places.first { it.id == stop.placeId }
     val travels = day.travels
     val others = place.ingredientIds - stop.goingFor
+    val carried = if (stop.goingFor.isEmpty()) aBitOfEverything(land, place, random)
+        else listOf(Find(stop.goingFor, land.haul)) + List(land.surprises) { Find(others.random(random), 1) }
     return day.copy(
-        finds = day.finds + Find(stop.goingFor, land.haul) + List(land.surprises) { Find(others.random(random), 1) },
+        finds = day.finds + carried,
         travels = travels.copy(pages = travels.pages + (place.id to afterTrip(place, travels.pages[place.id])))
     )
 }

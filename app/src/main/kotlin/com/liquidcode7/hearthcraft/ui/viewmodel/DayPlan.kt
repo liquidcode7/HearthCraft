@@ -1,6 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
-/** Where to go for one part of the day. [goingFor] is empty when exploring. */
+/** Where to go for one part of the day. [goingFor] is empty when exploring, or when gathering a bit of everything. */
 data class StopPlan(val placeId: String, val goingFor: String = "")
 
 /** A part of the day as the player sees it. [plan] is null while it's free. */
