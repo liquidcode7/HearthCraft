@@ -1,9 +1,11 @@
 package com.liquidcode7.hearthcraft.data.repository
 
 import com.liquidcode7.hearthcraft.data.db.InventoryItem
+import com.liquidcode7.hearthcraft.data.db.PackedMeal
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
 import com.liquidcode7.hearthcraft.data.db.SeedStock
 import com.liquidcode7.hearthcraft.data.db.dao.InventoryDao
+import com.liquidcode7.hearthcraft.data.db.dao.PackedMealDao
 import com.liquidcode7.hearthcraft.data.db.dao.PreparedFoodDao
 import com.liquidcode7.hearthcraft.data.db.dao.SeedStockDao
 import kotlinx.coroutines.flow.Flow
@@ -17,7 +19,8 @@ data class Serving(val recipeId: String, val grade: Int)
 class InventoryRepository @Inject constructor(
     private val inventoryDao: InventoryDao,
     private val preparedFoodDao: PreparedFoodDao,
-    private val seedDao: SeedStockDao
+    private val seedDao: SeedStockDao,
+    private val packedDao: PackedMealDao
 ) {
     fun observeIngredients(): Flow<List<InventoryItem>> = inventoryDao.observeAll()
     fun observePreparedFood(): Flow<List<PreparedFood>> = preparedFoodDao.observeAll()
@@ -60,6 +63,14 @@ class InventoryRepository @Inject constructor(
         servings.forEach { removePreparedFood(it.recipeId, it.grade) }
         return true
     }
+
+    // ── Meals picked for the next mission ─────────────────────────────────────
+
+    fun observePacked(): Flow<List<PackedMeal>> = packedDao.observeAll()
+
+    suspend fun pack(memberId: String, meal: Serving) = packedDao.upsert(PackedMeal(memberId, meal.recipeId, meal.grade))
+
+    suspend fun unpack(memberIds: Collection<String>) = memberIds.forEach { packedDao.remove(it) }
 
     /** Removes one serving of [recipeId] at the explicit [grade]. */
     suspend fun removePreparedFood(recipeId: String, grade: Int) {

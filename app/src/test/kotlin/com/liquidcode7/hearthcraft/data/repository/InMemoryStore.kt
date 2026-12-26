@@ -6,6 +6,7 @@ import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.db.GardenBed
 import com.liquidcode7.hearthcraft.data.db.HohCookingSession
 import com.liquidcode7.hearthcraft.data.db.InventoryItem
+import com.liquidcode7.hearthcraft.data.db.PackedMeal
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.db.dao.CookingSessionDao
@@ -14,6 +15,7 @@ import com.liquidcode7.hearthcraft.data.db.dao.GatheringSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.GardenBedDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohCookingSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.InventoryDao
+import com.liquidcode7.hearthcraft.data.db.dao.PackedMealDao
 import com.liquidcode7.hearthcraft.data.db.dao.PreparedFoodDao
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -21,6 +23,7 @@ import java.lang.reflect.Proxy
 
 private data class Saved(
     val food: List<PreparedFood> = emptyList(),
+    val packed: Map<String, PackedMeal> = emptyMap(),
     val cooking: Map<Int, CookingSession> = emptyMap(),
     val hohCooking: HohCookingSession? = null,
     val encounters: Map<String, EncounterSession> = emptyMap(),
@@ -137,7 +140,13 @@ class InMemoryStore {
         }
     }
 
-    val inventory = InventoryRepository(ingredientDao, foodDao, notUsedHere())
+    private val packedDao = object : PackedMealDao {
+        override fun observeAll() = flowOf(saved.packed.values.toList())
+        override suspend fun upsert(meal: PackedMeal) { saved = saved.copy(packed = saved.packed + (meal.memberId to meal)) }
+        override suspend fun remove(memberId: String) { saved = saved.copy(packed = saved.packed - memberId) }
+    }
+
+    val inventory = InventoryRepository(ingredientDao, foodDao, notUsedHere(), packedDao)
     val sessions = SessionRepository(
         gatheringDao, cookingDao, encounterDao, notUsedHere(), hohCookingDao, transactions
     )

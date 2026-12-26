@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.di
 
 import android.content.Context
 import androidx.room.Room
+import com.liquidcode7.hearthcraft.data.db.ADD_PACKED_MEALS
 import com.liquidcode7.hearthcraft.data.db.HearthCraftDatabase
 import com.liquidcode7.hearthcraft.data.db.dao.BandMemberStateDao
 import com.liquidcode7.hearthcraft.data.db.dao.CombatReportDao
@@ -14,6 +15,7 @@ import com.liquidcode7.hearthcraft.data.db.dao.EncounterTicksDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohCookingSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.InventoryDao
+import com.liquidcode7.hearthcraft.data.db.dao.PackedMealDao
 import com.liquidcode7.hearthcraft.data.db.dao.PlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.dao.PreparedFoodDao
 import com.liquidcode7.hearthcraft.data.db.dao.SeedStockDao
@@ -34,7 +36,8 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): HearthCraftDatabase =
         Room.databaseBuilder(context, HearthCraftDatabase::class.java, "hearthcraft.db")
-            // Old saves are wiped, not upgraded, while the redesign is being built.
+            .addMigrations(ADD_PACKED_MEALS)
+            // Saves from any other version are wiped, not upgraded, while the redesign is being built.
             .fallbackToDestructiveMigration(true)
             .build()
 
@@ -45,6 +48,7 @@ object DatabaseModule {
     @Provides fun providePlayerStateDao(db: HearthCraftDatabase): PlayerStateDao = db.playerStateDao()
     @Provides fun provideInventoryDao(db: HearthCraftDatabase): InventoryDao = db.inventoryDao()
     @Provides fun providePreparedFoodDao(db: HearthCraftDatabase): PreparedFoodDao = db.preparedFoodDao()
+    @Provides fun providePackedMealDao(db: HearthCraftDatabase): PackedMealDao = db.packedMealDao()
     @Provides fun provideGatheringSessionDao(db: HearthCraftDatabase): GatheringSessionDao = db.gatheringSessionDao()
     @Provides fun provideCookingSessionDao(db: HearthCraftDatabase): CookingSessionDao = db.cookingSessionDao()
     @Provides fun provideBandMemberStateDao(db: HearthCraftDatabase): BandMemberStateDao = db.bandMemberStateDao()

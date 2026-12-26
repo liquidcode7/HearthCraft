@@ -40,6 +40,9 @@ import com.liquidcode7.hearthcraft.data.repository.SessionRepository
 import com.liquidcode7.hearthcraft.data.repository.potsCooked
 import com.liquidcode7.hearthcraft.engine.Outcome
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
+import com.liquidcode7.hearthcraft.engine.MemberInput
+import com.liquidcode7.hearthcraft.engine.Plate
+import com.liquidcode7.hearthcraft.engine.memberInput
 import com.liquidcode7.hearthcraft.engine.bestWinChance
 import com.liquidcode7.hearthcraft.engine.winChance
 import com.liquidcode7.hearthcraft.engine.TickSnapshot
@@ -229,18 +232,27 @@ class BandViewModel @Inject constructor(
         }
     }
 
-    private val _memberFood = MutableStateFlow<Map<String, PreparedFoodDetail?>>(emptyMap())
-    val memberFood: StateFlow<Map<String, PreparedFoodDetail?>> = _memberFood.asStateFlow()
+    val pantry: StateFlow<List<PreparedFoodDetail>> = inventory.observePreparedFood()
+        .map { preparedMeals(it, gameData.recipes) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val anyFoodAssigned: StateFlow<Boolean> = _memberFood
-        .map { it.values.any { food -> food != null } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    /** What each of them is taking on the next mission. It's saved, so a meal picked now is still theirs tomorrow. */
+    val memberFood: StateFlow<Map<String, PreparedFoodDetail?>> = combine(inventory.observePacked(), inventory.observePreparedFood()) { packed, stock ->
+        mealsHeld(packed, preparedMeals(stock, gameData.recipes))
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+
+    /** Someone's stats and strengths if they ate this. Null means going hungry. */
+    fun asFed(member: BandMemberWithState, plate: Plate?): MemberInput =
+        memberInput(gameData.bandMembers.first { it.id == member.memberId }, gameData.growthCurves, member.level, plate)
 
     private val _selectedEncounter = MutableStateFlow<EncounterDetail?>(null)
     val selectedEncounter: StateFlow<EncounterDetail?> = _selectedEncounter.asStateFlow()
 
     fun assignFoodToMember(memberId: String, food: PreparedFoodDetail?) {
-        _memberFood.value = _memberFood.value + (memberId to food)
+        viewModelScope.launch {
+            if (food == null) inventory.unpack(listOf(memberId))
+            else inventory.pack(memberId, Serving(food.recipeId, food.grade))
+        }
     }
     fun selectEncounter(detail: EncounterDetail?) { _selectedEncounter.value = detail }
 
@@ -257,7 +269,7 @@ class BandViewModel @Inject constructor(
         val bandId    = activeBandId.value ?: return
         val enc       = encounterRepo.get(encounter.encounterId) ?: return
         val going     = members.value.filter { it.isFit }.map { it.memberId }.toSet()
-        val foodMap   = _memberFood.value.filterKeys { it in going }
+        val foodMap   = memberFood.value.filterKeys { it in going }
         viewModelScope.launch {
             if (sessions.activeEncounter(bandId) != null) return@launch
             // Pre-compute fight to find actual end time — band may die early.
@@ -323,6 +335,7 @@ class BandViewModel @Inject constructor(
                 // Checked again here because a double tap can get this far twice.
                 if (sessions.activeEncounter(bandId) != null) return@run false
                 if (!inventory.takeServings(plates)) return@run false
+                inventory.unpack(going)
                 if (newStrength) player.spendStrength()
                 combatRepo.save(report)
                 sessions.saveTicks(ticks)
@@ -339,7 +352,6 @@ class BandViewModel @Inject constructor(
                 true
             }
             if (!sent) return@launch
-            _memberFood.value = emptyMap()
             _selectedEncounter.value = null
         }
     }
@@ -348,7 +360,7 @@ class BandViewModel @Inject constructor(
 
     /** The chance of winning with what they've been given. Null while it's being worked out. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val chanceNow: StateFlow<Float?> = combine(_selectedEncounter, _memberFood, going, activeBandId, hasNewStrength, ::NowQuery)
+    private val chanceNow: StateFlow<Float?> = combine(_selectedEncounter, memberFood, going, activeBandId, hasNewStrength, ::NowQuery)
         .distinctUntilChanged()
         .transformLatest { query ->
             emit(null)

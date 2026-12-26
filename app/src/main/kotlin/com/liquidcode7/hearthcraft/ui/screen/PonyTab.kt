@@ -29,6 +29,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 @Composable
 fun PonyTab(viewModel: PantryViewModel) {
     val plates by viewModel.preparedFood.collectAsState()
+    val forSale by viewModel.forSale.collectAsState()
     val guest by viewModel.guest.collectAsState()
     val inn = viewModel.inn
 
@@ -41,7 +42,8 @@ fun PonyTab(viewModel: PantryViewModel) {
         )
         Text(inn.note, style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(top = 8.dp))
         if (plates.isEmpty()) Text("Nothing cooked yet.", style = MaterialTheme.typography.bodyMedium)
-        plates.forEach { food -> PlateForSale(inn, food, onServe = { viewModel.serve(food, it) }) }
+        else if (forSale.isEmpty()) Text("The company is taking every meal you have.", style = MaterialTheme.typography.bodyMedium)
+        forSale.forEach { food -> PlateForSale(inn, food, onServe = { viewModel.serve(food, it) }) }
     }
 }
 

@@ -4,6 +4,7 @@ import com.liquidcode7.hearthcraft.data.model.Sight
 import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.data.model.canBeCarriedBy
 import com.liquidcode7.hearthcraft.data.model.Stage
+import com.liquidcode7.hearthcraft.data.db.PackedMeal
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
 import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
 import com.liquidcode7.hearthcraft.data.model.Grade
@@ -134,7 +135,17 @@ fun platesLeftFor(
         .filter { it.quantity > 0 }
 }
 
-private fun PreparedFoodDetail.isSamePlateAs(other: PreparedFoodDetail): Boolean =
+/** The meal each person is holding for the next mission. A meal that's gone from the pantry since isn't there to hold. */
+fun mealsHeld(packed: List<PackedMeal>, pantry: List<PreparedFoodDetail>): Map<String, PreparedFoodDetail?> =
+    packed.fold(emptyMap()) { held, meal ->
+        val plate = platesLeftFor(meal.memberId, pantry, held).find { it.recipeId == meal.recipeId && it.grade == meal.grade }
+        if (plate == null) held else held + (meal.memberId to plate.copy(quantity = 1))
+    }
+
+/** The pantry without what's being held for the company. */
+fun notHeld(pantry: List<PreparedFoodDetail>, held: Map<String, PreparedFoodDetail?>): List<PreparedFoodDetail> = platesLeftFor("", pantry, held)
+
+internal fun PreparedFoodDetail.isSamePlateAs(other: PreparedFoodDetail): Boolean =
     recipeId == other.recipeId && grade == other.grade
 
 fun bearersOf(relic: Relic, members: List<BandMemberWithState>): List<BandMemberWithState> =

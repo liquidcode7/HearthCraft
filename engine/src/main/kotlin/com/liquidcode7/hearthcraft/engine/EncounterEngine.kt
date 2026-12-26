@@ -95,7 +95,13 @@ data class EncounterResult(
     val captainDownSec: Int = 0     // how long the others fought on without him
 )
 
+/** What someone's stats are worth before a fight, for showing the player. [avoids] and [softens] are shares of 1. */
+data class Strengths(val health: Float, val damage: Float, val avoids: Float, val softens: Float)
+
 object EncounterEngine {
+
+    fun strengthsOf(m: MemberInput) =
+        Strengths(health = morale(m), damage = rawDps(m), avoids = dodgeChance(m), softens = share(m.might, TOUGHNESS_SCALE))
 
     /** Set [recordTicks] to false when nobody will watch the replay. The fight is the same, just much quicker to run. */
     fun resolve(

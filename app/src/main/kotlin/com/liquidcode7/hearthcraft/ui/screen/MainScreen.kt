@@ -91,7 +91,7 @@ fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel()) {
                 key(restarts) { KitchenSection(kitchenTab, onTab = { kitchenTab = it }, isGuestServable = status.pony.needsYou, onFind = { place, id -> goTo(place, id) }) }
             }
             composable(Section.COMPANY.route) {
-                key(restarts) { CompanyScreen(companyTab, onTab = { companyTab = it }, canTreat = status.healing.needsYou) }
+                key(restarts) { CompanyScreen(companyTab, onTab = { companyTab = it }, canTreat = status.healing.needsYou, onCook = { goTo(Place.COOK) }) }
             }
             composable(Section.MISSIONS.route) { key(restarts) { MissionsScreen(onDarkHour = { isDarkHour = it }, onCook = { goTo(Place.COOK) }) } }
         }
