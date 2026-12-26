@@ -66,42 +66,32 @@ fun JournalScreen(
             Spacer(modifier = Modifier.height(8.dp))
             JournalSection("Stats")
             Spacer(modifier = Modifier.height(8.dp))
-            Entry {
-                Column(modifier = Modifier.padding(vertical = 12.dp)) {
-                    listOf(
-                        "Might" to "Every hit hurts a little less. The Warden, the Captain and a melee Fighter strike harder with it.",
-                        "Agility" to "A chance to avoid a hit completely. A ranged Fighter strikes harder with it.",
-                        "Vitality" to "More health. The surest way to last longer, and the only one that helps against a steady drain.",
-                        "Will" to "The Keeper's magic and healing, and the Captain's Light and healing hands. Others get little from it for now.",
-                        "Fate" to "How often someone goes on a streak: a few seconds where everything they do is half again as strong. No food raises it.",
-                        "The Captain's presence" to "While he stands, the others hit harder. His Might makes it stronger. It stops the moment he falls."
-                    ).forEach { (stat, desc) ->
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(stat, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        Text(desc, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
+            Explanations(listOf(
+                "Might" to "Every hit hurts a little less. The Warden, the Captain and a melee Fighter strike harder with it.",
+                "Agility" to "A chance to avoid a hit completely. A ranged Fighter strikes harder with it.",
+                "Vitality" to "More health. The surest way to last longer, and the only one that helps against a steady drain.",
+                "Will" to "The Keeper's magic and healing, and the Captain's Light and healing hands. Others get little from it for now.",
+                "Fate" to "How often someone goes on a streak: a few seconds where everything they do is half again as strong. No food raises it.",
+                "The Captain's presence" to "While he stands, the others hit harder. His Might makes it stronger. It stops the moment he falls."
+            ))
+
+            // ── How fights work ───────────────────────────────────────────
+            Spacer(modifier = Modifier.height(20.dp))
+            JournalSection("Fights")
+            Spacer(modifier = Modifier.height(8.dp))
+            Explanations(viewModel.fightGuide.map { it.name to it.text })
 
             // ── Food effects ──────────────────────────────────────────────
             Spacer(modifier = Modifier.height(20.dp))
             JournalSection("Food")
             Spacer(modifier = Modifier.height(8.dp))
-            Entry {
-                Column(modifier = Modifier.padding(vertical = 12.dp)) {
-                    listOf(
-                        "Meals" to "A meal raises one of the eater's stats by a percentage, so it does most for someone already strong in it.",
-                        "Quality" to "Better cooking gives a bigger percentage: 30% for Crude, 40% for Fine, 55% for Pristine.",
-                        "Bree-land food" to "Only the first 7 points of a stat count. A band that outgrows Bree-land needs food from further off.",
-                        "Dark Hours" to "When someone can't get back up and a second person is close to it, one of the company may do something extraordinary. The better they ate, the likelier it is.",
-                        "Draughts" to "A draught protects whoever drinks it, for one fight. The better it is, the more it keeps out."
-                    ).forEach { (effect, desc) ->
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(effect, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        Text(desc, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
+            Explanations(listOf(
+                "Meals" to "A meal raises one of the eater's stats by a percentage, so it does most for someone already strong in it.",
+                "Quality" to "Better cooking gives a bigger percentage: 30% for Crude, 40% for Fine, 55% for Pristine.",
+                "Bree-land food" to "Only the first 7 points of a stat count. A band that outgrows Bree-land needs food from further off.",
+                "Dark Hours" to "When someone can't get back up and a second person is close to it, one of the company may do something extraordinary. The better they ate, the likelier it is.",
+                "Draughts" to "A draught protects whoever drinks it, for one fight. The better it is, the more it keeps out."
+            ))
 
             // ── Discovered recipes ────────────────────────────────────────
             Spacer(modifier = Modifier.height(20.dp))
@@ -125,6 +115,20 @@ fun JournalScreen(
 @Composable
 private fun JournalSection(title: String) {
     Text(title, style = MaterialTheme.typography.titleSmall)
+}
+
+/** A list of terms, each with a line or two on what it means. */
+@Composable
+private fun Explanations(entries: List<Pair<String, String>>) {
+    Entry {
+        Column(modifier = Modifier.padding(vertical = 12.dp)) {
+            entries.forEach { (name, text) ->
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text(text, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
 }
 
 @Composable

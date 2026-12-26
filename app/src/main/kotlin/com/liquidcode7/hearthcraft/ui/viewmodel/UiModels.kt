@@ -151,6 +151,7 @@ data class EncounterDetail(
     val enemyCategory: String?,
     val knowsWarmth: Boolean,
     val coldClue: String,
+    val chargeLine: String,
     val overrunLine: String,
     val isUnlocked: Boolean
 )

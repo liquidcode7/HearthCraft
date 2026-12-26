@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.liquidcode7.hearthcraft.data.model.GuideEntry
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
@@ -17,6 +18,8 @@ class JournalViewModel @Inject constructor(
     private val player: PlayerRepository,
     private val gameData: GameDataRepository
 ) : ViewModel() {
+
+    val fightGuide: List<GuideEntry> = gameData.fightGuide
 
     val discoveredRecipes: StateFlow<List<Recipe>> = combine(
         player.observeDiscoveredIds(),

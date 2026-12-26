@@ -140,6 +140,7 @@
     "requiredCookingLevel": 5,
     "flavorIntro": "The pack is too organized. Someone is running them. A figure at the treeline, and the wolves answer. The Master himself is not large — but the pack does not break until he does.",
     "flavorLine": "The whole pack comes out of the trees at once.\nAfter that they pick their moments, and bite deep.\nEvery howl brings more of them, until he falls.",
+    "chargeLine": "The pack charges",
     "overrunLine": "the wolves kept coming. By the end there were too many.",
     "rewardMoneyMin": 80,
     "rewardMoneyMax": 120,

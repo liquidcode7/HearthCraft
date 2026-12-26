@@ -10,7 +10,7 @@
 **Phase:** Wes's "what to build next" page, 25 December 2026. It wins over the design doc and the roadmap where they disagree. Step 1, fights, is built and waiting for Wes to play it. Then step 2 cooking, step 3 finding food, step 4 the Lone-lands. Stop after each so Wes can play.
 **What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. The kitchen is a recipe book with gaps: you work out each missing dish from a clue, and a wrong guess makes a plain supper. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony. Fights play at three times speed with live meters, and can be watched again. The Keeper heals from a light that runs out. The barrow is cold, and Warmth is a draught you brew. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The database is at version 36, and old saves are wiped.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached.
-**Waiting on Wes:** playing the new Wolf-Master. `./gradlew installPlaytest` adds a separate app, HearthCraft Test, that starts ready for him. Also whether the fight screen should say when the charge lands (Session 31). Relic stats and how Westernesse works are still open, from Session 29.
+**Waiting on Wes:** playing the new Wolf-Master. `./gradlew installPlaytest` adds a separate app, HearthCraft Test, that starts ready for him. Also the wording of the Journal's new Fights section (Session 31). Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** once Wes has played it, step 2, cooking. The summary and the gaps to settle are at the end of Session 30.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
@@ -26,8 +26,12 @@
 - No meals: everyone fell to the charge at 9 seconds.
 - The right plan with Fine food: won in 4m 22s. The charge put Borin down and took Aldric to half. Mira wasn't hurt and Borin covered Cael. Cael's light ran out before the 2-minute mark, and Mira was down near the end.
 
+**Built after that:**
+- The fight screen said nothing when the charge landed. Now it says "The pack charges" in red for two seconds (Wes approved the words). If the charge ends the fight, the last moment is held that long too.
+- **Asked for by Wes:** short descriptions of how fights work. They're in the Journal under Fights: charges, growing danger, shielding, the Keeper's light, and going down. Claude wrote the words, in `fight_guide.json`, and Wes hasn't approved them. They say what happens and never what to bring.
+- Checked on the virtual phone, with a charge they survived and one that ended the fight.
+
 **Found, not changed:**
-- Nothing on the fight screen says the charge happened. The health bars just drop, and the line above them still reads "9s into the fight".
 - When the charge brings down all four, the report only names Borin and Cael.
 
 **Not done:** played on a real phone.

@@ -45,6 +45,7 @@ import com.liquidcode7.hearthcraft.engine.bestWinChance
 import com.liquidcode7.hearthcraft.engine.winChance
 import com.liquidcode7.hearthcraft.engine.TickSnapshot
 import com.liquidcode7.hearthcraft.engine.watchingMs
+import com.liquidcode7.hearthcraft.ui.screen.withChargeSeen
 import com.liquidcode7.hearthcraft.ui.screen.withLastLook
 import com.liquidcode7.hearthcraft.worker.EncounterWorker
 import com.liquidcode7.hearthcraft.worker.enqueueAndWait
@@ -189,6 +190,7 @@ class BandViewModel @Inject constructor(
                 enemyCategory        = enc.enemyCategory,
                 knowsWarmth          = knowsWarmth,
                 coldClue             = enc.coldClue,
+                chargeLine           = enc.chargeLine,
                 overrunLine          = enc.overrunLine,
                 isUnlocked           = enc.isOpenTo(bandLevel, cookLvl)
             )
@@ -281,7 +283,7 @@ class BandViewModel @Inject constructor(
             if (members.isEmpty()) return@launch
             val result = EncounterEngine.resolve(stage, members)
 
-            val watched = withLastLook(result.snapshots)
+            val watched = withChargeSeen(withLastLook(result.snapshots), stage.chargeAtSec)
             val actualDelayMs = watchingMs(watched.size)
 
             // Store combat report so EncounterWorker can apply results and UI can show them.

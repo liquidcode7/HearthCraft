@@ -89,10 +89,12 @@ fun MissionsScreen(
                 members = members,
                 coldIds = coldIds,
                 inspirationName = bandViewModel::inspirationName,
+                chargeLine = encounter?.chargeLine.orEmpty(),
                 onDarkHour = onDarkHour
             )
         }
         report != null && watchingSince != null -> {
+            val encounter = encounters.find { it.encounterId == report.encounterId }
             val lengthMs = watchingMs(ticks?.totalTicks ?: report.endedAtSec)
             LaunchedEffect(watchingSince) {
                 delay(watchingSince + lengthMs - System.currentTimeMillis())
@@ -100,13 +102,14 @@ fun MissionsScreen(
             }
             BattleView(
                 missionName = report.encounterName,
-                stage = encounters.find { it.encounterId == report.encounterId }?.stage,
+                stage = encounter?.stage,
                 startedAtMs = watchingSince,
                 durationMs = lengthMs,
                 ticks = ticks,
                 members = members,
                 coldIds = coldIds,
                 inspirationName = bandViewModel::inspirationName,
+                chargeLine = encounter?.chargeLine.orEmpty(),
                 onDarkHour = onDarkHour,
                 onStopWatching = { replayStartedAtMs = null }
             )

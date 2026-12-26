@@ -37,6 +37,28 @@ class ChargeLinesTest {
         assertEquals("The first charge brought down Mira, and $OVERRUN", line(mapOf("a" to 1), mapOf("a" to 1, "m" to 1)))
 
     @Test
+    fun `the words show for two seconds from the moment it lands`() {
+        assertEquals(listOf(false, true, true, false), listOf(25, 26, 31, 32).map { isCharging(it, chargeAtSec = 27) })
+        assertEquals(false, isCharging(0, chargeAtSec = 0))
+    }
+
+    @Test
+    fun `a charge that ends the fight stays up long enough to read`() {
+        val fight = (1..CHARGE_AT).map { TickSnapshot(it, 100f, emptyMap()) }
+        val watched = withChargeSeen(fight, CHARGE_AT)
+        assertEquals(CHARGE_AT - 1 + CHARGE_SHOWN_TICKS, watched.size)
+        assertEquals(fight.last(), watched.last())
+    }
+
+    @Test
+    fun `a fight that goes on past the charge, or never has one, isn't made longer`() {
+        val fight = (1..20).map { TickSnapshot(it, 100f, emptyMap()) }
+        assertEquals(fight, withChargeSeen(fight, CHARGE_AT))
+        assertEquals(fight, withChargeSeen(fight, chargeAtSec = 0))
+        assertEquals("over before it came", fight, withChargeSeen(fight, chargeAtSec = 27))
+    }
+
+    @Test
     fun `a fight that never charges, or ended first, says nothing about it`() {
         assertEquals(null, chargeReport(emptyList(), 0, people, OVERRUN))
         assertEquals(null, line(emptyMap(), emptyMap(), seconds = 2))

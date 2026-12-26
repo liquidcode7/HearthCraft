@@ -68,6 +68,7 @@ internal fun BattleView(
     members: List<BandMemberWithState>,
     coldIds: Set<String>,
     inspirationName: (String) -> String,
+    chargeLine: String,                      // empty when the enemy never charges
     onDarkHour: (Boolean) -> Unit,          // so the rest of the screen can go dark too
     onStopWatching: (() -> Unit)? = null    // only when it's a replay
 ) {
@@ -105,7 +106,8 @@ internal fun BattleView(
         Moment(
             snapshot, inspirationName, scene,
             sceneStartedAtMs = startedAtMs + (scene?.startsAt ?: 0) * durationMs / ticks.totalTicks,
-            isBlowOnItsWay = damageTick != tick
+            isBlowOnItsWay = damageTick != tick,
+            chargeLine = chargeLine.takeIf { isCharging(tick, stage?.chargeAtSec ?: 0) }
         )
 
         val fighting = members.filter { it.memberId in snapshot.memberHp }    // anyone wounded stayed home
@@ -154,8 +156,9 @@ private val MOMENT_HEIGHT = 62.dp    // tall enough for the little characters
 
 /** What just happened, in big letters. It keeps its room when nothing has, so the bars below don't jump. */
 @Composable
-private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String, scene: Scene?, sceneStartedAtMs: Long, isBlowOnItsWay: Boolean) {
+private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String, scene: Scene?, sceneStartedAtMs: Long, isBlowOnItsWay: Boolean, chargeLine: String?) {
     val (text, color) = when {
+        chargeLine != null && scene == null -> chargeLine to Danger
         snapshot.critical > 0f -> "Critical ${readable(snapshot.critical)}" to Sure
         scene != null -> inspirationName(scene.what.id).takeIf { !isBlowOnItsWay } to Brass
         snapshot.darkHour -> "Dark Hour" to Danger
