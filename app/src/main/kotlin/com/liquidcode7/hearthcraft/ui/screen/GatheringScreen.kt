@@ -19,13 +19,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.R
+import com.liquidcode7.hearthcraft.data.model.Sight
+import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.viewmodel.GatheringViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.HarvestReadout
+
+/** What being struck by beauty does. The mission says it too. */
+internal const val NEW_STRENGTH = "If a Dark Hour comes in their next fight, someone is sure to answer it."
 
 private const val GARDEN_ROWS = 78   // down to the turned earth in front of the cabbages
 
@@ -41,8 +49,12 @@ fun GatheringScreen(
     val gardenPicture = Backdrop(Place.GARDEN, R.drawable.bree_garden, GARDEN_ROWS, rememberScrollState())
     LaunchedEffect(wanted) { viewModel.lookFor(wanted) }
 
-    if (lastHarvest != null) {
-        HarvestResultDialog(readout = lastHarvest!!, onDismiss = { viewModel.clearLastHarvest() })
+    lastHarvest?.let { harvest ->
+        // Being struck by beauty comes first, on its own, and then what they carried home.
+        var hasLooked by remember(harvest) { mutableStateOf(false) }
+        val sight = harvest.sights.firstOrNull()
+        if (sight != null && !hasLooked) SightDialog(sight, onDismiss = { hasLooked = true })
+        else HarvestResultDialog(readout = harvest, onDismiss = { viewModel.clearLastHarvest() })
     }
     TabbedSection(
         section = Section.MAP, tab = tab, onTab = onTab,
@@ -65,6 +77,20 @@ fun GatheringScreen(
 }
 
 @Composable
+private fun SightDialog(sight: Sight, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SightPicture(sight)
+                Text(NEW_STRENGTH, style = MaterialTheme.typography.bodyMedium, color = Brass)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Go on") } }
+    )
+}
+
+@Composable
 private fun HarvestResultDialog(readout: HarvestReadout, onDismiss: () -> Unit) {
     val totalXp = readout.baseXp + readout.discoveryBonusXp
     AlertDialog(
@@ -72,7 +98,6 @@ private fun HarvestResultDialog(readout: HarvestReadout, onDismiss: () -> Unit) 
         title = { Text("Harvest") },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                readout.sights.forEach { SightPicture(it) }
                 readout.items.forEach { item ->
                     Row(
                         modifier = Modifier.padding(vertical = 2.dp),

@@ -10,10 +10,10 @@
 **Phase:** Wes's "what to build next" page, 25 December 2026 (`design/what-to-build-next.md`). It wins over the design doc and the roadmap where they disagree. Steps 1 to 3, fights, cooking and finding food, are built and waiting for Wes to play them. Then step 4, the Lone-lands. The new menus from the branch `gui-work` are merged in. The Houses of Healing are on hold (Wes, 26 December).
 **What the app does today:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Cooking a dish builds practice in that dish, which improves its odds of Fine, Superb and Pristine. Cooking with care takes longer and improves them more. There is no cooking level, no draughts, and ingredients have no quality. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. Bree-land is a map you tap. Known places show what grows there and let you gather. Unknown ones are a "?" in the mist to explore. You fill a morning, noon and evening from the map, with different places or the same one. New places are always in the same spots. Anything you can't do yet says what's missing, with a button to go and get it. The garden starts bare. Days out have a rare chance of a clipping, which goes up with the gathering level. The player plants them, and each bed has a 30-minute timer. Harvesting empties the bed, and replanting is free. Gold buys a second fire, garden beds and a proper kitchen. Somewhere beautiful gives the company new strength for one fight. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals until he's too weary. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. Meals can be picked on the Company tab, which shows what each one does for that person. The pick is saved until they leave. The database is at version 39. Saves from 38 are kept, and older ones are wiped.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A pot can get stuck on the fire at 0:00 if the phone loses power at the wrong moment (seen once on the virtual phone, cause not proven). Finishing Bree-land takes about 17 days at five short sittings a day and 10 days at ten. Wes wants 1 to 2 weeks. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
-**Waiting on Wes:** playing steps 1 to 3, the title, line and picture for seeing something beautiful, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
+**Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.21.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.22.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -241,6 +241,16 @@
 **Words for Wes to approve:** "Tap a meal to see what it does", "Carries the ...".
 
 **Checked:** the full build and its 373 tests. On the virtual phone: Aldric's panel on both screens, and giving him Boar with Apples on a mission.
+
+### Struck by the beauty of Middle-earth. Version 0.22
+
+**Decided by Wes:** it isn't something they find. Very rarely, 1 or 2%, they're moved by the beauty of Middle-earth, and it reminds them there are still good things worth fighting for. The screen has to say that, and what it does.
+
+**Built:** its own screen before the harvest, and the chance is 1% for each part of a day, down from 5%. By the economy simulator's count of days out, that's 2 or 3 times in Bree-land. The reward hasn't changed: the first Dark Hour of their next fight is sure to be answered. Both that screen and the mission now say so.
+
+**Words for Wes to approve:** the title "There is still good in the world", the line, and "If a Dark Hour comes in their next fight, someone is sure to answer it."
+
+**Checked:** the full build and its 373 tests. On the virtual phone, with the chance turned up for the test: the new screen, then the harvest, then the line on the mission.
 
 ---
 

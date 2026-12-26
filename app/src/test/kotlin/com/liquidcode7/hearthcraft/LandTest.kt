@@ -116,17 +116,17 @@ class LandTest {
     }
 
     @Test
-    fun `something beautiful is rare, and just as likely wherever they go`() {
+    fun `being struck by beauty is very rare, and just as likely wherever they go`() {
         val days = 4000
         fun seen(vararg stops: Stop) = 100f * (1..days).count { go(*stops, seed = it).sightId != null } / days
         for (stop in listOf(Stop("chetwood", "boar"), Stop("hedgerows", "sage"), Stop("north"), Stop("west"))) {
-            assertEquals("$stop", land.sightChance.toFloat(), seen(stop), 1.5f)
+            assertEquals("$stop", land.sightChance.toFloat(), seen(stop), 0.6f)
         }
-        assertTrue(seen(Stop("north"), Stop("chetwood", "boar"), Stop("chetwood", "boar")) in 10f..20f)
+        assertTrue(seen(Stop("north"), Stop("chetwood", "boar"), Stop("chetwood", "boar")) in 2f..4.5f)
     }
 
     @Test
-    fun `something beautiful doesn't take the place of anything else, and comes home to be shown`() {
+    fun `being struck by beauty doesn't take the place of anything else, and comes home to be shown`() {
         val days = (1..500).map { go(Stop("chetwood", "boar"), seed = it) }
         val (seen, unseen) = days.partition { it.sightId != null }
         assertEquals(unseen.first().total, seen.first().total)

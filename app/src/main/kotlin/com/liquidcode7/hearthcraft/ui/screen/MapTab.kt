@@ -227,7 +227,7 @@ internal fun ScrollingColumn(scroll: ScrollState = rememberScrollState(), conten
     ) { content() }
 }
 
-/** Something beautiful they saw: its picture, its name, and the line Wes writes for it. */
+/** The picture, and what it stirred in them. */
 @Composable
 internal fun SightPicture(sight: Sight) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

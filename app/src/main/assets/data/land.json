@@ -12,7 +12,7 @@
   "clippingChance": 8,
   "clippingChancePerLevel": 2,
   "clippingMostChance": 40,
-  "sightChance": 5,
+  "sightChance": 1,
   "startingPlaces": [
     "chetwood",
     "hedgerows"
@@ -170,8 +170,8 @@
   "sights": [
     {
       "id": "west_view",
-      "name": "Something beautiful on the way",
-      "line": "",
+      "name": "There is still good in the world",
+      "line": "The beauty of Middle-earth reminded the company that there are still good things in it, and that they're worth fighting for.",
       "picture": "west_view"
     }
   ],

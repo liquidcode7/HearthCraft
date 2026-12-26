@@ -530,11 +530,11 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 
 **[PROPOSED, except where marked]** Wherever they go, there's a small chance they're inspired by the natural beauty around them, and it gives the company new strength to go on (DECIDED, Wes, 26 December 2026).
 - **It's never a place on the map.** It used to be one to find in the west, and then anyone could go there on purpose. Now nobody can go looking for it.
-- Every part of a day out has a 5% chance, gathering or exploring, and one a day at most. That's about one full day in seven. The number is Claude's first guess.
-- It shows a picture and a line that Wes writes when they get home, and gives no loot, XP or gold.
+- Every part of a day out has a 1% chance (Wes), gathering or exploring, and one a day at most. That comes to 2 or 3 times in all of Bree-land.
+- It has its own screen when they get home, before the harvest: a picture, that the beauty of Middle-earth reminded them there are still good things worth fighting for, and what it does. It gives no loot, XP or gold.
 - The west has nothing to find now, so it's off the map.
 - In their next fight, the first Dark Hour is sure to be answered. It's spent on that fight even if no Dark Hour comes. The mission says they have it.
-- Still a stand-in: the picture, and the title "Something beautiful on the way". The line is empty.
+- Still a stand-in: the picture.
 
 ### What you learn about a place
 

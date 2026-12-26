@@ -43,7 +43,7 @@ data class Direction(
     val y: Float                    // and from 0 at the top to 1 at the bottom
 )
 
-/** Something beautiful, seen by luck along the way. There's nothing to take, and it gives the company new strength. Wes writes the line. */
+/** Being struck by the beauty of Middle-earth, very rarely. [line] says what it stirred in them. It gives the company new strength. */
 @Serializable
 data class Sight(val id: String, val name: String, val line: String, val picture: String)
 
