@@ -38,6 +38,7 @@ import com.liquidcode7.hearthcraft.ui.theme.Danger
 import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BookEntry
+import com.liquidcode7.hearthcraft.ui.viewmodel.CampDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.KitchenViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.PotLine
 import com.liquidcode7.hearthcraft.ui.viewmodel.PotState
@@ -51,21 +52,22 @@ fun KitchenScreen(onViewPantry: () -> Unit, viewModel: KitchenViewModel = hiltVi
     val session0 by viewModel.session0.collectAsState()
     val session1 by viewModel.session1.collectAsState()
     val pot by viewModel.pot.collectAsState()
+    val camp by viewModel.camp.collectAsState()
 
-    KitchenBookPage(viewModel, session0, session1, onViewPantry)
+    KitchenBookPage(viewModel, camp, session0, session1, onViewPantry)
     pot?.let {
         ModalBottomSheet(
             onDismissRequest = viewModel::close,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = DoorRaised
         ) {
-            DishPanel(it, viewModel, hasFreeFire = session0 == null || session1 == null)
+            DishPanel(it, viewModel, hasFreeFire = session0 == null || (camp.hasSecondFire && session1 == null))
         }
     }
 }
 
 @Composable
-private fun KitchenBookPage(viewModel: KitchenViewModel, session0: CookingSession?, session1: CookingSession?, onViewPantry: () -> Unit) {
+private fun KitchenBookPage(viewModel: KitchenViewModel, camp: CampDetail, session0: CookingSession?, session1: CookingSession?, onViewPantry: () -> Unit) {
     val book by viewModel.book.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = SCREEN_EDGE, vertical = 12.dp)) {
@@ -76,12 +78,38 @@ private fun KitchenBookPage(viewModel: KitchenViewModel, session0: CookingSessio
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Fire("Fire 1", session0, viewModel::dishName, Modifier.weight(1f))
-            Fire("Fire 2", session1, viewModel::dishName, Modifier.weight(1f))
+            if (camp.hasSecondFire) Fire("Fire 2", session1, viewModel::dishName, Modifier.weight(1f))
         }
 
         Spacer(Modifier.height(20.dp))
         SectionTitle("Dishes you know")
         book.forEach { BookRow(it, viewModel.rules.mostPractice, viewModel::ingredientName, onOpen = { viewModel.open(it.dish) }) }
+        CampUpgrades(camp, viewModel)
+    }
+}
+
+/** What gold can add to the camp. Gone once it's all built. */
+@Composable
+private fun CampUpgrades(camp: CampDetail, viewModel: KitchenViewModel) {
+    if (camp.hasSecondFire && camp.hasKitchen) return
+    Spacer(Modifier.height(20.dp))
+    SectionTitle("The camp: ${camp.gold} gold")
+    if (!camp.hasSecondFire) Upgrade("A second fire", "Two pots at once.", viewModel.campPrices.secondFire, camp.gold, viewModel::buildSecondFire)
+    if (!camp.hasKitchen) {
+        Upgrade("A proper kitchen", "Adds ${viewModel.rules.kitchen} to every pot.", viewModel.campPrices.kitchen, camp.gold, viewModel::buildKitchen)
+    }
+}
+
+@Composable
+private fun Upgrade(name: String, note: String, price: Int, gold: Int, onBuild: () -> Unit) {
+    Entry {
+        Row(modifier = Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(name, style = MaterialTheme.typography.titleSmall)
+                Text(note, style = MaterialTheme.typography.bodySmall, color = Sage)
+            }
+            Button(onClick = onBuild, enabled = gold >= price) { Text("$price gold") }
+        }
     }
 }
 
@@ -142,7 +170,7 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, hasFreeFire: B
                 CareChip("With care, ${rules.carefulMinutes} min", isPicked = pot.withCare) { viewModel.chooseCare(true) }
             }
             Spacer(Modifier.height(8.dp))
-            SkillMeter(pot, care = rules.care)
+            SkillMeter(pot, care = rules.care, kitchen = rules.kitchen)
             Spacer(Modifier.height(8.dp))
         }
         CookButton(pot, hasFreeFire, onCook = { viewModel.startCooking() })
@@ -156,13 +184,13 @@ private fun CareChip(label: String, isPicked: Boolean, onPick: () -> Unit) {
 
 /** The one number, what it's made of, and what it means for this pot. */
 @Composable
-private fun SkillMeter(pot: PotState, care: Int) {
+private fun SkillMeter(pot: PotState, care: Int, kitchen: Int) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("${pot.skill}", style = MaterialTheme.typography.headlineMedium, color = Brass)
         Bar(pot.skill / 100f, Brass, Modifier.weight(1f))
     }
     Text(
-        "Practice ${pot.entry.practice}" + if (pot.withCare) ", care $care" else "",
+        "Practice ${pot.entry.practice}" + (if (pot.withCare) ", care $care" else "") + (if (pot.hasKitchen) ", kitchen $kitchen" else ""),
         style = MaterialTheme.typography.bodySmall, color = Sage
     )
     FlowRow(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -186,7 +214,7 @@ private fun CookButton(pot: PotState, hasFreeFire: Boolean, onCook: () -> Unit) 
         Text(
             when {
                 !pot.hasEverything -> "Not enough ingredients"
-                !hasFreeFire -> "Both fires are busy"
+                !hasFreeFire -> "No fire is free"
                 else -> "Cook $SERVINGS_PER_POT servings"
             }
         )

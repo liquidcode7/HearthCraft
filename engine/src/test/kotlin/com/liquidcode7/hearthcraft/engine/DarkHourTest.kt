@@ -118,4 +118,17 @@ class DarkHourTest {
         assertTrue(holds.isNotEmpty())
         assertTrue(holds.any { (seconds, fight) -> fight.endedAtSec <= seconds * 0.86f })
     }
+
+    @Test
+    fun `with new strength, someone always answers the first Dark Hour`() {
+        val dark = (1L..300L).map { EncounterEngine.resolve(stage(), band(grade = null), it, newStrength = true) }.filter { it.darkHours > 0 }
+        assertTrue(dark.isNotEmpty())
+        assertTrue(dark.all { (it.inspired - "lightning").isNotEmpty() })
+    }
+
+    @Test
+    fun `new strength changes nothing in a fight that never gets dark`() {
+        val easy = stage(drain = 0.1f, resolve = 3_000).copy(spike = 1f)
+        assertEquals(EncounterEngine.resolve(easy, band(), 5L), EncounterEngine.resolve(easy, band(), 5L, newStrength = true))
+    }
 }

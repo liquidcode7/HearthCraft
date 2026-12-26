@@ -103,7 +103,8 @@ object EncounterEngine {
         members: List<MemberInput>,
         seed: Long = System.nanoTime(),
         grievousWoundSpecs: List<GrievousWoundSpec> = emptyList(),
-        recordTicks: Boolean = true
+        recordTicks: Boolean = true,
+        newStrength: Boolean = false     // they've seen somewhere beautiful, so someone is sure to answer the first Dark Hour
     ): EncounterResult {
         val rng = Random(seed)
         val physMit = stage.physMitPct / 100f
@@ -331,7 +332,7 @@ object EncounterEngine {
             stuckBefore = stuck
             darkHours++
             darkHourShown = DARK_HOUR_SHOWN
-            rollFor(inspirationChance(standing().map { it.input.grade }))
+            rollFor(if (newStrength && darkHours == 1) 1f else inspirationChance(standing().map { it.input.grade }))
         }
 
         // Builds a TickSnapshot from current mutable state — used at every snapshot site

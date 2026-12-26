@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -43,6 +45,8 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
     val lastHarvest by viewModel.lastHarvest.collectAsState()
     val gatheringXp by viewModel.gatheringXpProgress.collectAsState()
     val day by viewModel.day.collectAsState()
+    val map by viewModel.map.collectAsState()
+    val sights by viewModel.sights.collectAsState()
     val fieldPages by viewModel.fieldPages.collectAsState()
     val showPostForageNudge by viewModel.showPostForageNudge.collectAsState()
     val subTab by viewModel.gatherSubTab.collectAsState()
@@ -106,7 +110,8 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
                 1 -> GardenTab(
                     garden = garden,
                     onPlant = { bed, plant -> viewModel.plant(bed, plant) },
-                    onHarvest = { bed, plantAgain -> viewModel.harvestBed(bed, plantAgain) }
+                    onHarvest = { viewModel.harvestBed(it) },
+                    onBuyBed = { viewModel.buyBed() }
                 )
                 0 -> OutingTab(
                     day = day,
@@ -114,12 +119,12 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
                     minutesPerStop = viewModel.minutesPerStop,
                     routeOf = { viewModel.routeOf(it) },
                     showKitchenNudge = showPostForageNudge,
-                    onPlan = { part, placeId -> viewModel.planStop(part, placeId) },
+                    onPlan = { part, stop -> viewModel.planStop(part, stop) },
                     onSetOut = { viewModel.setOut() },
                     onCollect = { viewModel.collectForage() },
                     onDismissNudge = { viewModel.dismissPostForageNudge() }
                 )
-                2 -> FieldBookTab(fieldPages)
+                2 -> FieldBookTab(map, sights, fieldPages)
             }
         }
     }
@@ -132,7 +137,8 @@ private fun HarvestResultDialog(readout: HarvestReadout, onDismiss: () -> Unit) 
         onDismissRequest = onDismiss,
         title = { Text("Harvest") },
         text = {
-            Column {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                readout.sights.forEach { SightPicture(it) }
                 readout.items.forEach { item ->
                     Row(
                         modifier = Modifier.padding(vertical = 2.dp),
@@ -158,7 +164,7 @@ private fun HarvestResultDialog(readout: HarvestReadout, onDismiss: () -> Unit) 
                         )
                     }
                 }
-                readout.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                readout.news.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) }
                 if (totalXp == 0) return@Column
                 Spacer(modifier = Modifier.height(10.dp))
                 HorizontalDivider()

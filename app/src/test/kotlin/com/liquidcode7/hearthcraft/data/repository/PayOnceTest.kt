@@ -17,7 +17,7 @@ private const val DISH = "spiced_mutton_roast"
 private const val BAND = "company"
 private const val JOB = "job-1"
 private const val OTHER_JOB = "job-2"
-private const val HARVEST = """[{"ingredientId":"taters","name":"Taters","quantity":5,"rarity":"common"}]"""
+private const val HARVEST = """{"items":[{"ingredientId":"taters","name":"Taters","quantity":5,"rarity":"common"}]}"""
 
 /**
  * Android runs a background job again if the app dies before the job reports back.
@@ -107,7 +107,7 @@ class PayOnceTest {
         store.sessions.finishForage(JOB, HARVEST) {}
         runCatching { store.sessions.collectForage { payThenDie() } }
         val collected = store.sessions.collectForage { payADish() }
-        assertEquals(listOf(HarvestItem("taters", "Taters", 5, "common")), collected)
+        assertEquals(listOf(HarvestItem("taters", "Taters", 5, "common")), collected?.items)
         assertEquals(1, dishes())
     }
 }

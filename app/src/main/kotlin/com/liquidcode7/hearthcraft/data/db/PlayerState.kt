@@ -30,7 +30,11 @@ data class PlayerState(
     val guestDishId: String = "",       // what they want, or what the last one had
     val timesCooked: String = "",       // "buttered_trout:12" for each dish ever cooked, separated by commas
     val stopsWalked: Int = 0,           // every stop ever made. The garden grows by it
-    val stopsDug: Int = 0,              // work done so far on the next garden bed
-    val cuttingIds: String = "",        // plants brought home as cuttings, separated by commas
+    val cuttingIds: String = "",        // plants they have a clipping of, separated by commas
+    val explored: String = "",          // "north:2" for how many times each way has been explored, separated by commas
+    val timesGathered: String = "",     // "sage:2" for how often they've gone for each thing
+    val newStrength: Int = 0,           // beautiful places seen that haven't helped in a fight yet
+    val hasSecondFire: Boolean = false,
+    val hasKitchen: Boolean = false,
     val relicBearers: String = "",      // "barrow_blade:mira" for each relic won, separated by commas. No name after it when nobody has it yet
 )

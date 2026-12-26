@@ -1,6 +1,6 @@
 # HearthCraft Roadmap
 
-**`design/what-to-build-next.md` sets the order now** (Wes, 25 December 2026): fights (built), cooking (built 26 December 2026), finding food, the Lone-lands. The table below is the older plan. It still covers what comes after.
+**`design/what-to-build-next.md` sets the order now** (Wes, 25 December 2026): fights (built), cooking and finding food (built 26 December 2026), the Lone-lands. The table below is the older plan. It still covers what comes after.
 
 Rewritten 25 December 2026. `design/master-design.md` says what we're building. This says in what order, and where we are.
 

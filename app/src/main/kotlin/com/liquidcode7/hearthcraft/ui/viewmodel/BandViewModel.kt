@@ -10,7 +10,6 @@ import com.liquidcode7.hearthcraft.data.model.InspirationInfo
 import com.liquidcode7.hearthcraft.data.model.inspirationName
 import com.liquidcode7.hearthcraft.data.model.inspirationsOf
 import com.liquidcode7.hearthcraft.data.model.BattleFind
-import com.liquidcode7.hearthcraft.data.db.FieldNote
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.cuttings
 import com.liquidcode7.hearthcraft.data.model.plantable
@@ -21,7 +20,6 @@ import com.liquidcode7.hearthcraft.data.model.relicCarriedBy
 import com.liquidcode7.hearthcraft.data.model.nextRelic
 import com.liquidcode7.hearthcraft.data.model.rollRelic
 import com.liquidcode7.hearthcraft.data.model.relics
-import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
 import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.EncounterSession
 import com.liquidcode7.hearthcraft.data.db.EncounterTicks
@@ -82,18 +80,18 @@ class BandViewModel @Inject constructor(
     private val sessions: SessionRepository,
     private val player: PlayerRepository,
     private val combatRepo: CombatRepository,
-    private val transactions: Transactions,
-    private val fieldBook: FieldBookRepository
+    private val transactions: Transactions
 ) : ViewModel() {
 
     /** What the best preparation depends on. Changing the food doesn't, so it isn't worked out again for that. */
-    private data class BestQuery(val encounter: EncounterDetail?, val going: List<BandMemberWithState>, val bandId: String?, val meals: List<PreparedFoodDetail>)
+    private data class BestQuery(val encounter: EncounterDetail?, val going: List<BandMemberWithState>, val bandId: String?, val meals: List<PreparedFoodDetail>, val newStrength: Boolean)
 
     private data class NowQuery(
         val encounter: EncounterDetail?,
         val foodMap: Map<String, PreparedFoodDetail?>,
         val going: List<BandMemberWithState>,
-        val bandId: String?
+        val bandId: String?,
+        val newStrength: Boolean
     )
 
     private val playerState = player.observe()
@@ -101,7 +99,7 @@ class BandViewModel @Inject constructor(
 
     /** The best the player can usually cook, whatever is in the pantry. */
     private val mealsAtBest: Flow<List<PreparedFoodDetail>> = combine(playerState, player.observeDiscoveredIds()) { state, known ->
-        bestMeals(gameData.recipes, known, state?.potsCooked.orEmpty(), gameData.cooking)
+        bestMeals(gameData.recipes, known, state?.potsCooked.orEmpty(), gameData.cooking, state?.hasKitchen == true)
     }
 
     fun inspirationsOf(member: BandMemberWithState): List<InspirationInfo> =
@@ -164,11 +162,11 @@ class BandViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val encounters: StateFlow<List<EncounterDetail>> = combine(
-        activeBandId, members, playerState, fieldBook.observe()
-    ) { bandId, memberList, state, pages ->
+        activeBandId, members, playerState
+    ) { bandId, memberList, state ->
         if (bandId == null) return@combine emptyList()
         val bandLevel = memberList.filter { it.isAlive }.maxOfOrNull { it.level } ?: 1
-        val grown = canGrow(state, pages)
+        val grown = canGrow(state)
         val company = chosenMembers(gameData.bandMembers, bandId, state?.fighterBuild ?: "ranged")
         encounterRepo.forBand(bandId).map { enc ->
             EncounterDetail(
@@ -243,8 +241,13 @@ class BandViewModel @Inject constructor(
     }
     fun selectEncounter(detail: EncounterDetail?) { _selectedEncounter.value = detail }
 
-    private fun canGrow(state: PlayerState?, pages: Map<String, FieldNote>): Set<String> =
-        plantable(gameData.garden, gameData.land, gameData.ingredients, pages, state?.cuttings.orEmpty()).map { it.id }.toSet()
+    private fun canGrow(state: PlayerState?): Set<String> =
+        plantable(gameData.garden, gameData.ingredients, state?.cuttings.orEmpty()).map { it.id }.toSet()
+
+    /** They've seen somewhere beautiful since the last fight, so someone is sure to answer if it's nearly lost. */
+    val hasNewStrength: StateFlow<Boolean> = playerState
+        .map { (it?.newStrength ?: 0) > 0 }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     fun sendOnEncounter() {
         val encounter = _selectedEncounter.value ?: return
@@ -263,14 +266,16 @@ class BandViewModel @Inject constructor(
                 enemyCategory  = enc.enemyCategory
             )
             if (members.isEmpty()) return@launch
-            val result = EncounterEngine.resolve(stage, members)
+            val saved = player.get()
+            val newStrength = (saved?.newStrength ?: 0) > 0
+            val result = EncounterEngine.resolve(stage, members, newStrength = newStrength)
 
             val watched = withChargeSeen(withLastLook(result.snapshots), stage.chargeAtSec)
             val actualDelayMs = watchingMs(watched.size)
 
             // Store combat report so EncounterWorker can apply results and UI can show them.
-            val find = if (result.outcome == Outcome.VICTORY) rollFind(enc, canGrow(player.get(), fieldBook.pages())) else null
-            val relic = if (result.outcome == Outcome.VICTORY) rollRelic(nextRelic(gameData.relics, enc.id, player.get()?.relics.orEmpty().keys, band.membersOf(bandId))) else null
+            val find = if (result.outcome == Outcome.VICTORY) rollFind(enc, canGrow(saved)) else null
+            val relic = if (result.outcome == Outcome.VICTORY) rollRelic(nextRelic(gameData.relics, enc.id, saved?.relics.orEmpty().keys, band.membersOf(bandId))) else null
             val report = CombatReport(
                 bandId                   = bandId,
                 encounterId              = enc.id,
@@ -315,6 +320,7 @@ class BandViewModel @Inject constructor(
                 // Checked again here because a double tap can get this far twice.
                 if (sessions.activeEncounter(bandId) != null) return@run false
                 if (!inventory.takeServings(plates)) return@run false
+                if (newStrength) player.spendStrength()
                 combatRepo.save(report)
                 sessions.saveTicks(ticks)
                 sessions.startEncounter(
@@ -339,21 +345,21 @@ class BandViewModel @Inject constructor(
 
     /** The chance of winning with what they've been given. Null while it's being worked out. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val chanceNow: StateFlow<Float?> = combine(_selectedEncounter, _memberFood, going, activeBandId, ::NowQuery)
+    private val chanceNow: StateFlow<Float?> = combine(_selectedEncounter, _memberFood, going, activeBandId, hasNewStrength, ::NowQuery)
         .distinctUntilChanged()
         .transformLatest { query ->
             emit(null)
             val stage = query.encounter?.stage ?: return@transformLatest
             val bandId = query.bandId ?: return@transformLatest
             val ids = query.going.map { it.memberId }.toSet()
-            emit(winChance(stage, band.memberInputsForBand(bandId, query.foodMap, ids, query.encounter.enemyCategory)))
+            emit(winChance(stage, band.memberInputsForBand(bandId, query.foodMap, ids, query.encounter.enemyCategory), newStrength = query.newStrength))
         }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)    // shared, so the color and the line under it don't each work it out
 
     /** The chance if everyone had the best the player can usually cook. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val chanceAtBest: Flow<Float?> = combine(_selectedEncounter, going, activeBandId, mealsAtBest, ::BestQuery)
+    private val chanceAtBest: Flow<Float?> = combine(_selectedEncounter, going, activeBandId, mealsAtBest, hasNewStrength, ::BestQuery)
         .distinctUntilChanged()
         .transformLatest { query ->
             emit(null)
@@ -364,7 +370,7 @@ class BandViewModel @Inject constructor(
             val everyoneEats = query.meals.map { meal ->
                 band.memberInputsForBand(bandId, ids.associateWith { meal }, ids, query.encounter.enemyCategory)
             }
-            emit(bestWinChance(stage, ids.indices.map { person -> everyoneEats.map { it[person] } }))
+            emit(bestWinChance(stage, ids.indices.map { person -> everyoneEats.map { it[person] } }, query.newStrength))
         }
 
     /** How the chosen fight looks for them as they are. Null when no fight is chosen or it isn't worked out yet. */

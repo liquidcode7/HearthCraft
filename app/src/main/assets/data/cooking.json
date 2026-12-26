@@ -4,6 +4,7 @@
   "practicePerPot": 1,
   "mostPractice": 60,
   "care": 20,
+  "kitchen": 20,
   "odds": [
     {
       "grade": "FINE",

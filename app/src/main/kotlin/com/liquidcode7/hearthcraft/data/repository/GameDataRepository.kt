@@ -3,6 +3,7 @@ package com.liquidcode7.hearthcraft.data.repository
 import android.content.Context
 import com.liquidcode7.hearthcraft.data.model.Band
 import com.liquidcode7.hearthcraft.data.model.BandMember
+import com.liquidcode7.hearthcraft.data.model.Camp
 import com.liquidcode7.hearthcraft.data.model.Cooking
 import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.Garden
@@ -40,6 +41,7 @@ class GameDataRepository @Inject constructor(
     val inspirations: List<InspirationInfo> by lazy { load("inspirations.json") }
     val fightGuide: List<GuideEntry> by lazy { load("fight_guide.json") }
     val relics: List<Relic> by lazy { load("relics.json") }
+    val camp: Camp by lazy { json.decodeFromString(readData("camp.json")) }
     val cooking: Cooking by lazy { json.decodeFromString(readData("cooking.json")) }
     val garden: Garden by lazy { json.decodeFromString(readData("garden.json")) }
     val oddsGuide: OddsGuide by lazy { json.decodeFromString(readData("odds.json")) }

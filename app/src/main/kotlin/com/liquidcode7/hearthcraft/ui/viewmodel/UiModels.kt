@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.Sight
 import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.data.model.canBeCarriedBy
 import com.liquidcode7.hearthcraft.data.model.Stage
@@ -72,33 +73,47 @@ data class BandMemberWithState(
 /** One garden bed. Empty when [cropName] is null. */
 data class BedDetail(
     val id: Int,
+    val cropId: String?,
     val cropName: String?,
     val stopsLeft: Int
 )
 
-data class GardenDetail(val beds: List<BedDetail>, val toGrow: List<PlantDetail>, val note: String, val harvest: Int, val stopsToGrow: Int)
+/** [bedPrice] is what the next bed costs, or null when there's no room for one. */
+data class GardenDetail(
+    val beds: List<BedDetail>, val toGrow: List<PlantDetail>, val harvest: Int, val stopsToGrow: Int, val bedPrice: Int?, val gold: Int
+)
 
-/** Something the player can grow, and how many of it have to go in the ground. */
-data class PlantDetail(val ingredientId: String, val name: String, val owned: Int, val plants: Int, val canPlant: Boolean)
+/** Something the player can grow. */
+data class PlantDetail(val ingredientId: String, val name: String)
 
-/** A place to go in one part of the day, showing only what the player has learned about it. */
+/** Something a place has that the player can go for. */
+data class TargetDetail(val ingredientId: String, val name: String)
+
+/** A place the player knows, showing only what they've learned about its weather. */
 data class PlaceDetail(
     val placeId: String,
     val name: String,
     val note: String,
-    val findName: String?,              // null until they've been there
+    val targets: List<TargetDetail>,
     val bestWeatherName: String?,       // null until they've learned it
-    val isAtItsBest: Boolean,           // only true once they know its weather
-    val digNote: String? = null         // set when this stop is digging at home, and says how that's going
+    val isAtItsBest: Boolean            // only true once they know its weather
 )
 
-/** Morning, noon or evening: its weather, and where the player plans to be. */
+/** A way to explore. */
+data class DirectionDetail(val id: String, val name: String, val note: String)
+
+/** What the player means to do with one part of the day. */
+data class StopPlan(val placeId: String, val goingFor: String = "")
+
+/** Morning, noon or evening: its weather, where the player could go, and what they've picked. */
 data class PartOfDayDetail(
     val name: String,
     val weatherName: String,
     val weatherNote: String,
     val places: List<PlaceDetail>,
-    val chosen: PlaceDetail?
+    val directions: List<DirectionDetail>,  // only the ones with something left to find
+    val chosenName: String?,
+    val chosenNote: String
 )
 
 /** One page of the field book. */
@@ -106,16 +121,20 @@ data class FieldPageDetail(
     val placeName: String,
     val finds: String,
     val lines: List<String>,
-    val linesLeft: Int,
-    val bestFinds: Int,
-    val isComplete: Boolean
+    val linesLeft: Int
 )
+
+/** One way out from Bree on the map. */
+data class MapSide(val id: String, val found: List<String>, val hasMore: Boolean)
+
+data class MapDetail(val roundBree: List<String>, val sides: List<MapSide>)
 
 data class HarvestReadout(
     val items: List<com.liquidcode7.hearthcraft.data.model.HarvestItem>,
     val baseXp: Int,
     val discoveryBonusXp: Int,  // total bonus XP for all new discoveries this session
-    val note: String? = null   // anything else worth saying, like how the digging went
+    val news: List<String> = emptyList(),   // places found and clippings taken
+    val sights: List<Sight> = emptyList()
 )
 
 data class IngredientStock(

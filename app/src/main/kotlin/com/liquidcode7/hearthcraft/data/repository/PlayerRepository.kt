@@ -1,7 +1,11 @@
 package com.liquidcode7.hearthcraft.data.repository
 
 import com.liquidcode7.hearthcraft.data.model.HungryGuest
+import com.liquidcode7.hearthcraft.data.model.Travels
+import com.liquidcode7.hearthcraft.data.model.asText
+import com.liquidcode7.hearthcraft.data.model.countsFrom
 import com.liquidcode7.hearthcraft.data.model.cuttings
+import com.liquidcode7.hearthcraft.data.model.plusOne
 import com.liquidcode7.hearthcraft.data.model.relics
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.db.dao.PlayerStateDao
@@ -45,9 +49,31 @@ class PlayerRepository @Inject constructor(
         dao.upsert(state.copy(guestName = ""))
     }
 
-    suspend fun setStopsDug(stops: Int) {
+    /** Everything a day out taught them. Each new [sights] will help in one fight. */
+    suspend fun remember(travels: Travels, sights: Int) {
         val state = dao.get() ?: return
-        dao.upsert(state.copy(stopsDug = stops))
+        dao.upsert(state.copy(
+            explored = travels.explored.asText(),
+            timesGathered = travels.timesGathered.asText(),
+            cuttingIds = travels.clippings.joinToString(","),
+            newStrength = state.newStrength + sights
+        ))
+    }
+
+    suspend fun spendStrength() {
+        val state = dao.get() ?: return
+        if (state.newStrength > 0) dao.upsert(state.copy(newStrength = state.newStrength - 1))
+    }
+
+    /** Pays for something the camp doesn't have yet. Does nothing if it's already there or there isn't the gold. */
+    suspend fun buildSecondFire(price: Int): Boolean = build(price, { it.hasSecondFire }) { it.copy(hasSecondFire = true) }
+    suspend fun buildKitchen(price: Int): Boolean = build(price, { it.hasKitchen }) { it.copy(hasKitchen = true) }
+
+    private suspend fun build(price: Int, isBuilt: (PlayerState) -> Boolean, built: (PlayerState) -> PlayerState): Boolean {
+        val state = dao.get() ?: return false
+        if (isBuilt(state) || state.money < price) return false
+        dao.upsert(built(state).copy(money = state.money - price))
+        return true
     }
 
     suspend fun addCutting(ingredientId: String) {
@@ -72,8 +98,7 @@ class PlayerRepository @Inject constructor(
     /** Remembers that a pot of this was cooked. That's what practice is made of. */
     suspend fun countPot(recipeId: String) {
         val state = dao.get() ?: return
-        val counts = state.potsCooked + (recipeId to (state.potsCooked[recipeId] ?: 0) + 1)
-        dao.upsert(state.copy(timesCooked = counts.entries.joinToString(",") { "${it.key}:${it.value}" }))
+        dao.upsert(state.copy(timesCooked = state.potsCooked.plusOne(recipeId).asText()))
     }
 
     suspend fun addMoney(amount: Int) = dao.addMoney(amount)
@@ -248,6 +273,4 @@ class PlayerRepository @Inject constructor(
 }
 
 /** How many pots of each dish the player has ever cooked. */
-val PlayerState.potsCooked: Map<String, Int>
-    get() = timesCooked.split(",").filter { it.isNotBlank() }
-        .associate { it.substringBefore(':') to it.substringAfter(':').toInt() }
+val PlayerState.potsCooked: Map<String, Int> get() = countsFrom(timesCooked)

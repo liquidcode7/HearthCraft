@@ -22,7 +22,8 @@ data class BookEntry(val dish: Recipe, val lines: List<PotLine>, val timesCooked
 data class PotState(
     val entry: BookEntry,
     val withCare: Boolean,
-    val skill: Int,                 // practice and care, added up
+    val hasKitchen: Boolean,
+    val skill: Int,                 // practice, care and the kitchen, added up
     val odds: Map<Grade, Int>       // the chance of each quality, out of 100
 ) {
     val hasEverything: Boolean get() = entry.lines.all { it.isEnough }
@@ -36,7 +37,7 @@ fun kitchenBook(
         BookEntry(dish, potLines(dish.ingredients, pantry), times, practiceFrom(rules, times))
     }
 
-fun potState(entry: BookEntry, withCare: Boolean, rules: Cooking): PotState {
-    val skill = skill(rules, entry.timesCooked, withCare)
-    return PotState(entry, withCare, skill, chanceOfEach(rules, skill))
+fun potState(entry: BookEntry, withCare: Boolean, hasKitchen: Boolean, rules: Cooking): PotState {
+    val skill = skill(rules, entry.timesCooked, withCare, hasKitchen)
+    return PotState(entry, withCare, hasKitchen, skill, chanceOfEach(rules, skill))
 }

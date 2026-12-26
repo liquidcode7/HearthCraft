@@ -31,14 +31,14 @@ class CookingTest {
     @Test
     fun `care adds the same amount however practiced the cook is, and takes longer`() {
         for (times in listOf(0, 5, potsToMaster)) {
-            assertEquals(rules.care, skill(rules, times, withCare = true) - skill(rules, times, withCare = false))
+            assertEquals(rules.care, skill(rules, times, withCare = true, hasKitchen = false) - skill(rules, times, withCare = false, hasKitchen = false))
         }
         assertTrue(cookTimeMs(rules, withCare = true) > cookTimeMs(rules, withCare = false))
     }
 
     @Test
     fun `there's room left over for the kitchen`() {
-        assertTrue(skill(rules, potsToMaster, withCare = true) < 100)
+        assertTrue(skill(rules, potsToMaster, withCare = true, hasKitchen = false) < 100)
     }
 
     @Test
@@ -76,7 +76,13 @@ class CookingTest {
 
     @Test
     fun `the usual best is what a careful cook makes at least half the time`() {
-        assertEquals(Grade.FINE, usualBest(rules, timesCooked = 0))
-        assertEquals(Grade.SUPERB, usualBest(rules, timesCooked = potsToMaster))
+        assertEquals(Grade.FINE, usualBest(rules, timesCooked = 0, hasKitchen = false))
+        assertEquals(Grade.SUPERB, usualBest(rules, timesCooked = potsToMaster, hasKitchen = false))
+    }
+
+    @Test
+    fun `practice, care and a proper kitchen make a hundred between them`() {
+        assertEquals(100, rules.mostPractice + rules.care + rules.kitchen)
+        assertEquals(rules.kitchen, skill(rules, 0, withCare = false, hasKitchen = true) - skill(rules, 0, withCare = false, hasKitchen = false))
     }
 }

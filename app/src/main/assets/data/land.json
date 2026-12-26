@@ -6,6 +6,10 @@
   ],
   "minutesPerStop": 10,
   "haul": 3,
+  "surprises": 2,
+  "bestWeatherSurprises": 1,
+  "tripsForClipping": 3,
+  "clippingOneIn": 3,
   "weathers": [
     {
       "id": "after_rain",
@@ -22,6 +26,10 @@
       "name": "Frost",
       "note": "White grass, and little left that's green."
     }
+  ],
+  "startingPlaces": [
+    "chetwood",
+    "hedgerows"
   ],
   "places": [
     {
@@ -46,13 +54,13 @@
       "ingredientIds": [
         "apples",
         "barley",
-        "caraway"
+        "sage"
       ],
       "bestWeather": "dry_spell",
       "lines": [
         "Apple trees have gone wild in the hedgerows below Bree-hill, thickest where the lane bends.",
         "Go in a dry spell. After rain the barley lies flat.",
-        "Caraway grows along the lane. Look for flat white heads, like lace."
+        "Sage grows along the lane, grey and soft. Rub a leaf to be sure of it."
       ]
     },
     {
@@ -76,14 +84,14 @@
       "note": "Out of the wind, and warm as a kitchen when the sun is on it.",
       "ingredientIds": [
         "mutton",
-        "sage",
+        "caraway",
         "rosemary"
       ],
       "bestWeather": "dry_spell",
       "lines": [
         "Some sheep have gone wild on the south slope. Nobody claims them.",
         "Go in a dry spell, when they lie out on the warm rock.",
-        "Sage and rosemary grow between the stones. Rub a leaf to tell which."
+        "Caraway and rosemary grow between the stones."
       ]
     },
     {
@@ -101,6 +109,71 @@
         "Thyme has crept over the old fire-rings.",
         "Two of athelas with honey make a poultice. It isn't for eating."
       ]
+    }
+  ],
+  "directions": [
+    {
+      "id": "north",
+      "name": "North, up the Greenway",
+      "note": "An old road, and grass growing over it.",
+      "brings": [
+        "mutton",
+        "caraway",
+        "rosemary"
+      ],
+      "finds": [
+        "",
+        "south_slope"
+      ]
+    },
+    {
+      "id": "east",
+      "name": "East, along the Road",
+      "note": "The way to Rivendell, if you kept walking.",
+      "brings": [
+        "boar",
+        "mushrooms",
+        "thyme"
+      ],
+      "finds": [
+        "",
+        "old_camps"
+      ]
+    },
+    {
+      "id": "south",
+      "name": "South, round the hill",
+      "note": "Hobbit country, and the sound of water.",
+      "brings": [
+        "trout",
+        "wild_leek",
+        "apples"
+      ],
+      "finds": [
+        "streams"
+      ]
+    },
+    {
+      "id": "west",
+      "name": "West, past the gate",
+      "note": "Open country, and few people in it.",
+      "brings": [
+        "barley",
+        "sage",
+        "apples"
+      ],
+      "finds": [
+        "",
+        "west_view"
+      ]
+    }
+  ],
+  "sights": [
+    {
+      "id": "west_view",
+      "name": "A place worth the walk",
+      "line": "",
+      "picture": "west_view"
     }
   ]
 }

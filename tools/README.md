@@ -30,7 +30,7 @@ tools/sim.sh serve
 
 ## The test app
 
-`./gradlew installPlaytest` puts a second app on the phone called HearthCraft Test. It starts ready for the Wolf-Master: company level 7, Mira as the Fighter, 20 Fine plates of every dish, 20 of every ingredient, and 20 pots of practice in each dish. It has its own save, so the real game isn't touched.
+`./gradlew installPlaytest` puts a second app on the phone called HearthCraft Test. It starts ready for the Wolf-Master: company level 7, Mira as the Fighter, 20 Fine plates of every dish, 20 of every ingredient, 20 pots of practice in each dish, and 150 gold. It has its own save, so the real game isn't touched.
 
 - **Heal everyone:** close the app fully and open it again.
 - **Start over:** clear its storage in Android's app settings.

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.db.Transactions
+import com.liquidcode7.hearthcraft.data.model.Camp
 import com.liquidcode7.hearthcraft.data.model.Cooking
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.cookPot
@@ -25,11 +26,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
+
+data class CampDetail(val hasSecondFire: Boolean, val hasKitchen: Boolean, val gold: Int)
 
 /** Which dish is open, and how the player means to cook it. */
 data class PotChoice(
@@ -52,6 +56,15 @@ class KitchenViewModel @Inject constructor(
     val session0: StateFlow<CookingSession?> = sessions.observeCookingSlot(0).keep(null)
     val session1: StateFlow<CookingSession?> = sessions.observeCookingSlot(1).keep(null)
 
+    /** What the camp has, and the gold to add to it. */
+    val camp: StateFlow<CampDetail> = player.observe()
+        .map { CampDetail(it?.hasSecondFire == true, it?.hasKitchen == true, it?.money ?: 0) }
+        .keep(CampDetail(hasSecondFire = false, hasKitchen = false, gold = 0))
+    val campPrices: Camp = gameData.camp
+
+    fun buildSecondFire() { viewModelScope.launch { transactions.run { player.buildSecondFire(campPrices.secondFire) } } }
+    fun buildKitchen() { viewModelScope.launch { transactions.run { player.buildKitchen(campPrices.kitchen) } } }
+
     private val choice = MutableStateFlow(PotChoice())
 
     val book: StateFlow<List<BookEntry>> = combine(
@@ -61,8 +74,8 @@ class KitchenViewModel @Inject constructor(
     }.keep(emptyList())
 
     /** The open dish, or null while the book is showing. */
-    val pot: StateFlow<PotState?> = combine(choice, book) { picked, entries ->
-        entries.find { it.dish.id == picked.dishId }?.let { potState(it, picked.withCare, rules) }
+    val pot: StateFlow<PotState?> = combine(choice, book, player.observe()) { picked, entries, state ->
+        entries.find { it.dish.id == picked.dishId }?.let { potState(it, picked.withCare, state?.hasKitchen == true, rules) }
     }.keep(null)
 
     // Quick or careful stays picked, so cooking the same way again is one tap.
@@ -87,12 +100,14 @@ class KitchenViewModel @Inject constructor(
 
     // Takes the ingredients, fills the slot and starts the timer as one save.
     private suspend fun cook(dish: Recipe, withCare: Boolean) {
-        val slot = listOf(0, 1).firstOrNull { sessions.activeCookingSlot(it) == null } ?: return
+        val state = player.get() ?: return
+        val fires = if (state.hasSecondFire) listOf(0, 1) else listOf(0)
+        val slot = fires.firstOrNull { sessions.activeCookingSlot(it) == null } ?: return
         val lines = potLines(dish.ingredients, inventory.allIngredients())
         if (!lines.all { it.isEnough }) return
-        val timesCooked = player.get()?.potsCooked?.get(dish.id) ?: 0
+        val timesCooked = state.potsCooked[dish.id] ?: 0
         // Settled now, not when the pot is done, so restarting the app can't roll it again.
-        val grade = cookPot(rules, skill(rules, timesCooked, withCare))
+        val grade = cookPot(rules, skill(rules, timesCooked, withCare, state.hasKitchen))
         val durationMs = cookTimeMs(rules, withCare)
 
         inventory.takeLines(lines)

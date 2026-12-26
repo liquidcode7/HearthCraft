@@ -7,8 +7,8 @@ import kotlin.random.Random
 private const val SURE = 100
 
 /**
- * How cooking works, from cooking.json. Practice and care add up to one number out of 100, and
- * that number sets the odds. Together they stop short of 100, which leaves room for a better kitchen.
+ * How cooking works, from cooking.json. Practice, care and a proper kitchen add up to one number
+ * out of 100, and that number sets the odds.
  */
 @Serializable
 data class Cooking(
@@ -17,6 +17,7 @@ data class Cooking(
     val practicePerPot: Int,        // quick or careful, a pot teaches the same
     val mostPractice: Int,
     val care: Int,                  // what cooking with care adds
+    val kitchen: Int,               // what a proper kitchen adds
     val odds: List<QualityOdds>     // plainest first. Whatever they don't cover comes out Common
 )
 
@@ -33,8 +34,8 @@ private fun QualityOdds.chanceAt(skill: Int): Int {
 fun practiceFrom(rules: Cooking, timesCooked: Int): Int = minOf(rules.mostPractice, timesCooked * rules.practicePerPot)
 
 /** The one number behind a pot. */
-fun skill(rules: Cooking, timesCooked: Int, withCare: Boolean): Int =
-    practiceFrom(rules, timesCooked) + if (withCare) rules.care else 0
+fun skill(rules: Cooking, timesCooked: Int, withCare: Boolean, hasKitchen: Boolean): Int =
+    practiceFrom(rules, timesCooked) + (if (withCare) rules.care else 0) + (if (hasKitchen) rules.kitchen else 0)
 
 fun cookTimeMs(rules: Cooking, withCare: Boolean): Long =
     (if (withCare) rules.carefulMinutes else rules.quickMinutes) * 60_000L
@@ -54,7 +55,7 @@ fun cookPot(rules: Cooking, skill: Int, random: Random = Random.Default): Grade 
 }
 
 /** The best quality a careful cook gets at least half the time. */
-fun usualBest(rules: Cooking, timesCooked: Int): Grade {
-    val skill = skill(rules, timesCooked, withCare = true)
+fun usualBest(rules: Cooking, timesCooked: Int, hasKitchen: Boolean): Grade {
+    val skill = skill(rules, timesCooked, withCare = true, hasKitchen)
     return rules.odds.lastOrNull { it.chanceAt(skill) >= SURE / 2 }?.grade ?: Grade.COMMON
 }

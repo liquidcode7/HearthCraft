@@ -50,6 +50,8 @@ fun HomeScreen(
     val potName1 by viewModel.cookingRecipeName1.collectAsState()
     val fight by viewModel.encounterSession.collectAsState()
     val fightName by viewModel.encounterName.collectAsState()
+    val player by viewModel.playerState.collectAsState()
+    val hasSecondFire = player?.hasSecondFire == true
     val bedsGrowing by viewModel.activeGrowingCount.collectAsState()
     val members by bandViewModel.members.collectAsState()
 
@@ -72,11 +74,11 @@ fun HomeScreen(
         )
         Column(modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (main != null) TimerRing(main.name, main.kind, main.startedAtMs, main.durationMs, main.color, onClick = { onNavigate(main.route) })
-            else QuietRing(onClick = { onNavigate("kitchen") })
+            else QuietRing(if (hasSecondFire) "Both fires are out" else "The fire is out", onClick = { onNavigate("kitchen") })
         }
         Row(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
             if (main == null || main != fire1) SmallTimer("Fire 1", fire1, idle = "Free", onClick = { onNavigate("kitchen") })
-            if (main == null || main != fire2) SmallTimer("Fire 2", fire2, idle = "Free", onClick = { onNavigate("kitchen") })
+            if (hasSecondFire && (main == null || main != fire2)) SmallTimer("Fire 2", fire2, idle = "Free", onClick = { onNavigate("kitchen") })
             if (main == null || main != dayOut) {
                 SmallTimer("Gathering", dayOut, idle = "Go", onClick = { onNavigate("gather") }, isReady = outing?.pendingResultJson != null)
             }
@@ -136,10 +138,10 @@ internal fun TimerRing(name: String, kind: String, startedAtMs: Long, durationMs
 }
 
 @Composable
-private fun QuietRing(onClick: () -> Unit) {
+private fun QuietRing(title: String, onClick: () -> Unit) {
     Ring(fraction = 0f, color = Brass, size = 224.dp, stroke = 9.dp, modifier = Modifier.clickable(onClick = onClick)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Both fires are out", style = MaterialTheme.typography.titleSmall)
+            Text(title, style = MaterialTheme.typography.titleSmall)
             Text("Cook something", style = MaterialTheme.typography.labelLarge, color = Brass)
         }
     }

@@ -6,18 +6,20 @@ import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
 import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.db.Transactions
-import com.liquidcode7.hearthcraft.data.model.GARDEN_STOP
 import com.liquidcode7.hearthcraft.data.model.HarvestItem
 import com.liquidcode7.hearthcraft.data.db.FieldNote
-import com.liquidcode7.hearthcraft.data.model.FINDS_TO_FINISH
 import com.liquidcode7.hearthcraft.data.model.Place
+import com.liquidcode7.hearthcraft.data.model.Sight
 import com.liquidcode7.hearthcraft.data.model.Stop
+import com.liquidcode7.hearthcraft.data.model.countsFrom
 import com.liquidcode7.hearthcraft.data.model.cuttings
 import com.liquidcode7.hearthcraft.data.model.dayLengthMs
+import com.liquidcode7.hearthcraft.data.model.hasMore
 import com.liquidcode7.hearthcraft.data.model.isBestWeatherKnown
-import com.liquidcode7.hearthcraft.data.model.isComplete
+import com.liquidcode7.hearthcraft.data.model.knownPlaces
 import com.liquidcode7.hearthcraft.data.model.linesLearned
 import com.liquidcode7.hearthcraft.data.model.plantable
+import com.liquidcode7.hearthcraft.data.model.sightsSeen
 import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.GardenRepository
@@ -86,20 +88,26 @@ class GatheringViewModel @Inject constructor(
     private val gardenRules = gameData.garden
     private fun weatherName(id: String) = land.weathers.find { it.id == id }?.name.orEmpty()
 
-    // The place picked for each part of the day, or null to skip it.
-    private val plan = MutableStateFlow<List<String?>>(land.partsOfDay.map { null })
+    // What's picked for each part of the day, or null to skip it.
+    private val plan = MutableStateFlow<List<StopPlan?>>(land.partsOfDay.map { null })
 
-    val day: StateFlow<List<PartOfDayDetail>> = combine(
-        player.observe(), fieldBook.observe(), plan, beds.observeBeds()
-    ) { state, pages, chosen, dug ->
+    val day: StateFlow<List<PartOfDayDetail>> = combine(player.observe(), fieldBook.observe(), plan) { state, pages, chosen ->
+        val explored = countsFrom(state?.explored.orEmpty())
         val weathers = state?.forecast.orEmpty().split(",").mapNotNull { id -> land.weathers.find { it.id == id } }
-        val canDig = canDig(gardenRules, dug.size, plantable(gardenRules, land, gameData.ingredients, pages, state?.cuttings.orEmpty()))
-        val stopsToDig = gardenRules.stopsToDig - (state?.stopsDug ?: 0)
         land.partsOfDay.zip(weathers).mapIndexed { i, (name, weather) ->
-            val places = land.places.map { placeDetail(it, pages[it.id], weather.id) }
-            val digsElsewhere = chosen.filterIndexed { other, _ -> other != i }.count { it == GARDEN_STOP }
-            val choices = if (canDig && digsElsewhere < stopsToDig) places + digDetail(stopsToDig) else places
-            PartOfDayDetail(name, weather.name, weather.note, choices, choices.find { it.placeId == chosen[i] })
+            val places = knownPlaces(land, explored).map { placeDetail(it, pages[it.id], weather.id) }
+            val directions = land.directions.filter { hasMore(it, explored) }.map { DirectionDetail(it.id, it.name, it.note) }
+            val place = places.find { it.placeId == chosen[i]?.placeId }
+            PartOfDayDetail(
+                name = name,
+                weatherName = weather.name,
+                weatherNote = weather.note,
+                places = places,
+                directions = directions,
+                chosenName = place?.let { "${ingredientName(chosen[i]!!.goingFor)}, from ${it.name}" }
+                    ?: directions.find { it.id == chosen[i]?.placeId }?.name,
+                chosenNote = place?.let(::haulLine) ?: "Whatever turns up on the way, and maybe a new place."
+            )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -109,16 +117,19 @@ class GatheringViewModel @Inject constructor(
             placeId = place.id,
             name = place.name,
             note = place.note,
-            findName = if (page != null) findsAt(place) else null,
+            targets = place.ingredientIds.map { TargetDetail(it, ingredientName(it)) },
             bestWeatherName = if (knowsWeather) weatherName(place.bestWeather) else null,
             isAtItsBest = knowsWeather && weather == place.bestWeather
         )
     }
 
-    private fun findsAt(place: Place): String = place.ingredientIds.joinToString(", ") { ingredientName(it) }
+    private fun haulLine(place: PlaceDetail): String {
+        val surprises = land.surprises + if (place.isAtItsBest) land.bestWeatherSurprises else 0
+        return "Brings home ${land.haul}, and $surprises surprises." + if (place.isAtItsBest) " It's at its best." else ""
+    }
 
-    fun planStop(partOfDay: Int, placeId: String?) {
-        plan.value = plan.value.mapIndexed { i, now -> if (i == partOfDay) placeId else now }
+    fun planStop(partOfDay: Int, stop: StopPlan?) {
+        plan.value = plan.value.mapIndexed { i, now -> if (i == partOfDay) stop else now }
     }
 
     val fieldPages: StateFlow<List<FieldPageDetail>> = fieldBook.observe()
@@ -126,16 +137,18 @@ class GatheringViewModel @Inject constructor(
             land.places.mapNotNull { place ->
                 val page = pages[place.id] ?: return@mapNotNull null
                 val lines = linesLearned(place, page)
-                FieldPageDetail(
-                    placeName = place.name,
-                    finds = findsAt(place),
-                    lines = lines,
-                    linesLeft = place.lines.size - lines.size,
-                    bestFinds = page.bestFinds.coerceAtMost(FINDS_TO_FINISH),
-                    isComplete = page.isComplete
-                )
+                val finds = place.ingredientIds.joinToString(", ") { ingredientName(it) }
+                FieldPageDetail(place.name, finds, lines, linesLeft = place.lines.size - lines.size)
             }
         }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val map: StateFlow<MapDetail?> = player.observe()
+        .map { state -> state?.let { mapDetail(land, countsFrom(it.explored)) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val sights: StateFlow<List<Sight>> = player.observe()
+        .map { state -> sightsSeen(land, countsFrom(state?.explored.orEmpty())) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val minutesPerStop: Int = land.minutesPerStop
@@ -153,7 +166,7 @@ class GatheringViewModel @Inject constructor(
                 val state = player.get() ?: return@run
                 if (sessions.activeGathering() != null) return@run
                 val stops = chosen.zip(state.forecast.split(","))
-                    .mapNotNull { (placeId, weather) -> placeId?.let { Stop(it, weather) } }
+                    .mapNotNull { (picked, weather) -> picked?.let { Stop(it.placeId, weather, it.goingFor) } }
                 if (stops.isEmpty()) return@run
                 val duration = dayLengthMs(land, stops.size)
                 val request = GatheringWorker.buildRequest(duration)
@@ -174,7 +187,7 @@ class GatheringViewModel @Inject constructor(
     /** "The Chetwood, then Streams near Staddle", for the card shown while they're out. */
     fun routeOf(outing: GatheringSession): String =
         stopsOf(outing)
-            .map { stop -> land.places.find { it.id == stop.placeId }?.name ?: "digging in the garden" }
+            .map { stop -> land.places.find { it.id == stop.placeId }?.name ?: land.directions.first { it.id == stop.placeId }.name }
             .joinToString(", then ")
 
     private fun stopsOf(outing: GatheringSession): List<Stop> = Json.decodeFromString(outing.stopsJson)
@@ -183,9 +196,8 @@ class GatheringViewModel @Inject constructor(
         viewModelScope.launch {
             val outing = sessions.activeGathering()?.takeIf { it.pendingResultJson != null } ?: return@launch
             val stops = stopsOf(outing)
-            val dug = stops.count { it.placeId == GARDEN_STOP }
             var newIds = emptySet<String>()
-            val items = sessions.collectForage { haul ->
+            val home = sessions.collectForage { haul ->
                 val discovered = player.getDiscoveredIngredientIds()
                 newIds = haul
                     .filter { it.ingredientId !in discovered }
@@ -196,15 +208,14 @@ class GatheringViewModel @Inject constructor(
                     player.addGatheringXp(PlayerRepository.XP_GATHER_DISCOVERY * newIds.size)
                 }
                 storeHarvest(haul)
-            }
-            // A day of nothing but digging brings nothing home, and still deserves a word.
-            if (items.isEmpty() && dug == 0) return@launch
-            val markedItems = items.map { it.copy(isNew = it.ingredientId in newIds) }
+            } ?: return@launch
+            val markedItems = home.items.map { it.copy(isNew = it.ingredientId in newIds) }
             _lastHarvest.value = HarvestReadout(
                 items = markedItems,
                 baseXp = PlayerRepository.XP_GATHER_STOP * stops.size,
                 discoveryBonusXp = PlayerRepository.XP_GATHER_DISCOVERY * newIds.size,
-                note = if (dug > 0) digReport(gardenRules, player.get()?.stopsDug ?: 0) else null
+                news = home.news,
+                sights = land.sights.filter { it.id in home.sightIds }
             )
         }
     }
@@ -212,21 +223,21 @@ class GatheringViewModel @Inject constructor(
     private suspend fun storeHarvest(items: List<HarvestItem>) =
         items.forEach { inventory.addIngredient(it.ingredientId, it.quantity) }
 
-    val garden: StateFlow<GardenDetail?> = combine(
-        player.observe(), beds.observeBeds(), inventory.observeIngredients(), fieldBook.observe()
-    ) { state, dug, pantry, pages ->
-        if (state == null) return@combine null
-        gardenDetail(gardenRules, state, dug, pantry, plantable(gardenRules, land, gameData.ingredients, pages, state.cuttings))
+    val garden: StateFlow<GardenDetail?> = combine(player.observe(), beds.observeBeds()) { state, dug ->
+        state?.let { gardenDetail(gardenRules, it, dug, plantable(gardenRules, gameData.ingredients, it.cuttings)) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun plant(bedId: Int, ingredientId: String) {
         viewModelScope.launch { beds.plant(gardenRules, bedId, ingredientId) }
     }
 
-    fun harvestBed(bedId: Int, plantAgain: Boolean) {
+    fun buyBed() {
+        viewModelScope.launch { beds.buyBed(gardenRules) }
+    }
+
+    fun harvestBed(bedId: Int) {
         viewModelScope.launch {
-            val bed = beds.harvest(gardenRules, bedId, plantAgain) ?: return@launch
-            val id = bed.ingredientId ?: return@launch
+            val id = beds.harvest(gardenRules, bedId) ?: return@launch
             _lastHarvest.value = HarvestReadout(
                 items = listOf(HarvestItem(id, ingredientName(id), gardenRules.harvest, rarity = "")),
                 baseXp = 0,

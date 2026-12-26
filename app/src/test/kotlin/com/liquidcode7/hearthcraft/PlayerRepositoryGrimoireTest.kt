@@ -101,5 +101,9 @@ class FakePlayerStateDao : PlayerStateDao {
     override suspend fun addGatheringXp(xp: Int) {}
     override suspend fun addHohXp(xp: Int) {}
     override suspend fun setHohLevel(level: Int) {}
-    override suspend fun spendMoney(amount: Int): Int = 0
+    override suspend fun spendMoney(amount: Int): Int {
+        val now = state?.takeIf { it.money >= amount } ?: return 0
+        state = now.copy(money = now.money - amount)
+        return 1
+    }
 }

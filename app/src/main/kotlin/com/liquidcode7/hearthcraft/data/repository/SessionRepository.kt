@@ -12,6 +12,7 @@ import com.liquidcode7.hearthcraft.data.db.dao.EncounterTicksDao
 import com.liquidcode7.hearthcraft.data.db.dao.GatheringSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohCookingSessionDao
 import com.liquidcode7.hearthcraft.data.model.HarvestItem
+import com.liquidcode7.hearthcraft.data.model.Homecoming
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -92,12 +93,12 @@ class SessionRepository @Inject constructor(
         }
 
     /** Hands the haul to [store] and closes the session as one save. */
-    suspend fun collectForage(store: suspend (List<HarvestItem>) -> Unit): List<HarvestItem> =
+    suspend fun collectForage(store: suspend (List<HarvestItem>) -> Unit): Homecoming? =
         transactions.run {
-            val json = gatheringDao.get()?.pendingResultJson ?: return@run emptyList()
-            val items = Json.decodeFromString<List<HarvestItem>>(json)
-            store(items)
+            val json = gatheringDao.get()?.pendingResultJson ?: return@run null
+            val home = Json.decodeFromString<Homecoming>(json)
+            store(home.items)
             gatheringDao.clear()
-            items
+            home
         }
 }

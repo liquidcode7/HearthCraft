@@ -41,8 +41,8 @@ class KitchenBookTest {
     @Test
     fun `the open dish shows practice and care as one number`() {
         val entry = book(setOf("trout"), pots = mapOf("trout" to 4)).single()
-        assertEquals(entry.practice, potState(entry, withCare = false, rules).skill)
-        assertEquals(entry.practice + rules.care, potState(entry, withCare = true, rules).skill)
-        assertFalse(potState(entry, withCare = true, rules).hasEverything)
+        assertEquals(entry.practice, potState(entry, withCare = false, hasKitchen = false, rules).skill)
+        assertEquals(entry.practice + rules.care, potState(entry, withCare = true, hasKitchen = false, rules).skill)
+        assertFalse(potState(entry, withCare = true, hasKitchen = false, rules).hasEverything)
     }
 }

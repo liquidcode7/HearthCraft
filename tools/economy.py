@@ -7,7 +7,10 @@ One "visit" is a player opening the app once: collect the finds, cook, send the 
 to a fight, serve the hungry guest and the spare meals, and go out again.
 
 What it assumes, so don't trust it for exact numbers:
-- The player goes wherever they're shortest of something, and keeps taters in the first bed.
+- The player explores once a day until there's nothing left to find. The rest of the time they
+  go for whatever they're shortest of. Taters stay in the first bed, and each new bed grows
+  the plant they're shortest of.
+- Gold goes on the second fire first, then beds, then the kitchen.
 - They cook the dish they have least of, and what the guest wants if they can.
 - A win depends only on how good the food is. Fine and Pristine come from the fight
   simulator. The other chances are guesses.
@@ -31,7 +34,10 @@ def read(name):
     return json.loads((DATA / f"{name}.json").read_text())
 
 
-LAND, GARDEN, COOKING, PONY = read("land"), read("garden"), read("cooking"), read("inns")[0]
+LAND, GARDEN, COOKING, PONY, CAMP = read("land"), read("garden"), read("cooking"), read("inns")[0], read("camp")
+GROWS = {i["id"] for i in read("ingredients") if i.get("cultivatable")}
+PLACES = {p["id"]: p for p in LAND["places"]}
+FIGHTS = sorted((e for e in read("encounters") if not e.get("parked")), key=lambda e: e["recLevel"])
 DISHES = {r["id"]: {i["id"]: i["qty"] for i in r["ingredients"]} for r in read("recipes") if r["class"] == "food"}
 STARTER = {i["id"]: i["qty"] for i in read("starter_inventory")["greycloaks"]}
 QUALITIES = ["CRUDE", "COMMON", "FINE", "SUPERB", "PRISTINE"]
@@ -44,7 +50,7 @@ WOLF_MASTER_LEVEL = 7
 
 # --- THE PLAYER ---
 WIN_CHANCE = [0.32, 0.51, 0.71, 0.90, 0.97]     # Crude to Pristine
-MOST_POTS = 4               # two fires, filled twice
+MOST_POTS = 4               # two fires, filled twice. Half that with one fire
 MEALS_TO_KEEP = 8           # two fights' worth. The rest go to the Pony
 PLAYTHROUGHS = 400
 LONGEST = 200               # visits
@@ -58,9 +64,9 @@ def level(xp):
     return reached
 
 
-def cook(rng, times, care):
+def cook(rng, times, care, kitchen):
     """The same sums as Cooking.kt."""
-    skill = min(COOKING["mostPractice"], times * COOKING["practicePerPot"]) + (COOKING["care"] if care else 0)
+    skill = min(COOKING["mostPractice"], times * COOKING["practicePerPot"]) + (COOKING["care"] if care else 0) + (COOKING["kitchen"] if kitchen else 0)
     roll, quality = rng.randrange(100), COMMON
     for odds in COOKING["odds"]:
         if skill < odds["from"]:
@@ -76,7 +82,10 @@ def play(rng, stops_a_visit, most_pots, care):
     pots = dict.fromkeys(DISHES, 0)
     meals = {dish: [0] * 5 for dish in DISHES}
     wanted, waiting = rng.choice(list(DISHES)), True
-    walked, ready = 0, GARDEN["stopsToGrow"]
+    known, explored = set(LAND["startingPlaces"]), dict.fromkeys((d["id"] for d in LAND["directions"]), 0)
+    clippings, trips = set(), {}
+    beds = [[GARDEN["startingCrop"], GARDEN["stopsToGrow"]]]    # what's growing, and when it's ready
+    fires, kitchen, walked = 1, False, 0
     fight_xp = fights = gold = resting = 0
     eaten = [0] * 5
     reached = {}
@@ -89,29 +98,53 @@ def play(rng, stops_a_visit, most_pots, care):
 
     for visit in range(1, LONGEST + 1):
         # The first visit cooks from what the player starts with.
-        for _ in range(stops_a_visit if visit > 1 else 0):
-            def shortage(place):
-                needed = [i for i in place["ingredientIds"] if any(i in d for d in DISHES.values())]
-                return sum(max(0, most_pots - have(i)) for i in needed)
-            place = max(LAND["places"], key=lambda p: (shortage(p), rng.random()))
-            for item in place["ingredientIds"]:
-                stock[item] = have(item) + LAND["haul"]
+        for stop in range(stops_a_visit if visit > 1 else 0):
+            ways = [d for d in LAND["directions"] if explored[d["id"]] < len(d["finds"])]
+            if stop == 0 and ways:
+                way = rng.choice(ways)
+                known.add(way["finds"][explored[way["id"]]])
+                explored[way["id"]] += 1
+                haul = rng.choices(way["brings"], k=LAND["haul"])
+            else:
+                choices = [(i, p) for p in PLACES.values() if p["id"] in known for i in p["ingredientIds"] if any(i in d for d in DISHES.values())]
+                target, place = min(choices, key=lambda c: (have(c[0]), rng.random()))
+                others = [i for i in place["ingredientIds"] if i != target]
+                # One stop in three happens to be in its best weather.
+                surprises = LAND["surprises"] + (LAND["bestWeatherSurprises"] if rng.random() < 1 / 3 else 0)
+                haul = [target] * LAND["haul"] + rng.choices(others, k=surprises)
+                trips[target] = trips.get(target, 0) + 1
+                if target in GROWS and (trips[target] >= LAND["tripsForClipping"] or rng.randrange(LAND["clippingOneIn"]) == 0):
+                    clippings.add(target)
+            for item in haul:
+                stock[item] = have(item) + 1
             walked += 1
-            if walked >= ready:
-                crop = GARDEN["startingCrop"]
-                stock[crop] = have(crop) + GARDEN["harvest"] - GARDEN["plants"]
-                ready = walked + GARDEN["stopsToGrow"]
+        for bed in beds:
+            if bed[0] is None and clippings:
+                bed[:] = [min(clippings - {b[0] for b in beds} or clippings, key=have), walked + GARDEN["stopsToGrow"]]
+            elif bed[0] and walked >= bed[1]:
+                stock[bed[0]] = have(bed[0]) + GARDEN["harvest"]
+                bed[1] = walked + GARDEN["stopsToGrow"]
+        if fires == 1 and gold >= CAMP["secondFire"]:
+            gold, fires, reached["second fire"] = gold - CAMP["secondFire"], 2, visit
+        if fires == 2 and len(beds) <= len(GARDEN["bedPrices"]) and gold >= GARDEN["bedPrices"][len(beds) - 1]:
+            gold -= GARDEN["bedPrices"][len(beds) - 1]
+            beds.append([None, 0])
+            reached["all beds"] = visit
+        if len(beds) > len(GARDEN["bedPrices"]) and not kitchen and gold >= CAMP["kitchen"]:
+            gold, kitchen, reached["kitchen"] = gold - CAMP["kitchen"], True, visit
+        if len(known & set(PLACES)) == len(PLACES):
+            reached.setdefault("all places", visit)
         if not waiting:
             wanted, waiting = rng.choice([d for d in DISHES if d != wanted]), True
 
-        for _ in range(most_pots):
+        for _ in range(most_pots * fires // 2):
             can = [d for d, needs in DISHES.items() if all(have(i) >= q for i, q in needs.items())]
             if not can:
                 break
             dish = wanted if waiting and wanted in can and not sum(meals[wanted]) else min(can, key=lambda d: (sum(meals[d]), rng.random()))
             for item, qty in DISHES[dish].items():
                 stock[item] -= qty
-            meals[dish][cook(rng, pots[dish], care)] += SERVINGS
+            meals[dish][cook(rng, pots[dish], care, kitchen)] += SERVINGS
             pots[dish] += 1
 
         if waiting and sum(meals[wanted]) and total() > 4:
@@ -131,6 +164,8 @@ def play(rng, stops_a_visit, most_pots, care):
                 eaten[quality] += 1
             fights += 1
             if rng.random() < sum(WIN_CHANCE[p] for p in plates) / 4:
+                fight = [f for f in FIGHTS if f["recLevel"] <= level(fight_xp)][-1]
+                gold += rng.randint(fight["rewardMoneyMin"], fight["rewardMoneyMax"]) * fight["rewardMultiplier"]
                 fight_xp += XP_FIGHT_WIN
             else:
                 resting = 1
@@ -159,17 +194,17 @@ def play(rng, stops_a_visit, most_pots, care):
             **{f"{QUALITIES[q].title()} %": 100 * eaten[q] / plates for q in (COMMON, FINE, SUPERB, PRISTINE)}}
 
 
-COLUMNS = ("Wolf-Master", "pots by then", "company 10", "1 mastered", "pots", "fights", "gold", "raw left",
+COLUMNS = ("all places", "second fire", "all beds", "kitchen", "Wolf-Master", "pots by then", "company 10", "pots", "fights", "gold", "raw left",
            "Common %", "Fine %", "Superb %", "Pristine %")
 
 
 def show(title, stops_a_visit=3, most_pots=MOST_POTS, care=True):
     runs = [play(random.Random(seed), stops_a_visit, most_pots, care) for seed in range(PLAYTHROUGHS)]
-    print(f"{title:26}" + "".join(f"{round(median(run.get(name, LONGEST) for run in runs)):>13}" for name in COLUMNS))
+    print(f"{title:26}" + "".join(f"{round(median(run.get(name, LONGEST) for run in runs)):>12}" for name in COLUMNS))
 
 
 if __name__ == "__main__":
-    print(" " * 26 + "".join(f"{name:>13}" for name in COLUMNS))
+    print(" " * 26 + "".join(f"{name:>12}" for name in COLUMNS))
     show("The game as it is")
     show("Always cooks quickly", care=False)
     show("Two pots a visit", most_pots=2)

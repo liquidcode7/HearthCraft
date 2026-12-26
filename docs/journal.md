@@ -7,11 +7,11 @@
 
 ## Current Status — 26 December 2026
 
-**Phase:** Wes's "what to build next" page, 25 December 2026 (`design/what-to-build-next.md`). It wins over the design doc and the roadmap where they disagree. Step 1, fights, and step 2, cooking, are built and waiting for Wes to play them. Then step 3 finding food, step 4 the Lone-lands. Stop after each so Wes can play.
-**What the app does today:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Cooking a dish builds practice in that dish, which improves its odds of Fine, Superb and Pristine. Cooking with care takes longer and improves them more. There is no cooking level, no draughts, and ingredients have no quality. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. You gather by planning a day: a place for the morning, noon and evening. Each stop brings home 3 of everything that grows there. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals until he's too weary. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. The database is at version 37, and old saves are wiped.
-**Known problems:** going without the Keeper almost always loses. The Market can't be reached. Until step 3, the gathering level does nothing, the weather only counts toward field book pages, and ingredients pile up.
-**Waiting on Wes:** playing the Wolf-Master and the new cooking, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
-**Next:** once Wes has played it, step 3, finding food.
+**Phase:** Wes's "what to build next" page, 25 December 2026 (`design/what-to-build-next.md`). It wins over the design doc and the roadmap where they disagree. Steps 1 to 3, fights, cooking and finding food, are built and waiting for Wes to play them. Then step 4, the Lone-lands. GUI work is happening at the same time on the branch `gui-work`, in `../HearthCraft-side`.
+**What the app does today:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Cooking a dish builds practice in that dish, which improves its odds of Fine, Superb and Pristine. Cooking with care takes longer and improves them more. There is no cooking level, no draughts, and ingredients have no quality. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. You plan a day of three stops. Each one gathers something you pick from a place you know, or explores a direction. New places are always in the same spots, and the field book has a map. Going for a plant gives a clipping by the third trip, and a garden bed grows it for good. Gold buys a second fire, garden beds and a proper kitchen. Somewhere beautiful gives the company new strength for one fight. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals until he's too weary. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. The database is at version 38, and old saves are wiped.
+**Known problems:** going without the Keeper almost always loses. The Market can't be reached. The gathering level does nothing yet. Wes is working out what it should do. Ingredients still pile up late in Bree-land.
+**Waiting on Wes:** playing steps 1 to 3, what the gathering level does, the beautiful place's name, line and picture, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
+**Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
@@ -35,6 +35,20 @@
 - The words: the four dish descriptions, the field book lines, and the Journal's entries on quality, practice and care.
 
 **Checked:** the full build and its 320 tests. Win rates for the three open fights are the same as before, because the dishes boost the same amounts.
+
+### Finding food, step 3 of Wes's page
+
+**Built:** exploring, going for one thing, clippings, the garden that's paid for once, the camp, the map, and the beautiful place. The rules and numbers are in sections 7 and 8 of the design doc.
+
+**Decided by Wes:** build it with Claude's picks for the clashes between the page and the old game, and change things as we go. The gathering level stays, and Wes is working out what it's for.
+
+**Taken out:** digging beds with stops, using up a plant for each crop, and finished field book pages. Their tests went too.
+
+**Chosen by Claude, for Wes to check:** the prices, fight gold, where each place is found, moving sage to the hedgerows and caraway to the slope, and the new words: the four directions, the camp upgrades, the map, and the line on the mission about new strength.
+
+**Found while testing:** the test app had no first garden bed, so more couldn't be bought. Fixed.
+
+**Checked:** the full build and its 327 tests, and a day out, the garden and the camp on the virtual phone.
 
 ---
 

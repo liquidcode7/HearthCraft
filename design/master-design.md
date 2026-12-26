@@ -8,7 +8,7 @@ Rewritten 25 December 2026 from `docs/redesign.md`. The design it replaced is in
 - **[PROPOSED]** is the working plan. Build from it, but Wes can change it at any time.
 - A heading's tag covers everything under it unless a line says otherwise. Untagged text is explanation.
 - When a decision changes, change it here in the same commit as the code.
-- **`design/what-to-build-next.md` wins wherever the two disagree.** It's Wes's page from 25 December 2026. Steps 1 and 2 are written in below. Its steps 3 and 4 will change sections 8 and 9 when they're built.
+- **`design/what-to-build-next.md` wins wherever the two disagree.** It's Wes's page from 25 December 2026. Steps 1 to 3 are written in below. Step 4 will change sections 8 and 9 when it's built.
 
 ---
 
@@ -222,7 +222,7 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
    - It's never needed to win the next fight.
    - The chance is shown before the player sends them.
    - The roll is settled with the fight, so closing the app can't change it.
-   - **1 win in 3** (Wes, 25 December 2026). It's either 2 athelas, which is one poultice, or a cutting the player can grow without finishing a page. A cutting they can already grow never turns up.
+   - **1 win in 3** (Wes, 25 December 2026). It's either 2 athelas, which is one poultice, or a clipping of something the player can't grow yet. A cutting they can already grow never turns up.
    - This replaces the 1 to 3 ingredients every win used to give. Gold and XP still come with every win.
 
 ### The break in the middle
@@ -411,8 +411,8 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 
 ### Practice and care
 
-- **One number, out of 100:** practice, plus care, plus the kitchen once there is one (step 3).
-- Each pot adds 1 practice, up to 60. Care adds 20. That leaves 20 for a better kitchen.
+- **One number, out of 100:** practice, plus care, plus a proper kitchen.
+- Each pot adds 1 practice, up to 60. Care adds 20, and the kitchen adds 20.
 - Quick takes 5 minutes and careful takes 15.
 - The dish shows the number, what it's made of, and the chance of each quality:
 
@@ -423,6 +423,7 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 | 40: 20 pots in, careful | 36% | 44% | 20% | |
 | 60: 60 pots in, quick | 24% | 36% | 30% | 10% |
 | 80: 60 pots in, careful | 12% | 28% | 30% | 30% |
+| 100: 60 pots in, careful, in a proper kitchen | | 20% | 30% | 50% |
 
 - Nothing comes out Crude. A bad pot is Common.
 - The quality is settled when the pot goes on, so closing the app can't roll it again. The practice is counted when the pot is done.
@@ -435,15 +436,27 @@ The player knows all four from the start. One of each ingredient makes a pot, an
   - They wait as long as it takes. The next one comes in when the player gets home from a day out.
   - It's there so the player has a reason to cook more than the few dishes that suit the company best. Keep it to one guest: no order board, reputation or guest quests.
 - Each zone has its own place to serve. The Forsaken Inn is the suggestion for the Lone-lands. The Trollshaws and Rivendell need theirs.
-- **Gold doesn't buy anything yet.** Fights pay far more gold than guests do, so balance the two once gold has a use. The Barrow-wight pays 300 to 400, down from 2,400 to 3,200 (Wes, 25 December 2026).
+
+### The camp
+
+**[PROPOSED, except where marked]** Built 26 December 2026. You can cook everything anywhere, and a better camp makes it better (DECIDED).
+
+| Upgrade | Gold | What it does |
+|---|---|---|
+| A second fire | 40 | Two pots at once. The player starts with one |
+| Garden beds | 60, then 100 | Something else to grow. The first bed is free |
+| A proper kitchen | 400 | Adds 20 to every pot |
+
+- **Guests pay for the camp, not fights.** A win pays 3 to 5 gold at the Neekerbreekers, 5 to 8 at the Wolves and 20 to 30 at the Wolf-Master. Before this the Wolf-Master paid 400 to 600.
 
 ### How long Bree-land takes
 
 **[PROPOSED]** From `tools/economy.py`. About 60 visits, or two weeks at four a day. A visit is one full day out, about three pots and one fight.
-- The Wolf-Master opens at about visit 28, after about 110 pots. By then each dish has about 28 practice.
-- The first dish reaches full practice at about visit 35.
-- Most plates eaten after that are Superb or better, because a player can save the best ones for the fight. Someone who only cooks two pots a visit eats mostly Fine and Superb.
-- Ingredients pile up: about 900 are left over by the end. Step 3 reworks gathering.
+- Every place is found by about visit 8, exploring once a day.
+- The second fire comes at about visit 9, all the beds by 18, and the kitchen at about 35.
+- The Wolf-Master opens at about visit 30, after about 100 pots.
+- Someone who only cooks two pots a visit gets there at about 44, and the kitchen at about 64.
+- About 950 ingredients are still left over by the end, so nobody runs short.
 
 ### Recipe count
 
@@ -465,17 +478,18 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 
 **Bree-land now (step 2 of Wes's page).** Ingredients have no quality. The table under this is the old plan. It still stands for the later zones until step 4 replaces it.
 
-| Place | What a stop brings home, 3 of each | Best weather |
-|---|---|---|
-| The Chetwood | Boar, mushrooms | After rain |
-| Hedgerows below Bree-hill | Apples, barley, caraway | A dry spell |
-| Streams near Staddle | Trout, wild leek | After rain |
-| A sheltered south slope | Mutton, sage, rosemary | A dry spell |
-| Old camps on the East Road | Athelas, thyme | Frost |
+| Place | What's there | Best weather | Found |
+|---|---|---|---|
+| The Chetwood | Boar, mushrooms | After rain | Known from the start |
+| Hedgerows below Bree-hill | Apples, barley, sage | A dry spell | Known from the start |
+| Streams near Staddle | Trout, wild leek | After rain | South, 1st trip |
+| A sheltered south slope | Mutton, caraway, rosemary | A dry spell | North, 2nd trip |
+| Old camps on the East Road | Athelas, thyme | Frost | East, 2nd trip |
+| The beautiful place | | | West, 2nd trip |
 
+- The two starting places cover all of Boar with Apples.
 - Taters come from the garden. Honey, for poultices, never runs out. Heartflame pepper is parked for step 4.
-- Claude picked what grows where, only to make the recipes cookable until step 3.
-- **Until step 3, two things do very little.** The weather only counts toward finishing a field book page. The gathering level does nothing at all.
+- Claude picked what grows where.
 
 **[PROPOSED]** 21 ingredients, down from 163. Each has one job.
 
@@ -503,26 +517,34 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 **[PROPOSED]** Going out:
 - **Plan your day.** The player sees the weather for morning, noon and evening, and picks a place for each, not an ingredient. Any of them can be skipped. One day out at a time. (Agreed with Wes after looking at Idle Fantasy, which queues three trips so you can leave it alone.)
 - A stop takes 10 minutes, so a full day is 30.
-- **Every stop brings home some of everything that grows there.** No rare-drop rolls.
+- **Gather (Wes):** pick a place and one thing to go for. You always get 3 of it, plus 2 surprises from the same place. In its best weather there's 1 more surprise.
+- **Explore (Wes):** pick a direction. New places are always in the same spots, never luck. Every trip also brings home 3 things from along the way, so nobody comes home empty.
 - **Weather moves when the player does.** Coming home starts a new day with a new forecast. It never changes by the clock. Some place is always at its best, so there's always a good stop to make.
-- A place doesn't say what grows there until you've been, or what weather it likes until your second trip or your first visit at its best.
-- **The gathering level stays** (Wes, 25 December 2026). Every stop pays gathering XP, and fights don't. It used to improve finds, so it needs a new job in step 3.
+- A place doesn't say what weather it likes until your second trip, or your first visit at its best.
+- **The gathering level stays (Wes, 26 December 2026), and what it does isn't decided.** It earns XP and has no effect. Wes is working it out.
+
+### Beautiful places
+
+**[PROPOSED, except where marked]** Once in a while, exploring finds somewhere strikingly beautiful, and it gives the company new strength to go on (DECIDED).
+- One in Bree-land. It has a picture and a line that Wes writes, and no loot, XP or gold. The picture stays in the field book.
+- In their next fight, the first Dark Hour is sure to be answered. It's spent on that fight even if no Dark Hour comes. The mission says they have it.
+- Still a stand-in: the picture, and the name "A place worth the walk". The line is empty.
 
 ### The field book
 
 **[PROPOSED]**
 - One page per place. Each trip adds a line: what grows there, what weather it likes, what to look for.
-- A page is complete once the player has been there in its best weather three times.
+- It opens with a map: Bree in the middle, what's been found each way, and whether there's more.
 
 ### The garden
 
 **[PROPOSED, except where marked]**
 - It starts with one bed, planted with taters.
 - **It grows by the stops the player makes, not by the clock.** So going out is what feeds the garden, and it can never replace gathering.
-- A complete page lets the player grow every plant from that place. A new bed costs two stops of digging, picked in the day's plan like any other place.
-- Three beds at most in this version, so the player chooses what's worth growing. Beds can be replanted.
-- Planting takes 1, is ready after 2 stops, and gives 5 back. Crops have no quality now, so the Fine, Superb and Pristine crops are gone.
-- Taters only come from the garden, so a player with none left can always plant them for free.
+- **It takes a clipping, a bed and gold, all paid once (DECIDED).** After that the bed gives 5 every 2 stops for good.
+- **Clippings:** each trip for a plant has a 1 in 3 chance of one, and the third trip always gives it. One is enough to grow that plant in any bed.
+- Changing what a bed grows is free, and starts the new crop from nothing.
+- Three beds at most in this version, so the player chooses what's worth growing.
 - The garden pays no gathering XP. That comes from going out.
 - Compost is gone for now. It paid for better crops. Wes's page keeps it for later, as a bigger harvest.
 - Meat can't be grown. It's always hunted.

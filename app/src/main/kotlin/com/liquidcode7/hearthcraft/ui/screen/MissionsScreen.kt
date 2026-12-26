@@ -152,6 +152,7 @@ private fun ChooseMission(
     val memberFood by bandViewModel.memberFood.collectAsState()
     val preparedFood by inventoryViewModel.preparedFood.collectAsState()
     val chance by bandViewModel.chance.collectAsState()
+    val hasNewStrength by bandViewModel.hasNewStrength.collectAsState()
     val readiness by bandViewModel.readiness.collectAsState()
 
     var feeding by remember { mutableStateOf<String?>(null) }
@@ -172,7 +173,7 @@ private fun ChooseMission(
                 Text("Nothing to fight yet.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = SCREEN_EDGE))
             }
             fights.forEach { fight ->
-                if (fight.encounterId == selected?.encounterId) OpenFight(fight, chance, readiness)
+                if (fight.encounterId == selected?.encounterId) OpenFight(fight, chance, readiness, hasNewStrength)
                 else FightLine(fight, onClick = { bandViewModel.selectEncounter(fight) })
             }
 
@@ -229,7 +230,7 @@ private fun FightLine(fight: EncounterDetail, onClick: () -> Unit) {
 
 /** The chosen fight, opened up and in the color of their chances. */
 @Composable
-private fun OpenFight(fight: EncounterDetail, chance: Chance?, readiness: String?) {
+private fun OpenFight(fight: EncounterDetail, chance: Chance?, readiness: String?, hasNewStrength: Boolean) {
     val color = chance?.let(::colorOf) ?: DoorLine
     Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(color.copy(alpha = 0.22f))) {
         Box(Modifier.width(6.dp).fillMaxHeight().background(color))
@@ -241,6 +242,7 @@ private fun OpenFight(fight: EncounterDetail, chance: Chance?, readiness: String
             Text(goalLine(fight.stage), style = MaterialTheme.typography.bodyMedium)
             Text(readiness ?: "Weighing it up…", style = MaterialTheme.typography.labelLarge, color = if (chance == null) Milk else color)
             Text(fight.flavorLine, style = MaterialTheme.typography.bodySmall, color = Sage)
+            if (hasNewStrength) Text("They saw somewhere beautiful, and it gave them new strength.", style = MaterialTheme.typography.bodySmall, color = Brass)
             Text(statsLine(fight), style = MaterialTheme.typography.bodySmall)
             fight.findLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             fight.relicLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }

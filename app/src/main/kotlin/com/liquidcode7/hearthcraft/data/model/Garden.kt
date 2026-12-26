@@ -1,6 +1,5 @@
 package com.liquidcode7.hearthcraft.data.model
 
-import com.liquidcode7.hearthcraft.data.db.FieldNote
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import kotlinx.serialization.Serializable
 
@@ -8,30 +7,17 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Garden(
     val startingCrop: String,   // what the first bed grows, and the one thing no place outside gives
-    val mostBeds: Int,
-    val stopsToDig: Int,        // for a new bed
-    val plants: Int,            // how many go in the ground
+    val bedPrices: List<Int>,   // for each bed after the first, which is free
     val stopsToGrow: Int,
-    val harvest: Int            // and how many come out
+    val harvest: Int            // how many a bed gives each time
 )
 
-/** The place id of a stop spent digging at home instead of going somewhere. */
-const val GARDEN_STOP = "garden"
-
-/** Plants the band brought back a cutting of. */
+/** Plants the player has a clipping of. One is enough for good. */
 val PlayerState.cuttings: Set<String> get() = cuttingIds.split(",").filter { it.isNotBlank() }.toSet()
 
-/** What the player can grow: the starting crop, anything from a place whose field book page is finished, and any cutting they've been brought. */
-fun plantable(
-    garden: Garden, land: Land, ingredients: List<Ingredient>, pages: Map<String, FieldNote>, cuttings: Set<String>
-): List<Ingredient> {
-    val learned = land.places.filter { pages[it.id]?.isComplete == true }.flatMap { it.ingredientIds }
-    return ingredients.filter { it.cultivatable && (it.id == garden.startingCrop || it.id in cuttings || it.id in learned) }
-}
+/** What the player can grow: the starting crop, and anything they have a clipping of. */
+fun plantable(garden: Garden, ingredients: List<Ingredient>, cuttings: Set<String>): List<Ingredient> =
+    ingredients.filter { it.cultivatable && (it.id == garden.startingCrop || it.id in cuttings) }
 
-/**
- * How many it takes to plant [ingredientId]. The starting crop is free to anyone who has run out,
- * because there's nowhere else to get it.
- */
-fun plantsNeeded(garden: Garden, ingredientId: String, owned: Int): Int =
-    if (owned == 0 && ingredientId == garden.startingCrop) 0 else garden.plants
+/** What the next bed costs, or null when there's no room for one. */
+fun nextBedPrice(garden: Garden, beds: Int): Int? = garden.bedPrices.getOrNull(beds - 1)

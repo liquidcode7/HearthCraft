@@ -1,17 +1,20 @@
 package com.liquidcode7.hearthcraft
 
 import com.liquidcode7.hearthcraft.data.db.FieldNote
-import com.liquidcode7.hearthcraft.data.model.Find
+import com.liquidcode7.hearthcraft.data.model.DayOut
 import com.liquidcode7.hearthcraft.data.model.Ingredient
 import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.Stop
-import com.liquidcode7.hearthcraft.data.model.afterTrip
+import com.liquidcode7.hearthcraft.data.model.Travels
 import com.liquidcode7.hearthcraft.data.model.dayLengthMs
 import com.liquidcode7.hearthcraft.data.model.dayOut
 import com.liquidcode7.hearthcraft.data.model.forecast
+import com.liquidcode7.hearthcraft.data.model.hasMore
+import com.liquidcode7.hearthcraft.data.model.homecoming
 import com.liquidcode7.hearthcraft.data.model.isBestWeatherKnown
-import com.liquidcode7.hearthcraft.data.model.isComplete
+import com.liquidcode7.hearthcraft.data.model.knownPlaces
 import com.liquidcode7.hearthcraft.data.model.linesLearned
+import com.liquidcode7.hearthcraft.data.model.sightsSeen
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -44,20 +47,6 @@ class LandTest {
     }
 
     @Test
-    fun `one trip brings home enough for more than one pot`() {
-        assertTrue(land.haul >= 2)
-    }
-
-    @Test
-    fun `a page is finished after three finds in the best weather, however many trips that took`() {
-        val rainyTrips = (1..5).fold<Int, FieldNote?>(null) { page, _ -> afterTrip(chetwood, page, badWeather) }!!
-        assertFalse(rainyTrips.isComplete)
-        val finished = (1..3).fold(rainyTrips) { page, _ -> afterTrip(chetwood, page, chetwood.bestWeather) }
-        assertTrue(finished.isComplete)
-        assertEquals(8, finished.trips)
-    }
-
-    @Test
     fun `each trip adds a line to the page until it has them all`() {
         assertEquals(0, linesLearned(chetwood, null).size)
         assertEquals(chetwood.lines.take(1), linesLearned(chetwood, note(1)))
@@ -80,24 +69,94 @@ class LandTest {
         assertEquals(land.weathers.map { it.id }.toSet(), days.flatten().toSet())
     }
 
+    private val growable = ingredients.filter { it.cultivatable }.map { it.id }.toSet()
+    private fun go(vararg stops: Stop, before: Travels = Travels(), seed: Int = 1) = dayOut(land, stops.toList(), before, growable, Random(seed))
+    private fun DayOut.count(id: String) = finds.find { it.ingredientId == id }?.quantity ?: 0
+    private val DayOut.total get() = finds.sumOf { it.quantity }
+
     @Test
-    fun `a stop brings home some of everything that grows there`() {
-        val day = dayOut(land, listOf(Stop("chetwood", "after_rain"), Stop("old_camps", "frost")), emptyMap())
-        assertEquals(listOf("boar", "mushrooms", "athelas", "thyme").map { Find(it, land.haul) }, day.finds)
-        assertEquals(setOf("chetwood", "old_camps"), day.pages.keys)
+    fun `the player always gets what they went for, and a few surprises from the same place`() {
+        repeat(50) { seed ->
+            val day = go(Stop("chetwood", badWeather, "boar"), seed = seed)
+            assertTrue(day.count("boar") >= land.haul)
+            assertEquals(land.haul + land.surprises, day.total)
+            assertTrue(day.finds.all { it.ingredientId in chetwood.ingredientIds })
+        }
     }
 
     @Test
-    fun `the weather never changes what comes home`() {
-        val days = land.weathers.map { dayOut(land, listOf(Stop("chetwood", it.id)), emptyMap()).finds }
-        assertEquals(1, days.distinct().size)
+    fun `the best weather gives an extra surprise, and never changes what they went for`() {
+        val good = go(Stop("chetwood", chetwood.bestWeather, "boar"))
+        val bad = go(Stop("chetwood", badWeather, "boar"))
+        assertEquals(land.bestWeatherSurprises, good.total - bad.total)
+        assertEquals(bad.count("boar"), good.count("boar"))
     }
 
     @Test
-    fun `two stops in one place come home as one pile, and both count on its page`() {
-        val day = dayOut(land, listOf(Stop("chetwood", "frost"), Stop("chetwood", "after_rain")), mapOf("chetwood" to note(1)))
-        assertEquals(listOf(Find("boar", land.haul * 2), Find("mushrooms", land.haul * 2)), day.finds)
-        assertEquals(note(3, bestFinds = 1), day.pages["chetwood"])
+    fun `two stops in one place come home as one pile each, and both count on its page`() {
+        val day = go(Stop("chetwood", badWeather, "boar"), Stop("chetwood", chetwood.bestWeather, "boar"), before = Travels(mapOf("chetwood" to note(1))))
+        assertEquals(day.finds.size, day.finds.distinctBy { it.ingredientId }.size)
+        assertEquals(land.haul * 2, day.count("boar"))
+        assertEquals(note(3, bestFinds = 1), day.travels.pages["chetwood"])
+    }
+
+    @Test
+    fun `going for a plant gives a clipping by the third trip at the latest`() {
+        val tripsNeeded = (1..200).map { seed ->
+            val random = Random(seed)
+            var travels = Travels()
+            (1..10).first {
+                travels = dayOut(land, listOf(Stop("hedgerows", badWeather, "sage")), travels, growable, random).travels
+                "sage" in travels.clippings
+            }
+        }
+        assertEquals(setOf(1, 2, 3), tripsNeeded.toSet())
+    }
+
+    @Test
+    fun `meat never gives a clipping`() {
+        val stops = List(12) { Stop("chetwood", badWeather, "boar") }.toTypedArray()
+        assertTrue(go(*stops).travels.clippings.isEmpty())
+    }
+
+    @Test
+    fun `exploring finds the same things in the same order, whatever the luck`() {
+        for (way in land.directions) {
+            val trips = List(way.finds.size) { Stop(way.id, badWeather) }.toTypedArray()
+            val found = (1..30).map { go(*trips, seed = it).discovered }.distinct()
+            assertEquals(listOf(way.finds.filter { it.isNotEmpty() }), found)
+        }
+    }
+
+    @Test
+    fun `nobody comes home empty from exploring, even with nothing left to find`() {
+        for (way in land.directions) {
+            val allSeen = Travels(explored = mapOf(way.id to way.finds.size))
+            assertFalse(hasMore(way, allSeen.explored))
+            assertEquals(land.haul, go(Stop(way.id, badWeather), before = allSeen).total)
+        }
+    }
+
+    @Test
+    fun `exploring every way finds every place and every sight`() {
+        val everything = land.directions.associate { it.id to it.finds.size }
+        assertEquals(land.places, knownPlaces(land, everything))
+        assertEquals(land.sights, sightsSeen(land, everything))
+        assertEquals(land.startingPlaces.toSet(), knownPlaces(land, emptyMap()).map { it.id }.toSet())
+    }
+
+    @Test
+    fun `what turns up along the way is real`() {
+        val wild = land.places.flatMap { it.ingredientIds }
+        assertTrue(land.directions.flatMap { it.brings }.all { it in wild })
+    }
+
+    @Test
+    fun `coming home says what was found and which clippings are new`() {
+        val before = Travels(timesGathered = mapOf("sage" to land.tripsForClipping), clippings = setOf("barley"))
+        val stops = listOf(Stop("south", badWeather), Stop("hedgerows", badWeather, "sage"))
+        val home = homecoming(land, ingredients, dayOut(land, stops, before, growable, Random(1)), before.clippings)
+        assertEquals(listOf("You found a new place: Streams near Staddle.", "You took a clipping: Sage."), home.news)
     }
 
     @Test

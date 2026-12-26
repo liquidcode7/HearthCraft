@@ -6,6 +6,7 @@ import android.database.Cursor
 import android.net.Uri
 import androidx.room.withTransaction
 import com.liquidcode7.hearthcraft.data.db.BandMemberState
+import com.liquidcode7.hearthcraft.data.db.GardenBed
 import com.liquidcode7.hearthcraft.data.db.HearthCraftDatabase
 import com.liquidcode7.hearthcraft.data.db.InventoryItem
 import com.liquidcode7.hearthcraft.data.db.PlayerState
@@ -25,6 +26,7 @@ private const val FIGHTER = "ranged"
 
 private const val MEALS_OF_EACH = 20    // several fights' worth, whatever the plan
 private const val STOCK_OF_EACH = 20    // and plenty to cook with
+private const val GOLD = 150            // for a second fire and a bed, but not the whole camp
 private const val POTS_COOKED = 20      // some practice, with most of it still to earn
 
 /**
@@ -59,6 +61,7 @@ class PlaytestSave : ContentProvider() {
         db.playerStateDao().upsert(PlayerState(
             chosenBandId = company,
             fighterBuild = FIGHTER,
+            money = GOLD,
             forecast = forecast(gameData.land).joinToString(","),
             discoveredRecipeIds = dishes.joinToString(","),
             timesCooked = dishes.joinToString(",") { "$it:$POTS_COOKED" }
@@ -66,6 +69,7 @@ class PlaytestSave : ContentProvider() {
         val combatXp = (1 until COMPANY_LEVEL).sumOf { xpToNextCombatLevel(it) }
         members.forEach { db.bandMemberStateDao().upsert(BandMemberState(memberId = it.id, combatXp = combatXp)) }
         dishes.forEach { db.preparedFoodDao().upsert(PreparedFood(it, Grade.FINE.ordinal, MEALS_OF_EACH)) }
+        db.gardenBedDao().upsert(GardenBed(id = 0, gameData.garden.startingCrop, readyAt = gameData.garden.stopsToGrow))
         meals.flatMap { it.ingredients }.forEach { db.inventoryDao().upsert(InventoryItem(it.id, STOCK_OF_EACH)) }
     }
 

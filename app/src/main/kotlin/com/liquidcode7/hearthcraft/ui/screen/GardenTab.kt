@@ -28,22 +28,29 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.PlantDetail
 fun GardenTab(
     garden: GardenDetail?,
     onPlant: (bedId: Int, ingredientId: String) -> Unit,
-    onHarvest: (bedId: Int, plantAgain: Boolean) -> Unit
+    onHarvest: (bedId: Int) -> Unit,
+    onBuyBed: () -> Unit
 ) {
     if (garden == null) return
-    var plantingBed by remember { mutableStateOf<Int?>(null) }
+    var plantingBed by remember { mutableStateOf<BedDetail?>(null) }
     plantingBed?.let { bed ->
         PlantDialog(
-            garden = garden,
-            onChoose = { plant -> onPlant(bed, plant); plantingBed = null },
+            plants = garden.toGrow.filter { it.ingredientId != bed.cropId },
+            onChoose = { plant -> onPlant(bed.id, plant); plantingBed = null },
             onDismiss = { plantingBed = null }
         )
     }
 
     ScrollingColumn {
-        SmallNote("The garden grows while you're out. Every bed gives ${garden.harvest}, ready after ${stops(garden.stopsToGrow)}.")
-        garden.beds.forEach { bed -> BedCard(bed, onPlant = { plantingBed = bed.id }, onHarvest = { onHarvest(bed.id, it) }) }
-        SmallNote(garden.note)
+        SmallNote("The garden grows while you're out. A bed gives ${garden.harvest} every ${stops(garden.stopsToGrow)}, for good.")
+        garden.beds.forEach { bed ->
+            BedCard(bed, canChange = garden.toGrow.any { it.ingredientId != bed.cropId }, onPlant = { plantingBed = bed }, onHarvest = { onHarvest(bed.id) })
+        }
+        garden.bedPrice?.let { price ->
+            SmallNote("You have ${garden.gold} gold.")
+            Button(onClick = onBuyBed, enabled = garden.gold >= price, modifier = Modifier.fillMaxWidth()) { Text("New bed: $price gold") }
+        }
+        SmallNote("Go for a plant a few times and you'll bring back a clipping. One is all you need to grow it.")
     }
 }
 
@@ -53,7 +60,7 @@ private fun SmallNote(text: String) {
 }
 
 @Composable
-private fun BedCard(bed: BedDetail, onPlant: () -> Unit, onHarvest: (plantAgain: Boolean) -> Unit) {
+private fun BedCard(bed: BedDetail, canChange: Boolean, onPlant: () -> Unit, onHarvest: () -> Unit) {
     Entry {
         Column(modifier = Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Bed ${bed.id + 1}", style = MaterialTheme.typography.titleSmall)
@@ -63,27 +70,22 @@ private fun BedCard(bed: BedDetail, onPlant: () -> Unit, onHarvest: (plantAgain:
                 return@Column
             }
             Text(bed.cropName, style = MaterialTheme.typography.bodyMedium)
-            if (bed.stopsLeft > 0) {
-                SmallNote("Ready after ${stops(bed.stopsLeft)}.")
-                return@Column
-            }
-            Button(onClick = { onHarvest(true) }, modifier = Modifier.fillMaxWidth()) { Text("Harvest and plant again") }
-            OutlinedButton(onClick = { onHarvest(false) }, modifier = Modifier.fillMaxWidth()) { Text("Just harvest") }
+            if (bed.stopsLeft > 0) SmallNote("Ready after ${stops(bed.stopsLeft)}.")
+            else Button(onClick = onHarvest, modifier = Modifier.fillMaxWidth()) { Text("Harvest") }
+            if (canChange) OutlinedButton(onClick = onPlant) { Text("Grow something else") }
         }
     }
 }
 
 @Composable
-private fun PlantDialog(garden: GardenDetail, onChoose: (String) -> Unit, onDismiss: () -> Unit) {
+private fun PlantDialog(plants: List<PlantDetail>, onChoose: (String) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("What will you plant?") },
+        title = { Text("What will you grow?") },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                garden.toGrow.forEach { plant ->
-                    TextButton(onClick = { onChoose(plant.ingredientId) }, enabled = plant.canPlant, modifier = Modifier.fillMaxWidth()) {
-                        Text("${plant.name}: ${costOf(plant)}")
-                    }
+                plants.forEach { plant ->
+                    OutlinedButton(onClick = { onChoose(plant.ingredientId) }, modifier = Modifier.fillMaxWidth()) { Text(plant.name) }
                 }
             }
         },
@@ -91,8 +93,5 @@ private fun PlantDialog(garden: GardenDetail, onChoose: (String) -> Unit, onDism
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }
-
-private fun costOf(plant: PlantDetail): String =
-    if (plant.plants == 0) "a neighbor spares you one" else "plant ${plant.plants} of your ${plant.owned}"
 
 private fun stops(count: Int): String = if (count == 1) "1 stop" else "$count stops"
