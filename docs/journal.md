@@ -123,6 +123,10 @@
 
 **Checked:** the full build and its tests. On the virtual phone, with short timers and certain clippings for the test: a new game, the "can be grown" lines on the map, a clipping found, and the Garden's words.
 
+### There and back again
+
+**Asked for by Wes:** Home's day-out card says "There in" for the next place and "Back again in" for home. Seen on the virtual phone for the whole trip.
+
 ---
 
 ## Session 31 — 26 December 2026

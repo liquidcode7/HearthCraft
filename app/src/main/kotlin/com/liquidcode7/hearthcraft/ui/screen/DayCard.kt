@@ -52,9 +52,11 @@ private fun OnTheRoad(where: Whereabouts, homeIn: Long) {
     Text(if (where.isWalking) "On the way to" else "Now at", style = MaterialTheme.typography.labelMedium, color = Sage)
     Text(where.placeName ?: next, style = MaterialTheme.typography.titleMedium)
     if (!where.isWalking) Text("Next: $next", style = MaterialTheme.typography.bodySmall)
-    Text("There in ${clock(where.msToNext)}", style = MaterialTheme.typography.titleSmall, color = Brass)
+    // "There" and "Back again", after Bilbo's book.
+    val until = if (where.nextName == null) "Back again in" else "There in"
+    Text("$until ${clock(where.msToNext)}", style = MaterialTheme.typography.titleSmall, color = Brass)
     // When home is what's next, this would say the same thing twice.
-    if (where.nextName != null) Text("Home in ${clock(homeIn.coerceAtLeast(0))}", style = MaterialTheme.typography.bodySmall, color = Sage)
+    if (where.nextName != null) Text("Back again in ${clock(homeIn.coerceAtLeast(0))}", style = MaterialTheme.typography.bodySmall, color = Sage)
 }
 
 @Composable
