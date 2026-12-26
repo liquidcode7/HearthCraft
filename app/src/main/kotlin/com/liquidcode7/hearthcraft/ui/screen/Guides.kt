@@ -47,11 +47,11 @@ internal val FOOD_GUIDE = listOf(
 
 /** A round "?" that opens a short explanation. */
 @Composable
-fun HelpButton(title: String, entries: List<GuideEntry>) {
+fun HelpButton(title: String, entries: List<GuideEntry>, modifier: Modifier = Modifier) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
     OutlinedButton(
         onClick = { isOpen = true },
-        modifier = Modifier.size(44.dp).semantics { contentDescription = "$title, explained" },
+        modifier = modifier.size(44.dp).semantics { contentDescription = "$title, explained" },
         shape = CircleShape, border = BorderStroke(1.dp, Brass), contentPadding = PaddingValues(0.dp)
     ) { Text("?", style = MaterialTheme.typography.labelLarge, color = Brass) }
     if (isOpen) GuideDialog(title, entries, onClose = { isOpen = false })

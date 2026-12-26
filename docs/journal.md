@@ -336,6 +336,10 @@
 
 **Checked:** the full build and its 388 tests. On the virtual phone: a pot started in 0.25 kept cooking through the upgrade, finished, and showed everywhere it should. Three at once fit.
 
+**The coin (Wes's idea):** gold is a small coin at the top of Home, Cook, the Pony and the Garden. "You have 150 gold." and "The camp: 150 gold" are gone, since the coin says it. "Something is on the fire" became "Food is on the fire", so a big purse fits beside it.
+
+**For later:** Wes wants to talk about upgrading the whole base, with bigger culinary upgrades, and asked to be reminded. Ale and pipe-weed won't give 3% damage. Both are in `future/wishlist.md`.
+
 ---
 
 ## Session 31 — 26 December 2026

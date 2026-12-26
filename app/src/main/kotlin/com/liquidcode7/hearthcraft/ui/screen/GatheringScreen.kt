@@ -42,7 +42,7 @@ private const val GARDEN_ROWS = 78   // down to the turned earth in front of the
 /** [wanted] is an ingredient they came here to find, or null when they're only looking. */
 @Composable
 fun GatheringScreen(
-    tab: Int, onTab: (Int) -> Unit, isBedReady: Boolean, wanted: String?, onSetOut: () -> Unit, onGoTo: (Place) -> Unit, viewModel: GatheringViewModel = hiltViewModel()
+    tab: Int, onTab: (Int) -> Unit, isBedReady: Boolean, gold: Int, wanted: String?, onSetOut: () -> Unit, onGoTo: (Place) -> Unit, viewModel: GatheringViewModel = hiltViewModel()
 ) {
     val garden by viewModel.garden.collectAsState()
     val lastHarvest by viewModel.lastHarvest.collectAsState()
@@ -61,6 +61,7 @@ fun GatheringScreen(
     TabbedSection(
         section = Section.MAP, tab = tab, onTab = onTab,
         isWaiting = { (it == Place.MAP && wildReady) || (it == Place.GARDEN && isBedReady) },
+        beside = { if (tab == Place.GARDEN.tab) Purse(gold) },   // for buying beds
         under = { SkillBar("Gathering", gatheringXp.level, gatheringXp.earned, gatheringXp.needed) },
         backdrop = gardenPicture
     ) { place ->

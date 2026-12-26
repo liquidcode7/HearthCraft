@@ -19,7 +19,8 @@ data class HomeStatus(
     val isHaulWaiting: Boolean = false,     // home from a day out, and not unpacked
     val isReportWaiting: Boolean = false,   // a fight is over, and the report hasn't been closed
     val doneDishes: List<String> = emptyList(),   // what came off the fire and hasn't been seen yet
-    val hasSecondFire: Boolean = false
+    val hasSecondFire: Boolean = false,
+    val gold: Int = 0
 ) {
     /** Whether the bar shows a dot on [section]. */
     fun isWaiting(section: Section): Boolean = when (section) {

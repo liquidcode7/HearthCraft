@@ -360,3 +360,5 @@ Nothing here is decided. Wes thinks cooking, discovery and how recipes are handl
 - **The cheaper option:** keep the four dishes, and learn them from guests, places and wins instead of riddles.
 
 - **More to do at each place (Wes, 26 December 2026)**: Wes feels each location needs more than gathering. Not designed yet.
+- **Upgrade the base (Wes, 26 December 2026)**: the kitchen upgrade should be part of building up the whole base. Wes also wants bigger culinary upgrades, and to talk through what each one gives. Wes asked to be reminded.
+- **Ale and pipe-weed (Wes, 26 December 2026)**: something slow to look after besides cooking. No 3% damage bonus (Wes). They need other jobs, not picked yet.

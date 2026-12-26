@@ -100,7 +100,8 @@ class HomeViewModel @Inject constructor(
             pantry = pantryNotice(plates),
             healing = healingNotice(members.filter { it.memberId in company }, treatable, treated),
             doneDishes = state.donePots.map { dishName(it.recipeId) },
-            hasSecondFire = state.hasSecondFire
+            hasSecondFire = state.hasSecondFire,
+            gold = state.money
         )
     }
 

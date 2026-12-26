@@ -86,9 +86,9 @@ fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel()) {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Section.HOME.route) { key(restarts) { HomeScreen(homeViewModel, onGoTo = { goTo(it) }) } }
-            composable(Section.MAP.route) { key(restarts) { GatheringScreen(mapTab, onTab = { mapTab = it }, isBedReady = status.garden.needsYou, wanted = wanted, onSetOut = { wanted = null }, onGoTo = { goTo(it) }) } }
+            composable(Section.MAP.route) { key(restarts) { GatheringScreen(mapTab, onTab = { mapTab = it }, isBedReady = status.garden.needsYou, gold = status.gold, wanted = wanted, onSetOut = { wanted = null }, onGoTo = { goTo(it) }) } }
             composable(Section.KITCHEN.route) {
-                key(restarts) { KitchenSection(kitchenTab, onTab = { kitchenTab = it }, isGuestServable = status.pony.needsYou, isPotDone = status.doneDishes.isNotEmpty(), onFind = { place, id -> goTo(place, id) }) }
+                key(restarts) { KitchenSection(kitchenTab, onTab = { kitchenTab = it }, isGuestServable = status.pony.needsYou, isPotDone = status.doneDishes.isNotEmpty(), gold = status.gold, onFind = { place, id -> goTo(place, id) }) }
             }
             composable(Section.COMPANY.route) {
                 key(restarts) { CompanyScreen(companyTab, onTab = { companyTab = it }, canTreat = status.healing.needsYou) }

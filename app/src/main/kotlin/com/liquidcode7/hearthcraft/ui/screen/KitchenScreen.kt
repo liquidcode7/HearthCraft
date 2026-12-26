@@ -117,7 +117,7 @@ private fun KitchenBookPage(viewModel: KitchenViewModel, backdrop: Backdrop, cam
 private fun CampUpgrades(camp: CampDetail, viewModel: KitchenViewModel) {
     if (camp.hasSecondFire && camp.hasKitchen) return
     Spacer(Modifier.height(20.dp))
-    SectionTitle("The camp: ${camp.gold} gold")
+    SectionTitle("The camp")
     if (!camp.hasSecondFire) Upgrade("A second fire", "Two pots at once.", viewModel.campPrices.secondFire, camp.gold, viewModel::buildSecondFire)
     if (!camp.hasKitchen) {
         Upgrade("A proper kitchen", "Adds ${viewModel.rules.kitchen} to every pot.", viewModel.campPrices.kitchen, camp.gold, viewModel::buildKitchen)

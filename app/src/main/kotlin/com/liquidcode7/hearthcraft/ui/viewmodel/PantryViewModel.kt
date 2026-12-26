@@ -52,10 +52,6 @@ class PantryViewModel @Inject constructor(
         viewModelScope.launch { guests.serve(inn, Serving(food.recipeId, food.grade), count) }
     }
 
-    val money: StateFlow<Int> = player.observe()
-        .map { it?.money ?: 0 }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
-
     val preparedFood: StateFlow<List<PreparedFoodDetail>> = inventory.observePreparedFood()
         .map { preparedMeals(it, gameData.recipes) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

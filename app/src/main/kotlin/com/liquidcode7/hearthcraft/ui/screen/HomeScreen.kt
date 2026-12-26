@@ -54,6 +54,7 @@ import com.liquidcode7.hearthcraft.ui.theme.DoorLine
 import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.theme.Sage
+import com.liquidcode7.hearthcraft.ui.viewmodel.HomeStatus
 import com.liquidcode7.hearthcraft.ui.viewmodel.HomeViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.Notice
 import com.liquidcode7.hearthcraft.ui.viewmodel.Running
@@ -75,11 +76,11 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
     val title = when (main?.place) {
         null           -> if (status.doneDishes.isEmpty()) "The hearth is quiet" else "The food is ready"
         Place.MISSIONS -> "The band is away"
-        else           -> "Something is on the fire"
+        else           -> "Food is on the fire"
     }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Hearth(main, isLit = running.any { it.place == Place.COOK }, title, status.doneDishes, status.hasSecondFire, onGoTo)
+        Hearth(main, isLit = running.any { it.place == Place.COOK }, title, status, onGoTo)
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = SCREEN_EDGE).padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -106,7 +107,8 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
 
 /** The hearth, with the ring on the belly of its cauldron. On a phone held sideways there's only the ring. */
 @Composable
-private fun Hearth(main: Running?, isLit: Boolean, title: String, doneDishes: List<String>, hasSecondFire: Boolean, onGoTo: (Place) -> Unit) {
+private fun Hearth(main: Running?, isLit: Boolean, title: String, status: HomeStatus, onGoTo: (Place) -> Unit) {
+    val doneDishes = status.doneDishes
     val width = LocalConfiguration.current.screenWidthDp
     val height = backdropRoom(width, HEARTH_ROWS).dp
     val ring = @Composable { modifier: Modifier ->
@@ -116,12 +118,12 @@ private fun Hearth(main: Running?, isLit: Boolean, title: String, doneDishes: Li
             } else if (doneDishes.isNotEmpty()) {
                 QuietRing(doneDishes.singleOrNull() ?: "${doneDishes.size} pots", "Ready", onClick = { onGoTo(Place.COOK) })
                 WaitingDot(Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 14.dp))
-            } else QuietRing(if (hasSecondFire) "Both fires are out" else "The fire is out", "Cook something", onClick = { onGoTo(Place.COOK) })
+            } else QuietRing(if (status.hasSecondFire) "Both fires are out" else "The fire is out", "Cook something", onClick = { onGoTo(Place.COOK) })
         }
     }
     if (height == 0.dp) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = SCREEN_EDGE, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.fillMaxWidth()) { ScreenTitle(title) }
+            TitleAndGold(title, status.gold)
             ring(Modifier)
         }
         return
@@ -131,8 +133,16 @@ private fun Hearth(main: Running?, isLit: Boolean, title: String, doneDishes: Li
             bitmap = ImageBitmap.imageResource(if (isLit) R.drawable.home_hearth else R.drawable.home_hearth_out), contentDescription = null,
             contentScale = ContentScale.FillBounds, filterQuality = FilterQuality.None, modifier = Modifier.fillMaxSize()
         )
-        Box(Modifier.padding(horizontal = SCREEN_EDGE, vertical = 12.dp)) { ScreenTitle(title) }
+        TitleAndGold(title, status.gold, Modifier.padding(horizontal = SCREEN_EDGE, vertical = 12.dp))
         ring(Modifier.align(Alignment.TopCenter).padding(top = height * CAULDRON_MIDDLE - CAULDRON_SIZE / 2))
+    }
+}
+
+@Composable
+private fun TitleAndGold(title: String, gold: Int, modifier: Modifier = Modifier) {
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { ScreenTitle(title) }
+        Purse(gold)
     }
 }
 

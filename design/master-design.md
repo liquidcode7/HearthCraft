@@ -707,7 +707,7 @@ Don't build this until Wes has played Bree-land and said it's fun.
 
 Keep the code or data, hide it from the player, and don't design for it.
 
-- **The Market and gold.** The Market is parked (DECIDED). It will have a use later, but there's no plan for it yet. **[PROPOSED]** Gold stays visible, because guests pay in it (section 7). Seeds were the only thing it bought, and the garden no longer uses them. The hidden Market still sells them until it gets a new purpose.
+- **The Market and gold.** The Market is parked (DECIDED). It will have a use later, but there's no plan for it yet. **[PROPOSED]** Gold stays visible, because guests pay in it (section 7). It's a coin at the top of Home, Cook, the Pony and the Garden, where gold is earned or spent (Wes asked for the coin, 26 December 2026). Seeds were the only thing it bought, and the garden no longer uses them. The hidden Market still sells them until it gets a new purpose.
 - **The Elf and Dwarf bands** (Mithlost and Undermarch), and the second-band unlock.
 - **Beleriand and Mormegil damage,** and other weaknesses by enemy type.
 - **Despair, disease and other wound types,** with their Radiance and Hale draughts. No zone in this version uses them.
