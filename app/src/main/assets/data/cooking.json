@@ -1,6 +1,8 @@
 {
   "quickMinutes": 5,
   "carefulMinutes": 15,
+  "quickMinutesMastered": 3,
+  "carefulMinutesMastered": 9,
   "practicePerPot": 1,
   "mostPractice": 60,
   "care": 20,

@@ -4,7 +4,7 @@ import com.liquidcode7.hearthcraft.data.model.Cooking
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.chanceOfEach
 import com.liquidcode7.hearthcraft.data.model.cookPot
-import com.liquidcode7.hearthcraft.data.model.cookTimeMs
+import com.liquidcode7.hearthcraft.data.model.cookMinutes
 import com.liquidcode7.hearthcraft.data.model.practiceFrom
 import com.liquidcode7.hearthcraft.data.model.skill
 import com.liquidcode7.hearthcraft.data.model.usualBest
@@ -33,7 +33,19 @@ class CookingTest {
         for (times in listOf(0, 5, potsToMaster)) {
             assertEquals(rules.care, skill(rules, times, withCare = true, hasKitchen = false) - skill(rules, times, withCare = false, hasKitchen = false))
         }
-        assertTrue(cookTimeMs(rules, withCare = true) > cookTimeMs(rules, withCare = false))
+    }
+
+    @Test
+    fun `the more a dish is made the faster it cooks, and care always takes longer`() {
+        for (care in listOf(false, true)) {
+            val minutes = (0..potsToMaster + 20).map { cookMinutes(rules, care, timesCooked = it) }
+            assertTrue(minutes.zipWithNext().all { (now, next) -> next <= now })
+            assertEquals(if (care) rules.carefulMinutes else rules.quickMinutes, minutes.first())
+            assertEquals(if (care) rules.carefulMinutesMastered else rules.quickMinutesMastered, minutes[potsToMaster])
+            assertEquals(minutes[potsToMaster], minutes.last())
+        }
+        assertTrue((0..potsToMaster).all { cookMinutes(rules, true, it) > cookMinutes(rules, false, it) })
+        assertTrue(rules.quickMinutesMastered < rules.quickMinutes && rules.carefulMinutesMastered < rules.carefulMinutes)
     }
 
     @Test

@@ -8,7 +8,7 @@ import com.liquidcode7.hearthcraft.data.model.stopsOf
 // Only for show: how much of each stop is drawn as walking there. The day takes the same time either way.
 private const val WALKING_SHARE = 0.3f
 
-data class RouteStop(val name: String, val at: MapPoint)
+data class RouteStop(val name: String, val at: MapPoint, val lengthMs: Long)
 
 /** A day out, for Home's mini map. */
 data class DayRoute(val stops: List<RouteStop>, val startedAtMs: Long, val durationMs: Long, val isBack: Boolean)
@@ -19,10 +19,13 @@ data class Whereabouts(val at: MapPoint, val placeName: String?, val nextName: S
 }
 
 fun dayRoute(land: Land, outing: GatheringSession): DayRoute {
-    val stops = stopsOf(outing).map { stop ->
+    val saved = stopsOf(outing)
+    val stops = saved.map { stop ->
+        // A day saved by an older version has no minutes, and every stop took the same time then.
+        val lengthMs = if (stop.minutes > 0) stop.minutes * 60_000L else outing.durationMs / saved.size
         val place = land.places.find { it.id == stop.placeId }
-        if (place != null) RouteStop(place.name, MapPoint(place.x, place.y))
-        else land.directions.first { it.id == stop.placeId }.let { RouteStop(it.name, MapPoint(it.x, it.y)) }
+        if (place != null) RouteStop(place.name, MapPoint(place.x, place.y), lengthMs)
+        else land.directions.first { it.id == stop.placeId }.let { RouteStop(it.name, MapPoint(it.x, it.y), lengthMs) }
     }
     return DayRoute(stops, outing.startedAtMs, outing.durationMs, isBack = outing.pendingResultJson != null)
 }
@@ -30,13 +33,14 @@ fun dayRoute(land: Land, outing: GatheringSession): DayRoute {
 /** Each stop starts with the walk there, and the last one ends with the walk home. */
 fun whereabouts(route: DayRoute, home: MapPoint, now: Long): Whereabouts {
     val stops = route.stops
-    val stopMs = route.durationMs / stops.size
-    val walkMs = (stopMs * WALKING_SHARE).toLong()
+    val startsAt = stops.runningFold(0L) { start, stop -> start + stop.lengthMs }     // and then when they're home
+    fun walkMs(stop: Int) = (stops[stop].lengthMs * WALKING_SHARE).toLong()
     val elapsed = (now - route.startedAtMs).coerceIn(0, route.durationMs)
     val left = route.durationMs - elapsed
-    val i = (elapsed / stopMs).toInt().coerceAtMost(stops.lastIndex)
+    val i = stops.indices.last { startsAt[it] <= elapsed }
+    val walkMs = walkMs(i)
     val here = stops[i]
-    val intoStop = elapsed - i * stopMs
+    val intoStop = elapsed - startsAt[i]
     val cameFrom = if (i == 0) null else stops[i - 1]
 
     if (here != cameFrom && intoStop < walkMs) {
@@ -47,7 +51,7 @@ fun whereabouts(route: DayRoute, home: MapPoint, now: Long): Whereabouts {
 
     val next = (i + 1..stops.lastIndex).find { stops[it] != here }
     return if (next == null) Whereabouts(here.at, here.name, nextName = null, msToNext = left)
-    else Whereabouts(here.at, here.name, stops[next].name, msToNext = next * stopMs + walkMs - elapsed)
+    else Whereabouts(here.at, here.name, stops[next].name, msToNext = startsAt[next] + walkMs(next) - elapsed)
 }
 
 private fun between(from: MapPoint, to: MapPoint, share: Float) =

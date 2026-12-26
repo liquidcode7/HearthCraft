@@ -5,6 +5,8 @@
     "Evening"
   ],
   "minutesPerStop": 10,
+  "quickestStop": 6,
+  "tripsPerMinuteSaved": 5,
   "haul": 3,
   "surprises": 2,
   "clippingChance": 8,

@@ -14,6 +14,8 @@ private const val SURE = 100
 data class Cooking(
     val quickMinutes: Int,
     val carefulMinutes: Int,
+    val quickMinutesMastered: Int,      // once a dish has all its practice
+    val carefulMinutesMastered: Int,
     val practicePerPot: Int,        // quick or careful, a pot teaches the same
     val mostPractice: Int,
     val care: Int,                  // what cooking with care adds
@@ -37,8 +39,12 @@ fun practiceFrom(rules: Cooking, timesCooked: Int): Int = minOf(rules.mostPracti
 fun skill(rules: Cooking, timesCooked: Int, withCare: Boolean, hasKitchen: Boolean): Int =
     practiceFrom(rules, timesCooked) + (if (withCare) rules.care else 0) + (if (hasKitchen) rules.kitchen else 0)
 
-fun cookTimeMs(rules: Cooking, withCare: Boolean): Long =
-    (if (withCare) rules.carefulMinutes else rules.quickMinutes) * 60_000L
+/** How long a pot takes. Practice brings it down a minute at a time. */
+fun cookMinutes(rules: Cooking, withCare: Boolean, timesCooked: Int): Int {
+    val first = if (withCare) rules.carefulMinutes else rules.quickMinutes
+    val mastered = if (withCare) rules.carefulMinutesMastered else rules.quickMinutesMastered
+    return first - (first - mastered) * practiceFrom(rules, timesCooked) / rules.mostPractice
+}
 
 /** The chance of each quality, out of 100. They add up to 100, and anything that can't happen is left out. */
 fun chanceOfEach(rules: Cooking, skill: Int): Map<Grade, Int> {

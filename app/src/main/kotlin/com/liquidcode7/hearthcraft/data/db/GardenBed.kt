@@ -8,5 +8,6 @@ import androidx.room.PrimaryKey
 data class GardenBed(
     @PrimaryKey val id: Int,
     val ingredientId: String? = null,
-    val readyAt: Long = 0   // when it can be harvested, in milliseconds
+    val readyAt: Long = 0,          // when it can be harvested, in milliseconds
+    val lastCropId: String? = null  // the last thing harvested here. Only a harvest changes it, so swapping crops can't speed them up
 )

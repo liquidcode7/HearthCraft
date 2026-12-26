@@ -5,6 +5,7 @@ import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.db.dao.GardenBedDao
 import com.liquidcode7.hearthcraft.data.model.Garden
 import com.liquidcode7.hearthcraft.data.model.cuttings
+import com.liquidcode7.hearthcraft.data.model.growingMinutes
 import com.liquidcode7.hearthcraft.data.model.nextBedPrice
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -29,7 +30,8 @@ class GardenRepository @Inject constructor(
         val state = player.get() ?: return@run false
         val bed = dao.get(bedId) ?: return@run false
         if (ingredientId !in state.cuttings || bed.ingredientId == ingredientId) return@run false
-        dao.upsert(GardenBed(bedId, ingredientId, now + garden.growingMs))
+        val growingMs = growingMinutes(garden, ingredientId, bed.lastCropId) * 60_000L
+        dao.upsert(bed.copy(ingredientId = ingredientId, readyAt = now + growingMs))
         true
     }
 
@@ -39,7 +41,7 @@ class GardenRepository @Inject constructor(
         val ingredientId = bed.ingredientId ?: return@run null
         if (now < bed.readyAt) return@run null
         inventory.addIngredient(ingredientId, garden.harvest)
-        dao.upsert(GardenBed(bedId))
+        dao.upsert(GardenBed(bedId, lastCropId = ingredientId))
         ingredientId
     }
 

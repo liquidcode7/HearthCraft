@@ -44,6 +44,7 @@ fun GardenTab(
     plantingBed?.let { bed ->
         PlantDialog(
             plants = garden.toGrow.filter { it.ingredientId != bed.cropId },
+            minutesFor = bed.minutesFor,
             onChoose = { plant -> onPlant(bed.id, plant); plantingBed = null },
             onDismiss = { plantingBed = null }
         )
@@ -54,13 +55,13 @@ fun GardenTab(
         Text("Clippings", style = MaterialTheme.typography.titleSmall)
         SmallNote(garden.toGrow.joinToString(", ") { it.name }.ifEmpty { "None yet." })
         garden.beds.forEach { bed ->
-            BedCard(bed, garden.minutesToGrow, canChange = garden.toGrow.any { it.ingredientId != bed.cropId }, onPlant = { plantingBed = bed }, onHarvest = { onHarvest(bed.id) }, onGather = onGather)
+            BedCard(bed, canChange = garden.toGrow.any { it.ingredientId != bed.cropId }, onPlant = { plantingBed = bed }, onHarvest = { onHarvest(bed.id) }, onGather = onGather)
         }
         garden.bedPrice?.let { price ->
             SmallNote("You have ${garden.gold} gold.")
             Button(onClick = onBuyBed, enabled = garden.gold >= price, modifier = Modifier.fillMaxWidth()) { Text("New bed: $price gold") }
         }
-        SmallNote("A bed takes ${garden.minutesToGrow} minutes and gives ${garden.harvest}. Then it's ready to plant again, and one clipping is all you ever need.")
+        SmallNote("A bed takes ${garden.minutesToGrow} minutes and gives ${garden.harvest}. Plant something different from last time and it takes ${garden.minutesAfterAnotherCrop}. Then it's ready to plant again, and one clipping is all you ever need.")
         SmallNote("Each part of a day out has a ${garden.clippingChance}% chance of a clipping at gathering level ${garden.gatheringLevel}. It goes up with your level.")
     }
 }
@@ -71,18 +72,19 @@ private fun SmallNote(text: String) {
 }
 
 @Composable
-private fun BedCard(bed: BedDetail, minutesToGrow: Int, canChange: Boolean, onPlant: () -> Unit, onHarvest: () -> Unit, onGather: () -> Unit) {
+private fun BedCard(bed: BedDetail, canChange: Boolean, onPlant: () -> Unit, onHarvest: () -> Unit, onGather: () -> Unit) {
     Entry {
         Column(modifier = Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (bed.cropName == null) {
                 Text("Bed ${bed.id + 1}: bare earth", style = MaterialTheme.typography.titleSmall)
+                bed.lastCropName?.let { SmallNote("Last time: $it. Anything else will grow faster.") }
                 if (canChange) Button(onClick = onPlant, modifier = Modifier.fillMaxWidth()) { Text("Plant something") }
                 else Missing("Nothing to plant yet. You'll find a clipping now and then on your days out.", "Go out", onGather)
                 return@Column
             }
             val left = (bed.readyAtMs - rememberNow()).coerceAtLeast(0)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Ring(fraction = 1f - left.toFloat() / (minutesToGrow * 60_000L), color = Good, size = 64.dp, stroke = 5.dp) {
+                Ring(fraction = 1f - left.toFloat() / bed.growingMs, color = Good, size = 64.dp, stroke = 5.dp) {
                     Text(if (left == 0L) "Ready" else clock(left), style = MaterialTheme.typography.labelMedium)
                 }
                 Column {
@@ -97,14 +99,14 @@ private fun BedCard(bed: BedDetail, minutesToGrow: Int, canChange: Boolean, onPl
 }
 
 @Composable
-private fun PlantDialog(plants: List<PlantDetail>, onChoose: (String) -> Unit, onDismiss: () -> Unit) {
+private fun PlantDialog(plants: List<PlantDetail>, minutesFor: Map<String, Int>, onChoose: (String) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("What will you grow?") },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 plants.forEach { plant ->
-                    OutlinedButton(onClick = { onChoose(plant.ingredientId) }, modifier = Modifier.fillMaxWidth()) { Text(plant.name) }
+                    OutlinedButton(onClick = { onChoose(plant.ingredientId) }, modifier = Modifier.fillMaxWidth()) { Text("${plant.name}, ${minutesFor.getValue(plant.ingredientId)} min") }
                 }
             }
         },

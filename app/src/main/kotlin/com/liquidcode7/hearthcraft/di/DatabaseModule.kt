@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.di
 
 import android.content.Context
 import androidx.room.Room
+import com.liquidcode7.hearthcraft.data.db.ADD_LAST_CROP
 import com.liquidcode7.hearthcraft.data.db.ADD_PACKED_MEALS
 import com.liquidcode7.hearthcraft.data.db.HearthCraftDatabase
 import com.liquidcode7.hearthcraft.data.db.dao.BandMemberStateDao
@@ -36,7 +37,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): HearthCraftDatabase =
         Room.databaseBuilder(context, HearthCraftDatabase::class.java, "hearthcraft.db")
-            .addMigrations(ADD_PACKED_MEALS)
+            .addMigrations(ADD_PACKED_MEALS, ADD_LAST_CROP)
             // Saves from any other version are wiped, not upgraded, while the redesign is being built.
             .fallbackToDestructiveMigration(true)
             .build()

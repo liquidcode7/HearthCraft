@@ -8,6 +8,7 @@ import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.HarvestItem
 import com.liquidcode7.hearthcraft.data.model.Stop
+import com.liquidcode7.hearthcraft.data.model.stopMinutes
 import com.liquidcode7.hearthcraft.data.model.stopsOf
 import com.liquidcode7.hearthcraft.data.model.countsFrom
 import com.liquidcode7.hearthcraft.data.model.cuttings
@@ -86,8 +87,10 @@ class GatheringViewModel @Inject constructor(
     // What's planned for each part of the day, or null while it's free.
     private val plan = MutableStateFlow<List<StopPlan?>>(land.partsOfDay.map { null })
 
-    val day: StateFlow<List<PartOfDay>> = plan.map { planned ->
-        land.partsOfDay.zip(planned) { name, stop -> PartOfDay(name, stop, stop?.let(::planName).orEmpty()) }
+    val day: StateFlow<List<PartOfDay>> = combine(plan, fieldBook.observe()) { planned, pages ->
+        land.partsOfDay.zip(planned) { name, stop ->
+            PartOfDay(name, stop, stop?.let(::planName).orEmpty(), minutes = stop?.let { stopMinutes(land, pages[it.placeId]) } ?: 0)
+        }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private fun planName(stop: StopPlan): String =
@@ -102,8 +105,6 @@ class GatheringViewModel @Inject constructor(
 
     fun haul(parts: Int): HaulDetail = haulFor(land, parts)
 
-    val minutesPerStop: Int = land.minutesPerStop
-
     fun ingredientName(id: String): String =
         gameData.ingredients.find { it.id == id }?.name ?: id.replace('_', ' ')
 
@@ -116,9 +117,10 @@ class GatheringViewModel @Inject constructor(
             val planned = plan.value
             transactions.run {
                 if (sessions.activeGathering() != null) return@run
-                val stops = planned.filterNotNull().map { Stop(it.placeId, it.goingFor) }
+                val pages = fieldBook.pages()
+                val stops = planned.filterNotNull().map { Stop(it.placeId, it.goingFor, stopMinutes(land, pages[it.placeId])) }
                 if (stops.isEmpty()) return@run
-                val duration = dayLengthMs(land, stops.size)
+                val duration = dayLengthMs(stops)
                 val request = GatheringWorker.buildRequest(duration)
                 sessions.startGathering(
                     GatheringSession(

@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.model.SERVINGS_PER_POT
+import com.liquidcode7.hearthcraft.data.model.cookMinutes
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
 import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
@@ -166,8 +167,8 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
             Spacer(Modifier.height(16.dp))
             SectionTitle("How will you cook it?")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CareChip("Quickly, ${rules.quickMinutes} min", isPicked = !pot.withCare) { viewModel.chooseCare(false) }
-                CareChip("With care, ${rules.carefulMinutes} min", isPicked = pot.withCare) { viewModel.chooseCare(true) }
+                CareChip("Quickly, ${cookMinutes(rules, withCare = false, entry.timesCooked)} min", isPicked = !pot.withCare) { viewModel.chooseCare(false) }
+                CareChip("With care, ${cookMinutes(rules, withCare = true, entry.timesCooked)} min", isPicked = pot.withCare) { viewModel.chooseCare(true) }
             }
             Spacer(Modifier.height(8.dp))
             SkillMeter(pot, care = rules.care, kitchen = rules.kitchen)

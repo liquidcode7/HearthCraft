@@ -28,6 +28,9 @@ class GardenTest {
     private val rules: Garden = json.decodeFromString(read("garden"))
     private val ingredients: List<Ingredient> = json.decodeFromString(read("ingredients"))
 
+    private val fullTime = rules.minutesToGrow * 60_000L
+    private val rotated = rules.minutesAfterAnotherCrop * 60_000L
+
     private val store = InMemoryStore()
     private val dao = FakePlayerStateDao().apply { state = PlayerState() }
     private val player = PlayerRepository(dao)
@@ -42,15 +45,15 @@ class GardenTest {
         assertEquals(listOf(null), garden.observeBeds().first().map { it.ingredientId })
         assertTrue(plantable(ingredients, dao.state!!.cuttings).isEmpty())
         assertFalse(garden.plant(rules, 0, TATERS, now = 0))
-        assertNull(garden.harvest(rules, 0, now = rules.growingMs))
+        assertNull(garden.harvest(rules, 0, now = fullTime))
     }
 
     @Test
     fun `a bed is ready when its time is up, and not before`() = runBlocking {
         bareBedAndTaters()
         assertTrue(garden.plant(rules, 0, TATERS, now = 1000))
-        assertNull(garden.harvest(rules, 0, now = 999 + rules.growingMs))
-        assertEquals(TATERS, garden.harvest(rules, 0, now = 1000 + rules.growingMs))
+        assertNull(garden.harvest(rules, 0, now = 999 + fullTime))
+        assertEquals(TATERS, garden.harvest(rules, 0, now = 1000 + fullTime))
         assertEquals(rules.harvest, have(TATERS))
     }
 
@@ -58,7 +61,7 @@ class GardenTest {
     fun `a harvest is only given once, however long the player was away`() = runBlocking {
         bareBedAndTaters()
         garden.plant(rules, 0, TATERS, now = 0)
-        val muchLater = rules.growingMs * 10
+        val muchLater = fullTime * 10
         garden.harvest(rules, 0, muchLater)
         assertNull(garden.harvest(rules, 0, muchLater))
         assertEquals(rules.harvest, have(TATERS))
@@ -68,10 +71,10 @@ class GardenTest {
     fun `harvesting leaves the bed bare, and the same clipping plants it again`() = runBlocking {
         bareBedAndTaters()
         garden.plant(rules, 0, TATERS, now = 0)
-        garden.harvest(rules, 0, now = rules.growingMs)
+        garden.harvest(rules, 0, now = fullTime)
         assertNull(garden.observeBeds().first().single().ingredientId)
-        assertTrue(garden.plant(rules, 0, TATERS, now = rules.growingMs))
-        assertEquals(TATERS, garden.harvest(rules, 0, now = rules.growingMs * 2))
+        assertTrue(garden.plant(rules, 0, TATERS, now = fullTime))
+        assertEquals(TATERS, garden.harvest(rules, 0, now = fullTime * 2))
         assertEquals(rules.harvest * 2, have(TATERS))
     }
 
@@ -86,11 +89,53 @@ class GardenTest {
     }
 
     @Test
+    fun `a different crop from last time grows faster, and the same one doesn't`() = runBlocking {
+        bareBedAndTaters()
+        player.addCutting(SAGE)
+        assertTrue(rotated < fullTime)
+        garden.plant(rules, 0, TATERS, now = 0)
+        garden.harvest(rules, 0, now = fullTime)
+
+        garden.plant(rules, 0, TATERS, now = 0)
+        assertNull(garden.harvest(rules, 0, now = rotated))
+        assertEquals(TATERS, garden.harvest(rules, 0, now = fullTime))
+
+        garden.plant(rules, 0, SAGE, now = 0)
+        assertEquals(SAGE, garden.harvest(rules, 0, now = rotated))
+        garden.plant(rules, 0, TATERS, now = 0)
+        assertEquals(TATERS, garden.harvest(rules, 0, now = rotated))
+    }
+
+    @Test
+    fun `swapping a crop before it's harvested doesn't count as a different one`() = runBlocking {
+        bareBedAndTaters()
+        player.addCutting(SAGE)
+        garden.plant(rules, 0, SAGE, now = 0)
+        garden.plant(rules, 0, TATERS, now = 0)     // nothing has been harvested here yet
+        assertNull(garden.harvest(rules, 0, now = rotated))
+        garden.harvest(rules, 0, now = fullTime)
+
+        garden.plant(rules, 0, SAGE, now = 0)
+        garden.plant(rules, 0, TATERS, now = 0)     // back to what grew here last
+        assertNull(garden.harvest(rules, 0, now = rotated))
+    }
+
+    @Test
+    fun `each bed remembers its own last crop`() = runBlocking {
+        bareBedAndTaters()
+        dao.state = dao.state!!.copy(money = rules.bedPrices.first())
+        garden.buyBed(rules)
+        garden.plant(rules, 0, TATERS, now = 0)
+        garden.harvest(rules, 0, now = fullTime)
+        assertEquals(listOf(TATERS, null), garden.observeBeds().first().sortedBy { it.id }.map { it.lastCropId })
+    }
+
+    @Test
     fun `planting what's already there doesn't start it again`() = runBlocking {
         bareBedAndTaters()
         garden.plant(rules, 0, TATERS, now = 0)
         assertFalse(garden.plant(rules, 0, TATERS, now = 500))
-        assertNotNull(garden.harvest(rules, 0, now = rules.growingMs))
+        assertNotNull(garden.harvest(rules, 0, now = fullTime))
     }
 
     @Test

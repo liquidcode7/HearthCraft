@@ -77,12 +77,15 @@ data class BedDetail(
     val id: Int,
     val cropId: String?,
     val cropName: String?,
-    val readyAtMs: Long
+    val readyAtMs: Long,
+    val growingMs: Long,        // the whole time it takes, for the ring
+    val lastCropName: String?,
+    val minutesFor: Map<String, Int>    // how long each thing they can plant would take here
 )
 
 /** [bedPrice] is what the next bed costs, or null when there's no room for one. */
 data class GardenDetail(
-    val beds: List<BedDetail>, val toGrow: List<PlantDetail>, val harvest: Int, val minutesToGrow: Int, val bedPrice: Int?, val gold: Int,
+    val beds: List<BedDetail>, val toGrow: List<PlantDetail>, val harvest: Int, val minutesToGrow: Int, val minutesAfterAnotherCrop: Int, val bedPrice: Int?, val gold: Int,
     val gatheringLevel: Int, val clippingChance: Int
 )
 

@@ -11,7 +11,7 @@ import com.liquidcode7.hearthcraft.data.model.Cooking
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.countsFrom
 import com.liquidcode7.hearthcraft.data.model.cookPot
-import com.liquidcode7.hearthcraft.data.model.cookTimeMs
+import com.liquidcode7.hearthcraft.data.model.cookMinutes
 import com.liquidcode7.hearthcraft.data.model.skill
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
@@ -115,7 +115,7 @@ class KitchenViewModel @Inject constructor(
         val timesCooked = state.potsCooked[dish.id] ?: 0
         // Settled now, not when the pot is done, so restarting the app can't roll it again.
         val grade = cookPot(rules, skill(rules, timesCooked, withCare, state.hasKitchen))
-        val durationMs = cookTimeMs(rules, withCare)
+        val durationMs = cookMinutes(rules, withCare, timesCooked) * 60_000L
 
         inventory.takeLines(lines)
         val request = CookingWorker.buildRequest(dish.id, durationMs, slot, grade)

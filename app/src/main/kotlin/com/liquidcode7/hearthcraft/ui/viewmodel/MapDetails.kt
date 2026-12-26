@@ -10,6 +10,8 @@ import com.liquidcode7.hearthcraft.data.model.hasMore
 import com.liquidcode7.hearthcraft.data.model.knownPlaces
 import com.liquidcode7.hearthcraft.data.model.linesLearned
 import com.liquidcode7.hearthcraft.data.model.sightsSeen
+import com.liquidcode7.hearthcraft.data.model.stopMinutes
+import com.liquidcode7.hearthcraft.data.model.tripsUntilQuicker
 
 /** Something on the map to tap. [isWanted] makes it stand out, because the player is looking for something. */
 sealed interface MapSpot {
@@ -33,6 +35,8 @@ data class KnownSpot(
     val place: Place,
     val targets: List<TargetDetail>,
     val lines: List<String>,
+    val minutes: Int,               // what a stop here takes now
+    val tripsUntilQuicker: Int?,    // null when it can't get any quicker
     override val isWanted: Boolean
 ) : GatherSpot {
     override val id get() = place.id
@@ -86,6 +90,8 @@ fun mapSpots(land: Land, explored: Map<String, Int>, pages: Map<String, FieldNot
             place = place,
             targets = place.ingredientIds.map { TargetDetail(it, ingredientName(it)) },
             lines = linesLearned(place, page),
+            minutes = stopMinutes(land, page),
+            tripsUntilQuicker = tripsUntilQuicker(land, page),
             isWanted = wanted in place.ingredientIds
         )
     }

@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
-"""Plays Bree-land start to finish many times, to see how long everything takes.
+"""Plays Bree-land start to finish many times, by the clock, to see how long everything takes.
 
 Run it with: python3 tools/economy.py
 
-One "visit" is a player opening the app once: collect the finds, cook, send the company
-to a fight, serve the hungry guest and the spare meals, and go out again.
+A player looks at the game when a timer is up and they have it open. Each look, they bring
+in whatever is ready and start everything again: a day out, the pots, the beds and a fight.
 
 What it assumes, so don't trust it for exact numbers:
-- The player explores once a day until there's nothing left to find. The rest of the time they
-  go for whatever they're shortest of. Every bed is replanted each
-  visit with what they're shortest of.
+- A day out always has three stops. The first explores until there's nothing left to find. The
+  rest go for whatever they're shortest of, and so does the garden.
 - Gold goes on the second fire first, then beds, then the kitchen.
-- They cook the dish they have least of, and what the guest wants if they can.
-- A win depends only on how good the food is. Fine and Pristine come from the fight
-  simulator. The other chances are guesses.
-- After a loss, the company sits out one visit.
+- They cook with care, whichever dish they've practiced least, and what the guest wants if they can.
+- They take the hardest fight they have an even chance in, with a good plan for the plates but
+  not the best one.
+- A loss costs everyone the short wound timer. Some losses cost more.
 
-Each run stops when the company reaches level 10. The percentages are the plates eaten from
-the Wolf-Master opening until then.
+"Done" is what Wes calls finishing Bree-land: the Wolf-Master is beaten, every dish has all its
+practice, the kitchen is built, and they win against him 3 times in 4.
 
 The food, the land, the garden and the cooking rules are read from the game's own files.
 The numbers under THE GAME are copies. If you change one in the game, change it here too.
 """
 import json
 import random
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from statistics import median
 
@@ -37,24 +37,58 @@ def read(name):
 LAND, GARDEN, COOKING, PONY, CAMP = read("land"), read("garden"), read("cooking"), read("inns")[0], read("camp")
 GROWS = {i["id"] for i in read("ingredients") if i.get("cultivatable")}
 PLACES = {p["id"]: p for p in LAND["places"]}
-FIGHTS = sorted((e for e in read("encounters") if not e.get("parked")), key=lambda e: e["recLevel"])
+FIGHTS = {e["id"]: e for e in read("encounters") if not e.get("parked")}
 DISHES = {r["id"]: {i["id"]: i["qty"] for i in r["ingredients"]} for r in read("recipes") if r["class"] == "food"}
 STARTER = {i["id"]: i["qty"] for i in read("starter_inventory")["greycloaks"]}
 QUALITIES = ["CRUDE", "COMMON", "FINE", "SUPERB", "PRISTINE"]
 COMMON, FINE, SUPERB, PRISTINE = 1, 2, 3, 4
 
-# --- THE GAME (PlayerRepository.kt, CombatLeveling.kt, Recipe.kt) ---
+# --- THE GAME (PlayerRepository.kt, CombatLeveling.kt, Recipe.kt, EncounterWorker.kt) ---
 FIGHT_LEVEL_COST, SLOW_CURVE, XP_FIGHT_WIN = 20, 1.35, 40     # gathering levels cost the same
 XP_GATHER_STOP, XP_GATHER_DISCOVERY = 10, 20
 SERVINGS = 2
-WOLF_MASTER_LEVEL = 7
+FIGHT_MINUTES = 4           # about 11 to 15 minutes, played at three times speed
+WOUND_MINUTES = 18
+
+# Chances to win, from Common to Pristine, by level. They come from `tools/sim.sh grid` on
+# 26 December 2026: the plan that beats 9 in 10 others. Past the last level, use the last.
+WIN_CHANCE = {
+    "greycloaks_neekerbreekers": {1: (50, 56, 69, 75), 2: (50, 62, 69, 88)},
+    "greycloaks_wolves": {3: (38, 50, 69, 81), 4: (50, 56, 81, 88), 5: (69, 81, 94, 98), 6: (88, 94, 98, 98)},
+    "greycloaks_wolf_master": {7: (38, 44, 50, 56), 8: (50, 56, 60, 65), 9: (62, 69, 75, 86), 10: (81, 86, 88, 92)},
+}
 
 # --- THE PLAYER ---
-WIN_CHANCE = [0.32, 0.51, 0.71, 0.90, 0.97]     # Crude to Pristine
-MOST_POTS = 4               # two fires, filled twice. Half that with one fire
 MEALS_TO_KEEP = 8           # two fights' worth. The rest go to the Pony
-PLAYTHROUGHS = 400
-LONGEST = 200               # visits
+WORTH_TRYING, RELIABLE = 0.5, 0.75
+PLAYTHROUGHS = 200
+DAY = 24 * 60
+LONGEST = 60 * DAY
+
+
+def sittings(count, minutes, first=8, last=22):
+    """When the game is open, in minutes of the day, spread evenly over the waking hours."""
+    gap = (last - first) * 60 / max(count - 1, 1)
+    return [(first * 60 + round(i * gap), first * 60 + round(i * gap) + minutes) for i in range(count)]
+
+
+HABITS = {
+    "3 sittings of 10 min": sittings(3, 10),
+    "5 sittings of 10 min": sittings(5, 10),
+    "10 sittings of 5 min": sittings(10, 5),
+    "Every half hour": sittings(29, 5),
+    "2 hours each evening": [(19 * 60, 21 * 60)],
+    "Never puts it down": [(0, DAY)],
+}
+
+
+def next_look(when, habit):
+    """The first moment from [when] on that the game is open."""
+    day, minute = divmod(when, DAY)
+    for start, end in habit:
+        if minute <= end:
+            return day * DAY + max(minute, start)
+    return (day + 1) * DAY + habit[0][0]
 
 
 def level(xp):
@@ -63,6 +97,12 @@ def level(xp):
         xp -= round(FIGHT_LEVEL_COST * reached ** SLOW_CURVE)
         reached += 1
     return reached
+
+
+def win_chance(fight, company, plates):
+    by_level = WIN_CHANCE[fight]
+    row = by_level[min(company, max(by_level))]
+    return sum(row[max(q, COMMON) - COMMON] for q in plates) / len(plates) / 100
 
 
 def cook(rng, times, care, kitchen):
@@ -78,16 +118,30 @@ def cook(rng, times, care, kitchen):
     return quality
 
 
-def play(rng, stops_a_visit, most_pots, care):
+def cook_minutes(times, care, speedups):
+    first, mastered = (COOKING["carefulMinutes"], COOKING["carefulMinutesMastered"]) if care else (COOKING["quickMinutes"], COOKING["quickMinutesMastered"])
+    practice = min(COOKING["mostPractice"], times * COOKING["practicePerPot"])
+    return first - (first - mastered) * practice // COOKING["mostPractice"] if "cooking" in speedups else first
+
+
+def stop_minutes(trips, speedups):
+    if "gathering" not in speedups:
+        return LAND["minutesPerStop"]
+    return max(LAND["quickestStop"], LAND["minutesPerStop"] - trips // LAND["tripsPerMinuteSaved"])
+
+
+def play(rng, habit, care, speedups):
     stock = dict(STARTER)
     pots = dict.fromkeys(DISHES, 0)
     meals = {dish: [0] * 5 for dish in DISHES}
     wanted, waiting = rng.choice(list(DISHES)), True
-    known, explored = set(LAND["startingPlaces"]), dict.fromkeys((d["id"] for d in LAND["directions"]), 0)
+    known, explored, trips = set(LAND["startingPlaces"]), dict.fromkeys((d["id"] for d in LAND["directions"]), 0), dict.fromkeys(PLACES, 0)
     clippings, seen, gather_xp = set(), set(), 0
-    beds = [None]               # what's growing in each
-    fires, kitchen = 1, False
-    fight_xp = fights = gold = resting = 0
+    beds, last_crop = [None], [None]        # beds hold (crop, when it's ready)
+    fires, kitchen = [None], False          # fires hold (dish, quality, when it's done)
+    outing, fight = None, None              # (haul, when they're home) and (won, gold, name, when it ends)
+    fit_at = 0
+    fight_xp = fights = gold = looks = 0
     eaten = [0] * 5
     reached = {}
 
@@ -97,121 +151,159 @@ def play(rng, stops_a_visit, most_pots, care):
     def have(item):
         return stock.get(item, 0)
 
-    for visit in range(1, LONGEST + 1):
-        # The first visit cooks from what the player starts with.
-        for stop in range(stops_a_visit if visit > 1 else 0):
+    def go_out(now):
+        nonlocal gather_xp
+        haul, minutes, coming = [], 0, {}
+        for stop in range(len(LAND["partsOfDay"])):
             ways = [d for d in LAND["directions"] if explored[d["id"]] < len(d["finds"])]
             if stop == 0 and ways:
                 way = rng.choice(ways)
                 known.add(way["finds"][explored[way["id"]]])
                 explored[way["id"]] += 1
-                haul = rng.choices(way["brings"], k=LAND["haul"])
+                minutes += LAND["minutesPerStop"]
+                found = rng.choices(way["brings"], k=LAND["haul"])
             else:
                 choices = [(i, p) for p in PLACES.values() if p["id"] in known for i in p["ingredientIds"] if any(i in d for d in DISHES.values())]
-                target, place = min(choices, key=lambda c: (have(c[0]), rng.random()))
-                others = [i for i in place["ingredientIds"] if i != target]
-                haul = [target] * LAND["haul"] + rng.choices(others, k=LAND["surprises"])
-            new = [i for i in haul if i in GROWS and i not in clippings]
+                target, place = min(choices, key=lambda c: (have(c[0]) + coming.get(c[0], 0), rng.random()))
+                minutes += stop_minutes(trips[place["id"]], speedups)
+                trips[place["id"]] += 1
+                found = [target] * LAND["haul"] + rng.choices([i for i in place["ingredientIds"] if i != target], k=LAND["surprises"])
+            new = [i for i in found if i in GROWS and i not in clippings]
             chance = min(LAND["clippingMostChance"], LAND["clippingChance"] + LAND["clippingChancePerLevel"] * (level(gather_xp) - 1))
             if new and rng.randrange(100) < chance:
                 clippings.add(rng.choice(new))
-                reached.setdefault("1st clipping", visit)
-            for item in haul:
+            for item in found:
+                coming[item] = coming.get(item, 0) + 1
+            gather_xp += XP_GATHER_STOP + XP_GATHER_DISCOVERY * len(set(found) - seen)
+            seen.update(found)
+            haul += found
+        return haul, now + minutes
+
+    now = next_look(0, habit)
+    began = now
+    while now < LONGEST:
+        looks += 1
+        if outing and outing[1] <= now:
+            for item in outing[0]:
                 stock[item] = have(item) + 1
-            gather_xp += XP_GATHER_STOP + XP_GATHER_DISCOVERY * len(set(haul) - seen)
-            seen |= set(haul)
-        # A bed is ready every visit, because it takes less time than anyone waits between visits.
-        for i, crop in enumerate(beds):
-            if crop:
-                stock[crop] = have(crop) + GARDEN["harvest"]
-            # Replanted every time, with whatever they're shortest of that isn't in another bed.
-            if clippings:
-                others = set(beds[:i] + beds[i + 1:])
-                beds[i] = min(clippings - others or clippings, key=have)
-        if fires == 1 and gold >= CAMP["secondFire"]:
-            gold, fires, reached["second fire"] = gold - CAMP["secondFire"], 2, visit
-        if fires == 2 and len(beds) <= len(GARDEN["bedPrices"]) and gold >= GARDEN["bedPrices"][len(beds) - 1]:
+            outing = None
+            if not waiting:
+                wanted, waiting = rng.choice([d for d in DISHES if d != wanted]), True
+        for i, fire in enumerate(fires):
+            if fire and fire[2] <= now:
+                meals[fire[0]][fire[1]] += SERVINGS
+                pots[fire[0]] += 1
+                fires[i] = None
+        for i, bed in enumerate(beds):
+            if bed and bed[1] <= now:
+                stock[bed[0]] = have(bed[0]) + GARDEN["harvest"]
+                beds[i], last_crop[i] = None, bed[0]
+        if fight and fight[3] <= now:
+            won, prize, name, _ = fight
+            fight = None
+            if won:
+                gold += prize
+                fight_xp += XP_FIGHT_WIN
+                if name == "greycloaks_wolf_master":
+                    reached.setdefault("boss beaten", now)
+            else:
+                fit_at = now + WOUND_MINUTES
+
+        if len(fires) == 1 and gold >= CAMP["secondFire"]:
+            gold -= CAMP["secondFire"]
+            fires.append(None)
+        if len(fires) == 2 and len(beds) <= len(GARDEN["bedPrices"]) and gold >= GARDEN["bedPrices"][len(beds) - 1]:
             gold -= GARDEN["bedPrices"][len(beds) - 1]
             beds.append(None)
-            reached["all beds"] = visit
+            last_crop.append(None)
         if len(beds) > len(GARDEN["bedPrices"]) and not kitchen and gold >= CAMP["kitchen"]:
-            gold, kitchen, reached["kitchen"] = gold - CAMP["kitchen"], True, visit
-        if len(known & set(PLACES)) == len(PLACES):
-            reached.setdefault("all places", visit)
-        if not waiting:
-            wanted, waiting = rng.choice([d for d in DISHES if d != wanted]), True
+            gold, kitchen, reached["kitchen"] = gold - CAMP["kitchen"], True, now
 
-        for _ in range(most_pots * fires // 2):
-            can = [d for d, needs in DISHES.items() if all(have(i) >= q for i, q in needs.items())]
-            if not can:
-                break
-            dish = wanted if waiting and wanted in can and not sum(meals[wanted]) else min(can, key=lambda d: (sum(meals[d]), rng.random()))
+        for i, bed in enumerate(beds):
+            if bed is None and clippings:
+                growing = {b[0] for b in beds if b}
+                crop = min(clippings - growing or clippings, key=have)
+                another = "garden" in speedups and last_crop[i] not in (None, crop)
+                beds[i] = (crop, now + GARDEN["minutesAfterAnotherCrop" if another else "minutesToGrow"])
+        for i, fire in enumerate(fires):
+            can = [d for d, needs in DISHES.items() if all(have(item) >= q for item, q in needs.items())]
+            if fire or not can:
+                continue
+            cooking = [f[0] for f in fires if f]
+            for_guest = waiting and wanted in can and wanted not in cooking and not sum(meals[wanted])
+            dish = wanted if for_guest else min(can, key=lambda d: (pots[d] + cooking.count(d), rng.random()))
             for item, qty in DISHES[dish].items():
                 stock[item] -= qty
-            meals[dish][cook(rng, pots[dish], care, kitchen)] += SERVINGS
-            pots[dish] += 1
+            fires[i] = (dish, cook(rng, pots[dish], care, kitchen), now + cook_minutes(pots[dish], care, speedups))
+        if not outing:
+            outing = go_out(now)
 
         if waiting and sum(meals[wanted]) and total() > 4:
             worst = next(q for q in range(5) if meals[wanted][q])
             meals[wanted][worst] -= 1
             gold += PONY["gold"][worst] * PONY["guestGoldTimes"]
             waiting = False
-
-        if resting:
-            resting -= 1
-        elif total() >= 4:
+        if not fight and fit_at <= now and total() >= 4:
             plates = []
             for _ in range(4):
                 quality, dish = next((q, d) for q in range(PRISTINE, -1, -1) for d in DISHES if meals[d][q])
                 meals[dish][quality] -= 1
                 plates.append(quality)
                 eaten[quality] += 1
+            company = level(fight_xp)
+            open_fights = sorted((f for f in FIGHTS.values() if f["recLevel"] <= company), key=lambda f: -f["recLevel"])
+            pick = next((f for f in open_fights if win_chance(f["id"], company, plates) >= WORTH_TRYING), open_fights[-1])
+            prize = rng.randint(pick["rewardMoneyMin"], pick["rewardMoneyMax"]) * pick["rewardMultiplier"]
+            fight = (rng.random() < win_chance(pick["id"], company, plates), prize, pick["id"], now + FIGHT_MINUTES)
             fights += 1
-            if rng.random() < sum(WIN_CHANCE[p] for p in plates) / 4:
-                fight = [f for f in FIGHTS if f["recLevel"] <= level(fight_xp)][-1]
-                gold += rng.randint(fight["rewardMoneyMin"], fight["rewardMoneyMax"]) * fight["rewardMultiplier"]
-                fight_xp += XP_FIGHT_WIN
-            else:
-                resting = 1
+            if pick["id"] == "greycloaks_wolf_master" and win_chance(pick["id"], company, plates) >= RELIABLE:
+                reached.setdefault("boss reliable", now)
 
         while total() > MEALS_TO_KEEP:
             quality, dish = next((q, d) for q in range(5) for d in DISHES if meals[d][q])
             meals[dish][quality] -= 1
             gold += PONY["gold"][quality]
 
-        mastered = COOKING["mostPractice"] / COOKING["practicePerPot"]
-        for name, done in {
-            "Wolf-Master": level(fight_xp) >= WOLF_MASTER_LEVEL,
-            "company 10": level(fight_xp) >= 10,
-            "1 mastered": max(pots.values()) >= mastered,
+        for name, is_done in {
+            "all places": len(known & set(PLACES)) == len(PLACES),
+            "level 7": level(fight_xp) >= 7,
+            "level 10": level(fight_xp) >= 10,
+            "all mastered": min(pots.values()) * COOKING["practicePerPot"] >= COOKING["mostPractice"],
         }.items():
-            if done and name not in reached:
-                reached[name] = visit
-                if name == "Wolf-Master":
-                    reached["pots by then"] = sum(pots.values())
-                    reached["clippings"], reached["gather lvl"] = len(clippings), level(gather_xp)
-                    eaten = [0] * 5     # from here on, count what the Wolf-Master is fought with
-        if "company 10" in reached:
+            if is_done:
+                reached.setdefault(name, now)
+        if all(name in reached for name in ("boss beaten", "boss reliable", "all mastered", "kitchen")):
+            reached["DONE"] = now
             break
 
-    plates = max(sum(eaten), 1)
-    return {**reached, "pots": sum(pots.values()), "fights": fights, "gold": gold, "raw left": sum(stock.values()),
-            **{f"{QUALITIES[q].title()} %": 100 * eaten[q] / plates for q in (COMMON, FINE, SUPERB, PRISTINE)}}
+        due = [t for t in (outing and outing[1], fight and fight[3], fit_at, *(f and f[2] for f in fires), *(b and b[1] for b in beds)) if t and t > now]
+        now = next_look(max(min(due), now + 1), habit)
+
+    days = {name: (when - began) / DAY for name, when in reached.items()}
+    return {**{m: LONGEST / DAY for m in MILESTONES}, **days, "looks": looks, "pots": sum(pots.values()), "fights": fights, "gold": gold,
+            "raw left": sum(stock.values()), "pristine %": 100 * eaten[PRISTINE] / max(sum(eaten), 1)}
 
 
-COLUMNS = ("1st clipping", "clippings", "gather lvl", "all places", "second fire", "all beds", "kitchen", "Wolf-Master", "pots by then", "company 10", "pots", "fights", "gold", "raw left",
-           "Common %", "Fine %", "Superb %", "Pristine %")
+MILESTONES = ("all places", "level 7", "boss beaten", "boss reliable", "level 10", "kitchen", "all mastered", "DONE")
+COUNTS = ("looks", "pots", "fights", "gold", "raw left", "pristine %")
+ALL_SPEEDUPS = ("cooking", "gathering", "garden")
 
 
-def show(title, stops_a_visit=3, most_pots=MOST_POTS, care=True):
-    runs = [play(random.Random(seed), stops_a_visit, most_pots, care) for seed in range(PLAYTHROUGHS)]
-    print(f"{title:26}" + "".join(f"{round(median(run.get(name, LONGEST) for run in runs)):>12}" for name in COLUMNS))
+def line(title, habit, care=True, speedups=ALL_SPEEDUPS):
+    runs = [play(random.Random(seed), habit, care, speedups) for seed in range(PLAYTHROUGHS)]
+    return (f"{title:34}" + "".join(f"{median(run[name] for run in runs):>14.1f}" for name in MILESTONES)
+            + "".join(f"{round(median(run[name] for run in runs)):>12}" for name in COUNTS))
 
 
 if __name__ == "__main__":
-    print(" " * 26 + "".join(f"{name:>12}" for name in COLUMNS))
-    show("The game as it is")
-    show("Always cooks quickly", care=False)
-    show("Two pots a visit", most_pots=2)
-    show("Six pots a visit", most_pots=6)
-    show("Two stops a visit", stops_a_visit=2)
+    print("Milestones are in days, counted from the first look.\n")
+    print(" " * 34 + "".join(f"{name:>14}" for name in MILESTONES) + "".join(f"{name:>12}" for name in COUNTS))
+    jobs = []
+    for name, habit in HABITS.items():
+        jobs += [(name, habit), ("   without the speed-ups", habit, True, ())]
+    evening = HABITS["2 hours each evening"]
+    jobs += [(f"   evening, only {speedup}", evening, True, (speedup,)) for speedup in ALL_SPEEDUPS]
+    jobs.append(("   evening, always quick", evening, False))
+    with ProcessPoolExecutor(max_workers=6) as pool:
+        for row in pool.map(line, *zip(*[(*job, *(True, ALL_SPEEDUPS)[len(job) - 2:]) for job in jobs])):
+            print(row)

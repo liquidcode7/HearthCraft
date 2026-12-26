@@ -413,7 +413,7 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 
 - **One number, out of 100:** practice, plus care, plus a proper kitchen.
 - Each pot adds 1 practice, up to 60. Care adds 20, and the kitchen adds 20.
-- Quick takes 5 minutes and careful takes 15.
+- Quick takes 5 minutes and careful takes 15. **The more you make a dish, the faster you cook it (Wes, 26 December 2026):** with all its practice, 3 and 9.
 - The dish shows the number, what it's made of, and the chance of each quality:
 
 | Number | Common | Fine | Superb | Pristine |
@@ -516,7 +516,8 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 
 **[PROPOSED]** Going out:
 - **The map (Wes, 26 December 2026).** Bree-land is a picture the player taps. Known places are marked, and unknown ones are a "?" in the mist. Tapping one opens its panel. Finding a place clears its mist. It replaces picking places from a list, because Wes felt exploring and gathering were muddled together.
-- **Plan your day on the map (Wes, 26 December 2026).** The day has a morning, noon and evening. Tap a place and pick which parts to spend there, then add it to the day. Go to three different places for a good spread, or give one place half the day or all of it to get a lot of one thing. Parts can be left free. Each takes 10 minutes, with its own chance of a clipping, and counts as one trip for what's learned.
+- **Plan your day on the map (Wes, 26 December 2026).** The day has a morning, noon and evening. Tap a place and pick which parts to spend there, then add it to the day. Go to three different places for a good spread, or give one place half the day or all of it to get a lot of one thing. Parts can be left free. Each takes 10 minutes somewhere new, with its own chance of a clipping, and counts as one trip for what's learned.
+- **The better you know a place, the quicker the trip (Wes, 26 December 2026).** Every 5 trips there take a minute off, down to 6 minutes. A new zone starts the player as a stranger again. There's no separate exercise to train, because running a timer to shorten timers is a grind. Exploring always takes 10.
 - A direction that takes two trips has thinner mist after the first.
 - **Fights have their own map, on Missions (Wes, 26 December 2026).** It's the same picture of Bree-land, with fights where the Map tab has ingredients, so neither gets crowded. The neekerbreekers are by the marsh, the wolves at Andrath on the Greenway south of Bree, and the Wolf-Master deep in the Chetwood. Every fight shows its level. One the company isn't ready for has a lock, and tapping it says what level it needs. There's no mist, because nobody explores from there. Where each fight is comes from `encounters.json`.
 - **The Barrow-downs are on the Missions map from the start, south-west of Bree (Wes).** They have a name and a lock, and nobody can go there yet. The barrow inside them stays secret.
@@ -545,10 +546,11 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 - **It starts with one bare bed, and the player plants it on purpose (Wes, 26 December 2026).** Clippings come home from days out, and the Garden lists the ones they have.
 - Nothing to plant is given away. Taters grow wild at the Streams near Staddle, so they're found like everything else.
 - **Some things can only be gathered (Wes):** meat, fish, apples, mushrooms and honey. The map says whether a plant can be grown.
-- **Each bed has a timer (Wes).** 30 minutes, by the clock, so it's ready about when a full day out is. A ripe bed waits to be harvested, and nothing piles up while the player is away. That and meat are why it can't replace gathering.
+- **Each bed has a timer (Wes).** 30 minutes at most, by the clock, so it's ready about when a full day out is. A ripe bed waits to be harvested, and nothing piles up while the player is away. That and meat are why it can't replace gathering.
 - **It takes a clipping, a bed and gold, all paid once (DECIDED).** After that, planting is free for good. A bed takes 30 minutes and gives 10, which is more than a whole day spent gathering that plant. Wes wants the garden to raise the yield a lot.
 - **Harvesting empties the bed, and the player plants it again each time (Wes, 26 December 2026).** This replaces beds that kept growing by themselves.
 - **Clippings are a rare find, not a choice (Wes, 26 December 2026).** Each part of a day has an 8% chance of one at gathering level 1, 2% more for each level, and 40% at most. It's always of something they're carrying home, and most likely what they went for. There's no sure one by the third trip any more. One is enough to grow that plant in any bed.
+- **Plant something different from last time and it grows faster (Wes, 26 December 2026).** 20 minutes instead of 30. Each bed says what it grew last. Only a harvest counts as "last time", so swapping crops can't earn it.
 - Changing what a bed is growing is free, and starts the new crop from nothing.
 - Three beds at most in this version, so the player chooses what's worth growing.
 - The garden pays no gathering XP. That comes from going out.

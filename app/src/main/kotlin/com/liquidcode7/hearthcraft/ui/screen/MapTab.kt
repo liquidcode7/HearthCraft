@@ -79,7 +79,7 @@ fun MapTab(viewModel: GatheringViewModel, wanted: String?, onSetOut: () -> Unit,
             },
             style = MaterialTheme.typography.titleSmall
         )
-        if (outing == null) DayBar(day, viewModel.minutesPerStop, onClear = viewModel::clearPart, onSetOut = { viewModel.setOut(); onSetOut() })
+        if (outing == null) DayBar(day, onClear = viewModel::clearPart, onSetOut = { viewModel.setOut(); onSetOut() })
         BreeMap(spots, onOpen = { openId = it.id })
     }
 
@@ -127,6 +127,15 @@ private fun KnownPanel(spot: KnownSpot, viewModel: GatheringViewModel, day: List
         Text(spot.place.note, style = MaterialTheme.typography.bodyMedium)
         spot.lines.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
         if (spot.hasMoreToLearn) Text("There's more to learn here.", style = MaterialTheme.typography.bodySmall, color = Sage)
+
+        Text(
+            "A trip here takes ${spot.minutes} minutes. " + when (val more = spot.tripsUntilQuicker) {
+                null -> "You know every shortcut."
+                1    -> "One more trip and it'll be quicker."
+                else -> "$more more trips and it'll be quicker."
+            },
+            style = MaterialTheme.typography.bodyMedium
+        )
 
         Text("What will you look for?", style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -191,7 +200,7 @@ private fun PlanButton(parts: Set<Int>, blocker: String?, onPlan: () -> Unit) {
 
 /** The day so far. Tapping a filled part frees it again. */
 @Composable
-private fun DayBar(day: List<PartOfDay>, minutesPerStop: Int, onClear: (Int) -> Unit, onSetOut: () -> Unit) {
+private fun DayBar(day: List<PartOfDay>, onClear: (Int) -> Unit, onSetOut: () -> Unit) {
     Row(modifier = Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         day.forEachIndexed { i, part ->
             Tile(modifier = Modifier.weight(1f).fillMaxHeight(), isMarked = part.plan != null, onClick = if (part.plan == null) null else ({ onClear(i) })) {
@@ -203,8 +212,8 @@ private fun DayBar(day: List<PartOfDay>, minutesPerStop: Int, onClear: (Int) -> 
             }
         }
     }
-    val stops = day.count { it.plan != null }
-    if (stops > 0) Button(onClick = onSetOut, modifier = Modifier.fillMaxWidth()) { Text("Set out: ${stops * minutesPerStop} minutes") }
+    val minutes = day.sumOf { it.minutes }
+    if (minutes > 0) Button(onClick = onSetOut, modifier = Modifier.fillMaxWidth()) { Text("Set out: $minutes minutes") }
 }
 
 @Composable

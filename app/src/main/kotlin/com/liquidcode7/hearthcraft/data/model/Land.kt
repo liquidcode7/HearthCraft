@@ -10,7 +10,9 @@ import kotlin.random.Random
 @Serializable
 data class Land(
     val partsOfDay: List<String>,   // the player can make one stop in each
-    val minutesPerStop: Int,
+    val minutesPerStop: Int,        // somewhere new
+    val quickestStop: Int,          // somewhere they know as well as anyone can
+    val tripsPerMinuteSaved: Int,
     val haul: Int,                  // how many of the thing they went for, or how many things exploring turns up
     val surprises: Int,             // other things a stop brings home besides
     val clippingChance: Int,        // out of 100, for each stop at gathering level 1
@@ -59,9 +61,12 @@ data class Place(
     val y: Float
 )
 
-/** One stop in a day out: a place and what they went there for, or a direction to explore. */
+/**
+ * One stop in a day out: a place and what they went there for, or a direction to explore.
+ * [minutes] is settled when they set out. It's 0 in a day saved by an older version.
+ */
 @Serializable
-data class Stop(val placeId: String, val goingFor: String = "")
+data class Stop(val placeId: String, val goingFor: String = "", val minutes: Int = 0)
 
 // A day out saved by an older version can still have weather in it, which is gone now.
 private val savedStops = Json { ignoreUnknownKeys = true }
@@ -89,7 +94,16 @@ fun afterTrip(place: Place, note: FieldNote?): FieldNote {
 
 fun linesLearned(place: Place, note: FieldNote?): List<String> = place.lines.take(note?.trips ?: 0)
 
-fun dayLengthMs(land: Land, stops: Int): Long = stops * land.minutesPerStop * 60_000L
+/** How long a stop takes. The better they know a place, the quicker it goes. Exploring has no page, so it never gets quicker. */
+fun stopMinutes(land: Land, note: FieldNote?): Int =
+    (land.minutesPerStop - (note?.trips ?: 0) / land.tripsPerMinuteSaved).coerceAtLeast(land.quickestStop)
+
+/** How many more trips until a place gets a minute quicker, or null when it's as quick as it gets. */
+fun tripsUntilQuicker(land: Land, note: FieldNote?): Int? =
+    if (stopMinutes(land, note) == land.quickestStop) null
+    else land.tripsPerMinuteSaved - (note?.trips ?: 0) % land.tripsPerMinuteSaved
+
+fun dayLengthMs(stops: List<Stop>): Long = stops.sumOf { it.minutes } * 60_000L
 
 private fun Land.foundBy(explored: Map<String, Int>): Set<String> =
     directions.flatMap { it.finds.take(explored[it.id] ?: 0) }.toSet()

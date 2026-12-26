@@ -26,7 +26,7 @@ tools/sim.sh serve
 
 ## The economy: `economy.py`
 
-`python3 tools/economy.py` plays Bree-land from start to finish 400 times and prints when the Wolf-Master opens, how good the food is by then, how much gets cooked, and what's left over. Use it before changing the cooking odds, XP, how much a stop brings home, or what the garden grows. The top of the file says what it assumes.
+`python3 tools/economy.py` plays Bree-land from start to finish by the clock, 200 times for each of six habits, from three short sittings a day to never putting it down. It prints how many days each milestone takes, how much gets cooked, and what's left over. Use it before changing the timers, cooking odds, XP, how much a stop brings home, or what the garden grows. Its win chances are copied from the fight simulator, so measure them again if a fight changes. The top of the file says what it assumes.
 
 ## The test app
 

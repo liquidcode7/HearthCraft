@@ -7,27 +7,37 @@ import com.liquidcode7.hearthcraft.data.model.Ingredient
 import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.clippingChance
 import com.liquidcode7.hearthcraft.data.model.cuttings
+import com.liquidcode7.hearthcraft.data.model.growingMinutes
 import com.liquidcode7.hearthcraft.data.model.nextBedPrice
 import com.liquidcode7.hearthcraft.data.model.plantable
 
 /** Everything the Garden tab shows. */
-fun gardenDetail(garden: Garden, land: Land, state: PlayerState, beds: List<GardenBed>, ingredients: List<Ingredient>) = GardenDetail(
-    beds = beds.map { bed ->
-        BedDetail(
-            id = bed.id,
-            cropId = bed.ingredientId,
-            cropName = bed.ingredientId?.let { id -> ingredients.find { it.id == id }?.name ?: id },
-            readyAtMs = bed.readyAt
-        )
-    },
-    toGrow = plantable(ingredients, state.cuttings).map { PlantDetail(it.id, it.name) },
-    harvest = garden.harvest,
-    minutesToGrow = garden.minutesToGrow,
-    bedPrice = nextBedPrice(garden, beds.size),
-    gold = state.money,
-    gatheringLevel = state.gatheringLevel,
-    clippingChance = clippingChance(land, state.gatheringLevel)
-)
+fun gardenDetail(garden: Garden, land: Land, state: PlayerState, beds: List<GardenBed>, ingredients: List<Ingredient>): GardenDetail {
+    val canPlant = plantable(ingredients, state.cuttings)
+    return GardenDetail(
+        beds = beds.map { bed ->
+            BedDetail(
+                id = bed.id,
+                cropId = bed.ingredientId,
+                cropName = bed.ingredientId?.let { nameOf(it, ingredients) },
+                readyAtMs = bed.readyAt,
+                growingMs = bed.ingredientId?.let { growingMinutes(garden, it, bed.lastCropId) * 60_000L } ?: 0,
+                lastCropName = bed.lastCropId?.let { nameOf(it, ingredients) },
+                minutesFor = canPlant.associate { it.id to growingMinutes(garden, it.id, bed.lastCropId) }
+            )
+        },
+        toGrow = canPlant.map { PlantDetail(it.id, it.name) },
+        harvest = garden.harvest,
+        minutesToGrow = garden.minutesToGrow,
+        minutesAfterAnotherCrop = garden.minutesAfterAnotherCrop,
+        bedPrice = nextBedPrice(garden, beds.size),
+        gold = state.money,
+        gatheringLevel = state.gatheringLevel,
+        clippingChance = clippingChance(land, state.gatheringLevel)
+    )
+}
+
+private fun nameOf(id: String, ingredients: List<Ingredient>): String = ingredients.find { it.id == id }?.name ?: id
 
 enum class Growing { NEVER, NEEDS_CLIPPING, HAS_CLIPPING }
 

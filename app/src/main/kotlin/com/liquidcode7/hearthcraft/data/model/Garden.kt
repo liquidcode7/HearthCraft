@@ -8,10 +8,13 @@ import kotlinx.serialization.Serializable
 data class Garden(
     val bedPrices: List<Int>,   // for each bed after the first, which is free
     val minutesToGrow: Int,
+    val minutesAfterAnotherCrop: Int,   // when the last harvest from this bed was something else
     val harvest: Int            // how many a bed gives each time
-) {
-    val growingMs: Long get() = minutesToGrow * 60_000L
-}
+)
+
+/** How long [cropId] takes in a bed. Following a different crop is quicker. A new bed has nothing to follow. */
+fun growingMinutes(garden: Garden, cropId: String, lastCropId: String?): Int =
+    if (lastCropId != null && lastCropId != cropId) garden.minutesAfterAnotherCrop else garden.minutesToGrow
 
 /** Plants the player has a clipping of. One is enough for good. */
 val PlayerState.cuttings: Set<String> get() = cuttingIds.split(",").filter { it.isNotBlank() }.toSet()

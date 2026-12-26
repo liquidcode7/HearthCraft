@@ -9,11 +9,11 @@
 
 **Phase:** Wes's "what to build next" page, 25 December 2026 (`design/what-to-build-next.md`). It wins over the design doc and the roadmap where they disagree. Steps 1 to 3, fights, cooking and finding food, are built and waiting for Wes to play them. Then step 4, the Lone-lands. The new menus from the branch `gui-work` are merged in. The Houses of Healing are on hold (Wes, 26 December).
 **What the app does today:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Cooking a dish builds practice in that dish, which improves its odds of Fine, Superb and Pristine. Cooking with care takes longer and improves them more. There is no cooking level, no draughts, and ingredients have no quality. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. Bree-land is a map you tap. Known places show what grows there and let you gather. Unknown ones are a "?" in the mist to explore. You fill a morning, noon and evening from the map, with different places or the same one. New places are always in the same spots. Anything you can't do yet says what's missing, with a button to go and get it. The garden starts bare. Days out have a rare chance of a clipping, which goes up with the gathering level. The player plants them, and each bed has a 30-minute timer. Harvesting empties the bed, and replanting is free. Gold buys a second fire, garden beds and a proper kitchen. Somewhere beautiful gives the company new strength for one fight. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals until he's too weary. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. Meals can be picked on the Company tab, which shows what each one does for that person. The pick is saved until they leave. The database is at version 39. Saves from 38 are kept, and older ones are wiped.
-**Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10.
+**Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A pot can get stuck on the fire at 0:00 if the phone loses power at the wrong moment (seen once on the virtual phone, cause not proven). Finishing Bree-land takes about 25 days at five short sittings a day, and Wes wants 1 to 2 weeks.
 **Waiting on Wes:** playing steps 1 to 3, the beautiful place's name, line and picture, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.17.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.18.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -166,6 +166,31 @@
 **Decided by Wes:** the level 3 wolves moved from the Chetwood to Andrath, the narrow pass on the Greenway between the Barrow-downs and the South Downs. The fight itself is unchanged. It's called "Wolves at Andrath", because Tolkien uses the name without "the".
 
 **New words for Wes to approve:** "Tap a fight on the map." and "The company needs to reach level 3 first."
+
+### Getting faster by doing the real thing. Version 0.18
+
+**Built:** a dish cooks faster with practice, a trip gets quicker the better the player knows the place, and a bed grows faster after a different crop. The numbers are in `cooking.json`, `land.json` and `garden.json`. A bed remembers its last harvest, so the save moves to version 40, and old saves are kept.
+
+**Decided by Wes:** the three rules, and that Bree-land should take about 1 to 2 weeks. Done means Pristine-level cooking, the Wolf-Master beaten, and able to beat him again and again.
+
+**`tools/economy.py` has a clock now.** It plays with real timers and measured win rates. Before, it counted visits and guessed the chances. Days until done, with the speed-ups and without:
+
+| Habit | With | Without |
+|---|---|---|
+| 3 sittings of 10 minutes a day | 41 | 46 |
+| 5 sittings of 10 minutes | 25 | 28 |
+| 10 sittings of 5 minutes | 14 | 14 |
+| 2 hours each evening | 13 | 15 |
+| Every half hour | 4.5 | 4.5 |
+| Never puts it down | 1.2 | 1.4 |
+
+- What takes longest is the 60 pots of practice for each of four dishes, not the timers. At 40 pots, five sittings a day takes 17 days and ten takes 10. Wes hasn't decided on that.
+- Leftovers at the end went up about 20% for someone playing two hours at a time, and down for short sittings, because they finish sooner.
+- Every win gives 40 XP, whichever fight it is, so the wolves are the quickest way to level.
+
+**Words for Wes to approve:** "A trip here takes 7 minutes. One more trip and it'll be quicker.", "You know every shortcut.", "Last time: Taters. Anything else will grow faster.", and the new halves of the Garden and Practice explanations.
+
+**Checked:** the full build and its 371 tests. On the virtual phone, a 0.17 save updated with everything kept and a day out still running. A day at a place with 19 trips took 21 minutes instead of 30, sage after taters took 20 minutes, and boar at 60 pots took 3 and 9.
 
 ---
 

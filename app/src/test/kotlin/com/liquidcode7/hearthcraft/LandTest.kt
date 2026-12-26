@@ -9,6 +9,8 @@ import com.liquidcode7.hearthcraft.data.model.Stop
 import com.liquidcode7.hearthcraft.data.model.Travels
 import com.liquidcode7.hearthcraft.data.model.clippingChance
 import com.liquidcode7.hearthcraft.data.model.dayLengthMs
+import com.liquidcode7.hearthcraft.data.model.stopMinutes
+import com.liquidcode7.hearthcraft.data.model.tripsUntilQuicker
 import com.liquidcode7.hearthcraft.data.model.dayOut
 import com.liquidcode7.hearthcraft.data.model.hasMore
 import com.liquidcode7.hearthcraft.data.model.homecoming
@@ -19,6 +21,7 @@ import com.liquidcode7.hearthcraft.data.model.stopsOf
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -147,8 +150,32 @@ class LandTest {
 
     @Test
     fun `a day only takes as long as its stops`() {
-        assertEquals(land.minutesPerStop * 60_000L, dayLengthMs(land, stops = 1))
-        assertEquals(land.minutesPerStop * 3 * 60_000L, dayLengthMs(land, stops = 3))
+        assertEquals(10 * 60_000L, dayLengthMs(listOf(Stop("chetwood", "boar", minutes = 10))))
+        assertEquals(27 * 60_000L, dayLengthMs(listOf(Stop("chetwood", "boar", minutes = 7), Stop("north", minutes = 10), Stop("hedgerows", "sage", minutes = 10))))
+    }
+
+    @Test
+    fun `the better a place is known the quicker the trip, down to a limit`() {
+        val minutes = (0..200).map { stopMinutes(land, FieldNote("chetwood", trips = it)) }
+        assertEquals(land.minutesPerStop, minutes.first())
+        assertEquals(land.minutesPerStop, minutes[land.tripsPerMinuteSaved - 1])
+        assertEquals(land.minutesPerStop - 1, minutes[land.tripsPerMinuteSaved])
+        assertEquals(land.quickestStop, minutes.last())
+        assertTrue(land.quickestStop < land.minutesPerStop)
+    }
+
+    @Test
+    fun `somewhere new takes the full time, and so does exploring`() {
+        assertEquals(land.minutesPerStop, stopMinutes(land, note = null))
+    }
+
+    @Test
+    fun `the player is told how many trips until it gets quicker, until it can't`() {
+        val each = land.tripsPerMinuteSaved
+        assertEquals(each, tripsUntilQuicker(land, note = null))
+        assertEquals(1, tripsUntilQuicker(land, FieldNote("chetwood", trips = each - 1)))
+        assertEquals(each, tripsUntilQuicker(land, FieldNote("chetwood", trips = each)))
+        assertNull(tripsUntilQuicker(land, FieldNote("chetwood", trips = each * (land.minutesPerStop - land.quickestStop))))
     }
 
     @Test

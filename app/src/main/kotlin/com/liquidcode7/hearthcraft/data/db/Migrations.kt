@@ -9,3 +9,10 @@ val ADD_PACKED_MEALS = object : Migration(38, 39) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `packed_meals` (`memberId` TEXT NOT NULL, `recipeId` TEXT NOT NULL, `grade` INTEGER NOT NULL, PRIMARY KEY(`memberId`))")
     }
 }
+
+/** Lets each bed remember what was last harvested from it. */
+val ADD_LAST_CROP = object : Migration(39, 40) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `garden_beds` ADD COLUMN `lastCropId` TEXT")
+    }
+}
