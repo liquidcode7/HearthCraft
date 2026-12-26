@@ -28,6 +28,10 @@ tools/sim.sh serve
 
 `python3 tools/economy.py` plays Bree-land from start to finish by the clock, 200 times for each of six habits, from three short sittings a day to never putting it down. It prints how many days each milestone takes, how much gets cooked, and what's left over. Use it before changing the timers, cooking odds, XP, how much a stop brings home, or what the garden grows. Its win chances are copied from the fight simulator, so measure them again if a fight changes. The top of the file says what it assumes.
 
+## The app icon: `icon.py`
+
+`python3 tools/icon.py` builds the app icon and the opening screen's picture from the art in `design/pictures/icon`. Run it after changing that art. It needs numpy and pillow.
+
 ## The test app
 
 `./gradlew installPlaytest` puts a second app on the phone called HearthCraft Test. It starts ready for the Wolf-Master: company level 7, Mira as the Fighter, 20 Fine plates of every dish, 20 of every ingredient, 20 pots of practice in each dish, and 150 gold. It has its own save, so the real game isn't touched.

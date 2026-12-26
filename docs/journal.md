@@ -286,6 +286,16 @@
 
 **Checked:** the full build and its 376 tests. On the virtual phone: all three missions and the guide.
 
+### The app icon and the opening screen
+
+**Decided by Wes:** the icon is a half-open round green door. The opening screen is homely, about gathering and cooking, with no ring. Rings were tried first.
+
+**Built:** the icon, a one-color version for themed icons, and the hearth that shows while the game starts. The robot icon is gone. `tools/icon.py` builds them all from the art in `design/pictures/icon`.
+
+**Chosen by Claude, for Wes to check:** which of PixelLab's four hearths opens the game.
+
+**Checked:** the full build. The release version was installed over 0.24 on the virtual phone (Android 16), and the icon and the opening hearth both showed. The one-color icon was only checked as a picture, not on a phone.
+
 ---
 
 ## Session 31 — 26 December 2026

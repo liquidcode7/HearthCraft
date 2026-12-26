@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- The app is always dark. The background shows for a moment while it starts. -->
+    <!-- The app is always dark. The background shows for a moment while it starts.
+         From Android 12 the hearth shows on it too. Without that line, the phone would show the app icon. -->
     <style name="Theme.HearthCraft" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/door</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/opening_hearth</item>
     </style>
 </resources>
