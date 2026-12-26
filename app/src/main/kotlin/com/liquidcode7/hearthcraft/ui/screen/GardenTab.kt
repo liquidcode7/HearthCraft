@@ -3,7 +3,9 @@ package com.liquidcode7.hearthcraft.ui.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -31,6 +33,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.PlantDetail
 @Composable
 fun GardenTab(
     garden: GardenDetail?,
+    backdrop: Backdrop,
     onPlant: (bedId: Int, ingredientId: String) -> Unit,
     onHarvest: (bedId: Int) -> Unit,
     onBuyBed: () -> Unit,
@@ -46,7 +49,8 @@ fun GardenTab(
         )
     }
 
-    ScrollingColumn {
+    ScrollingColumn(backdrop.scroll) {
+        Spacer(Modifier.height(backdrop.room))
         Text("Seeds and clippings", style = MaterialTheme.typography.titleSmall)
         SmallNote(garden.toGrow.joinToString(", ") { it.name }.ifEmpty { "None yet." })
         garden.beds.forEach { bed ->

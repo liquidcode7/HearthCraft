@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -213,9 +214,9 @@ private fun Pick(label: String, isPicked: Boolean, onPick: () -> Unit) {
 }
 
 @Composable
-internal fun ScrollingColumn(content: @Composable () -> Unit) {
+internal fun ScrollingColumn(scroll: ScrollState = rememberScrollState(), content: @Composable () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = SCREEN_EDGE, vertical = 12.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = SCREEN_EDGE, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) { content() }
 }
