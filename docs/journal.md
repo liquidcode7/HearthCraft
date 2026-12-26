@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the beautiful place's name, line and picture, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.12.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.13.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -125,7 +125,7 @@
 
 ### There and back again
 
-**Asked for by Wes:** Home's day-out card says "There in" for the next place and "Back again in" for home. Seen on the virtual phone for the whole trip.
+**Asked for by Wes:** Home's day-out card says "There: 0:12" for the next place and "Back again: 1:54" for home. Seen on the virtual phone.
 
 ### Pictures behind Cook and Garden
 
