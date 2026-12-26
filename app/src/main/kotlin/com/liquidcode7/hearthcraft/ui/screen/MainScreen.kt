@@ -31,7 +31,7 @@ fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel()) {
     val status by homeViewModel.status.collectAsState()
 
     // The tab each section is on. Kept here so Home's buttons can open a section at the right one.
-    var gatherTab by rememberSaveable { mutableIntStateOf(0) }
+    var mapTab by rememberSaveable { mutableIntStateOf(0) }
     var kitchenTab by rememberSaveable { mutableIntStateOf(0) }
     var companyTab by rememberSaveable { mutableIntStateOf(0) }
     // Goes up when the open section is tapped again, which builds it afresh from the top.
@@ -39,7 +39,7 @@ fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel()) {
 
     fun showTab(section: Section, tab: Int) {
         when (section) {
-            Section.GATHER  -> gatherTab = tab
+            Section.MAP     -> mapTab = tab
             Section.KITCHEN -> kitchenTab = tab
             Section.COMPANY -> companyTab = tab
             Section.HOME, Section.MISSIONS -> Unit
@@ -52,7 +52,11 @@ fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel()) {
         restoreState = true
     }
 
-    fun goTo(place: Place) {
+    // The ingredient they're out to find, when a button sent them to the map for it.
+    var wanted by rememberSaveable { mutableStateOf<String?>(null) }
+
+    fun goTo(place: Place, lookingFor: String? = null) {
+        wanted = lookingFor.takeIf { place == Place.MAP }
         showTab(place.section, place.tab)
         open(place.section)
     }
@@ -66,9 +70,13 @@ fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel()) {
         bottomBar = {
             BottomBar(open = openSection, isWaiting = status::isWaiting, ground = ground, onTap = { tapped ->
                 if (tapped == openSection) {
+                    wanted = null
                     showTab(tapped, 0)
                     restarts++
-                } else open(tapped)
+                } else {
+                    wanted = null
+                    open(tapped)
+                }
             })
         }
     ) { innerPadding ->
@@ -77,15 +85,15 @@ fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel()) {
             startDestination = Section.HOME.route,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(Section.HOME.route) { key(restarts) { HomeScreen(homeViewModel, onGoTo = ::goTo) } }
-            composable(Section.GATHER.route) { key(restarts) { GatheringScreen(gatherTab, onTab = { gatherTab = it }) } }
+            composable(Section.HOME.route) { key(restarts) { HomeScreen(homeViewModel, onGoTo = { goTo(it) }) } }
+            composable(Section.MAP.route) { key(restarts) { GatheringScreen(mapTab, onTab = { mapTab = it }, wanted = wanted, onSetOut = { wanted = null }, onGoTo = { goTo(it) }) } }
             composable(Section.KITCHEN.route) {
-                key(restarts) { KitchenSection(kitchenTab, onTab = { kitchenTab = it }, isGuestServable = status.pony.needsYou) }
+                key(restarts) { KitchenSection(kitchenTab, onTab = { kitchenTab = it }, isGuestServable = status.pony.needsYou, onFind = { place, id -> goTo(place, id) }) }
             }
             composable(Section.COMPANY.route) {
                 key(restarts) { CompanyScreen(companyTab, onTab = { companyTab = it }, canTreat = status.healing.needsYou) }
             }
-            composable(Section.MISSIONS.route) { key(restarts) { MissionsScreen(onDarkHour = { isDarkHour = it }) } }
+            composable(Section.MISSIONS.route) { key(restarts) { MissionsScreen(onDarkHour = { isDarkHour = it }, onCook = { goTo(Place.COOK) }) } }
         }
     }
 }

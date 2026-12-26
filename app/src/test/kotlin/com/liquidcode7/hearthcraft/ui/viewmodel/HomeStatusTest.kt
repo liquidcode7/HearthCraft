@@ -67,7 +67,7 @@ class HomeStatusTest {
     @Test
     fun `a fight takes the ring, and after that whatever finishes first`() {
         val pot = running(Place.COOK, endsAt = 500)
-        val trip = running(Place.GO_OUT, endsAt = 300)
+        val trip = running(Place.MAP, endsAt = 300)
         val fight = running(Place.MISSIONS, endsAt = 900)
         assertEquals(listOf(trip, pot), inOrder(listOf(pot, trip)))
         assertEquals(listOf(fight, trip, pot), inOrder(listOf(pot, trip, fight)))
@@ -80,8 +80,8 @@ class HomeStatusTest {
 
         val waiting = Notice("", needsYou = true)
         assertTrue(quiet.copy(pony = waiting).isWaiting(Section.KITCHEN))
-        assertTrue(quiet.copy(garden = waiting).isWaiting(Section.GATHER))
-        assertTrue(quiet.copy(isHaulWaiting = true).isWaiting(Section.GATHER))
+        assertTrue(quiet.copy(garden = waiting).isWaiting(Section.MAP))
+        assertTrue(quiet.copy(isHaulWaiting = true).isWaiting(Section.MAP))
         assertTrue(quiet.copy(healing = waiting).isWaiting(Section.COMPANY))
         assertTrue(quiet.copy(isReportWaiting = true).isWaiting(Section.MISSIONS))
         assertFalse(quiet.copy(pony = waiting).isWaiting(Section.HOME))

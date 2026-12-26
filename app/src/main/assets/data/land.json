@@ -4,6 +4,11 @@
     "Noon",
     "Evening"
   ],
+  "stays": [
+    "Morning",
+    "Half a day",
+    "All day"
+  ],
   "minutesPerStop": 10,
   "haul": 3,
   "surprises": 2,
@@ -45,7 +50,9 @@
         "Boar root under the oaks in the Chetwood, on the side away from the road.",
         "Go after rain. The tracks are fresh, and you can follow them in soft ground.",
         "Mushrooms come up where the leaves lie deepest. Leave the small ones."
-      ]
+      ],
+      "x": 0.64,
+      "y": 0.27
     },
     {
       "id": "hedgerows",
@@ -61,7 +68,9 @@
         "Apple trees have gone wild in the hedgerows below Bree-hill, thickest where the lane bends.",
         "Go in a dry spell. After rain the barley lies flat.",
         "Sage grows along the lane, grey and soft. Rub a leaf to be sure of it."
-      ]
+      ],
+      "x": 0.45,
+      "y": 0.715
     },
     {
       "id": "streams",
@@ -76,7 +85,9 @@
         "Trout lie in the shallows near Staddle, where the water runs quick.",
         "Best after rain, when the streams are full and the fish are feeding.",
         "Wild leeks grow in the wet ground along the bank."
-      ]
+      ],
+      "x": 0.655,
+      "y": 0.86
     },
     {
       "id": "south_slope",
@@ -92,7 +103,9 @@
         "Some sheep have gone wild on the south slope. Nobody claims them.",
         "Go in a dry spell, when they lie out on the warm rock.",
         "Caraway and rosemary grow between the stones."
-      ]
+      ],
+      "x": 0.19,
+      "y": 0.18
     },
     {
       "id": "old_camps",
@@ -108,7 +121,9 @@
         "Look in a frost, when little else is green and it can't hide.",
         "Thyme has crept over the old fire-rings.",
         "Two of athelas with honey make a poultice. It isn't for eating."
-      ]
+      ],
+      "x": 0.91,
+      "y": 0.59
     }
   ],
   "directions": [
@@ -124,7 +139,9 @@
       "finds": [
         "",
         "south_slope"
-      ]
+      ],
+      "x": 0.19,
+      "y": 0.18
     },
     {
       "id": "east",
@@ -138,7 +155,9 @@
       "finds": [
         "",
         "old_camps"
-      ]
+      ],
+      "x": 0.91,
+      "y": 0.59
     },
     {
       "id": "south",
@@ -151,7 +170,9 @@
       ],
       "finds": [
         "streams"
-      ]
+      ],
+      "x": 0.655,
+      "y": 0.86
     },
     {
       "id": "west",
@@ -165,7 +186,9 @@
       "finds": [
         "",
         "west_view"
-      ]
+      ],
+      "x": 0.12,
+      "y": 0.545
     }
   ],
   "sights": [
@@ -173,7 +196,18 @@
       "id": "west_view",
       "name": "A place worth the walk",
       "line": "",
-      "picture": "west_view"
+      "picture": "west_view",
+      "x": 0.12,
+      "y": 0.545
+    }
+  ],
+  "closed": [
+    {
+      "id": "barrow_downs",
+      "name": "The Barrow-downs",
+      "note": "Green mounds and standing stones. Bree-folk don't go there, and you can't go there yet.",
+      "x": 0.16,
+      "y": 0.8
     }
   ]
 }

@@ -58,7 +58,7 @@ class HomeViewModel @Inject constructor(
             fire1?.let { onTheFire("Fire 1", it) },
             fire2?.let { onTheFire("Fire 2", it) },
             // Once they're home it isn't running any more. Home says they're back instead.
-            outing?.takeIf { it.pendingResultJson == null }?.let { Running("Gathering", "Out gathering", it.startedAtMs, it.durationMs, Place.GO_OUT) },
+            outing?.takeIf { it.pendingResultJson == null }?.let { Running("Gathering", "Out gathering", it.startedAtMs, it.durationMs, Place.MAP) },
             remedy?.let { Running("Healing", dishName(it.recipeId), it.startedAtMs, it.durationMs, Place.HEALING) }
         ))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

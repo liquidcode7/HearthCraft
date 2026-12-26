@@ -11,7 +11,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.PantryViewModel
 
 /** Cooking, what's in store, and the guests who eat what's left. */
 @Composable
-fun KitchenSection(tab: Int, onTab: (Int) -> Unit, isGuestServable: Boolean, pantryViewModel: PantryViewModel = hiltViewModel()) {
+fun KitchenSection(tab: Int, onTab: (Int) -> Unit, isGuestServable: Boolean, onFind: (Place, String) -> Unit, pantryViewModel: PantryViewModel = hiltViewModel()) {
     val gold by pantryViewModel.money.collectAsState()
     TabbedSection(
         section = Section.KITCHEN, tab = tab, onTab = onTab,
@@ -25,7 +25,7 @@ fun KitchenSection(tab: Int, onTab: (Int) -> Unit, isGuestServable: Boolean, pan
         when (place) {
             Place.PANTRY -> PantryTab(pantryViewModel)
             Place.PONY   -> PonyTab(pantryViewModel)
-            else         -> CookTab()
+            else         -> CookTab(onFind)
         }
     }
 }

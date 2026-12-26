@@ -22,7 +22,7 @@ data class HomeStatus(
 ) {
     /** Whether the bar shows a dot on [section]. */
     fun isWaiting(section: Section): Boolean = when (section) {
-        Section.GATHER   -> isHaulWaiting || garden.needsYou
+        Section.MAP   -> isHaulWaiting || garden.needsYou
         Section.KITCHEN  -> pony.needsYou
         Section.HOME     -> false
         Section.COMPANY  -> healing.needsYou

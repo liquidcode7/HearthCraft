@@ -9,6 +9,7 @@ import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.Camp
 import com.liquidcode7.hearthcraft.data.model.Cooking
 import com.liquidcode7.hearthcraft.data.model.Recipe
+import com.liquidcode7.hearthcraft.data.model.countsFrom
 import com.liquidcode7.hearthcraft.data.model.cookPot
 import com.liquidcode7.hearthcraft.data.model.cookTimeMs
 import com.liquidcode7.hearthcraft.data.model.skill
@@ -82,6 +83,12 @@ class KitchenViewModel @Inject constructor(
     fun open(dish: Recipe) { choice.value = choice.value.copy(dishId = dish.id) }
     fun close() { choice.value = choice.value.copy(dishId = null) }
     fun chooseCare(withCare: Boolean) { choice.value = choice.value.copy(withCare = withCare) }
+
+    /** Where to go for anything the open dish is short of. */
+    val sources: StateFlow<Map<String, Source>> = combine(pot, player.observe()) { open, state ->
+        open?.entry?.lines.orEmpty().filter { !it.isEnough }
+            .associate { it.id to sourceOf(it.id, gameData.land, countsFrom(state?.explored.orEmpty())) }
+    }.keep(emptyMap())
 
     fun ingredientName(id: String): String = gameData.ingredients.find { it.id == id }?.name ?: id
     fun dishName(id: String): String = gameData.recipes.find { it.id == id }?.name ?: id

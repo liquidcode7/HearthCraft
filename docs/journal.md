@@ -8,12 +8,12 @@
 ## Current Status — 26 December 2026
 
 **Phase:** Wes's "what to build next" page, 25 December 2026 (`design/what-to-build-next.md`). It wins over the design doc and the roadmap where they disagree. Steps 1 to 3, fights, cooking and finding food, are built and waiting for Wes to play them. Then step 4, the Lone-lands. The new menus from the branch `gui-work` are merged in.
-**What the app does today:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Cooking a dish builds practice in that dish, which improves its odds of Fine, Superb and Pristine. Cooking with care takes longer and improves them more. There is no cooking level, no draughts, and ingredients have no quality. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. You plan a day of three stops. Each one gathers something you pick from a place you know, or explores a direction. New places are always in the same spots, and the field book has a map. Going for a plant gives a clipping by the third trip, and a garden bed grows it for good. Gold buys a second fire, garden beds and a proper kitchen. Somewhere beautiful gives the company new strength for one fight. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals until he's too weary. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. The database is at version 38, and old saves are wiped.
+**What the app does today:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Cooking a dish builds practice in that dish, which improves its odds of Fine, Superb and Pristine. Cooking with care takes longer and improves them more. There is no cooking level, no draughts, and ingredients have no quality. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. Bree-land is a map you tap. Known places show what grows there and let you gather for a morning, half a day or all day. Unknown ones are a "?" in the mist to explore. It's one place a trip, and new places are always in the same spots. Anything you can't do yet says what's missing, with a button to go and get it. Going for a plant gives a clipping by the third trip, and a garden bed grows it for good. Gold buys a second fire, garden beds and a proper kitchen. Somewhere beautiful gives the company new strength for one fight. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals until he's too weary. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. The database is at version 38, and old saves are wiped.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. The gathering level does nothing yet. Wes is working out what it should do. Ingredients still pile up late in Bree-land.
-**Waiting on Wes:** playing steps 1 to 3, what the gathering level does, the beautiful place's name, line and picture, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
+**Waiting on Wes:** playing steps 1 to 3, what the gathering level does, the beautiful place's name, line and picture, how the Houses of Healing work, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.5.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.6.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -66,6 +66,22 @@
 **Built:** new pictures for those four, made by script from the ones already there, so they aren't in Wes's PixelLab. The name sits at the left edge when the character is in the middle. Nothing about the fight changed.
 
 **Checked:** in a real fight on the virtual phone, in a throwaway copy where a Dark Hour is always answered. The lightning didn't come up in that fight.
+
+### The map of Bree-land
+
+**Decided by Wes:** exploring and gathering were muddled together, and nothing showed the next natural step. So the outdoors is now a map you tap, like the areas in LOTRO, with the Barrow-downs south-west of Bree. PixelLab draws it. This changes Wes's earlier rule that the Barrow-downs are never listed until they're found. The barrow itself is still secret.
+
+**Built:** the map, a panel for each place, mist that clears as places are found, one place a trip, and the "what's missing" buttons in the kitchen, garden and missions. The Gather section is now called Map. The numbers for a trip haven't changed.
+
+**Taken out:** the three-stop day planner and the Field book tab. What it said about each place is on that place's panel.
+
+**Chosen by Claude, for Wes to check:** the Barrow-downs are closed, with a line saying you can't go yet. Staying longer reaches the later weathers. Garden times are given in minutes outdoors. New words: the panels, the Barrow-downs line and the "what's missing" lines.
+
+**Still to settle:** the field book page about the old kings' blades (step 4) needs a new home.
+
+**Economy:** counting one trip a visit, the second fire comes around visit 14 instead of 9, and the Wolf-Master around 34 instead of 30. A player who makes two short trips in a visit will be quicker than that.
+
+**Checked:** the full build and its 342 tests. On the virtual phone: exploring south and north, coming home, the mist clearing, following a missing ingredient to the map, the mission's Cook button and the garden. The bare bed's Gather button wasn't seen, because it needs a second bed.
 
 ---
 

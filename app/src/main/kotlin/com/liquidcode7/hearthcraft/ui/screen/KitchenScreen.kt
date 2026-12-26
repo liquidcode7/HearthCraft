@@ -46,7 +46,7 @@ private const val SHORT_ALPHA = 0.55f   // dim enough to skip past, clear enough
 /** The book of dishes. Tapping one slides its panel up over the list. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CookTab(viewModel: KitchenViewModel = hiltViewModel()) {
+fun CookTab(onFind: (Place, String) -> Unit, viewModel: KitchenViewModel = hiltViewModel()) {
     val session0 by viewModel.session0.collectAsState()
     val session1 by viewModel.session1.collectAsState()
     val pot by viewModel.pot.collectAsState()
@@ -59,7 +59,7 @@ fun CookTab(viewModel: KitchenViewModel = hiltViewModel()) {
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = DoorRaised
         ) {
-            DishPanel(it, viewModel, hasFreeFire = session0 == null || (camp.hasSecondFire && session1 == null))
+            DishPanel(it, viewModel, onFind = { place, id -> viewModel.close(); onFind(place, id) }, hasFreeFire = session0 == null || (camp.hasSecondFire && session1 == null))
         }
     }
 }
@@ -144,7 +144,8 @@ private fun BookRow(entry: BookEntry, mostPractice: Int, ingredientName: (String
 
 /** One dish: what goes in, how to cook it, how it's likely to come out, then the button. */
 @Composable
-private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, hasFreeFire: Boolean) {
+private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place, String) -> Unit, hasFreeFire: Boolean) {
+    val sources by viewModel.sources.collectAsState()
     val entry = pot.entry
     val rules = viewModel.rules
     Column {
@@ -155,7 +156,10 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, hasFreeFire: B
             Text(entry.dish.description, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(16.dp))
             SectionTitle("What goes in")
-            entry.lines.forEach { PotLineRow(it, viewModel.ingredientName(it.id)) }
+            entry.lines.forEach { line ->
+                PotLineRow(line, viewModel.ingredientName(line.id))
+                sources[line.id]?.let { Missing(it.words, it.button, onGet = { onFind(it.place, line.id) }) }
+            }
             Spacer(Modifier.height(16.dp))
             SectionTitle("How will you cook it?")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

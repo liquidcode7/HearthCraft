@@ -23,13 +23,15 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.BedDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.GardenDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.PlantDetail
 
-/** The beds at home. They grow by the stops the player makes, not by the clock. */
+/** The beds at home. They grow by the time the player spends outdoors, not by the clock. */
 @Composable
 fun GardenTab(
     garden: GardenDetail?,
+    minutesPerStop: Int,
     onPlant: (bedId: Int, ingredientId: String) -> Unit,
     onHarvest: (bedId: Int) -> Unit,
-    onBuyBed: () -> Unit
+    onBuyBed: () -> Unit,
+    onGather: () -> Unit
 ) {
     if (garden == null) return
     var plantingBed by remember { mutableStateOf<BedDetail?>(null) }
@@ -42,9 +44,9 @@ fun GardenTab(
     }
 
     ScrollingColumn {
-        SmallNote("The garden grows while you're out. A bed gives ${garden.harvest} every ${stops(garden.stopsToGrow)}, for good.")
+        SmallNote("The garden grows while you're out. A bed gives ${garden.harvest} for every ${garden.stopsToGrow * minutesPerStop} minutes you spend outdoors, for good.")
         garden.beds.forEach { bed ->
-            BedCard(bed, canChange = garden.toGrow.any { it.ingredientId != bed.cropId }, onPlant = { plantingBed = bed }, onHarvest = { onHarvest(bed.id) })
+            BedCard(bed, minutesPerStop, canChange = garden.toGrow.any { it.ingredientId != bed.cropId }, onPlant = { plantingBed = bed }, onHarvest = { onHarvest(bed.id) }, onGather = onGather)
         }
         garden.bedPrice?.let { price ->
             SmallNote("You have ${garden.gold} gold.")
@@ -60,17 +62,18 @@ private fun SmallNote(text: String) {
 }
 
 @Composable
-private fun BedCard(bed: BedDetail, canChange: Boolean, onPlant: () -> Unit, onHarvest: () -> Unit) {
+private fun BedCard(bed: BedDetail, minutesPerStop: Int, canChange: Boolean, onPlant: () -> Unit, onHarvest: () -> Unit, onGather: () -> Unit) {
     Entry {
         Column(modifier = Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Bed ${bed.id + 1}", style = MaterialTheme.typography.titleSmall)
             if (bed.cropName == null) {
                 SmallNote("Bare earth.")
-                OutlinedButton(onClick = onPlant) { Text("Plant") }
+                if (canChange) OutlinedButton(onClick = onPlant) { Text("Plant") }
+                else Missing("Nothing to plant yet. Go for a plant a few times to get a clipping.", "Gather", onGather)
                 return@Column
             }
             Text(bed.cropName, style = MaterialTheme.typography.bodyMedium)
-            if (bed.stopsLeft > 0) SmallNote("Ready after ${stops(bed.stopsLeft)}.")
+            if (bed.stopsLeft > 0) SmallNote("Ready after ${bed.stopsLeft * minutesPerStop} more minutes outdoors.")
             else Button(onClick = onHarvest, modifier = Modifier.fillMaxWidth()) { Text("Harvest") }
             if (canChange) OutlinedButton(onClick = onPlant) { Text("Grow something else") }
         }
@@ -93,5 +96,3 @@ private fun PlantDialog(plants: List<PlantDetail>, onChoose: (String) -> Unit, o
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }
-
-private fun stops(count: Int): String = if (count == 1) "1 stop" else "$count stops"

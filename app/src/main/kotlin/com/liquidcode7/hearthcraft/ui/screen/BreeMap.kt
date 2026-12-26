@@ -1,0 +1,150 @@
+package com.liquidcode7.hearthcraft.ui.screen
+
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.Landscape
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.QuestionMark
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.liquidcode7.hearthcraft.R
+import com.liquidcode7.hearthcraft.ui.theme.Brass
+import com.liquidcode7.hearthcraft.ui.theme.Door
+import com.liquidcode7.hearthcraft.ui.theme.Milk
+import com.liquidcode7.hearthcraft.ui.theme.OnBrass
+import com.liquidcode7.hearthcraft.ui.theme.Sage
+import com.liquidcode7.hearthcraft.ui.viewmodel.ClosedSpot
+import com.liquidcode7.hearthcraft.ui.viewmodel.KnownSpot
+import com.liquidcode7.hearthcraft.ui.viewmodel.MapSpot
+import com.liquidcode7.hearthcraft.ui.viewmodel.MistySpot
+import com.liquidcode7.hearthcraft.ui.viewmodel.SightSpot
+
+private val Mist = Color(0xFFE9E2CC)
+private const val THIN_MIST = 0.55f     // once they've been partway in
+private const val FRAME = 0.03f         // the parchment edge, which the mist stays inside
+
+// One bank of mist: how far each puff sits from the middle, and how wide it is, as shares of the map's width.
+// Together they hide a whole place.
+private val PUFFS = listOf(
+    Triple(0f, 0f, 0.21f), Triple(-0.10f, 0.03f, 0.15f), Triple(0.10f, 0.04f, 0.16f),
+    Triple(-0.04f, -0.09f, 0.15f), Triple(0.07f, -0.07f, 0.14f), Triple(0f, 0.09f, 0.15f)
+)
+
+/** Bree-land, with everything on it that can be tapped. The mist is drawn over the picture, so finding a place uncovers it. */
+@Composable
+fun BreeMap(spots: List<MapSpot>, onOpen: (MapSpot) -> Unit) {
+    val picture = ImageBitmap.imageResource(R.drawable.bree_map)
+    Box(modifier = Modifier.fillMaxWidth().aspectRatio(picture.width.toFloat() / picture.height).clip(RoundedCornerShape(8.dp))) {
+        Image(picture, contentDescription = "Map of Bree-land", contentScale = ContentScale.FillBounds, filterQuality = FilterQuality.None, modifier = Modifier.fillMaxSize())
+        Canvas(Modifier.fillMaxSize()) {
+            val frame = FRAME * size.width
+            clipRect(frame, frame, size.width - frame, size.height - frame) {
+                spots.filterIsInstance<MistySpot>().forEach { spot ->
+                    val thick = if (spot.isPartway) THIN_MIST else 1f
+                    PUFFS.forEach { (dx, dy, reach) ->
+                        val center = Offset((spot.x + dx) * size.width, spot.y * size.height + dy * size.width)
+                        val radius = reach * size.width
+                        val fade = Brush.radialGradient(0f to Mist.copy(alpha = thick), 1f to Mist.copy(alpha = 0f), center = center, radius = radius)
+                        drawCircle(fade, radius, center)
+                    }
+                }
+            }
+        }
+        // Each mark is centered on its place, then nudged in if it would hang over the edge.
+        Layout(modifier = Modifier.fillMaxSize(), content = { spots.forEach { Mark(it, onOpen) } }) { marks, constraints ->
+            val placed = marks.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+            layout(constraints.maxWidth, constraints.maxHeight) {
+                placed.zip(spots).forEach { (mark, spot) ->
+                    val left = (spot.x * constraints.maxWidth).toInt() - mark.width / 2
+                    val top = (spot.y * constraints.maxHeight).toInt() - MARK_SIZE.roundToPx() / 2
+                    mark.place(
+                        left.coerceIn(0, (constraints.maxWidth - mark.width).coerceAtLeast(0)),
+                        top.coerceIn(0, (constraints.maxHeight - mark.height).coerceAtLeast(0))
+                    )
+                }
+            }
+        }
+    }
+}
+
+private val MARK_SIZE = 48.dp   // the least a thumb can hit reliably
+
+/** A round button, and its name once they know it. */
+@Composable
+private fun Mark(spot: MapSpot, onOpen: (MapSpot) -> Unit) {
+    val isMist = spot is MistySpot
+    Column(
+        modifier = Modifier.widthIn(max = 104.dp).clickable(role = Role.Button) { onOpen(spot) },
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(modifier = Modifier.size(MARK_SIZE), contentAlignment = Alignment.Center) {
+            if (spot.isWanted) Glow()
+            Box(
+                modifier = Modifier.size(32.dp).background(if (isMist) Brass else Door, CircleShape).border(2.dp, if (spot is ClosedSpot) Sage else if (isMist) OnBrass else Brass, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(iconFor(spot), contentDescription = if (isMist) "Explore: ${spot.name}" else null, tint = if (isMist) OnBrass else if (spot is ClosedSpot) Sage else Brass, modifier = Modifier.size(20.dp))
+            }
+        }
+        if (!isMist) Text(
+            spot.name, style = MaterialTheme.typography.labelSmall, color = Milk, textAlign = TextAlign.Center,
+            modifier = Modifier.background(Door.copy(alpha = 0.85f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp)
+        )
+    }
+}
+
+private fun iconFor(spot: MapSpot): ImageVector = when (spot) {
+    is KnownSpot  -> Icons.Filled.Eco
+    is MistySpot  -> Icons.Filled.QuestionMark
+    is SightSpot  -> Icons.Filled.Landscape
+    is ClosedSpot -> Icons.Filled.Lock
+}
+
+/** A slow pulse round the place that has what they came looking for. */
+@Composable
+private fun Glow() {
+    val pulse by rememberInfiniteTransition(label = "glow").animateFloat(
+        initialValue = 0.75f, targetValue = 1f, animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "glow"
+    )
+    Box(Modifier.size(MARK_SIZE).graphicsLayer { scaleX = pulse; scaleY = pulse; alpha = pulse }.background(Brass.copy(alpha = 0.45f), CircleShape).border(3.dp, Brass, CircleShape))
+}

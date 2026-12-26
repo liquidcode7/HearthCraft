@@ -72,7 +72,7 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit, bandViewModel:
             when (main?.place) {
                 null           -> "The hearth is quiet"
                 Place.MISSIONS -> "The band is away"
-                Place.GO_OUT   -> "Out in the wild"
+                Place.MAP      -> "Out in the wild"
                 else           -> "Something is on the fire"
             }
         )
@@ -83,7 +83,7 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit, bandViewModel:
                 pair.forEach { AlsoRunning(it, Modifier.weight(1f), onClick = { onGoTo(it.place) }) }
             }
         }
-        if (status.isHaulWaiting) SmallButton("Gathering", "Back", Modifier.fillMaxWidth(), onClick = { onGoTo(Place.GO_OUT) })
+        if (status.isHaulWaiting) SmallButton("Gathering", "Back", Modifier.fillMaxWidth(), onClick = { onGoTo(Place.MAP) })
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             BigButton(Icons.Filled.SportsBar, Place.PONY, status.pony, onGoTo, Modifier.weight(1f))
             BigButton(Icons.Filled.Yard, Place.GARDEN, status.garden, onGoTo, Modifier.weight(1f))
@@ -158,7 +158,7 @@ private fun BigButton(icon: ImageVector, place: Place, notice: Notice, onGoTo: (
 
 private fun colorOf(running: Running): Color = when (running.place) {
     Place.MISSIONS -> Danger
-    Place.GO_OUT   -> Good
+    Place.MAP      -> Good
     else           -> Brass
 }
 

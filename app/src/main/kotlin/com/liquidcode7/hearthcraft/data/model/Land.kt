@@ -7,7 +7,8 @@ import kotlin.random.Random
 /** Everything about going out to gather and explore, from land.json. */
 @Serializable
 data class Land(
-    val partsOfDay: List<String>,   // the player can make one stop in each
+    val partsOfDay: List<String>,   // each has its own weather, and staying through one counts as a stop
+    val stays: List<String>,        // what to call staying for one part of the day, two, and so on
     val minutesPerStop: Int,
     val haul: Int,                  // how many of the thing they went for, or how many things exploring turns up
     val surprises: Int,             // other things a stop brings home besides
@@ -18,7 +19,8 @@ data class Land(
     val startingPlaces: List<String>,
     val places: List<Place>,
     val directions: List<Direction>,
-    val sights: List<Sight>
+    val sights: List<Sight>,
+    val closed: List<ClosedPlace>
 )
 
 /** A way to explore. Its finds always come in the same order, one a trip, and never by luck. */
@@ -28,12 +30,18 @@ data class Direction(
     val name: String,
     val note: String,
     val brings: List<String>,       // what turns up along the way, so nobody comes home empty
-    val finds: List<String>         // a place's id, a sight's id, or empty for a trip that only gets further out
+    val finds: List<String>,        // a place's id, a sight's id, or empty for a trip that only gets further out
+    val x: Float,                   // where it is on the map, from 0 at the left to 1 at the right
+    val y: Float                    // and from 0 at the top to 1 at the bottom
 )
 
 /** Somewhere beautiful. It holds nothing to take, and gives the company new strength. Wes writes the line. */
 @Serializable
-data class Sight(val id: String, val name: String, val line: String, val picture: String)
+data class Sight(val id: String, val name: String, val line: String, val picture: String, val x: Float, val y: Float)
+
+/** Somewhere drawn on the map that nobody can go yet. */
+@Serializable
+data class ClosedPlace(val id: String, val name: String, val note: String, val x: Float, val y: Float)
 
 @Serializable
 data class Weather(val id: String, val name: String, val note: String)
@@ -45,7 +53,9 @@ data class Place(
     val note: String,
     val ingredientIds: List<String>,    // everything that grows or lives here
     val bestWeather: String,
-    val lines: List<String>         // what the field book learns here, one line a trip
+    val lines: List<String>,        // what the player learns here, one line a trip
+    val x: Float,
+    val y: Float
 )
 
 /** One stop in a day out: a place and what they went there for, or a direction to explore. */

@@ -60,10 +60,13 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.platesLeftFor
 import kotlinx.coroutines.delay
 
+private const val NOBODY_FED = "Nobody has a meal. They'll go hungry."
+
 /** The fight under way, or the report from the last one, or the choice of the next. */
 @Composable
 fun MissionsScreen(
     onDarkHour: (Boolean) -> Unit = {},
+    onCook: () -> Unit = {},
     bandViewModel: BandViewModel = hiltViewModel(),
     inventoryViewModel: InventoryViewModel = hiltViewModel()
 ) {
@@ -140,7 +143,7 @@ fun MissionsScreen(
                 onDismiss = { bandViewModel.dismissCombatReport() }
             )
         }
-        else -> ChooseMission(encounters.filter { it.isUnlocked }, members, bandViewModel, inventoryViewModel)
+        else -> ChooseMission(encounters.filter { it.isUnlocked }, members, bandViewModel, inventoryViewModel, onCook)
     }
 }
 
@@ -151,7 +154,8 @@ private fun ChooseMission(
     fights: List<EncounterDetail>,      // only the ones that are open
     members: List<BandMemberWithState>,
     bandViewModel: BandViewModel,
-    inventoryViewModel: InventoryViewModel
+    inventoryViewModel: InventoryViewModel,
+    onCook: () -> Unit
 ) {
     val selected by bandViewModel.selectedEncounter.collectAsState()
 
@@ -171,14 +175,16 @@ private fun ChooseMission(
             containerColor = DoorRaised,
             dragHandle = null       // the fight's color goes right to the top instead. It still drags closed.
         ) {
-            MissionPanel(fight, members, bandViewModel, inventoryViewModel)
+            MissionPanel(fight, members, bandViewModel, inventoryViewModel, onCook = { bandViewModel.selectEncounter(null); onCook() })
         }
     }
 }
 
 /** What they're up against, then the four and their plates. The button stays put while the rest scrolls. */
 @Composable
-private fun MissionPanel(fight: EncounterDetail, members: List<BandMemberWithState>, bandViewModel: BandViewModel, inventoryViewModel: InventoryViewModel) {
+private fun MissionPanel(
+    fight: EncounterDetail, members: List<BandMemberWithState>, bandViewModel: BandViewModel, inventoryViewModel: InventoryViewModel, onCook: () -> Unit
+) {
     val memberFood by bandViewModel.memberFood.collectAsState()
     val pantry by inventoryViewModel.preparedFood.collectAsState()
     val chance by bandViewModel.chance.collectAsState()
@@ -202,7 +208,11 @@ private fun MissionPanel(fight: EncounterDetail, members: List<BandMemberWithSta
                 }
             }
         }
-        SendBar(members, isAnyoneFed = memberFood.values.any { it != null }, chance, readiness, onSend = { bandViewModel.sendOnEncounter() })
+        SendBar(
+            members, isAnyoneFed = memberFood.values.any { it != null }, chance, readiness,
+            onCook = if (pantry.none { it.quantity > 0 }) onCook else null,
+            onSend = { bandViewModel.sendOnEncounter() }
+        )
     }
 }
 
@@ -246,12 +256,20 @@ private fun PlateChoices(choices: List<PreparedFoodDetail>, isHolding: Boolean, 
 }
 
 @Composable
-private fun SendBar(members: List<BandMemberWithState>, isAnyoneFed: Boolean, chance: Chance?, readiness: String?, onSend: () -> Unit) {
+private fun SendBar(
+    members: List<BandMemberWithState>, isAnyoneFed: Boolean, chance: Chance?, readiness: String?,
+    onCook: (() -> Unit)?,      // null while there are meals to hand out
+    onSend: () -> Unit
+) {
     val going = members.count { it.isFit }
     Column(modifier = Modifier.padding(horizontal = SCREEN_EDGE, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(readiness ?: "Weighing it up…", style = MaterialTheme.typography.labelLarge, color = chance?.let(::colorOf) ?: Milk)
-        val warning = shortHandedWarning(members) ?: if (isAnyoneFed) null else "Nobody has a meal. They'll go hungry."
+        val warning = shortHandedWarning(members)
         if (warning != null) Text(warning, style = MaterialTheme.typography.bodySmall, color = Danger)
+        if (!isAnyoneFed) {
+            if (onCook != null) Missing(NOBODY_FED, "Cook", onCook)
+            else if (warning == null) Text(NOBODY_FED, style = MaterialTheme.typography.bodySmall, color = Danger)
+        }
         Button(onClick = onSend, enabled = going > 0, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Text(if (going < members.count { it.isAlive }) "Send them short-handed" else "Send them out")
         }

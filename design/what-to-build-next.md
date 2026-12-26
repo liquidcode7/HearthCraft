@@ -63,7 +63,7 @@ If this can't be reached by changing the fight's numbers and timing, stop and te
 - **Gather [Wes]:** go straight to a place you've found. You always get what you went for, plus a few surprises. Meat is always hunted.
 - **Garden [Wes]:** grows a lot of exactly what you want. It takes a clipping, a bed and gold, all paid once.
 - Gathering the same plant gives a clipping by the third trip at the latest. [Rec]
-- All three use the day planner that's already built. [Rec]
+- You go from a map of Bree-land, one place a trip. [Wes, 26 December. It replaced the day planner.]
 
 **The camp**
 
@@ -75,7 +75,7 @@ If this can't be reached by changing the fight's numbers and timing, stop and te
 
 - One or two in each zone, always in the same spot. One pixel picture and one line that Wes writes. No loot, XP or gold. [Rec]
 - In their next fight, if a Dark Hour comes, someone is sure to answer it. Once for each place. [Rec]
-- The picture stays in the field book. [Rec]
+- The picture stays on the map. [Rec]
 
 ## 4. The Lone-lands
 
@@ -99,7 +99,7 @@ If this can't be reached by changing the fight's numbers and timing, stop and te
 **The secret of the barrow**
 
 - After a loss to the wraith, the field book gets a page saying blades that could hurt it lie buried with old kings in the downs west of Bree. No marker and no new mission. [Rec]
-- **The player works out to go back and explore west. The Barrow-downs are never on a list until they're found [Wes].**
+- **The player works out to go back and explore west. The Barrow-downs are never on a list until they're found [Wes].** Changed by Wes on 26 December: the Barrow-downs show on the map from the start, closed. The barrow itself is still a secret to find.
 - Players can find the barrow early. It's very hard without warmth, but not locked. [Rec]
 - Beating the Barrow-wight always gives the blade the first time. The page gets plainer after each loss to the wraith. [Rec]
 

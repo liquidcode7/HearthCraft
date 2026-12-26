@@ -90,7 +90,7 @@ Rewritten 25 December 2026 from `docs/redesign.md`. The design it replaced is in
 | Provisioner | The player (DECIDED) | Hobbit. Never fights |
 
 - No racial stats or bonuses. A character's people shows in who they are, how they talk and what they like to eat.
-- The field book (section 8) is Cael's journal, shared with the player.
+- What the player learns about each place (section 8) is from Cael's journal, shared with them.
 
 ### Choosing the Fighter
 
@@ -510,39 +510,42 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 
 **[DECIDED]**
 - The challenge of cooking is in finding the ingredients: knowing the right place to look. Cooking itself is the reward, with no minigame.
-- A field book fills in as the player learns the land.
+- What the player learns about the land is written down for them, place by place.
 - The player should never have to wait for rain, or repeat a trip because it came up short.
 - Hard-to-find plants can eventually be grown at home, but unlocking that takes real effort.
 
 **[PROPOSED]** Going out:
-- **Plan your day.** The player sees the weather for morning, noon and evening, and picks a place for each, not an ingredient. Any of them can be skipped. One day out at a time. (Agreed with Wes after looking at Idle Fantasy, which queues three trips so you can leave it alone.)
-- A stop takes 10 minutes, so a full day is 30.
-- **Gather (Wes):** pick a place and one thing to go for. You always get 3 of it, plus 2 surprises from the same place. In its best weather there's 1 more surprise.
-- **Explore (Wes):** pick a direction. New places are always in the same spots, never luck. Every trip also brings home 3 things from along the way, so nobody comes home empty.
-- **Weather moves when the player does.** Coming home starts a new day with a new forecast. It never changes by the clock. Some place is always at its best, so there's always a good stop to make.
+- **The map (Wes, 26 December 2026).** Bree-land is a picture the player taps. Known places are marked, and unknown ones are a "?" in the mist. Tapping one opens its panel. Finding a place clears its mist. It replaces planning a day of three stops, because Wes felt exploring and gathering were muddled together.
+- **One place a trip.** Stay for the morning (10 minutes), half a day (20) or all day (30). Each part of the day has its own weather, so staying longer reaches the later ones. Each part counts as one trip for clippings and for what's learned.
+- A direction that takes two trips has thinner mist after the first.
+- **The Barrow-downs are on the map from the start, south-west of Bree (Wes).** They have a name and a lock, and nobody can go there yet. The barrow inside them stays secret.
+- **Anything you can't do yet says what's missing, with a button to go and get it (Wes).** A dish says where its ingredient grows. If nobody's found it, the button opens the map with the mist glowing. A mission says when nobody has a meal. A bare bed says how to get a clipping. It never says which meal a fight needs.
+- **Gather (Wes):** pick a place and one thing to go for. Each part of the day always gives 3 of it, plus 2 surprises from the same place. In its best weather there's 1 more surprise.
+- **Explore (Wes):** pick a "?". It takes 10 minutes. New places are always in the same spots, never luck. Every trip also brings home 3 things from along the way, so nobody comes home empty.
+- **Weather moves when the player does.** Coming home starts a new day with a new forecast. It never changes by the clock. Some place is always at its best, so there's always a good trip to make.
 - A place doesn't say what weather it likes until your second trip, or your first visit at its best.
 - **The gathering level stays (Wes, 26 December 2026), and what it does isn't decided.** It earns XP and has no effect. Wes is working it out.
 
 ### Beautiful places
 
 **[PROPOSED, except where marked]** Once in a while, exploring finds somewhere strikingly beautiful, and it gives the company new strength to go on (DECIDED).
-- One in Bree-land. It has a picture and a line that Wes writes, and no loot, XP or gold. The picture stays in the field book.
+- One in Bree-land. It has a picture and a line that Wes writes, and no loot, XP or gold. It stays on the map, and tapping it shows the picture.
 - In their next fight, the first Dark Hour is sure to be answered. It's spent on that fight even if no Dark Hour comes. The mission says they have it.
 - Still a stand-in: the picture, and the name "A place worth the walk". The line is empty.
 
-### The field book
+### What you learn about a place
 
 **[PROPOSED]**
-- One page per place. Each trip adds a line: what grows there, what weather it likes, what to look for.
-- It opens with a map: Bree in the middle, what's been found each way, and whether there's more.
+- It's on the place's own panel on the map. Each trip adds a line: what grows there, what weather it likes, what to look for.
+- There's no separate field book any more. Step 4's page about the old kings' blades will need a home.
 
 ### The garden
 
 **[PROPOSED, except where marked]**
 - It starts with one bed, planted with taters.
-- **It grows by the stops the player makes, not by the clock.** So going out is what feeds the garden, and it can never replace gathering.
-- **It takes a clipping, a bed and gold, all paid once (DECIDED).** After that the bed gives 5 every 2 stops for good.
-- **Clippings:** each trip for a plant has a 1 in 3 chance of one, and the third trip always gives it. One is enough to grow that plant in any bed.
+- **It grows by the time the player spends outdoors, not by the clock.** So going out is what feeds the garden, and it can never replace gathering.
+- **It takes a clipping, a bed and gold, all paid once (DECIDED).** After that the bed gives 5 for every 20 minutes outdoors, for good.
+- **Clippings:** each part of a day spent going for a plant has a 1 in 3 chance of one, and the third always gives it. One is enough to grow that plant in any bed.
 - Changing what a bed grows is free, and starts the new crop from nothing.
 - Three beds at most in this version, so the player chooses what's worth growing.
 - The garden pays no gathering XP. That comes from going out.

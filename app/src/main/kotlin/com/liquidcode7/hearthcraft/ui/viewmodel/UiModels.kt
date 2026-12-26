@@ -89,46 +89,6 @@ data class PlantDetail(val ingredientId: String, val name: String)
 /** Something a place has that the player can go for. */
 data class TargetDetail(val ingredientId: String, val name: String)
 
-/** A place the player knows, showing only what they've learned about its weather. */
-data class PlaceDetail(
-    val placeId: String,
-    val name: String,
-    val note: String,
-    val targets: List<TargetDetail>,
-    val bestWeatherName: String?,       // null until they've learned it
-    val isAtItsBest: Boolean            // only true once they know its weather
-)
-
-/** A way to explore. */
-data class DirectionDetail(val id: String, val name: String, val note: String)
-
-/** What the player means to do with one part of the day. */
-data class StopPlan(val placeId: String, val goingFor: String = "")
-
-/** Morning, noon or evening: its weather, where the player could go, and what they've picked. */
-data class PartOfDayDetail(
-    val name: String,
-    val weatherName: String,
-    val weatherNote: String,
-    val places: List<PlaceDetail>,
-    val directions: List<DirectionDetail>,  // only the ones with something left to find
-    val chosenName: String?,
-    val chosenNote: String
-)
-
-/** One page of the field book. */
-data class FieldPageDetail(
-    val placeName: String,
-    val finds: String,
-    val lines: List<String>,
-    val linesLeft: Int
-)
-
-/** One way out from Bree on the map. */
-data class MapSide(val id: String, val found: List<String>, val hasMore: Boolean)
-
-data class MapDetail(val roundBree: List<String>, val sides: List<MapSide>)
-
 data class HarvestReadout(
     val items: List<com.liquidcode7.hearthcraft.data.model.HarvestItem>,
     val baseXp: Int,
