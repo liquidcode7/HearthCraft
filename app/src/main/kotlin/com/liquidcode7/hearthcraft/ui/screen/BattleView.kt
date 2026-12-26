@@ -40,6 +40,7 @@ import com.liquidcode7.hearthcraft.engine.perSecond
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
 import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
+import com.liquidcode7.hearthcraft.ui.theme.FateRed
 import com.liquidcode7.hearthcraft.ui.theme.HealthBad
 import com.liquidcode7.hearthcraft.ui.theme.HealthGood
 import com.liquidcode7.hearthcraft.ui.theme.HealthLow
@@ -51,10 +52,13 @@ import com.liquidcode7.hearthcraft.ui.theme.Sure
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import kotlinx.serialization.json.Json
 
+// A fight recorded by an older version can have things in it that are gone now.
+private val recordingJson = Json { ignoreUnknownKeys = true }
+
 /** The fight, second by second. Empty if there's no recording that can be read. */
 internal fun recordingOf(ticks: EncounterTicks?): List<TickSnapshot> =
     ticks?.ticksJson?.let { json ->
-        try { Json.decodeFromString<List<TickSnapshot>>(json) } catch (_: Exception) { null }
+        try { recordingJson.decodeFromString<List<TickSnapshot>>(json) } catch (_: Exception) { null }
     }.orEmpty()
 
 /** A fight as it happens, or as it happened. Everything on it comes from the saved snapshots. */
@@ -87,6 +91,9 @@ internal fun BattleView(
     val scene = sceneAt(snapshots, tick, hasBow)
     val damageTick = tickBeforeBlowLands(tick, scene)
 
+    val nameOf = { id: String -> firstName(members.find { it.memberId == id }?.name ?: id) }
+    val fate = fateAt(snapshots, tick)
+
     LaunchedEffect(snapshot?.darkHour) { onDarkHour(snapshot?.darkHour == true) }
     DisposableEffect(Unit) { onDispose { onDarkHour(false) } }
 
@@ -107,7 +114,8 @@ internal fun BattleView(
             snapshot, inspirationName, scene,
             sceneStartedAtMs = startedAtMs + (scene?.startsAt ?: 0) * durationMs / ticks.totalTicks,
             isBlowOnItsWay = damageTick != tick,
-            chargeLine = chargeLine.takeIf { isCharging(tick, stage?.chargeAtSec ?: 0) }
+            chargeLine = chargeLine.takeIf { isCharging(tick, stage?.chargeAtSec ?: 0) },
+            fateCall = fate?.let { fateCall(it, nameOf(it.memberId)) }
         )
 
         val fighting = members.filter { it.memberId in snapshot.memberHp }    // anyone wounded stayed home
@@ -122,15 +130,15 @@ internal fun BattleView(
             Text("${it.name} is down, and the others are losing heart.", style = MaterialTheme.typography.bodyMedium, color = Danger)
         }
 
-        val nameOf = { id: String -> firstName(members.find { it.memberId == id }?.name ?: id) }
         val colorOf = { id: String -> roleColor(members.find { it.memberId == id }?.role.orEmpty()) }
         Meter(
             title = "Damage",
             lines = meterLines(snapshots[damageTick].cumDamage) { id -> perSecond(snapshots, damageTick) { it.cumDamage[id] ?: 0f } },
             nameOf = nameOf, colorOf = colorOf,
             note = "best ${readable(bestSoFar[damageTick])}",
-            surging = snapshot.streakActive
+            surging = setOfNotNull(fate?.memberId)
         )
+        FateBar(snapshots[damageTick].fateDamage, snapshots[damageTick].cumDamage.values.maxOrNull() ?: 0f)
         Meter(
             title = "Healing",
             lines = meterLines(snapshot.cumHeal) { id -> perSecond(snapshots, tick) { it.cumHeal[id] ?: 0f } },
@@ -156,12 +164,13 @@ private val MOMENT_HEIGHT = 62.dp    // tall enough for the little characters
 
 /** What just happened, in big letters. It keeps its room when nothing has, so the bars below don't jump. */
 @Composable
-private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String, scene: Scene?, sceneStartedAtMs: Long, isBlowOnItsWay: Boolean, chargeLine: String?) {
+private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String, scene: Scene?, sceneStartedAtMs: Long, isBlowOnItsWay: Boolean, chargeLine: String?, fateCall: String?) {
     val (text, color) = when {
         chargeLine != null && scene == null -> chargeLine to Danger
         snapshot.critical > 0f -> "Critical ${readable(snapshot.critical)}" to Sure
         scene != null -> inspirationName(scene.what.id).takeIf { !isBlowOnItsWay } to Brass
         snapshot.darkHour -> "Dark Hour" to Danger
+        fateCall != null -> fateCall to FateRed
         else -> null to Sage
     }
     Box(modifier = Modifier.fillMaxWidth().height(MOMENT_HEIGHT), contentAlignment = Alignment.CenterStart) {
@@ -169,7 +178,8 @@ private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String, 
         when {
             text == null && scene == null ->
                 Text("${minutesAndSeconds(snapshot.tick)} into the fight", style = MaterialTheme.typography.bodyMedium, color = color)
-            text != null && scene == null -> Text(text, style = MaterialTheme.typography.headlineMedium, color = color, maxLines = 1)
+            // Fate has more to say than the others, so it's smaller to fit on the line.
+            text != null && scene == null -> Text(text, style = if (text == fateCall) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium, color = color, maxLines = 1)
             text != null && scene != null -> Row(modifier = Modifier.fillMaxWidth()) {
                 if (scene.clip.wordsStart > 0f) Spacer(Modifier.weight(scene.clip.wordsStart))    // a weight can't be 0
                 // Long names take two lines, so they don't cover the picture.
@@ -193,7 +203,6 @@ private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxH
     val state = listOfNotNull(
         "Down".takeIf { isDown },
         "Healing".takeIf { !isDown && member.memberId in snapshot.hotTargets },
-        "Streak".takeIf { member.memberId in snapshot.streakActive },
         "Cold".takeIf { isCold },
         "$wounds wound${if (wounds == 1) "" else "s"}".takeIf { wounds > 0 }
     ).joinToString(", ")

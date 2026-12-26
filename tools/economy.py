@@ -53,7 +53,7 @@ WOUND_MINUTES = 18
 # Chances to win, from Common to Pristine, by level. They come from `tools/sim.sh grid` on
 # 26 December 2026: the plan that beats 9 in 10 others. Past the last level, use the last.
 WIN_CHANCE = {
-    "greycloaks_neekerbreekers": {1: (50, 56, 69, 75), 2: (50, 62, 69, 88)},
+    "greycloaks_neekerbreekers": {1: (88, 95, 100, 100), 2: (98, 100, 100, 100)},
     "greycloaks_wolves": {3: (38, 50, 69, 81), 4: (50, 56, 81, 88), 5: (69, 81, 94, 98), 6: (88, 94, 98, 98)},
     "greycloaks_wolf_master": {7: (38, 44, 50, 56), 8: (50, 56, 60, 65), 9: (62, 69, 75, 86), 10: (81, 86, 88, 92)},
 }

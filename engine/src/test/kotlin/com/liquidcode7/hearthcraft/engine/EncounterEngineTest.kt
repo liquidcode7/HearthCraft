@@ -173,7 +173,7 @@ class EncounterEngineTest {
 
     @Test
     fun `high fate band wins more often than low fate band on same encounter`() {
-        // Close enough that a few more streaks decide it.
+        // Close enough that a bit more luck decides it.
         val midStage = stage(resolve = 24000, drain = 1f, spike = 45f, spikeIv = 12)
         // Low fate: all members fate=2
         val lowFate = party().map { it.copy(fate = 2f) }

@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -28,5 +29,8 @@ data class CombatReport(
     val foundCutting: Boolean = false,
     val foundRelicId: String = "",  // a relic they'll bring home, settled the same way
     val grimoireIdsGrantedJson: String = "", // comma-separated, usually empty
-    val xpGranted: Int = 0
+    val xpGranted: Int = 0,
+    @ColumnInfo(defaultValue = "0") val fateDamage: Float = 0f,  // how much of the damage came from Fate
+    @ColumnInfo(defaultValue = "0") val fateHits: Int = 0,       // how often it struck, healing included
+    @ColumnInfo(defaultValue = "0") val fateBestRun: Int = 0     // the most anyone had in a row
 )

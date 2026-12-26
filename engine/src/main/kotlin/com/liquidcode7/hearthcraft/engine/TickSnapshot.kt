@@ -14,7 +14,8 @@ data class TickSnapshot(
     val cumHeal: Map<String, Float> = emptyMap(),     // memberId → cumulative healing delivered as of this tick (Keeper and/or Captain, non-zero)
     val wounds: Map<String, Int> = emptyMap(),        // memberId → times knocked down so far, only those who have been
     val light: Float = 0f,                    // how much of the Keeper's light is left, 0 to 1
-    val streakActive: Set<String> = emptySet(),       // member ids currently inside a streak (1.5x DPS/heal) window
+    val fateHits: List<FateHit> = emptyList(),        // what Fate did this second
+    val fateDamage: Float = 0f,                       // and all the damage it has done so far
     val hotTargets: Set<String> = emptySet(),         // member ids currently receiving a Keeper heal-over-time, and/or briefly flashing after Captain's instant burst heal
     val keeperHealing: Boolean = false,               // true if the Keeper's last-resolved action this tick was healing, not DPS
     val darkHour: Boolean = false,                    // true for a moment as each Dark Hour comes
@@ -22,13 +23,17 @@ data class TickSnapshot(
     val critical: Float = 0f                          // how hard this tick's lightning struck, if it was a critical
 )
 
+/** One moment of luck. [inARow] is how many they've had without their luck running out, this one included. */
+@Serializable
+data class FateHit(val memberId: String, val amount: Float, val isHealing: Boolean, val inARow: Int)
+
 /** How many seconds of the fight go by in each real second, so a typical fight takes three to five minutes. */
 const val FIGHT_SPEED = 3
 
 /** How long a stretch of the fight takes to watch. */
 fun watchingMs(fightSeconds: Int): Long = fightSeconds * 1000L / FIGHT_SPEED
 
-// Long enough to smooth out single blows, short enough to show a streak.
+// Long enough to smooth out single blows, short enough to show a big hit.
 private const val METER_WINDOW_TICKS = 15
 
 /** What the meter reads at [tick]: how much [total] has grown lately, for each real second. */

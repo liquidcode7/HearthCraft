@@ -138,11 +138,13 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 
 **Numbers in the game now** (first guesses, set in Phase 4): 5 Might takes about 8% off a hit. 5 Agility avoids about 1 hit in 7. Both keep growing but slow down as they rise. Each Fighter's damage comes only from their own stat. Mira's base health is 24 and everyone else's is 30, before Vitality adds to it.
 
-### Fate and streaks
+### Fate
 
 **[PROPOSED]** Kept from the old design:
 - **No Fate food, ever.** Fate only grows with levels.
-- Fate decides how often a member goes on a **streak**: 5 seconds where everything they do is 1.5 times as strong, then at least 20 seconds before another can start. It works the same for every role.
+- **Fate strikes (Wes, 26 December 2026).** Now and then, what someone does in one second is five times as strong, whether that's a hit or a heal. For the next 20 seconds another is 8 times likelier. Nearly half of them lead to another. It works the same for every role, and a lucky heal doesn't tire the Keeper any more than an ordinary one.
+- **Five in a row at most (Wes).** Then their luck starts over, so nobody runs away with a fight.
+- **The player sees it (Wes).** The fight calls it out in red, with how many in a row. A red bar shows the damage that came from Fate, during the fight and in the report.
 - Fate no longer affects inspirations.
 
 ### Growing
@@ -260,7 +262,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 
 | Fight | Right plan | Stew for everyone | Watch time |
 |---|---|---|---|
-| Neekerbreekers: Vitality, with Will for the Captain | about 75% | about 69% | 5 minutes at most |
+| Neekerbreekers: Vitality, with Will for the Captain | nearly always | nearly always | 5 minutes at most |
 | Wolves: a mix of damage, stew for the Keeper, Will for the Captain | about 73% | about 21% | 4 minutes, and never more than 4m 50s |
 | Wolf-Master: stew for the Warden, damage from the Fighter, Will for the Keeper and Captain | about 80% | about 28% | 4 minutes |
 | Barrow-wight: damage, everyone with Fine Warmth | about 67% | about 20% | 4 to 5 minutes |
@@ -270,11 +272,12 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
   - The Warden needs stew here, which Wes is fine with. Without it they win about 1 time in 4.
   - The others have a choice. Might for the Captain wins about 75%, stew for the Keeper about 69%, and stew for the Fighter about 58%.
   - Damage for everyone wins about 26%. Everyone eating to last wins about 43%.
-- Damage for everyone wins about 24% against the Neekerbreekers and about 60% against the Wolves.
-- The right plan with Pristine food wins about 98% or more in all four. With Crude it wins 26 to 39%, and with no food 1 to 3%.
-- One level is worth about 15 to 20 points near an even fight, and two or three levels are worth about as much as going from Fine to Pristine. With no food, a band five levels over still wins only about 7% against the Neekerbreekers, 19% against the Wolves and 10 to 15% against the two bosses.
-- If the Captain goes down for long, the band still wins less than 30% of the time with Fine food. The Wolf-Master is kinder: about 41% when he's down more than 7 seconds as the player watches it, and about 13% when it's close to a minute (Wes is fine with this, 25 December 2026).
-- Going without him from the start is nearly always a loss: about 2% against the Neekerbreekers at level 1, and at best about 1 in 4 there with a level 10 band and Pristine food.
+- **The Neekerbreekers are gentle (Wes, 26 December 2026).** They're only bugs, and it's the first fight. About 1 fight in 5 reaches a Dark Hour with the right meals, down from nearly all of them.
+- Damage for everyone wins about 41% against the Neekerbreekers and about 60% against the Wolves.
+- The right plan with Pristine food wins about 98% or more in all four. With Crude it wins 26 to 39%, and with no food 1 to 3%. The Neekerbreekers are easier: about 98% with Crude and 9% with no food.
+- One level is worth about 15 to 20 points near an even fight, and two or three levels are worth about as much as going from Fine to Pristine. With no food, a band five levels over still wins only 19% against the Wolves and 10 to 15% against the two bosses. Against the Neekerbreekers it wins about 69%.
+- If the Captain goes down for long, the band still wins only about 1 time in 3 with Fine food: 31% against the Wolves and 35% against the Barrow-wight (Wes is fine with both, 26 December 2026). The Neekerbreekers and the Wolf-Master are kinder. Against him it's about 47% when he's down more than 7 seconds as the player watches it, and about 13% when it's close to a minute (Wes is fine with this, 25 December 2026).
+- Going without him from the start is nearly always a loss: about 3% against the Neekerbreekers at level 1, and at best about 45% there with a level 10 band and Pristine food.
 - The Barrow-wight without Warmth: about 3% with Fine food, and 9% with Pristine. With only two people warmed, 13 to 24%, depending on who.
 
 ### Win-rate targets

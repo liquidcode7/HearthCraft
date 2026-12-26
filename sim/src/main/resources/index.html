@@ -311,7 +311,7 @@ function drawTick() {
     $('bar_' + id).style.width = 100 * hp / max + '%';
     const wounds = replay.wounds[id];
     $('status_' + id).textContent = over ? `${wounds} wound${wounds === 1 ? '' : 's'}` : down ? 'Down' :
-      [t.streakActive.includes(id) && 'On a streak', t.hotTargets.includes(id) && 'Being healed',
+      [t.fateHits.some(h => h.memberId === id) && 'Struck by Fate', t.hotTargets.includes(id) && 'Being healed',
        person(id).role === 'keeper' && `Light left ${whole(100 * t.light)}%`].filter(Boolean).join(', ');
     $('done_' + id).textContent = `Damage ${whole(t.cumDamage[id] ?? 0)}, healing ${whole(t.cumHeal[id] ?? 0)}`;
   }

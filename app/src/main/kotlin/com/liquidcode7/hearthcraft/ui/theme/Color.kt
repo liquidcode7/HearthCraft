@@ -17,6 +17,7 @@ val NightRaised = Color(0xFF1D1822)
 
 // Good to bad. The mission colors, health and wounds all use these.
 val Danger = Color(0xFFEB7366)
+val FateRed = Color(0xFFD42A3C)    // only for what Fate does
 val Risky = Color(0xFFE8944A)
 val Possible = Color(0xFFE5C84E)
 val Good = Color(0xFF7FBF73)

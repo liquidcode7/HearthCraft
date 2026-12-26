@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.24.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.25.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -295,6 +295,34 @@
 **Chosen by Claude, for Wes to check:** which of PixelLab's four hearths opens the game.
 
 **Checked:** the full build. The release version was installed over 0.24 on the virtual phone (Android 16), and the icon and the opening hearth both showed. The one-color icon was only checked as a picture, not on a phone.
+
+### Fate strikes, and gentler Neekerbreekers. Version 0.25
+
+**Decided by Wes:** Fate should be a big number that's fun to watch, where one makes another likelier, with a cap so fights stay hard. The player has to see it. The Neekerbreekers shouldn't need two inspirations to beat.
+
+**Built:**
+- Streaks are gone. Now and then, one second's hit or heal is five times as strong. For 20 seconds after, another is 8 times likelier, up to five in a row. About 20 strikes a fight, and about 3% of the damage.
+- The fight calls it out in red ("Fate ×3! Mira hits for 140"), and a red bar shows the damage from Fate there and in the report (`Fate.kt`).
+- The report saves it, so the save went from version 40 to 41, with an upgrade that keeps everything.
+- The Neekerbreekers' drain went from 0.6 to 0.55 and their hits from 9.9 to 9.
+
+**Win rates**, Fine food, before and after:
+
+| Fight | Good meals | Poor meals |
+|---|---|---|
+| Neekerbreekers | 68% to 99.9% | 24% to 41% |
+| Wolves | 75% to 79% | 21% to 25% |
+| Wolf-Master | 82% to 85% | 25% to 26% |
+
+**Limits Wes moved, with the numbers in front of them:** the Wolves with poor meals (25.2%), and after the Captain falls (31%). The Wolf-Master (47%) and the Barrow-wight (35%) after he falls. The Neekerbreekers without the Captain at level 10 (45%), without the Fighter (96%), and with no food (9%).
+
+**Tests:** all 512 recorded fights were recorded again, because the rules changed on purpose. New tests cover Fate's size, its runs, its cap, the Keeper's light, what the player reads, and watching a fight recorded by an older version.
+
+**How Wes wants balance handled:** show the results and ask before changing any number.
+
+**Words for Wes to approve:** the call, "From Fate", "Fate struck 14 times, 3 in a row at best.", and the Fate entries in the battle guide and the stats guide.
+
+**Checked:** the full build and its 386 tests. On the virtual phone: a 0.24 save upgraded with nothing lost, the call for a single strike, and the bar in the report.
 
 ---
 

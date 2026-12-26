@@ -32,7 +32,7 @@ internal val STATS_GUIDE = listOf(
     GuideEntry("Agility", "A chance to avoid a hit completely. A ranged Fighter strikes harder with it."),
     GuideEntry("Vitality", "More health. The surest way to last longer, and the only one that helps against a steady drain."),
     GuideEntry("Will", "The Keeper's magic and healing, and the Captain's Light and healing hands. Others get little from it for now."),
-    GuideEntry("Fate", "How often someone goes on a streak: a few seconds where everything they do is half again as strong. No food raises it."),
+    GuideEntry("Fate", "Now and then, one hit or heal is five times as strong. For a while after, another is much likelier, up to five in a row. No food raises it."),
     GuideEntry("The Captain's presence", "While he stands, the others hit harder. His Might makes it stronger. It stops the moment he falls.")
 )
 

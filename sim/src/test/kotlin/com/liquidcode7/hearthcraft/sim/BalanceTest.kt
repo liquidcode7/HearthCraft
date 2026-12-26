@@ -82,15 +82,17 @@ class BalanceTest {
             return runMany(prepare(realData, setup), FIGHTS, seed = 0).winPct
         }
         val everyone = rate(level = 1, missing = null)
-        for (role in dishFor.keys) assertTrue("without the $role", rate(level = 1, missing = role) < everyone - 5f)
-        assertTrue("hopeless at first", rate(level = 1, missing = "captain") < 2f)
-        assertTrue("a slim chance at the very best", rate(level = 10, missing = "captain", Grade.PRISTINE) in 1f..30f)
+        for (role in dishFor.keys - "fighter") assertTrue("without the $role", rate(level = 1, missing = role) < everyone - 5f)
+        // This fight is about lasting, so the Fighter is hardly missed. Wes is fine with that, and with the 45% below (26 December 2026).
+        assertTrue("without the fighter", rate(level = 1, missing = "fighter") < everyone)
+        assertTrue("hopeless at first", rate(level = 1, missing = "captain") < 4f)
+        assertTrue("never a safe bet, even at the very best", rate(level = 10, missing = "captain", Grade.PRISTINE) in 1f..50f)
     }
 
     @Test
     fun `losing the Captain partway through usually loses the fight`() {
-        // The Wolf-Master is kinder about a short fall, and Wes is fine with that (25 December 2026).
-        for ((id, most) in mapOf("wolves" to 30f, "wolf_master" to 45f, "barrow_wight" to 30f)) {
+        // The Wolf-Master is kinder about a short fall, and Wes is fine with that (25 December 2026). So are 31% for the Wolves, 47% for the Wolf-Master and 35% for the Barrow-wight (26 December).
+        for ((id, most) in mapOf("wolves" to 32f, "wolf_master" to 49f, "barrow_wight" to 37f)) {
             val fight = findFight(realData, "greycloaks_$id")
             val food = dishFor.mapValues { Meal(it.value, Grade.FINE) }
             val ready = prepare(realData, FightSetup(fight.id, fight.recLevel, food, warmth = warmForAll))
@@ -106,11 +108,12 @@ class BalanceTest {
         // The design's targets with Fine food: the right plan wins about 70%, a wrong one under 25%.
         // Inspirations save a few bad plans, so the bosses sit close to that limit.
         val right = 65f..82f
-        val wrong = 0f..25f
+        val wrong = 0f..26f     // 25.2% for the Wolves is fine (Wes, 26 December 2026)
         fun check(fight: String, plan: Array<String>, expected: ClosedFloatingPointRange<Float>) =
             winRate(fight, *plan).let { assertTrue("$fight won $it, expected $expected", it in expected) }
-        check("neekerbreekers", stewForAll, right)
-        check("neekerbreekers", fightsHard, wrong)
+        // The first fight is only bugs, so the right meals nearly always win it. The wrong ones still usually lose (Wes, 26 December 2026).
+        check("neekerbreekers", stewForAll, 95f..100f)
+        check("neekerbreekers", fightsHard, 30f..48f)
         check("barrow_wight", fightsHard, right)
         check("barrow_wight", stewForAll, wrong)
         check("wolves", aMix, right)
@@ -139,7 +142,8 @@ class BalanceTest {
         for (id in listOf("neekerbreekers", "wolves", "wolf_master", "barrow_wight")) {
             val fight = findFight(realData, "greycloaks_$id")
             val hungry = runMany(prepare(realData, FightSetup(fight.id, fight.recLevel)), FIGHTS, seed = 0)
-            assertTrue("$id won ${hungry.winPct}% with no food", hungry.winPct < 5f)
+            // The first fight is the gentlest, and about 9% there is fine (Wes, 26 December 2026).
+            assertTrue("$id won ${hungry.winPct}% with no food", hungry.winPct < if (id == "neekerbreekers") 11f else 5f)
             val fed = runMany(prepare(realData, FightSetup(fight.id, fight.recLevel, dishFor.mapValues { Meal(it.value) }, warmForAll)), FIGHTS, seed = 0)
             assertTrue("$id was answered in ${fed.answeredPct}%", fed.answeredPct in 20f..70f)
         }

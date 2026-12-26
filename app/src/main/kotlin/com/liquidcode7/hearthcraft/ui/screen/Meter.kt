@@ -53,7 +53,7 @@ internal fun meterLines(totals: Map<String, Float>, perSecond: (String) -> Float
 /** 42904 as "42,904". */
 internal fun readable(number: Float): String = "%,d".format(Locale.US, number.toInt())
 
-private val LINE_HEIGHT = 34.dp
+internal val LINE_HEIGHT = 34.dp
 private val LINE_GAP = 4.dp
 
 /** Ranked bars that slide past each other as the lead changes, under the company's speed in big figures. */

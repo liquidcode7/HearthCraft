@@ -16,3 +16,12 @@ val ADD_LAST_CROP = object : Migration(39, 40) {
         db.execSQL("ALTER TABLE `garden_beds` ADD COLUMN `lastCropId` TEXT")
     }
 }
+
+/** Lets a report say what Fate did. */
+val ADD_FATE = object : Migration(40, 41) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `combat_reports` ADD COLUMN `fateDamage` REAL NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `combat_reports` ADD COLUMN `fateHits` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `combat_reports` ADD COLUMN `fateBestRun` INTEGER NOT NULL DEFAULT 0")
+    }
+}

@@ -21,7 +21,7 @@ Before starting, list what in the build and in `master-design.md` conflicts with
 
 ## 1. Fights
 
-- **The first fights each teach one thing [Rec].** Neekerbreekers teach holding on. Wolves teach a mix. Leave both as they are.
+- **The first fights each teach one thing [Rec].** Neekerbreekers teach holding on. Wolves teach a mix. The Neekerbreekers were made gentler (Wes, 26 December 2026).
 - **Boss fights pull each fighter two ways [Rec].** Both of a fighter's stats must be useful in the same fight, at different moments.
 - **The mission screen shows the threat, not the answer [Rec].** Up to three short lines about what the enemy does, in the world's words. Never name a stat or a dish. Keep the fight type and how to win. Wes approves the wording.
 - After a loss, the report makes it clear what went wrong.

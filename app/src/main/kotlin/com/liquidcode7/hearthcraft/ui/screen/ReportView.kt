@@ -73,6 +73,7 @@ internal fun ReportView(
             val damage = numbersById(report.dpsJson)
             val healing = numbersById(report.healJson)
             Meter("Damage", meterLines(damage) { damage.getValue(it) / seconds }, nameOf, colorOf)
+            FateBar(report.fateDamage, damage.values.maxOrNull() ?: 0f, note = fateLine(report.fateHits, report.fateBestRun))
             Meter("Healing", meterLines(healing) { healing.getValue(it) / seconds }, nameOf, colorOf)
             presenceLine(report)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
 
