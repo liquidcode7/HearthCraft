@@ -36,3 +36,9 @@ tools/sim.sh serve
 - **Start over:** clear its storage in Android's app settings.
 
 The save is written by `app/src/playtest/`. Nothing in there goes into the real game.
+
+## Releases: `release.sh`
+
+`tools/release.sh` builds the signed app, checks it, and publishes it on GitHub, where Obtainium finds it. First raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit, and push. It needs `gh`, logged in.
+
+The key is in `~/.config/hearthcraft/`, outside the project. **Keep a backup of that folder.** Without the key, a new version can't install over the old one.
