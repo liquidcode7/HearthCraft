@@ -2,7 +2,6 @@ package com.liquidcode7.hearthcraft.ui.screen
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,12 +16,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -41,9 +37,10 @@ import com.liquidcode7.hearthcraft.data.model.Chance
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.GuideEntry
 import com.liquidcode7.hearthcraft.engine.watchingMs
+import com.liquidcode7.hearthcraft.engine.MemberInput
+import com.liquidcode7.hearthcraft.engine.Plate
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
-import com.liquidcode7.hearthcraft.ui.theme.Door
 import com.liquidcode7.hearthcraft.ui.theme.DoorLine
 import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
 import com.liquidcode7.hearthcraft.ui.theme.Good
@@ -57,7 +54,6 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.ClosedSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.EncounterDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.FightSpot
-import com.liquidcode7.hearthcraft.ui.viewmodel.InventoryViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.platesLeftFor
 import kotlinx.coroutines.delay
@@ -70,7 +66,6 @@ fun MissionsScreen(
     onDarkHour: (Boolean) -> Unit = {},
     onCook: () -> Unit = {},
     bandViewModel: BandViewModel = hiltViewModel(),
-    inventoryViewModel: InventoryViewModel = hiltViewModel()
 ) {
     val encounters by bandViewModel.encounters.collectAsState()
     val session by bandViewModel.activeEncounterSession.collectAsState()
@@ -145,7 +140,7 @@ fun MissionsScreen(
                 onDismiss = { bandViewModel.dismissCombatReport() }
             )
         }
-        else -> ChooseMission(members, bandViewModel, inventoryViewModel, onCook)
+        else -> ChooseMission(members, bandViewModel, onCook)
     }
 }
 
@@ -155,7 +150,6 @@ fun MissionsScreen(
 private fun ChooseMission(
     members: List<BandMemberWithState>,
     bandViewModel: BandViewModel,
-    inventoryViewModel: InventoryViewModel,
     onCook: () -> Unit
 ) {
     val selected by bandViewModel.selectedEncounter.collectAsState()
@@ -195,7 +189,7 @@ private fun ChooseMission(
             containerColor = DoorRaised,
             dragHandle = null       // the fight's color goes right to the top instead. It still drags closed.
         ) {
-            MissionPanel(fight, members, bandViewModel, inventoryViewModel, onCook = { bandViewModel.selectEncounter(null); onCook() })
+            MissionPanel(fight, members, bandViewModel, onCook = { bandViewModel.selectEncounter(null); onCook() })
         }
     }
 }
@@ -203,10 +197,10 @@ private fun ChooseMission(
 /** What they're up against, then the four and their plates. The button stays put while the rest scrolls. */
 @Composable
 private fun MissionPanel(
-    fight: EncounterDetail, members: List<BandMemberWithState>, bandViewModel: BandViewModel, inventoryViewModel: InventoryViewModel, onCook: () -> Unit
+    fight: EncounterDetail, members: List<BandMemberWithState>, bandViewModel: BandViewModel, onCook: () -> Unit
 ) {
     val memberFood by bandViewModel.memberFood.collectAsState()
-    val pantry by inventoryViewModel.preparedFood.collectAsState()
+    val pantry by bandViewModel.pantry.collectAsState()
     val chance by bandViewModel.chance.collectAsState()
     val readiness by bandViewModel.readiness.collectAsState()
     val hasNewStrength by bandViewModel.hasNewStrength.collectAsState()
@@ -222,6 +216,7 @@ private fun MissionPanel(
                         member = member,
                         plate = memberFood[id],
                         choices = if (feedingId == id) platesLeftFor(id, pantry, memberFood) else null,
+                        asFed = { bandViewModel.asFed(member, it) },
                         onOpen = { feedingId = if (feedingId == id) null else id },
                         onChoose = { bandViewModel.assignFoodToMember(id, it); feedingId = null }
                     )
@@ -236,12 +231,13 @@ private fun MissionPanel(
     }
 }
 
-/** Someone and what they're eating. Tapping it opens the plates to choose from right underneath. */
+/** Someone and what they're eating. Tapping it opens the meals right underneath, with what each would do for them. */
 @Composable
 private fun PlateFor(
     member: BandMemberWithState,
     plate: PreparedFoodDetail?,
     choices: List<PreparedFoodDetail>?,     // null while it's closed
+    asFed: (Plate?) -> MemberInput,
     onOpen: () -> Unit,
     onChoose: (PreparedFoodDetail?) -> Unit // null puts back what they have
 ) {
@@ -254,25 +250,10 @@ private fun PlateFor(
                 return@Column
             }
             Provision(plate, prompt = "Choose a meal", promptColor = Brass, onClick = onOpen)
-            if (choices != null) PlateChoices(choices, isHolding = plate != null, onChoose = onChoose)
         }
     }
-}
-
-@Composable
-private fun PlateChoices(choices: List<PreparedFoodDetail>, isHolding: Boolean, onChoose: (PreparedFoodDetail?) -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(10.dp)).background(Door).padding(horizontal = 12.dp)
-    ) {
-        if (choices.isEmpty()) {
-            Text("There's none left to give out. Make more in the Kitchen.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 12.dp))
-        }
-        choices.forEachIndexed { i, food ->
-            if (i > 0) HorizontalDivider()
-            Box(modifier = Modifier.clickable { onChoose(food) }.padding(vertical = 10.dp)) { PlateLine(food) }
-        }
-        if (isHolding) TextButton(onClick = { onChoose(null) }) { Text("Take it back") }
-    }
+    // The full width of the panel, so the numbers have room.
+    if (choices != null && member.isFit) MealPicker(member, plate, choices, asFed, onChoose)
 }
 
 @Composable

@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the title, line and picture for seeing something beautiful, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.20.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.21.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -231,6 +231,16 @@
 **Words for Wes to approve:** the title "Something beautiful on the way".
 
 **Checked:** the full build and its 373 tests, and the economy, which didn't move. On the virtual phone, with the chance turned up for the test: a trip to the Chetwood came home with the picture, and the west was off the map.
+
+### Missions feeds them, Company outfits them. Version 0.21
+
+**Decided by Wes:** the two screens shared the meals, and only Company showed what a meal did. Wes offered making them the same or splitting them. They're split.
+
+**Built:** the meal picker with its before and after numbers moved from Company to Missions (`MealPicker.kt`). The five stats sit in one row with the gain under each, so meals fit on the screen beneath them. Company cards show the relic someone carries, and relics come right after the stats in their panel.
+
+**Words for Wes to approve:** "Tap a meal to see what it does", "Carries the ...".
+
+**Checked:** the full build and its 373 tests. On the virtual phone: Aldric's panel on both screens, and giving him Boar with Apples on a mission.
 
 ---
 
