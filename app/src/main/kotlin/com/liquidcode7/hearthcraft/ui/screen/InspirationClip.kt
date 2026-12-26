@@ -25,19 +25,29 @@ private const val BLOW_LANDS_TICKS = 3
 /** How many ticks a killing blow stays on screen before the report. That's four seconds. */
 internal const val LAST_LOOK_TICKS = 12
 
-/** How much of the picture's width the little character takes up, and how much is left for words before the effect on the right. */
-internal const val CHARACTER_SHARE = 0.2f
-internal const val WORDS_SHARE = 0.36f
+/** How much of the picture's width the little character on the left takes up, and how much is left for words before the effect on the right. */
+private const val CHARACTER_SHARE = 0.2f
+private const val WORDS_SHARE = 0.36f
 
-/** What someone's inspiration looks like. It plays from [first] to [last] and stays there, or goes back to [loopFrom]. */
-internal enum class Clip(@DrawableRes val sheet: Int, val last: Int, val first: Int = 0, val loopFrom: Int? = null) {
+/** When the character stands in the middle, the words get the left edge instead. */
+private const val WORDS_SHARE_BESIDE = 0.3f
+
+/**
+ * What someone's inspiration looks like. It plays from [first] to [last] and stays there, or goes back to [loopFrom].
+ * [isCentered] means they stand in the middle with the effect around them, not on the left with it far off.
+ */
+internal enum class Clip(@DrawableRes val sheet: Int, val last: Int, val first: Int = 0, val loopFrom: Int? = null, val isCentered: Boolean = false) {
     ARROW(R.drawable.black_arrow, last = 39),
-    FIVE_IRON(R.drawable.five_iron, last = 39),
-    DAWN(R.drawable.red_dawn, last = 59),
-    LAURELIN(R.drawable.laurelin, last = 59),
+    FIVE_IRON(R.drawable.five_iron, last = 39, isCentered = true),
+    DAWN(R.drawable.red_dawn, last = 59, isCentered = true),
+    LAURELIN(R.drawable.laurelin, last = 59, isCentered = true),
     LIGHTNING(R.drawable.lightning, last = 59, loopFrom = 26),         // after he has called it down
     SHIELD(R.drawable.baruk_khazad, last = 29, loopFrom = 0),
     STRIKE_BACK(R.drawable.baruk_khazad, first = 40, last = 59);
+
+    /** Where the words start and how wide they are, as shares of the strip. */
+    val wordsStart: Float get() = if (isCentered) 0f else CHARACTER_SHARE
+    val wordsWidth: Float get() = if (isCentered) WORDS_SHARE_BESIDE else WORDS_SHARE
 
     fun frameAt(elapsedMs: Long): Int {
         val frame = first + (elapsedMs.coerceAtLeast(0L) / FRAME_MS).toInt()

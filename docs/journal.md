@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, what the gathering level does, the beautiful place's name, line and picture, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.4.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.5.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -58,6 +58,14 @@
 **Joined by hand:** four screens clashed with step 3. They use the new layout, with step 3's bed buying, map, camp, hidden second fire and new-strength line added.
 
 **Checked:** the full build and its 334 tests, every tab and the start of a Wolf-Master fight on the virtual phone, and 0.4 installing over 0.3 with a pot still cooking. The new-strength line wasn't seen in the new mission panel.
+
+### Inspirations, after Wes watched them
+
+**Decided by Wes:** the melee Fighter, the Captain and the Keeper's Laurelin stand in the middle, with the effect on or around them. The bow and the lightning stay at range. The Captain throws his sword up in a battle cry. The Keeper raises both arms for Laurelin and Wrath of Zirakzigil, and carries a staff.
+
+**Built:** new pictures for those four, made by script from the ones already there, so they aren't in Wes's PixelLab. The name sits at the left edge when the character is in the middle. Nothing about the fight changed.
+
+**Checked:** in a real fight on the virtual phone, in a throwaway copy where a Dark Hour is always answered. The lightning didn't come up in that fight.
 
 ---
 

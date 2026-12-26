@@ -170,11 +170,11 @@ private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String, 
             text == null && scene == null ->
                 Text("${minutesAndSeconds(snapshot.tick)} into the fight", style = MaterialTheme.typography.bodyMedium, color = color)
             text != null && scene == null -> Text(text, style = MaterialTheme.typography.headlineMedium, color = color, maxLines = 1)
-            text != null -> Row(modifier = Modifier.fillMaxWidth()) {
-                Spacer(Modifier.weight(CHARACTER_SHARE))
-                // Long names take two lines, so they don't cover what's happening on the right.
-                Text(text, style = MaterialTheme.typography.titleMedium, color = color, maxLines = 2, modifier = Modifier.weight(WORDS_SHARE))
-                Spacer(Modifier.weight(1f - CHARACTER_SHARE - WORDS_SHARE))
+            text != null && scene != null -> Row(modifier = Modifier.fillMaxWidth()) {
+                if (scene.clip.wordsStart > 0f) Spacer(Modifier.weight(scene.clip.wordsStart))    // a weight can't be 0
+                // Long names take two lines, so they don't cover the picture.
+                Text(text, style = MaterialTheme.typography.titleMedium, color = color, maxLines = 2, modifier = Modifier.weight(scene.clip.wordsWidth))
+                Spacer(Modifier.weight(1f - scene.clip.wordsStart - scene.clip.wordsWidth))
             }
         }
     }

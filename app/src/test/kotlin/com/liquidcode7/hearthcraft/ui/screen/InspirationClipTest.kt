@@ -31,7 +31,7 @@ class InspirationClipTest {
         assertEquals(0, tickBeforeBlowLands(0, Scene(Inspiration.BLACK_ARROW, Clip.ARROW, 0)))
 
     @Test
-    fun `the melee fighter swings where the archer shoots`() {
+    fun `the melee fighter swings when the archer would shoot`() {
         assertEquals(Clip.ARROW, sceneAt(arrow, 6, hasBow = true)?.clip)
         assertEquals(Clip.FIVE_IRON, sceneAt(arrow, 6, hasBow = false)?.clip)
     }

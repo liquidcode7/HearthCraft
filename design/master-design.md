@@ -710,9 +710,9 @@ Wes approved this on 25 December 2026. It's Bag End's round green door at dusk, 
 - Each person keeps one color everywhere.
 - Someone's whole tile is their health bar: green, then orange at half, then red at a quarter.
 - A Dark Hour takes the green out of the whole screen until it passes.
-- **Inspirations get small pixel animations (Wes, 25 December 2026).** They play in the strip under the enemy's health and never cover the meters. A little character stands on the left, the effect happens on the right, and the name sits between them. When several are under way, the newest one plays.
-  - Aldric raises his sword and a red sun comes up.
-  - Cael sends out light and a golden tree grows. For Wrath of Zirakzigil he calls down lightning that keeps striking.
+- **Inspirations get small pixel animations (Wes, 25 December 2026).** They play in the strip under the enemy's health and never cover the meters. For the bow, the lightning and the Warden, the character stands on the left, the effect happens on the right, and the name sits between them. The other three stand in the middle with the effect on or around them, and the name at the left edge (Wes, 26 December 2026). When several are under way, the newest one plays.
+  - Aldric throws his sword up in a battle cry, and a red sun rises behind him.
+  - Cael raises both arms and his staff to the sky. A golden tree grows up behind him and arches over him. For Wrath of Zirakzigil he calls down lightning that keeps striking.
   - Borin takes blows on his shield, then splits the ground when he strikes back.
   - Mira looses the Black Arrow. The melee Fighter lands one huge sword blow, still called Bullroarer's Five-Iron. The enemy's health drops when either one strikes.
 - **A killing blow gets its moment.** If the Black Arrow, the Five-Iron or Borin's strike ends the fight, the screen stays about four seconds before the report.
