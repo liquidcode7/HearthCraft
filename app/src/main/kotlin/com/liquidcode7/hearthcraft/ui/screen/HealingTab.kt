@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.model.Recipe
+import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.HohViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.InventoryViewModel
@@ -32,10 +33,9 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.PotLine
 import kotlinx.coroutines.delay
 
 @Composable
-fun HouseOfHealingScreen(
-    onBack: () -> Unit = {},
+fun HealingTab(
+    bandViewModel: BandViewModel,
     hohViewModel: HohViewModel = hiltViewModel(),
-    bandViewModel: BandViewModel = hiltViewModel(),
     inventoryViewModel: InventoryViewModel = hiltViewModel()
 ) {
     val members by bandViewModel.members.collectAsState()
@@ -59,8 +59,6 @@ fun HouseOfHealingScreen(
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = SCREEN_EDGE, vertical = 12.dp)
     ) {
-        ScreenTitle("House of Healing", onBack)
-        Spacer(modifier = Modifier.height(8.dp))
         SkillBar("Healing", xpProgress.level, xpProgress.earned, xpProgress.needed)
 
         // ── Wounded / recovering ─────────────────────────────────────────
@@ -71,8 +69,8 @@ fun HouseOfHealingScreen(
             Text("No one needs treatment.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             recovering.forEach { member ->
-                Entry {
-                    Column(modifier = Modifier.padding(vertical = 12.dp)) {
+                Tile {
+                    Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(member.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                             Text(
@@ -126,12 +124,9 @@ fun HouseOfHealingScreen(
         Spacer(modifier = Modifier.height(20.dp))
         Text("Preparations", style = MaterialTheme.typography.titleSmall)
         Spacer(modifier = Modifier.height(8.dp))
-        if (session != null) {
-            Text(
-                "Brewing a preparation…",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
+        val brewing = session
+        if (brewing != null) {
+            BrewTimer(brewing.startedAtMs + brewing.durationMs)
         } else if (recipes.isEmpty()) {
             Text("No preparations known yet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
@@ -151,6 +146,17 @@ fun HouseOfHealingScreen(
 }
 
 @Composable
+private fun BrewTimer(endsAtMs: Long) {
+    val now = rememberNow()
+    Tile {
+        Row {
+            Text("Brewing a preparation…", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Text(clock((endsAtMs - now).coerceAtLeast(0L)), style = MaterialTheme.typography.labelLarge, color = Brass)
+        }
+    }
+}
+
+@Composable
 private fun HohRecipeCard(
     recipe: Recipe,
     isSelected: Boolean,
@@ -159,8 +165,8 @@ private fun HohRecipeCard(
     onSelect: () -> Unit,
     onCraft: () -> Unit
 ) {
-    Entry(onClick = onSelect) {
-        Column(modifier = Modifier.padding(vertical = 12.dp)) {
+    Tile(onClick = onSelect) {
+        Column {
             Text(recipe.name, style = MaterialTheme.typography.bodyMedium)
             Text(
                 recipe.treatsWoundTypes.joinToString(", "),

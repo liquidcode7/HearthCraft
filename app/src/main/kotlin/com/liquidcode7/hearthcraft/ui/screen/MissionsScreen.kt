@@ -2,28 +2,28 @@ package com.liquidcode7.hearthcraft.ui.screen
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -32,17 +32,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.model.Chance
 import com.liquidcode7.hearthcraft.data.model.FightType
+import com.liquidcode7.hearthcraft.data.model.GuideEntry
 import com.liquidcode7.hearthcraft.engine.watchingMs
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
+import com.liquidcode7.hearthcraft.ui.theme.Door
 import com.liquidcode7.hearthcraft.ui.theme.DoorLine
+import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
 import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.theme.Possible
@@ -132,6 +135,7 @@ fun MissionsScreen(
                 ingredientName = bandViewModel::ingredientName,
                 grimoireName = bandViewModel::grimoireName,
                 relic = bandViewModel.relic(report.foundRelicId),
+                guide = bandViewModel.fightGuide,
                 onWatchAgain = if (ticks != null) ({ replayStartedAtMs = System.currentTimeMillis() }) else null,
                 onDismiss = { bandViewModel.dismissCombatReport() }
             )
@@ -140,7 +144,8 @@ fun MissionsScreen(
     }
 }
 
-/** Pick a fight, hand out the food, and send them. */
+/** Pick a fight. It opens as a panel, where the food is handed out. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ChooseMission(
     fights: List<EncounterDetail>,      // only the ones that are open
@@ -149,61 +154,104 @@ private fun ChooseMission(
     inventoryViewModel: InventoryViewModel
 ) {
     val selected by bandViewModel.selectedEncounter.collectAsState()
-    val memberFood by bandViewModel.memberFood.collectAsState()
-    val preparedFood by inventoryViewModel.preparedFood.collectAsState()
-    val chance by bandViewModel.chance.collectAsState()
-    val readiness by bandViewModel.readiness.collectAsState()
-
-    var feeding by remember { mutableStateOf<String?>(null) }
-    feeding?.let { id ->
-        ProvisionPickerDialog(
-            title = "Choose food",
-            options = platesLeftFor(id, preparedFood, memberFood),
-            isHolding = memberFood[id] != null,
-            onSelect = { bandViewModel.assignFoodToMember(id, it); feeding = null },
-            onDismiss = { feeding = null }
-        )
-    }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            Box(modifier = Modifier.padding(start = SCREEN_EDGE, top = 12.dp, bottom = 12.dp)) { ScreenTitle("Missions") }
-            if (fights.isEmpty()) {
-                Text("Nothing to fight yet.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = SCREEN_EDGE))
-            }
-            fights.forEach { fight ->
-                if (fight.encounterId == selected?.encounterId) OpenFight(fight, chance, readiness)
-                else FightLine(fight, onClick = { bandViewModel.selectEncounter(fight) })
-            }
+        Box(modifier = Modifier.padding(start = SCREEN_EDGE, top = 12.dp)) { ScreenTitle("Missions") }
+        ScrollingColumn {
+            if (fights.isEmpty()) Text("Nothing to fight yet.", style = MaterialTheme.typography.bodyMedium)
+            fights.forEach { fight -> FightTile(fight, onClick = { bandViewModel.selectEncounter(fight) }) }
+        }
+    }
 
-            Column(modifier = Modifier.padding(horizontal = SCREEN_EDGE, vertical = 16.dp)) {
+    selected?.let { fight ->
+        ModalBottomSheet(
+            // Closing it keeps the plates already handed out.
+            onDismissRequest = { bandViewModel.selectEncounter(null) },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = DoorRaised,
+            dragHandle = null       // the fight's color goes right to the top instead. It still drags closed.
+        ) {
+            MissionPanel(fight, members, bandViewModel, inventoryViewModel)
+        }
+    }
+}
+
+/** What they're up against, then the four and their plates. The button stays put while the rest scrolls. */
+@Composable
+private fun MissionPanel(fight: EncounterDetail, members: List<BandMemberWithState>, bandViewModel: BandViewModel, inventoryViewModel: InventoryViewModel) {
+    val memberFood by bandViewModel.memberFood.collectAsState()
+    val pantry by inventoryViewModel.preparedFood.collectAsState()
+    val chance by bandViewModel.chance.collectAsState()
+    val readiness by bandViewModel.readiness.collectAsState()
+    var feedingId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    Column {
+        Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            OpenFight(fight, chance, bandViewModel.fightGuide)
+            Column(modifier = Modifier.padding(horizontal = SCREEN_EDGE, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 members.filter { it.isAlive }.forEach { member ->
                     val id = member.memberId
-                    Row(modifier = Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Face(member.name, member.role)
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("${firstName(member.name)}, ${member.role.lowercase()}", style = MaterialTheme.typography.labelSmall, color = Sage)
-                            if (!member.isFit) {
-                                Text("Wounded, and staying home", style = MaterialTheme.typography.bodyMedium, color = Risky)
-                                return@Column
-                            }
-                            Provision(memberFood[id], prompt = "Choose a meal", promptColor = Brass, onClick = { feeding = id })
-                        }
-                    }
+                    PlateFor(
+                        member = member,
+                        plate = memberFood[id],
+                        choices = if (feedingId == id) platesLeftFor(id, pantry, memberFood) else null,
+                        onOpen = { feedingId = if (feedingId == id) null else id },
+                        onChoose = { bandViewModel.assignFoodToMember(id, it); feedingId = null }
+                    )
                 }
             }
         }
-        if (selected != null) SendBar(members, isAnyoneFed = memberFood.values.any { it != null }, onSend = { bandViewModel.sendOnEncounter() })
+        SendBar(members, isAnyoneFed = memberFood.values.any { it != null }, chance, readiness, onSend = { bandViewModel.sendOnEncounter() })
+    }
+}
+
+/** Someone and what they're eating. Tapping it opens the plates to choose from right underneath. */
+@Composable
+private fun PlateFor(
+    member: BandMemberWithState,
+    plate: PreparedFoodDetail?,
+    choices: List<PreparedFoodDetail>?,     // null while it's closed
+    onOpen: () -> Unit,
+    onChoose: (PreparedFoodDetail?) -> Unit // null puts back what they have
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Face(member.name, member.role)
+        Column(modifier = Modifier.weight(1f)) {
+            Text("${firstName(member.name)}, ${member.role.lowercase()}", style = MaterialTheme.typography.labelSmall, color = Sage)
+            if (!member.isFit) {
+                Text("Wounded, and staying home", style = MaterialTheme.typography.bodyMedium, color = Risky)
+                return@Column
+            }
+            Provision(plate, prompt = "Choose a meal", promptColor = Brass, onClick = onOpen)
+            if (choices != null) PlateChoices(choices, isHolding = plate != null, onChoose = onChoose)
+        }
     }
 }
 
 @Composable
-private fun SendBar(members: List<BandMemberWithState>, isAnyoneFed: Boolean, onSend: () -> Unit) {
+private fun PlateChoices(choices: List<PreparedFoodDetail>, isHolding: Boolean, onChoose: (PreparedFoodDetail?) -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(10.dp)).background(Door).padding(horizontal = 12.dp)
+    ) {
+        if (choices.isEmpty()) {
+            Text("There's none left to give out. Make more in the Kitchen.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 12.dp))
+        }
+        choices.forEachIndexed { i, food ->
+            if (i > 0) HorizontalDivider()
+            Box(modifier = Modifier.clickable { onChoose(food) }.padding(vertical = 10.dp)) { PlateLine(food) }
+        }
+        if (isHolding) TextButton(onClick = { onChoose(null) }) { Text("Take it back") }
+    }
+}
+
+@Composable
+private fun SendBar(members: List<BandMemberWithState>, isAnyoneFed: Boolean, chance: Chance?, readiness: String?, onSend: () -> Unit) {
     val going = members.count { it.isFit }
     Column(modifier = Modifier.padding(horizontal = SCREEN_EDGE, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(readiness ?: "Weighing it up…", style = MaterialTheme.typography.labelLarge, color = chance?.let(::colorOf) ?: Milk)
         val warning = shortHandedWarning(members) ?: if (isAnyoneFed) null else "Nobody has a meal. They'll go hungry."
         if (warning != null) Text(warning, style = MaterialTheme.typography.bodySmall, color = Danger)
-        Button(onClick = onSend, enabled = going > 0, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = onSend, enabled = going > 0, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Text(if (going < members.count { it.isAlive }) "Send them short-handed" else "Send them out")
         }
     }
@@ -218,33 +266,30 @@ private fun colorOf(chance: Chance): Color = when (chance) {
 }
 
 @Composable
-private fun FightLine(fight: EncounterDetail, onClick: () -> Unit) {
-    Entry(modifier = Modifier.padding(horizontal = SCREEN_EDGE), onClick = onClick) {
-        Row(modifier = Modifier.padding(vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(fight.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            Text("Level ${fight.recLevel}", style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(start = 8.dp))
-        }
+private fun FightTile(fight: EncounterDetail, onClick: () -> Unit) {
+    Tile(onClick = onClick) {
+        Text(fight.name, style = MaterialTheme.typography.titleSmall)
+        Text("Level ${fight.recLevel}", style = MaterialTheme.typography.bodySmall, color = Sage)
     }
 }
 
-/** The chosen fight, opened up and in the color of their chances. */
+/** The chosen fight, in the color of their chances. */
 @Composable
-private fun OpenFight(fight: EncounterDetail, chance: Chance?, readiness: String?) {
+private fun OpenFight(fight: EncounterDetail, chance: Chance?, guide: List<GuideEntry>) {
     val color = chance?.let(::colorOf) ?: DoorLine
-    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(color.copy(alpha = 0.22f))) {
-        Box(Modifier.width(6.dp).fillMaxHeight().background(color))
-        Column(
-            modifier = Modifier.padding(start = SCREEN_EDGE - 6.dp, end = SCREEN_EDGE, top = 14.dp, bottom = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Text(fight.name, style = MaterialTheme.typography.titleMedium)
-            Text(goalLine(fight.stage), style = MaterialTheme.typography.bodyMedium)
-            Text(readiness ?: "Weighing it up…", style = MaterialTheme.typography.labelLarge, color = if (chance == null) Milk else color)
-            Text(fight.flavorLine, style = MaterialTheme.typography.bodySmall, color = Sage)
-            Text(statsLine(fight), style = MaterialTheme.typography.bodySmall)
-            fight.findLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-            fight.relicLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+    Column(
+        modifier = Modifier.fillMaxWidth().background(color.copy(alpha = 0.22f)).padding(horizontal = SCREEN_EDGE, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(fight.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            HelpButton("Fights", guide)
         }
+        Text(fight.flavorLine, style = MaterialTheme.typography.bodyMedium)
+        Text(goalLine(fight.stage), style = MaterialTheme.typography.bodySmall, color = Sage)
+        Text(statsLine(fight), style = MaterialTheme.typography.bodySmall)
+        fight.findLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        fight.relicLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
     }
 }
 
@@ -274,42 +319,6 @@ private fun Provision(item: PreparedFoodDetail?, prompt: String, promptColor: Co
         }
         GradeBadge(item.grade)
     }
-}
-
-@Composable
-private fun ProvisionPickerDialog(
-    title: String,
-    options: List<PreparedFoodDetail>,
-    isHolding: Boolean,
-    onSelect: (PreparedFoodDetail?) -> Unit,     // null puts back what they have
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                if (options.isEmpty()) {
-                    Text("There's none left to give out. Make more in the Kitchen.", style = MaterialTheme.typography.bodyMedium)
-                }
-                options.forEach { food ->
-                    Entry(onClick = { onSelect(food) }) {
-                        Row(modifier = Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(food.name, style = MaterialTheme.typography.labelLarge, color = Milk)
-                                Text(food.effect, style = MaterialTheme.typography.bodySmall)
-                            }
-                            GradeBadge(food.grade)
-                            Spacer(Modifier.width(8.dp))
-                            Text("×${food.quantity}", style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { if (isHolding) TextButton(onClick = { onSelect(null) }) { Text("Take it back") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
-    )
 }
 
 /** Who's too hurt to go, and what that means. Null when everyone is going. */

@@ -72,11 +72,6 @@ class GatheringViewModel @Inject constructor(
         .map { xpProgress(it?.gatheringXp ?: 0) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), XpProgress(1, 0, 100))
 
-    // Sub-tab selection: 0 = Go out, 1 = Garden, 2 = Field book
-    private val _gatherSubTab = MutableStateFlow(0)
-    val gatherSubTab: StateFlow<Int> = _gatherSubTab.asStateFlow()
-    fun selectGatherSubTab(tab: Int) { _gatherSubTab.value = tab }
-
     // Badge: forage session has a result waiting
     val wildReady: StateFlow<Boolean> = forageSession
         .map { it?.pendingResultJson != null }

@@ -1,86 +1,94 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
-import kotlinx.coroutines.flow.Flow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.db.EncounterSession
-import com.liquidcode7.hearthcraft.data.db.GatheringSession
-import com.liquidcode7.hearthcraft.data.db.PlayerState
+import com.liquidcode7.hearthcraft.data.model.chosenMembers
+import com.liquidcode7.hearthcraft.data.repository.BandRepository
+import com.liquidcode7.hearthcraft.data.repository.CombatRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.GardenRepository
+import com.liquidcode7.hearthcraft.data.repository.HohRepository
+import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
+import com.liquidcode7.hearthcraft.ui.screen.Place
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
+/** What's running and what's waiting, for Home and for the dots on the bottom bar. */
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val player: PlayerRepository,
-    private val sessions: SessionRepository,
-    private val garden: GardenRepository,
+    player: PlayerRepository,
+    sessions: SessionRepository,
+    garden: GardenRepository,
+    band: BandRepository,
+    inventory: InventoryRepository,
+    combat: CombatRepository,
+    healing: HohRepository,
     private val gameData: GameDataRepository
 ) : ViewModel() {
 
-    val playerState: StateFlow<PlayerState?> = player.observe()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    val gatheringProgress: StateFlow<XpProgress> = player.observe()
-        .map { xpProgressFor(it?.gatheringXp ?: 0, PlayerRepository.Track.GATHERING) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), XpProgress(1, 0, 100))
-
-    val gatheringSession: StateFlow<GatheringSession?> = sessions.observeGathering()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    val cookingSession0: StateFlow<CookingSession?> = sessions.observeCookingSlot(0)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    val cookingSession1: StateFlow<CookingSession?> = sessions.observeCookingSlot(1)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    val cookingRecipeName0: StateFlow<String?> = cookingName(0)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    val cookingRecipeName1: StateFlow<String?> = cookingName(1)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    private fun cookingName(slot: Int): Flow<String?> =
-        sessions.observeCookingSlot(slot).map { session ->
-            session?.let { cooking -> gameData.recipes.find { it.id == cooking.recipeId }?.name ?: cooking.recipeId }
-        }
+    private val bandId: Flow<String> = player.observe().map { it?.chosenBandId.orEmpty() }.distinctUntilChanged()
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val encounterSession: StateFlow<EncounterSession?> = player.observe()
-        .flatMapLatest { state ->
-            val bandId = state?.chosenBandId?.takeIf { it.isNotEmpty() }
-                ?: return@flatMapLatest flowOf(null)
-            sessions.observeEncounter(bandId)
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    private val fight: Flow<EncounterSession?> = bandId.flatMapLatest { if (it.isEmpty()) flowOf(null) else sessions.observeEncounter(it) }
 
-    val encounterName: StateFlow<String?> = encounterSession
-        .map { es -> es?.let { gameData.encounters.find { e -> e.id == es.encounterId }?.name ?: es.encounterId } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val report: Flow<CombatReport?> = bandId.flatMapLatest { if (it.isEmpty()) flowOf(null) else combat.observe(it) }
 
-    val activeGrowingCount: StateFlow<Int> = garden.observeBeds()
-        .map { beds -> beds.count { it.ingredientId != null } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+    /** Everything with a timer, the most important first. */
+    val running: StateFlow<List<Running>> = combine(
+        fight, sessions.observeCookingSlot(0), sessions.observeCookingSlot(1), sessions.observeGathering(), sessions.observeHohCookingSession()
+    ) { fight, fire1, fire2, outing, remedy ->
+        inOrder(listOfNotNull(
+            fight?.let { Running("Fighting", fightName(it.encounterId), it.startedAtMs, it.durationMs, Place.MISSIONS) },
+            fire1?.let { onTheFire("Fire 1", it) },
+            fire2?.let { onTheFire("Fire 2", it) },
+            // Once they're home it isn't running any more. Home says they're back instead.
+            outing?.takeIf { it.pendingResultJson == null }?.let { Running("Gathering", "Out gathering", it.startedAtMs, it.durationMs, Place.GO_OUT) },
+            remedy?.let { Running("Healing", dishName(it.recipeId), it.startedAtMs, it.durationMs, Place.HEALING) }
+        ))
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    private fun xpProgressFor(totalXp: Int, track: PlayerRepository.Track): XpProgress {
-        val level = PlayerRepository.levelForTotalXp(totalXp, track)
-        val levelStartXp = PlayerRepository.totalXpForLevel(level, track)
-        val levelEndXp = PlayerRepository.totalXpForLevel(level + 1, track)
-        return XpProgress(
-            level = level,
-            earned = totalXp - levelStartXp,
-            needed = (levelEndXp - levelStartXp).coerceAtLeast(1)
+    private fun onTheFire(fire: String, pot: CookingSession) = Running(fire, dishName(pot.recipeId), pot.startedAtMs, pot.durationMs, Place.COOK)
+    private fun dishName(id: String): String = gameData.recipes.find { it.id == id }?.name ?: id
+    private fun fightName(id: String): String = gameData.encounters.find { it.id == id }?.name ?: id
+
+    private val places: Flow<HomeStatus> = combine(
+        player.observe(), garden.observeBeds(), inventory.observePreparedFood(), band.observeMemberStates(), healing.observeTreated()
+    ) { state, beds, stock, members, treated ->
+        if (state == null) return@combine HomeStatus()
+        val plates = preparedMeals(stock, gameData.recipes)
+        val company = chosenMembers(gameData.bandMembers, state.chosenBandId, state.fighterBuild).map { it.id }.toSet()
+        val treatable = stock.filter { it.quantity > 0 }
+            .flatMap { row -> gameData.recipes.find { it.id == row.recipeId }?.treatsWoundTypes.orEmpty() }
+            .toSet()
+        HomeStatus(
+            pony = ponyNotice(state.guestDishId.takeIf { state.guestName.isNotEmpty() }, plates),
+            garden = gardenNotice(beds, state.stopsWalked),
+            pantry = pantryNotice(plates),
+            healing = healingNotice(members.filter { it.memberId in company }, treatable, treated)
         )
     }
+
+    val status: StateFlow<HomeStatus> = combine(places, sessions.observeGathering(), fight, report) { places, outing, fight, report ->
+        places.copy(
+            isHaulWaiting = outing?.pendingResultJson != null,
+            // The report is saved when they set out, so it only counts once the fight is over.
+            isReportWaiting = report != null && fight == null
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeStatus())
 }

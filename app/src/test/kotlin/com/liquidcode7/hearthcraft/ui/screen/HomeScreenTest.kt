@@ -1,15 +1,19 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class HomeScreenTest {
 
     @Test
-    fun `the wounded are not counted as ready`() {
-        assertEquals("4 ready", companyLine(alive = 4, wounded = 0))
-        assertEquals("3 ready, 1 wounded", companyLine(alive = 4, wounded = 1))
-        assertEquals("All wounded", companyLine(alive = 4, wounded = 4))
+    fun `whoever is out fighting is not called ready, and the wounded stay wounded`() {
+        val mira = BandMemberWithState("mira", "Mira", "", "", "", "fighter", isAlive = true)
+        assertEquals("Ready", conditionOf(mira, isAway = false).first)
+        assertEquals("Fighting", conditionOf(mira, isAway = true).first)
+        assertEquals("Wounded", conditionOf(mira.copy(woundStatus = "wounded"), isAway = false).first)
+        assertEquals("Grievous", conditionOf(mira.copy(woundStatus = "grievously_wounded"), isAway = false).first)
+        assertEquals("Fallen", conditionOf(mira.copy(isAlive = false), isAway = false).first)
     }
 
     @Test

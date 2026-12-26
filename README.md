@@ -64,3 +64,5 @@ Built with Kotlin, Jetpack Compose with Material 3, Room, WorkManager, Hilt and 
 ## License
 
 GPL-3.0. See [LICENSE](LICENSE).
+
+The bottom bar's round Home button, and going back to the start of a section by tapping it again, are adapted from [Idle Fantasy](https://github.com/tristinbaker/IdleFantasy) by Tristin Baker and contributors, also GPL-3.0. The big buttons on Home were inspired by its town.

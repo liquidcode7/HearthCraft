@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.ui.screen
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,15 +12,11 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,17 +35,20 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.CaptainColor
+import com.liquidcode7.hearthcraft.ui.theme.Danger
 import com.liquidcode7.hearthcraft.ui.theme.DoorLine
 import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
 import com.liquidcode7.hearthcraft.ui.theme.FighterColor
 import com.liquidcode7.hearthcraft.ui.theme.KeeperColor
+import com.liquidcode7.hearthcraft.ui.theme.Risky
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.theme.WardenColor
+import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import kotlinx.coroutines.delay
 
 // The shapes every screen is made of. Circles are for people and for anything running.
-// Everything else is text and thin lines.
 
 val SCREEN_EDGE = 20.dp
 
@@ -106,7 +106,28 @@ fun Bar(fraction: Float, color: Color, modifier: Modifier = Modifier, height: Dp
     }
 }
 
-/** One thing in a list: a thin line above it and room around it, instead of a box. */
+/** A box around one thing. Brass around it when it matters most on the screen. */
+@Composable
+fun Tile(modifier: Modifier = Modifier, isMarked: Boolean = false, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    val tappable = if (onClick == null) Modifier else Modifier.clickable(onClick = onClick)
+    Column(
+        modifier = modifier.fillMaxWidth().clip(shape).background(DoorRaised).border(1.dp, if (isMarked) Brass else DoorLine, shape)
+            .then(tappable).padding(horizontal = 16.dp, vertical = 14.dp),
+        content = content
+    )
+}
+
+/** How someone is, in a word or two, and its color. */
+internal fun conditionOf(member: BandMemberWithState, isAway: Boolean): Pair<String, Color> = when {
+    !member.isAlive -> "Fallen" to Danger
+    isAway -> "Fighting" to Sage
+    member.woundStatus == "grievously_wounded" -> "Grievous" to Danger
+    member.woundStatus == "wounded" -> "Wounded" to Risky
+    else -> "Ready" to Sage
+}
+
+/** One thing in a list, with a thin line above it. */
 @Composable
 fun Entry(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val tappable = if (onClick == null) Modifier else Modifier.clickable(onClick = onClick)
@@ -128,16 +149,10 @@ fun SkillBar(name: String, level: Int, earned: Int, needed: Int, modifier: Modif
     }
 }
 
-/** The name of a screen, with a way back when it isn't one of the four tabs. */
+/** The name of a screen without tabs. */
 @Composable
-fun ScreenTitle(text: String, onBack: (() -> Unit)? = null) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        // Pulled left, so the arrow itself lines up with the text below and not its tap area.
-        if (onBack != null) IconButton(onClick = onBack, modifier = Modifier.offset(x = (-12).dp)) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-        }
-        Text(text, style = MaterialTheme.typography.headlineMedium)
-    }
+fun ScreenTitle(text: String) {
+    Text(text, style = MaterialTheme.typography.headlineMedium)
 }
 
 /** The time, kept up to date while it's on screen. */

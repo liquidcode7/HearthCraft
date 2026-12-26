@@ -1,0 +1,89 @@
+package com.liquidcode7.hearthcraft.ui.viewmodel
+
+import com.liquidcode7.hearthcraft.data.db.BandMemberState
+import com.liquidcode7.hearthcraft.data.db.GardenBed
+import com.liquidcode7.hearthcraft.ui.screen.Place
+import com.liquidcode7.hearthcraft.ui.screen.Section
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class HomeStatusTest {
+
+    private val trout = PreparedFoodDetail("trout", "Buttered Trout", quantity = 2)
+    private val boar = PreparedFoodDetail("boar", "Boar with Apples", quantity = 3)
+
+    @Test
+    fun `the Pony gets a dot only when you have what the guest wants`() {
+        assertEquals(Notice("Nobody waiting"), ponyNotice(null, listOf(trout)))
+        assertEquals(Notice("Guest waiting"), ponyNotice("trout", listOf(boar)))
+        assertEquals(Notice("Guest waiting", needsYou = true), ponyNotice("trout", listOf(boar, trout)))
+    }
+
+    @Test
+    fun `the garden counts what is ready before what is growing`() {
+        val bare = GardenBed(0)
+        val growing = GardenBed(1, "sage", readyAt = 9)
+        val ready = GardenBed(2, "sage", readyAt = 5)
+        assertEquals(Notice("Nothing planted"), gardenNotice(listOf(bare), stopsWalked = 5))
+        assertEquals(Notice("1 growing"), gardenNotice(listOf(bare, growing), stopsWalked = 5))
+        assertEquals(Notice("1 bed ready", needsYou = true), gardenNotice(listOf(growing, ready), stopsWalked = 5))
+        assertEquals(Notice("2 beds ready", needsYou = true), gardenNotice(listOf(growing, ready), stopsWalked = 9))
+    }
+
+    @Test
+    fun `the pantry counts plates, not dishes`() {
+        assertEquals(Notice("No meals"), pantryNotice(emptyList()))
+        assertEquals(Notice("1 meal"), pantryNotice(listOf(trout.copy(quantity = 1))))
+        assertEquals(Notice("5 meals"), pantryNotice(listOf(trout, boar)))
+    }
+
+    @Test
+    fun `healing gets a dot only when a remedy would treat a wound that has not been treated`() {
+        val rested = BandMemberState("mira")
+        val hurt = BandMemberState("mira", woundStatus = "wounded")
+        val grievous = BandMemberState("borin", woundStatus = "grievously_wounded", woundTypes = "physical")
+        assertEquals(Notice("All well"), healingNotice(listOf(rested), setOf("physical")))
+        assertEquals(Notice("1 recovering"), healingNotice(listOf(hurt), setOf("physical")))
+        assertEquals(Notice("1 recovering"), healingNotice(listOf(grievous), emptySet()))
+        assertEquals(Notice("1 recovering"), healingNotice(listOf(grievous), setOf("poison")))
+        assertEquals(Notice("1 recovering"), healingNotice(listOf(grievous), setOf("physical"), mapOf("borin" to setOf("physical"))))
+        val twice = grievous.copy(woundTypes = "physical,poison")
+        assertEquals(
+            Notice("1 recovering", needsYou = true),
+            healingNotice(listOf(twice), setOf("physical", "poison"), mapOf("borin" to setOf("physical")))
+        )
+        assertEquals(Notice("2 recovering", needsYou = true), healingNotice(listOf(hurt, grievous), setOf("physical")))
+    }
+
+    @Test
+    fun `the dead are not recovering`() {
+        assertEquals(Notice("All well"), healingNotice(listOf(BandMemberState("mira", isAlive = false, woundStatus = "wounded")), emptySet()))
+    }
+
+    private fun running(place: Place, endsAt: Long) = Running(place.name, "", startedAtMs = 0, durationMs = endsAt, place = place)
+
+    @Test
+    fun `a fight takes the ring, and after that whatever finishes first`() {
+        val pot = running(Place.COOK, endsAt = 500)
+        val trip = running(Place.GO_OUT, endsAt = 300)
+        val fight = running(Place.MISSIONS, endsAt = 900)
+        assertEquals(listOf(trip, pot), inOrder(listOf(pot, trip)))
+        assertEquals(listOf(fight, trip, pot), inOrder(listOf(pot, trip, fight)))
+    }
+
+    @Test
+    fun `a dot on the bar means something behind that button is waiting`() {
+        val quiet = HomeStatus()
+        assertTrue(Section.entries.none(quiet::isWaiting))
+
+        val waiting = Notice("", needsYou = true)
+        assertTrue(quiet.copy(pony = waiting).isWaiting(Section.KITCHEN))
+        assertTrue(quiet.copy(garden = waiting).isWaiting(Section.GATHER))
+        assertTrue(quiet.copy(isHaulWaiting = true).isWaiting(Section.GATHER))
+        assertTrue(quiet.copy(healing = waiting).isWaiting(Section.COMPANY))
+        assertTrue(quiet.copy(isReportWaiting = true).isWaiting(Section.MISSIONS))
+        assertFalse(quiet.copy(pony = waiting).isWaiting(Section.HOME))
+    }
+}
