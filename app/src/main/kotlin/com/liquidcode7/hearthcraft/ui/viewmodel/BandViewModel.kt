@@ -73,7 +73,6 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
-import kotlin.math.roundToInt
 
 @HiltViewModel
 class BandViewModel @Inject constructor(
@@ -157,11 +156,11 @@ class BandViewModel @Inject constructor(
                     woundedSinceMs = state?.woundedSinceMs ?: 0L,
                     woundedDurationMs = state?.woundedDurationMs ?: 0L,
                     woundTypes = state?.woundTypes?.split(",")?.filter { it.isNotBlank() } ?: emptyList(),
-                    might = stats.might.roundToInt(),
-                    agility = stats.agility.roundToInt(),
-                    vitality = stats.vitality.roundToInt(),
-                    will = stats.will.roundToInt(),
-                    fate = stats.fate.roundToInt(),
+                    might = stats.might,
+                    agility = stats.agility,
+                    vitality = stats.vitality,
+                    will = stats.will,
+                    fate = stats.fate,
                     fighterBuild = member.fighterBuild ?: "ranged",
                     relicId = relicCarriedBy(member, gameData.relics, pState?.relics.orEmpty())?.id
                 )

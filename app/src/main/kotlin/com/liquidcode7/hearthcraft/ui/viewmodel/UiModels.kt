@@ -11,7 +11,6 @@ import com.liquidcode7.hearthcraft.data.model.MapPoint
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.engine.Plate
-import com.liquidcode7.hearthcraft.engine.describe
 import com.liquidcode7.hearthcraft.engine.plate
 
 // Shared UI data classes used across multiple ViewModels.
@@ -29,7 +28,7 @@ data class PreparedFoodDetail(
     val grade: Int = 0,            // ordinal of Grade enum; 0=Crude
     val plate: Plate? = null       // what eating it does
 ) {
-    val effect: String get() = plate?.describe().orEmpty()
+    val effect: String get() = plate?.let { raises(it.boosts) }.orEmpty()
 }
 
 /** Everything in the pantry someone can eat. Treatments share the same table, so they're left out. */

@@ -24,7 +24,7 @@ class FightSetupTest {
     fun `a dish raises only the person who ate it`() {
         val hungry = party(wolves)
         val fed = party(wolves.copy(food = mapOf("warden" to Meal("spiced_mutton_roast", Grade.FINE))))
-        assertEquals(hungry[0].vitality * 1.4f, fed[0].vitality, 0.001f)   // Fine is 40%
+        assertEquals(hungry[0].vitality * 1.4f, fed[0].vitality, 0.001f)   // Fine is 40% of what the stat counts for
         assertEquals(hungry.drop(1), fed.drop(1))
     }
 

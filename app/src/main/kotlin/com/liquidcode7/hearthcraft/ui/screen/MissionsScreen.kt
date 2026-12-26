@@ -249,7 +249,8 @@ private fun PlateFor(
                 Text("Wounded, and staying home", style = MaterialTheme.typography.bodyMedium, color = Risky)
                 return@Column
             }
-            Provision(plate, prompt = "Choose a meal", promptColor = Brass, onClick = onOpen)
+            val effect = remember(member, plate) { mealWords(plate?.plate, asFed(null), asFed(plate?.plate)) }
+            Provision(plate, effect, prompt = "Choose a meal", promptColor = Brass, onClick = onOpen)
         }
     }
     // The full width of the panel, so the numbers have room.
@@ -314,7 +315,7 @@ private fun OpenFight(fight: EncounterDetail, chance: Chance?, hasNewStrength: B
 
 /** A button for one thing someone is taking. It says what to do until something is chosen, then shows it. */
 @Composable
-private fun Provision(item: PreparedFoodDetail?, prompt: String, promptColor: Color, onClick: () -> Unit) {
+private fun Provision(item: PreparedFoodDetail?, effect: String, prompt: String, promptColor: Color, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
@@ -328,7 +329,7 @@ private fun Provision(item: PreparedFoodDetail?, prompt: String, promptColor: Co
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(item.name, style = MaterialTheme.typography.labelLarge, color = Milk)
-            Text(item.effect, style = MaterialTheme.typography.bodySmall, color = Sage)
+            Text(effect, style = MaterialTheme.typography.bodySmall, color = Sage)
         }
         GradeBadge(item.grade)
     }

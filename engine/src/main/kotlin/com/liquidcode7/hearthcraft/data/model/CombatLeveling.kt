@@ -1,17 +1,25 @@
 package com.liquidcode7.hearthcraft.data.model
 
+import kotlin.math.floor
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
 const val COMBAT_MAX_LEVEL = 50
 
-// A member's stat at a given level: starting value compounding by a fixed
-// percentage each level (not flat-linear) — this is what makes a level-50
-// veteran dramatically stronger than a fresh recruit, per the stat-growth-
-// and-food-power design doc. Growth rates are per-role/per-stat placeholders
-// (see growth_curves.json) — not final-balanced; tuned via the balance harness.
-fun statAtLevel(startingStat: Int, growthRate: Float, level: Int): Float =
-    startingStat * (1f + growthRate).pow(level - 1)
+/**
+ * What one point gained is worth in a fight, next to a point someone started with.
+ * It's small so the numbers can climb and still leave cooking worth more than a few levels.
+ */
+const val POINT_WORTH = 0.2f
+
+private const val HEAD_START = 0.5f   // a stat that grows every few levels gets its first point halfway there, not at the end
+
+/** A stat in whole points, the way the player sees it. [perLevel] is 1 for a point every level, 0.25 for one every four. */
+fun pointsAtLevel(starting: Int, perLevel: Float, level: Int): Int =
+    starting + floor((level - 1) * perLevel + HEAD_START).toInt()
+
+/** What [points] of a stat count for in a fight, for someone who started with [starting]. */
+fun fightValue(starting: Int, points: Int): Float = starting + (points - starting) * POINT_WORTH
 
 // Fighter has two growth-curve variants (melee/ranged); every other role has one.
 fun growthCurveKeyForRole(role: String, fighterBuild: String): String {
@@ -41,25 +49,19 @@ fun levelForCombatXp(xp: Int): Int {
     return lo + 1
 }
 
-data class MemberStats(
-    val might: Float,
-    val agility: Float,
-    val vitality: Float,
-    val will: Float,
-    val fate: Float
-)
+/** Someone's stats in whole points. */
+data class MemberStats(val might: Int, val agility: Int, val vitality: Int, val will: Int, val fate: Int)
 
 /** The one place a member's stats are worked out, so the screen and the fight always agree. */
 fun memberStatsAtLevel(member: BandMember, curves: List<GrowthCurve>, level: Int): MemberStats {
     val curveKey = growthCurveKeyForRole(member.role, member.fighterBuild ?: "ranged")
     val curve = curves.find { it.role == curveKey }
-    fun grown(starting: Int, growth: Float?) =
-        if (growth == null) starting.toFloat() else statAtLevel(starting, growth, level)
+    fun grown(starting: Int, perLevel: Float?) = pointsAtLevel(starting, perLevel ?: 0f, level)
     return MemberStats(
-        might    = grown(member.startingMight, curve?.migGrowth),
-        agility  = grown(member.startingAgility, curve?.agiGrowth),
-        vitality = grown(member.startingVitality, curve?.vitGrowth),
-        will     = grown(member.startingWill, curve?.wilGrowth),
-        fate     = grown(member.startingFate, curve?.fatGrowth)
+        might    = grown(member.startingMight, curve?.might),
+        agility  = grown(member.startingAgility, curve?.agility),
+        vitality = grown(member.startingVitality, curve?.vitality),
+        will     = grown(member.startingWill, curve?.will),
+        fate     = grown(member.startingFate, curve?.fate)
     )
 }

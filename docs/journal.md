@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.26.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.27.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -339,6 +339,22 @@
 **The coin (Wes's idea):** gold is a small coin at the top of Home, Cook, the Pony and the Garden. "You have 150 gold." and "The camp: 150 gold" are gone, since the coin says it. "Something is on the fire" became "Food is on the fire", so a big purse fits beside it.
 
 **For later:** Wes wants to talk about upgrading the whole base, with bigger culinary upgrades, and asked to be reminded. Ale and pipe-weed won't give 3% damage. Both are in `future/wishlist.md`.
+
+### Stats in whole points. Version 0.27
+
+**Decided by Wes:** stats should start around 1 to 5 and reach 20 to 30 by level 30, in whole points, weighted by who someone is. The fights should work the same. Before this, a best stat went from 5 to 6.8 in ten levels, so leveling showed almost nothing.
+
+**Built:** points per level for each role, a fifth of the weight in a fight for each point gained, and meals shown as points for whoever is eating ("+10 Might"). The percentages behind meals haven't changed.
+
+**Win rates**, right meals and Fine food, before and after: Wolves at level 3, 80% to 85%. Wolf-Master at level 7, 85% to 86%. Level 1 fights are identical. With no food, five levels over: Wolves 19% to 28%, Wolf-Master 10 to 15% to 23%. Wes is fine with these.
+
+**Tried and dropped:** stats that really grow to 30 with nothing else changed. A band two levels over the Wolf-Master won 99% with no food.
+
+**Limits Wes moved:** right plan 87%, a good mix against the Wolf-Master 88%, wrong plan 27%, lazy plan 46%, Wolves after the Captain falls 34%.
+
+**Tests:** the 512 recorded fights were recorded again. The 48 at level 1 didn't change. The tests for stats that compound went with the rule.
+
+**Words for Wes to approve:** the food guide's entries on meals, quality and Bree-land food.
 
 ---
 

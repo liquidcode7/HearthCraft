@@ -145,7 +145,7 @@ private fun MemberPanel(
             Text(member.personality, style = MaterialTheme.typography.bodySmall)
             return@Column
         }
-        MealEffect(now = unfed, fed = unfed)
+        MealEffect(member, now = unfed, fed = unfed)
         relics.forEach { relic ->
             HorizontalDivider()
             RelicEntry(relic, members, onGive = { onGive(relic.id, it) })

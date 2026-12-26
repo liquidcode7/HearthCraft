@@ -5,17 +5,17 @@ import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.GrowthCurve
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.Relic
-import com.liquidcode7.hearthcraft.data.model.STAT_NAMES
+import com.liquidcode7.hearthcraft.data.model.POINT_WORTH
 import com.liquidcode7.hearthcraft.data.model.against
+import com.liquidcode7.hearthcraft.data.model.fightValue
 import com.liquidcode7.hearthcraft.data.model.foodPercent
 import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
-import kotlin.math.roundToInt
 
 private const val SECOND_STAT_SHARE = 0.5f   // a dish that raises two stats gives the second one half
 
 /** What one member ate before the fight. */
 data class Plate(val boosts: List<String>, val statCap: Float, val grade: Grade) {
-    /** How many points this adds to a stat the eater already has [own] points of. */
+    /** How much this adds in a fight to a stat that counts for [own]. */
     fun boostFor(stat: String, own: Float): Float = minOf(own, statCap) * percentFor(stat)
 
     /** The same thing as a share of the stat: 0.4 means 40%. */
@@ -28,9 +28,8 @@ data class Plate(val boosts: List<String>, val statCap: Float, val grade: Grade)
 
 fun Recipe.plate(grade: Grade) = Plate(boosts, statCap, grade)
 
-/** "+40% Might", for a plate of food. */
-fun Plate.describe(): String =
-    boosts.joinToString(", ") { "+${(percentFor(it) * 100).roundToInt()}% ${STAT_NAMES[it] ?: it}" }
+/** How many points of a stat a meal added, given what it counted for [before] and [after]. */
+fun pointsGained(before: Float, after: Float): Float = (after - before) / POINT_WORTH
 
 // The engine rolls its dice in party order, so the same people in a different order
 // is a different fight.
@@ -52,19 +51,19 @@ fun memberInput(
     enemyCategory: String? = null
 ): MemberInput {
     val stats = memberStatsAtLevel(member, curves, level)
-    fun fed(stat: String, own: Float) = own + (plate?.boostFor(stat, own) ?: 0f)
+    fun fed(stat: String, starting: Int, points: Int) = fightValue(starting, points).let { own -> own + (plate?.boostFor(stat, own) ?: 0f) }
     return MemberInput(
         id               = member.id,
         role             = member.role.lowercase(),
-        might            = fed("mig", stats.might),
-        agility          = fed("agi", stats.agility),
-        vitality         = fed("vit", stats.vitality),
-        will             = fed("wil", stats.will),
-        fate             = stats.fate,
+        might            = fed("mig", member.startingMight, stats.might),
+        agility          = fed("agi", member.startingAgility, stats.agility),
+        vitality         = fed("vit", member.startingVitality, stats.vitality),
+        will             = fed("wil", member.startingWill, stats.will),
+        fate             = fightValue(member.startingFate, stats.fate),
         baseHealth       = member.baseHealth.toFloat(),
         draughtPotency   = draughtPotency,
         recoveryBuffMult = recoveryBuffMult,
-        unfedVitality    = stats.vitality,
+        unfedVitality    = fightValue(member.startingVitality, stats.vitality),
         grade            = plate?.grade,
         warmth           = warmth,
         relicBonus       = relic?.against(enemyCategory) ?: 1f

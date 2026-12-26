@@ -37,11 +37,11 @@ internal val STATS_GUIDE = listOf(
 )
 
 internal val FOOD_GUIDE = listOf(
-    GuideEntry("Meals", "A meal raises one of the eater's stats by a percentage, so it does most for someone already strong in it."),
-    GuideEntry("Quality", "Better cooking gives a bigger percentage: 35% for Common, 40% for Fine, 47% for Superb, 55% for Pristine."),
+    GuideEntry("Meals", "A meal adds points to one stat. It adds the most to what the eater is already good at."),
+    GuideEntry("Quality", "Better cooking adds more points. For someone's best stat, a Fine meal starts at about 10 and a Pristine one at about 14."),
     GuideEntry("Practice", "Every pot of a dish makes the next one likelier to come out well, and quicker to cook. Each dish has its own practice."),
     GuideEntry("Cooking with care", "It takes longer and gives better odds. It teaches no more than cooking quickly."),
-    GuideEntry("Bree-land food", "Only the first 7 points of a stat count. A band that outgrows Bree-land needs food from further off."),
+    GuideEntry("Bree-land food", "It can only add so much, however strong someone gets. A band that outgrows Bree-land needs food from further off."),
     GuideEntry("Dark Hours", "When someone can't get back up and a second person is close to it, one of the company may do something extraordinary. The better they ate, the likelier it is.")
 )
 

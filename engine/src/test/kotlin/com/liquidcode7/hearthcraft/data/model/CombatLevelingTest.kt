@@ -6,20 +6,24 @@ import org.junit.Test
 class CombatLevelingTest {
 
     @Test
-    fun `statAtLevel at level 1 returns the starting stat unchanged`() {
-        assertEquals(5.0f, statAtLevel(startingStat = 5, growthRate = 0.20f, level = 1), 0.0001f)
+    fun `everyone starts with their own stats, and a best stat gains a point every level`() {
+        assertEquals(listOf(5, 6, 7, 34), listOf(1, 2, 3, 30).map { pointsAtLevel(starting = 5, perLevel = 1f, level = it) })
     }
 
     @Test
-    fun `statAtLevel compounds by the growth rate each level, not adds`() {
-        // level 11: 10 levels above 1, growth 0.20/level compounding -> 5 * 1.20^10
-        val expected = 5.0 * Math.pow(1.20, 10.0)
-        assertEquals(expected.toFloat(), statAtLevel(startingStat = 5, growthRate = 0.20f, level = 11), 0.01f)
+    fun `a slower stat gains whole points, a few levels apart`() {
+        assertEquals(listOf(3, 3, 4, 4, 4, 4, 5), (1..7).map { pointsAtLevel(starting = 3, perLevel = 0.25f, level = it) })
     }
 
     @Test
-    fun `statAtLevel with zero growth rate never changes`() {
-        assertEquals(5.0f, statAtLevel(startingStat = 5, growthRate = 0f, level = 50), 0.0001f)
+    fun `a stat that doesn't grow never changes`() {
+        assertEquals(5, pointsAtLevel(starting = 5, perLevel = 0f, level = 50))
+    }
+
+    @Test
+    fun `a point gained counts for less in a fight than one they started with`() {
+        assertEquals(5f, fightValue(starting = 5, points = 5), 0.001f)
+        assertEquals(6f, fightValue(starting = 5, points = 10), 0.001f)
     }
 
     @Test

@@ -136,7 +136,7 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 
 **[PROPOSED]** Damage targets, with the Fighter at 100: Keeper 75, Captain 75, Warden 35.
 
-**Numbers in the game now** (first guesses, set in Phase 4): 5 Might takes about 8% off a hit. 5 Agility avoids about 1 hit in 7. Both keep growing but slow down as they rise. Each Fighter's damage comes only from their own stat. Mira's base health is 24 and everyone else's is 30, before Vitality adds to it.
+**Numbers in the game now** (first guesses, set in Phase 4): A starting 5 Might takes about 8% off a hit. A starting 5 Agility avoids about 1 hit in 7. Both keep growing but slow down as they rise. Each Fighter's damage comes only from their own stat. Mira's base health is 24 and everyone else's is 30, before Vitality adds to it.
 
 ### Fate
 
@@ -151,7 +151,8 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 
 **[PROPOSED]**
 - Members earn XP from fights: full for a win, a little for a draw, none for a loss.
-- A stat at a given level is `starting stat × (1 + growth rate) ^ (level − 1)`. Growth rates belong to the role.
+- **Stats go up in whole points (Wes, 26 December 2026).** Everyone gets better at what they're best at. A best stat gains 1 every level, so it's 5 at level 1 and 34 at level 30. Borin's Might gains 1 every 2 levels, Aldric's Might and Will 2 every 3, Cael's Vitality and everyone's Fate 1 every 3, and anything else 1 every 4. The numbers are in `growth_curves.json`.
+- **A point gained counts for a fifth of a starting point in a fight.** That keeps the fights about as they were, and keeps a good meal worth more than several levels.
 - The band's cap in code is 50. This version uses 1–30.
 
 ### The Captain
@@ -263,8 +264,8 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 | Fight | Right plan | Stew for everyone | Watch time |
 |---|---|---|---|
 | Neekerbreekers: Vitality, with Will for the Captain | nearly always | nearly always | 5 minutes at most |
-| Wolves: a mix of damage, stew for the Keeper, Will for the Captain | about 73% | about 21% | 4 minutes, and never more than 4m 50s |
-| Wolf-Master: stew for the Warden, damage from the Fighter, Will for the Keeper and Captain | about 80% | about 28% | 4 minutes |
+| Wolves: a mix of damage, stew for the Keeper, Will for the Captain | about 86% | about 27% | 4 minutes, and never more than 4m 50s |
+| Wolf-Master: stew for the Warden, damage from the Fighter, Will for the Keeper and Captain | about 86% | about 32% | 4 minutes |
 | Barrow-wight: damage, everyone with Fine Warmth | about 67% | about 20% | 4 to 5 minutes |
 
 - **The Wolf-Master's charge (Wes, 25 December 2026).** Nine seconds in, as the player watches it, the pack hits everyone at the same moment. If it would knock the Keeper down, the Warden takes that hit too, the same way he covers him from any other. After that the pack gets 28% stronger every minute.
@@ -274,9 +275,9 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
   - Damage for everyone wins about 26%. Everyone eating to last wins about 43%.
 - **The Neekerbreekers are gentle (Wes, 26 December 2026).** They're only bugs, and it's the first fight. About 1 fight in 5 reaches a Dark Hour with the right meals, down from nearly all of them.
 - Damage for everyone wins about 41% against the Neekerbreekers and about 60% against the Wolves.
-- The right plan with Pristine food wins about 98% or more in all four. With Crude it wins 26 to 39%, and with no food 1 to 3%. The Neekerbreekers are easier: about 98% with Crude and 9% with no food.
-- One level is worth about 15 to 20 points near an even fight, and two or three levels are worth about as much as going from Fine to Pristine. With no food, a band five levels over still wins only 19% against the Wolves and 10 to 15% against the two bosses. Against the Neekerbreekers it wins about 69%.
-- If the Captain goes down for long, the band still wins only about 1 time in 3 with Fine food: 31% against the Wolves and 35% against the Barrow-wight (Wes is fine with both, 26 December 2026). The Neekerbreekers and the Wolf-Master are kinder. Against him it's about 47% when he's down more than 7 seconds as the player watches it, and about 13% when it's close to a minute (Wes is fine with this, 25 December 2026).
+- The right plan with Pristine food wins about 98% or more in all four. With Crude it wins about 51% against the Wolves and 56% against the Wolf-Master, and with no food 1 to 3%. The Neekerbreekers are easier: about 98% with Crude and 9% with no food.
+- One level is worth about 15 to 20 points near an even fight, and two or three levels are worth about as much as going from Fine to Pristine. With no food, a band five levels over still wins only about 28% against the Wolves and 23% against the Wolf-Master. Against the Neekerbreekers it wins about 80%.
+- If the Captain goes down for long, the band still wins only about 1 time in 3 with Fine food: 33% against the Wolves and 35% against the Barrow-wight (Wes is fine with both, 26 December 2026). The Neekerbreekers and the Wolf-Master are kinder. Against him it's about 47% when he's down more than 7 seconds as the player watches it, and about 13% when it's close to a minute (Wes is fine with this, 25 December 2026).
 - Going without him from the start is nearly always a loss: about 3% against the Neekerbreekers at level 1, and at best about 45% there with a level 10 band and Pristine food.
 - The Barrow-wight without Warmth: about 3% with Fine food, and 9% with Pristine. With only two people warmed, 13 to 24%, depending on who.
 
@@ -373,8 +374,8 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 **[PROPOSED]**
 
 1. **One scale.** Dungeons and the band both use 1–30 for this version. At 10 levels a zone, Hollin and Caradhras would be 31–40 and Moria 41–50.
-2. **Food is a percentage of the eater's stat, with a cap set by the zone.** Higher-zone food gives a low-level band nothing extra. Old food fades as the band outgrows its cap.
-   - Bree-land food only counts the first 7 points of a stat, which is about where a main stat sits at level 10. That number is a first guess.
+2. **Food is a percentage of what the eater's stat counts for in a fight, with a cap set by the zone. The player sees it as points (Wes, 26 December 2026).** For a best stat at level 1, Fine is +10 and Pristine is +14. Someone weak in that stat gets less. Higher-zone food gives a low-level band nothing extra. Old food fades as the band outgrows its cap.
+   - Bree-land food stops growing at about +14 for Fine and +19 for Pristine, a little past level 10. In the data that's `statCap` 7. That number is a first guess.
 3. **Quality sets the percentage.** Pristine should be worth about 3 levels over Fine. Check that in the simulator.
 
    | Crude | Common | Fine | Superb | Pristine |

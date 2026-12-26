@@ -17,9 +17,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.liquidcode7.hearthcraft.data.model.STAT_NAMES
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.MemberInput
 import com.liquidcode7.hearthcraft.engine.Plate
+import com.liquidcode7.hearthcraft.engine.pointsGained
 import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.theme.Sage
@@ -41,11 +43,12 @@ internal fun MealPicker(
     var looking by remember(member.memberId, held) { mutableStateOf(held) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // Above the meals, so the numbers are in view while they're tapped.
-        MealEffect(now = remember(member) { asFed(null) }, fed = remember(member, looking) { asFed(looking?.plate) })
+        val unfed = remember(member) { asFed(null) }
+        MealEffect(member, now = unfed, fed = remember(member, looking) { asFed(looking?.plate) })
         PickButton(firstName(member.name), looking, held, onPick)
         meals.forEach { meal ->
             val isPicked = looking?.isSamePlateAs(meal) == true
-            Tile(isMarked = isPicked, onClick = { looking = if (isPicked) null else meal }) { PlateLine(meal) }
+            Tile(isMarked = isPicked, onClick = { looking = if (isPicked) null else meal }) { PlateLine(meal, mealWords(meal.plate, unfed, asFed(meal.plate))) }
         }
         if (meals.isEmpty()) Text("There's none left to give out. Make more in the Kitchen.", style = MaterialTheme.typography.bodyMedium)
     }
@@ -65,7 +68,7 @@ private fun PickButton(name: String, looking: PreparedFoodDetail?, held: Prepare
 
 /** What they can do now, and what they could do after the meal being looked at. */
 @Composable
-internal fun MealEffect(now: MemberInput, fed: MemberInput) {
+internal fun MealEffect(member: BandMemberWithState, now: MemberInput, fed: MemberInput) {
     val before = EncounterEngine.strengthsOf(now)
     val after = EncounterEngine.strengthsOf(fed)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -74,24 +77,24 @@ internal fun MealEffect(now: MemberInput, fed: MemberInput) {
         Change("Hits avoided", before.avoids, after.avoids, ::percent)
         Change("Softens hits by", before.softens, after.softens, ::percent)
         Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            StatChange("Vitality", now.vitality, fed.vitality)
-            StatChange("Might", now.might, fed.might)
-            StatChange("Agility", now.agility, fed.agility)
-            StatChange("Will", now.will, fed.will)
-            StatChange("Fate", now.fate, fed.fate)
+            StatChange("Vitality", member.vitality, pointsGained(now.vitality, fed.vitality).roundToInt())
+            StatChange("Might", member.might, pointsGained(now.might, fed.might).roundToInt())
+            StatChange("Agility", member.agility, pointsGained(now.agility, fed.agility).roundToInt())
+            StatChange("Will", member.will, pointsGained(now.will, fed.will).roundToInt())
+            StatChange("Fate", member.fate, pointsGained(now.fate, fed.fate).roundToInt())
         }
     }
 }
 
 /** A stat as it would be after the meal, with what the meal adds under it in green. */
 @Composable
-private fun StatChange(name: String, before: Float, after: Float) {
-    val isRaised = oneDecimal(after) != oneDecimal(before)
+private fun StatChange(name: String, points: Int, gained: Int) {
+    val isRaised = gained > 0
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(oneDecimal(after), style = MaterialTheme.typography.titleMedium, color = if (isRaised) Good else Milk)
+        Text("${points + gained}", style = MaterialTheme.typography.titleMedium, color = if (isRaised) Good else Milk)
         Text(name, style = MaterialTheme.typography.labelSmall, color = Sage)
         // Kept even when it's empty, so nothing moves when a meal is tapped.
-        Text(if (isRaised) "+${oneDecimal(after - before)}" else "", style = MaterialTheme.typography.labelSmall, color = Good)
+        Text(if (isRaised) "+$gained" else "", style = MaterialTheme.typography.labelSmall, color = Good)
     }
 }
 
@@ -104,6 +107,17 @@ private fun Change(name: String, before: Float, after: Float, show: (Float) -> S
         Text(show(before), style = MaterialTheme.typography.labelLarge, color = if (isRaised) Sage else Milk)
         if (isRaised) Text("→ ${show(after)}", style = MaterialTheme.typography.labelLarge, color = Good)
     }
+}
+
+/** "+10 Might": what a meal would do for this person. */
+internal fun mealWords(plate: Plate?, now: MemberInput, fed: MemberInput): String = plate?.boosts.orEmpty().joinToString(", ") { stat ->
+    val gained = when (stat) {
+        "mig" -> pointsGained(now.might, fed.might)
+        "agi" -> pointsGained(now.agility, fed.agility)
+        "vit" -> pointsGained(now.vitality, fed.vitality)
+        else  -> pointsGained(now.will, fed.will)
+    }
+    "+${gained.roundToInt()} ${STAT_NAMES[stat] ?: stat}"
 }
 
 private fun whole(number: Float): String = readable(number)

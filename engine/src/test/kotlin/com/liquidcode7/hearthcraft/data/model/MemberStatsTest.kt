@@ -10,24 +10,24 @@ class MemberStatsTest {
     )
 
     private val curves = listOf(
-        GrowthCurve("fighter_melee", 0.1f, 0f, 0f, 0f, 0f),
-        GrowthCurve("fighter_ranged", 0f, 0.1f, 0f, 0f, 0f)
+        GrowthCurve("fighter_melee", 1f, 0f, 0f, 0f, 0f),
+        GrowthCurve("fighter_ranged", 0f, 1f, 0f, 0f, 0f)
     )
 
     @Test
     fun `everyone starts with the stats in their own data`() {
         val stats = memberStatsAtLevel(member("melee", build = "melee"), curves, level = 1)
-        assertEquals(MemberStats(might = 5f, agility = 3f, vitality = 3f, will = 4f, fate = 4f), stats)
+        assertEquals(MemberStats(might = 5, agility = 3, vitality = 3, will = 4, fate = 4), stats)
     }
 
     @Test
     fun `the melee fighter grows in Might and the ranged fighter in Agility`() {
         val melee = memberStatsAtLevel(member("melee", build = "melee"), curves, level = 2)
-        assertEquals(5.5f, melee.might, 0.001f)
-        assertEquals(3f, melee.agility, 0.001f)
+        assertEquals(6, melee.might)
+        assertEquals(3, melee.agility)
         val ranged = memberStatsAtLevel(member("mira", build = "ranged"), curves, level = 2)
-        assertEquals(5f, ranged.might, 0.001f)
-        assertEquals(3.3f, ranged.agility, 0.001f)
+        assertEquals(5, ranged.might)
+        assertEquals(4, ranged.agility)
     }
 
     @Test

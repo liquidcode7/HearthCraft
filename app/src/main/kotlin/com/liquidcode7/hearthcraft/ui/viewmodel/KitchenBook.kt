@@ -12,7 +12,7 @@ import com.liquidcode7.hearthcraft.data.model.skill
 
 /** One dish in the kitchen's book. */
 data class BookEntry(val dish: Recipe, val lines: List<PotLine>, val timesCooked: Int, val practice: Int) {
-    val effect: String get() = "Raises " + dish.boosts.joinToString(" and ") { STAT_NAMES[it] ?: it }
+    val effect: String get() = raises(dish.boosts)
 
     /** How many pots the pantry has enough for. */
     val pots: Int get() = lines.minOfOrNull { it.have / it.need } ?: 0
@@ -41,3 +41,6 @@ fun potState(entry: BookEntry, withCare: Boolean, hasKitchen: Boolean, rules: Co
     val skill = skill(rules, entry.timesCooked, withCare, hasKitchen)
     return PotState(entry, withCare, hasKitchen, skill, chanceOfEach(rules, skill))
 }
+
+/** What a dish does for anyone. How much depends on who eats it. */
+fun raises(boosts: List<String>): String = "Raises " + boosts.joinToString(" and ") { STAT_NAMES[it] ?: it }

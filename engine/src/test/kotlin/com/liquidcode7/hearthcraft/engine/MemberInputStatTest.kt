@@ -22,6 +22,13 @@ class MemberInputStatTest {
     }
 
     @Test
+    fun `the player sees a meal as whole points, about 10 for Fine and 14 for Pristine in a best stat`() {
+        fun points(grade: Grade) = pointsGained(5f, 5f + plate(grade, "mig").boostFor("mig", 5f))
+        assertEquals(10f, points(Grade.FINE), 0.001f)
+        assertEquals(13.75f, points(Grade.PRISTINE), 0.001f)
+    }
+
+    @Test
     fun `food only touches the stats it's for`() {
         assertEquals(0f, plate(Grade.PRISTINE, "mig").boostFor("wil", 5f), 0.001f)
     }

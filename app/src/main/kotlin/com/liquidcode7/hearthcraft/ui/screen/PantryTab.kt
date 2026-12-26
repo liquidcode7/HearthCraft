@@ -56,11 +56,11 @@ fun PantryTab(viewModel: PantryViewModel) {
 
 /** A cooked dish: what it does, how well it came out, and how many there are. */
 @Composable
-internal fun PlateLine(food: PreparedFoodDetail) {
+internal fun PlateLine(food: PreparedFoodDetail, effect: String = food.effect) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(modifier = Modifier.weight(1f)) {
             Text(food.name, style = MaterialTheme.typography.titleSmall)
-            Text(food.effect, style = MaterialTheme.typography.labelSmall, color = Sage)
+            Text(effect, style = MaterialTheme.typography.labelSmall, color = Sage)
         }
         GradeBadge(food.grade)
         Text("×${food.quantity}", style = MaterialTheme.typography.bodyMedium)

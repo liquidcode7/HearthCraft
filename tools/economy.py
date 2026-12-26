@@ -54,8 +54,8 @@ WOUND_MINUTES = 18
 # 26 December 2026: the plan that beats 9 in 10 others. Past the last level, use the last.
 WIN_CHANCE = {
     "greycloaks_neekerbreekers": {1: (88, 95, 100, 100), 2: (98, 100, 100, 100)},
-    "greycloaks_wolves": {3: (38, 50, 69, 81), 4: (50, 56, 81, 88), 5: (69, 81, 94, 98), 6: (88, 94, 98, 98)},
-    "greycloaks_wolf_master": {7: (38, 44, 50, 56), 8: (50, 56, 60, 65), 9: (62, 69, 75, 86), 10: (81, 86, 88, 92)},
+    "greycloaks_wolves": {3: (42, 50, 67, 83), 4: (58, 67, 88, 96), 5: (71, 83, 96, 100), 6: (96, 96, 100, 100)},
+    "greycloaks_wolf_master": {7: (29, 38, 50, 54), 8: (42, 50, 58, 67), 9: (50, 58, 75, 83), 10: (67, 71, 79, 83)},
 }
 
 # --- THE PLAYER ---
