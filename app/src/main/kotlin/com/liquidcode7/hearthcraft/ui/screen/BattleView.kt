@@ -213,15 +213,15 @@ private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxH
     }
 }
 
-/** How much healing the Keeper has left to give. */
+/** How much healing the Keeper has left to give. The player reads it as weariness; the engine calls it light. */
 @Composable
 private fun KeeperLight(name: String, left: Float) {
     if (left <= 0f) {
-        Text("$name's light has faded. He can only fight now.", style = MaterialTheme.typography.bodyMedium, color = Danger)
+        Text("$name is too weary to heal. He can only fight now.", style = MaterialTheme.typography.bodyMedium, color = Danger)
         return
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("$name's light", style = MaterialTheme.typography.bodySmall)
+        Text("$name's strength", style = MaterialTheme.typography.bodySmall)
         Bar(left, KeeperLightColor, Modifier.weight(1f), height = 8.dp)
         Text("${(left * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
     }

@@ -5,8 +5,8 @@
     "text": "Some enemies hit harder with every minute that passes. The mission says so before you send anyone." },
   { "name": "Shielding",
     "text": "When a hit would bring the Keeper down, the Warden takes it instead, as long as he's standing. He can do it three times in a fight." },
-  { "name": "The Keeper's light",
-    "text": "All his healing comes out of his light, and none of it comes back until the fight is over. Once it's gone, he can only fight." },
+  { "name": "The Keeper's weariness",
+    "text": "Healing wearies him, and there's no rest until the fight is over. When he has nothing left to give, he can only fight." },
   { "name": "Going down",
-    "text": "The Keeper can get someone back up if he has the light for it. Each fall is a wound, and someone with five is out for the rest of the fight." }
+    "text": "The Keeper can get someone back up if he has the strength for it. Each fall is a wound, and someone with five is out for the rest of the fight." }
 ]

@@ -174,21 +174,21 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - He can keep two steady heals going at once, on anyone including himself.
 - When someone is close to falling, he gives them a big single heal.
 - He can heal the whole band at once, for less each.
-- He can bring back someone who has gone down, as long as he has the light for it. These are his **pick-ups**.
+- He can bring back someone who has gone down, as long as he has the strength for it. These are his **pick-ups**.
 
-### The Light of the Eldar
+### The Keeper's weariness
 
 **[PROPOSED]** Wes wants this. Built with the fight types in Phase 6, because a Hold means nothing while healing never runs out.
 
-"Cael heals by giving of his own light. When he has given all he can, he can only fight."
-- He starts each fight with all his light. It doesn't come back by itself.
-- Healing takes light, point for point. Healing someone who's full takes none. Extra healing no longer becomes a shield.
-- Getting a fallen friend up takes about 10% of his starting light, and never less than the health it gives. This replaces the limit of 5 pick-ups.
-- About two thirds of his light is always there. Vitality raises the rest. Will makes his heals and attacks stronger but adds no light.
+"Healing wearies Cael. When he has nothing left to give, he can only fight."
+- He starts each fight with all his strength. It doesn't come back by itself.
+- Healing takes strength, point for point. Healing someone who's full takes none. Extra healing no longer becomes a shield.
+- Getting a fallen friend up takes about 10% of his starting strength, and never less than the health it gives. This replaces the limit of 5 pick-ups.
+- About two thirds of his strength is always there. Vitality raises the rest. Will makes his heals and attacks stronger but adds none of this strength.
 - The Captain's heal drops to about a quarter of today's, so it can't make up for the limit.
-- **Tested against the Wolves:** stew and bannock were about equally good for Cael. When all his light came from Vitality, stew was the must-pick.
-- The Light of Laurelin gives him 30 seconds of healing that takes no light (section 5).
-- **Wording (settled by Wes):** he gives his light, and it fades. It is never burned, spent or consumed.
+- **Tested against the Wolves:** stew and bannock were about equally good for Cael. When all his strength came from Vitality, stew was the must-pick.
+- The Light of Laurelin gives him 30 seconds of healing that doesn't tire him (section 5).
+- **Wording (settled by Wes, 26 December 2026):** healing wearies him, the way it wearied Aragorn in the Houses of Healing. Light isn't something anyone uses up in Tolkien, so the game never says it is. This used to be called the Light of the Eldar, and the code still calls it `light`.
 
 ---
 
@@ -306,7 +306,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 ### When a Dark Hour comes
 
 **[PROPOSED, built]** Both must be true:
-1. Someone is down and isn't getting back up: they're out for good, or the Keeper is down or has too little light left to lift them.
+1. Someone is down and isn't getting back up: they're out for good, or the Keeper is down or is too weary to lift them.
 2. A second person is down too, or below 35% health.
 
 - At least one person must still be standing to answer.
@@ -332,7 +332,7 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 | Who | Inspiration | Effect |
 |---|---|---|
 | Aldric | Red Dawn | Everyone still standing heals 50% of their health and hits twice as hard for 60 seconds. Everyone loses 2 wounds, even those who are down. He gets nobody up himself, but someone out for good can come back within Cael's reach |
-| Cael | The Light of Laurelin | Everyone gets back up at 20% health, even those out for good. For 30 seconds his healing takes no light |
+| Cael | The Light of Laurelin | Everyone gets back up at 20% health, even those out for good. For 30 seconds healing doesn't tire him |
 | Cael | Wrath of Zirakzigil (named by Wes) | Lightning. For 30 seconds, 80% of his strikes are criticals of about 6 times the damage, each a different size |
 | Borin | Baruk Khazâd! **[PROPOSED]** | He heals to full. For 30 seconds he takes every blow meant for anyone and can't go down. Then he gives back 40 times what he took |
 | Mira | Black Arrow | **One huge hit, based on the enemy's max health (DECIDED):** 25%. Armor doesn't reduce it and Red Dawn doesn't double it. In a Hold fight, it takes 15% off the clock instead |
