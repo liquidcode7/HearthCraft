@@ -163,6 +163,8 @@
 
 **Built:** the same picture of Bree-land, with the three fights and the Barrow-downs on it. Fights that aren't open yet used to be hidden. Now they show with a lock and their level, so the player can see what's ahead. `MapSpot` is split into `GatherSpot` and `MissionSpot`, so a fight can't end up on the gathering map.
 
+**Decided by Wes:** the level 3 wolves moved from the Chetwood to Andrath, the narrow pass on the Greenway between the Barrow-downs and the South Downs. The fight itself is unchanged. It's called "Wolves at Andrath", because Tolkien uses the name without "the".
+
 **New words for Wes to approve:** "Tap a fight on the map." and "The company needs to reach level 3 first."
 
 ---
