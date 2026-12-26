@@ -8,7 +8,7 @@ enum class Inspiration(val id: String, val seconds: Int) {
     BARUK_KHAZAD("baruk_khazad", 30),
     LAURELIN("laurelin", 30),
     LIGHTNING("lightning", 30),
-    BLACK_ARROW("black_arrow", 6)      // it lands at once, so this is only how long the screen shows it
+    BLACK_ARROW("black_arrow", DARK_HOUR_SHOWN)      // it lands at once, so this is only how long the screen shows it
 }
 
 // The chance that a Dark Hour is answered, and that lightning comes. Food raises this, and never how strong the answer is.

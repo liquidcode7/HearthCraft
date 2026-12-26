@@ -685,4 +685,5 @@ Wes approved this on 25 December 2026. It's Bag End's round green door at dusk, 
 - Each person keeps one color everywhere.
 - Someone's whole tile is their health bar: green, then orange at half, then red at a quarter.
 - A Dark Hour takes the green out of the whole screen until it passes.
+- **Inspirations get small pixel animations (Wes, 25 December 2026).** They play in the strip under the enemy's health and never cover the meters. Black Arrow is built: a little hooded archer looses it, it crosses the screen, and the enemy's health drops when it strikes. The others aren't made yet.
 - The Missions screen never says what a fight needs. Working that out is the player's job.

@@ -114,7 +114,13 @@
 - **Decided by Wes:** the Missions screen doesn't point at the cold. Draughts can be added before any fight, once you have some. The line about the cold is gone from the mission too, even after Warmth is known. The report after a loss still gives the clue.
 - **Decided by Wes:** choosing a meal is a real button.
 - Fonts are Alegreya and Alegreya Sans, both free under the Open Font License. The licenses are in `licenses/`.
-- Wes asked about small 8-bit animations for inspirations. Not started.
+
+**Built, the Black Arrow's animation:**
+- Wes connected PixelLab and asked for a small archer who looses the arrow. She and the arrow are one strip of 40 pictures, `black_arrow.png`. The flight and strike are saved in Wes's PixelLab effects as "Black Arrow".
+- The fight counts the hit at once, so the screen holds the enemy's health and the damage meter back one second, until the arrow lands. No result changes.
+- It shows for as long as the Dark Hour does, four seconds, where the name used to show for two.
+- Only the archer gets it. The melee Fighter's Five-Iron shares the same id but still shows its name alone.
+- Known gap: if the arrow is the killing blow, the fight ends that instant and goes to the report, so the shot isn't seen.
 
 ---
 

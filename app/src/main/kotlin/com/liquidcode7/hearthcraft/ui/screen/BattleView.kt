@@ -35,6 +35,7 @@ import com.liquidcode7.hearthcraft.data.db.EncounterTicks
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.engine.FIGHT_SPEED
+import com.liquidcode7.hearthcraft.engine.Inspiration
 import com.liquidcode7.hearthcraft.engine.TickSnapshot
 import com.liquidcode7.hearthcraft.engine.perSecond
 import com.liquidcode7.hearthcraft.ui.theme.Brass
@@ -80,6 +81,11 @@ internal fun BattleView(
         ((now - startedAtMs).coerceAtLeast(0L) * ticks.totalTicks / durationMs).toInt().coerceIn(0, ticks.totalTicks - 1)
     val snapshot = snapshots.getOrNull(tick)
 
+    // Only the archer has an arrow. The melee Fighter's version of this has no picture yet.
+    val hasBow = members.any { it.role.lowercase() == "fighter" && it.fighterBuild == "ranged" }
+    val arrowTick = if (hasBow) arrowCameAt(snapshots, tick) else null
+    val damageTick = tickBeforeArrowHits(tick, arrowTick)
+
     LaunchedEffect(snapshot?.darkHour) { onDarkHour(snapshot?.darkHour == true) }
     DisposableEffect(Unit) { onDispose { onDarkHour(false) } }
 
@@ -94,9 +100,13 @@ internal fun BattleView(
             // The planned length, not when this fight really ends, so a loss isn't given away.
             HoldClock((stage.durationSec - snapshot.tick).coerceAtLeast(0), stage.durationSec)
         } else {
-            EnemyBar(snapshot.bossResolve, ticks.bossMaxResolve, givesUpAt = stage?.takeIf { it.objective == FightType.FEND_OFF }?.let { it.breaksAtPct / 100f })
+            EnemyBar(snapshots[damageTick].bossResolve, ticks.bossMaxResolve, givesUpAt = stage?.takeIf { it.objective == FightType.FEND_OFF }?.let { it.breaksAtPct / 100f })
         }
-        Moment(snapshot, inspirationName)
+        Moment(
+            snapshot, inspirationName,
+            arrowCameAtMs = arrowTick?.let { startedAtMs + it * durationMs / ticks.totalTicks },
+            isArrowFlying = damageTick != tick
+        )
 
         val fighting = members.filter { it.memberId in snapshot.memberHp }    // anyone wounded stayed home
         fighting.chunked(2).forEach { pair ->
@@ -114,9 +124,9 @@ internal fun BattleView(
         val colorOf = { id: String -> roleColor(members.find { it.memberId == id }?.role.orEmpty()) }
         Meter(
             title = "Damage",
-            lines = meterLines(snapshot.cumDamage) { id -> perSecond(snapshots, tick) { it.cumDamage[id] ?: 0f } },
+            lines = meterLines(snapshots[damageTick].cumDamage) { id -> perSecond(snapshots, damageTick) { it.cumDamage[id] ?: 0f } },
             nameOf = nameOf, colorOf = colorOf,
-            note = "best ${readable(bestSoFar[tick])}",
+            note = "best ${readable(bestSoFar[damageTick])}",
             surging = snapshot.streakActive
         )
         Meter(
@@ -140,9 +150,21 @@ internal fun numbersById(saved: String): Map<String, Float> = saved.split(",").m
 internal fun bestBursts(snapshots: List<TickSnapshot>): List<Float> =
     snapshots.indices.map { tick -> perSecond(snapshots, tick) { it.cumDamage.values.sum() } }.runningReduce(::maxOf)
 
+private val MOMENT_HEIGHT = 62.dp    // tall enough for the archer
+
 /** What just happened, in big letters. It keeps its room when nothing has, so the bars below don't jump. */
 @Composable
-private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String) {
+private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String, arrowCameAtMs: Long?, isArrowFlying: Boolean) {
+    if (arrowCameAtMs != null) {
+        Box(modifier = Modifier.fillMaxWidth().height(MOMENT_HEIGHT), contentAlignment = Alignment.CenterStart) {
+            BlackArrowClip(arrowCameAtMs, Modifier.fillMaxSize())
+            if (!isArrowFlying) Row {
+                Spacer(Modifier.fillMaxWidth(ARCHER_SHARE))
+                Text(inspirationName(Inspiration.BLACK_ARROW.id), style = MaterialTheme.typography.headlineMedium, color = Brass)
+            }
+        }
+        return
+    }
     val answers = snapshot.inspired.map(inspirationName)
     val (text, color) = when {
         snapshot.critical > 0f -> "Critical ${readable(snapshot.critical)}" to Sure
@@ -150,7 +172,7 @@ private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String) 
         snapshot.darkHour -> "Dark Hour" to Danger
         else -> null to Sage
     }
-    Box(modifier = Modifier.fillMaxWidth().height(38.dp), contentAlignment = Alignment.CenterStart) {
+    Box(modifier = Modifier.fillMaxWidth().height(MOMENT_HEIGHT), contentAlignment = Alignment.CenterStart) {
         if (text != null) Text(text, style = MaterialTheme.typography.headlineMedium, color = color, maxLines = 1)
         else Text("${minutesAndSeconds(snapshot.tick)} into the fight", style = MaterialTheme.typography.bodyMedium, color = color)
     }
