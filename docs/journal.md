@@ -10,7 +10,7 @@
 **Phase:** the redesign. Phases 0 to 5 are built. Phase 6, Bree-land's fights, is under way.
 **What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. You fill a pot, work out four dishes, and get a plain supper when the pairing isn't a real dish. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony. Fights play at three times speed with live meters, and can be watched again. The Keeper heals from a light that runs out. The barrow is cold, and Warmth is a draught you brew. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The database is at version 35, and old saves are wiped.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached.
-**Next:** Phase 6c: the break, the Barrow-blade and the Bree-land story. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
+**Next:** the rest of Phase 6c: the Bree-land story and the break. The Barrow-blade is in. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
@@ -104,11 +104,11 @@
 - A plate pays 12 cooking XP instead of 6, and the hungry guest 50 instead of 30. A cooking level costs 150 instead of 125, so the game isn't shorter.
 - Visits to cooking level 10: 50 for someone who serves everything (was 51), and 82 for someone who never serves (was 69).
 
-**Not tested:** an inspiration in a real fight on screen (all six were watched in made-up ones); the Garden badge after moving it; serving at the Pony; Wes's own phone. `keeperHealUptime` is still a column in the saved report but nothing shows it. Drop it the next time the database changes.
+**Not tested:** an inspiration in a real fight on screen (all six were watched in made-up ones); the Garden badge after moving it; serving at the Pony; Wes's own phone.
 
 **Built, the new look:**
 - Every screen is redrawn. The rules are in section 14 of the design doc. No fight rule, number or save changed.
-- The fight screen is now big ranked damage and healing meters. The physical and magic split is off the bars, because one color for each person reads faster. The saved report still holds that split and the Keeper's healing uptime, and nothing shows them. Drop both the next time the save changes.
+- The fight screen is now big ranked damage and healing meters. The physical and magic split is off the bars, because one color for each person reads faster.
 - The report shows each person's damage a second and share too. The sentence about who healed is gone, with its test, because the healing meter says it.
 - Home is one big ring for whatever matters most, small rings for the rest, and the company below. The "Where to" cards are gone.
 - **Decided by Wes:** the Missions screen doesn't point at the cold. Draughts can be added before any fight, once you have some. The line about the cold is gone from the mission too, even after Warmth is known. The report after a loss still gives the clue.
@@ -125,6 +125,14 @@
 - `InspirationClip.kt` replaces `BlackArrow.kt` and plays all of them.
 - A killing blow used to jump straight to the report. Now a few still moments are added to the end of the saved fight, so the live fight, its timer and the replay all wait the same four seconds. "Fought for" and the report's numbers don't count them, and no result changes.
 - **Decided by Wes:** the melee Fighter doesn't carry a club. He's probably inspired by Boromir. His inspiration is still called Bullroarer's Five-Iron. "It is just a huge hit."
+
+**Built, the Barrow-blade (Phase 6c):**
+- The first win over the Barrow-wight brings it home. The report says so, and the company's page has a row of names to choose who carries it.
+- It's a new kind of thing, a relic, in `relics.json`. The simulator takes `--relic fighter=barrow_blade`.
+- It hits wraiths 10% harder. The first try was 25%, and that made a second Barrow-wight fight a near-certain win. The numbers are in section 9 of the design doc.
+- It's settled when the band is sent, like the other finds, so closing the app can't lose it or give two.
+- The save file changed (version 36), so old saves start over. Two saved fields nothing showed are gone: the Keeper's healing uptime and the physical and magic split.
+- **Worth knowing:** nothing else in Bree-land is a wraith, so for now it's mostly a trophy. Weathertop is where it earns its place.
 
 ---
 

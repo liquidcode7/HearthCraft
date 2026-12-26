@@ -19,6 +19,7 @@ import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.model.FIND_GRADE
 import com.liquidcode7.hearthcraft.data.model.FIND_SIZE
 import com.liquidcode7.hearthcraft.data.model.FightType
+import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.engine.watchingMs
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
@@ -36,6 +37,7 @@ internal fun ReportView(
     lines: List<String>,        // the cold, and any Dark Hour
     ingredientName: (String) -> String,
     grimoireName: (String) -> String,
+    relic: Relic?,              // what they won, if this was the first time
     onWatchAgain: (() -> Unit)?,
     onDismiss: () -> Unit
 ) {
@@ -62,7 +64,7 @@ internal fun ReportView(
             Text(buildCombatNarrative(report, wounds.values.sum(), type), style = MaterialTheme.typography.bodyMedium)
             lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Risky) }
 
-            Rewards(report, ingredientName, grimoireName)
+            Rewards(report, ingredientName, grimoireName, relic)
 
             val damage = numbersById(report.dpsJson)
             val healing = numbersById(report.healJson)
@@ -96,7 +98,7 @@ internal fun ReportView(
 }
 
 @Composable
-private fun Rewards(report: CombatReport, ingredientName: (String) -> String, grimoireName: (String) -> String) {
+private fun Rewards(report: CombatReport, ingredientName: (String) -> String, grimoireName: (String) -> String, relic: Relic?) {
     if (report.outcome == "DEFEAT") return
     val earned = listOfNotNull(
         "+${readable(report.moneyGranted.toFloat())} gold".takeIf { report.moneyGranted > 0 },
@@ -104,6 +106,10 @@ private fun Rewards(report: CombatReport, ingredientName: (String) -> String, gr
     )
     Column {
         if (earned.isNotEmpty()) Text(earned.joinToString("   "), style = MaterialTheme.typography.titleMedium, color = Brass)
+        if (relic != null) {
+            Text("They found the ${relic.name}.", style = MaterialTheme.typography.titleMedium, color = Brass)
+            Text("${relic.text} Choose who carries it on the company's page.", style = MaterialTheme.typography.bodyMedium)
+        }
         if (report.foundId.isNotEmpty()) Text(foundLine(report, ingredientName), style = MaterialTheme.typography.bodyMedium)
         report.grimoireIdsGrantedJson.split(",").filter { it.isNotBlank() }.forEach {
             Text("Grimoire found: ${grimoireName(it)}", style = MaterialTheme.typography.bodyMedium)

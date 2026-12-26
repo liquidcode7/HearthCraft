@@ -83,7 +83,7 @@ class EncounterWorker @AssistedInject constructor(
         val stage = encounter.stages.firstOrNull()
         // The report lists everyone who went. Someone at home may have recovered since.
         val went = report?.let { parseWounds(it.woundsJson).keys } ?: band.aliveMemberIds(bandId).toSet()
-        val members = band.memberInputsForBand(bandId, emptyMap(), emptyMap(), went)
+        val members = band.memberInputsForBand(bandId, emptyMap(), emptyMap(), went, encounter.enemyCategory)
         val rerun = if (stage == null || members.isEmpty()) null else EncounterEngine.resolve(
             stage, members,
             seed = report?.encounterId?.hashCode()?.toLong() ?: Random.nextLong(),
@@ -132,6 +132,7 @@ class EncounterWorker @AssistedInject constructor(
 
     private suspend fun bringHomeFind(bandId: String) {
         val report = combatRepo.get(bandId) ?: return
+        if (report.foundRelicId.isNotEmpty()) player.addRelic(report.foundRelicId)
         when {
             report.foundId.isEmpty() -> return
             report.foundCutting -> player.addCutting(report.foundId)

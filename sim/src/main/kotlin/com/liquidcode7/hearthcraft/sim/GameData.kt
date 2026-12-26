@@ -5,6 +5,7 @@ import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.GrowthCurve
 import com.liquidcode7.hearthcraft.data.model.InspirationInfo
 import com.liquidcode7.hearthcraft.data.model.Recipe
+import com.liquidcode7.hearthcraft.data.model.Relic
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -15,7 +16,8 @@ class GameData(
     val members: List<BandMember>,
     val curves: List<GrowthCurve>,
     val recipes: List<Recipe>,
-    val inspirations: List<InspirationInfo>
+    val inspirations: List<InspirationInfo>,
+    val relics: List<Relic>
 ) {
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
@@ -35,7 +37,8 @@ class GameData(
             members = read(folder, "band_members.json"),
             curves  = read(folder, "growth_curves.json"),
             recipes = read(folder, "recipes.json"),
-            inspirations = read(folder, "inspirations.json")
+            inspirations = read(folder, "inspirations.json"),
+            relics = read(folder, "relics.json")
         )
     }
 }

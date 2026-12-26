@@ -250,7 +250,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 1. You find the barrow and probably lose. The report says the cold got into them.
 2. That loss gives the clue for the Warmth draught (section 7). Built: the report names who the cold got into, and points to the pepper on the south slope. The clue stops once the player knows Warmth.
 3. You go back prepared and win.
-4. You find the Barrow-blade (section 9).
+4. You find the Barrow-blade (section 9). Built.
 
 **A fight opens at its level.** The company's highest level and the cook's level both have to reach it. Neekerbreekers 1 (cook 1), Wolves 3 (cook 5), Wolf-Master 7 (cook 5), Barrow-wight 8 (cook 10).
 
@@ -578,6 +578,10 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 - It does one unusual thing. It is not a flat stat boost, because the band's strength should come from food.
 - No common gear, upgrades, crafting or gear shop.
 - Build only the **Barrow-blade** for now, from the Barrow-wight. Its bearer isn't weakened by dread, and their physical hits become Westernesse damage, which hits wights and wraiths harder. Armor still reduces it. It helps at Weathertop but is never required.
+  - Built. The first win over the Barrow-wight always brings it home, and the player picks who carries it on the company's page.
+  - Its bearer's weapon hits 10% harder against wights and wraiths. It does nothing for Cael, and half as much for Aldric, because Light isn't a weapon.
+  - With the right plan, Fine food and Fine Warmth, the Barrow-wight goes from about 68% to 84% with the Fighter carrying it, and to about 74% with Borin. At 25% harder the Fighter won 96%, so it was cut. Going in without Warmth still loses.
+  - The dread half waits for dread, in the Lone-lands. Until then the blade only matters if they fight the Barrow-wight again.
 
 ---
 

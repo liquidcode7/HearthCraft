@@ -17,6 +17,10 @@ import com.liquidcode7.hearthcraft.data.model.cuttings
 import com.liquidcode7.hearthcraft.data.model.plantable
 import com.liquidcode7.hearthcraft.data.model.possibleFinds
 import com.liquidcode7.hearthcraft.data.model.rollFind
+import com.liquidcode7.hearthcraft.data.model.Relic
+import com.liquidcode7.hearthcraft.data.model.relicCarriedBy
+import com.liquidcode7.hearthcraft.data.model.relicToWin
+import com.liquidcode7.hearthcraft.data.model.relics
 import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
 import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.EncounterSession
@@ -105,6 +109,17 @@ class BandViewModel @Inject constructor(
         inspirationName(gameData.inspirations, id, members.value.find { it.role.lowercase() == "fighter" }?.fighterBuild ?: "ranged")
 
     fun ingredientName(id: String): String = gameData.ingredients.find { it.id == id }?.name ?: id
+    /** What the player has won from hidden bosses. */
+    val relics: StateFlow<List<Relic>> = playerState
+        .map { state -> gameData.relics.filter { it.id in state?.relics.orEmpty() } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun relic(id: String): Relic? = gameData.relics.find { it.id == id }
+
+    fun giveRelic(relicId: String, memberId: String) {
+        viewModelScope.launch { transactions.run { player.giveRelic(relicId, memberId) } }
+    }
+
     fun grimoireName(id: String): String = gameData.grimoires.find { it.id == id }?.name ?: id
 
     private val activeBandId: StateFlow<String?> = playerState
@@ -140,7 +155,8 @@ class BandViewModel @Inject constructor(
                     vitality = stats.vitality.roundToInt(),
                     will = stats.will.roundToInt(),
                     fate = stats.fate.roundToInt(),
-                    fighterBuild = member.fighterBuild ?: "ranged"
+                    fighterBuild = member.fighterBuild ?: "ranged",
+                    relicId = relicCarriedBy(member.id, gameData.relics, pState?.relics.orEmpty())?.id
                 )
             }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -167,6 +183,7 @@ class BandViewModel @Inject constructor(
                 rewardMultiplier     = enc.rewardMultiplier,
                 findLine             = findLine(enc, possibleFinds(enc, grown), ::ingredientName),
                 stage                = enc.stages.first(),
+                enemyCategory        = enc.enemyCategory,
                 knowsWarmth          = knowsWarmth,
                 coldClue             = enc.coldClue,
                 isUnlocked           = enc.isOpenTo(bandLevel, cookLvl)
@@ -254,7 +271,8 @@ class BandViewModel @Inject constructor(
                 bandId         = bandId,
                 memberFood     = foodMap,
                 memberDraughts = draughts,
-                going          = going
+                going          = going,
+                enemyCategory  = enc.enemyCategory
             )
             if (members.isEmpty()) return@launch
             val result = EncounterEngine.resolve(stage, members)
@@ -263,10 +281,8 @@ class BandViewModel @Inject constructor(
             val actualDelayMs = watchingMs(watched.size)
 
             // Store combat report so EncounterWorker can apply results and UI can show them.
-            val keeperUptime = if (result.keeperHealTicks + result.keeperDpsTicks > 0)
-                (result.keeperHealTicks * 100) / (result.keeperHealTicks + result.keeperDpsTicks)
-            else 0
             val find = if (result.outcome == Outcome.VICTORY) rollFind(enc, canGrow(player.get(), fieldBook.pages())) else null
+            val relic = if (result.outcome == Outcome.VICTORY) relicToWin(gameData.relics, enc.id, player.get()?.relics.orEmpty().keys) else null
             val report = CombatReport(
                 bandId                   = bandId,
                 encounterId              = enc.id,
@@ -281,26 +297,24 @@ class BandViewModel @Inject constructor(
                 createdAtMs              = System.currentTimeMillis(),
                 dpsJson                  = result.damageByMember.entries.joinToString(",") { "${it.key}:${it.value}" },
                 healJson                 = result.healingByMember.entries.joinToString(",") { "${it.key}:${it.value}" },
-                keeperHealUptime         = keeperUptime,
                 presenceDamage           = result.presenceDamage,
                 captainDownSec           = result.captainDownSec,
                 coldIds                  = slowedByCold(stage, members).joinToString(","),
                 darkHours                = result.darkHours,
                 inspired                 = result.inspired.joinToString(","),
                 foundId                  = find?.ingredientId.orEmpty(),
-                foundCutting             = find?.isCutting == true
+                foundCutting             = find?.isCutting == true,
+                foundRelicId             = relic?.id.orEmpty()
             )
 
             // Persist tick snapshots for in-progress health bar replay.
             val memberMaxHpEncoded = result.memberMaxHp.entries.joinToString(",") { "${it.key}:${it.value}" }
-            val memberPhysFractionEncoded = result.physFractionByMember.entries.joinToString(",") { "${it.key}:${it.value}" }
             val ticks = EncounterTicks(
                 bandId                 = bandId,
                 ticksJson              = Json.encodeToString<List<TickSnapshot>>(watched),
                 totalTicks             = watched.size,
                 bossMaxResolve         = enc.stages.firstOrNull()?.resolve?.toFloat() ?: 1f,
-                memberMaxHpJson        = memberMaxHpEncoded,
-                memberPhysFractionJson = memberPhysFractionEncoded
+                memberMaxHpJson        = memberMaxHpEncoded
             )
 
             val request = EncounterWorker.buildRequest(
@@ -344,7 +358,7 @@ class BandViewModel @Inject constructor(
             val stage = query.encounter?.stage ?: return@transformLatest
             val bandId = query.bandId ?: return@transformLatest
             val ids = query.going.map { it.memberId }.toSet()
-            emit(winChance(stage, band.memberInputsForBand(bandId, query.foodMap, draughtsToTake(stage, query.draughts, ids), ids)))
+            emit(winChance(stage, band.memberInputsForBand(bandId, query.foodMap, draughtsToTake(stage, query.draughts, ids), ids, query.encounter.enemyCategory)))
         }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)    // shared, so the color and the line under it don't each work it out
@@ -360,7 +374,7 @@ class BandViewModel @Inject constructor(
             val ids = query.going.map { it.memberId }.toSet()
             val draught = if (stage.cold > 0) bestDraught(gameData.recipes, query.cookingLevel) else null
             val everyoneEats = bestMeals(gameData.recipes, query.cookingLevel).map { meal ->
-                band.memberInputsForBand(bandId, ids.associateWith { meal }, ids.associateWith { draught }, ids)
+                band.memberInputsForBand(bandId, ids.associateWith { meal }, ids.associateWith { draught }, ids, query.encounter.enemyCategory)
             }
             emit(bestWinChance(stage, ids.indices.map { person -> everyoneEats.map { it[person] } }))
         }

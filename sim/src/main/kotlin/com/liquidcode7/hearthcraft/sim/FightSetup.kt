@@ -6,6 +6,7 @@ import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.GrievousWoundSpec
 import com.liquidcode7.hearthcraft.data.model.Recipe
+import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.model.coldKeptOut
@@ -44,6 +45,7 @@ data class FightSetup(
     val level: Int,
     val food: Map<String, Meal> = emptyMap(),
     val warmth: Map<String, Grade> = emptyMap(),   // who drank a Warmth draught, and how good it was
+    val relics: Map<String, String> = emptyMap(),  // who carries which relic
     val potency: Float = 0f,
     val missing: Set<String> = emptySet(),
     val fighterBuild: String = "ranged",
@@ -68,6 +70,9 @@ fun dishesFor(data: GameData, bandId: String): List<Recipe> =
 private fun findDish(data: GameData, bandId: String, id: String): Recipe =
     dishesFor(data, bandId).find { it.id == id } ?: throw BadSetup("This band has no dish called \"$id\".")
 
+private fun findRelic(data: GameData, id: String): Relic =
+    data.relics.find { it.id == id } ?: throw BadSetup("There's no relic called \"$id\". There's: ${data.relics.joinToString { it.id }}.")
+
 fun prepare(data: GameData, setup: FightSetup): PreparedFight {
     val fight = findFight(data, setup.fightId)
     checkParty(rolesIn(data, fight.bandId), setup)
@@ -75,7 +80,12 @@ fun prepare(data: GameData, setup: FightSetup): PreparedFight {
         .filter { it.role.lowercase() !in setup.missing }
         .map { member ->
             val plate = setup.food[member.role.lowercase()]?.let { findDish(data, fight.bandId, it.dish).plate(it.grade) }
-            memberInput(member, data.curves, setup.level, plate, setup.potency, warmth = setup.warmth[member.role.lowercase()]?.let(::coldKeptOut) ?: 0f)
+            memberInput(
+                member, data.curves, setup.level, plate, setup.potency,
+                warmth = setup.warmth[member.role.lowercase()]?.let(::coldKeptOut) ?: 0f,
+                relic = setup.relics[member.role.lowercase()]?.let { findRelic(data, it) },
+                enemyCategory = fight.enemyCategory
+            )
         }
     return PreparedFight(changed(fight.stages.first(), setup.changes), party, fight.grievousWoundSpecs)
 }
@@ -84,13 +94,15 @@ private fun checkParty(roles: List<String>, setup: FightSetup) {
     check(setup.level in 1..COMBAT_MAX_LEVEL) { "The level has to be 1 to $COMBAT_MAX_LEVEL." }
     check(setup.fighterBuild in listOf("ranged", "melee")) { "The fighter is ranged or melee, not \"${setup.fighterBuild}\"." }
     check(setup.potency.isFinite() && setup.potency >= 0f) { "The draught's potency can't be below 0." }
-    val unknown = (setup.food.keys + setup.warmth.keys + setup.missing).firstOrNull { it !in roles }
+    val unknown = (setup.food.keys + setup.warmth.keys + setup.relics.keys + setup.missing).firstOrNull { it !in roles }
     check(unknown == null) { "There's no \"$unknown\" in this band. It has: ${roles.joinToString()}." }
     check(!setup.missing.containsAll(roles)) { "Then nobody is fighting." }
     val absentEater = setup.food.keys.firstOrNull { it in setup.missing }
     check(absentEater == null) { "The $absentEater is missing, so they can't eat." }
     val absentDrinker = setup.warmth.keys.firstOrNull { it in setup.missing }
     check(absentDrinker == null) { "The $absentDrinker is missing, so they can't drink." }
+    val absentBearer = setup.relics.keys.firstOrNull { it in setup.missing }
+    check(absentBearer == null) { "The $absentBearer is missing, so they can't carry anything." }
 }
 
 private fun changed(stage: Stage, changes: EnemyChanges): Stage {

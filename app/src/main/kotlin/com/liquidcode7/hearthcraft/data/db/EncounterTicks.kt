@@ -13,5 +13,4 @@ data class EncounterTicks(
     val totalTicks: Int,
     val bossMaxResolve: Float,
     val memberMaxHpJson: String, // "memberId:maxHp,..." — static per fight
-    val memberPhysFractionJson: String = "" // "memberId:fraction,..." — static per fight, post-mitigation physical/magical split
 )

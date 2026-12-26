@@ -1,0 +1,4 @@
+[
+  { "id": "barrow_blade", "name": "Barrow-blade", "foundIn": "greycloaks_barrow_wight", "bane": "wraith", "baneDamage": 1.1,
+    "text": "A blade of Westernesse, out of the barrow. Its bearer's weapon hits wights and wraiths a tenth harder. The Keeper fights with light, so it does nothing for him." }
+]

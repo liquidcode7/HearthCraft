@@ -69,7 +69,8 @@ data class MemberInput(
     val recoveryBuffMult: Float = 1.0f, // post-recovery incoming heal multiplier; 1.0 = no buff
     val unfedVitality: Float = vitality, // before food. Most of the Keeper's light comes from this
     val grade: Grade? = null,           // how good their meal was. Null = hungry
-    val warmth: Float = 0f              // how much of the cold their draught keeps out. 0 = none, 1 = all
+    val warmth: Float = 0f,             // how much of the cold their draught keeps out. 0 = none, 1 = all
+    val weaponBonus: Float = 1f         // how many times harder a relic makes their weapon hit this enemy
 )
 
 data class EncounterResult(
@@ -431,7 +432,7 @@ object EncounterEngine {
                 val mult = (if (s != null && s.active > 0) STREAK_MULT else 1f) * dawnDpsMult * lift * chill(m)
                 val raw = rawDps(m.input).toFloat() * mult * jMul
                 val physFrac = physicalFraction(m.input)
-                val dmg = raw * physFrac * (1f - effArmor) + raw * (1f - physFrac)
+                val dmg = raw * physFrac * m.input.weaponBonus * (1f - effArmor) + raw * (1f - physFrac)
                 nonKeeperDps += dmg
                 if (lift > 1f) presenceDamage += dmg - dmg / lift
                 damageAcc[m.input.id] = (damageAcc[m.input.id] ?: 0f) + dmg

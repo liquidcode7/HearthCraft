@@ -35,6 +35,14 @@ class FightSetupTest {
     }
 
     @Test
+    fun `the Barrow-blade counts only for its bearer, and only in the barrow`() {
+        val carried = mapOf("fighter" to "barrow_blade")
+        fun bonuses(fight: String) = party(FightSetup(fight, level = 8, relics = carried)).map { it.weaponBonus }
+        assertEquals(listOf(1f, 1.1f, 1f, 1f), bonuses("greycloaks_barrow_wight"))
+        assertEquals(listOf(1f, 1f, 1f, 1f), bonuses("greycloaks_wolves"))
+    }
+
+    @Test
     fun `better cooking makes a stronger dish`() {
         fun vitality(grade: Grade) = party(wolves.copy(food = mapOf("warden" to Meal("goodmans_stew", grade))))[0].vitality
         assertTrue(vitality(Grade.PRISTINE) > vitality(Grade.FINE))
@@ -72,6 +80,8 @@ class FightSetupTest {
         assertTrue(problem(wolves.copy(warmth = mapOf("burglar" to Grade.FINE))).contains("burglar"))
         assertTrue(problem(wolves.copy(warmth = mapOf("captain" to Grade.FINE), missing = setOf("captain"))).contains("captain"))
         assertTrue(problem(wolves.copy(changes = EnemyChanges(cold = 101))).contains("cold"))
+        assertTrue(problem(wolves.copy(relics = mapOf("fighter" to "sting"))).contains("sting"))
+        assertTrue(problem(wolves.copy(relics = mapOf("captain" to "barrow_blade"), missing = setOf("captain"))).contains("captain"))
         assertTrue(problem(wolves.copy(potency = -1f)).contains("potency"))
         assertTrue(problem(wolves.copy(changes = EnemyChanges(resolve = 0))).contains("health"))
         assertTrue(problem(wolves.copy(changes = EnemyChanges(spikeIntervalSec = 0))).contains("hits"))

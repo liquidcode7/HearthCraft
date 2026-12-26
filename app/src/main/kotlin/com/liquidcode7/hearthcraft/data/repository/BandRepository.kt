@@ -6,6 +6,8 @@ import com.liquidcode7.hearthcraft.data.db.dao.HohSessionDao
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.model.levelForCombatXp
+import com.liquidcode7.hearthcraft.data.model.relicCarriedBy
+import com.liquidcode7.hearthcraft.data.model.relics
 import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.MemberInput
@@ -88,8 +90,10 @@ class BandRepository @Inject constructor(
         bandId: String,
         memberFood: Map<String, PreparedFoodDetail?>,  // memberId → food detail (null = no food)
         memberDraughts: Map<String, PreparedFoodDetail?>,
-        going: Set<String>                             // memberIds. Everyone else stays home
+        going: Set<String>,                            // memberIds. Everyone else stays home
+        enemyCategory: String?
     ): List<MemberInput> {
+        val relicBearers = player.get()?.relics.orEmpty()
         return partyOrder(membersOf(bandId)).filter { it.id in going }.map { member ->
             val state = dao.get(member.id)
             memberInput(
@@ -100,7 +104,9 @@ class BandRepository @Inject constructor(
                 recoveryBuffMult = if (state?.recoveryBuffPending == true)
                     EncounterEngine.recoveryBuffMultiplier(state.recoveryBuffGrade, state.recoveryBuffTier)
                 else 1.0f,
-                warmth           = memberDraughts[member.id]?.coldKeptOut ?: 0f
+                warmth           = memberDraughts[member.id]?.coldKeptOut ?: 0f,
+                relic            = relicCarriedBy(member.id, gameData.relics, relicBearers),
+                enemyCategory    = enemyCategory
             )
         }
     }

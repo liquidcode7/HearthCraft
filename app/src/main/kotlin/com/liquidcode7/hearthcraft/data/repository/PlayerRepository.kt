@@ -3,6 +3,7 @@ package com.liquidcode7.hearthcraft.data.repository
 import com.liquidcode7.hearthcraft.data.model.HungryGuest
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.cuttings
+import com.liquidcode7.hearthcraft.data.model.relics
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.db.dao.PlayerStateDao
 import kotlinx.coroutines.flow.Flow
@@ -59,6 +60,20 @@ class PlayerRepository @Inject constructor(
         val state = dao.get() ?: return
         dao.upsert(state.copy(cuttingIds = (state.cuttings + ingredientId).joinToString(",")))
     }
+
+    /** Brings a relic home. Whoever already carries it keeps it. */
+    suspend fun addRelic(relicId: String) {
+        val state = dao.get() ?: return
+        if (relicId !in state.relics) saveRelics(state, state.relics + (relicId to ""))
+    }
+
+    suspend fun giveRelic(relicId: String, memberId: String) {
+        val state = dao.get() ?: return
+        if (relicId in state.relics) saveRelics(state, state.relics + (relicId to memberId))
+    }
+
+    private suspend fun saveRelics(state: PlayerState, relics: Map<String, String>) =
+        dao.upsert(state.copy(relicBearers = relics.entries.joinToString(",") { "${it.key}:${it.value}" }))
 
     suspend fun addPractice(amount: Int) {
         val state = dao.get() ?: return

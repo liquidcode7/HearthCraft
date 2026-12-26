@@ -9,7 +9,7 @@ private const val DEFAULT_GRID_FIGHTS = 200   // about 7 points either way, enou
 private const val DEFAULT_TOP = 15
 
 private val SETUP_OPTIONS = setOf(
-    "level", "food", "warmth", "potency", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "seconds", "fights", "seed"
+    "level", "food", "warmth", "relic", "potency", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "seconds", "fights", "seed"
 )
 private val GRID_OPTIONS = SETUP_OPTIONS - "food" + setOf("grade", "top")
 
@@ -26,6 +26,8 @@ val HELP = """
       --fighter melee      The melee Fighter (normally ranged)
       --warmth fine        Everyone drinks Warmth of this quality. For some of them:
                            --warmth keeper=fine,captain=pristine
+      --relic fighter=barrow_blade
+                           Who carries a relic
       --potency 65         The potency draught's strength (the game has 45 and 65)
       --missing captain    Who stays home, separated by commas
       --fights 1000        How many fights to run
@@ -111,6 +113,7 @@ fun readSetup(data: GameData, options: Options): FightSetup {
         level = options.int("level") ?: fight.recLevel,
         food = meals.toMap(),
         warmth = readWarmth(options.list("warmth"), rolesIn(data, fight.bandId) - missing),
+        relics = options.list("relic").associate(::readRelic),
         potency = options.float("potency") ?: 0f,
         missing = missing,
         fighterBuild = options.text("fighter") ?: "ranged",
@@ -133,6 +136,11 @@ private fun readMeal(text: String): Pair<String, Meal> {
     val meal = text.substringAfter("=", missingDelimiterValue = "")
     if (meal.isEmpty()) throw BadSetup("Food looks like warden=goodmans_stew:fine, not \"$text\".")
     return role to Meal(meal.substringBefore(":"), readGrade(meal.substringAfter(":", missingDelimiterValue = "fine")))
+}
+
+private fun readRelic(text: String): Pair<String, String> {
+    if ("=" !in text) throw BadSetup("A relic looks like fighter=barrow_blade, not \"$text\".")
+    return text.substringBefore("=") to text.substringAfter("=")
 }
 
 /** Either one quality for everyone going, or a quality for each person named. */

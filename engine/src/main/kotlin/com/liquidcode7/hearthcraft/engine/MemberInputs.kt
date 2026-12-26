@@ -4,7 +4,9 @@ import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.GrowthCurve
 import com.liquidcode7.hearthcraft.data.model.Recipe
+import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.data.model.STAT_NAMES
+import com.liquidcode7.hearthcraft.data.model.against
 import com.liquidcode7.hearthcraft.data.model.foodPercent
 import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
 import kotlin.math.roundToInt
@@ -45,7 +47,9 @@ fun memberInput(
     plate: Plate?,
     draughtPotency: Float = 0f,
     recoveryBuffMult: Float = 1f,
-    warmth: Float = 0f
+    warmth: Float = 0f,
+    relic: Relic? = null,
+    enemyCategory: String? = null
 ): MemberInput {
     val stats = memberStatsAtLevel(member, curves, level)
     fun fed(stat: String, own: Float) = own + (plate?.boostFor(stat, own) ?: 0f)
@@ -62,6 +66,7 @@ fun memberInput(
         recoveryBuffMult = recoveryBuffMult,
         unfedVitality    = stats.vitality,
         grade            = plate?.grade,
-        warmth           = warmth
+        warmth           = warmth,
+        weaponBonus      = relic?.against(enemyCategory) ?: 1f
     )
 }

@@ -64,7 +64,8 @@ data class BandMemberWithState(
     val vitality: Int = 0,
     val will: Int = 0,
     val fate: Int = 0,
-    val fighterBuild: String = "ranged" // "ranged"|"melee" — only meaningful when role == "fighter", decides what their inspiration is called
+    val fighterBuild: String = "ranged", // "ranged"|"melee" — only meaningful when role == "fighter", decides what their inspiration is called
+    val relicId: String? = null         // what they carry. A change here also means the chance of winning is worked out again
 ) {
     /** Well enough to go on a mission. The wounded stay home until they recover. */
     val isFit: Boolean get() = isAlive && woundStatus == "healthy"
@@ -144,6 +145,7 @@ data class EncounterDetail(
     val rewardMultiplier: Int,
     val findLine: String?,  // the chance of bringing something home, or null if there's nothing to find
     val stage: Stage,       // how it's won, and what it takes
+    val enemyCategory: String?,
     val knowsWarmth: Boolean,
     val coldClue: String,
     val isUnlocked: Boolean

@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.ui.theme.Danger
 import com.liquidcode7.hearthcraft.ui.theme.Risky
 import com.liquidcode7.hearthcraft.ui.theme.Sage
@@ -36,6 +37,7 @@ fun BandScreen(
     val members by bandViewModel.members.collectAsState()
     val hasAliveMembers by bandViewModel.hasAliveMembers.collectAsState()
     val encounters by bandViewModel.encounters.collectAsState()
+    val relics by bandViewModel.relics.collectAsState()
 
     Column(
         modifier = Modifier
@@ -61,6 +63,8 @@ fun BandScreen(
             Spacer(modifier = Modifier.height(4.dp))
         }
 
+        relics.forEach { RelicEntry(it, members, onGive = { memberId -> bandViewModel.giveRelic(it.id, memberId) }) }
+
         if (!hasAliveMembers) {
             Spacer(modifier = Modifier.height(16.dp))
             Entry {
@@ -77,6 +81,24 @@ fun BandScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+/** A relic, and who carries it. */
+@Composable
+private fun RelicEntry(relic: Relic, members: List<BandMemberWithState>, onGive: (String) -> Unit) {
+    Entry {
+        Column(modifier = Modifier.padding(vertical = 12.dp)) {
+            Text(relic.name, style = MaterialTheme.typography.titleSmall)
+            Text(relic.text, style = MaterialTheme.typography.bodySmall)
+            Spacer(modifier = Modifier.height(8.dp))
+            Text("Who carries it", style = MaterialTheme.typography.labelMedium, color = Sage)
+            SortSelector(
+                options = members.map { it.memberId to firstName(it.name) },
+                selectedOption = members.find { it.relicId == relic.id }?.memberId.orEmpty(),
+                onSelect = onGive
+            )
         }
     }
 }
