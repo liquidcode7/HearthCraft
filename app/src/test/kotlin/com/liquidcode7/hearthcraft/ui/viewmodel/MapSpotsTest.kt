@@ -61,14 +61,9 @@ class MapSpotsTest {
     }
 
     @Test
-    fun `staying longer brings home more, and the best weather only counts once it's known`() {
-        fun haul(trips: Int, weathers: List<String>): HaulDetail {
-            val pages = if (trips == 0) emptyMap() else mapOf("chetwood" to FieldNote("chetwood", trips))
-            return haulFor(land, spots(pages = pages).filterIsInstance<KnownSpot>().first { it.id == "chetwood" }, weathers)
-        }
-        val best = land.places.first { it.id == "chetwood" }.bestWeather
-        assertEquals(HaulDetail(land.haul, land.surprises), haul(0, listOf(best)))
-        assertEquals(HaulDetail(land.haul * 3, land.surprises * 3 + land.bestWeatherSurprises), haul(2, listOf(best, "other", "other")))
+    fun `staying longer brings home more`() {
+        assertEquals(HaulDetail(land.haul, land.surprises), haulFor(land, parts = 1))
+        assertEquals(HaulDetail(land.haul * 3, land.surprises * 3), haulFor(land, parts = 3))
     }
 
     @Test

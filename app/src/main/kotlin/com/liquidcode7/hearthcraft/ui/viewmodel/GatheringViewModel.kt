@@ -8,6 +8,7 @@ import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.HarvestItem
 import com.liquidcode7.hearthcraft.data.model.Stop
+import com.liquidcode7.hearthcraft.data.model.stopsOf
 import com.liquidcode7.hearthcraft.data.model.countsFrom
 import com.liquidcode7.hearthcraft.data.model.cuttings
 import com.liquidcode7.hearthcraft.data.model.dayLengthMs
@@ -85,11 +86,8 @@ class GatheringViewModel @Inject constructor(
     // What's planned for each part of the day, or null while it's free.
     private val plan = MutableStateFlow<List<StopPlan?>>(land.partsOfDay.map { null })
 
-    val day: StateFlow<List<PartOfDay>> = combine(player.observe(), plan) { state, planned ->
-        val weathers = state?.forecast.orEmpty().split(",").mapNotNull { id -> land.weathers.find { it.id == id } }
-        land.partsOfDay.zip(weathers).mapIndexed { i, (name, weather) ->
-            PartOfDay(name, weather.id, weather.name, planned[i], planned[i]?.let(::planName).orEmpty())
-        }
+    val day: StateFlow<List<PartOfDay>> = plan.map { planned ->
+        land.partsOfDay.zip(planned) { name, stop -> PartOfDay(name, stop, stop?.let(::planName).orEmpty()) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private fun planName(stop: StopPlan): String =
@@ -102,9 +100,7 @@ class GatheringViewModel @Inject constructor(
 
     fun clearPart(part: Int) { plan.value = plan.value.mapIndexed { i, now -> now.takeIf { i != part } } }
 
-    fun weatherName(id: String): String = land.weathers.find { it.id == id }?.name.orEmpty()
-
-    fun haul(spot: KnownSpot, weatherIds: List<String>): HaulDetail = haulFor(land, spot, weatherIds)
+    fun haul(parts: Int): HaulDetail = haulFor(land, parts)
 
     val minutesPerStop: Int = land.minutesPerStop
 
@@ -119,10 +115,8 @@ class GatheringViewModel @Inject constructor(
         viewModelScope.launch {
             val planned = plan.value
             transactions.run {
-                val state = player.get() ?: return@run
                 if (sessions.activeGathering() != null) return@run
-                val stops = planned.zip(state.forecast.split(","))
-                    .mapNotNull { (stop, weather) -> stop?.let { Stop(it.placeId, weather, it.goingFor) } }
+                val stops = planned.filterNotNull().map { Stop(it.placeId, it.goingFor) }
                 if (stops.isEmpty()) return@run
                 val duration = dayLengthMs(land, stops.size)
                 val request = GatheringWorker.buildRequest(duration)
@@ -143,8 +137,6 @@ class GatheringViewModel @Inject constructor(
     /** "The Chetwood, then Streams near Staddle", for the card shown while they're out. */
     fun routeOf(outing: GatheringSession): String =
         stopsOf(outing).map { placeName(it.placeId) }.distinct().joinToString(", then ")
-
-    private fun stopsOf(outing: GatheringSession): List<Stop> = Json.decodeFromString(outing.stopsJson)
 
     fun collectForage() {
         viewModelScope.launch {

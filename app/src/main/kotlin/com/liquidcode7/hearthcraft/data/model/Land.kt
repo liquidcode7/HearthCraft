@@ -1,21 +1,21 @@
 package com.liquidcode7.hearthcraft.data.model
 
 import com.liquidcode7.hearthcraft.data.db.FieldNote
+import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import kotlin.random.Random
 
 /** Everything about going out to gather and explore, from land.json. */
 @Serializable
 data class Land(
-    val partsOfDay: List<String>,   // each has its own weather, and the player can make one stop in each
+    val partsOfDay: List<String>,   // the player can make one stop in each
     val minutesPerStop: Int,
     val haul: Int,                  // how many of the thing they went for, or how many things exploring turns up
     val surprises: Int,             // other things a stop brings home besides
-    val bestWeatherSurprises: Int,  // and how many more in the place's best weather
     val clippingChance: Int,        // out of 100, for each stop at gathering level 1
     val clippingChancePerLevel: Int,
     val clippingMostChance: Int,
-    val weathers: List<Weather>,
     val startingPlaces: List<String>,
     val places: List<Place>,
     val directions: List<Direction>,
@@ -49,15 +49,11 @@ data class Sight(val id: String, val name: String, val line: String, val picture
 data class ClosedPlace(val id: String, val name: String, val note: String, val x: Float, val y: Float)
 
 @Serializable
-data class Weather(val id: String, val name: String, val note: String)
-
-@Serializable
 data class Place(
     val id: String,
     val name: String,
     val note: String,
     val ingredientIds: List<String>,    // everything that grows or lives here
-    val bestWeather: String,
     val lines: List<String>,        // what the player learns here, one line a trip
     val x: Float,
     val y: Float
@@ -65,7 +61,13 @@ data class Place(
 
 /** One stop in a day out: a place and what they went there for, or a direction to explore. */
 @Serializable
-data class Stop(val placeId: String, val weather: String, val goingFor: String = "")
+data class Stop(val placeId: String, val goingFor: String = "")
+
+// A day out saved by an older version can still have weather in it, which is gone now.
+private val savedStops = Json { ignoreUnknownKeys = true }
+
+/** The stops of a day out, as they were saved when it began. */
+fun stopsOf(outing: GatheringSession): List<Stop> = savedStops.decodeFromString(outing.stopsJson)
 
 data class Find(val ingredientId: String, val quantity: Int)
 
@@ -79,26 +81,13 @@ data class Travels(
 /** What a day out comes to: what was carried home, what was discovered, and what the player knows now. */
 data class DayOut(val finds: List<Find>, val discovered: List<String>, val travels: Travels)
 
-// The second line on every page says what weather it likes.
-private const val TRIPS_TO_LEARN_WEATHER = 2
-
 /** The page as it reads once the player is home. */
-fun afterTrip(place: Place, note: FieldNote?, weather: String): FieldNote {
+fun afterTrip(place: Place, note: FieldNote?): FieldNote {
     val page = note ?: FieldNote(place.id)
-    val caughtIt = if (weather == place.bestWeather) 1 else 0
-    return page.copy(trips = page.trips + 1, bestFinds = page.bestFinds + caughtIt)
+    return page.copy(trips = page.trips + 1)
 }
 
 fun linesLearned(place: Place, note: FieldNote?): List<String> = place.lines.take(note?.trips ?: 0)
-
-fun isBestWeatherKnown(note: FieldNote?): Boolean =
-    note != null && (note.trips >= TRIPS_TO_LEARN_WEATHER || note.bestFinds > 0)
-
-/** Weather for each part of a new day. It always changes, so no two parts running are the same. */
-fun forecast(land: Land, random: Random = Random.Default): List<String> {
-    val kinds = land.weathers.map { it.id }
-    return land.partsOfDay.fold(emptyList()) { day, _ -> day + kinds.filter { it != day.lastOrNull() }.random(random) }
-}
 
 fun dayLengthMs(land: Land, stops: Int): Long = stops * land.minutesPerStop * 60_000L
 
@@ -161,9 +150,8 @@ private fun gather(land: Land, stop: Stop, day: DayOut, random: Random): DayOut 
     val place = land.places.first { it.id == stop.placeId }
     val travels = day.travels
     val others = place.ingredientIds - stop.goingFor
-    val surprises = land.surprises + if (stop.weather == place.bestWeather) land.bestWeatherSurprises else 0
     return day.copy(
-        finds = day.finds + Find(stop.goingFor, land.haul) + List(surprises) { Find(others.random(random), 1) },
-        travels = travels.copy(pages = travels.pages + (place.id to afterTrip(place, travels.pages[place.id], stop.weather)))
+        finds = day.finds + Find(stop.goingFor, land.haul) + List(land.surprises) { Find(others.random(random), 1) },
+        travels = travels.copy(pages = travels.pages + (place.id to afterTrip(place, travels.pages[place.id])))
     )
 }

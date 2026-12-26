@@ -14,7 +14,6 @@ import com.liquidcode7.hearthcraft.data.db.PreparedFood
 import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
-import com.liquidcode7.hearthcraft.data.model.forecast
 import com.liquidcode7.hearthcraft.data.model.xpToNextCombatLevel
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.di.DatabaseModule
@@ -63,7 +62,6 @@ class PlaytestSave : ContentProvider() {
             fighterBuild = FIGHTER,
             money = GOLD,
             cuttingIds = "taters",
-            forecast = forecast(gameData.land).joinToString(","),
             discoveredRecipeIds = dishes.joinToString(","),
             timesCooked = dishes.joinToString(",") { "$it:$POTS_COOKED" }
         ))

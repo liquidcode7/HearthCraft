@@ -8,5 +8,5 @@ import androidx.room.PrimaryKey
 data class FieldNote(
     @PrimaryKey val placeId: String,
     val trips: Int = 0,
-    val bestFinds: Int = 0      // trips made in the weather this place is at its best in
+    val bestFinds: Int = 0      // not used any more. Taking the column out would wipe everyone's save
 )

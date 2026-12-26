@@ -110,9 +110,7 @@ def play(rng, stops_a_visit, most_pots, care):
                 choices = [(i, p) for p in PLACES.values() if p["id"] in known for i in p["ingredientIds"] if any(i in d for d in DISHES.values())]
                 target, place = min(choices, key=lambda c: (have(c[0]), rng.random()))
                 others = [i for i in place["ingredientIds"] if i != target]
-                # One stop in three happens to be in its best weather.
-                surprises = LAND["surprises"] + (LAND["bestWeatherSurprises"] if rng.random() < 1 / 3 else 0)
-                haul = [target] * LAND["haul"] + rng.choices(others, k=surprises)
+                haul = [target] * LAND["haul"] + rng.choices(others, k=LAND["surprises"])
             new = [i for i in haul if i in GROWS and i not in clippings]
             chance = min(LAND["clippingMostChance"], LAND["clippingChance"] + LAND["clippingChancePerLevel"] * (level(gather_xp) - 1))
             if new and rng.randrange(100) < chance:

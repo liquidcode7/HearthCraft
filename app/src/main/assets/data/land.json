@@ -7,27 +7,9 @@
   "minutesPerStop": 10,
   "haul": 3,
   "surprises": 2,
-  "bestWeatherSurprises": 1,
   "clippingChance": 8,
   "clippingChancePerLevel": 2,
   "clippingMostChance": 40,
-  "weathers": [
-    {
-      "id": "after_rain",
-      "name": "After rain",
-      "note": "Everything drips, and the ground is soft."
-    },
-    {
-      "id": "dry_spell",
-      "name": "Dry spell",
-      "note": "Warm stone and dusty lanes."
-    },
-    {
-      "id": "frost",
-      "name": "Frost",
-      "note": "White grass, and little left that's green."
-    }
-  ],
   "startingPlaces": [
     "chetwood",
     "hedgerows"
@@ -41,10 +23,9 @@
         "boar",
         "mushrooms"
       ],
-      "bestWeather": "after_rain",
       "lines": [
         "Boar root under the oaks in the Chetwood, on the side away from the road.",
-        "Go after rain. The tracks are fresh, and you can follow them in soft ground.",
+        "Look for fresh tracks. They're easy to follow in the soft ground.",
         "Mushrooms come up where the leaves lie deepest. Leave the small ones."
       ],
       "x": 0.64,
@@ -59,10 +40,9 @@
         "barley",
         "sage"
       ],
-      "bestWeather": "dry_spell",
       "lines": [
         "Apple trees have gone wild in the hedgerows below Bree-hill, thickest where the lane bends.",
-        "Go in a dry spell. After rain the barley lies flat.",
+        "Barley has seeded itself along the edge of the lane.",
         "Sage grows along the lane, grey and soft. Rub a leaf to be sure of it."
       ],
       "x": 0.45,
@@ -77,10 +57,9 @@
         "wild_leek",
         "taters"
       ],
-      "bestWeather": "after_rain",
       "lines": [
         "Trout lie in the shallows near Staddle, where the water runs quick.",
-        "Best after rain, when the streams are full and the fish are feeding.",
+        "Go quietly. They can feel a heavy foot on the bank.",
         "Wild leeks grow in the wet ground along the bank.",
         "Taters have gone wild in the old field above the water."
       ],
@@ -96,10 +75,9 @@
         "caraway",
         "rosemary"
       ],
-      "bestWeather": "dry_spell",
       "lines": [
         "Some sheep have gone wild on the south slope. Nobody claims them.",
-        "Go in a dry spell, when they lie out on the warm rock.",
+        "They lie out on the warm rocks, and don't run far.",
         "Caraway and rosemary grow between the stones."
       ],
       "x": 0.19,
@@ -113,10 +91,9 @@
         "athelas",
         "thyme"
       ],
-      "bestWeather": "frost",
       "lines": [
         "Athelas grows in the old camps beside the East Road, where the Men of the West once stopped.",
-        "Look in a frost, when little else is green and it can't hide.",
+        "Look low in the grass. Crush a leaf and you'll know it by the smell.",
         "Thyme has crept over the old fire-rings.",
         "Two of athelas with honey make a poultice. It isn't for eating."
       ],

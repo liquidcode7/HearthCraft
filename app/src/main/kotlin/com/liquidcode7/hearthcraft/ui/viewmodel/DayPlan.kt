@@ -4,7 +4,7 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 data class StopPlan(val placeId: String, val goingFor: String = "")
 
 /** A part of the day as the player sees it. [plan] is null while it's free. */
-data class PartOfDay(val name: String, val weatherId: String, val weatherName: String, val plan: StopPlan?, val planName: String)
+data class PartOfDay(val name: String, val plan: StopPlan?, val planName: String)
 
 /** The parts to offer first: the ones already given to [stop], or else the first free one. */
 fun partsFor(stop: StopPlan, day: List<StopPlan?>): Set<Int> {

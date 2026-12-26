@@ -3,8 +3,7 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.MapPoint
-import com.liquidcode7.hearthcraft.data.model.Stop
-import kotlinx.serialization.json.Json
+import com.liquidcode7.hearthcraft.data.model.stopsOf
 
 // Only for show: how much of each stop is drawn as walking there. The day takes the same time either way.
 private const val WALKING_SHARE = 0.3f
@@ -20,7 +19,7 @@ data class Whereabouts(val at: MapPoint, val placeName: String?, val nextName: S
 }
 
 fun dayRoute(land: Land, outing: GatheringSession): DayRoute {
-    val stops = Json.decodeFromString<List<Stop>>(outing.stopsJson).map { stop ->
+    val stops = stopsOf(outing).map { stop ->
         val place = land.places.find { it.id == stop.placeId }
         if (place != null) RouteStop(place.name, MapPoint(place.x, place.y))
         else land.directions.first { it.id == stop.placeId }.let { RouteStop(it.name, MapPoint(it.x, it.y)) }

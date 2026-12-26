@@ -25,7 +25,7 @@ data class PlayerState(
     val foundGrimoireIds: String = "",
     @ColumnInfo(defaultValue = "ranged")
     val fighterBuild: String = "ranged",
-    val forecast: String = "",          // today's weather ids from land.json, morning first, separated by commas
+    val forecast: String = "",          // not used any more, like stopsWalked
     val guestName: String = "",         // the hungry guest at the inn. Empty when nobody's waiting
     val guestDishId: String = "",       // what they want, or what the last one had
     val timesCooked: String = "",       // "buttered_trout:12" for each dish ever cooked, separated by commas

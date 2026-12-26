@@ -147,13 +147,9 @@ private fun KnownPanel(spot: KnownSpot, viewModel: GatheringViewModel, day: List
             style = MaterialTheme.typography.bodySmall, color = Sage
         )
 
-        WhenToGo(stop, day, parts, most = day.size, bestWeather = spot.bestWeather, onPick = { parts = it })
-        Text(
-            spot.bestWeather?.let { "Best in: ${viewModel.weatherName(it).lowercase()}." } ?: "You don't know its best weather yet.",
-            style = MaterialTheme.typography.bodySmall, color = Sage
-        )
+        WhenToGo(stop, day, parts, most = day.size, onPick = { parts = it })
         if (parts.isNotEmpty()) {
-            val haul = viewModel.haul(spot, parts.map { day[it].weatherId })
+            val haul = viewModel.haul(parts.size)
             Text("Brings home ${haul.wanted} ${viewModel.ingredientName(goingFor).lowercase()}, and ${haul.surprises} surprises.", style = MaterialTheme.typography.bodyMedium)
         }
     }
@@ -171,25 +167,22 @@ private fun MistyPanel(spot: MistySpot, day: List<PartOfDay>, blocker: String?, 
             if (spot.isPartway && spot.tripsLeft == 1) "The mist is thinner. One more trip should do it." else "Nobody's told you what's out here.",
             style = MaterialTheme.typography.bodyMedium, color = Sage
         )
-        WhenToGo(stop, day, parts, most = spot.tripsLeft, bestWeather = null, onPick = { parts = it })
+        WhenToGo(stop, day, parts, most = spot.tripsLeft, onPick = { parts = it })
     }
 }
 
 /** Which parts of the day to spend here. More than one means staying longer. */
 @Composable
-private fun WhenToGo(stop: StopPlan, day: List<PartOfDay>, picked: Set<Int>, most: Int, bestWeather: String?, onPick: (Set<Int>) -> Unit) {
+private fun WhenToGo(stop: StopPlan, day: List<PartOfDay>, picked: Set<Int>, most: Int, onPick: (Set<Int>) -> Unit) {
     Text(if (most > 1) "When will you go? Pick more than one to stay longer." else "When will you go?", style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         day.forEachIndexed { i, part -> Pick(part.name, isPicked = i in picked) { onPick(togglePart(i, picked, most)) } }
         if (most >= day.size) Pick("All day", isPicked = picked.size == day.size) { onPick(day.indices.toSet()) }
     }
     day.forEachIndexed { i, part ->
-        val isBest = part.weatherId == bestWeather
-        val inTheWay = part.planName.takeIf { part.plan != null && part.plan != stop }
-        Text(
-            "${part.name}: ${part.weatherName.lowercase()}." + (if (isBest) " At its best." else "") +
-                (inTheWay?.let { if (i in picked) " Replaces $it." else " Planned: $it." } ?: ""),
-            style = MaterialTheme.typography.bodySmall, color = if (isBest) Brass else Sage
+        if (part.plan != null && part.plan != stop) Text(
+            if (i in picked) "${part.name}: replaces ${part.planName}." else "${part.name}: ${part.planName}.",
+            style = MaterialTheme.typography.bodySmall, color = Sage
         )
     }
 }

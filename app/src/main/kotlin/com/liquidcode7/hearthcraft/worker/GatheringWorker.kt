@@ -11,12 +11,11 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkerParameters
 import com.liquidcode7.hearthcraft.HearthCraftApp
 import com.liquidcode7.hearthcraft.MainActivity
-import com.liquidcode7.hearthcraft.data.model.Stop
 import com.liquidcode7.hearthcraft.data.model.Travels
 import com.liquidcode7.hearthcraft.data.model.countsFrom
 import com.liquidcode7.hearthcraft.data.model.cuttings
 import com.liquidcode7.hearthcraft.data.model.dayOut
-import com.liquidcode7.hearthcraft.data.model.forecast
+import com.liquidcode7.hearthcraft.data.model.stopsOf
 import com.liquidcode7.hearthcraft.data.model.homecoming
 import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
@@ -44,7 +43,7 @@ class GatheringWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         val trip = sessions.activeGathering()?.takeIf { it.workRequestId == id.toString() } ?: return Result.success()
         val state = player.get() ?: return Result.success()
-        val stops = Json.decodeFromString<List<Stop>>(trip.stopsJson)
+        val stops = stopsOf(trip)
         val before = Travels(fieldBook.pages(), countsFrom(state.explored), state.cuttings)
         val canClip = gameData.ingredients.filter { it.cultivatable }.map { it.id }.toSet()
         val day = dayOut(gameData.land, stops, before, canClip, state.gatheringLevel)
@@ -52,7 +51,6 @@ class GatheringWorker @AssistedInject constructor(
         val paid = sessions.finishForage(id.toString(), Json.encodeToString(home)) {
             fieldBook.write(day.travels.pages.values)
             player.remember(day.travels, sights = home.sightIds.size)
-            player.startNewDay(forecast(gameData.land))
             guests.welcomeGuest(gameData.inns.first(), gameData.recipes)
             player.addGatheringXp(PlayerRepository.XP_GATHER_STOP * stops.size)
         }

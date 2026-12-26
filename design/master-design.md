@@ -478,14 +478,14 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 
 **Bree-land now (step 2 of Wes's page).** Ingredients have no quality. The table under this is the old plan. It still stands for the later zones until step 4 replaces it.
 
-| Place | What's there | Best weather | Found |
-|---|---|---|---|
-| The Chetwood | Boar, mushrooms | After rain | Known from the start |
-| Hedgerows below Bree-hill | Apples, barley, sage | A dry spell | Known from the start |
-| Streams near Staddle | Trout, wild leek | After rain | South, 1st trip |
-| A sheltered south slope | Mutton, caraway, rosemary | A dry spell | North, 2nd trip |
-| Old camps on the East Road | Athelas, thyme | Frost | East, 2nd trip |
-| The beautiful place | | | West, 2nd trip |
+| Place | What's there | Found |
+|---|---|---|
+| The Chetwood | Boar, mushrooms | Known from the start |
+| Hedgerows below Bree-hill | Apples, barley, sage | Known from the start |
+| Streams near Staddle | Trout, wild leek | South, 1st trip |
+| A sheltered south slope | Mutton, caraway, rosemary | North, 2nd trip |
+| Old camps on the East Road | Athelas, thyme | East, 2nd trip |
+| The beautiful place | | West, 2nd trip |
 
 - The two starting places cover all of Boar with Apples.
 - Honey, for poultices, never runs out. Heartflame pepper is parked for step 4.
@@ -516,14 +516,13 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 
 **[PROPOSED]** Going out:
 - **The map (Wes, 26 December 2026).** Bree-land is a picture the player taps. Known places are marked, and unknown ones are a "?" in the mist. Tapping one opens its panel. Finding a place clears its mist. It replaces picking places from a list, because Wes felt exploring and gathering were muddled together.
-- **Plan your day on the map (Wes, 26 December 2026).** The day has a morning, noon and evening, each with its own weather. Tap a place and pick which parts to spend there, then add it to the day. Go to three different places for a good spread, or give one place half the day or all of it to get a lot of one thing. Parts can be left free. Each takes 10 minutes, with its own chance of a clipping, and counts as one trip for what's learned.
+- **Plan your day on the map (Wes, 26 December 2026).** The day has a morning, noon and evening. Tap a place and pick which parts to spend there, then add it to the day. Go to three different places for a good spread, or give one place half the day or all of it to get a lot of one thing. Parts can be left free. Each takes 10 minutes, with its own chance of a clipping, and counts as one trip for what's learned.
 - A direction that takes two trips has thinner mist after the first.
 - **The Barrow-downs are on the map from the start, south-west of Bree (Wes).** They have a name and a lock, and nobody can go there yet. The barrow inside them stays secret.
 - **Anything you can't do yet says what's missing, with a button to go and get it (Wes).** A dish says where its ingredient grows. If nobody's found it, the button opens the map with the mist glowing. A mission says when nobody has a meal. A bare bed says how to get a clipping. It never says which meal a fight needs.
-- **Gather (Wes):** pick a place and one thing to go for. Each part of the day always gives 3 of it, plus 2 surprises from the same place. In its best weather there's 1 more surprise.
+- **Gather (Wes):** pick a place and one thing to go for. Each part of the day always gives 3 of it, plus 2 surprises from the same place.
 - **Explore (Wes):** pick a "?". It takes 10 minutes. New places are always in the same spots, never luck. Every trip also brings home 3 things from along the way, so nobody comes home empty.
-- **Weather moves when the player does.** Coming home starts a new day with a new forecast. It never changes by the clock. Some place is always at its best, so there's always a good trip to make.
-- A place doesn't say what weather it likes until your second trip, or your first visit at its best.
+- **There is no weather (DECIDED, Wes, 26 December 2026).** It used to give one extra ingredient in a place's best weather. It almost never changed where anyone went, and it was one more thing to remember.
 - **The gathering level raises the chance of a clipping (Wes, 26 December 2026).** That's its job.
 
 ### Beautiful places
@@ -536,7 +535,7 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 ### What you learn about a place
 
 **[PROPOSED]**
-- It's on the place's own panel on the map. Each trip adds a line: what grows there, what weather it likes, what to look for.
+- It's on the place's own panel on the map. Each trip adds a line: what grows there, and what to look for.
 - There's no separate field book any more. Step 4's page about the old kings' blades will need a home.
 
 ### The garden

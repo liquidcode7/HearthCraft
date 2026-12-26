@@ -7,7 +7,6 @@ import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.Place
 import com.liquidcode7.hearthcraft.data.model.Sight
 import com.liquidcode7.hearthcraft.data.model.hasMore
-import com.liquidcode7.hearthcraft.data.model.isBestWeatherKnown
 import com.liquidcode7.hearthcraft.data.model.knownPlaces
 import com.liquidcode7.hearthcraft.data.model.linesLearned
 import com.liquidcode7.hearthcraft.data.model.sightsSeen
@@ -21,11 +20,10 @@ sealed interface MapSpot {
     val isWanted: Boolean get() = false
 }
 
-/** A place to gather. [bestWeather] is null until they've learned it. */
+/** A place to gather. */
 data class KnownSpot(
     val place: Place,
     val targets: List<TargetDetail>,
-    val bestWeather: String?,
     val lines: List<String>,
     override val isWanted: Boolean
 ) : MapSpot {
@@ -67,7 +65,6 @@ fun mapSpots(land: Land, explored: Map<String, Int>, pages: Map<String, FieldNot
         KnownSpot(
             place = place,
             targets = place.ingredientIds.map { TargetDetail(it, ingredientName(it)) },
-            bestWeather = place.bestWeather.takeIf { isBestWeatherKnown(page) },
             lines = linesLearned(place, page),
             isWanted = wanted in place.ingredientIds
         )
@@ -82,11 +79,7 @@ fun mistySpots(land: Land, explored: Map<String, Int>, isLost: Boolean): List<Mi
         MistySpot(way, tripsLeft = way.finds.size - trips, isPartway = trips > 0, isWanted = isLost)
     }
 
-/** What a trip brings home, before luck decides which surprises. */
+/** What this many parts of a day at one place bring home, before luck decides which surprises. */
 data class HaulDetail(val wanted: Int, val surprises: Int)
 
-/** Only counts the best weather once the player knows it, so this never gives it away. */
-fun haulFor(land: Land, spot: KnownSpot, weathers: List<String>): HaulDetail = HaulDetail(
-    wanted = land.haul * weathers.size,
-    surprises = land.surprises * weathers.size + land.bestWeatherSurprises * weathers.count { it == spot.bestWeather }
-)
+fun haulFor(land: Land, parts: Int): HaulDetail = HaulDetail(wanted = land.haul * parts, surprises = land.surprises * parts)

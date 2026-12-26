@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the beautiful place's name, line and picture, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.15.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.16.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -148,6 +148,14 @@
 **Saves:** this is the first database change that keeps the player's save. Checked by updating a 0.14 save on the virtual phone.
 
 **New words for Wes to approve:** "No meal picked", "Meal for the next mission", "Give Aldric the Boar with Apples", "Take back the Boar with Apples", "There's nothing cooked to give out.", "Hits avoided", "Softens hits by", "The company is taking every meal you have."
+
+### Weather is gone (0.16)
+
+**Decided by Wes:** take weather out completely. It gave one extra ingredient, and you only saw it after learning a place's favorite. Doubling the chance of a clipping in the best weather was tried first. In `tools/economy.py` it barely changed anything, so it was dropped too.
+
+**Built:** a day out is a morning, noon and evening to fill, and nothing else. In the simulator the first clipping still comes around visit 4 and the Wolf-Master around visit 30. Leftovers drop about 3%. Tests for weather rules went with the rules. The `forecast` and `bestFinds` columns stay unused, so saves are kept, and a day out that began in 0.15 still comes home.
+
+**New lines for Wes to approve:** the five place lines that mentioned weather were rewritten in `land.json`, one for each place.
 
 ---
 
