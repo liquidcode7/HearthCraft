@@ -139,8 +139,8 @@ const ROLES = {warden:'Warden', fighter:'Fighter', keeper:'Keeper', captain:'Cap
 const STATS = {mig:'Might', agi:'Agility', vit:'Vitality', wil:'Will'};
 const INSPIRATIONS = {red_dawn:'Red Dawn', baruk_khazad:'Baruk Khazâd!', laurelin:'The Light of Laurelin', lightning:'Wrath of Zirakzigil', black_arrow:"Black Arrow / Five-Iron"};
 const ENEMY = [['resolve','Health'],['drain','Drain'],['spike','Hit size'],['spikeIntervalSec','Seconds between hits'],['physMitPct','Armor %'],
-  ['growthPctPerMin','Grows % a minute'],['breaksAtPct','Gives up at % health'],['cold','Cold %'],['durationSec','Length in seconds']];
-const WHOLE = ['resolve', 'spikeIntervalSec', 'cold', 'durationSec'];
+  ['growthPctPerMin','Grows % a minute'],['breaksAtPct','Gives up at % health'],['cold','Cold %'],['charge','Charge on everyone'],['chargeAtSec','Charge at second'],['durationSec','Length in seconds']];
+const WHOLE = ['resolve', 'spikeIntervalSec', 'cold', 'chargeAtSec', 'durationSec'];
 const HOME_BAND = 'greycloaks_';
 let data, replay, tick = 0, playing = false, lastFrame = 0;
 

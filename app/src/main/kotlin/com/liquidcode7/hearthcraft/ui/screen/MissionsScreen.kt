@@ -113,11 +113,16 @@ fun MissionsScreen(
         }
         report != null -> {
             val fought = encounters.find { it.encounterId == report.encounterId }
+            val chargeLine = remember(report, fought, ticks?.ticksJson, members) {
+                if (report.outcome != "DEFEAT" || fought == null || fought.stage.charge <= 0f) null
+                else chargeReport(recordingOf(ticks), fought.stage.chargeAtSec, members, fought.overrunLine)
+            }
             ReportView(
                 report = report,
                 members = members,
                 type = fought?.stage?.objective ?: FightType.DEFEAT,
                 lines = listOfNotNull(
+                    chargeLine,
                     coldReport(report, fought?.stage?.cold ?: 0) { id -> members.find { it.memberId == id }?.name ?: id },
                     fought?.coldClue?.takeIf { it.isNotEmpty() && !fought.knowsWarmth && report.coldIds.isNotEmpty() },
                     darkHourLine(report, bandViewModel::inspirationName)

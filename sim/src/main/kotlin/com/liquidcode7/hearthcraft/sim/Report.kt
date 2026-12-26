@@ -25,6 +25,7 @@ private fun enemyLine(stage: Stage) =
     "Enemy: drain ${number(stage.drain)}, hits ${number(stage.spike)} about every " +
         "${stage.spikeIntervalSec}s, armor ${number(stage.physMitPct)}%" +
         (if (stage.growthPctPerMin > 0f) ", growing ${number(stage.growthPctPerMin)}% a minute" else "") +
+        (if (stage.charge > 0f) ", charging everyone for ${number(stage.charge)} at ${clock(stage.chargeAtSec)}" else "") +
         (if (stage.cold > 0) ", cold ${stage.cold}%" else "")
 
 /** The changed numbers, written the way encounters.json has them. */
@@ -37,7 +38,9 @@ fun changesForDataFile(changes: EnemyChanges): String = listOfNotNull(
     changes.growthPctPerMin?.let { "\"growthPctPerMin\": ${number(it)}" },
     changes.breaksAtPct?.let { "\"breaksAtPct\": ${number(it)}" },
     changes.durationSec?.let { "\"durationSec\": $it" },
-    changes.cold?.let { "\"cold\": $it" }
+    changes.cold?.let { "\"cold\": $it" },
+    changes.charge?.let { "\"charge\": ${number(it)}" },
+    changes.chargeAtSec?.let { "\"chargeAtSec\": $it" }
 ).joinToString(", ")
 
 private fun header(data: GameData, setup: FightSetup): List<String> {

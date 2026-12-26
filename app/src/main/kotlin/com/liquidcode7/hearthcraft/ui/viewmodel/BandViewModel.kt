@@ -189,6 +189,7 @@ class BandViewModel @Inject constructor(
                 enemyCategory        = enc.enemyCategory,
                 knowsWarmth          = knowsWarmth,
                 coldClue             = enc.coldClue,
+                overrunLine          = enc.overrunLine,
                 isUnlocked           = enc.isOpenTo(bandLevel, cookLvl)
             )
         }

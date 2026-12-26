@@ -9,7 +9,7 @@ private const val DEFAULT_GRID_FIGHTS = 200   // about 7 points either way, enou
 private const val DEFAULT_TOP = 15
 
 private val SETUP_OPTIONS = setOf(
-    "level", "food", "warmth", "relic", "potency", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "seconds", "fights", "seed"
+    "level", "food", "warmth", "relic", "potency", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "charge", "charge-at", "seconds", "fights", "seed"
 )
 private val GRID_OPTIONS = SETUP_OPTIONS - "food" + setOf("grade", "top")
 
@@ -37,6 +37,8 @@ val HELP = """
       --growth 10          How much harder it hits each minute, in percent
       --breaks-at 40       The percent of health a Fend off enemy gives up at
       --cold 35            How much the cold slows anyone without Warmth, in percent
+      --charge 300         One hit on everyone at once, this big
+      --charge-at 40       When the charge comes, in seconds
       --seconds 900        How long the fight can last. Players see it at three times speed
 
     For fight:
@@ -126,7 +128,9 @@ fun readSetup(data: GameData, options: Options): FightSetup {
             growthPctPerMin = options.float("growth"),
             breaksAtPct = options.float("breaks-at"),
             durationSec = options.int("seconds"),
-            cold = options.int("cold")
+            cold = options.int("cold"),
+            charge = options.float("charge"),
+            chargeAtSec = options.int("charge-at")
         )
     )
 }

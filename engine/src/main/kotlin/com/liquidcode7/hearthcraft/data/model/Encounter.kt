@@ -34,6 +34,8 @@ data class Stage(
     val spikeIntervalSec: Int,
     val physMitPct: Float,
     val growthPctPerMin: Float = 0f,   // how much harder it hits with each minute of the fight, as a share of where it started
+    val charge: Float = 0f,            // one hit on everyone at the same moment. 0 = it never charges
+    val chargeAtSec: Int = 0,          // when that is
     val breaksAtPct: Float = 0f,       // Fend off only: it gives up at this share of its health
     val dread: Int = 0,
     val shadow: Int = 0,
@@ -62,6 +64,7 @@ data class Encounter(
     val rewardMoneyMax: Int,
     val rewardMultiplier: Int,
     val coldClue: String = "",                  // said after the cold gets into them, until the player works out Warmth
+    val overrunLine: String = "",               // ends the sentence about the charge, after a loss to an enemy that charges
     val finds: List<String> = emptyList(),      // ingredients the band might come across after a win
     val cuttings: List<String> = emptyList(),   // plants they might bring back a cutting of, for the garden
     val findOneIn: Int = 0,                     // the chance of finding one of those. 0 means never

@@ -51,6 +51,12 @@ import com.liquidcode7.hearthcraft.ui.theme.Sure
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import kotlinx.serialization.json.Json
 
+/** The fight, second by second. Empty if there's no recording that can be read. */
+internal fun recordingOf(ticks: EncounterTicks?): List<TickSnapshot> =
+    ticks?.ticksJson?.let { json ->
+        try { Json.decodeFromString<List<TickSnapshot>>(json) } catch (_: Exception) { null }
+    }.orEmpty()
+
 /** A fight as it happens, or as it happened. Everything on it comes from the saved snapshots. */
 @Composable
 internal fun BattleView(
@@ -68,11 +74,7 @@ internal fun BattleView(
     val now = rememberNow(everyMs = 1000L / FIGHT_SPEED)    // once for each second of the fight
 
     // Unpacking these is slow, so it happens once for each fight.
-    val snapshots: List<TickSnapshot> = remember(ticks?.ticksJson) {
-        ticks?.ticksJson?.let { json ->
-            try { Json.decodeFromString<List<TickSnapshot>>(json) } catch (_: Exception) { null }
-        }.orEmpty()
-    }
+    val snapshots: List<TickSnapshot> = remember(ticks?.ticksJson) { recordingOf(ticks) }
     val maxHealth: Map<String, Float> = remember(ticks?.memberMaxHpJson) { numbersById(ticks?.memberMaxHpJson.orEmpty()) }
     val bestSoFar: List<Float> = remember(snapshots) { bestBursts(snapshots) }
 

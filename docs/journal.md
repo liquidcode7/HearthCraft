@@ -7,13 +7,50 @@
 
 ## Current Status — 25 December 2026
 
-**Phase:** the redesign. Phases 0 to 5 are built. Phase 6, Bree-land's fights, is under way.
+**Phase:** Wes's "what to build next" page, 25 December 2026. It wins over the design doc and the roadmap where they disagree. Step 1, fights, is built and waiting for Wes to play it. Then step 2 cooking, step 3 finding food, step 4 the Lone-lands. Stop after each so Wes can play.
 **What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. The kitchen is a recipe book with gaps: you work out each missing dish from a clue, and a wrong guess makes a plain supper. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony. Fights play at three times speed with live meters, and can be watched again. The Keeper heals from a light that runs out. The barrow is cold, and Warmth is a draught you brew. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The database is at version 36, and old saves are wiped.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached.
-**Waiting on Wes:** what stats the relics carry, and how Westernesse damage works. Both are at the end of Session 29.
-**Next:** settle those two, then the rest of Phase 6c: the Bree-land story and the break. The three barrow relics are in. Wes can't test on a phone for a while and asked to keep building. The full order is in `docs/roadmap.md`.
+**Waiting on Wes:** playing the new Wolf-Master (level 7, cook 5). Relic stats and how Westernesse works are still open, from Session 29.
+**Next:** once Wes has played it, step 2, cooking. The summary and the gaps to settle are at the end of Session 30.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 30 — 25 December 2026
+**The Wolf-Master's charge**
+
+Wes brought a page called "what to build next": fights, then cooking, then finding food, then the Lone-lands, stopping after each so they can play. Where it disagrees with the design doc, the page wins. This is step 1.
+
+**Built:**
+- A new fight rule, the charge: one hit on everyone at the same moment. Only the Wolf-Master uses it. The simulator takes `--charge` and `--charge-at`.
+- The Warden covers the Keeper from the charge, as he already did from ordinary hits. This was Wes's idea, and it's what made the fight work. Without it, the Keeper had to eat stew every time.
+- The Wolf-Master's new numbers. They're in section 4 of the design doc.
+
+**Decided by Wes:** the Warden always needing stew in this fight is fine. Win rates are guides: a lazy plan can win up to about 45%.
+
+**Thrown out:** versions where a time limit or one roll of the dice decided the fight, even though they met the targets.
+
+**Also decided by Wes:** a short fall by the Captain can be survived here. When he's down for more than 20 seconds of the fight they still win 41%, and it drops to 13% if he's down for long. The limit in `BalanceTest` is 45% for this fight and still 30% for the others.
+
+**The words (Wes approved them):** the Wolf-Master's mission says what the enemy does in three lines, and never what to bring. After a loss, the report says who the charge brought down and whether the growing pack finished it. It reads the saved replay, so the save file didn't change. The Wolves' line no longer mentions food.
+
+**Not done:** played on a phone.
+
+**Step 2, cooking, as Wes confirmed it:**
+- Each recipe has its own ingredients, shares very few with the others, and raises one stat. No guessing.
+- Four are known from the start: Boar with Apples (Might: boar, apples, sage), Buttered Trout (Agility: trout, wild leek, rosemary), Spiced Mutton Roast (Vitality: mutton, taters, caraway), Mushroom Supper (Will: mushrooms, barley, thyme).
+- Cooking a recipe more gives better odds of Fine, Superb and Pristine. Each recipe has its own practice.
+- Cooking with care takes longer and gives better odds. Both ways count as the same practice.
+- Practice, the kitchen and care add up to one number on the screen.
+- Ingredients have no quality, and cooking level doesn't limit it.
+- Draughts are gone, so the Barrow-wight is hidden until step 4. Poultices stay.
+
+**Gaps to settle with Wes, one at a time:**
+- Step 2: what the cooking level is for, what quality a poultice is, and what the hungry guest gives instead of practice.
+- Step 3: weather and the gathering level only change ingredient quality, so they'd have nothing to do. Two dishes at once is free today, and the page sells it as a camp upgrade.
+- Step 4: the barrow is a level 8 fight, so a Lone-lands company would walk through it. What happens to the bow and runes, whether armor and dread stay, and how you travel back to Bree.
+- Claude's advice: don't start step 4 until Wes says Bree-land is fun.
 
 ---
 

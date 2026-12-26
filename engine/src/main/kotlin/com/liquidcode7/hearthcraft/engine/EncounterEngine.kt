@@ -25,6 +25,7 @@ private const val PRESENCE_SCALE  = 22.7f  // the Captain's starting 4 Might lif
 private const val BASE_HEALTH     = 30f
 private const val HEALTH_PER_VITALITY = 32f
 private const val JITTER       = 0.10f
+private const val CHARGE_SPREAD = 0.15f   // steadier than an ordinary hit's 30%, so the meals decide who's left standing more than luck does
 private const val SHADOW_FLOOR = 0.55f   // used when shadow encounters are added (V2)
 private const val SHADOW_RATE  = 0.0011f // per-tick stat drain per point of shadow severity (V2)
 
@@ -173,6 +174,7 @@ object EncounterEngine {
 
         var rescues = 0
         var wardGuards = 0
+        var takenByWarden = 0f      // while he holds the line for everyone
         var presenceDamage = 0f
         var captainDownSec = 0
 
@@ -215,6 +217,25 @@ object EncounterEngine {
             return healed
         }
 
+        /** One hit on [target]. They might dodge it, or the Warden might take it for them. */
+        fun strike(target: MS, roll: Float) {
+            if (during(Inspiration.BARUK_KHAZAD) && warden != null) {
+                val hit = softened(roll, warden.input)
+                takenByWarden += hit
+                applyDamage(warden, hit, invulnerable = true)
+                return
+            }
+            if (rng.nextFloat() < dodgeChance(target.input)) return
+            val hit = softened(roll, target.input)
+            val wardenSteps = target === keeper && warden != null && warden in standing() && wardGuards < WARD_CAP && wouldDown(target, hit)
+            if (wardenSteps) {
+                applyDamage(warden!!, softened(roll, warden.input))
+                wardGuards++
+            } else {
+                applyDamage(target, hit)
+            }
+        }
+
         // Keeper HoT state — two independent slots
         data class HoT(val targetId: String, var ticksLeft: Int, val healPerTick: Float)
         var hot1: HoT? = null
@@ -242,7 +263,6 @@ object EncounterEngine {
         var darkHours = 0
         var darkHourShown = 0
         var kindledFor = 0
-        var takenByWarden = 0f
         var secondsOffHold = 0
         var lightningRolled = false
         var critical = 0f
@@ -473,33 +493,17 @@ object EncounterEngine {
                 nextSiphon = t + (stage.siphonIntervalSec * rng.nextDouble(0.5, 1.5)).toFloat()
             }
 
+            // ── Charge ────────────────────────────────────────────────────────
+            if (stage.charge > 0f && t == stage.chargeAtSec) {
+                val chargeRoll = stage.charge * hurtMore() * rng.nextFloat(1f - CHARGE_SPREAD, 1f + CHARGE_SPREAD)
+                standing().forEach { strike(it, chargeRoll) }
+            }
+
             // ── Spike ─────────────────────────────────────────────────────────
             if (t >= nextSpike) {
                 val spikeRoll = stage.spike * growth * hurtMore() * rng.nextFloat(0.7f, 1.3f)
-                if (during(Inspiration.BARUK_KHAZAD) && warden != null) {
-                    val hit = softened(spikeRoll, warden.input)
-                    takenByWarden += hit
-                    applyDamage(warden, hit, invulnerable = true)
-                } else {
-                    val standingList = standing()
-                    if (standingList.isNotEmpty()) {
-                        val target = standingList.random(rng)
-                        val isKeeperTarget = target.input.role == "keeper"
-                        val wardenCanGuard = warden != null && !warden.grievous && warden.hp > 0 &&
-                            warden.input.id != target.input.id && wardGuards < WARD_CAP
-
-                        val isDodged = rng.nextFloat() < dodgeChance(target.input)
-                        if (isDodged) {
-                            // Missed completely.
-                        } else if (isKeeperTarget && wardenCanGuard && wouldDown(target, softened(spikeRoll, target.input))) {
-                            // Warden intercepts killing blow on Keeper
-                            applyDamage(warden!!, softened(spikeRoll, warden.input))
-                            wardGuards++
-                        } else {
-                            applyDamage(target, softened(spikeRoll, target.input))
-                        }
-                    }
-                }
+                val target = if (during(Inspiration.BARUK_KHAZAD)) warden else standing().randomOrNull(rng)
+                if (target != null) strike(target, spikeRoll)
                 nextSpike = t + (stage.spikeIntervalSec * rng.nextDouble(0.5, 1.5)).toFloat()
             }
 

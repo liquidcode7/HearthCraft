@@ -37,7 +37,9 @@ data class EnemyChanges(
     val growthPctPerMin: Float? = null,
     val breaksAtPct: Float? = null,
     val durationSec: Int? = null,
-    val cold: Int? = null
+    val cold: Int? = null,
+    val charge: Float? = null,
+    val chargeAtSec: Int? = null
 )
 
 /** Everything needed to run a fight. People are named by role: "warden", "captain" and so on. */
@@ -125,7 +127,9 @@ private fun changed(stage: Stage, changes: EnemyChanges): Stage {
         growthPctPerMin = changes.growthPctPerMin ?: stage.growthPctPerMin,
         breaksAtPct = changes.breaksAtPct ?: stage.breaksAtPct,
         durationSec = changes.durationSec ?: stage.durationSec,
-        cold = changes.cold ?: stage.cold
+        cold = changes.cold ?: stage.cold,
+        charge = changes.charge ?: stage.charge,
+        chargeAtSec = changes.chargeAtSec ?: stage.chargeAtSec
     )
     check(result.resolve > 0 || result.objective == FightType.HOLD) { "The enemy's health has to be above 0." }
     check(result.drain.isFinite() && result.drain >= 0f) { "The drain can't be below 0." }
@@ -134,6 +138,8 @@ private fun changed(stage: Stage, changes: EnemyChanges): Stage {
     check(result.physMitPct in 0f..100f) { "The armor has to be 0 to 100." }
     check(result.growthPctPerMin.isFinite() && result.growthPctPerMin >= 0f) { "The growth can't be below 0." }
     check(result.breaksAtPct in 0f..99f) { "The health it gives up at has to be 0 to 99." }
+    check(result.charge.isFinite() && result.charge >= 0f) { "The charge can't be below 0." }
+    check(result.charge == 0f || result.chargeAtSec in 1..result.durationSec) { "The charge has to come during the fight." }
     check(result.cold in 0..100) { "The cold has to be 0 to 100." }
     check(result.durationSec in 1..MAX_SECONDS) { "The length has to be 1 to $MAX_SECONDS seconds." }
     return result

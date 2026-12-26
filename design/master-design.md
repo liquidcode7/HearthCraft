@@ -241,7 +241,7 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 |---|---|---|
 | Neekerbreekers | Hold | A slow drain. Racing fails, because the swarm can't be killed |
 | Wolves | Fend off | Fast, frequent hits. Break the pack's nerve |
-| Wolf-Master (main boss) | Defeat | Hard hits on everyone. Outlasting fails, because the pack keeps growing |
+| Wolf-Master (main boss) | Defeat | The pack charges everyone at once, then keeps growing until he falls. A sturdy Warden gets them through the charge, and damage ends it before there are too many wolves |
 | Barrow-wight (hidden boss) | Defeat | Cold, which slows both damage and healing |
 
 The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidden until then. The Barrow-wight loses its dread, so Weathertop introduces it.
@@ -260,19 +260,23 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 |---|---|---|---|
 | Neekerbreekers: stew, with Will for the Captain | about 75% | about 69% | 5 minutes at most |
 | Wolves: a mix of damage, stew for the Keeper, Will for the Captain | about 73% | about 21% | 4 minutes, and never more than 4m 50s |
-| Wolf-Master: damage | about 70% | about 22% | 4 minutes |
+| Wolf-Master: stew for the Warden, damage from the Fighter, Will for the Keeper and Captain | about 80% | about 28% | 4 minutes |
 | Barrow-wight: damage, everyone with Fine Warmth | about 67% | about 20% | 4 to 5 minutes |
 
+- **The Wolf-Master's charge (Wes, 25 December 2026).** Nine seconds in, as the player watches it, the pack hits everyone at the same moment. If it would knock the Keeper down, the Warden takes that hit too, the same way he covers him from any other. After that the pack gets 28% stronger every minute.
+  - The Warden needs stew here, which Wes is fine with. Without it they win about 1 time in 4.
+  - The others have a choice. Might for the Captain wins about 75%, stew for the Keeper about 69%, and stew for the Fighter about 58%.
+  - Damage for everyone wins about 26%. Everyone eating to last wins about 43%.
 - Damage for everyone wins about 24% against the Neekerbreekers and about 60% against the Wolves.
-- The right plan with Pristine food wins 98% or more in all four. With Crude it wins 26 to 39%, and with no food 1 to 3%.
+- The right plan with Pristine food wins about 98% or more in all four. With Crude it wins 26 to 39%, and with no food 1 to 3%.
 - One level is worth about 15 to 20 points near an even fight, and two or three levels are worth about as much as going from Fine to Pristine. With no food, a band five levels over still wins only about 7% against the Neekerbreekers, 19% against the Wolves and 10 to 15% against the two bosses.
-- If the Captain goes down for long, the band still wins less than 30% of the time with Fine food.
+- If the Captain goes down for long, the band still wins less than 30% of the time with Fine food. The Wolf-Master is kinder: about 41% when he's down more than 7 seconds as the player watches it, and about 13% when it's close to a minute (Wes is fine with this, 25 December 2026).
 - Going without him from the start is nearly always a loss: about 2% against the Neekerbreekers at level 1, and at best about 1 in 4 there with a level 10 band and Pristine food.
 - The Barrow-wight without Warmth: about 3% with Fine food, and 9% with Pristine. With only two people warmed, 13 to 24%, depending on who.
 
 ### Win-rate targets
 
-**[DECIDED, for now]** For a band at the fight's level:
+**[DECIDED, for now]** For a band at the fight's level. These are guides, not hard rules (Wes, 25 December 2026). In the Wolf-Master fight, a lazy plan winning up to about 45% is fine, as long as a good one clearly does better.
 
 | Preparation | Win rate |
 |---|---|

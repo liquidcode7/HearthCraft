@@ -89,14 +89,15 @@ class BalanceTest {
 
     @Test
     fun `losing the Captain partway through usually loses the fight`() {
-        for (id in listOf("wolves", "wolf_master", "barrow_wight")) {
+        // The Wolf-Master is kinder about a short fall, and Wes is fine with that (25 December 2026).
+        for ((id, most) in mapOf("wolves" to 30f, "wolf_master" to 45f, "barrow_wight" to 30f)) {
             val fight = findFight(realData, "greycloaks_$id")
             val food = dishFor.mapValues { Meal(it.value, Grade.FINE) }
             val ready = prepare(realData, FightSetup(fight.id, fight.recLevel, food, warmth = warmForAll))
             val lostHim = (1L..FIGHTS).map { EncounterEngine.resolve(ready.stage, ready.party, it, recordTicks = false) }
                 .filter { it.captainDownSec > 20 }
             val won = 100f * lostHim.count { it.outcome == Outcome.VICTORY } / lostHim.size
-            assertTrue("$id was still won $won% of ${lostHim.size}", won in 1f..30f)
+            assertTrue("$id was still won $won% of ${lostHim.size}", won in 1f..most)
         }
     }
 
@@ -110,12 +111,27 @@ class BalanceTest {
             winRate(fight, *plan).let { assertTrue("$fight won $it, expected $expected", it in expected) }
         check("neekerbreekers", stewForAll, right)
         check("neekerbreekers", fightsHard, wrong)
-        check("wolf_master", fightsHard, right)
-        check("wolf_master", stewForAll, wrong)
         check("barrow_wight", fightsHard, right)
         check("barrow_wight", stewForAll, wrong)
         check("wolves", aMix, right)
         check("wolves", stewForAll, wrong)
+    }
+
+    @Test
+    fun `the wolf-master wants a sturdy Warden, and leaves the others a choice`() {
+        // Wes, 25 December 2026: these are guides. A lazy plan can win up to about 45%.
+        val stew = "goodmans_stew"
+        val might = "ploughmans_plate"
+        val agility = "hedgerow_hand_pie"
+        val will = "brookcress_bannock"
+        val captainOnWill = winRate("wolf_master", stew, agility, will, will)
+        val captainOnMight = winRate("wolf_master", stew, agility, will, might)
+        val keeperOnStew = winRate("wolf_master", stew, agility, stew, will)
+        for (rate in listOf(captainOnWill, captainOnMight, keeperOnStew)) assertTrue("a good mix won $rate", rate in 60f..85f)
+        for (lazy in listOf(fightsHard, arrayOf(stew, stew, stew, will), stewForAll)) {
+            val rate = winRate("wolf_master", *lazy)
+            assertTrue("${lazy.toList()} won $rate", rate < 45f && rate < captainOnWill - 20f)
+        }
     }
 
     @Test
