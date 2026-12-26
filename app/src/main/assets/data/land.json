@@ -8,8 +8,9 @@
   "haul": 3,
   "surprises": 2,
   "bestWeatherSurprises": 1,
-  "tripsForClipping": 3,
-  "clippingOneIn": 3,
+  "clippingChance": 8,
+  "clippingChancePerLevel": 2,
+  "clippingMostChance": 40,
   "weathers": [
     {
       "id": "after_rain",
@@ -73,13 +74,15 @@
       "note": "Clear, cold water over stones.",
       "ingredientIds": [
         "trout",
-        "wild_leek"
+        "wild_leek",
+        "taters"
       ],
       "bestWeather": "after_rain",
       "lines": [
         "Trout lie in the shallows near Staddle, where the water runs quick.",
         "Best after rain, when the streams are full and the fish are feeding.",
-        "Wild leeks grow in the wet ground along the bank."
+        "Wild leeks grow in the wet ground along the bank.",
+        "Taters have gone wild in the old field above the water."
       ],
       "x": 0.655,
       "y": 0.86
@@ -161,6 +164,7 @@
       "brings": [
         "trout",
         "wild_leek",
+        "taters",
         "apples"
       ],
       "finds": [
@@ -196,7 +200,6 @@
       "y": 0.545
     }
   ],
-  "firstSeed": "taters",
   "bree": {
     "x": 0.4,
     "y": 0.57

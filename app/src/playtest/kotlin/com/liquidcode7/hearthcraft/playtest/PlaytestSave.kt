@@ -62,7 +62,7 @@ class PlaytestSave : ContentProvider() {
             chosenBandId = company,
             fighterBuild = FIGHTER,
             money = GOLD,
-            cuttingIds = gameData.land.firstSeed,
+            cuttingIds = "taters",
             forecast = forecast(gameData.land).joinToString(","),
             discoveredRecipeIds = dishes.joinToString(","),
             timesCooked = dishes.joinToString(",") { "$it:$POTS_COOKED" }

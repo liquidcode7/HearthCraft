@@ -32,7 +32,7 @@ data class PlayerState(
     val stopsWalked: Int = 0,           // not used any more. Taking the column out would wipe everyone's save
     val cuttingIds: String = "",        // plants they have a clipping of, separated by commas
     val explored: String = "",          // "north:2" for how many times each way has been explored, separated by commas
-    val timesGathered: String = "",     // "sage:2" for how often they've gone for each thing
+    val timesGathered: String = "",     // not used any more, like stopsWalked
     val newStrength: Int = 0,           // beautiful places seen that haven't helped in a fight yet
     val hasSecondFire: Boolean = false,
     val hasKitchen: Boolean = false,

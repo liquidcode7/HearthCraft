@@ -12,9 +12,9 @@ data class Land(
     val haul: Int,                  // how many of the thing they went for, or how many things exploring turns up
     val surprises: Int,             // other things a stop brings home besides
     val bestWeatherSurprises: Int,  // and how many more in the place's best weather
-    val firstSeed: String,          // the first trip out always brings home the seed for this
-    val tripsForClipping: Int,      // going for a plant this many times always gives a clipping
-    val clippingOneIn: Int,         // before that, one trip in this many does, and so does one spent exploring
+    val clippingChance: Int,        // out of 100, for each stop at gathering level 1
+    val clippingChancePerLevel: Int,
+    val clippingMostChance: Int,
     val weathers: List<Weather>,
     val startingPlaces: List<String>,
     val places: List<Place>,
@@ -73,7 +73,6 @@ data class Find(val ingredientId: String, val quantity: Int)
 data class Travels(
     val pages: Map<String, FieldNote> = emptyMap(),
     val explored: Map<String, Int> = emptyMap(),
-    val timesGathered: Map<String, Int> = emptyMap(),
     val clippings: Set<String> = emptySet()
 )
 
@@ -120,51 +119,51 @@ fun sightsSeen(land: Land, explored: Map<String, Int>): List<Sight> {
 fun hasMore(direction: Direction, explored: Map<String, Int>): Boolean =
     (explored[direction.id] ?: 0) < direction.finds.size
 
+/** The chance, out of 100, that a stop brings home a clipping of something they can't grow yet. */
+fun clippingChance(land: Land, gatheringLevel: Int): Int =
+    (land.clippingChance + (gatheringLevel - 1) * land.clippingChancePerLevel).coerceAtMost(land.clippingMostChance)
+
 /**
  * Walks the stops in order, so a place found in the morning is known by noon.
- * Only plants in [canClip] ever give a seed or clipping. The first seed comes home whatever they went for.
+ * Only plants in [canClip] ever give a clipping, and a better gatherer finds more of them.
  */
-fun dayOut(land: Land, stops: List<Stop>, before: Travels, canClip: Set<String>, random: Random = Random.Default): DayOut {
-    val start = before.copy(clippings = before.clippings + land.firstSeed)
-    val end = stops.fold(DayOut(emptyList(), emptyList(), start)) { day, stop ->
+fun dayOut(land: Land, stops: List<Stop>, before: Travels, canClip: Set<String>, gatheringLevel: Int, random: Random = Random.Default): DayOut {
+    val chance = clippingChance(land, gatheringLevel)
+    val end = stops.fold(DayOut(emptyList(), emptyList(), before)) { day, stop ->
         val direction = land.directions.find { it.id == stop.placeId }
-        if (direction != null) explore(land, direction, day, canClip, random) else gather(land, stop, day, canClip, random)
+        val after = if (direction != null) explore(land, direction, day, random) else gather(land, stop, day, random)
+        val carried = after.finds.drop(day.finds.size)
+        lookForClipping(after, carried, canClip, chance, random)
     }
     val piles = end.finds.groupBy { it.ingredientId }.map { (id, same) -> Find(id, same.sumOf { it.quantity }) }
     return end.copy(finds = piles)
 }
 
-private fun explore(land: Land, direction: Direction, day: DayOut, canClip: Set<String>, random: Random): DayOut {
+/** A clipping only comes from what they carried home, so the more they have of a plant, the likelier it's that one. */
+private fun lookForClipping(day: DayOut, carried: List<Find>, canClip: Set<String>, chance: Int, random: Random): DayOut {
+    val newPlants = carried.filter { it.ingredientId in canClip && it.ingredientId !in day.travels.clippings }
+        .flatMap { find -> List(find.quantity) { find.ingredientId } }
+    if (newPlants.isEmpty() || random.nextInt(100) >= chance) return day
+    return day.copy(travels = day.travels.copy(clippings = day.travels.clippings + newPlants.random(random)))
+}
+
+private fun explore(land: Land, direction: Direction, day: DayOut, random: Random): DayOut {
     val explored = day.travels.explored
     val found = direction.finds.getOrNull(explored[direction.id] ?: 0)
-    val carried = List(land.haul) { Find(direction.brings.random(random), 1) }
-    // Only from what they're carrying home, so the seed always makes sense.
-    val newPlants = carried.map { it.ingredientId }.filter { it in canClip && it !in day.travels.clippings }
-    val clipping = if (newPlants.isNotEmpty() && random.nextInt(land.clippingOneIn) == 0) setOf(newPlants.random(random)) else emptySet()
     return DayOut(
-        finds = day.finds + carried,
+        finds = day.finds + List(land.haul) { Find(direction.brings.random(random), 1) },
         discovered = if (found.isNullOrEmpty()) day.discovered else day.discovered + found,
-        travels = day.travels.copy(
-            explored = if (found == null) explored else explored.plusOne(direction.id),
-            clippings = day.travels.clippings + clipping
-        )
+        travels = if (found == null) day.travels else day.travels.copy(explored = explored.plusOne(direction.id))
     )
 }
 
-private fun gather(land: Land, stop: Stop, day: DayOut, canClip: Set<String>, random: Random): DayOut {
+private fun gather(land: Land, stop: Stop, day: DayOut, random: Random): DayOut {
     val place = land.places.first { it.id == stop.placeId }
     val travels = day.travels
     val others = place.ingredientIds - stop.goingFor
     val surprises = land.surprises + if (stop.weather == place.bestWeather) land.bestWeatherSurprises else 0
-    val trips = travels.timesGathered.plusOne(stop.goingFor)
-    val getsClipping = stop.goingFor in canClip && stop.goingFor !in travels.clippings &&
-        (trips.getValue(stop.goingFor) >= land.tripsForClipping || random.nextInt(land.clippingOneIn) == 0)
     return day.copy(
         finds = day.finds + Find(stop.goingFor, land.haul) + List(surprises) { Find(others.random(random), 1) },
-        travels = travels.copy(
-            pages = travels.pages + (place.id to afterTrip(place, travels.pages[place.id], stop.weather)),
-            timesGathered = trips,
-            clippings = if (getsClipping) travels.clippings + stop.goingFor else travels.clippings
-        )
+        travels = travels.copy(pages = travels.pages + (place.id to afterTrip(place, travels.pages[place.id], stop.weather)))
     )
 }

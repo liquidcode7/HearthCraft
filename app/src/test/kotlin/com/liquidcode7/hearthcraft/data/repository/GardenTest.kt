@@ -4,6 +4,7 @@ import com.liquidcode7.hearthcraft.FakePlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.Garden
 import com.liquidcode7.hearthcraft.data.model.Ingredient
+import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.cuttings
 import com.liquidcode7.hearthcraft.data.model.plantable
 import kotlinx.coroutines.flow.first
@@ -64,7 +65,7 @@ class GardenTest {
     }
 
     @Test
-    fun `harvesting leaves the bed bare, and the same seed plants it again`() = runBlocking {
+    fun `harvesting leaves the bed bare, and the same clipping plants it again`() = runBlocking {
         bareBedAndTaters()
         garden.plant(rules, 0, TATERS, now = 0)
         garden.harvest(rules, 0, now = rules.growingMs)
@@ -75,7 +76,7 @@ class GardenTest {
     }
 
     @Test
-    fun `nothing grows without a seed or clipping, and one is enough for good`() = runBlocking {
+    fun `nothing grows without a clipping, and one is enough for good`() = runBlocking {
         bareBedAndTaters()
         assertFalse(garden.plant(rules, 0, SAGE))
         player.addCutting(SAGE)
@@ -103,6 +104,12 @@ class GardenTest {
         dao.state = dao.state!!.copy(money = 10_000)
         assertFalse(garden.buyBed(rules))
         assertEquals(10_000, dao.state!!.money)
+    }
+
+    @Test
+    fun `a bed gives more than a whole day spent gathering the same thing`() {
+        val land: Land = json.decodeFromString(read("land"))
+        assertTrue(rules.harvest > land.haul * land.partsOfDay.size)
     }
 
     @Test

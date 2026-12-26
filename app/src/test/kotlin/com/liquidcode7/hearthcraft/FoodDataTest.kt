@@ -41,9 +41,9 @@ class FoodDataTest {
     }
 
     @Test
-    fun `everything that goes in a meal can be gathered or grown`() {
+    fun `everything that goes in a meal can be gathered`() {
         val land: Land = Json.decodeFromString(read("land"))
-        val found = land.places.flatMap { it.ingredientIds } + land.firstSeed
+        val found = land.places.flatMap { it.ingredientIds }
         for (meal in meals) assertTrue(meal.name, meal.ingredients.all { it.id in found })
     }
 

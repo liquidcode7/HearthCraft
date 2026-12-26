@@ -9,6 +9,7 @@ import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.HarvestItem
 import com.liquidcode7.hearthcraft.data.model.Stop
 import com.liquidcode7.hearthcraft.data.model.countsFrom
+import com.liquidcode7.hearthcraft.data.model.cuttings
 import com.liquidcode7.hearthcraft.data.model.dayLengthMs
 import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
@@ -177,8 +178,13 @@ class GatheringViewModel @Inject constructor(
         items.forEach { inventory.addIngredient(it.ingredientId, it.quantity) }
 
     val garden: StateFlow<GardenDetail?> = combine(player.observe(), beds.observeBeds()) { state, dug ->
-        state?.let { gardenDetail(gardenRules, it, dug, gameData.ingredients) }
+        state?.let { gardenDetail(gardenRules, land, it, dug, gameData.ingredients) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    /** Whether a plant can be grown at home, for the player choosing what to go for. */
+    val growing: StateFlow<(String) -> Growing> = player.observe().map { state ->
+        { id: String -> growingOf(id, gameData.ingredients, state?.cuttings.orEmpty()) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000)) { Growing.NEVER }
 
     fun plant(bedId: Int, ingredientId: String) {
         viewModelScope.launch { beds.plant(gardenRules, bedId, ingredientId) }

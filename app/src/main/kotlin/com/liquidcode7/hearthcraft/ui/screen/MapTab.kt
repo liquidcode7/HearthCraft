@@ -49,6 +49,7 @@ import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.ClosedSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.GatheringViewModel
+import com.liquidcode7.hearthcraft.ui.viewmodel.Growing
 import com.liquidcode7.hearthcraft.ui.viewmodel.KnownSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.MistySpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.PartOfDay
@@ -121,6 +122,7 @@ private fun Panel(button: @Composable () -> Unit = {}, content: @Composable () -
 @Composable
 private fun KnownPanel(spot: KnownSpot, viewModel: GatheringViewModel, day: List<PartOfDay>, wanted: String?, blocker: String?, onPlan: (StopPlan, Set<Int>) -> Unit) {
     var goingFor by remember(spot.id) { mutableStateOf(wanted?.takeIf { spot.isWanted } ?: spot.targets.first().ingredientId) }
+    val growing by viewModel.growing.collectAsState()
     val stop = StopPlan(spot.id, goingFor)
     var parts by remember(stop) { mutableStateOf(partsFor(stop, day.map { it.plan })) }
 
@@ -134,6 +136,15 @@ private fun KnownPanel(spot: KnownSpot, viewModel: GatheringViewModel, day: List
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             spot.targets.forEach { Pick(it.name, isPicked = it.ingredientId == goingFor) { goingFor = it.ingredientId } }
         }
+
+        Text(
+            when (growing(goingFor)) {
+                Growing.NEVER          -> "Can't be grown at home."
+                Growing.NEEDS_CLIPPING -> "Can be grown at home, once you find a clipping."
+                Growing.HAS_CLIPPING   -> "You have a clipping of this."
+            },
+            style = MaterialTheme.typography.bodySmall, color = Sage
+        )
 
         WhenToGo(stop, day, parts, most = day.size, bestWeather = spot.bestWeather, onPick = { parts = it })
         Text(

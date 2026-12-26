@@ -1,5 +1,5 @@
 {
   "bedPrices": [60, 100],
   "minutesToGrow": 30,
-  "harvest": 5
+  "harvest": 10
 }

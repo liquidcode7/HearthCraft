@@ -47,7 +47,7 @@ fun GardenTab(
     }
 
     ScrollingColumn {
-        Text("Seeds and clippings", style = MaterialTheme.typography.titleSmall)
+        Text("Clippings", style = MaterialTheme.typography.titleSmall)
         SmallNote(garden.toGrow.joinToString(", ") { it.name }.ifEmpty { "None yet." })
         garden.beds.forEach { bed ->
             BedCard(bed, garden.minutesToGrow, canChange = garden.toGrow.any { it.ingredientId != bed.cropId }, onPlant = { plantingBed = bed }, onHarvest = { onHarvest(bed.id) }, onGather = onGather)
@@ -56,7 +56,8 @@ fun GardenTab(
             SmallNote("You have ${garden.gold} gold.")
             Button(onClick = onBuyBed, enabled = garden.gold >= price, modifier = Modifier.fillMaxWidth()) { Text("New bed: $price gold") }
         }
-        SmallNote("A bed takes ${garden.minutesToGrow} minutes and gives ${garden.harvest}. Then it's ready to plant again. You find seeds and clippings on your days out, and one is all you ever need.")
+        SmallNote("A bed takes ${garden.minutesToGrow} minutes and gives ${garden.harvest}. Then it's ready to plant again, and one clipping is all you ever need.")
+        SmallNote("Each part of a day out has a ${garden.clippingChance}% chance of a clipping at gathering level ${garden.gatheringLevel}. It goes up with your level.")
     }
 }
 
@@ -72,7 +73,7 @@ private fun BedCard(bed: BedDetail, minutesToGrow: Int, canChange: Boolean, onPl
             if (bed.cropName == null) {
                 Text("Bed ${bed.id + 1}: bare earth", style = MaterialTheme.typography.titleSmall)
                 if (canChange) Button(onClick = onPlant, modifier = Modifier.fillMaxWidth()) { Text("Plant something") }
-                else Missing("Nothing to plant yet. You'll find seeds on your days out.", "Go out", onGather)
+                else Missing("Nothing to plant yet. You'll find a clipping now and then on your days out.", "Go out", onGather)
                 return@Column
             }
             val left = (bed.readyAtMs - rememberNow()).coerceAtLeast(0)

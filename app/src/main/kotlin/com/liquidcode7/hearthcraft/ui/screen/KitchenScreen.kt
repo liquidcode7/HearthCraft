@@ -158,7 +158,7 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
             SectionTitle("What goes in")
             entry.lines.forEach { line ->
                 PotLineRow(line, viewModel.ingredientName(line.id))
-                sources[line.id]?.let { Missing(it.words, it.button, onGet = { onFind(it.place, line.id) }) }
+                sources[line.id]?.let { Missing(it.words, it.button, onGet = { onFind(Place.MAP, line.id) }) }
             }
             Spacer(Modifier.height(16.dp))
             SectionTitle("How will you cook it?")

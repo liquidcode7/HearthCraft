@@ -54,7 +54,6 @@ class PlayerRepository @Inject constructor(
         val state = dao.get() ?: return
         dao.upsert(state.copy(
             explored = travels.explored.asText(),
-            timesGathered = travels.timesGathered.asText(),
             cuttingIds = travels.clippings.joinToString(","),
             newStrength = state.newStrength + sights
         ))

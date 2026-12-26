@@ -44,7 +44,8 @@ QUALITIES = ["CRUDE", "COMMON", "FINE", "SUPERB", "PRISTINE"]
 COMMON, FINE, SUPERB, PRISTINE = 1, 2, 3, 4
 
 # --- THE GAME (PlayerRepository.kt, CombatLeveling.kt, Recipe.kt) ---
-FIGHT_LEVEL_COST, SLOW_CURVE, XP_FIGHT_WIN = 20, 1.35, 40
+FIGHT_LEVEL_COST, SLOW_CURVE, XP_FIGHT_WIN = 20, 1.35, 40     # gathering levels cost the same
+XP_GATHER_STOP, XP_GATHER_DISCOVERY = 10, 20
 SERVINGS = 2
 WOLF_MASTER_LEVEL = 7
 
@@ -83,7 +84,7 @@ def play(rng, stops_a_visit, most_pots, care):
     meals = {dish: [0] * 5 for dish in DISHES}
     wanted, waiting = rng.choice(list(DISHES)), True
     known, explored = set(LAND["startingPlaces"]), dict.fromkeys((d["id"] for d in LAND["directions"]), 0)
-    clippings, trips = set(), {}
+    clippings, seen, gather_xp = set(), set(), 0
     beds = [None]               # what's growing in each
     fires, kitchen = 1, False
     fight_xp = fights = gold = resting = 0
@@ -97,8 +98,6 @@ def play(rng, stops_a_visit, most_pots, care):
         return stock.get(item, 0)
 
     for visit in range(1, LONGEST + 1):
-        if visit > 1:
-            clippings.add(LAND["firstSeed"])
         # The first visit cooks from what the player starts with.
         for stop in range(stops_a_visit if visit > 1 else 0):
             ways = [d for d in LAND["directions"] if explored[d["id"]] < len(d["finds"])]
@@ -107,9 +106,6 @@ def play(rng, stops_a_visit, most_pots, care):
                 known.add(way["finds"][explored[way["id"]]])
                 explored[way["id"]] += 1
                 haul = rng.choices(way["brings"], k=LAND["haul"])
-                new = [i for i in haul if i in GROWS and i not in clippings]
-                if new and rng.randrange(LAND["clippingOneIn"]) == 0:
-                    clippings.add(rng.choice(new))
             else:
                 choices = [(i, p) for p in PLACES.values() if p["id"] in known for i in p["ingredientIds"] if any(i in d for d in DISHES.values())]
                 target, place = min(choices, key=lambda c: (have(c[0]), rng.random()))
@@ -117,11 +113,15 @@ def play(rng, stops_a_visit, most_pots, care):
                 # One stop in three happens to be in its best weather.
                 surprises = LAND["surprises"] + (LAND["bestWeatherSurprises"] if rng.random() < 1 / 3 else 0)
                 haul = [target] * LAND["haul"] + rng.choices(others, k=surprises)
-                trips[target] = trips.get(target, 0) + 1
-                if target in GROWS and (trips[target] >= LAND["tripsForClipping"] or rng.randrange(LAND["clippingOneIn"]) == 0):
-                    clippings.add(target)
+            new = [i for i in haul if i in GROWS and i not in clippings]
+            chance = min(LAND["clippingMostChance"], LAND["clippingChance"] + LAND["clippingChancePerLevel"] * (level(gather_xp) - 1))
+            if new and rng.randrange(100) < chance:
+                clippings.add(rng.choice(new))
+                reached.setdefault("1st clipping", visit)
             for item in haul:
                 stock[item] = have(item) + 1
+            gather_xp += XP_GATHER_STOP + XP_GATHER_DISCOVERY * len(set(haul) - seen)
+            seen |= set(haul)
         # A bed is ready every visit, because it takes less time than anyone waits between visits.
         for i, crop in enumerate(beds):
             if crop:
@@ -191,6 +191,7 @@ def play(rng, stops_a_visit, most_pots, care):
                 reached[name] = visit
                 if name == "Wolf-Master":
                     reached["pots by then"] = sum(pots.values())
+                    reached["clippings"], reached["gather lvl"] = len(clippings), level(gather_xp)
                     eaten = [0] * 5     # from here on, count what the Wolf-Master is fought with
         if "company 10" in reached:
             break
@@ -200,7 +201,7 @@ def play(rng, stops_a_visit, most_pots, care):
             **{f"{QUALITIES[q].title()} %": 100 * eaten[q] / plates for q in (COMMON, FINE, SUPERB, PRISTINE)}}
 
 
-COLUMNS = ("all places", "second fire", "all beds", "kitchen", "Wolf-Master", "pots by then", "company 10", "pots", "fights", "gold", "raw left",
+COLUMNS = ("1st clipping", "clippings", "gather lvl", "all places", "second fire", "all beds", "kitchen", "Wolf-Master", "pots by then", "company 10", "pots", "fights", "gold", "raw left",
            "Common %", "Fine %", "Superb %", "Pristine %")
 
 

@@ -488,7 +488,7 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 | The beautiful place | | | West, 2nd trip |
 
 - The two starting places cover all of Boar with Apples.
-- Taters come from the garden. Honey, for poultices, never runs out. Heartflame pepper is parked for step 4.
+- Honey, for poultices, never runs out. Heartflame pepper is parked for step 4.
 - Claude picked what grows where.
 
 **[PROPOSED]** 21 ingredients, down from 163. Each has one job.
@@ -516,7 +516,7 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 
 **[PROPOSED]** Going out:
 - **The map (Wes, 26 December 2026).** Bree-land is a picture the player taps. Known places are marked, and unknown ones are a "?" in the mist. Tapping one opens its panel. Finding a place clears its mist. It replaces picking places from a list, because Wes felt exploring and gathering were muddled together.
-- **Plan your day on the map (Wes, 26 December 2026).** The day has a morning, noon and evening, each with its own weather. Tap a place and pick which parts to spend there, then add it to the day. Go to three different places for a good spread, or give one place half the day or all of it to get a lot of one thing. Parts can be left free. Each takes 10 minutes, and counts as one trip for clippings and for what's learned.
+- **Plan your day on the map (Wes, 26 December 2026).** The day has a morning, noon and evening, each with its own weather. Tap a place and pick which parts to spend there, then add it to the day. Go to three different places for a good spread, or give one place half the day or all of it to get a lot of one thing. Parts can be left free. Each takes 10 minutes, with its own chance of a clipping, and counts as one trip for what's learned.
 - A direction that takes two trips has thinner mist after the first.
 - **The Barrow-downs are on the map from the start, south-west of Bree (Wes).** They have a name and a lock, and nobody can go there yet. The barrow inside them stays secret.
 - **Anything you can't do yet says what's missing, with a button to go and get it (Wes).** A dish says where its ingredient grows. If nobody's found it, the button opens the map with the mist glowing. A mission says when nobody has a meal. A bare bed says how to get a clipping. It never says which meal a fight needs.
@@ -524,7 +524,7 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 - **Explore (Wes):** pick a "?". It takes 10 minutes. New places are always in the same spots, never luck. Every trip also brings home 3 things from along the way, so nobody comes home empty.
 - **Weather moves when the player does.** Coming home starts a new day with a new forecast. It never changes by the clock. Some place is always at its best, so there's always a good trip to make.
 - A place doesn't say what weather it likes until your second trip, or your first visit at its best.
-- **The gathering level stays (Wes, 26 December 2026), and what it does isn't decided.** It earns XP and has no effect. Wes is working it out.
+- **The gathering level raises the chance of a clipping (Wes, 26 December 2026).** That's its job.
 
 ### Beautiful places
 
@@ -542,12 +542,13 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 ### The garden
 
 **[PROPOSED, except where marked]**
-- **It starts with one bare bed, and the player plants it on purpose (Wes, 26 December 2026).** Seeds and clippings come home from days out, and the Garden lists the ones they have.
-- The first trip out always brings home seed taters, because taters don't grow anywhere outside.
+- **It starts with one bare bed, and the player plants it on purpose (Wes, 26 December 2026).** Clippings come home from days out, and the Garden lists the ones they have.
+- Nothing to plant is given away. Taters grow wild at the Streams near Staddle, so they're found like everything else.
+- **Some things can only be gathered (Wes):** meat, fish, apples, mushrooms and honey. The map says whether a plant can be grown.
 - **Each bed has a timer (Wes).** 30 minutes, by the clock, so it's ready about when a full day out is. A ripe bed waits to be harvested, and nothing piles up while the player is away. That and meat are why it can't replace gathering.
-- **It takes a clipping, a bed and gold, all paid once (DECIDED).** After that, planting is free for good. A bed takes 30 minutes and gives 5.
+- **It takes a clipping, a bed and gold, all paid once (DECIDED).** After that, planting is free for good. A bed takes 30 minutes and gives 10, which is more than a whole day spent gathering that plant. Wes wants the garden to raise the yield a lot.
 - **Harvesting empties the bed, and the player plants it again each time (Wes, 26 December 2026).** This replaces beds that kept growing by themselves.
-- **Seeds and clippings:** each part of a day spent going for a plant has a 1 in 3 chance of one, and the third always gives it. Exploring has the same 1 in 3 chance, for something they're carrying home. One is enough to grow that plant in any bed.
+- **Clippings are a rare find, not a choice (Wes, 26 December 2026).** Each part of a day has an 8% chance of one at gathering level 1, 2% more for each level, and 40% at most. It's always of something they're carrying home, and most likely what they went for. There's no sure one by the third trip any more. One is enough to grow that plant in any bed.
 - Changing what a bed is growing is free, and starts the new crop from nothing.
 - Three beds at most in this version, so the player chooses what's worth growing.
 - The garden pays no gathering XP. That comes from going out.

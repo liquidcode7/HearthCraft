@@ -24,7 +24,7 @@ class GardenRepository @Inject constructor(
         dao.upsert(GardenBed(id = 0))
     }
 
-    /** Puts a crop in a bed, in place of whatever was there. Does nothing without a seed or clipping of it. */
+    /** Puts a crop in a bed, in place of whatever was there. Does nothing without a clipping of it. */
     suspend fun plant(garden: Garden, bedId: Int, ingredientId: String, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
         val state = player.get() ?: return@run false
         val bed = dao.get(bedId) ?: return@run false

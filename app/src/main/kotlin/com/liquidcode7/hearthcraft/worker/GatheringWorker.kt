@@ -45,9 +45,9 @@ class GatheringWorker @AssistedInject constructor(
         val trip = sessions.activeGathering()?.takeIf { it.workRequestId == id.toString() } ?: return Result.success()
         val state = player.get() ?: return Result.success()
         val stops = Json.decodeFromString<List<Stop>>(trip.stopsJson)
-        val before = Travels(fieldBook.pages(), countsFrom(state.explored), countsFrom(state.timesGathered), state.cuttings)
+        val before = Travels(fieldBook.pages(), countsFrom(state.explored), state.cuttings)
         val canClip = gameData.ingredients.filter { it.cultivatable }.map { it.id }.toSet()
-        val day = dayOut(gameData.land, stops, before, canClip)
+        val day = dayOut(gameData.land, stops, before, canClip, state.gatheringLevel)
         val home = homecoming(gameData.land, gameData.ingredients, day, before.clippings)
         val paid = sessions.finishForage(id.toString(), Json.encodeToString(home)) {
             fieldBook.write(day.travels.pages.values)

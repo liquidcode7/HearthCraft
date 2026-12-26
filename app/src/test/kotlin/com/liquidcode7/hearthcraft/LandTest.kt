@@ -6,6 +6,7 @@ import com.liquidcode7.hearthcraft.data.model.Ingredient
 import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.Stop
 import com.liquidcode7.hearthcraft.data.model.Travels
+import com.liquidcode7.hearthcraft.data.model.clippingChance
 import com.liquidcode7.hearthcraft.data.model.dayLengthMs
 import com.liquidcode7.hearthcraft.data.model.dayOut
 import com.liquidcode7.hearthcraft.data.model.forecast
@@ -70,7 +71,8 @@ class LandTest {
     }
 
     private val growable = ingredients.filter { it.cultivatable }.map { it.id }.toSet()
-    private fun go(vararg stops: Stop, before: Travels = Travels(), seed: Int = 1) = dayOut(land, stops.toList(), before, growable, Random(seed))
+    private fun go(vararg stops: Stop, before: Travels = Travels(), level: Int = 1, seed: Int = 1) =
+        dayOut(land, stops.toList(), before, growable, level, Random(seed))
     private fun DayOut.count(id: String) = finds.find { it.ingredientId == id }?.quantity ?: 0
     private val DayOut.total get() = finds.sumOf { it.quantity }
 
@@ -100,40 +102,37 @@ class LandTest {
         assertEquals(note(3, bestFinds = 1), day.travels.pages["chetwood"])
     }
 
+    private fun daysWithClipping(stop: Stop, level: Int, days: Int = 4000) =
+        (1..days).count { go(stop, level = level, seed = it).travels.clippings.isNotEmpty() }
+
     @Test
-    fun `going for a plant gives a clipping by the third trip at the latest`() {
-        val tripsNeeded = (1..200).map { seed ->
-            val random = Random(seed)
-            var travels = Travels()
-            (1..10).first {
-                travels = dayOut(land, listOf(Stop("hedgerows", badWeather, "sage")), travels, growable, random).travels
-                "sage" in travels.clippings
-            }
+    fun `a clipping is rare at first, and comes more often as the gathering level goes up`() {
+        assertTrue(clippingChance(land, 1) <= 10)
+        assertTrue((1..99).all { clippingChance(land, it) <= clippingChance(land, it + 1) })
+        assertEquals(land.clippingMostChance, clippingChance(land, 100))
+        for (stop in listOf(Stop("hedgerows", badWeather, "sage"), Stop("north", badWeather))) {
+            val (early, late) = listOf(1, 10).map { daysWithClipping(stop, it) }
+            assertTrue("$early then $late", early > 0 && late > early * 2)
         }
-        assertEquals(setOf(1, 2, 3), tripsNeeded.toSet())
     }
 
     @Test
-    fun `meat never gives anything to plant`() {
-        val stops = List(12) { Stop("chetwood", badWeather, "boar") }.toTypedArray()
-        assertEquals(setOf(land.firstSeed), go(*stops).travels.clippings)
+    fun `nobody starts with anything to plant, and a clipping is only of something they carried home`() {
+        val days = (1..500).map { go(Stop("hedgerows", badWeather, "sage"), Stop("west", badWeather), level = 10, seed = it) }
+        assertTrue(days.any { it.travels.clippings.isEmpty() })
+        days.forEach { day -> assertTrue(day.travels.clippings.all { it in growable && day.count(it) > 0 }) }
     }
 
     @Test
-    fun `the first trip out always brings home the first seed, wherever they go`() {
-        for (stop in listOf(Stop("chetwood", badWeather, "boar"), Stop("west", badWeather))) {
-            val home = homecoming(land, ingredients, go(stop, seed = 3), emptySet())
-            assertTrue("You found something to plant: Taters." in home.news)
-        }
-        assertTrue(land.firstSeed in growable)
+    fun `going for a plant makes its clipping the likeliest`() {
+        val found = (1..4000).flatMap { go(Stop("hedgerows", badWeather, "sage"), level = 10, seed = it).travels.clippings }
+        assertTrue(found.count { it == "sage" } > found.size / 2)
     }
 
     @Test
-    fun `exploring sometimes turns up something to plant, but only what they carried home`() {
-        val days = (1..200).map { go(Stop("north", badWeather), before = Travels(clippings = setOf(land.firstSeed)), seed = it) }
-        val found = days.map { day -> (day.travels.clippings - land.firstSeed).onEach { assertTrue(day.count(it) > 0) } }
-        assertTrue(found.any { it.isNotEmpty() } && found.any { it.isEmpty() })
-        assertTrue(found.flatten().all { it in growable })
+    fun `some things can only be gathered, never grown`() {
+        for (id in listOf("boar", "trout", "mutton", "apples", "mushrooms")) assertFalse(id, id in growable)
+        assertEquals(0, (1..500).count { go(Stop("chetwood", badWeather, "boar"), level = 100, seed = it).travels.clippings.isNotEmpty() })
     }
 
     @Test
@@ -170,10 +169,11 @@ class LandTest {
 
     @Test
     fun `coming home says what was found and which clippings are new`() {
-        val before = Travels(timesGathered = mapOf("sage" to land.tripsForClipping), clippings = growable - "sage")
+        val before = Travels(clippings = growable - "sage")
         val stops = listOf(Stop("south", badWeather), Stop("hedgerows", badWeather, "sage"))
-        val home = homecoming(land, ingredients, dayOut(land, stops, before, growable, Random(1)), before.clippings)
-        assertEquals(listOf("You found a new place: Streams near Staddle.", "You found something to plant: Sage."), home.news)
+        val home = (1..500).map { homecoming(land, ingredients, dayOut(land, stops, before, growable, 1, Random(it)), before.clippings) }
+            .first { it.news.size > 1 }
+        assertEquals(listOf("You found a new place: Streams near Staddle.", "You found a clipping: Sage."), home.news)
     }
 
     @Test

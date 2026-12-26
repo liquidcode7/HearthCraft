@@ -2,7 +2,6 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import com.liquidcode7.hearthcraft.data.db.FieldNote
 import com.liquidcode7.hearthcraft.data.model.Land
-import com.liquidcode7.hearthcraft.ui.screen.Place
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -74,9 +73,8 @@ class MapSpotsTest {
 
     @Test
     fun `a missing ingredient says where to go for it`() {
-        assertEquals(Source("The Chetwood", "Gather", Place.MAP), sourceOf("boar", land, emptyMap()))
+        assertEquals(Source("The Chetwood", "Gather"), sourceOf("boar", land, emptyMap()))
         assertEquals("Explore", sourceOf("trout", land, emptyMap()).button)
         assertEquals("Gather", sourceOf("trout", land, everything).button)
-        assertEquals(Place.GARDEN, sourceOf("taters", land, emptyMap()).place)
     }
 }

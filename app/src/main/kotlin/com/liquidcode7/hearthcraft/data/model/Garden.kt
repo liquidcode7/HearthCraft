@@ -13,7 +13,7 @@ data class Garden(
     val growingMs: Long get() = minutesToGrow * 60_000L
 }
 
-/** Plants the player has a seed or clipping of. One is enough for good. */
+/** Plants the player has a clipping of. One is enough for good. */
 val PlayerState.cuttings: Set<String> get() = cuttingIds.split(",").filter { it.isNotBlank() }.toSet()
 
 /** What the player can grow. */

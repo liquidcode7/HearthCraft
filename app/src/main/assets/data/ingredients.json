@@ -63,7 +63,7 @@
     "name": "Taters",
     "kind": "root",
     "region": "Bree-land",
-    "gatheringMode": "farm",
+    "gatheringMode": "forage",
     "cultivatable": true,
     "notes": "Potatoes. The Gaffer's pride."
   },

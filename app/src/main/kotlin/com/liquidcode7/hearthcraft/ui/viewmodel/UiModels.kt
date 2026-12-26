@@ -80,7 +80,8 @@ data class BedDetail(
 
 /** [bedPrice] is what the next bed costs, or null when there's no room for one. */
 data class GardenDetail(
-    val beds: List<BedDetail>, val toGrow: List<PlantDetail>, val harvest: Int, val minutesToGrow: Int, val bedPrice: Int?, val gold: Int
+    val beds: List<BedDetail>, val toGrow: List<PlantDetail>, val harvest: Int, val minutesToGrow: Int, val bedPrice: Int?, val gold: Int,
+    val gatheringLevel: Int, val clippingChance: Int
 )
 
 /** Something the player can grow. */
