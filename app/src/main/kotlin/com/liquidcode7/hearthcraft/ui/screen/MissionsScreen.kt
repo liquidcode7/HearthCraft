@@ -93,7 +93,7 @@ fun MissionsScreen(
             )
         }
         report != null && watchingSince != null -> {
-            val lengthMs = watchingMs(report.endedAtSec)
+            val lengthMs = watchingMs(ticks?.totalTicks ?: report.endedAtSec)
             LaunchedEffect(watchingSince) {
                 delay(watchingSince + lengthMs - System.currentTimeMillis())
                 replayStartedAtMs = null

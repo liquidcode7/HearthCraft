@@ -104,7 +104,7 @@
 - A plate pays 12 cooking XP instead of 6, and the hungry guest 50 instead of 30. A cooking level costs 150 instead of 125, so the game isn't shorter.
 - Visits to cooking level 10: 50 for someone who serves everything (was 51), and 82 for someone who never serves (was 69).
 
-**Not tested:** on screen, any inspiration but the Black Arrow; the Garden badge after moving it; serving at the Pony; Wes's own phone. `keeperHealUptime` is still a column in the saved report but nothing shows it. Drop it the next time the database changes.
+**Not tested:** an inspiration in a real fight on screen (all six were watched in made-up ones); the Garden badge after moving it; serving at the Pony; Wes's own phone. `keeperHealUptime` is still a column in the saved report but nothing shows it. Drop it the next time the database changes.
 
 **Built, the new look:**
 - Every screen is redrawn. The rules are in section 14 of the design doc. No fight rule, number or save changed.
@@ -119,8 +119,12 @@
 - Wes connected PixelLab and asked for a small archer who looses the arrow. She and the arrow are one strip of 40 pictures, `black_arrow.png`. The flight and strike are saved in Wes's PixelLab effects as "Black Arrow".
 - The fight counts the hit at once, so the screen holds the enemy's health and the damage meter back one second, until the arrow lands. No result changes.
 - It shows for as long as the Dark Hour does, four seconds, where the name used to show for two.
-- Only the archer gets it. The melee Fighter's Five-Iron shares the same id but still shows its name alone.
-- Known gap: if the arrow is the killing blow, the fight ends that instant and goes to the report, so the shot isn't seen.
+
+**Built, the rest of the inspiration animations:**
+- Little characters for Aldric, Cael, Borin and the melee Fighter, each with their own effect. What each one does is in section 14 of the design doc. The effects are saved in Wes's PixelLab.
+- `InspirationClip.kt` replaces `BlackArrow.kt` and plays all of them.
+- A killing blow used to jump straight to the report. Now a few still moments are added to the end of the saved fight, so the live fight, its timer and the replay all wait the same four seconds. "Fought for" and the report's numbers don't count them, and no result changes.
+- **Decided by Wes:** the melee Fighter doesn't carry a club. He's probably inspired by Boromir. His inspiration is still called Bullroarer's Five-Iron. "It is just a huge hit."
 
 ---
 

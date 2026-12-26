@@ -35,7 +35,6 @@ import com.liquidcode7.hearthcraft.data.db.EncounterTicks
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.engine.FIGHT_SPEED
-import com.liquidcode7.hearthcraft.engine.Inspiration
 import com.liquidcode7.hearthcraft.engine.TickSnapshot
 import com.liquidcode7.hearthcraft.engine.perSecond
 import com.liquidcode7.hearthcraft.ui.theme.Brass
@@ -81,10 +80,9 @@ internal fun BattleView(
         ((now - startedAtMs).coerceAtLeast(0L) * ticks.totalTicks / durationMs).toInt().coerceIn(0, ticks.totalTicks - 1)
     val snapshot = snapshots.getOrNull(tick)
 
-    // Only the archer has an arrow. The melee Fighter's version of this has no picture yet.
     val hasBow = members.any { it.role.lowercase() == "fighter" && it.fighterBuild == "ranged" }
-    val arrowTick = if (hasBow) arrowCameAt(snapshots, tick) else null
-    val damageTick = tickBeforeArrowHits(tick, arrowTick)
+    val scene = sceneAt(snapshots, tick, hasBow)
+    val damageTick = tickBeforeBlowLands(tick, scene)
 
     LaunchedEffect(snapshot?.darkHour) { onDarkHour(snapshot?.darkHour == true) }
     DisposableEffect(Unit) { onDispose { onDarkHour(false) } }
@@ -103,9 +101,9 @@ internal fun BattleView(
             EnemyBar(snapshots[damageTick].bossResolve, ticks.bossMaxResolve, givesUpAt = stage?.takeIf { it.objective == FightType.FEND_OFF }?.let { it.breaksAtPct / 100f })
         }
         Moment(
-            snapshot, inspirationName,
-            arrowCameAtMs = arrowTick?.let { startedAtMs + it * durationMs / ticks.totalTicks },
-            isArrowFlying = damageTick != tick
+            snapshot, inspirationName, scene,
+            sceneStartedAtMs = startedAtMs + (scene?.startsAt ?: 0) * durationMs / ticks.totalTicks,
+            isBlowOnItsWay = damageTick != tick
         )
 
         val fighting = members.filter { it.memberId in snapshot.memberHp }    // anyone wounded stayed home
@@ -150,31 +148,30 @@ internal fun numbersById(saved: String): Map<String, Float> = saved.split(",").m
 internal fun bestBursts(snapshots: List<TickSnapshot>): List<Float> =
     snapshots.indices.map { tick -> perSecond(snapshots, tick) { it.cumDamage.values.sum() } }.runningReduce(::maxOf)
 
-private val MOMENT_HEIGHT = 62.dp    // tall enough for the archer
+private val MOMENT_HEIGHT = 62.dp    // tall enough for the little characters
 
 /** What just happened, in big letters. It keeps its room when nothing has, so the bars below don't jump. */
 @Composable
-private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String, arrowCameAtMs: Long?, isArrowFlying: Boolean) {
-    if (arrowCameAtMs != null) {
-        Box(modifier = Modifier.fillMaxWidth().height(MOMENT_HEIGHT), contentAlignment = Alignment.CenterStart) {
-            BlackArrowClip(arrowCameAtMs, Modifier.fillMaxSize())
-            if (!isArrowFlying) Row {
-                Spacer(Modifier.fillMaxWidth(ARCHER_SHARE))
-                Text(inspirationName(Inspiration.BLACK_ARROW.id), style = MaterialTheme.typography.headlineMedium, color = Brass)
-            }
-        }
-        return
-    }
-    val answers = snapshot.inspired.map(inspirationName)
+private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String, scene: Scene?, sceneStartedAtMs: Long, isBlowOnItsWay: Boolean) {
     val (text, color) = when {
         snapshot.critical > 0f -> "Critical ${readable(snapshot.critical)}" to Sure
-        answers.isNotEmpty() -> answers.joinToString(" and ") to Brass
+        scene != null -> inspirationName(scene.what.id).takeIf { !isBlowOnItsWay } to Brass
         snapshot.darkHour -> "Dark Hour" to Danger
         else -> null to Sage
     }
     Box(modifier = Modifier.fillMaxWidth().height(MOMENT_HEIGHT), contentAlignment = Alignment.CenterStart) {
-        if (text != null) Text(text, style = MaterialTheme.typography.headlineMedium, color = color, maxLines = 1)
-        else Text("${minutesAndSeconds(snapshot.tick)} into the fight", style = MaterialTheme.typography.bodyMedium, color = color)
+        if (scene != null) InspirationClip(scene.clip, sceneStartedAtMs, Modifier.fillMaxSize())
+        when {
+            text == null && scene == null ->
+                Text("${minutesAndSeconds(snapshot.tick)} into the fight", style = MaterialTheme.typography.bodyMedium, color = color)
+            text != null && scene == null -> Text(text, style = MaterialTheme.typography.headlineMedium, color = color, maxLines = 1)
+            text != null -> Row(modifier = Modifier.fillMaxWidth()) {
+                Spacer(Modifier.weight(CHARACTER_SHARE))
+                // Long names take two lines, so they don't cover what's happening on the right.
+                Text(text, style = MaterialTheme.typography.titleMedium, color = color, maxLines = 2, modifier = Modifier.weight(WORDS_SHARE))
+                Spacer(Modifier.weight(1f - CHARACTER_SHARE - WORDS_SHARE))
+            }
+        }
     }
 }
 

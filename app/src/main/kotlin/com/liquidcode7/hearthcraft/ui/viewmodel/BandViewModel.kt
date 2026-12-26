@@ -40,6 +40,7 @@ import com.liquidcode7.hearthcraft.engine.bestWinChance
 import com.liquidcode7.hearthcraft.engine.winChance
 import com.liquidcode7.hearthcraft.engine.TickSnapshot
 import com.liquidcode7.hearthcraft.engine.watchingMs
+import com.liquidcode7.hearthcraft.ui.screen.withLastLook
 import com.liquidcode7.hearthcraft.worker.EncounterWorker
 import com.liquidcode7.hearthcraft.worker.enqueueAndWait
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -258,7 +259,8 @@ class BandViewModel @Inject constructor(
             if (members.isEmpty()) return@launch
             val result = EncounterEngine.resolve(stage, members)
 
-            val actualDelayMs = watchingMs(result.endedAtSec)
+            val watched = withLastLook(result.snapshots)
+            val actualDelayMs = watchingMs(watched.size)
 
             // Store combat report so EncounterWorker can apply results and UI can show them.
             val keeperUptime = if (result.keeperHealTicks + result.keeperDpsTicks > 0)
@@ -294,8 +296,8 @@ class BandViewModel @Inject constructor(
             val memberPhysFractionEncoded = result.physFractionByMember.entries.joinToString(",") { "${it.key}:${it.value}" }
             val ticks = EncounterTicks(
                 bandId                 = bandId,
-                ticksJson              = Json.encodeToString<List<TickSnapshot>>(result.snapshots),
-                totalTicks             = result.endedAtSec,
+                ticksJson              = Json.encodeToString<List<TickSnapshot>>(watched),
+                totalTicks             = watched.size,
                 bossMaxResolve         = enc.stages.firstOrNull()?.resolve?.toFloat() ?: 1f,
                 memberMaxHpJson        = memberMaxHpEncoded,
                 memberPhysFractionJson = memberPhysFractionEncoded

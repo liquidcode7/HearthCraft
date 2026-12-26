@@ -85,7 +85,7 @@ Rewritten 25 December 2026 from `docs/redesign.md`. The design it replaced is in
 | Warden | Borin Ironmantle (DECIDED) | Dwarf. Moved over from the parked Undermarch band, replacing Hollis |
 | Keeper | Cael | Elf. Keeps a journal reaching back to the Elder Days. Sent from Rivendell to watch the road |
 | Fighter, ranged | Mira | Woman of Bree, raised in the company |
-| Fighter, melee | "Melee Fighter," a placeholder with stats only | To write |
+| Fighter, melee | "Melee Fighter," a placeholder with stats only | To write. Wes thinks he's probably inspired by Boromir, and he's drawn that way: sword, round shield, horn at his belt |
 | Provisioner | The player (DECIDED) | Hobbit. Never fights |
 
 - No racial stats or bonuses. A character's people shows in who they are, how they talk and what they like to eat.
@@ -685,5 +685,10 @@ Wes approved this on 25 December 2026. It's Bag End's round green door at dusk, 
 - Each person keeps one color everywhere.
 - Someone's whole tile is their health bar: green, then orange at half, then red at a quarter.
 - A Dark Hour takes the green out of the whole screen until it passes.
-- **Inspirations get small pixel animations (Wes, 25 December 2026).** They play in the strip under the enemy's health and never cover the meters. Black Arrow is built: a little hooded archer looses it, it crosses the screen, and the enemy's health drops when it strikes. The others aren't made yet.
+- **Inspirations get small pixel animations (Wes, 25 December 2026).** They play in the strip under the enemy's health and never cover the meters. A little character stands on the left, the effect happens on the right, and the name sits between them. When several are under way, the newest one plays.
+  - Aldric raises his sword and a red sun comes up.
+  - Cael sends out light and a golden tree grows. For Wrath of Zirakzigil he calls down lightning that keeps striking.
+  - Borin takes blows on his shield, then splits the ground when he strikes back.
+  - Mira looses the Black Arrow. The melee Fighter lands one huge sword blow, still called Bullroarer's Five-Iron. The enemy's health drops when either one strikes.
+- **A killing blow gets its moment.** If the Black Arrow, the Five-Iron or Borin's strike ends the fight, the screen stays about four seconds before the report.
 - The Missions screen never says what a fight needs. Working that out is the player's job.
