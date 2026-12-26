@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
 import com.liquidcode7.hearthcraft.data.model.Chance
+import com.liquidcode7.hearthcraft.data.model.MapPoint
 import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.GuideEntry
 import com.liquidcode7.hearthcraft.data.model.InspirationInfo
@@ -190,10 +191,16 @@ class BandViewModel @Inject constructor(
                 enemyCategory        = enc.enemyCategory,
                 chargeLine           = enc.chargeLine,
                 overrunLine          = enc.overrunLine,
-                isUnlocked           = enc.isOpenTo(bandLevel)
+                isUnlocked           = enc.isOpenTo(bandLevel),
+                at                   = MapPoint(enc.x, enc.y)
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** What's on the Missions map. */
+    val missionSpots: StateFlow<List<MissionSpot>> = encounters
+        .map { missionSpots(gameData.land, it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val activeEncounterSession: StateFlow<com.liquidcode7.hearthcraft.data.db.EncounterSession?> = activeBandId

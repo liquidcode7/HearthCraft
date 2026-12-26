@@ -18,7 +18,15 @@ sealed interface MapSpot {
     val x: Float
     val y: Float
     val isWanted: Boolean get() = false
+    val isLocked: Boolean get() = false
+    val note: String? get() = null      // a second line under the name
 }
+
+/** What the map for gathering has on it. */
+sealed interface GatherSpot : MapSpot
+
+/** What the map for fighting has on it. */
+sealed interface MissionSpot : MapSpot
 
 /** A place to gather. */
 data class KnownSpot(
@@ -26,7 +34,7 @@ data class KnownSpot(
     val targets: List<TargetDetail>,
     val lines: List<String>,
     override val isWanted: Boolean
-) : MapSpot {
+) : GatherSpot {
     override val id get() = place.id
     override val name get() = place.name
     override val x get() = place.x
@@ -35,29 +43,41 @@ data class KnownSpot(
 }
 
 /** Mist, with something behind it. */
-data class MistySpot(val way: Direction, val tripsLeft: Int, val isPartway: Boolean, override val isWanted: Boolean) : MapSpot {
+data class MistySpot(val way: Direction, val tripsLeft: Int, val isPartway: Boolean, override val isWanted: Boolean) : GatherSpot {
     override val id get() = way.id
     override val name get() = way.name
     override val x get() = way.x
     override val y get() = way.y
 }
 
-data class SightSpot(val sight: Sight) : MapSpot {
+data class SightSpot(val sight: Sight) : GatherSpot {
     override val id get() = sight.id
     override val name get() = sight.name
     override val x get() = sight.x
     override val y get() = sight.y
 }
 
-data class ClosedSpot(val place: ClosedPlace) : MapSpot {
+/** A fight. It's locked until the company reaches its level. */
+data class FightSpot(val fight: EncounterDetail) : MissionSpot {
+    override val id get() = fight.encounterId
+    override val name get() = fight.name
+    override val x get() = fight.at.x
+    override val y get() = fight.at.y
+    override val isLocked get() = !fight.isUnlocked
+    override val note get() = "Level ${fight.recLevel}"
+}
+
+/** Somewhere nobody can go yet. */
+data class ClosedSpot(val place: ClosedPlace) : MissionSpot {
+    override val isLocked get() = true
     override val id get() = place.id
     override val name get() = place.name
     override val x get() = place.x
     override val y get() = place.y
 }
 
-/** Everything on the map. If nobody knows where [wanted] is yet, all the mist stands out. */
-fun mapSpots(land: Land, explored: Map<String, Int>, pages: Map<String, FieldNote>, wanted: String?, ingredientName: (String) -> String): List<MapSpot> {
+/** Everything on the gathering map. If nobody knows where [wanted] is yet, all the mist stands out. */
+fun mapSpots(land: Land, explored: Map<String, Int>, pages: Map<String, FieldNote>, wanted: String?, ingredientName: (String) -> String): List<GatherSpot> {
     val known = knownPlaces(land, explored)
     val isLost = wanted != null && known.none { wanted in it.ingredientIds }
     val places = known.map { place ->
@@ -69,8 +89,11 @@ fun mapSpots(land: Land, explored: Map<String, Int>, pages: Map<String, FieldNot
             isWanted = wanted in place.ingredientIds
         )
     }
-    return places + mistySpots(land, explored, isLost) + sightsSeen(land, explored).map(::SightSpot) + land.closed.map(::ClosedSpot)
+    return places + mistySpots(land, explored, isLost) + sightsSeen(land, explored).map(::SightSpot)
 }
+
+fun missionSpots(land: Land, fights: List<EncounterDetail>): List<MissionSpot> =
+    fights.map(::FightSpot) + land.closed.map(::ClosedSpot)
 
 /** Every way that still has something to find. */
 fun mistySpots(land: Land, explored: Map<String, Int>, isLost: Boolean): List<MistySpot> =

@@ -54,7 +54,9 @@ import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.theme.Sure
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
+import com.liquidcode7.hearthcraft.ui.viewmodel.ClosedSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.EncounterDetail
+import com.liquidcode7.hearthcraft.ui.viewmodel.FightSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.InventoryViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.platesLeftFor
@@ -143,27 +145,45 @@ fun MissionsScreen(
                 onDismiss = { bandViewModel.dismissCombatReport() }
             )
         }
-        else -> ChooseMission(encounters.filter { it.isUnlocked }, members, bandViewModel, inventoryViewModel, onCook)
+        else -> ChooseMission(members, bandViewModel, inventoryViewModel, onCook)
     }
 }
 
-/** Pick a fight. It opens as a panel, where the food is handed out. */
+/** Pick a fight on the map. It opens as a panel, where the food is handed out. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ChooseMission(
-    fights: List<EncounterDetail>,      // only the ones that are open
     members: List<BandMemberWithState>,
     bandViewModel: BandViewModel,
     inventoryViewModel: InventoryViewModel,
     onCook: () -> Unit
 ) {
     val selected by bandViewModel.selectedEncounter.collectAsState()
+    val spots by bandViewModel.missionSpots.collectAsState()
+    var lockedId by rememberSaveable { mutableStateOf<String?>(null) }      // tapped, but nobody can go there yet
 
     Column(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.padding(start = SCREEN_EDGE, top = 12.dp)) { ScreenTitle("Missions") }
         ScrollingColumn {
-            if (fights.isEmpty()) Text("Nothing to fight yet.", style = MaterialTheme.typography.bodyMedium)
-            fights.forEach { fight -> FightTile(fight, onClick = { bandViewModel.selectEncounter(fight) }) }
+            Text("Tap a fight on the map.", style = MaterialTheme.typography.titleSmall)
+            BreeMap(spots, onOpen = { spot ->
+                if (spot is FightSpot && !spot.isLocked) bandViewModel.selectEncounter(spot.fight) else lockedId = spot.id
+            })
+        }
+    }
+
+    spots.find { it.id == lockedId }?.let { spot ->
+        ModalBottomSheet(onDismissRequest = { lockedId = null }, containerColor = DoorRaised) {
+            Panel {
+                Text(spot.name, style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    when (spot) {
+                        is FightSpot  -> "The company needs to reach level ${spot.fight.recLevel} first."
+                        is ClosedSpot -> spot.place.note
+                    },
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         }
     }
 
@@ -282,14 +302,6 @@ private fun colorOf(chance: Chance): Color = when (chance) {
     Chance.POSSIBLE -> Possible
     Chance.GOOD     -> Good
     Chance.SURE     -> Sure
-}
-
-@Composable
-private fun FightTile(fight: EncounterDetail, onClick: () -> Unit) {
-    Tile(onClick = onClick) {
-        Text(fight.name, style = MaterialTheme.typography.titleSmall)
-        Text("Level ${fight.recLevel}", style = MaterialTheme.typography.bodySmall, color = Sage)
-    }
 }
 
 /** The chosen fight, in the color of their chances. */

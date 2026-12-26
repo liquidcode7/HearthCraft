@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the beautiful place's name, line and picture, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.16.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.17.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -156,6 +156,14 @@
 **Built:** a day out is a morning, noon and evening to fill, and nothing else. In the simulator the first clipping still comes around visit 4 and the Wolf-Master around visit 30. Leftovers drop about 3%. Tests for weather rules went with the rules. The `forecast` and `bestFinds` columns stay unused, so saves are kept, and a day out that began in 0.15 still comes home.
 
 **New lines for Wes to approve:** the five place lines that mentioned weather were rewritten in `land.json`, one for each place.
+
+### The fights get their own map (0.17)
+
+**Decided by Wes:** gathering and fighting shouldn't share one crowded map. Wes suggested a drop-down to switch between them. The combat map went on the Missions tab instead, in place of the list, so there's nothing to switch.
+
+**Built:** the same picture of Bree-land, with the three fights and the Barrow-downs on it. Fights that aren't open yet used to be hidden. Now they show with a lock and their level, so the player can see what's ahead. `MapSpot` is split into `GatherSpot` and `MissionSpot`, so a fight can't end up on the gathering map.
+
+**New words for Wes to approve:** "Tap a fight on the map." and "The company needs to reach level 3 first."
 
 ---
 

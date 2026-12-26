@@ -7,6 +7,7 @@ import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.data.db.PackedMeal
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
 import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
+import com.liquidcode7.hearthcraft.data.model.MapPoint
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.engine.Plate
@@ -120,7 +121,8 @@ data class EncounterDetail(
     val enemyCategory: String?,
     val chargeLine: String,
     val overrunLine: String,
-    val isUnlocked: Boolean
+    val isUnlocked: Boolean,
+    val at: MapPoint
 )
 
 /** What [memberId] can be given: the pantry, minus the plates already given to the others. */

@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.QuestionMark
@@ -54,6 +55,7 @@ import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.theme.OnBrass
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.ClosedSpot
+import com.liquidcode7.hearthcraft.ui.viewmodel.FightSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.KnownSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.MapSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.MistySpot
@@ -96,10 +98,10 @@ internal fun MapPicture(mist: List<MistySpot>, modifier: Modifier = Modifier, on
 
 /** The map, with everything on it that can be tapped. */
 @Composable
-fun BreeMap(spots: List<MapSpot>, onOpen: (MapSpot) -> Unit) {
+fun <T : MapSpot> BreeMap(spots: List<T>, onOpen: (T) -> Unit) {
     MapPicture(spots.filterIsInstance<MistySpot>()) {
         // Each mark is centered on its place, then nudged in if it would hang over the edge.
-        Layout(modifier = Modifier.fillMaxSize(), content = { spots.forEach { Mark(it, onOpen) } }) { marks, constraints ->
+        Layout(modifier = Modifier.fillMaxSize(), content = { FixedTextSize { spots.forEach { Mark(it, onOpen = { onOpen(it) }) } } }) { marks, constraints ->
             val placed = marks.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
             layout(constraints.maxWidth, constraints.maxHeight) {
                 placed.zip(spots).forEach { (mark, spot) ->
@@ -119,25 +121,29 @@ private val MARK_SIZE = 48.dp   // the least a thumb can hit reliably
 
 /** A round button, and its name once they know it. */
 @Composable
-private fun Mark(spot: MapSpot, onOpen: (MapSpot) -> Unit) {
+private fun Mark(spot: MapSpot, onOpen: () -> Unit) {
     val isMist = spot is MistySpot
+    val line = if (isMist) OnBrass else if (spot.isLocked) Sage else Brass
     Column(
-        modifier = Modifier.widthIn(max = 104.dp).clickable(role = Role.Button) { onOpen(spot) },
+        modifier = Modifier.widthIn(max = 104.dp).clickable(role = Role.Button) { onOpen() },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(modifier = Modifier.size(MARK_SIZE), contentAlignment = Alignment.Center) {
             if (spot.isWanted) Glow()
             Box(
-                modifier = Modifier.size(32.dp).background(if (isMist) Brass else Door, CircleShape).border(2.dp, if (spot is ClosedSpot) Sage else if (isMist) OnBrass else Brass, CircleShape),
+                modifier = Modifier.size(32.dp).background(if (isMist) Brass else Door, CircleShape).border(2.dp, line, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(iconFor(spot), contentDescription = if (isMist) "Explore: ${spot.name}" else null, tint = if (isMist) OnBrass else if (spot is ClosedSpot) Sage else Brass, modifier = Modifier.size(20.dp))
+                Icon(iconFor(spot), contentDescription = if (isMist) "Explore: ${spot.name}" else null, tint = line, modifier = Modifier.size(20.dp))
             }
         }
-        if (!isMist) Text(
-            spot.name, style = MaterialTheme.typography.labelSmall, color = Milk, textAlign = TextAlign.Center,
-            modifier = Modifier.background(Door.copy(alpha = 0.85f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp)
-        )
+        if (!isMist) Column(
+            modifier = Modifier.background(Door.copy(alpha = 0.85f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(spot.name, style = MaterialTheme.typography.labelSmall, color = Milk, textAlign = TextAlign.Center)
+            spot.note?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = line) }
+        }
     }
 }
 
@@ -145,6 +151,7 @@ private fun iconFor(spot: MapSpot): ImageVector = when (spot) {
     is KnownSpot  -> Icons.Filled.Eco
     is MistySpot  -> Icons.Filled.QuestionMark
     is SightSpot  -> Icons.Filled.Landscape
+    is FightSpot  -> if (spot.isLocked) Icons.Filled.Lock else Icons.Filled.Flag
     is ClosedSpot -> Icons.Filled.Lock
 }
 

@@ -70,6 +70,8 @@ data class Encounter(
     val enemyCategory: String? = null, // "orc"|"dragon"|"shadow"|"wraith"|"nature"|null — what a relic can be made for
     val grimoireDrops: List<String> = emptyList(),
     val grievousWoundSpecs: List<GrievousWoundSpec> = emptyList(), // wound infliction config
+    val x: Float = 0f,                          // where it is on the map, from 0 at the left to 1 at the right
+    val y: Float = 0f,                          // and from 0 at the top to 1 at the bottom
     val parked: Boolean = false,                // kept for a later zone, and hidden from the player
     val stages: List<Stage>
 )

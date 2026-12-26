@@ -19,11 +19,10 @@ class MapSpotsTest {
     private fun List<MapSpot>.wanted() = filter { it.isWanted }.map { it.id }.toSet()
 
     @Test
-    fun `a new player sees the two places they know, mist every way, and the Barrow-downs`() {
+    fun `a new player sees the two places they know, and mist every way`() {
         val spots = spots()
         assertEquals(land.startingPlaces.toSet(), spots.filterIsInstance<KnownSpot>().map { it.id }.toSet())
         assertEquals(land.directions.map { it.id }, spots.filterIsInstance<MistySpot>().map { it.id })
-        assertEquals(listOf("barrow_downs"), spots.filterIsInstance<ClosedSpot>().map { it.id })
     }
 
     @Test

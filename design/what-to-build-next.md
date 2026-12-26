@@ -99,7 +99,7 @@ If this can't be reached by changing the fight's numbers and timing, stop and te
 **The secret of the barrow**
 
 - After a loss to the wraith, the field book gets a page saying blades that could hurt it lie buried with old kings in the downs west of Bree. No marker and no new mission. [Rec]
-- **The player works out to go back and explore west. The Barrow-downs are never on a list until they're found [Wes].** Changed by Wes on 26 December: the Barrow-downs show on the map from the start, closed. The barrow itself is still a secret to find.
+- **The player works out to go back and explore west. The Barrow-downs are never on a list until they're found [Wes].** Changed by Wes on 26 December: the Barrow-downs show on the Missions map from the start, closed. The barrow itself is still a secret to find.
 - Players can find the barrow early. It's very hard without warmth, but not locked. [Rec]
 - Beating the Barrow-wight always gives the blade the first time. The page gets plainer after each loss to the wraith. [Rec]
 

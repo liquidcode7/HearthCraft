@@ -1,6 +1,8 @@
 [
   {
     "id": "greycloaks_neekerbreekers",
+    "x": 0.79,
+    "y": 0.06,
     "bandId": "greycloaks",
     "name": "Neekerbreekers at the Marsh's Edge",
     "region": "Northern Midgewater, east of Staddle",
@@ -42,6 +44,8 @@
   },
   {
     "id": "greycloaks_wolves",
+    "x": 0.53,
+    "y": 0.28,
     "bandId": "greycloaks",
     "name": "Wolves in the Chetwood",
     "region": "Chetwood, east of Bree",
@@ -129,6 +133,8 @@
   },
   {
     "id": "greycloaks_wolf_master",
+    "x": 0.86,
+    "y": 0.32,
     "bandId": "greycloaks",
     "name": "The Wolf-Master of the Chetwood",
     "region": "Chetwood, east of Bree",

@@ -30,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -42,10 +41,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -196,10 +193,10 @@ internal fun TimerRing(
     }
 }
 
-/** Words in a ring. They ignore the phone's text size, because the ring can't grow to fit bigger ones. */
+/** Words in a ring, which can't grow to fit bigger ones. */
 @Composable
 private fun InsideRing(size: Dp, content: @Composable ColumnScope.() -> Unit) {
-    CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f)) {
+    FixedTextSize {
         Column(modifier = Modifier.width(size - 40.dp), horizontalAlignment = Alignment.CenterHorizontally, content = content)
     }
 }

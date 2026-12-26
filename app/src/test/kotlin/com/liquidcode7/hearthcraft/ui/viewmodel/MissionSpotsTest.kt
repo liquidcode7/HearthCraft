@@ -1,0 +1,43 @@
+package com.liquidcode7.hearthcraft.ui.viewmodel
+
+import com.liquidcode7.hearthcraft.data.model.Encounter
+import com.liquidcode7.hearthcraft.data.model.Land
+import com.liquidcode7.hearthcraft.data.model.MapPoint
+import com.liquidcode7.hearthcraft.data.model.isOpenTo
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.abs
+
+/** What's on the Missions map, and what can be opened. */
+class MissionSpotsTest {
+    private val json = Json { ignoreUnknownKeys = true }
+    private fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
+    private val land: Land = json.decodeFromString(read("land"))
+    private val fights = json.decodeFromString<List<Encounter>>(read("encounters")).filterNot { it.parked }
+
+    private fun detail(fight: Encounter, bandLevel: Int) = EncounterDetail(
+        encounterId = fight.id, name = fight.name, difficulty = fight.difficulty, recLevel = fight.recLevel, flavorLine = fight.flavorLine,
+        rewardMoneyMin = 0, rewardMoneyMax = 0, rewardMultiplier = 1, findLine = null, relicLine = null, stage = fight.stages.first(),
+        enemyCategory = null, chargeLine = "", overrunLine = "", isUnlocked = fight.isOpenTo(bandLevel), at = MapPoint(fight.x, fight.y)
+    )
+    private fun spots(bandLevel: Int) = missionSpots(land, fights.map { detail(it, bandLevel) })
+
+    @Test
+    fun `every fight is on the map from the start, and locked until the company is ready`() {
+        fun open(bandLevel: Int) = spots(bandLevel).filterNot { it.isLocked }.map { it.id }
+        assertEquals(fights.map { it.id } + "barrow_downs", spots(bandLevel = 1).map { it.id })
+        assertEquals(listOf("greycloaks_neekerbreekers"), open(bandLevel = 1))
+        assertEquals(fights.map { it.id }, open(bandLevel = 10))
+    }
+
+    @Test
+    fun `every fight has its own spot, clear of the others`() {
+        val spots = spots(bandLevel = 1)
+        assertTrue(spots.all { it.x in 0.05f..0.95f && it.y in 0.05f..0.95f })
+        for (a in spots) for (b in spots) if (a.id < b.id) {
+            assertTrue("${a.id} and ${b.id}", maxOf(abs(a.x - b.x), abs(a.y - b.y)) > 0.1f)
+        }
+    }
+}

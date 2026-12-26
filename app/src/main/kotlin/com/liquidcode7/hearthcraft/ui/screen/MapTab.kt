@@ -48,7 +48,6 @@ import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
 import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.ui.theme.Sage
-import com.liquidcode7.hearthcraft.ui.viewmodel.ClosedSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.GatheringViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.Growing
 import com.liquidcode7.hearthcraft.ui.viewmodel.KnownSpot
@@ -100,16 +99,12 @@ fun MapTab(viewModel: GatheringViewModel, wanted: String?, onSetOut: () -> Unit,
             is KnownSpot  -> KnownPanel(open, viewModel, day, wanted, blocker = blocker, onPlan = ::plan)
             is MistySpot  -> MistyPanel(open, day, blocker = blocker, onPlan = ::plan)
             is SightSpot  -> Panel { SightPicture(open.sight) }
-            is ClosedSpot -> Panel {
-                Text(open.name, style = MaterialTheme.typography.headlineMedium)
-                Text(open.place.note, style = MaterialTheme.typography.bodyMedium)
-            }
         }
     }
 }
 
 @Composable
-private fun Panel(button: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
+internal fun Panel(button: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
     Column {
         Column(
             modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = SCREEN_EDGE).padding(bottom = 16.dp),

@@ -79,7 +79,7 @@ class GatheringViewModel @Inject constructor(
 
     fun lookFor(ingredientId: String?) { lookingFor.value = ingredientId }
 
-    val spots: StateFlow<List<MapSpot>> = combine(player.observe(), fieldBook.observe(), lookingFor) { state, pages, wanted ->
+    val spots: StateFlow<List<GatherSpot>> = combine(player.observe(), fieldBook.observe(), lookingFor) { state, pages, wanted ->
         if (state == null) emptyList() else mapSpots(land, countsFrom(state.explored), pages, wanted, ::ingredientName)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 

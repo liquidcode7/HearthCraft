@@ -20,6 +20,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -33,6 +34,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.ui.theme.Brass
@@ -118,6 +121,11 @@ fun Tile(modifier: Modifier = Modifier, isMarked: Boolean = false, onClick: (() 
         content = content
     )
 }
+
+/** Ignores the phone's text size, for words on something that can't grow to fit bigger ones. */
+@Composable
+internal fun FixedTextSize(content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f), content = content)
 
 /** How someone is, in a word or two, and its color. */
 internal fun conditionOf(member: BandMemberWithState, isAway: Boolean): Pair<String, Color> = when {
