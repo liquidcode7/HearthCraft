@@ -32,6 +32,13 @@ android {
                 "proguard-rules.pro"
             )
         }
+        // The same game as its own app, "HearthCraft Test", which starts from a save ready for the
+        // Wolf-Master. It installs beside the real one and never touches its save.
+        create("playtest") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".playtest"
+            matchingFallbacks += "debug"
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Android starts providers before the app itself, so the save is there before the game looks for one. -->
+        <provider
+            android:name=".playtest.PlaytestSave"
+            android:authorities="${applicationId}.playtest-save"
+            android:exported="false" />
+    </application>
+
+</manifest>
