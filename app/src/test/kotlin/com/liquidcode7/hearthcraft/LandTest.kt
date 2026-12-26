@@ -16,7 +16,6 @@ import com.liquidcode7.hearthcraft.data.model.hasMore
 import com.liquidcode7.hearthcraft.data.model.homecoming
 import com.liquidcode7.hearthcraft.data.model.knownPlaces
 import com.liquidcode7.hearthcraft.data.model.linesLearned
-import com.liquidcode7.hearthcraft.data.model.sightsSeen
 import com.liquidcode7.hearthcraft.data.model.stopsOf
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -117,6 +116,25 @@ class LandTest {
     }
 
     @Test
+    fun `something beautiful is rare, and just as likely wherever they go`() {
+        val days = 4000
+        fun seen(vararg stops: Stop) = 100f * (1..days).count { go(*stops, seed = it).sightId != null } / days
+        for (stop in listOf(Stop("chetwood", "boar"), Stop("hedgerows", "sage"), Stop("north"), Stop("west"))) {
+            assertEquals("$stop", land.sightChance.toFloat(), seen(stop), 1.5f)
+        }
+        assertTrue(seen(Stop("north"), Stop("chetwood", "boar"), Stop("chetwood", "boar")) in 10f..20f)
+    }
+
+    @Test
+    fun `something beautiful doesn't take the place of anything else, and comes home to be shown`() {
+        val days = (1..500).map { go(Stop("chetwood", "boar"), seed = it) }
+        val (seen, unseen) = days.partition { it.sightId != null }
+        assertEquals(unseen.first().total, seen.first().total)
+        assertEquals(listOf(seen.first().sightId), homecoming(land, ingredients, seen.first(), emptySet()).sightIds)
+        assertTrue(homecoming(land, ingredients, unseen.first(), emptySet()).sightIds.isEmpty())
+    }
+
+    @Test
     fun `nobody comes home empty from exploring, even with nothing left to find`() {
         for (way in land.directions) {
             val allSeen = Travels(explored = mapOf(way.id to way.finds.size))
@@ -126,10 +144,9 @@ class LandTest {
     }
 
     @Test
-    fun `exploring every way finds every place and every sight`() {
+    fun `exploring every way finds every place`() {
         val everything = land.directions.associate { it.id to it.finds.size }
         assertEquals(land.places, knownPlaces(land, everything))
-        assertEquals(land.sights, sightsSeen(land, everything))
         assertEquals(land.startingPlaces.toSet(), knownPlaces(land, emptyMap()).map { it.id }.toSet())
     }
 

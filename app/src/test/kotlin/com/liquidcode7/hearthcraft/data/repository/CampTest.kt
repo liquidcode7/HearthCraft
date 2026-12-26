@@ -9,7 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** What gold adds to the camp, and what a beautiful place does. */
+/** What gold adds to the camp, and what seeing something beautiful does. */
 class CampTest {
     private val dao = FakePlayerStateDao().apply { state = PlayerState(money = 50) }
     private val player = PlayerRepository(dao)
@@ -30,7 +30,7 @@ class CampTest {
     }
 
     @Test
-    fun `each beautiful place helps in one fight`() = runBlocking {
+    fun `each beautiful thing they see helps in one fight`() = runBlocking {
         player.remember(Travels(), sights = 1)
         assertEquals(1, dao.state!!.newStrength)
         repeat(2) { player.spendStrength() }

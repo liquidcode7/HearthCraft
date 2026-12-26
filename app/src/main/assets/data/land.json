@@ -12,6 +12,7 @@
   "clippingChance": 8,
   "clippingChancePerLevel": 2,
   "clippingMostChance": 40,
+  "sightChance": 5,
   "startingPlaces": [
     "chetwood",
     "hedgerows"
@@ -161,10 +162,7 @@
         "sage",
         "apples"
       ],
-      "finds": [
-        "",
-        "west_view"
-      ],
+      "finds": [],
       "x": 0.12,
       "y": 0.545
     }
@@ -172,11 +170,9 @@
   "sights": [
     {
       "id": "west_view",
-      "name": "A place worth the walk",
+      "name": "Something beautiful on the way",
       "line": "",
-      "picture": "west_view",
-      "x": 0.12,
-      "y": 0.545
+      "picture": "west_view"
     }
   ],
   "bree": {

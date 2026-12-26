@@ -17,6 +17,6 @@ fun homecoming(land: Land, ingredients: List<Ingredient>, day: DayOut, clippings
     return Homecoming(
         items = day.finds.map { HarvestItem(it.ingredientId, ingredient(it.ingredientId).name, it.quantity, ingredient(it.ingredientId).rarity) },
         news = places + clippings,
-        sightIds = land.sights.map { it.id }.filter { it in day.discovered }
+        sightIds = listOfNotNull(day.sightId)
     )
 }

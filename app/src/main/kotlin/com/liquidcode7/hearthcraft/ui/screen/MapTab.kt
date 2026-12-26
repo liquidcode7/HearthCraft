@@ -53,7 +53,6 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.Growing
 import com.liquidcode7.hearthcraft.ui.viewmodel.KnownSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.MistySpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.PartOfDay
-import com.liquidcode7.hearthcraft.ui.viewmodel.SightSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.StopPlan
 import com.liquidcode7.hearthcraft.ui.viewmodel.partsFor
 import com.liquidcode7.hearthcraft.ui.viewmodel.togglePart
@@ -98,7 +97,6 @@ fun MapTab(viewModel: GatheringViewModel, wanted: String?, onSetOut: () -> Unit,
         when (open) {
             is KnownSpot  -> KnownPanel(open, viewModel, day, wanted, blocker = blocker, onPlan = ::plan)
             is MistySpot  -> MistyPanel(open, day, blocker = blocker, onPlan = ::plan)
-            is SightSpot  -> Panel { SightPicture(open.sight) }
         }
     }
 }
@@ -229,7 +227,7 @@ internal fun ScrollingColumn(scroll: ScrollState = rememberScrollState(), conten
     ) { content() }
 }
 
-/** A beautiful place: its picture, its name, and the line Wes writes for it. */
+/** Something beautiful they saw: its picture, its name, and the line Wes writes for it. */
 @Composable
 internal fun SightPicture(sight: Sight) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

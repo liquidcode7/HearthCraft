@@ -18,11 +18,14 @@ class MapSpotsTest {
         mapSpots(land, explored, pages, wanted) { it }
     private fun List<MapSpot>.wanted() = filter { it.isWanted }.map { it.id }.toSet()
 
+    // The west has nothing left to find, so it has no mist.
+    private val unexplored = land.directions.filter { it.finds.isNotEmpty() }.map { it.id }
+
     @Test
     fun `a new player sees the two places they know, and mist every way`() {
         val spots = spots()
         assertEquals(land.startingPlaces.toSet(), spots.filterIsInstance<KnownSpot>().map { it.id }.toSet())
-        assertEquals(land.directions.map { it.id }, spots.filterIsInstance<MistySpot>().map { it.id })
+        assertEquals(unexplored, spots.filterIsInstance<MistySpot>().map { it.id })
     }
 
     @Test
@@ -38,7 +41,6 @@ class MapSpotsTest {
         val spots = spots(everything)
         assertTrue(spots.none { it is MistySpot })
         assertEquals(land.places.size, spots.filterIsInstance<KnownSpot>().size)
-        assertEquals(land.sights.size, spots.filterIsInstance<SightSpot>().size)
     }
 
     @Test
@@ -54,7 +56,7 @@ class MapSpotsTest {
     @Test
     fun `looking for something points at its place, or at all the mist while it's still out there`() {
         assertEquals(setOf("chetwood"), spots(wanted = "boar").wanted())
-        assertEquals(land.directions.map { it.id }.toSet(), spots(wanted = "trout").wanted())
+        assertEquals(unexplored.toSet(), spots(wanted = "trout").wanted())
         assertEquals(setOf("streams"), spots(mapOf("south" to 1), wanted = "trout").wanted())
         assertTrue(spots().wanted().isEmpty())
     }

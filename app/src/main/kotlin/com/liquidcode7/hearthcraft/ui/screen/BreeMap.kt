@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.QuestionMark
 import androidx.compose.material3.Icon
@@ -59,7 +58,6 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.FightSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.KnownSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.MapSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.MistySpot
-import com.liquidcode7.hearthcraft.ui.viewmodel.SightSpot
 
 private val Mist = Color(0xFFE9E2CC)
 private const val THIN_MIST = 0.55f     // once they've been partway in
@@ -150,7 +148,6 @@ private fun Mark(spot: MapSpot, onOpen: () -> Unit) {
 private fun iconFor(spot: MapSpot): ImageVector = when (spot) {
     is KnownSpot  -> Icons.Filled.Eco
     is MistySpot  -> Icons.Filled.QuestionMark
-    is SightSpot  -> Icons.Filled.Landscape
     is FightSpot  -> if (spot.isLocked) Icons.Filled.Lock else Icons.Filled.Flag
     is ClosedSpot -> Icons.Filled.Lock
 }

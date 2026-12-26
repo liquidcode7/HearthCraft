@@ -18,6 +18,7 @@ data class Land(
     val clippingChance: Int,        // out of 100, for each stop at gathering level 1
     val clippingChancePerLevel: Int,
     val clippingMostChance: Int,
+    val sightChance: Int,           // out of 100, for each stop, wherever it is
     val startingPlaces: List<String>,
     val places: List<Place>,
     val directions: List<Direction>,
@@ -37,14 +38,14 @@ data class Direction(
     val name: String,
     val note: String,
     val brings: List<String>,       // what turns up along the way, so nobody comes home empty
-    val finds: List<String>,        // a place's id, a sight's id, or empty for a trip that only gets further out
+    val finds: List<String>,        // a place's id, or empty for a trip that only gets further out
     val x: Float,                   // where it is on the map, from 0 at the left to 1 at the right
     val y: Float                    // and from 0 at the top to 1 at the bottom
 )
 
-/** Somewhere beautiful. It holds nothing to take, and gives the company new strength. Wes writes the line. */
+/** Something beautiful, seen by luck along the way. There's nothing to take, and it gives the company new strength. Wes writes the line. */
 @Serializable
-data class Sight(val id: String, val name: String, val line: String, val picture: String, val x: Float, val y: Float)
+data class Sight(val id: String, val name: String, val line: String, val picture: String)
 
 /** Somewhere drawn on the map that nobody can go yet. */
 @Serializable
@@ -83,8 +84,8 @@ data class Travels(
     val clippings: Set<String> = emptySet()
 )
 
-/** What a day out comes to: what was carried home, what was discovered, and what the player knows now. */
-data class DayOut(val finds: List<Find>, val discovered: List<String>, val travels: Travels)
+/** What a day out comes to: what was carried home, what was discovered, what the player knows now, and anything beautiful they saw. */
+data class DayOut(val finds: List<Find>, val discovered: List<String>, val travels: Travels, val sightId: String? = null)
 
 /** The page as it reads once the player is home. */
 fun afterTrip(place: Place, note: FieldNote?): FieldNote {
@@ -114,11 +115,6 @@ fun knownPlaces(land: Land, explored: Map<String, Int>): List<Place> {
     return land.places.filter { it.id in land.startingPlaces || it.id in found }
 }
 
-fun sightsSeen(land: Land, explored: Map<String, Int>): List<Sight> {
-    val found = land.foundBy(explored)
-    return land.sights.filter { it.id in found }
-}
-
 fun hasMore(direction: Direction, explored: Map<String, Int>): Boolean =
     (explored[direction.id] ?: 0) < direction.finds.size
 
@@ -139,8 +135,12 @@ fun dayOut(land: Land, stops: List<Stop>, before: Travels, canClip: Set<String>,
         lookForClipping(after, carried, canClip, chance, random)
     }
     val piles = end.finds.groupBy { it.ingredientId }.map { (id, same) -> Find(id, same.sumOf { it.quantity }) }
-    return end.copy(finds = piles)
+    return end.copy(finds = piles, sightId = lookAround(land, stops.size, random)?.id)
 }
+
+/** Every stop has the same small chance, wherever it is, so nobody can go looking for it. One a day at most. */
+private fun lookAround(land: Land, stops: Int, random: Random): Sight? =
+    if ((1..stops).any { random.nextInt(100) < land.sightChance }) land.sights.random(random) else null
 
 /** A clipping only comes from what they carried home, so the more they have of a plant, the likelier it's that one. */
 private fun lookForClipping(day: DayOut, carried: List<Find>, canClip: Set<String>, chance: Int, random: Random): DayOut {

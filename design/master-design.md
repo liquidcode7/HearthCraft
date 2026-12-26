@@ -485,7 +485,6 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 | Streams near Staddle | Trout, wild leek | South, 1st trip |
 | A sheltered south slope | Mutton, caraway, rosemary | North, 2nd trip |
 | Old camps on the East Road | Athelas, thyme | East, 2nd trip |
-| The beautiful place | | West, 2nd trip |
 
 - The two starting places cover all of Boar with Apples.
 - Honey, for poultices, never runs out. Heartflame pepper is parked for step 4.
@@ -529,10 +528,13 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 
 ### Beautiful places
 
-**[PROPOSED, except where marked]** Once in a while, exploring finds somewhere strikingly beautiful, and it gives the company new strength to go on (DECIDED).
-- One in Bree-land. It has a picture and a line that Wes writes, and no loot, XP or gold. It stays on the map, and tapping it shows the picture.
+**[PROPOSED, except where marked]** Wherever they go, there's a small chance they're inspired by the natural beauty around them, and it gives the company new strength to go on (DECIDED, Wes, 26 December 2026).
+- **It's never a place on the map.** It used to be one to find in the west, and then anyone could go there on purpose. Now nobody can go looking for it.
+- Every part of a day out has a 5% chance, gathering or exploring, and one a day at most. That's about one full day in seven. The number is Claude's first guess.
+- It shows a picture and a line that Wes writes when they get home, and gives no loot, XP or gold.
+- The west has nothing to find now, so it's off the map.
 - In their next fight, the first Dark Hour is sure to be answered. It's spent on that fight even if no Dark Hour comes. The mission says they have it.
-- Still a stand-in: the picture, and the name "A place worth the walk". The line is empty.
+- Still a stand-in: the picture, and the title "Something beautiful on the way". The line is empty.
 
 ### What you learn about a place
 

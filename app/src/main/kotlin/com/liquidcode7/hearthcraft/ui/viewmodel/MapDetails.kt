@@ -5,11 +5,9 @@ import com.liquidcode7.hearthcraft.data.model.ClosedPlace
 import com.liquidcode7.hearthcraft.data.model.Direction
 import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.Place
-import com.liquidcode7.hearthcraft.data.model.Sight
 import com.liquidcode7.hearthcraft.data.model.hasMore
 import com.liquidcode7.hearthcraft.data.model.knownPlaces
 import com.liquidcode7.hearthcraft.data.model.linesLearned
-import com.liquidcode7.hearthcraft.data.model.sightsSeen
 import com.liquidcode7.hearthcraft.data.model.stopMinutes
 import com.liquidcode7.hearthcraft.data.model.tripsUntilQuicker
 
@@ -54,13 +52,6 @@ data class MistySpot(val way: Direction, val tripsLeft: Int, val isPartway: Bool
     override val y get() = way.y
 }
 
-data class SightSpot(val sight: Sight) : GatherSpot {
-    override val id get() = sight.id
-    override val name get() = sight.name
-    override val x get() = sight.x
-    override val y get() = sight.y
-}
-
 /** A fight. It's locked until the company reaches its level. */
 data class FightSpot(val fight: EncounterDetail) : MissionSpot {
     override val id get() = fight.encounterId
@@ -95,7 +86,7 @@ fun mapSpots(land: Land, explored: Map<String, Int>, pages: Map<String, FieldNot
             isWanted = wanted in place.ingredientIds
         )
     }
-    return places + mistySpots(land, explored, isLost) + sightsSeen(land, explored).map(::SightSpot)
+    return places + mistySpots(land, explored, isLost)
 }
 
 fun missionSpots(land: Land, fights: List<EncounterDetail>): List<MissionSpot> =
