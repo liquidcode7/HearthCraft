@@ -56,7 +56,7 @@ fun GardenTab(
             SmallNote("You have ${garden.gold} gold.")
             Button(onClick = onBuyBed, enabled = garden.gold >= price, modifier = Modifier.fillMaxWidth()) { Text("New bed: $price gold") }
         }
-        SmallNote("A bed gives ${garden.harvest} every ${garden.minutesToGrow} minutes, and keeps growing after you harvest. You find seeds and clippings on your days out, and one is all you ever need.")
+        SmallNote("A bed takes ${garden.minutesToGrow} minutes and gives ${garden.harvest}. Then it's ready to plant again. You find seeds and clippings on your days out, and one is all you ever need.")
     }
 }
 

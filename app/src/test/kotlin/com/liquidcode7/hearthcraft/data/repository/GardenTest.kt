@@ -64,11 +64,14 @@ class GardenTest {
     }
 
     @Test
-    fun `a bed keeps growing after a harvest, and costs nothing more`() = runBlocking {
+    fun `harvesting leaves the bed bare, and the same seed plants it again`() = runBlocking {
         bareBedAndTaters()
         garden.plant(rules, 0, TATERS, now = 0)
-        (1..3).forEach { assertEquals(TATERS, garden.harvest(rules, 0, now = it * rules.growingMs)) }
-        assertEquals(rules.harvest * 3, have(TATERS))
+        garden.harvest(rules, 0, now = rules.growingMs)
+        assertNull(garden.observeBeds().first().single().ingredientId)
+        assertTrue(garden.plant(rules, 0, TATERS, now = rules.growingMs))
+        assertEquals(TATERS, garden.harvest(rules, 0, now = rules.growingMs * 2))
+        assertEquals(rules.harvest * 2, have(TATERS))
     }
 
     @Test

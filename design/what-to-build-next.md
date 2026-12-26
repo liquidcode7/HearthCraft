@@ -61,7 +61,7 @@ If this can't be reached by changing the fight's numbers and timing, stop and te
 - **Explore [Wes]:** pick a direction and find where things grow. You never come home empty. It finds ingredients, new gathering places and hidden places.
 - Big finds are always in the same spot, never a dice roll. The map shows what you've found and whether there's more in each direction. [Rec]
 - **Gather [Wes]:** go straight to a place you've found. You always get what you went for, plus a few surprises. Meat is always hunted.
-- **Garden [Wes]:** grows a lot of exactly what you want. It takes a clipping, a bed and gold, all paid once.
+- **Garden [Wes]:** grows a lot of exactly what you want. It takes a clipping, a bed and gold, all paid once. Each harvest empties the bed, and the player plants it again for free. [Wes, 26 December]
 - Gathering the same plant gives a clipping by the third trip at the latest. [Rec]
 - You plan the day on a map of Bree-land: morning, noon and evening. [Wes, 26 December.]
 

@@ -33,13 +33,13 @@ class GardenRepository @Inject constructor(
         true
     }
 
-    /** Brings in a ripe bed and returns what was growing there, or null if it isn't ready. The bed grows on by itself. */
+    /** Brings in a ripe bed and returns what was growing there, or null if it isn't ready. That leaves the bed bare. */
     suspend fun harvest(garden: Garden, bedId: Int, now: Long = System.currentTimeMillis()): String? = transactions.run {
         val bed = dao.get(bedId) ?: return@run null
         val ingredientId = bed.ingredientId ?: return@run null
         if (now < bed.readyAt) return@run null
         inventory.addIngredient(ingredientId, garden.harvest)
-        dao.upsert(bed.copy(readyAt = now + garden.growingMs))
+        dao.upsert(GardenBed(bedId))
         ingredientId
     }
 

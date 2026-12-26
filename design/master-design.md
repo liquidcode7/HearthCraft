@@ -545,9 +545,10 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 - **It starts with one bare bed, and the player plants it on purpose (Wes, 26 December 2026).** Seeds and clippings come home from days out, and the Garden lists the ones they have.
 - The first trip out always brings home seed taters, because taters don't grow anywhere outside.
 - **Each bed has a timer (Wes).** 30 minutes, by the clock, so it's ready about when a full day out is. A ripe bed waits to be harvested, and nothing piles up while the player is away. That and meat are why it can't replace gathering.
-- **It takes a clipping, a bed and gold, all paid once (DECIDED).** After that the bed gives 5 every 30 minutes, for good.
+- **It takes a clipping, a bed and gold, all paid once (DECIDED).** After that, planting is free for good. A bed takes 30 minutes and gives 5.
+- **Harvesting empties the bed, and the player plants it again each time (Wes, 26 December 2026).** This replaces beds that kept growing by themselves.
 - **Seeds and clippings:** each part of a day spent going for a plant has a 1 in 3 chance of one, and the third always gives it. Exploring has the same 1 in 3 chance, for something they're carrying home. One is enough to grow that plant in any bed.
-- Changing what a bed grows is free, and starts the new crop from nothing.
+- Changing what a bed is growing is free, and starts the new crop from nothing.
 - Three beds at most in this version, so the player chooses what's worth growing.
 - The garden pays no gathering XP. That comes from going out.
 - Compost is gone for now. It paid for better crops. Wes's page keeps it for later, as a bigger harvest.

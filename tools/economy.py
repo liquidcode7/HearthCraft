@@ -8,8 +8,8 @@ to a fight, serve the hungry guest and the spare meals, and go out again.
 
 What it assumes, so don't trust it for exact numbers:
 - The player explores once a day until there's nothing left to find. The rest of the time they
-  go for whatever they're shortest of. Taters stay in the first bed, and each new bed grows
-  the plant they're shortest of.
+  go for whatever they're shortest of. Every bed is replanted each
+  visit with what they're shortest of.
 - Gold goes on the second fire first, then beds, then the kitchen.
 - They cook the dish they have least of, and what the guest wants if they can.
 - A win depends only on how good the food is. Fine and Pristine come from the fight
@@ -126,8 +126,10 @@ def play(rng, stops_a_visit, most_pots, care):
         for i, crop in enumerate(beds):
             if crop:
                 stock[crop] = have(crop) + GARDEN["harvest"]
-            elif clippings:
-                beds[i] = LAND["firstSeed"] if i == 0 else min(clippings - set(beds) or clippings, key=have)
+            # Replanted every time, with whatever they're shortest of that isn't in another bed.
+            if clippings:
+                others = set(beds[:i] + beds[i + 1:])
+                beds[i] = min(clippings - others or clippings, key=have)
         if fires == 1 and gold >= CAMP["secondFire"]:
             gold, fires, reached["second fire"] = gold - CAMP["secondFire"], 2, visit
         if fires == 2 and len(beds) <= len(GARDEN["bedPrices"]) and gold >= GARDEN["bedPrices"][len(beds) - 1]:
