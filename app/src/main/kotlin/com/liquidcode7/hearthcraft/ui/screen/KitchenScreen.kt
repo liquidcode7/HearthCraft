@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -41,18 +42,19 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.KitchenViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.PotLine
 import com.liquidcode7.hearthcraft.ui.viewmodel.PotState
 
+private const val FIRES_WIDTH = 0.42f   // stops short of the Pony's sign
 private const val SHORT_ALPHA = 0.55f   // dim enough to skip past, clear enough to read
 
 /** The book of dishes. Tapping one slides its panel up over the list. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CookTab(onFind: (Place, String) -> Unit, viewModel: KitchenViewModel = hiltViewModel()) {
+fun CookTab(backdrop: Backdrop, onFind: (Place, String) -> Unit, viewModel: KitchenViewModel = hiltViewModel()) {
     val session0 by viewModel.session0.collectAsState()
     val session1 by viewModel.session1.collectAsState()
     val pot by viewModel.pot.collectAsState()
     val camp by viewModel.camp.collectAsState()
 
-    KitchenBookPage(viewModel, camp, session0, session1)
+    KitchenBookPage(viewModel, backdrop, camp, session0, session1)
     pot?.let {
         ModalBottomSheet(
             onDismissRequest = viewModel::close,
@@ -65,13 +67,14 @@ fun CookTab(onFind: (Place, String) -> Unit, viewModel: KitchenViewModel = hiltV
 }
 
 @Composable
-private fun KitchenBookPage(viewModel: KitchenViewModel, camp: CampDetail, session0: CookingSession?, session1: CookingSession?) {
+private fun KitchenBookPage(viewModel: KitchenViewModel, backdrop: Backdrop, camp: CampDetail, session0: CookingSession?, session1: CookingSession?) {
     val book by viewModel.book.collectAsState()
 
-    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = SCREEN_EDGE, vertical = 12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Fire("Fire 1", session0, viewModel::dishName, Modifier.weight(1f))
-            if (camp.hasSecondFire) Fire("Fire 2", session1, viewModel::dishName, Modifier.weight(1f))
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(backdrop.scroll).padding(horizontal = SCREEN_EDGE, vertical = 12.dp)) {
+        // One above the other, so they stay clear of the inn on the right.
+        Column(modifier = Modifier.fillMaxWidth(FIRES_WIDTH).heightIn(min = backdrop.room), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Fire("Fire 1", session0, viewModel::dishName)
+            if (camp.hasSecondFire) Fire("Fire 2", session1, viewModel::dishName)
         }
 
         Spacer(Modifier.height(20.dp))
@@ -237,8 +240,8 @@ private fun Fire(label: String, session: CookingSession?, recipeName: (String) -
             color = Brass, size = 56.dp, stroke = 5.dp
         ) { Text(if (session == null) "Free" else clock(left), style = MaterialTheme.typography.labelMedium) }
         Column {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = Sage)
-            if (session != null) Text(recipeName(session.recipeId), style = MaterialTheme.typography.labelMedium, maxLines = 2)
+            Text(label, style = MaterialTheme.typography.labelSmall)
+            if (session != null) Text(recipeName(session.recipeId), style = MaterialTheme.typography.labelMedium, maxLines = 3)
         }
     }
 }

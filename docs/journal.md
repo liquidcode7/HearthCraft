@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the beautiful place's name, line and picture, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.11.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.12.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -126,6 +126,12 @@
 ### There and back again
 
 **Asked for by Wes:** Home's day-out card says "There in" for the next place and "Back again in" for home. Seen on the virtual phone for the whole trip.
+
+### Pictures behind Cook and Garden
+
+**Built in a separate session, merged here at Wes's request (`gui-color`):** the Prancing Pony at dusk behind Cook, and a kitchen garden behind Garden. They scroll away with the list. A camp below Weathertop is drawn and waits in `design/pictures` for the Lone-lands. The two fires on Cook now sit one above the other, clear of the inn's sign.
+
+**Checked after the merge:** the full build and its tests, and both screens on the virtual phone.
 
 ---
 

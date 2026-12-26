@@ -23,8 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.liquidcode7.hearthcraft.R
 import com.liquidcode7.hearthcraft.ui.viewmodel.GatheringViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.HarvestReadout
+
+private const val GARDEN_ROWS = 78   // down to the turned earth in front of the cabbages
 
 /** [wanted] is an ingredient they came here to find, or null when they're only looking. */
 @Composable
@@ -35,6 +38,7 @@ fun GatheringScreen(
     val lastHarvest by viewModel.lastHarvest.collectAsState()
     val gatheringXp by viewModel.gatheringXpProgress.collectAsState()
     val wildReady by viewModel.wildReady.collectAsState()
+    val gardenPicture = Backdrop(Place.GARDEN, R.drawable.bree_garden, GARDEN_ROWS, rememberScrollState())
     LaunchedEffect(wanted) { viewModel.lookFor(wanted) }
 
     if (lastHarvest != null) {
@@ -43,11 +47,13 @@ fun GatheringScreen(
     TabbedSection(
         section = Section.MAP, tab = tab, onTab = onTab,
         isWaiting = { (it == Place.MAP && wildReady) || (it == Place.GARDEN && isBedReady) },
-        under = { SkillBar("Gathering", gatheringXp.level, gatheringXp.earned, gatheringXp.needed) }
+        under = { SkillBar("Gathering", gatheringXp.level, gatheringXp.earned, gatheringXp.needed) },
+        backdrop = gardenPicture
     ) { place ->
         when (place) {
             Place.GARDEN -> GardenTab(
                 garden = garden,
+                backdrop = gardenPicture,
                 onPlant = { bed, plant -> viewModel.plant(bed, plant) },
                 onHarvest = { viewModel.harvestBed(it) },
                 onBuyBed = { viewModel.buyBed() },

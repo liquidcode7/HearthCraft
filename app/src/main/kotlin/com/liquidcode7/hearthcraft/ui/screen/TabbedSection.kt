@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -22,9 +23,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import kotlinx.coroutines.flow.drop
+import kotlin.math.abs
 
 /** A section with tabs under its name. Tap a tab or swipe between them. */
 @Composable
@@ -35,6 +38,7 @@ fun TabbedSection(
     isWaiting: (Place) -> Boolean = { false },
     beside: @Composable RowScope.() -> Unit = {},   // sits at the right of the section's name
     under: @Composable () -> Unit = {},             // between the name and the tabs
+    backdrop: Backdrop? = null,
     content: @Composable (Place) -> Unit
 ) {
     val places = placesIn(section)
@@ -44,26 +48,29 @@ fun TabbedSection(
     // The first value is only where the pager starts. Reporting it would undo a shortcut from Home.
     LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.drop(1).collect { tellTab(it) } }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.padding(start = SCREEN_EDGE, end = SCREEN_EDGE, top = 12.dp)) {
-            Row(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(section.label, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
-                beside()
+    Box(modifier = Modifier.fillMaxSize()) {
+        backdrop?.let { BackdropPicture(it, awayFromTab = { abs(pager.getOffsetDistanceInPages(it.place.tab)) }) }
+        Column(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.padding(start = SCREEN_EDGE, end = SCREEN_EDGE, top = 12.dp)) {
+                Row(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(section.label, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+                    beside()
+                }
+                under()
             }
-            under()
-        }
-        TabRow(selectedTabIndex = tab, modifier = Modifier.padding(horizontal = SCREEN_EDGE)) {
-            places.forEachIndexed { i, place ->
-                Tab(selected = i == tab, onClick = { onTab(i) }, unselectedContentColor = Sage, text = {
-                    // The dot sits beside the word, because a badge on top covers its last letter.
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text(place.label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-                        if (isWaiting(place)) WaitingDot()
-                    }
-                })
+            TabRow(selectedTabIndex = tab, containerColor = Color.Transparent, modifier = Modifier.padding(horizontal = SCREEN_EDGE)) {
+                places.forEachIndexed { i, place ->
+                    Tab(selected = i == tab, onClick = { onTab(i) }, unselectedContentColor = Sage, text = {
+                        // The dot sits beside the word, because a badge on top covers its last letter.
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(place.label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                            if (isWaiting(place)) WaitingDot()
+                        }
+                    })
+                }
             }
+            HorizontalDivider()
+            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page -> content(places[page]) }
         }
-        HorizontalDivider()
-        HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page -> content(places[page]) }
     }
 }
