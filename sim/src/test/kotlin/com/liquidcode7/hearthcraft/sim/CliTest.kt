@@ -20,13 +20,13 @@ class CliTest {
     @Test
     fun `every option ends up in the setup`() {
         val setup = setup(
-            "goblins --level 7 --food warden=goodmans_stew:pristine,fighter=ploughmans_plate --potency 65 " +
+            "goblins --level 7 --food warden=spiced_mutton_roast:pristine,fighter=boar_with_apples --potency 65 " +
                 "--fighter melee --missing captain,keeper --health 50000 --drain 9 --hit 80 --hit-every 12 --armor 40 --growth 10 --breaks-at 30 --seconds 900 --cold 35 --charge 300 --charge-at 40 --warmth fighter=pristine"
         )
         assertEquals(
             FightSetup(
                 fightId = "greycloaks_goblins", level = 7,
-                food = mapOf("warden" to Meal("goodmans_stew", Grade.PRISTINE), "fighter" to Meal("ploughmans_plate", Grade.FINE)),
+                food = mapOf("warden" to Meal("spiced_mutton_roast", Grade.PRISTINE), "fighter" to Meal("boar_with_apples", Grade.FINE)),
                 warmth = mapOf("fighter" to Grade.PRISTINE), potency = 65f, missing = setOf("captain", "keeper"), fighterBuild = "melee",
                 changes = EnemyChanges(50000, 9f, 80f, 12, 40f, 10f, 30f, 900, 35, 300f, 40)
             ),
@@ -46,20 +46,20 @@ class CliTest {
         assertTrue(problem("fight wolves --level four").contains("four"))
         assertTrue(problem("fight wolves --level").contains("--level"))
         assertTrue(problem("fight wolves --food warden:stew").contains("warden:stew"))
-        assertTrue(problem("fight wolves --food warden=goodmans_stew:yummy").contains("yummy"))
+        assertTrue(problem("fight wolves --food warden=spiced_mutton_roast:yummy").contains("yummy"))
         assertTrue(problem("fight wolves --warmth hot").contains("hot"))
         assertTrue(problem("fight wolvs").contains("\"wolvs\""))
         assertTrue(problem("fight").contains("which fight"))
         assertTrue(problem("fight wolves --top 5").contains("--top"))
         assertTrue(problem("dance").contains("dance"))
         assertTrue(problem("fight wolves --seed 1 --seed 2").contains("--seed"))
-        assertTrue(problem("fight wolves --food warden=goodmans_stew,warden=ploughmans_plate").contains("warden"))
+        assertTrue(problem("fight wolves --food warden=spiced_mutton_roast,warden=boar_with_apples").contains("warden"))
         assertTrue(problem("grid wolves --top 0").contains("--top"))
     }
 
     @Test
     fun `running the same command twice prints the same thing`() {
-        val command = "fight wolves --food fighter=hedgerow_hand_pie --fights 40 --seed 3"
+        val command = "fight wolves --food fighter=buttered_trout --fights 40 --seed 3"
         assertEquals(run(command), run(command))
     }
 
@@ -77,6 +77,6 @@ class CliTest {
     fun `list shows every fight and dish`() {
         val text = run("list")
         assertTrue(text.contains("wolf_master"))
-        assertTrue(text.contains("goodmans_stew"))
+        assertTrue(text.contains("spiced_mutton_roast"))
     }
 }

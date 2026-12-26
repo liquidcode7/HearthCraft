@@ -28,6 +28,6 @@ class JournalViewModel @Inject constructor(
         val bandId = state?.chosenBandId.orEmpty()
         gameData.recipes
             .filter { it.id in discovered && (it.band == bandId || it.band == "all") }
-            .sortedWith(compareBy({ it.cookLevel }, { it.name }))
+            .sortedBy { it.name }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 }

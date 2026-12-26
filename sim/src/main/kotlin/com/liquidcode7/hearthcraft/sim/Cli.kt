@@ -24,7 +24,7 @@ val HELP = """
     For fight and grid:
       --level 5            The band's level (normally the fight's own level)
       --fighter melee      The melee Fighter (normally ranged)
-      --warmth fine        Everyone drinks Warmth of this quality. For some of them:
+      --warmth fine        Everyone has Warmth of this quality. For some of them:
                            --warmth keeper=fine,captain=pristine
       --relic warden=barrow_blade,fighter=barrow_bow,keeper=barrow_runes
                            Who carries a relic
@@ -42,7 +42,7 @@ val HELP = """
       --seconds 900        How long the fight can last. Players see it at three times speed
 
     For fight:
-      --food warden=goodmans_stew:fine,fighter=hedgerow_hand_pie:pristine
+      --food warden=spiced_mutton_roast:fine,fighter=buttered_trout:pristine
                            Quality is crude, common, fine, superb or pristine. Anyone left out goes hungry.
 
     For grid:
@@ -138,7 +138,7 @@ fun readSetup(data: GameData, options: Options): FightSetup {
 private fun readMeal(text: String): Pair<String, Meal> {
     val role = text.substringBefore("=")
     val meal = text.substringAfter("=", missingDelimiterValue = "")
-    if (meal.isEmpty()) throw BadSetup("Food looks like warden=goodmans_stew:fine, not \"$text\".")
+    if (meal.isEmpty()) throw BadSetup("Food looks like warden=spiced_mutton_roast:fine, not \"$text\".")
     return role to Meal(meal.substringBefore(":"), readGrade(meal.substringAfter(":", missingDelimiterValue = "fine")))
 }
 

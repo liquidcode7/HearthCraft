@@ -57,13 +57,11 @@ data class Encounter(
     val region: String,
     val difficulty: String,         // "easy" | "medium" | "hard" | "boss"
     val recLevel: Int,
-    val requiredCookingLevel: Int,
     val flavorIntro: String,
     val flavorLine: String,
     val rewardMoneyMin: Int,
     val rewardMoneyMax: Int,
     val rewardMultiplier: Int,
-    val coldClue: String = "",                  // said after the cold gets into them, until the player works out Warmth
     val chargeLine: String = "",                // what the fight screen says when it charges
     val overrunLine: String = "",               // ends the sentence about the charge, after a loss to an enemy that charges
     val finds: List<String> = emptyList(),      // ingredients the band might come across after a win
@@ -76,6 +74,5 @@ data class Encounter(
     val stages: List<Stage>
 )
 
-/** A fight opens once the company and the cook have both reached its level. */
-fun Encounter.isOpenTo(bandLevel: Int, cookingLevel: Int): Boolean =
-    bandLevel >= recLevel && cookingLevel >= requiredCookingLevel
+/** A fight opens once the company reaches its level. */
+fun Encounter.isOpenTo(bandLevel: Int): Boolean = bandLevel >= recLevel

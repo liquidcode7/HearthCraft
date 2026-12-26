@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
-import com.liquidcode7.hearthcraft.data.model.COLD
 import com.liquidcode7.hearthcraft.data.model.Chance
 import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.InspirationInfo
@@ -39,6 +38,7 @@ import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.Serving
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
+import com.liquidcode7.hearthcraft.data.repository.potsCooked
 import com.liquidcode7.hearthcraft.engine.Outcome
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.bestWinChance
@@ -87,12 +87,11 @@ class BandViewModel @Inject constructor(
 ) : ViewModel() {
 
     /** What the best preparation depends on. Changing the food doesn't, so it isn't worked out again for that. */
-    private data class BestQuery(val encounter: EncounterDetail?, val going: List<BandMemberWithState>, val bandId: String?, val cookingLevel: Int)
+    private data class BestQuery(val encounter: EncounterDetail?, val going: List<BandMemberWithState>, val bandId: String?, val meals: List<PreparedFoodDetail>)
 
     private data class NowQuery(
         val encounter: EncounterDetail?,
         val foodMap: Map<String, PreparedFoodDetail?>,
-        val draughts: Map<String, PreparedFoodDetail?>,
         val going: List<BandMemberWithState>,
         val bandId: String?
     )
@@ -100,9 +99,10 @@ class BandViewModel @Inject constructor(
     private val playerState = player.observe()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    val cookingLevel: StateFlow<Int> = playerState
-        .map { it?.cookingLevel ?: 1 }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1)
+    /** The best the player can usually cook, whatever is in the pantry. */
+    private val mealsAtBest: Flow<List<PreparedFoodDetail>> = combine(playerState, player.observeDiscoveredIds()) { state, known ->
+        bestMeals(gameData.recipes, known, state?.potsCooked.orEmpty(), gameData.cooking)
+    }
 
     fun inspirationsOf(member: BandMemberWithState): List<InspirationInfo> =
         inspirationsOf(gameData.inspirations, member.role, member.fighterBuild)
@@ -168,10 +168,7 @@ class BandViewModel @Inject constructor(
     ) { bandId, memberList, state, pages ->
         if (bandId == null) return@combine emptyList()
         val bandLevel = memberList.filter { it.isAlive }.maxOfOrNull { it.level } ?: 1
-        val cookLvl = state?.cookingLevel ?: 1
         val grown = canGrow(state, pages)
-        val known = state?.discoveredRecipeIds.orEmpty().split(",")
-        val knowsWarmth = gameData.recipes.any { it.hazardEffect == COLD && it.id in known }
         val company = chosenMembers(gameData.bandMembers, bandId, state?.fighterBuild ?: "ranged")
         encounterRepo.forBand(bandId).map { enc ->
             EncounterDetail(
@@ -179,7 +176,6 @@ class BandViewModel @Inject constructor(
                 name                 = enc.name,
                 difficulty           = enc.difficulty,
                 recLevel             = enc.recLevel,
-                requiredCookingLevel = enc.requiredCookingLevel,
                 flavorLine           = enc.flavorLine,
                 rewardMoneyMin       = enc.rewardMoneyMin,
                 rewardMoneyMax       = enc.rewardMoneyMax,
@@ -188,11 +184,9 @@ class BandViewModel @Inject constructor(
                 relicLine            = nextRelic(gameData.relics, enc.id, state?.relics.orEmpty().keys, company)?.let { "1 in ${it.oneIn} chance of a relic" },
                 stage                = enc.stages.first(),
                 enemyCategory        = enc.enemyCategory,
-                knowsWarmth          = knowsWarmth,
-                coldClue             = enc.coldClue,
                 chargeLine           = enc.chargeLine,
                 overrunLine          = enc.overrunLine,
-                isUnlocked           = enc.isOpenTo(bandLevel, cookLvl)
+                isUnlocked           = enc.isOpenTo(bandLevel)
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -244,23 +238,13 @@ class BandViewModel @Inject constructor(
     private val _selectedEncounter = MutableStateFlow<EncounterDetail?>(null)
     val selectedEncounter: StateFlow<EncounterDetail?> = _selectedEncounter.asStateFlow()
 
-    private val _memberDraughts = MutableStateFlow<Map<String, PreparedFoodDetail?>>(emptyMap())
-    val memberDraughts: StateFlow<Map<String, PreparedFoodDetail?>> = _memberDraughts.asStateFlow()
-
     fun assignFoodToMember(memberId: String, food: PreparedFoodDetail?) {
         _memberFood.value = _memberFood.value + (memberId to food)
-    }
-    fun assignDraughtToMember(memberId: String, draught: PreparedFoodDetail?) {
-        _memberDraughts.value = _memberDraughts.value + (memberId to draught)
-    }
-    private fun clearProvisions() {
-        _memberFood.value = emptyMap()
-        _memberDraughts.value = emptyMap()
     }
     fun selectEncounter(detail: EncounterDetail?) { _selectedEncounter.value = detail }
 
     private fun canGrow(state: PlayerState?, pages: Map<String, FieldNote>): Set<String> =
-        plantable(gameData.garden, gameData.ingredients, pages, state?.cuttings.orEmpty()).map { it.id }.toSet()
+        plantable(gameData.garden, gameData.land, gameData.ingredients, pages, state?.cuttings.orEmpty()).map { it.id }.toSet()
 
     fun sendOnEncounter() {
         val encounter = _selectedEncounter.value ?: return
@@ -268,7 +252,6 @@ class BandViewModel @Inject constructor(
         val enc       = encounterRepo.get(encounter.encounterId) ?: return
         val going     = members.value.filter { it.isFit }.map { it.memberId }.toSet()
         val foodMap   = _memberFood.value.filterKeys { it in going }
-        val draughts  = draughtsToTake(encounter.stage, _memberDraughts.value, going)
         viewModelScope.launch {
             if (sessions.activeEncounter(bandId) != null) return@launch
             // Pre-compute fight to find actual end time — band may die early.
@@ -276,7 +259,6 @@ class BandViewModel @Inject constructor(
             val members = band.memberInputsForBand(
                 bandId         = bandId,
                 memberFood     = foodMap,
-                memberDraughts = draughts,
                 going          = going,
                 enemyCategory  = enc.enemyCategory
             )
@@ -328,7 +310,7 @@ class BandViewModel @Inject constructor(
                 bandId         = bandId,
                 durationMs     = actualDelayMs
             )
-            val plates = (foodMap.values + draughts.values).filterNotNull().map { Serving(it.recipeId, it.grade) }
+            val plates = foodMap.values.filterNotNull().map { Serving(it.recipeId, it.grade) }
             val sent = transactions.run {
                 // Checked again here because a double tap can get this far twice.
                 if (sessions.activeEncounter(bandId) != null) return@run false
@@ -348,7 +330,7 @@ class BandViewModel @Inject constructor(
                 true
             }
             if (!sent) return@launch
-            clearProvisions()
+            _memberFood.value = emptyMap()
             _selectedEncounter.value = null
         }
     }
@@ -357,30 +339,30 @@ class BandViewModel @Inject constructor(
 
     /** The chance of winning with what they've been given. Null while it's being worked out. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val chanceNow: StateFlow<Float?> = combine(_selectedEncounter, _memberFood, _memberDraughts, going, activeBandId, ::NowQuery)
+    private val chanceNow: StateFlow<Float?> = combine(_selectedEncounter, _memberFood, going, activeBandId, ::NowQuery)
         .distinctUntilChanged()
         .transformLatest { query ->
             emit(null)
             val stage = query.encounter?.stage ?: return@transformLatest
             val bandId = query.bandId ?: return@transformLatest
             val ids = query.going.map { it.memberId }.toSet()
-            emit(winChance(stage, band.memberInputsForBand(bandId, query.foodMap, draughtsToTake(stage, query.draughts, ids), ids, query.encounter.enemyCategory)))
+            emit(winChance(stage, band.memberInputsForBand(bandId, query.foodMap, ids, query.encounter.enemyCategory)))
         }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)    // shared, so the color and the line under it don't each work it out
 
-    /** The chance if everyone had the best the player can cook, whatever is in the pantry. */
+    /** The chance if everyone had the best the player can usually cook. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val chanceAtBest: Flow<Float?> = combine(_selectedEncounter, going, activeBandId, cookingLevel, ::BestQuery)
+    private val chanceAtBest: Flow<Float?> = combine(_selectedEncounter, going, activeBandId, mealsAtBest, ::BestQuery)
         .distinctUntilChanged()
         .transformLatest { query ->
             emit(null)
             val stage = query.encounter?.stage ?: return@transformLatest
             val bandId = query.bandId ?: return@transformLatest
             val ids = query.going.map { it.memberId }.toSet()
-            val draught = if (stage.cold > 0) bestDraught(gameData.recipes, query.cookingLevel) else null
-            val everyoneEats = bestMeals(gameData.recipes, query.cookingLevel).map { meal ->
-                band.memberInputsForBand(bandId, ids.associateWith { meal }, ids.associateWith { draught }, ids, query.encounter.enemyCategory)
+            if (query.meals.isEmpty()) return@transformLatest
+            val everyoneEats = query.meals.map { meal ->
+                band.memberInputsForBand(bandId, ids.associateWith { meal }, ids, query.encounter.enemyCategory)
             }
             emit(bestWinChance(stage, ids.indices.map { person -> everyoneEats.map { it[person] } }))
         }

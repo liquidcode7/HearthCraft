@@ -4,8 +4,7 @@ function computeIngredientUsage(ingredients, recipes) {
   for (const ing of ingredients) counts.set(ing.id, 0);
 
   for (const recipe of recipes) {
-    // Counts what makes a recipe what it is. Every pot also holds one of each main ingredient.
-    const ids = new Set([recipe.heroIngredient, recipe.lead, recipe.staple].filter(Boolean));
+    const ids = new Set([recipe.staple].filter(Boolean));
     for (const line of recipe.ingredients || []) ids.add(line.id);
     for (const id of ids) {
       if (counts.has(id)) counts.set(id, counts.get(id) + 1);

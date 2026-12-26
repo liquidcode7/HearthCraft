@@ -26,7 +26,7 @@ private data class Saved(
     val encounters: Map<String, EncounterSession> = emptyMap(),
     val gathering: GatheringSession? = null,
     val beds: Map<Int, GardenBed> = emptyMap(),
-    val ingredients: Map<Pair<String, Int>, InventoryItem> = emptyMap()
+    val ingredients: Map<String, InventoryItem> = emptyMap()
 )
 
 /**
@@ -120,22 +120,20 @@ class InMemoryStore {
     }
 
     private val ingredientDao = object : InventoryDao {
-        private fun change(id: String, grade: Int, by: Int) {
-            val item = saved.ingredients[id to grade] ?: return
-            saved = saved.copy(ingredients = saved.ingredients + ((id to grade) to item.copy(quantity = item.quantity + by)))
+        private fun change(id: String, by: Int) {
+            val item = saved.ingredients[id] ?: return
+            saved = saved.copy(ingredients = saved.ingredients + (id to item.copy(quantity = item.quantity + by)))
         }
         override fun observeAll() = flowOf(saved.ingredients.values.toList())
         override suspend fun getAll() = saved.ingredients.values.toList()
-        override suspend fun get(id: String, grade: Int) = saved.ingredients[id to grade]
-        override suspend fun getAllGradesOf(id: String) = getAll().filter { it.ingredientId == id }.sortedBy { it.grade }
-        override suspend fun totalQuantity(id: String) = getAllGradesOf(id).sumOf { it.quantity }
+        override suspend fun get(id: String) = saved.ingredients[id]
         override suspend fun upsert(item: InventoryItem) {
-            saved = saved.copy(ingredients = saved.ingredients + ((item.ingredientId to item.grade) to item))
+            saved = saved.copy(ingredients = saved.ingredients + (item.ingredientId to item))
         }
-        override suspend fun addQuantity(id: String, grade: Int, amount: Int) = change(id, grade, amount)
-        override suspend fun removeQuantity(id: String, grade: Int, amount: Int) = change(id, grade, -amount)
-        override suspend fun deleteIfEmpty(id: String, grade: Int) {
-            if ((saved.ingredients[id to grade]?.quantity ?: 0) <= 0) saved = saved.copy(ingredients = saved.ingredients - (id to grade))
+        override suspend fun addQuantity(id: String, amount: Int) = change(id, amount)
+        override suspend fun removeQuantity(id: String, amount: Int) = change(id, -amount)
+        override suspend fun deleteIfEmpty(id: String) {
+            if ((saved.ingredients[id]?.quantity ?: 0) <= 0) saved = saved.copy(ingredients = saved.ingredients - id)
         }
     }
 

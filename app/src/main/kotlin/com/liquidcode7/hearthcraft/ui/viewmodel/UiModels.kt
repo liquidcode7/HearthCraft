@@ -4,14 +4,12 @@ import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.data.model.canBeCarriedBy
 import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
-import com.liquidcode7.hearthcraft.data.model.Crop
 import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.engine.Plate
 import com.liquidcode7.hearthcraft.engine.describe
 import com.liquidcode7.hearthcraft.engine.plate
-import kotlin.math.roundToInt
 
 // Shared UI data classes used across multiple ViewModels.
 
@@ -26,14 +24,12 @@ data class PreparedFoodDetail(
     val name: String,
     val quantity: Int,
     val grade: Int = 0,            // ordinal of Grade enum; 0=Crude
-    val plate: Plate? = null,      // what eating it does
-    val coldKeptOut: Float = 0f    // draughts only: the share of the cold it keeps out
+    val plate: Plate? = null       // what eating it does
 ) {
-    val effect: String
-        get() = plate?.describe() ?: if (coldKeptOut > 0f) "Keeps out ${(coldKeptOut * 100).roundToInt()}% of the cold" else ""
+    val effect: String get() = plate?.describe().orEmpty()
 }
 
-/** Everything in the pantry someone can eat. Treatments and draughts share the same table, so they're left out. */
+/** Everything in the pantry someone can eat. Treatments share the same table, so they're left out. */
 fun preparedMeals(stock: List<PreparedFood>, recipes: List<Recipe>): List<PreparedFoodDetail> =
     stock.mapNotNull { row ->
         val dish = recipes.find { it.id == row.recipeId && it.recipeClass == FOOD_CLASS } ?: return@mapNotNull null
@@ -77,17 +73,13 @@ data class BandMemberWithState(
 data class BedDetail(
     val id: Int,
     val cropName: String?,
-    val grade: Grade,
-    val stopsLeft: Int,
-    val canPlantAgain: Boolean
+    val stopsLeft: Int
 )
 
-data class GardenDetail(val beds: List<BedDetail>, val compost: Int, val toGrow: List<PlantDetail>, val note: String)
+data class GardenDetail(val beds: List<BedDetail>, val toGrow: List<PlantDetail>, val note: String, val harvest: Int, val stopsToGrow: Int)
 
-/** Something the player can grow, and what each quality of it would cost. */
-data class PlantDetail(val ingredientId: String, val name: String, val owned: Int, val crops: List<CropDetail>)
-
-data class CropDetail(val crop: Crop, val plants: Int, val canAfford: Boolean)
+/** Something the player can grow, and how many of it have to go in the ground. */
+data class PlantDetail(val ingredientId: String, val name: String, val owned: Int, val plants: Int, val canPlant: Boolean)
 
 /** A place to go in one part of the day, showing only what the player has learned about it. */
 data class PlaceDetail(
@@ -95,10 +87,8 @@ data class PlaceDetail(
     val name: String,
     val note: String,
     val findName: String?,              // null until they've been there
-    val quality: Grade?,                // what they'd bring home. Null until they know its weather
     val bestWeatherName: String?,       // null until they've learned it
     val isAtItsBest: Boolean,           // only true once they know its weather
-    val betterPercent: Int,              // the chance of one step better, from the gathering level
     val digNote: String? = null         // set when this stop is digging at home, and says how that's going
 )
 
@@ -113,7 +103,8 @@ data class PartOfDayDetail(
 
 /** One page of the field book. */
 data class FieldPageDetail(
-    val ingredientName: String,
+    val placeName: String,
+    val finds: String,
     val lines: List<String>,
     val linesLeft: Int,
     val bestFinds: Int,
@@ -130,9 +121,7 @@ data class HarvestReadout(
 data class IngredientStock(
     val ingredientId: String,
     val name: String,
-    val quantity: Int,
-    val grade: Int = 0,   // ordinal of Grade enum; one IngredientStock per (id, grade) pair
-    val primaryStat: String? = null   // "mig"/"agi"/"vit"/"wil", from Ingredient.primaryStat -- used by Pantry's stat filter
+    val quantity: Int
 )
 
 data class EncounterDetail(
@@ -140,7 +129,6 @@ data class EncounterDetail(
     val name: String,
     val difficulty: String,
     val recLevel: Int,
-    val requiredCookingLevel: Int,
     val flavorLine: String,
     val rewardMoneyMin: Int,
     val rewardMoneyMax: Int,
@@ -149,8 +137,6 @@ data class EncounterDetail(
     val relicLine: String?, // the same for a relic
     val stage: Stage,       // how it's won, and what it takes
     val enemyCategory: String?,
-    val knowsWarmth: Boolean,
-    val coldClue: String,
     val chargeLine: String,
     val overrunLine: String,
     val isUnlocked: Boolean

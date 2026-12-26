@@ -9,7 +9,7 @@ import javax.inject.Singleton
 
 @Singleton
 class FieldBookRepository @Inject constructor(private val dao: FieldNoteDao) {
-    fun observe(): Flow<Map<String, FieldNote>> = dao.observeAll().map { notes -> notes.associateBy { it.ingredientId } }
-    suspend fun pages(): Map<String, FieldNote> = dao.getAll().associateBy { it.ingredientId }
+    fun observe(): Flow<Map<String, FieldNote>> = dao.observeAll().map { notes -> notes.associateBy { it.placeId } }
+    suspend fun pages(): Map<String, FieldNote> = dao.getAll().associateBy { it.placeId }
     suspend fun write(notes: Collection<FieldNote>) = notes.forEach { dao.upsert(it) }
 }

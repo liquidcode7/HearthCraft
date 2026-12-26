@@ -105,7 +105,7 @@ fun GatheringScreen(viewModel: GatheringViewModel = hiltViewModel()) {
             when (page) {
                 1 -> GardenTab(
                     garden = garden,
-                    onPlant = { bed, plant, crop -> viewModel.plant(bed, plant, crop) },
+                    onPlant = { bed, plant -> viewModel.plant(bed, plant) },
                     onHarvest = { bed, plantAgain -> viewModel.harvestBed(bed, plantAgain) }
                 )
                 0 -> OutingTab(
@@ -156,8 +156,6 @@ private fun HarvestResultDialog(readout: HarvestReadout, onDismiss: () -> Unit) 
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        GradeBadge(grade = item.grade)
                     }
                 }
                 readout.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }

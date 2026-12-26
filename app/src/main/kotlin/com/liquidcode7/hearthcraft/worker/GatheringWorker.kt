@@ -14,7 +14,6 @@ import com.liquidcode7.hearthcraft.MainActivity
 import com.liquidcode7.hearthcraft.data.model.GARDEN_STOP
 import com.liquidcode7.hearthcraft.data.model.HarvestItem
 import com.liquidcode7.hearthcraft.data.model.Stop
-import com.liquidcode7.hearthcraft.data.model.betterChance
 import com.liquidcode7.hearthcraft.data.model.dayOut
 import com.liquidcode7.hearthcraft.data.model.forecast
 import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
@@ -45,12 +44,11 @@ class GatheringWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         val trip = sessions.activeGathering()?.takeIf { it.workRequestId == id.toString() } ?: return Result.success()
         val stops = Json.decodeFromString<List<Stop>>(trip.stopsJson)
-        val chance = betterChance(gameData.land, player.get()?.gatheringLevel ?: 1)
         val (digging, walks) = stops.partition { it.placeId == GARDEN_STOP }
-        val day = dayOut(gameData.land, walks, fieldBook.pages(), chance)
+        val day = dayOut(gameData.land, walks, fieldBook.pages())
         val harvest = day.finds.map { find ->
             val ingredient = gameData.ingredients.first { it.id == find.ingredientId }
-            HarvestItem(ingredient.id, ingredient.name, find.quantity, ingredient.rarity, find.grade.ordinal)
+            HarvestItem(ingredient.id, ingredient.name, find.quantity, ingredient.rarity)
         }
         val paid = sessions.finishForage(id.toString(), Json.encodeToString(harvest)) {
             fieldBook.write(day.pages.values)

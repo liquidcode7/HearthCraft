@@ -9,8 +9,7 @@ import kotlin.random.Random
 data class Land(
     val partsOfDay: List<String>,   // the player can make one stop in each
     val minutesPerStop: Int,
-    val haul: Int,                  // how many each stop brings home
-    val betterChancePerLevel: Float,    // added by each gathering level after the first
+    val haul: Int,                  // how many of each thing a stop brings home
     val weathers: List<Weather>,
     val places: List<Place>
 )
@@ -23,7 +22,7 @@ data class Place(
     val id: String,
     val name: String,
     val note: String,
-    val ingredientId: String,
+    val ingredientIds: List<String>,    // everything a stop here brings home
     val bestWeather: String,
     val lines: List<String>         // what the field book learns here, one line a trip
 )
@@ -32,7 +31,7 @@ data class Place(
 @Serializable
 data class Stop(val placeId: String, val weather: String)
 
-data class Find(val ingredientId: String, val grade: Grade, val quantity: Int)
+data class Find(val ingredientId: String, val quantity: Int)
 
 /** What a day out comes to: what was found, and the field book pages it changed. */
 data class DayOut(val finds: List<Find>, val pages: Map<String, FieldNote>)
@@ -45,18 +44,9 @@ private const val TRIPS_TO_LEARN_WEATHER = 2
 
 val FieldNote.isComplete: Boolean get() = bestFinds >= FINDS_TO_FINISH
 
-/**
- * What the place promises, before the gathering level gets its chance to better it: one step up for having been here before,
- * one for its best weather, and one for a finished page.
- */
-fun qualityFound(place: Place, note: FieldNote?, weather: String): Grade {
-    val steps = listOf(note != null, weather == place.bestWeather, note?.isComplete == true).count { it }
-    return Grade.fromOrdinal(Grade.COMMON.ordinal + steps)
-}
-
 /** The page as it reads once the player is home. */
 fun afterTrip(place: Place, note: FieldNote?, weather: String): FieldNote {
-    val page = note ?: FieldNote(place.ingredientId)
+    val page = note ?: FieldNote(place.id)
     val caughtIt = if (weather == place.bestWeather) 1 else 0
     return page.copy(trips = page.trips + 1, bestFinds = page.bestFinds + caughtIt)
 }
@@ -74,28 +64,13 @@ fun forecast(land: Land, random: Random = Random.Default): List<String> {
 
 fun dayLengthMs(land: Land, stops: Int): Long = stops * land.minutesPerStop * 60_000L
 
-/** The chance that a stop's find is one step better than the place and weather promise. */
-fun betterChance(land: Land, gatheringLevel: Int): Float = (gatheringLevel - 1) * land.betterChancePerLevel
-
-/** Walks the stops in order. A page written at one stop already counts at the next. */
-fun dayOut(
-    land: Land,
-    stops: List<Stop>,
-    pages: Map<String, FieldNote>,
-    betterChance: Float = 0f,
-    random: Random = Random.Default
-): DayOut {
-    val walked = stops.fold(DayOut(emptyList(), emptyMap())) { day, stop ->
-        val place = land.places.first { it.id == stop.placeId }
-        val page = day.pages[place.ingredientId] ?: pages[place.ingredientId]
-        val promised = qualityFound(place, page, stop.weather)
-        val grade = if (random.nextFloat() < betterChance) Grade.fromOrdinal(promised.ordinal + 1) else promised
-        DayOut(
-            finds = day.finds + Find(place.ingredientId, grade, land.haul),
-            pages = day.pages + (place.ingredientId to afterTrip(place, page, stop.weather))
-        )
+/** Walks the stops in order. */
+fun dayOut(land: Land, stops: List<Stop>, pages: Map<String, FieldNote>): DayOut {
+    val visits = stops.map { stop -> land.places.first { it.id == stop.placeId } to stop.weather }
+    val changed = visits.fold(emptyMap<String, FieldNote>()) { written, (place, weather) ->
+        written + (place.id to afterTrip(place, written[place.id] ?: pages[place.id], weather))
     }
-    val piles = walked.finds.groupBy { it.ingredientId to it.grade }
-        .map { (_, same) -> same.first().copy(quantity = same.sumOf { it.quantity }) }
-    return walked.copy(finds = piles)
+    val finds = visits.flatMap { (place, _) -> place.ingredientIds }.groupingBy { it }.eachCount()
+        .map { (id, stopsThatHadIt) -> Find(id, stopsThatHadIt * land.haul) }
+    return DayOut(finds, changed)
 }

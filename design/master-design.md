@@ -8,6 +8,7 @@ Rewritten 25 December 2026 from `docs/redesign.md`. The design it replaced is in
 - **[PROPOSED]** is the working plan. Build from it, but Wes can change it at any time.
 - A heading's tag covers everything under it unless a line says otherwise. Untagged text is explanation.
 - When a decision changes, change it here in the same commit as the code.
+- **`design/what-to-build-next.md` wins wherever the two disagree.** It's Wes's page from 25 December 2026. Steps 1 and 2 are written in below. Its steps 3 and 4 will change sections 8 and 9 when they're built.
 
 ---
 
@@ -23,7 +24,7 @@ Rewritten 25 December 2026 from `docs/redesign.md`. The design it replaced is in
 - It's a personal project for now. F-Droid is no longer a goal. A public release would need the rights holders' permission first.
 - **Tone in one line:** the world is hard, and the meal is the one warm thing in it.
 - Names, places and story text live in the data files, not in Kotlin.
-- The separate Elf and Dwarf bands stay parked, and so does the second band that unlocks at cooking level 10. The choice of people at the start goes away.
+- The separate Elf and Dwarf bands stay parked, and so does the second band that used to unlock at cooking level 10. The choice of people at the start goes away.
 - Android backup is turned off, because it can copy saves to Google's servers.
 - **The test for any new rule:** if you can't explain it to a player in one short sentence, leave it out.
 
@@ -210,8 +211,8 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - The test for a new type: it must need a different food plan. If two types want the same meals, they are the same type.
 - The mission screen names the type and how to win, in one plain line, before the player picks food.
 - The troll fight is a Hold until dawn, when they turn to stone.
-- **The mission you tap takes a color for how it looks for the band as they are (Wes, 25 December 2026).** Red is danger, orange is risky, yellow is possible, green is good, and blue is all but won. It counts their level, food, draughts and who has to stay home. There is no percentage.
-- Under it, one line says whether they're as ready as they can be for now or could be better prepared. "As ready as they can be" means the best meals and draughts the player's cooking level allows. It never says what would help. The color cut-offs and the wording are in `odds.json`.
+- **The mission you tap takes a color for how it looks for the band as they are (Wes, 25 December 2026).** Red is danger, orange is risky, yellow is possible, green is good, and blue is all but won. It counts their level, food and who has to stay home. There is no percentage.
+- Under it, one line says whether they're as ready as they can be for now or could be better prepared. "As ready as they can be" means the best quality the player gets at least half the time when they cook each dish with care. It never says what would help. The color cut-offs and the wording are in `odds.json`.
 
 ### How a mission goes
 
@@ -221,9 +222,8 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
    - It's never needed to win the next fight.
    - The chance is shown before the player sends them.
    - The roll is settled with the fight, so closing the app can't change it.
-   - **1 win in 3** (Wes, 25 December 2026). It's either 2 Superb athelas, which is one poultice, or a cutting the player can grow without finishing that page. A cutting they can already grow never turns up.
+   - **1 win in 3** (Wes, 25 December 2026). It's either 2 athelas, which is one poultice, or a cutting the player can grow without finishing a page. A cutting they can already grow never turns up.
    - This replaces the 1 to 3 ingredients every win used to give. Gold and XP still come with every win.
-   - The Wolf-Master and the Barrow-wight can also give 2 Superb heartflame pepper, which is one pot of Warmth. The player can always gather athelas and Heartflame pepper themselves too (section 8), so bad luck never leaves them without.
 
 ### The break in the middle
 
@@ -246,19 +246,21 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 
 The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidden until then. The Barrow-wight loses its dread, so Weathertop introduces it.
 
+**The Barrow-wight is hidden until step 4 (Wes's page).** He needs warmth, and draughts are gone. What follows is how he worked before that, and his numbers in the table below are from then.
+
 **The Barrow-wight side quest:**
 1. You find the barrow and probably lose. The report says the cold got into them.
-2. That loss gives the clue for the Warmth draught (section 7). Built: the report names who the cold got into, and points to the pepper on the south slope. The clue stops once the player knows Warmth.
+2. That loss gives the clue for warmth. How that works now is in step 4 of the page.
 3. You go back prepared and win.
 4. You may find one of the three barrow relics (section 9). Built.
 
-**A fight opens at its level.** The company's highest level and the cook's level both have to reach it. Neekerbreekers 1 (cook 1), Wolves 3 (cook 5), Wolf-Master 7 (cook 5), Barrow-wight 8 (cook 10).
+**A fight opens when the company reaches its level.** Neekerbreekers 1, Wolves 3, Wolf-Master 7. Cooking has no level (Wes, 26 December 2026).
 
 **Numbers in the game now**, from the simulator with Fine food at each fight's level:
 
 | Fight | Right plan | Stew for everyone | Watch time |
 |---|---|---|---|
-| Neekerbreekers: stew, with Will for the Captain | about 75% | about 69% | 5 minutes at most |
+| Neekerbreekers: Vitality, with Will for the Captain | about 75% | about 69% | 5 minutes at most |
 | Wolves: a mix of damage, stew for the Keeper, Will for the Captain | about 73% | about 21% | 4 minutes, and never more than 4m 50s |
 | Wolf-Master: stew for the Warden, damage from the Fighter, Will for the Keeper and Captain | about 80% | about 28% | 4 minutes |
 | Barrow-wight: damage, everyone with Fine Warmth | about 67% | about 20% | 4 to 5 minutes |
@@ -352,7 +354,7 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 - Food belongs to a zone. Level-by-level food is too granular.
 - Cook level decides when you can start making food that boosts more than one stat. That comes slowly, because the game will grow well past Moria.
 - One food per main stat in each zone.
-- Every food is a full meal with meat, berries, a grain, root or nut, and herbs. What it leans toward decides the stat.
+- Every food is a full meal you'd want to eat. A recipe has its own ingredients and raises one stat.
 - No multi-stat "super foods."
 
 **[PROPOSED]** The word "tier" goes away. There are three things to track:
@@ -360,14 +362,14 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 | Thing | What it decides |
 |---|---|
 | Zone | Which food it is |
-| Cook level | What you can make, and its best possible quality |
+| Practice | How likely each dish is to come out well |
 | Quality | How good this particular dish is |
 
 ### The rules
 
 **[PROPOSED]**
 
-1. **One scale.** Dungeons, band and cook level all use 1–30 for this version. At 10 levels a zone, Hollin and Caradhras would be 31–40 and Moria 41–50.
+1. **One scale.** Dungeons and the band both use 1–30 for this version. At 10 levels a zone, Hollin and Caradhras would be 31–40 and Moria 41–50.
 2. **Food is a percentage of the eater's stat, with a cap set by the zone.** Higher-zone food gives a low-level band nothing extra. Old food fades as the band outgrows its cap.
    - Bree-land food only counts the first 7 points of a stat, which is about where a main stat sits at level 10. That number is a first guess.
 3. **Quality sets the percentage.** Pristine should be worth about 3 levels over Fine. Check that in the simulator.
@@ -376,78 +378,72 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
    |---|---|---|---|---|
    | 30% | 35% | 40% | 47% | 55% |
 
-4. **Cook level sets the best quality.** You enter a zone able to make Fine. Superb opens 4 levels in, and Pristine 8 levels in. Cooking with care can beat this by one step (section 7).
+4. **Practice sets the odds of each quality.** There is no cooking level (Wes, 26 December 2026). See section 7.
 5. **XP:** early levels in a zone come fast, and the last few are slow.
-6. **Recipe Rank is removed.** Cook level takes over its job. Cooking grimoires go too.
+6. **Recipe Rank is removed,** and cooking grimoires too.
 7. **Sweeping old dungeons is allowed,** with reduced XP and loot.
-8. **Two-stat food starts at Rivendell** (cook level 30), using the dishes the player already knows. The lead stat gets the full percentage and the second gets half. Third and fourth stats come well after Moria, so don't design them now. Store a dish's boosts as a list so they can be added later.
+8. **Two-stat food starts at Rivendell,** using the dishes the player already knows. The lead stat gets the full percentage and the second gets half. Third and fourth stats come well after Moria, so don't design them now. Store a dish's boosts as a list so they can be added later.
 
 ---
 
 ## 7. The kitchen
 
-**[PROPOSED]** The two cooking slots and the cooking timers stay. The Prepare tab (churning, smoking, curing) goes away, because staples stock themselves.
+Rewritten 26 December 2026 from step 2 of Wes's page. Built. The numbers are first guesses, and they're all in `cooking.json`.
 
-### The pot
+**[DECIDED]** Marked [Wes] on the page, or agreed to since:
+- **A recipe is just a recipe.** It has its own ingredients, shares very few with other recipes, and raises one stat.
+- **Practice makes quality.** The more you cook a recipe, the better its odds of Fine, Superb and Pristine. Each recipe has its own practice.
+- **Cooking with care** takes longer and gives better odds. It teaches the same as cooking quickly.
+- **There is no cooking level.** Draughts are gone.
 
-**[PROPOSED]** 2 of the lead ingredient, 1 each of the other three, plus 1 staple. The lead counts double toward quality, and the staple doesn't count. Each pot makes 2 servings. A two-stat dish uses 3 lead, 2 second, 1 each of the other two, plus the staple.
+**[PROPOSED]** The rest.
 
-| Lead | Stat |
-|---|---|
-| Meat | Might |
-| Berries | Agility |
-| Roots, grains, nuts | Vitality |
-| Greens, herbs | Will |
+### Recipes
 
-### Bree-land's menu
+The player knows all four from the start. One of each ingredient makes a pot, and a pot is 2 servings.
 
-**[PROPOSED]**
+| Dish | Raises | Needs |
+|---|---|---|
+| Boar with Apples | Might | Boar, apples, sage |
+| Buttered Trout | Agility | Trout, wild leek, rosemary |
+| Spiced Mutton Roast | Vitality | Mutton, taters, caraway |
+| Mushroom Supper | Will | Mushrooms, barley, thyme |
 
-| Dish | Lead | Staple | The meal |
-|---|---|---|---|
-| Ploughman's Plate | Hog | Butter | Thick roast pork, berry sauce, buttered taters, cress |
-| Hedgerow Hand Pie | Hedgerow berry | Flour | Crust full of dark berries, a little pork, tater and cress |
-| Goodman's Stew | Taters | Onion | Thick tater stew, pork, cress, sharp berries |
-| Brookcress Bannock | Brookcress | Flour | Green-flecked griddle bread stuffed with pork and tater, berry jam |
-| Warmth draught | Heartflame pepper | Honey | |
+### Practice and care
 
-### Recipe discovery
+- **One number, out of 100:** practice, plus care, plus the kitchen once there is one (step 3).
+- Each pot adds 1 practice, up to 60. Care adds 20. That leaves 20 for a better kitchen.
+- Quick takes 5 minutes and careful takes 15.
+- The dish shows the number, what it's made of, and the chance of each quality:
 
-**[DECIDED]** Players discover some recipes by experimenting in the kitchen, in the spirit of Guild Wars 2. It has to stay realistic to build.
+| Number | Common | Fine | Superb | Pristine |
+|---|---|---|---|---|
+| 0: first ever pot, quick | 60% | 40% | | |
+| 20: first ever pot, careful | 48% | 52% | | |
+| 40: 20 pots in, careful | 36% | 44% | 20% | |
+| 60: 60 pots in, quick | 24% | 36% | 30% | 10% |
+| 80: 60 pots in, careful | 12% | 28% | 30% | 30% |
 
-**[PROPOSED]**
-- **The kitchen is a recipe book with gaps in it** (Wes picked this on 25 December 2026, after the first pot screen gave him no idea what he was meant to do). Known dishes come first. Each unknown one shows as "A pork dish", with the stat it raises.
-- Opening a gap shows its clue, such as "It wants a crust around it," and asks "How will you cook it?" The four answers are the staples, worded as what the cook does: make a dough with flour, fry an onion first, melt butter over it, sweeten it with honey. The player picks one. (Wes couldn't tell what a staple was for when they were listed as ingredients.) The lead and the other ingredients are already decided by the dish.
-- **The lead and the staple together decide the dish.** That makes 16 pairings per zone, and 4 of them are the zone's real dishes.
-- The right staple discovers the dish, gives bonus cooking XP, and fills the gap for good. Its name stays hidden until the pot is done.
-- **No pot is ever wasted.** A wrong staple makes a plain supper: the same stat, one quality step lower. That staple then says "You tried this. It made a Plain Pork Supper," and can't be picked for that dish again.
-- Later zones can have vaguer clues.
-- Goodman's Stew is known from the start, so the player always has one real dish.
-- Draughts work the same way: 2 of the remedy ingredient plus 1 staple, and nothing else. The wrong staple makes a plain brew, one quality step lower. (Built for Warmth.) The field book hints at each one. A curious player can find Warmth before ever losing to the Barrow-wight. Its gap only appears once the player has found the pepper, and doesn't say what the draught is for, so the kitchen never gives away the cold.
-- It's a plain lookup table in the recipe data. No procedural recipes. Unused pairings leave room for more dishes later.
+- Nothing comes out Crude. A bad pot is Common.
+- The quality is settled when the pot goes on, so closing the app can't roll it again. The practice is counted when the pot is done.
 
 ### Serving the guests
 
-**[PROPOSED]** Wes likes this. Built for Bree-land.
-- Leveling takes more cooking than the company can eat. **Spare meals are served at the Prancing Pony,** for gold and cooking XP. Better food pays more gold. The XP is the real reason to serve (Wes, 25 December 2026).
-- **The hungry guest** (Wes agreed to try it). One guest at a time is hungry for one dish. Serving it pays 3 times the gold and 50 cooking XP, where an ordinary plate pays 12 XP. (First guess.)
+- **Spare meals are served at the Prancing Pony,** for gold only. Better food pays more.
+- **The hungry guest.** One guest at a time is hungry for one dish. Serving it pays 3 times the gold.
   - They only ask for dishes the player knows, and never the same one twice running if there's a choice.
   - They wait as long as it takes. The next one comes in when the player gets home from a day out.
   - It's there so the player has a reason to cook more than the few dishes that suit the company best. Keep it to one guest: no order board, reputation or guest quests.
-- **Practice and cooking with care** (Wes's idea: save up for the fight that matters). Each hungry guest served adds 10% practice, up to 100%. Ordinary plates add none.
-  - **Cook with care** spends all of it on one pot, for that chance of coming out one step better. It's spent whether it works or not.
-  - It's one pool for every dish, because the guest picks what they eat and the player couldn't steer it otherwise.
-  - It can beat the cooking level's limit by one step, and never makes a dish worse. Only for dishes the player knows.
-  - About five sure pots in Bree-land if they save up every time. (First guess.)
 - Each zone has its own place to serve. The Forsaken Inn is the suggestion for the Lone-lands. The Trollshaws and Rivendell need theirs.
 - **Gold doesn't buy anything yet.** Fights pay far more gold than guests do, so balance the two once gold has a use. The Barrow-wight pays 300 to 400, down from 2,400 to 3,200 (Wes, 25 December 2026).
 
 ### How long Bree-land takes
 
 **[PROPOSED]** From `tools/economy.py`. About 60 visits, or two weeks at four a day. A visit is one full day out, about three pots and one fight.
-- Cooking, gathering and the company all reach level 10 near the end, at about visits 51, 57 and 58.
-- Superb opens around visit 13 and Pristine around visit 41, so Pristine is the reward for the last third.
-- A full day's finds make about three pots and a fight eats two. There's always enough, and never enough to stop gathering.
+- The Wolf-Master opens at about visit 28, after about 110 pots. By then each dish has about 28 practice.
+- The first dish reaches full practice at about visit 35.
+- Most plates eaten after that are Superb or better, because a player can save the best ones for the fight. Someone who only cooks two pots a visit eats mostly Fine and Superb.
+- Ingredients pile up: about 900 are left over by the end. Step 3 reworks gathering.
 
 ### Recipe count
 
@@ -455,7 +451,7 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 
 | | Food | Draughts | Cures |
 |---|---|---|---|
-| Bree-land | 4 | 1 | 1 |
+| Bree-land | 4 | gone | 1 |
 | Lone-lands | 4 | 2 | 0 |
 | Trollshaws | 4 | 1 | 0 |
 
@@ -466,6 +462,20 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 ### Ingredients
 
 **[DECIDED]** Scrap the old ingredient lists and start over.
+
+**Bree-land now (step 2 of Wes's page).** Ingredients have no quality. The table under this is the old plan. It still stands for the later zones until step 4 replaces it.
+
+| Place | What a stop brings home, 3 of each | Best weather |
+|---|---|---|
+| The Chetwood | Boar, mushrooms | After rain |
+| Hedgerows below Bree-hill | Apples, barley, caraway | A dry spell |
+| Streams near Staddle | Trout, wild leek | After rain |
+| A sheltered south slope | Mutton, sage, rosemary | A dry spell |
+| Old camps on the East Road | Athelas, thyme | Frost |
+
+- Taters come from the garden. Honey, for poultices, never runs out. Heartflame pepper is parked for step 4.
+- Claude picked what grows where, only to make the recipes cookable until step 3.
+- **Until step 3, two things do very little.** The weather only counts toward finishing a field book page. The gathering level does nothing at all.
 
 **[PROPOSED]** 21 ingredients, down from 163. Each has one job.
 
@@ -493,51 +503,28 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 **[PROPOSED]** Going out:
 - **Plan your day.** The player sees the weather for morning, noon and evening, and picks a place for each, not an ingredient. Any of them can be skipped. One day out at a time. (Agreed with Wes after looking at Idle Fantasy, which queues three trips so you can leave it alone.)
 - A stop takes 10 minutes, so a full day is 30.
-- **Every stop brings home enough of that place's main ingredient for at least one pot.** Knowledge and weather change the quality, never whether you get it. No rare-drop rolls.
+- **Every stop brings home some of everything that grows there.** No rare-drop rolls.
 - **Weather moves when the player does.** Coming home starts a new day with a new forecast. It never changes by the clock. Some place is always at its best, so there's always a good stop to make.
-- Knowing a place raises the quality you find there. Being there in its best weather raises it again. Cook level still limits the finished dish.
-  - A first trip finds Common. It's one step better if you've been before, one if it's the best weather, and one if the page is finished. So Pristine takes a finished page and the right day, or a bit of luck from the gathering level. (First guess.)
-  - Each stop brings home 4. What a stop teaches already counts at the next one. (First guess.)
-  - A place doesn't say what grows there until you've been, or what weather it likes until your second trip or your first find at its best.
-- **The gathering level stays** (Wes, 25 December 2026). Every stop pays gathering XP, and fights don't. Each level after the first adds a 4% chance that a stop's find is one step better than promised. The player sees the chance. It never makes a find worse.
-
-**[PROPOSED]** Bree-land's places:
-
-| Place | Main find | Best weather |
-|---|---|---|
-| The Chetwood | Hog | After rain, when tracks are fresh |
-| Hedgerows below Bree-hill | Hedgerow berry | A dry spell |
-| Streams near Staddle | Brookcress | After rain |
-| A sheltered south slope | Heartflame pepper | A dry spell |
-| Old camps on the East Road | Athelas | Frost, when little else is green |
+- A place doesn't say what grows there until you've been, or what weather it likes until your second trip or your first visit at its best.
+- **The gathering level stays** (Wes, 25 December 2026). Every stop pays gathering XP, and fights don't. It used to improve finds, so it needs a new job in step 3.
 
 ### The field book
 
 **[PROPOSED]**
-- One page per ingredient. Each trip adds a line: where it grows, what weather it likes, how the band takes to it.
-- A page is complete once the player has found that ingredient at its best three times.
+- One page per place. Each trip adds a line: what grows there, what weather it likes, what to look for.
+- A page is complete once the player has been there in its best weather three times.
 
 ### The garden
 
 **[PROPOSED, except where marked]**
 - It starts with one bed, planted with taters.
 - **It grows by the stops the player makes, not by the clock.** So going out is what feeds the garden, and it can never replace gathering.
-- A complete page brings home a cutting of that plant, and it can be grown from then on. A new bed costs two stops of digging, picked in the day's plan like any other place.
+- A complete page lets the player grow every plant from that place. A new bed costs two stops of digging, picked in the day's plan like any other place.
 - Three beds at most in this version, so the player chooses what's worth growing. Beds can be replanted.
-- **The player chooses the quality when they plant, and is guaranteed to get it (DECIDED).** Any bed can grow any quality. Better crops cost more of what was gathered, need fertilizer, and take longer.
-
-  | Crop | Plant this many | Compost | Ready after |
-  |---|---|---|---|
-  | Fine | 1 | 0 | 2 stops |
-  | Superb | 2 | 3 | 4 stops |
-  | Pristine | 3 | 8 | 8 stops |
-
-- What you plant can be any quality, and the worst go in first. Every crop gives 5 back.
-- Taters only come from the garden, so a player with none left can always plant Fine taters for free. Otherwise cooking the last one would end the game.
+- Planting takes 1, is ready after 2 stops, and gives 5 back. Crops have no quality now, so the Fine, Superb and Pristine crops are gone.
+- Taters only come from the garden, so a player with none left can always plant them for free.
 - The garden pays no gathering XP. That comes from going out.
-- **Compost comes from cooking.** Each pot leaves scraps worth 1 compost. It can't be gathered or bought.
-- The cost is paid every time. Beds don't improve or remember anything.
-- These numbers come from `tools/economy.py`. The first guess (8 back, and faster crops) left about 640 ingredients unused by the end of Bree-land. These leave about 25.
+- Compost is gone for now. It paid for better crops. Wes's page keeps it for later, as a bigger harvest.
 - Meat can't be grown. It's always hunted.
 
 ---
@@ -551,6 +538,8 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 - **Armor does nothing against Light damage.** That gives the player a second answer to armor if they can't or don't bring Potency.
 
 ### Draughts
+
+**Draughts are gone (Wes, 25 December 2026).** What follows is the old plan. Warmth comes back in step 4 as something added to a dish.
 
 **[PROPOSED]**
 

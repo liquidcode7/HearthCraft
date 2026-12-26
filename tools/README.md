@@ -7,7 +7,7 @@
 ```
 tools/sim.sh help
 tools/sim.sh list
-tools/sim.sh fight wolves --food warden=goodmans_stew:fine,fighter=hedgerow_hand_pie:pristine
+tools/sim.sh fight wolves --food warden=spiced_mutton_roast:fine,fighter=buttered_trout:pristine
 tools/sim.sh grid goblins --potency 65
 tools/sim.sh serve
 ```
@@ -26,11 +26,11 @@ tools/sim.sh serve
 
 ## The economy: `economy.py`
 
-`python3 tools/economy.py` plays Bree-land from start to finish 400 times and prints how many visits it takes to reach each level, how much gets cooked, and what's left over. Use it before changing XP, how much a stop brings home, or what the garden grows. The top of the file says what it assumes.
+`python3 tools/economy.py` plays Bree-land from start to finish 400 times and prints when the Wolf-Master opens, how good the food is by then, how much gets cooked, and what's left over. Use it before changing the cooking odds, XP, how much a stop brings home, or what the garden grows. The top of the file says what it assumes.
 
 ## The test app
 
-`./gradlew installPlaytest` puts a second app on the phone called HearthCraft Test. It starts ready for the Wolf-Master: company level 7, cook level 5, Mira as the Fighter, every Bree-land dish known, and 20 Fine plates of each. It has its own save, so the real game isn't touched.
+`./gradlew installPlaytest` puts a second app on the phone called HearthCraft Test. It starts ready for the Wolf-Master: company level 7, Mira as the Fighter, 20 Fine plates of every dish, 20 of every ingredient, and 20 pots of practice in each dish. It has its own save, so the real game isn't touched.
 
 - **Heal everyone:** close the app fully and open it again.
 - **Start over:** clear its storage in Android's app settings.

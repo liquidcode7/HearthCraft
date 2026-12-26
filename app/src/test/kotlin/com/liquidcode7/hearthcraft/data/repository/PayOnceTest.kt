@@ -13,7 +13,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private const val DISH = "goodmans_stew"
+private const val DISH = "spiced_mutton_roast"
 private const val BAND = "company"
 private const val JOB = "job-1"
 private const val OTHER_JOB = "job-2"

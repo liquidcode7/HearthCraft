@@ -8,7 +8,6 @@ import androidx.work.WorkManager
 import com.liquidcode7.hearthcraft.data.db.HohCookingSession
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.Recipe
-import com.liquidcode7.hearthcraft.data.model.resolveDishGrade
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.HohRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
@@ -30,6 +29,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
+
+private const val BREW_TIME_MS = 5L * 60_000
+
+// Athelas is athelas, so every remedy comes out the same. This is the quality one had when it was made from ordinary finds.
+private val REMEDY_GRADE = Grade.FINE
 
 @HiltViewModel
 class HohViewModel @Inject constructor(
@@ -63,35 +67,25 @@ class HohViewModel @Inject constructor(
     private val _selectedRecipe = MutableStateFlow<Recipe?>(null)
     val selectedRecipe: StateFlow<Recipe?> = _selectedRecipe.asStateFlow()
 
-    private val picked = MutableStateFlow<Map<String, Grade>>(emptyMap())
-
     /** What the selected recipe needs, next to what's in the pantry. */
-    val lines: StateFlow<List<PotLine>> = combine(
-        _selectedRecipe, inventory.observeIngredients(), picked
-    ) { recipe, pantry, grades ->
-        potLines(recipe?.ingredients.orEmpty(), pantry, grades)
+    val lines: StateFlow<List<PotLine>> = combine(_selectedRecipe, inventory.observeIngredients()) { recipe, pantry ->
+        potLines(recipe?.ingredients.orEmpty(), pantry)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val craftingMutex = Mutex()
 
     fun selectRecipe(recipe: Recipe) { _selectedRecipe.value = recipe }
-    fun chooseGrade(id: String, grade: Grade) { picked.value = picked.value + (id to grade) }
     fun ingredientName(id: String): String = gameData.ingredients.find { it.id == id }?.name ?: id
 
     fun startCrafting() {
         val recipe = _selectedRecipe.value ?: return
-        val grades = picked.value
         viewModelScope.launch {
             craftingMutex.withLock {
                 if (sessions.activeHohCookingSession() != null) return@withLock
-                val lines = potLines(recipe.ingredients, inventory.allIngredients(), grades)
+                val lines = potLines(recipe.ingredients, inventory.allIngredients())
                 if (!lines.all { it.isEnough }) return@withLock
 
-                val hohLevel = player.get()?.hohLevel ?: 1
-                val dishGrade = resolveDishGrade(lines.first().countsAs, lines.drop(1).map { it.countsAs }, hohLevel, recipe.hohLevel).ordinal
-
-                val durationMs = recipe.durationMs
-                val request = HohCookingWorker.buildRequest(recipe.id, durationMs, dishGrade)
+                val request = HohCookingWorker.buildRequest(recipe.id, BREW_TIME_MS, REMEDY_GRADE.ordinal)
 
                 transactions.run {
                     inventory.takeLines(lines)
@@ -99,14 +93,13 @@ class HohViewModel @Inject constructor(
                         HohCookingSession(
                             recipeId = recipe.id,
                             startedAtMs = System.currentTimeMillis(),
-                            durationMs = durationMs,
+                            durationMs = BREW_TIME_MS,
                             workRequestId = request.id.toString()
                         )
                     )
                     WorkManager.getInstance(context).enqueueAndWait(request)
                 }
                 _selectedRecipe.value = null
-                picked.value = emptyMap()
             }
         }
     }

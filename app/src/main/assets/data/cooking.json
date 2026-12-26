@@ -1,0 +1,27 @@
+{
+  "quickMinutes": 5,
+  "carefulMinutes": 15,
+  "practicePerPot": 1,
+  "mostPractice": 60,
+  "care": 20,
+  "odds": [
+    {
+      "grade": "FINE",
+      "from": 0,
+      "chanceThere": 40,
+      "chanceAt100": 100
+    },
+    {
+      "grade": "SUPERB",
+      "from": 20,
+      "chanceThere": 0,
+      "chanceAt100": 80
+    },
+    {
+      "grade": "PRISTINE",
+      "from": 50,
+      "chanceThere": 0,
+      "chanceAt100": 50
+    }
+  ]
+}

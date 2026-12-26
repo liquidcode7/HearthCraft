@@ -22,50 +22,19 @@ class InventoryRepository @Inject constructor(
     fun observeIngredients(): Flow<List<InventoryItem>> = inventoryDao.observeAll()
     fun observePreparedFood(): Flow<List<PreparedFood>> = preparedFoodDao.observeAll()
 
-    // ── Ingredient: grade-explicit (used by workers in Phase 3+) ─────────────
-
-    suspend fun addIngredient(id: String, grade: Int, qty: Int) {
-        val existing = inventoryDao.get(id, grade)
-        if (existing == null) {
-            inventoryDao.upsert(InventoryItem(ingredientId = id, grade = grade, quantity = qty))
-        } else {
-            inventoryDao.addQuantity(id, grade, qty)
-        }
+    suspend fun addIngredient(id: String, qty: Int) {
+        if (inventoryDao.get(id) == null) inventoryDao.upsert(InventoryItem(id, qty))
+        else inventoryDao.addQuantity(id, qty)
     }
 
-    /**
-     * Remove [qty] of [id] at the explicit [grade].
-     * Used by the cook path, which always knows exactly which grade it's consuming.
-     */
-    suspend fun removeIngredient(id: String, grade: Int, qty: Int) {
-        inventoryDao.removeQuantity(id, grade, qty)
-        inventoryDao.deleteIfEmpty(id, grade)
-    }
-
-    // ── Ingredient: grade-agnostic (existing callers — consumes lowest grade first) ──
-
-    /** Adds at grade=0 (Crude). Used by callers that don't yet know about grade (pre-Phase 3). */
-    suspend fun addIngredient(id: String, qty: Int) = addIngredient(id, grade = 0, qty = qty)
-
-    /**
-     * Removes [qty] of [id], consuming the lowest grade first.
-     * This protects the player's high-grade stock from being silently burned.
-     */
     suspend fun removeIngredient(id: String, qty: Int) {
-        var remaining = qty
-        for (row in inventoryDao.getAllGradesOf(id)) {
-            if (remaining <= 0) break
-            val consume = minOf(remaining, row.quantity)
-            inventoryDao.removeQuantity(row.ingredientId, row.grade, consume)
-            inventoryDao.deleteIfEmpty(row.ingredientId, row.grade)
-            remaining -= consume
-        }
+        inventoryDao.removeQuantity(id, qty)
+        inventoryDao.deleteIfEmpty(id)
     }
 
     suspend fun allIngredients(): List<InventoryItem> = inventoryDao.getAll()
 
-    /** Total quantity of [id] across all grades. */
-    suspend fun ingredientQty(id: String): Int = inventoryDao.totalQuantity(id)
+    suspend fun ingredientQty(id: String): Int = inventoryDao.get(id)?.quantity ?: 0
 
     // ── Prepared food ─────────────────────────────────────────────────────────
 

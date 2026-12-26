@@ -3,7 +3,6 @@ package com.liquidcode7.hearthcraft.data.repository
 import com.liquidcode7.hearthcraft.data.db.BandMemberState
 import com.liquidcode7.hearthcraft.data.db.dao.BandMemberStateDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohSessionDao
-import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.model.levelForCombatXp
 import com.liquidcode7.hearthcraft.data.model.relicCarriedBy
@@ -89,7 +88,6 @@ class BandRepository @Inject constructor(
     suspend fun memberInputsForBand(
         bandId: String,
         memberFood: Map<String, PreparedFoodDetail?>,  // memberId → food detail (null = no food)
-        memberDraughts: Map<String, PreparedFoodDetail?>,
         going: Set<String>,                            // memberIds. Everyone else stays home
         enemyCategory: String?
     ): List<MemberInput> {
@@ -104,7 +102,6 @@ class BandRepository @Inject constructor(
                 recoveryBuffMult = if (state?.recoveryBuffPending == true)
                     EncounterEngine.recoveryBuffMultiplier(state.recoveryBuffGrade, state.recoveryBuffTier)
                 else 1.0f,
-                warmth           = memberDraughts[member.id]?.coldKeptOut ?: 0f,
                 relic            = relicCarriedBy(member, gameData.relics, relicBearers),
                 enemyCategory    = enemyCategory
             )

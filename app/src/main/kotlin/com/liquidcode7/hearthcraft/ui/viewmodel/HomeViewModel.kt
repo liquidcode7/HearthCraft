@@ -1,6 +1,5 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
-import com.liquidcode7.hearthcraft.data.repository.nameWhileCooking
 import kotlinx.coroutines.flow.Flow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -16,7 +15,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -38,10 +36,6 @@ class HomeViewModel @Inject constructor(
         .map { xpProgressFor(it?.gatheringXp ?: 0, PlayerRepository.Track.GATHERING) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), XpProgress(1, 0, 100))
 
-    val cookingProgress: StateFlow<XpProgress> = player.observe()
-        .map { xpProgressFor(it?.cookingXp ?: 0, PlayerRepository.Track.COOKING) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), XpProgress(1, 0, 100))
-
     val gatheringSession: StateFlow<GatheringSession?> = sessions.observeGathering()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
@@ -58,8 +52,8 @@ class HomeViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     private fun cookingName(slot: Int): Flow<String?> =
-        combine(sessions.observeCookingSlot(slot), player.observeDiscoveredIds()) { session, known ->
-            session?.let { nameWhileCooking(gameData.recipes, it.recipeId, known) }
+        sessions.observeCookingSlot(slot).map { session ->
+            session?.let { cooking -> gameData.recipes.find { it.id == cooking.recipeId }?.name ?: cooking.recipeId }
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)

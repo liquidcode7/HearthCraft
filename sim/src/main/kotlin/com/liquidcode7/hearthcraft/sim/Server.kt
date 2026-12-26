@@ -119,7 +119,7 @@ private fun pageData(data: GameData): PageData {
                 stage.growthPctPerMin, stage.breaksAtPct, stage.cold, stage.charge, stage.chargeAtSec, stage.durationSec
             )
         },
-        dishes = data.recipes.filter { it.recipeClass == "food" && !it.plain }.map { DishInfo(it.id, it.name, it.boosts) },
+        dishes = data.recipes.filter { it.recipeClass == "food" }.map { DishInfo(it.id, it.name, it.boosts) },
         grades = Grade.entries
     )
 }

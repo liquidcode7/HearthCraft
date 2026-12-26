@@ -70,7 +70,7 @@ data class MemberInput(
     val recoveryBuffMult: Float = 1.0f, // post-recovery incoming heal multiplier; 1.0 = no buff
     val unfedVitality: Float = vitality, // before food. Most of the Keeper's light comes from this
     val grade: Grade? = null,           // how good their meal was. Null = hungry
-    val warmth: Float = 0f,             // how much of the cold their draught keeps out. 0 = none, 1 = all
+    val warmth: Float = 0f,             // how much of the cold they keep out. 0 = none, 1 = all
     val relicBonus: Float = 1f          // how many times harder a relic makes their weapon hit this enemy, or the Keeper's light
 )
 

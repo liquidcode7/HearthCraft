@@ -11,7 +11,7 @@ import org.junit.Test
 class RunManyTest {
     private val setup = FightSetup(
         "greycloaks_wolves", level = 3,
-        food = mapOf("fighter" to Meal("hedgerow_hand_pie", Grade.FINE), "captain" to Meal("brookcress_bannock", Grade.FINE))
+        food = mapOf("fighter" to Meal("buttered_trout", Grade.FINE), "captain" to Meal("mushroom_supper", Grade.FINE))
     )
     private val fight = prepare(realData, setup)
 

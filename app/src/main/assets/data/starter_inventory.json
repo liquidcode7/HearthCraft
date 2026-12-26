@@ -1,20 +1,52 @@
 {
   "greycloaks": [
     {
+      "id": "boar",
+      "qty": 1
+    },
+    {
+      "id": "apples",
+      "qty": 1
+    },
+    {
+      "id": "sage",
+      "qty": 1
+    },
+    {
+      "id": "trout",
+      "qty": 1
+    },
+    {
+      "id": "wild_leek",
+      "qty": 1
+    },
+    {
+      "id": "rosemary",
+      "qty": 1
+    },
+    {
+      "id": "mutton",
+      "qty": 1
+    },
+    {
       "id": "taters",
-      "qty": 4
+      "qty": 1
     },
     {
-      "id": "hog",
-      "qty": 2
+      "id": "caraway",
+      "qty": 1
     },
     {
-      "id": "hedgerow_berry",
-      "qty": 2
+      "id": "mushrooms",
+      "qty": 1
     },
     {
-      "id": "brookcress",
-      "qty": 2
+      "id": "barley",
+      "qty": 1
+    },
+    {
+      "id": "thyme",
+      "qty": 1
     }
   ]
 }

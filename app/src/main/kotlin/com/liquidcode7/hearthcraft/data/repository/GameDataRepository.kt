@@ -3,6 +3,7 @@ package com.liquidcode7.hearthcraft.data.repository
 import android.content.Context
 import com.liquidcode7.hearthcraft.data.model.Band
 import com.liquidcode7.hearthcraft.data.model.BandMember
+import com.liquidcode7.hearthcraft.data.model.Cooking
 import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.Garden
 import com.liquidcode7.hearthcraft.data.model.Grimoire
@@ -39,6 +40,7 @@ class GameDataRepository @Inject constructor(
     val inspirations: List<InspirationInfo> by lazy { load("inspirations.json") }
     val fightGuide: List<GuideEntry> by lazy { load("fight_guide.json") }
     val relics: List<Relic> by lazy { load("relics.json") }
+    val cooking: Cooking by lazy { json.decodeFromString(readData("cooking.json")) }
     val garden: Garden by lazy { json.decodeFromString(readData("garden.json")) }
     val oddsGuide: OddsGuide by lazy { json.decodeFromString(readData("odds.json")) }
     val land: Land by lazy { json.decodeFromString(readData("land.json")) }
@@ -57,13 +59,7 @@ class GameDataRepository @Inject constructor(
         context.assets.open("data/$filename").bufferedReader().readText()
 }
 
-/** The name to show while [recipeId] cooks. A new dish's name is the reward, so it waits until the pot is done. */
-fun nameWhileCooking(recipes: List<Recipe>, recipeId: String, discovered: Set<String>): String {
-    val dish = recipes.find { it.id == recipeId } ?: return recipeId
-    return if (dish.plain || dish.id in discovered) dish.name else "Something new"
-}
-
-/** Healing recipes come from books. Food is worked out in the kitchen instead. */
+/** Healing recipes come from books. Food is known from the start. */
 fun isHealingKnown(recipe: Recipe, foundGrimoires: Set<String>): Boolean =
     recipe.recipeClass == "hoh" && "hoh_t${recipe.hohTier}" in foundGrimoires
 

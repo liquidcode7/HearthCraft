@@ -22,18 +22,6 @@ import javax.inject.Inject
 
 enum class PantrySortMode { QUANTITY, ALPHABETICAL }
 
-data class PantryFilterState(
-    val gradeFilter: Set<Int> = emptySet(),    // Grade ordinals (0=Crude..4=Pristine)
-    val statFilter: Set<String> = emptySet()   // "mig" | "agi" | "vit" | "wil"
-)
-
-/** True if [stock] passes every active filter in [filters]. */
-fun matchesPantryFilters(stock: IngredientStock, filters: PantryFilterState): Boolean {
-    if (filters.gradeFilter.isNotEmpty() && stock.grade !in filters.gradeFilter) return false
-    if (filters.statFilter.isNotEmpty() && stock.primaryStat !in filters.statFilter) return false
-    return true
-}
-
 /** Reorders [stocks] according to [mode]. */
 fun sortIngredientStocks(stocks: List<IngredientStock>, mode: PantrySortMode): List<IngredientStock> = when (mode) {
     PantrySortMode.QUANTITY -> stocks.sortedByDescending { it.quantity }
@@ -72,30 +60,13 @@ class PantryViewModel @Inject constructor(
         .map { preparedMeals(it, gameData.recipes) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val draughts: StateFlow<List<PreparedFoodDetail>> = inventory.observePreparedFood()
-        .map { preparedDraughts(it, gameData.recipes) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
     private val allIngredients: StateFlow<List<IngredientStock>> = inventory.observeIngredients()
         .map { items ->
             items.filter { it.quantity > 0 }.map { item ->
-                val def = gameData.ingredients.find { it.id == item.ingredientId }
-                IngredientStock(
-                    ingredientId = item.ingredientId,
-                    name = def?.name ?: item.ingredientId,
-                    quantity = item.quantity,
-                    grade = item.grade,
-                    primaryStat = def?.primaryStat
-                )
+                val name = gameData.ingredients.find { it.id == item.ingredientId }?.name ?: item.ingredientId
+                IngredientStock(item.ingredientId, name, item.quantity)
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    private val _filters = MutableStateFlow(PantryFilterState())
-    val filters: StateFlow<PantryFilterState> = _filters.asStateFlow()
-
-    fun setFilters(filters: PantryFilterState) {
-        _filters.value = filters
-    }
 
     private val _sortMode = MutableStateFlow(PantrySortMode.ALPHABETICAL)
     val sortMode: StateFlow<PantrySortMode> = _sortMode.asStateFlow()
@@ -104,9 +75,7 @@ class PantryViewModel @Inject constructor(
         _sortMode.value = mode
     }
 
-    val displayedIngredients: StateFlow<List<IngredientStock>> = combine(
-        allIngredients, _filters, _sortMode
-    ) { stocks, filters, sort ->
-        sortIngredientStocks(stocks.filter { matchesPantryFilters(it, filters) }, sort)
+    val displayedIngredients: StateFlow<List<IngredientStock>> = combine(allIngredients, _sortMode) { stocks, sort ->
+        sortIngredientStocks(stocks, sort)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 }

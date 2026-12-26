@@ -25,7 +25,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.model.FINDS_TO_FINISH
-import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.ui.viewmodel.FieldPageDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.PartOfDayDetail
@@ -171,18 +170,17 @@ private fun OutingCard(outing: GatheringSession, route: String, onCollect: () ->
 private fun whatToExpect(place: PlaceDetail): String {
     if (place.digNote != null) return place.digNote
     if (place.findName == null) return "You haven't been here yet."
-    if (place.quality == null) return "${place.findName}. You don't know its weather yet."
-    val weather = if (place.isAtItsBest) "At its best." else "Best: ${place.bestWeatherName?.lowercase()}."
-    val canBeBetter = place.betterPercent > 0 && place.quality != Grade.PRISTINE
-    val chance = if (canBeBetter) " ${place.betterPercent}% chance of better." else ""
-    return "${place.quality.displayName} ${place.findName}. $weather$chance"
+    if (place.bestWeatherName == null) return "${place.findName}. You don't know its weather yet."
+    val weather = if (place.isAtItsBest) "At its best." else "Best: ${place.bestWeatherName.lowercase()}."
+    return "${place.findName}. $weather"
 }
 
 @Composable
 private fun FieldPageCard(page: FieldPageDetail) {
     Entry {
         Column(modifier = Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(page.ingredientName, style = MaterialTheme.typography.titleMedium)
+            Text(page.placeName, style = MaterialTheme.typography.titleMedium)
+            Text(page.finds, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             page.lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
             if (page.linesLeft > 0) {
                 Text(
@@ -193,7 +191,7 @@ private fun FieldPageCard(page: FieldPageDetail) {
             }
             Text(
                 if (page.isComplete) "Page finished. You know it as well as anyone living."
-                else "Found at its best: ${page.bestFinds} of $FINDS_TO_FINISH",
+                else "Visited at its best: ${page.bestFinds} of $FINDS_TO_FINISH",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary
             )

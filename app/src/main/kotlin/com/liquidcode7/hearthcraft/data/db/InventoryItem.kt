@@ -1,10 +1,10 @@
 package com.liquidcode7.hearthcraft.data.db
 
 import androidx.room.Entity
+import androidx.room.PrimaryKey
 
-@Entity(tableName = "inventory_items", primaryKeys = ["ingredientId", "grade"])
+@Entity(tableName = "inventory_items")
 data class InventoryItem(
-    val ingredientId: String,
-    val grade: Int = 0,        // ordinal of Grade enum: 0=Crude … 4=Pristine
+    @PrimaryKey val ingredientId: String,
     val quantity: Int = 0
 )

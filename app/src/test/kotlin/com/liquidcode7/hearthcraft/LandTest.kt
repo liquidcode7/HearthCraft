@@ -2,19 +2,16 @@ package com.liquidcode7.hearthcraft
 
 import com.liquidcode7.hearthcraft.data.db.FieldNote
 import com.liquidcode7.hearthcraft.data.model.Find
-import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Ingredient
 import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.Stop
 import com.liquidcode7.hearthcraft.data.model.afterTrip
-import com.liquidcode7.hearthcraft.data.model.betterChance
 import com.liquidcode7.hearthcraft.data.model.dayLengthMs
 import com.liquidcode7.hearthcraft.data.model.dayOut
 import com.liquidcode7.hearthcraft.data.model.forecast
 import com.liquidcode7.hearthcraft.data.model.isBestWeatherKnown
 import com.liquidcode7.hearthcraft.data.model.isComplete
 import com.liquidcode7.hearthcraft.data.model.linesLearned
-import com.liquidcode7.hearthcraft.data.model.qualityFound
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -33,13 +30,12 @@ class LandTest {
     private val ingredients: List<Ingredient> = json.decodeFromString(read("ingredients"))
     private val chetwood = land.places.first { it.id == "chetwood" }
     private val badWeather = land.weathers.first { it.id != chetwood.bestWeather }.id
-    private fun note(trips: Int, bestFinds: Int = 0) = FieldNote(chetwood.ingredientId, trips, bestFinds)
+    private fun note(trips: Int, bestFinds: Int = 0) = FieldNote(chetwood.id, trips, bestFinds)
 
     @Test
     fun `everything wild has exactly one place to find it`() {
         val wild = ingredients.filter { it.gatheringMode == "forage" }.map { it.id }
-        assertEquals(wild.toSet(), land.places.map { it.ingredientId }.toSet())
-        assertEquals(wild.size, land.places.size)
+        assertEquals(wild.sorted(), land.places.flatMap { it.ingredientIds }.sorted())
     }
 
     @Test
@@ -48,22 +44,8 @@ class LandTest {
     }
 
     @Test
-    fun `one trip brings home enough to lead a pot`() {
+    fun `one trip brings home enough for more than one pot`() {
         assertTrue(land.haul >= 2)
-    }
-
-    @Test
-    fun `knowing the place and catching its weather each make the find one step better`() {
-        assertEquals(Grade.COMMON, qualityFound(chetwood, null, badWeather))
-        assertEquals(Grade.FINE, qualityFound(chetwood, null, chetwood.bestWeather))
-        assertEquals(Grade.FINE, qualityFound(chetwood, note(1), badWeather))
-        assertEquals(Grade.SUPERB, qualityFound(chetwood, note(1), chetwood.bestWeather))
-    }
-
-    @Test
-    fun `only a finished page and the right weather find Pristine`() {
-        assertEquals(Grade.SUPERB, qualityFound(chetwood, note(3, bestFinds = 3), badWeather))
-        assertEquals(Grade.PRISTINE, qualityFound(chetwood, note(3, bestFinds = 3), chetwood.bestWeather))
     }
 
     @Test
@@ -99,52 +81,28 @@ class LandTest {
     }
 
     @Test
-    fun `every stop in a day brings home its own find`() {
+    fun `a stop brings home some of everything that grows there`() {
         val day = dayOut(land, listOf(Stop("chetwood", "after_rain"), Stop("old_camps", "frost")), emptyMap())
-        assertEquals(
-            listOf(Find("hog", Grade.FINE, land.haul), Find("athelas", Grade.FINE, land.haul)),
-            day.finds
-        )
-        assertEquals(setOf("hog", "athelas"), day.pages.keys)
+        assertEquals(listOf("boar", "mushrooms", "athelas", "thyme").map { Find(it, land.haul) }, day.finds)
+        assertEquals(setOf("chetwood", "old_camps"), day.pages.keys)
     }
 
     @Test
-    fun `what the morning teaches helps in the evening`() {
-        val day = dayOut(land, listOf(Stop("chetwood", "frost"), Stop("chetwood", "after_rain")), emptyMap())
-        assertEquals(listOf(Grade.COMMON, Grade.SUPERB), day.finds.map { it.grade })
-        assertEquals(FieldNote("hog", trips = 2, bestFinds = 1), day.pages["hog"])
+    fun `the weather never changes what comes home`() {
+        val days = land.weathers.map { dayOut(land, listOf(Stop("chetwood", it.id)), emptyMap()).finds }
+        assertEquals(1, days.distinct().size)
     }
 
     @Test
-    fun `two stops that find the same thing come home as one pile`() {
-        val known = mapOf("hog" to note(1))
-        val day = dayOut(land, listOf(Stop("chetwood", "frost"), Stop("chetwood", "dry_spell")), known)
-        assertEquals(listOf(Find("hog", Grade.FINE, land.haul * 2)), day.finds)
+    fun `two stops in one place come home as one pile, and both count on its page`() {
+        val day = dayOut(land, listOf(Stop("chetwood", "frost"), Stop("chetwood", "after_rain")), mapOf("chetwood" to note(1)))
+        assertEquals(listOf(Find("boar", land.haul * 2), Find("mushrooms", land.haul * 2)), day.finds)
+        assertEquals(note(3, bestFinds = 1), day.pages["chetwood"])
     }
 
     @Test
     fun `a day only takes as long as its stops`() {
         assertEquals(land.minutesPerStop * 60_000L, dayLengthMs(land, stops = 1))
         assertEquals(land.minutesPerStop * 3 * 60_000L, dayLengthMs(land, stops = 3))
-    }
-
-    @Test
-    fun `a gathering level can only make a find better, one step at a time`() {
-        val stops = listOf(Stop("chetwood", "frost"))
-        assertEquals(Grade.COMMON, dayOut(land, stops, emptyMap(), betterChance = 0f).finds.single().grade)
-        assertEquals(Grade.FINE, dayOut(land, stops, emptyMap(), betterChance = 1f).finds.single().grade)
-    }
-
-    @Test
-    fun `nothing is ever better than Pristine`() {
-        val best = listOf(Stop("chetwood", chetwood.bestWeather))
-        val find = dayOut(land, best, mapOf("hog" to note(3, bestFinds = 3)), betterChance = 1f).finds.single()
-        assertEquals(Grade.PRISTINE, find.grade)
-    }
-
-    @Test
-    fun `a new gatherer gets no extra chance, and each level adds the same`() {
-        assertEquals(0f, betterChance(land, gatheringLevel = 1), 0.0001f)
-        assertEquals(land.betterChancePerLevel * 9, betterChance(land, gatheringLevel = 10), 0.0001f)
     }
 }

@@ -25,9 +25,6 @@ interface PlayerStateDao {
     @Query("UPDATE player_state SET gatheringXp = gatheringXp + :xp WHERE id = 0")
     suspend fun addGatheringXp(xp: Int)
 
-    @Query("UPDATE player_state SET cookingXp = cookingXp + :xp WHERE id = 0")
-    suspend fun addCookingXp(xp: Int)
-
     @Query("UPDATE player_state SET hohXp = hohXp + :xp WHERE id = 0")
     suspend fun addHohXp(xp: Int)
 

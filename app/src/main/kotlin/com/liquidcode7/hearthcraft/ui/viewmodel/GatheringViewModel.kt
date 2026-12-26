@@ -6,21 +6,18 @@ import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
 import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.db.Transactions
-import com.liquidcode7.hearthcraft.data.model.Crop
 import com.liquidcode7.hearthcraft.data.model.GARDEN_STOP
 import com.liquidcode7.hearthcraft.data.model.HarvestItem
 import com.liquidcode7.hearthcraft.data.db.FieldNote
 import com.liquidcode7.hearthcraft.data.model.FINDS_TO_FINISH
 import com.liquidcode7.hearthcraft.data.model.Place
 import com.liquidcode7.hearthcraft.data.model.Stop
-import com.liquidcode7.hearthcraft.data.model.betterChance
 import com.liquidcode7.hearthcraft.data.model.cuttings
 import com.liquidcode7.hearthcraft.data.model.dayLengthMs
 import com.liquidcode7.hearthcraft.data.model.isBestWeatherKnown
 import com.liquidcode7.hearthcraft.data.model.isComplete
 import com.liquidcode7.hearthcraft.data.model.linesLearned
 import com.liquidcode7.hearthcraft.data.model.plantable
-import com.liquidcode7.hearthcraft.data.model.qualityFound
 import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.GardenRepository
@@ -41,7 +38,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
-import kotlin.math.roundToInt
 
 @HiltViewModel
 class GatheringViewModel @Inject constructor(
@@ -97,30 +93,29 @@ class GatheringViewModel @Inject constructor(
         player.observe(), fieldBook.observe(), plan, beds.observeBeds()
     ) { state, pages, chosen, dug ->
         val weathers = state?.forecast.orEmpty().split(",").mapNotNull { id -> land.weathers.find { it.id == id } }
-        val chance = betterChance(land, state?.gatheringLevel ?: 1)
-        val canDig = canDig(gardenRules, dug.size, plantable(gardenRules, gameData.ingredients, pages, state?.cuttings.orEmpty()))
+        val canDig = canDig(gardenRules, dug.size, plantable(gardenRules, land, gameData.ingredients, pages, state?.cuttings.orEmpty()))
         val stopsToDig = gardenRules.stopsToDig - (state?.stopsDug ?: 0)
         land.partsOfDay.zip(weathers).mapIndexed { i, (name, weather) ->
-            val places = land.places.map { placeDetail(it, pages[it.ingredientId], weather.id, chance) }
+            val places = land.places.map { placeDetail(it, pages[it.id], weather.id) }
             val digsElsewhere = chosen.filterIndexed { other, _ -> other != i }.count { it == GARDEN_STOP }
             val choices = if (canDig && digsElsewhere < stopsToDig) places + digDetail(stopsToDig) else places
             PartOfDayDetail(name, weather.name, weather.note, choices, choices.find { it.placeId == chosen[i] })
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    private fun placeDetail(place: Place, page: FieldNote?, weather: String, betterChance: Float): PlaceDetail {
+    private fun placeDetail(place: Place, page: FieldNote?, weather: String): PlaceDetail {
         val knowsWeather = isBestWeatherKnown(page)
         return PlaceDetail(
             placeId = place.id,
             name = place.name,
             note = place.note,
-            findName = if (page != null) ingredientName(place.ingredientId) else null,
-            quality = if (knowsWeather) qualityFound(place, page, weather) else null,
+            findName = if (page != null) findsAt(place) else null,
             bestWeatherName = if (knowsWeather) weatherName(place.bestWeather) else null,
-            isAtItsBest = knowsWeather && weather == place.bestWeather,
-            betterPercent = (betterChance * 100).roundToInt()
+            isAtItsBest = knowsWeather && weather == place.bestWeather
         )
     }
+
+    private fun findsAt(place: Place): String = place.ingredientIds.joinToString(", ") { ingredientName(it) }
 
     fun planStop(partOfDay: Int, placeId: String?) {
         plan.value = plan.value.mapIndexed { i, now -> if (i == partOfDay) placeId else now }
@@ -129,10 +124,11 @@ class GatheringViewModel @Inject constructor(
     val fieldPages: StateFlow<List<FieldPageDetail>> = fieldBook.observe()
         .map { pages ->
             land.places.mapNotNull { place ->
-                val page = pages[place.ingredientId] ?: return@mapNotNull null
+                val page = pages[place.id] ?: return@mapNotNull null
                 val lines = linesLearned(place, page)
                 FieldPageDetail(
-                    ingredientName = ingredientName(place.ingredientId),
+                    placeName = place.name,
+                    finds = findsAt(place),
                     lines = lines,
                     linesLeft = place.lines.size - lines.size,
                     bestFinds = page.bestFinds.coerceAtMost(FINDS_TO_FINISH),
@@ -214,17 +210,17 @@ class GatheringViewModel @Inject constructor(
     }
 
     private suspend fun storeHarvest(items: List<HarvestItem>) =
-        items.forEach { inventory.addIngredient(it.ingredientId, it.grade, it.quantity) }
+        items.forEach { inventory.addIngredient(it.ingredientId, it.quantity) }
 
     val garden: StateFlow<GardenDetail?> = combine(
         player.observe(), beds.observeBeds(), inventory.observeIngredients(), fieldBook.observe()
     ) { state, dug, pantry, pages ->
         if (state == null) return@combine null
-        gardenDetail(gardenRules, state, dug, pantry, plantable(gardenRules, gameData.ingredients, pages, state.cuttings))
+        gardenDetail(gardenRules, state, dug, pantry, plantable(gardenRules, land, gameData.ingredients, pages, state.cuttings))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    fun plant(bedId: Int, ingredientId: String, crop: Crop) {
-        viewModelScope.launch { beds.plant(gardenRules, bedId, ingredientId, crop) }
+    fun plant(bedId: Int, ingredientId: String) {
+        viewModelScope.launch { beds.plant(gardenRules, bedId, ingredientId) }
     }
 
     fun harvestBed(bedId: Int, plantAgain: Boolean) {
@@ -232,7 +228,7 @@ class GatheringViewModel @Inject constructor(
             val bed = beds.harvest(gardenRules, bedId, plantAgain) ?: return@launch
             val id = bed.ingredientId ?: return@launch
             _lastHarvest.value = HarvestReadout(
-                items = listOf(HarvestItem(id, ingredientName(id), gardenRules.harvest, rarity = "", grade = bed.grade)),
+                items = listOf(HarvestItem(id, ingredientName(id), gardenRules.harvest, rarity = "")),
                 baseXp = 0,
                 discoveryBonusXp = 0
             )

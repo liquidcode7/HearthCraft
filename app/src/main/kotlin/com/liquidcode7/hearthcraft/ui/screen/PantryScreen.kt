@@ -25,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.HungryGuest
 import com.liquidcode7.hearthcraft.data.model.Inn
 import com.liquidcode7.hearthcraft.ui.theme.Brass
@@ -38,10 +37,8 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewModel()) {
     val displayedIngredients by viewModel.displayedIngredients.collectAsState()
     val preparedFood by viewModel.preparedFood.collectAsState()
-    val draughts by viewModel.draughts.collectAsState()
     val money by viewModel.money.collectAsState()
     val guest by viewModel.guest.collectAsState()
-    val filters by viewModel.filters.collectAsState()
     val sortMode by viewModel.sortMode.collectAsState()
 
     Column(
@@ -65,26 +62,6 @@ fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewM
         Text("Ingredients", style = MaterialTheme.typography.titleSmall)
         Spacer(modifier = Modifier.height(8.dp))
 
-        Text("Filter by grade", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(modifier = Modifier.height(4.dp))
-        FilterChipRow(
-            options = Grade.entries.map { it.ordinal to it.displayName },
-            selected = filters.gradeFilter,
-            onToggle = { g -> viewModel.setFilters(filters.copy(gradeFilter = toggledSet(filters.gradeFilter, g))) },
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Text("Filter by stat", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(modifier = Modifier.height(4.dp))
-        FilterChipRow(
-            options = listOf("mig" to "Might", "agi" to "Agility", "vit" to "Vitality", "wil" to "Will"),
-            selected = filters.statFilter,
-            onToggle = { s -> viewModel.setFilters(filters.copy(statFilter = toggledSet(filters.statFilter, s))) },
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-
         Text("Sort", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(4.dp))
         SortSelector(
@@ -97,8 +74,7 @@ fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewM
 
         if (displayedIngredients.isEmpty()) {
             Text(
-                if (filters.gradeFilter.isEmpty() && filters.statFilter.isEmpty()) "No ingredients gathered yet."
-                else "No ingredients match the current filters.",
+                "No ingredients gathered yet.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -115,8 +91,6 @@ fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewM
                                 modifier = Modifier.weight(1f),
                                 style = MaterialTheme.typography.bodyMedium
                             )
-                            GradeBadge(stock.grade)
-                            Spacer(modifier = Modifier.width(8.dp))
                             Text("×${stock.quantity}", style = MaterialTheme.typography.bodyMedium)
                         }
                         if (i < displayedIngredients.lastIndex) {
@@ -164,37 +138,11 @@ fun PantryScreen(onBack: () -> Unit = {}, viewModel: PantryViewModel = hiltViewM
                         Button(
                             onClick = { viewModel.serveGuest(food) },
                             modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
-                        ) { Text("Serve the hungry guest: $gold gold, ${viewModel.inn.guestCookXp} XP") }
+                        ) { Text("Serve the hungry guest: $gold gold") }
                     }
                     ServeRow(viewModel.inn, food, onServe = { viewModel.serve(food, it) })
                 }
             }
-        }
-
-        if (draughts.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(20.dp))
-            Text("Draughts", style = MaterialTheme.typography.titleSmall)
-            Spacer(modifier = Modifier.height(8.dp))
-            draughts.forEach { DraughtCard(it) }
-        }
-    }
-}
-
-@Composable
-private fun DraughtCard(draught: PreparedFoodDetail) {
-    Entry {
-        Row(modifier = Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(draught.name, style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    draught.effect,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            GradeBadge(draught.grade)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("×${draught.quantity}", style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -213,7 +161,7 @@ private fun GuestCard(inn: Inn, guest: HungryGuest?, dishName: String) {
             } else {
                 Text("${guest.name} is hungry for $dishName.", style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "Pays ${inn.guestGoldTimes} times the usual gold, ${inn.guestCookXp} cooking XP and ${inn.guestPractice}% practice. No hurry.",
+                    "Pays ${inn.guestGoldTimes} times the usual gold. No hurry.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -226,19 +174,19 @@ private fun GuestCard(inn: Inn, guest: HungryGuest?, dishName: String) {
 private fun ServeRow(inn: Inn, food: PreparedFoodDetail, onServe: (count: Int) -> Unit) {
     val gold = inn.gold[food.grade]
     Row(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        ServeButton("Serve one", gold, inn.cookXp, Modifier.weight(1f)) { onServe(1) }
+        ServeButton("Serve one", gold, Modifier.weight(1f)) { onServe(1) }
         if (food.quantity > 1) {
-            ServeButton("Serve all ${food.quantity}", gold * food.quantity, inn.cookXp * food.quantity, Modifier.weight(1f)) { onServe(food.quantity) }
+            ServeButton("Serve all ${food.quantity}", gold * food.quantity, Modifier.weight(1f)) { onServe(food.quantity) }
         }
     }
 }
 
 @Composable
-private fun ServeButton(label: String, gold: Int, xp: Int, modifier: Modifier, onClick: () -> Unit) {
+private fun ServeButton(label: String, gold: Int, modifier: Modifier, onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(10.dp), contentPadding = PaddingValues(6.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(label, color = Brass)
-            Text("$gold gold, $xp XP", style = MaterialTheme.typography.bodySmall, color = Sage)
+            Text("$gold gold", style = MaterialTheme.typography.bodySmall, color = Sage)
         }
     }
 }

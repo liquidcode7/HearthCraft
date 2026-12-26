@@ -9,6 +9,5 @@ data class HarvestItem(
     val name: String,
     val quantity: Int,
     val rarity: String,
-    val grade: Int = 0,  // ordinal of Grade enum
     @Transient val isNew: Boolean = false
 )

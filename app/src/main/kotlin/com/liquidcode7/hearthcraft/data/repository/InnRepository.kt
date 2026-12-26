@@ -18,7 +18,6 @@ class InnRepository @Inject constructor(
     suspend fun serve(inn: Inn, plate: Serving, count: Int): Boolean = transactions.run {
         if (!inventory.takeServings(List(count) { plate })) return@run false
         player.addMoney(inn.gold[plate.grade] * count)
-        player.addCookingXp(inn.cookXp * count)
         true
     }
 
@@ -29,8 +28,6 @@ class InnRepository @Inject constructor(
         if (!inventory.takeServings(listOf(plate))) return@run false
         player.guestLeaves()
         player.addMoney(inn.gold[plate.grade] * inn.guestGoldTimes)
-        player.addCookingXp(inn.guestCookXp)
-        player.addPractice(inn.guestPractice)
         true
     }
 
@@ -39,7 +36,7 @@ class InnRepository @Inject constructor(
         val state = player.get() ?: return
         if (state.guestName.isNotEmpty()) return
         val known = player.getDiscoveredRecipeIds()
-        val dishes = recipes.filter { it.id in known && it.recipeClass == FOOD_CLASS && !it.plain }.map { it.id }
+        val dishes = recipes.filter { it.id in known && it.recipeClass == FOOD_CLASS }.map { it.id }
         nextGuest(inn, dishes, lastDish = state.guestDishId)?.let { player.seatGuest(it) }
     }
 }

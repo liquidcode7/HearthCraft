@@ -15,7 +15,6 @@ function makeFixtureDir() {
   fs.writeFileSync(path.join(dir, 'recipes.json'), JSON.stringify([
     {
       id: 'hearthbread', name: 'Hearthbread', band: 'greycloaks', class: 'food',
-      cookLevel: 1,
       ingredients: [{ id: 'hearthgrain', qty: 2 }],
       boosts: ['vit'],
       description: 'Simple daily bread.',
@@ -46,7 +45,7 @@ test('generate against the real repo game data produces every expected tab', () 
 
   assert.ok(result.recipeCount > 0);
   const html = fs.readFileSync(outputPath, 'utf8');
-  assert.match(html, /<td>Lead: Hedgerow Berry, Flour<\/td>/);
+  assert.match(html, /<td>Boar ×1, Apples ×1, Sage ×1<\/td>/);
   assert.match(html, /Houses of Healing/);
   assert.match(html, /Ingredient Usage/);
   fs.unlinkSync(outputPath);

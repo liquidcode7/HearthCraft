@@ -7,13 +7,34 @@
 
 ## Current Status — 26 December 2026
 
-**Phase:** Wes's "what to build next" page, 25 December 2026. It wins over the design doc and the roadmap where they disagree. Step 1, fights, is built and waiting for Wes to play it. Then step 2 cooking, step 3 finding food, step 4 the Lone-lands. Stop after each so Wes can play.
-**What the app does today:** one company, with a Ranged or Melee Fighter. Ten Bree-land ingredients. The kitchen is a recipe book with gaps: you work out each missing dish from a clue, and a wrong guess makes a plain supper. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. The fights are roughly tuned to match. You gather by planning a day: a place for the morning, noon and evening. The weather and what you know decide how good each find is. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony. Fights play at three times speed with live meters, and can be watched again. The Keeper heals until he's too weary. The barrow is cold, and Warmth is a draught you brew. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The database is at version 36, and old saves are wiped.
-**Known problems:** going without the Keeper almost always loses. The Market can't be reached.
-**Waiting on Wes:** playing the new Wolf-Master. `./gradlew installPlaytest` adds a separate app, HearthCraft Test, that starts ready for him. Relic stats and how Westernesse works are still open, from Session 29.
-**Next:** once Wes has played it, step 2, cooking. The summary and the gaps to settle are at the end of Session 30.
+**Phase:** Wes's "what to build next" page, 25 December 2026 (`design/what-to-build-next.md`). It wins over the design doc and the roadmap where they disagree. Step 1, fights, and step 2, cooking, are built and waiting for Wes to play them. Then step 3 finding food, step 4 the Lone-lands. Stop after each so Wes can play.
+**What the app does today:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Cooking a dish builds practice in that dish, which improves its odds of Fine, Superb and Pristine. Cooking with care takes longer and improves them more. There is no cooking level, no draughts, and ingredients have no quality. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. You gather by planning a day: a place for the morning, noon and evening. Each stop brings home 3 of everything that grows there. The garden grows by the stops you make. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals until he's too weary. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. The database is at version 37, and old saves are wiped.
+**Known problems:** going without the Keeper almost always loses. The Market can't be reached. Until step 3, the gathering level does nothing, the weather only counts toward field book pages, and ingredients pile up.
+**Waiting on Wes:** playing the Wolf-Master and the new cooking, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
+**Next:** once Wes has played it, step 3, finding food.
 **Open questions:** section 13 of `design/master-design.md`.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 32 — 26 December 2026
+**Cooking, step 2 of Wes's page**
+
+**Built:** recipes with their own ingredients, practice for each dish, cooking quickly or with care, and one number that shows the odds. How it works and the numbers are in section 7 of the design doc. They're all in `cooking.json`.
+
+**Decided by Wes:** no cooking level.
+
+**Taken out:** the cooking level, the recipe gaps and clues, plain suppers, staples in dishes, ingredient quality, draughts, compost and better crops, cooking XP at the Pony, the guest's practice pool, and the pantry's quality and stat filters. Their tests went with them: `PotTest`, `LearnFromPotTest`, `CookWithCareTest` and `WorkerGradeTest`.
+
+**Chosen by Claude, for Wes to check:**
+- 5 minutes quick, 15 with care. Each pot adds 1 practice, up to 60. Care adds 20. The last 20 is saved for the kitchen.
+- One practice a pot, not two. At two, most plates were Superb or better before the Wolf-Master even opened (`tools/economy.py`).
+- What grows where, and 3 of each a stop.
+- Field book pages are one per place now, not one per ingredient.
+- Poultices always come out Fine.
+- The words: the four dish descriptions, the field book lines, and the Journal's entries on quality, practice and care.
+
+**Checked:** the full build and its 320 tests. Win rates for the three open fights are the same as before, because the dishes boost the same amounts.
 
 ---
 

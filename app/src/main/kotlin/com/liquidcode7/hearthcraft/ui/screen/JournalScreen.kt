@@ -87,25 +87,18 @@ fun JournalScreen(
             Spacer(modifier = Modifier.height(8.dp))
             Explanations(listOf(
                 "Meals" to "A meal raises one of the eater's stats by a percentage, so it does most for someone already strong in it.",
-                "Quality" to "Better cooking gives a bigger percentage: 30% for Crude, 40% for Fine, 55% for Pristine.",
+                "Quality" to "Better cooking gives a bigger percentage: 35% for Common, 40% for Fine, 47% for Superb, 55% for Pristine.",
+                "Practice" to "Every pot of a dish makes the next one likelier to come out well. Each dish has its own practice.",
+                "Cooking with care" to "It takes longer and gives better odds. It teaches no more than cooking quickly.",
                 "Bree-land food" to "Only the first 7 points of a stat count. A band that outgrows Bree-land needs food from further off.",
-                "Dark Hours" to "When someone can't get back up and a second person is close to it, one of the company may do something extraordinary. The better they ate, the likelier it is.",
-                "Draughts" to "A draught protects whoever drinks it, for one fight. The better it is, the more it keeps out."
+                "Dark Hours" to "When someone can't get back up and a second person is close to it, one of the company may do something extraordinary. The better they ate, the likelier it is."
             ))
 
             // ── Discovered recipes ────────────────────────────────────────
             Spacer(modifier = Modifier.height(20.dp))
-            JournalSection("Discovered Recipes (${discoveredRecipes.size})")
+            JournalSection("Recipes you know (${discoveredRecipes.size})")
             Spacer(modifier = Modifier.height(8.dp))
-            if (discoveredRecipes.isEmpty()) {
-                Text(
-                    "Nothing discovered yet. Experiment in the kitchen to find recipes.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                discoveredRecipes.forEach { DiscoveredRecipeRow(it) }
-            }
+            discoveredRecipes.forEach { DiscoveredRecipeRow(it) }
 
             Spacer(modifier = Modifier.height(24.dp))
         }
@@ -133,12 +126,7 @@ private fun Explanations(entries: List<Pair<String, String>>) {
 
 @Composable
 private fun DiscoveredRecipeRow(recipe: Recipe) {
-    val hazard = recipe.hazardEffect
-    val effectLine = when {
-        recipe.boosts.isNotEmpty() -> recipe.boosts.joinToString(", ") { STAT_NAMES[it] ?: it }
-        hazard != null -> hazard.replaceFirstChar { it.titlecase() }
-        else -> "Sustaining"
-    }
+    val effectLine = recipe.boosts.joinToString(", ") { STAT_NAMES[it] ?: it }
     Row(
         modifier = Modifier
             .fillMaxWidth()

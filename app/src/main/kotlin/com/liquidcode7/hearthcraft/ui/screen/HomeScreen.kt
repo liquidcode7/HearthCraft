@@ -43,7 +43,6 @@ fun HomeScreen(
     bandViewModel: BandViewModel = hiltViewModel()
 ) {
     val gathering by viewModel.gatheringProgress.collectAsState()
-    val cooking by viewModel.cookingProgress.collectAsState()
     val outing by viewModel.gatheringSession.collectAsState()
     val pot0 by viewModel.cookingSession0.collectAsState()
     val pot1 by viewModel.cookingSession1.collectAsState()
@@ -97,10 +96,7 @@ fun HomeScreen(
             }
         }
         Entry {
-            Row(modifier = Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                SkillBar("Cooking", cooking.level, cooking.earned, cooking.needed, Modifier.weight(1f))
-                SkillBar("Gathering", gathering.level, gathering.earned, gathering.needed, Modifier.weight(1f))
-            }
+            SkillBar("Gathering", gathering.level, gathering.earned, gathering.needed, Modifier.padding(vertical = 14.dp))
         }
         HomeLink("House of Healing", companyRest(members.count { it.isAlive && !it.isFit }), onClick = { onNavigate("hoh") })
         HomeLink("Journal", "", onClick = onOpenJournal)

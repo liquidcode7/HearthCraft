@@ -1,22 +1,62 @@
 [
   {
-    "id": "hog",
-    "name": "Hog",
+    "id": "boar",
+    "name": "Boar",
     "kind": "meat",
     "region": "Bree-land",
     "gatheringMode": "forage",
-    "primaryStat": "mig",
-    "notes": "Wild pig from the Chetwood. Coarse but filling."
+    "notes": "Wild boar from the Chetwood. Coarse but filling."
   },
   {
-    "id": "hedgerow_berry",
-    "name": "Hedgerow Berry",
-    "kind": "berry",
+    "id": "apples",
+    "name": "Apples",
+    "kind": "fruit",
     "region": "Bree-land",
     "gatheringMode": "forage",
-    "primaryStat": "agi",
+    "notes": "Small and sharp. They cook down sweet."
+  },
+  {
+    "id": "sage",
+    "name": "Sage",
+    "kind": "herb",
+    "region": "Bree-land",
+    "gatheringMode": "forage",
     "cultivatable": true,
-    "notes": "Mixed dark fruits of the hedgerow."
+    "notes": "Soft gray leaves. Good with anything fatty."
+  },
+  {
+    "id": "trout",
+    "name": "Trout",
+    "kind": "fish",
+    "region": "Bree-land",
+    "gatheringMode": "forage",
+    "notes": "Brown trout from the streams near Staddle."
+  },
+  {
+    "id": "wild_leek",
+    "name": "Wild Leek",
+    "kind": "green",
+    "region": "Bree-land",
+    "gatheringMode": "forage",
+    "cultivatable": true,
+    "notes": "Milder than an onion. You smell it before you see it."
+  },
+  {
+    "id": "rosemary",
+    "name": "Rosemary",
+    "kind": "herb",
+    "region": "Bree-land",
+    "gatheringMode": "forage",
+    "cultivatable": true,
+    "notes": "Tough and piney. A little goes a long way."
+  },
+  {
+    "id": "mutton",
+    "name": "Mutton",
+    "kind": "meat",
+    "region": "Bree-land",
+    "gatheringMode": "forage",
+    "notes": "Strong meat that wants a slow fire."
   },
   {
     "id": "taters",
@@ -24,26 +64,50 @@
     "kind": "root",
     "region": "Bree-land",
     "gatheringMode": "farm",
-    "primaryStat": "vit",
     "cultivatable": true,
     "notes": "Potatoes. The Gaffer's pride."
   },
   {
-    "id": "brookcress",
-    "name": "Brookcress",
-    "kind": "green",
+    "id": "caraway",
+    "name": "Caraway",
+    "kind": "herb",
     "region": "Bree-land",
     "gatheringMode": "forage",
-    "primaryStat": "wil",
     "cultivatable": true,
-    "notes": "Peppery streamside green."
+    "notes": "Seeds off the lane side. Warm, and a little sweet."
+  },
+  {
+    "id": "mushrooms",
+    "name": "Mushrooms",
+    "kind": "fungus",
+    "region": "Bree-land",
+    "gatheringMode": "forage",
+    "notes": "No hobbit needs telling."
+  },
+  {
+    "id": "barley",
+    "name": "Barley",
+    "kind": "grain",
+    "region": "Bree-land",
+    "gatheringMode": "forage",
+    "cultivatable": true,
+    "notes": "It thickens a pot and fills a belly."
+  },
+  {
+    "id": "thyme",
+    "name": "Thyme",
+    "kind": "herb",
+    "region": "Bree-land",
+    "gatheringMode": "forage",
+    "cultivatable": true,
+    "notes": "Tiny leaves, and worth the picking."
   },
   {
     "id": "heartflame_pepper",
     "name": "Heartflame Pepper",
     "kind": "remedy",
     "region": "Bree-land",
-    "gatheringMode": "forage",
+    "gatheringMode": "parked",
     "cultivatable": true,
     "notes": "Intense, slow heat. Used carefully."
   },
@@ -57,39 +121,11 @@
     "notes": "Looks like a weed. In the right hands, extraordinary."
   },
   {
-    "id": "flour",
-    "name": "Flour",
-    "cooking": "Make a dough with flour",
-    "kind": "staple",
-    "region": "Bree-land",
-    "gatheringMode": "staple",
-    "notes": "For crusts, griddle bread and thickening."
-  },
-  {
-    "id": "onion",
-    "name": "Onion",
-    "cooking": "Fry an onion first",
-    "kind": "staple",
-    "region": "Bree-land",
-    "gatheringMode": "staple",
-    "notes": "The base of half the cooking in Bree-land."
-  },
-  {
-    "id": "butter",
-    "name": "Butter",
-    "cooking": "Melt butter over it",
-    "kind": "staple",
-    "region": "Bree-land",
-    "gatheringMode": "staple",
-    "notes": "Richness and body."
-  },
-  {
     "id": "honey",
     "name": "Honey",
-    "cooking": "Sweeten it with honey",
     "kind": "staple",
     "region": "Bree-land",
     "gatheringMode": "staple",
-    "notes": "Sweet, and good for binding a remedy."
+    "notes": "Good for binding a remedy."
   }
 ]

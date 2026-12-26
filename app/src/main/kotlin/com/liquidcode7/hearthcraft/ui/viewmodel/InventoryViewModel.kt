@@ -29,10 +29,9 @@ class InventoryViewModel @Inject constructor(
                 IngredientStock(
                     ingredientId = item.ingredientId,
                     name = gameData.ingredients.find { it.id == item.ingredientId }?.name ?: item.ingredientId,
-                    quantity = item.quantity,
-                    grade = item.grade
+                    quantity = item.quantity
                 )
-            }.sortedWith(compareBy({ it.name }, { it.grade }))
+            }.sortedBy { it.name }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -42,10 +41,6 @@ class InventoryViewModel @Inject constructor(
 
     val preparedFood: StateFlow<List<PreparedFoodDetail>> = inventory.observePreparedFood()
         .map { preparedMeals(it, gameData.recipes) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    val draughts: StateFlow<List<PreparedFoodDetail>> = inventory.observePreparedFood()
-        .map { preparedDraughts(it, gameData.recipes) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val preparedHohItems: StateFlow<List<PreparedHohItemDetail>> = inventory.observePreparedFood()

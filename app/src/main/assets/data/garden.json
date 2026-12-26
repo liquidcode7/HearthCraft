@@ -2,11 +2,7 @@
   "startingCrop": "taters",
   "mostBeds": 3,
   "stopsToDig": 2,
-  "harvest": 5,
-  "compostPerPot": 1,
-  "crops": [
-    { "grade": "FINE", "plants": 1, "compost": 0, "stops": 2 },
-    { "grade": "SUPERB", "plants": 2, "compost": 3, "stops": 4 },
-    { "grade": "PRISTINE", "plants": 3, "compost": 8, "stops": 8 }
-  ]
+  "plants": 1,
+  "stopsToGrow": 2,
+  "harvest": 5
 }

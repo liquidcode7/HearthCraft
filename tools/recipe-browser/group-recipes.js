@@ -1,7 +1,5 @@
 const TABS = [
-  { tabName: 'Food', isIn: r => r.class === 'food' && !r.plain },
-  { tabName: 'Plain suppers', isIn: r => r.plain === true },
-  { tabName: 'Draughts', isIn: r => r.class === 'draught' },
+  { tabName: 'Food', isIn: r => r.class === 'food' },
   { tabName: 'Houses of Healing', isIn: r => r.class === 'hoh' },
 ];
 

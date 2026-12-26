@@ -1,0 +1,60 @@
+package com.liquidcode7.hearthcraft.data.model
+
+import kotlinx.serialization.Serializable
+import kotlin.math.roundToInt
+import kotlin.random.Random
+
+private const val SURE = 100
+
+/**
+ * How cooking works, from cooking.json. Practice and care add up to one number out of 100, and
+ * that number sets the odds. Together they stop short of 100, which leaves room for a better kitchen.
+ */
+@Serializable
+data class Cooking(
+    val quickMinutes: Int,
+    val carefulMinutes: Int,
+    val practicePerPot: Int,        // quick or careful, a pot teaches the same
+    val mostPractice: Int,
+    val care: Int,                  // what cooking with care adds
+    val odds: List<QualityOdds>     // plainest first. Whatever they don't cover comes out Common
+)
+
+/** The chance of this quality or better: [chanceThere] once the number reaches [from], climbing steadily to [chanceAt100]. */
+@Serializable
+data class QualityOdds(val grade: Grade, val from: Int, val chanceThere: Int, val chanceAt100: Int)
+
+private fun QualityOdds.chanceAt(skill: Int): Int {
+    if (skill < from) return 0
+    val climbed = (skill - from).toFloat() / (SURE - from)
+    return (chanceThere + (chanceAt100 - chanceThere) * climbed).roundToInt()
+}
+
+fun practiceFrom(rules: Cooking, timesCooked: Int): Int = minOf(rules.mostPractice, timesCooked * rules.practicePerPot)
+
+/** The one number behind a pot. */
+fun skill(rules: Cooking, timesCooked: Int, withCare: Boolean): Int =
+    practiceFrom(rules, timesCooked) + if (withCare) rules.care else 0
+
+fun cookTimeMs(rules: Cooking, withCare: Boolean): Long =
+    (if (withCare) rules.carefulMinutes else rules.quickMinutes) * 60_000L
+
+/** The chance of each quality, out of 100. They add up to 100, and anything that can't happen is left out. */
+fun chanceOfEach(rules: Cooking, skill: Int): Map<Grade, Int> {
+    val orBetter = listOf(Grade.COMMON to SURE) + rules.odds.map { it.grade to it.chanceAt(skill) }
+    return orBetter
+        .mapIndexed { i, (grade, chance) -> grade to chance - (orBetter.getOrNull(i + 1)?.second ?: 0) }
+        .filter { (_, chance) -> chance > 0 }
+        .toMap()
+}
+
+fun cookPot(rules: Cooking, skill: Int, random: Random = Random.Default): Grade {
+    val roll = random.nextInt(SURE)
+    return rules.odds.lastOrNull { roll < it.chanceAt(skill) }?.grade ?: Grade.COMMON
+}
+
+/** The best quality a careful cook gets at least half the time. */
+fun usualBest(rules: Cooking, timesCooked: Int): Grade {
+    val skill = skill(rules, timesCooked, withCare = true)
+    return rules.odds.lastOrNull { it.chanceAt(skill) >= SURE / 2 }?.grade ?: Grade.COMMON
+}

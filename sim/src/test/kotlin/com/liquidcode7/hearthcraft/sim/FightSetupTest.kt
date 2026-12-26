@@ -23,7 +23,7 @@ class FightSetupTest {
     @Test
     fun `a dish raises only the person who ate it`() {
         val hungry = party(wolves)
-        val fed = party(wolves.copy(food = mapOf("warden" to Meal("goodmans_stew", Grade.FINE))))
+        val fed = party(wolves.copy(food = mapOf("warden" to Meal("spiced_mutton_roast", Grade.FINE))))
         assertEquals(hungry[0].vitality * 1.4f, fed[0].vitality, 0.001f)   // Fine is 40%
         assertEquals(hungry.drop(1), fed.drop(1))
     }
@@ -44,7 +44,7 @@ class FightSetupTest {
 
     @Test
     fun `better cooking makes a stronger dish`() {
-        fun vitality(grade: Grade) = party(wolves.copy(food = mapOf("warden" to Meal("goodmans_stew", grade))))[0].vitality
+        fun vitality(grade: Grade) = party(wolves.copy(food = mapOf("warden" to Meal("spiced_mutton_roast", grade))))[0].vitality
         assertTrue(vitality(Grade.PRISTINE) > vitality(Grade.FINE))
     }
 
@@ -71,8 +71,8 @@ class FightSetupTest {
         fun problem(setup: FightSetup) = assertThrows(BadSetup::class.java) { prepare(realData, setup) }.message!!
         assertTrue(problem(wolves.copy(fightId = "balrog")).contains("balrog"))
         assertTrue(problem(wolves.copy(food = mapOf("warden" to Meal("lembas", Grade.FINE)))).contains("lembas"))
-        assertTrue(problem(wolves.copy(food = mapOf("burglar" to Meal("goodmans_stew", Grade.FINE)))).contains("burglar"))
-        assertTrue(problem(wolves.copy(food = mapOf("captain" to Meal("goodmans_stew", Grade.FINE)), missing = setOf("captain"))).contains("captain"))
+        assertTrue(problem(wolves.copy(food = mapOf("burglar" to Meal("spiced_mutton_roast", Grade.FINE)))).contains("burglar"))
+        assertTrue(problem(wolves.copy(food = mapOf("captain" to Meal("spiced_mutton_roast", Grade.FINE)), missing = setOf("captain"))).contains("captain"))
         assertTrue(problem(wolves.copy(missing = setOf("burglar"))).contains("burglar"))
         assertTrue(problem(wolves.copy(missing = setOf("warden", "fighter", "keeper", "captain"))).contains("nobody"))
         assertTrue(problem(wolves.copy(level = 0)).contains("level"))

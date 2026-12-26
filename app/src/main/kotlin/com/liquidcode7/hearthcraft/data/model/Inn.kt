@@ -11,11 +11,8 @@ data class Inn(
     val region: String,
     val note: String,
     val gold: List<Int>,        // what a plate pays, from Crude to Pristine
-    val cookXp: Int,            // for each plate served
     val guests: List<String>,   // who might come in hungry for one dish
-    val guestGoldTimes: Int,    // the hungry guest pays this many times the usual
-    val guestCookXp: Int,       // and teaches this much, in place of cookXp
-    val guestPractice: Int      // and adds this much practice, out of 100
+    val guestGoldTimes: Int     // the hungry guest pays this many times the usual
 )
 
 /** Someone at the inn who wants one dish. They wait until they get it. */

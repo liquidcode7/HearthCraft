@@ -15,8 +15,8 @@ private const val FIGHTS = 3000
 class BalanceTest {
     // A dish suited to each person's job. Good everywhere but a Hold, which wants stew.
     private val dishFor = mapOf(
-        "warden" to "goodmans_stew", "fighter" to "hedgerow_hand_pie",
-        "keeper" to "brookcress_bannock", "captain" to "brookcress_bannock"
+        "warden" to "spiced_mutton_roast", "fighter" to "buttered_trout",
+        "keeper" to "mushroom_supper", "captain" to "mushroom_supper"
     )
 
     private fun winRate(fightId: String, level: Int, grade: Grade, potency: Float = 0f, changes: EnemyChanges = EnemyChanges(),
@@ -30,7 +30,7 @@ class BalanceTest {
 
     @Test
     fun `better cooking helps against the neekerbreekers`() =
-        assertNeverDrops("Better cooking", Grade.entries.map { winRate("greycloaks_neekerbreekers", 1, it, dishes = dishFor.mapValues { "goodmans_stew" }) })
+        assertNeverDrops("Better cooking", Grade.entries.map { winRate("greycloaks_neekerbreekers", 1, it, dishes = dishFor.mapValues { "spiced_mutton_roast" }) })
 
     @Test
     fun `better cooking helps against the wolves`() =
@@ -70,14 +70,14 @@ class BalanceTest {
         return runMany(prepare(realData, FightSetup(data.id, data.recLevel, food, warmth = warmForAll)), FIGHTS, seed = 0).winPct
     }
 
-    private val fightsHard = arrayOf("ploughmans_plate", "hedgerow_hand_pie", "brookcress_bannock", "ploughmans_plate")
-    private val aMix = arrayOf("ploughmans_plate", "hedgerow_hand_pie", "goodmans_stew", "brookcress_bannock")
-    private val stewForAll = Array(4) { "goodmans_stew" }
+    private val fightsHard = arrayOf("boar_with_apples", "buttered_trout", "mushroom_supper", "boar_with_apples")
+    private val aMix = arrayOf("boar_with_apples", "buttered_trout", "spiced_mutton_roast", "mushroom_supper")
+    private val stewForAll = Array(4) { "spiced_mutton_roast" }
 
     @Test
     fun `being short-handed never helps, and going without the Captain is nearly always the end`() {
         fun rate(level: Int, missing: String?, grade: Grade = Grade.FINE): Float {
-            val food = dishFor.keys.filter { it != missing }.associateWith { Meal("goodmans_stew", grade) }
+            val food = dishFor.keys.filter { it != missing }.associateWith { Meal("spiced_mutton_roast", grade) }
             val setup = FightSetup("greycloaks_neekerbreekers", level, food, missing = setOfNotNull(missing))
             return runMany(prepare(realData, setup), FIGHTS, seed = 0).winPct
         }
@@ -120,10 +120,10 @@ class BalanceTest {
     @Test
     fun `the wolf-master wants a sturdy Warden, and leaves the others a choice`() {
         // Wes, 25 December 2026: these are guides. A lazy plan can win up to about 45%.
-        val stew = "goodmans_stew"
-        val might = "ploughmans_plate"
-        val agility = "hedgerow_hand_pie"
-        val will = "brookcress_bannock"
+        val stew = "spiced_mutton_roast"
+        val might = "boar_with_apples"
+        val agility = "buttered_trout"
+        val will = "mushroom_supper"
         val captainOnWill = winRate("wolf_master", stew, agility, will, will)
         val captainOnMight = winRate("wolf_master", stew, agility, will, might)
         val keeperOnStew = winRate("wolf_master", stew, agility, stew, will)

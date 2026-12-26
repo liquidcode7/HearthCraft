@@ -7,23 +7,25 @@ import android.net.Uri
 import androidx.room.withTransaction
 import com.liquidcode7.hearthcraft.data.db.BandMemberState
 import com.liquidcode7.hearthcraft.data.db.HearthCraftDatabase
+import com.liquidcode7.hearthcraft.data.db.InventoryItem
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
+import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.model.forecast
 import com.liquidcode7.hearthcraft.data.model.xpToNextCombatLevel
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
-import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.di.DatabaseModule
 import kotlinx.coroutines.runBlocking
 
 // The Wolf-Master opens here, and he was balanced for a company at this level eating Fine food.
 private const val COMPANY_LEVEL = 7
-private const val COOK_LEVEL = 5
 private const val FIGHTER = "ranged"
 
 private const val MEALS_OF_EACH = 20    // several fights' worth, whatever the plan
+private const val STOCK_OF_EACH = 20    // and plenty to cook with
+private const val POTS_COOKED = 20      // some practice, with most of it still to earn
 
 /**
  * Only in HearthCraft Test. Writes the save the first time the app starts, and heals everyone each
@@ -52,18 +54,19 @@ class PlaytestSave : ContentProvider() {
             return@withTransaction
         }
 
-        val dishes = gameData.recipes.filter { it.recipeClass == "food" && !it.plain }.map { it.id }
+        val meals = gameData.recipes.filter { it.recipeClass == FOOD_CLASS }
+        val dishes = meals.map { it.id }
         db.playerStateDao().upsert(PlayerState(
             chosenBandId = company,
             fighterBuild = FIGHTER,
             forecast = forecast(gameData.land).joinToString(","),
-            cookingLevel = COOK_LEVEL,
-            cookingXp = PlayerRepository.totalXpForLevel(COOK_LEVEL, PlayerRepository.Track.COOKING),
-            discoveredRecipeIds = dishes.joinToString(",")
+            discoveredRecipeIds = dishes.joinToString(","),
+            timesCooked = dishes.joinToString(",") { "$it:$POTS_COOKED" }
         ))
         val combatXp = (1 until COMPANY_LEVEL).sumOf { xpToNextCombatLevel(it) }
         members.forEach { db.bandMemberStateDao().upsert(BandMemberState(memberId = it.id, combatXp = combatXp)) }
         dishes.forEach { db.preparedFoodDao().upsert(PreparedFood(it, Grade.FINE.ordinal, MEALS_OF_EACH)) }
+        meals.flatMap { it.ingredients }.forEach { db.inventoryDao().upsert(InventoryItem(it.id, STOCK_OF_EACH)) }
     }
 
     override fun query(uri: Uri, projection: Array<String>?, selection: String?, args: Array<String>?, order: String?): Cursor? = null

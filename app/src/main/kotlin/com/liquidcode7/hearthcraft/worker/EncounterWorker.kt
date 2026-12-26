@@ -17,7 +17,6 @@ import androidx.work.workDataOf
 import com.liquidcode7.hearthcraft.HearthCraftApp
 import com.liquidcode7.hearthcraft.MainActivity
 import com.liquidcode7.hearthcraft.data.model.Encounter
-import com.liquidcode7.hearthcraft.data.model.FIND_GRADE
 import com.liquidcode7.hearthcraft.data.model.FIND_SIZE
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import com.liquidcode7.hearthcraft.data.repository.CombatRepository
@@ -29,7 +28,6 @@ import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
 import com.liquidcode7.hearthcraft.data.repository.isHealingKnown
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
-import com.liquidcode7.hearthcraft.engine.Outcome
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit
@@ -84,7 +82,7 @@ class EncounterWorker @AssistedInject constructor(
         val stage = encounter.stages.firstOrNull()
         // The report lists everyone who went. Someone at home may have recovered since.
         val went = report?.let { parseWounds(it.woundsJson).keys } ?: band.aliveMemberIds(bandId).toSet()
-        val members = band.memberInputsForBand(bandId, emptyMap(), emptyMap(), went, encounter.enemyCategory)
+        val members = band.memberInputsForBand(bandId, emptyMap(), went, encounter.enemyCategory)
         val rerun = if (stage == null || members.isEmpty()) null else EncounterEngine.resolve(
             stage, members,
             seed = report?.encounterId?.hashCode()?.toLong() ?: Random.nextLong(),
@@ -108,7 +106,6 @@ class EncounterWorker @AssistedInject constructor(
                 if (grimoires.isNotEmpty()) {
                     player.discoverGrimoires(grimoires)
                 }
-                player.addCookingXp(PlayerRepository.XP_COOK_WIN)
                 band.grantCombatXp(bandId, xp = 40)
                 recordRewards(bandId, money = money, grimoires = grimoires, xp = 40)
                 "Mission Complete" to "${encounter.name} — your band has returned."
@@ -139,7 +136,7 @@ class EncounterWorker @AssistedInject constructor(
         when {
             report.foundId.isEmpty() -> return
             report.foundCutting -> player.addCutting(report.foundId)
-            else -> inventory.addIngredient(report.foundId, FIND_GRADE.ordinal, FIND_SIZE)
+            else -> inventory.addIngredient(report.foundId, FIND_SIZE)
         }
     }
 

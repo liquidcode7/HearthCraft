@@ -1,72 +1,105 @@
 {
-  "partsOfDay": ["Morning", "Noon", "Evening"],
+  "partsOfDay": [
+    "Morning",
+    "Noon",
+    "Evening"
+  ],
   "minutesPerStop": 10,
-  "haul": 4,
-  "betterChancePerLevel": 0.04,
+  "haul": 3,
   "weathers": [
-    { "id": "after_rain", "name": "After rain", "note": "Everything drips, and the ground is soft." },
-    { "id": "dry_spell", "name": "Dry spell", "note": "Warm stone and dusty lanes." },
-    { "id": "frost", "name": "Frost", "note": "White grass, and little left that's green." }
+    {
+      "id": "after_rain",
+      "name": "After rain",
+      "note": "Everything drips, and the ground is soft."
+    },
+    {
+      "id": "dry_spell",
+      "name": "Dry spell",
+      "note": "Warm stone and dusty lanes."
+    },
+    {
+      "id": "frost",
+      "name": "Frost",
+      "note": "White grass, and little left that's green."
+    }
   ],
   "places": [
     {
       "id": "chetwood",
       "name": "The Chetwood",
       "note": "Old trees and deep mud. Something has been rooting under the oaks.",
-      "ingredientId": "hog",
+      "ingredientIds": [
+        "boar",
+        "mushrooms"
+      ],
       "bestWeather": "after_rain",
       "lines": [
-        "Hogs root under the oaks in the Chetwood, on the side away from the road.",
+        "Boar root under the oaks in the Chetwood, on the side away from the road.",
         "Go after rain. The tracks are fresh, and you can follow them in soft ground.",
-        "Leads a Might dish. Good for a Warden or a Captain who has to hit hard."
+        "Mushrooms come up where the leaves lie deepest. Leave the small ones."
       ]
     },
     {
       "id": "hedgerows",
       "name": "Hedgerows below Bree-hill",
       "note": "Thorns and brambles, thick with birds.",
-      "ingredientId": "hedgerow_berry",
+      "ingredientIds": [
+        "apples",
+        "barley",
+        "caraway"
+      ],
       "bestWeather": "dry_spell",
       "lines": [
-        "The berries grow in the hedgerows below Bree-hill, thickest where the lane bends.",
-        "A dry spell sweetens them. After rain they split and taste of water.",
-        "Leads an Agility dish. Good for a bow, and for staying out of the way of a hit."
+        "Apple trees have gone wild in the hedgerows below Bree-hill, thickest where the lane bends.",
+        "Go in a dry spell. After rain the barley lies flat.",
+        "Caraway grows along the lane. Look for flat white heads, like lace."
       ]
     },
     {
       "id": "streams",
       "name": "Streams near Staddle",
       "note": "Clear, cold water over stones.",
-      "ingredientId": "brookcress",
+      "ingredientIds": [
+        "trout",
+        "wild_leek"
+      ],
       "bestWeather": "after_rain",
       "lines": [
-        "Brookcress grows in the shallows near Staddle, where the water runs quick.",
-        "Best after rain, when the streams are full and the new leaves come up.",
-        "Leads a Will dish. Good for whoever heals."
+        "Trout lie in the shallows near Staddle, where the water runs quick.",
+        "Best after rain, when the streams are full and the fish are feeding.",
+        "Wild leeks grow in the wet ground along the bank."
       ]
     },
     {
       "id": "south_slope",
       "name": "A sheltered south slope",
       "note": "Out of the wind, and warm as a kitchen when the sun is on it.",
-      "ingredientId": "heartflame_pepper",
+      "ingredientIds": [
+        "mutton",
+        "sage",
+        "rosemary"
+      ],
       "bestWeather": "dry_spell",
       "lines": [
-        "A few plants of heartflame pepper grow on the south slope, tight against the warm rock.",
-        "The heat gathers in a dry spell. In the wet they're hardly worth picking.",
-        "A little warms you to the fingers. Nobody has asked for a second bite."
+        "Some sheep have gone wild on the south slope. Nobody claims them.",
+        "Go in a dry spell, when they lie out on the warm rock.",
+        "Sage and rosemary grow between the stones. Rub a leaf to tell which."
       ]
     },
     {
       "id": "old_camps",
       "name": "Old camps on the East Road",
       "note": "Cold fire-rings and trodden grass. Rangers slept here once.",
-      "ingredientId": "athelas",
+      "ingredientIds": [
+        "athelas",
+        "thyme"
+      ],
       "bestWeather": "frost",
       "lines": [
         "Athelas grows in the old camps beside the East Road, where the Men of the West once stopped.",
         "Look in a frost, when little else is green and it can't hide.",
-        "Two of it with honey make a poultice. It isn't for eating."
+        "Thyme has crept over the old fire-rings.",
+        "Two of athelas with honey make a poultice. It isn't for eating."
       ]
     }
   ]

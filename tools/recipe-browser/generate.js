@@ -16,7 +16,7 @@ const { renderHtml } = require('./render-html');
 const DEFAULT_DATA_DIR = path.join(__dirname, '..', '..', 'app', 'src', 'main', 'assets', 'data');
 const DEFAULT_OUTPUT_PATH = path.join(__dirname, 'recipe-browser.html');
 
-const RECIPE_COLUMNS = ['Name', 'Made from', 'Effect', 'Description', 'Hint'];
+const RECIPE_COLUMNS = ['Name', 'Made from', 'Effect', 'Description'];
 const INGREDIENT_COLUMNS = ['Name', 'Region', 'Kind', 'Recipe Count'];
 
 function recipeRow(recipe, byId) {
@@ -25,7 +25,6 @@ function recipeRow(recipe, byId) {
     formatIngredientList(recipe, byId),
     formatEffect(recipe),
     recipe.description,
-    recipe.hint || '',
   ];
 }
 

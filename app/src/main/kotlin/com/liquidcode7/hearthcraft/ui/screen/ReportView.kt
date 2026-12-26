@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -16,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.data.db.CombatReport
-import com.liquidcode7.hearthcraft.data.model.FIND_GRADE
 import com.liquidcode7.hearthcraft.data.model.FIND_SIZE
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Relic
@@ -130,7 +128,7 @@ private fun foughtLine(report: CombatReport): String = listOfNotNull(
 internal fun foundLine(report: CombatReport, ingredientName: (String) -> String): String {
     val name = ingredientName(report.foundId)
     return if (report.foundCutting) "They brought you a $name cutting. You can grow it at home now."
-    else "They found $FIND_SIZE ${FIND_GRADE.displayName} $name on the way home."
+    else "They found $FIND_SIZE $name on the way home."
 }
 
 /** What the Captain gave the others, and what losing him cost. Null when he wasn't there. */

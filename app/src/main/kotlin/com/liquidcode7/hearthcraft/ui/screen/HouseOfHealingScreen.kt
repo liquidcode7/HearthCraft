@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.HohViewModel
@@ -143,7 +142,6 @@ fun HouseOfHealingScreen(
                     lines = lines,
                     ingredientName = hohViewModel::ingredientName,
                     onSelect = { hohViewModel.selectRecipe(recipe) },
-                    onGradeChosen = hohViewModel::chooseGrade,
                     onCraft = { hohViewModel.startCrafting() }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -159,7 +157,6 @@ private fun HohRecipeCard(
     lines: List<PotLine>,
     ingredientName: (String) -> String,
     onSelect: () -> Unit,
-    onGradeChosen: (String, Grade) -> Unit,
     onCraft: () -> Unit
 ) {
     Entry(onClick = onSelect) {
@@ -173,7 +170,7 @@ private fun HohRecipeCard(
             if (isSelected) {
                 Spacer(modifier = Modifier.height(8.dp))
                 lines.forEach { line ->
-                    PotLineRow(line, ingredientName(line.id), onGrade = { onGradeChosen(line.id, it) })
+                    PotLineRow(line, ingredientName(line.id))
                 }
                 recipe.staple?.let {
                     Text("${ingredientName(it)}, always in stock", style = MaterialTheme.typography.labelSmall)

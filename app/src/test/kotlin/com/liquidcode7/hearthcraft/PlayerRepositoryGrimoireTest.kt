@@ -96,7 +96,6 @@ class FakePlayerStateDao : PlayerStateDao {
     }
 
     override suspend fun addMoney(amount: Int) { state = state?.let { it.copy(money = it.money + amount) } }
-    override suspend fun addCookingXp(xp: Int) { state = state?.let { it.copy(cookingXp = it.cookingXp + xp) } }
 
     // Stubs for methods not under test.
     override suspend fun addGatheringXp(xp: Int) {}

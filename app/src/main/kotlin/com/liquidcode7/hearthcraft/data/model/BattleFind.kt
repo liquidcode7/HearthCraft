@@ -5,9 +5,8 @@ import kotlin.random.Random
 /** The one thing a band might bring home from a win: a few of an ingredient, or a cutting to grow it from. */
 data class BattleFind(val ingredientId: String, val isCutting: Boolean)
 
-/** Enough athelas for one poultice, and good enough to be glad of. */
+/** Enough athelas for one poultice. */
 const val FIND_SIZE = 2
-val FIND_GRADE = Grade.SUPERB
 
 /** What could turn up after this fight. A cutting of something the player can already grow never does. */
 fun possibleFinds(encounter: Encounter, alreadyGrown: Set<String>): List<BattleFind> =

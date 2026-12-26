@@ -10,7 +10,7 @@ import org.junit.Test
 /** The chances behind the words on the mission screen, using the real fights and dishes. */
 class OddsTest {
     private val roles = listOf("warden", "fighter", "keeper", "captain")
-    private val fightsHard = listOf("ploughmans_plate", "hedgerow_hand_pie", "brookcress_bannock", "ploughmans_plate")
+    private val fightsHard = listOf("boar_with_apples", "buttered_trout", "mushroom_supper", "boar_with_apples")
 
     private fun ready(fight: String, dishes: List<String>, warm: Boolean = true) = findFight(realData, "greycloaks_$fight").let {
         prepare(realData, FightSetup(it.id, it.recLevel, roles.zip(dishes).associate { (role, dish) -> role to Meal(dish, Grade.FINE) },
@@ -26,7 +26,7 @@ class OddsTest {
 
     @Test
     fun `the best plan it finds is as good as the plans we know are right`() {
-        assertTrue(best("neekerbreekers") >= now("neekerbreekers", List(4) { "goodmans_stew" }) - 0.05f)
+        assertTrue(best("neekerbreekers") >= now("neekerbreekers", List(4) { "spiced_mutton_roast" }) - 0.05f)
         for (fight in listOf("wolves", "wolf_master", "barrow_wight")) {
             assertTrue(fight, best(fight) >= now(fight, fightsHard) - 0.05f)
         }

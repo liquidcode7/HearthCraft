@@ -127,7 +127,6 @@ fun MissionsScreen(
                 lines = listOfNotNull(
                     chargeLine,
                     coldReport(report, fought?.stage?.cold ?: 0) { id -> members.find { it.memberId == id }?.name ?: id },
-                    fought?.coldClue?.takeIf { it.isNotEmpty() && !fought.knowsWarmth && report.coldIds.isNotEmpty() },
                     darkHourLine(report, bandViewModel::inspirationName)
                 ),
                 ingredientName = bandViewModel::ingredientName,
@@ -151,9 +150,7 @@ private fun ChooseMission(
 ) {
     val selected by bandViewModel.selectedEncounter.collectAsState()
     val memberFood by bandViewModel.memberFood.collectAsState()
-    val memberDraughts by bandViewModel.memberDraughts.collectAsState()
     val preparedFood by inventoryViewModel.preparedFood.collectAsState()
-    val draughts by inventoryViewModel.draughts.collectAsState()
     val chance by bandViewModel.chance.collectAsState()
     val readiness by bandViewModel.readiness.collectAsState()
 
@@ -165,16 +162,6 @@ private fun ChooseMission(
             isHolding = memberFood[id] != null,
             onSelect = { bandViewModel.assignFoodToMember(id, it); feeding = null },
             onDismiss = { feeding = null }
-        )
-    }
-    var warming by remember { mutableStateOf<String?>(null) }
-    warming?.let { id ->
-        ProvisionPickerDialog(
-            title = "Choose a draught",
-            options = platesLeftFor(id, draughts, memberDraughts),
-            isHolding = memberDraughts[id] != null,
-            onSelect = { bandViewModel.assignDraughtToMember(id, it); warming = null },
-            onDismiss = { warming = null }
         )
     }
 
@@ -190,8 +177,6 @@ private fun ChooseMission(
             }
 
             Column(modifier = Modifier.padding(horizontal = SCREEN_EDGE, vertical = 16.dp)) {
-                // Offered for every fight, never just the cold one: which fight needs a draught is for the player to work out.
-                val offersDraughts = selected != null && (draughts.isNotEmpty() || memberDraughts.values.any { it != null })
                 members.filter { it.isAlive }.forEach { member ->
                     val id = member.memberId
                     Row(modifier = Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -203,7 +188,6 @@ private fun ChooseMission(
                                 return@Column
                             }
                             Provision(memberFood[id], prompt = "Choose a meal", promptColor = Brass, onClick = { feeding = id })
-                            if (offersDraughts) Provision(memberDraughts[id], prompt = "Add a draught", promptColor = Sage, onClick = { warming = id })
                         }
                     }
                 }

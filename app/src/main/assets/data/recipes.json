@@ -1,122 +1,103 @@
 [
   {
-    "id": "ploughmans_plate",
-    "name": "Ploughman's Plate",
-    "unknownName": "A pork dish",
+    "id": "boar_with_apples",
+    "name": "Boar with Apples",
     "class": "food",
-    "method": "cook",
-    "lead": "hog",
-    "staple": "butter",
-    "boosts": ["mig"],
+    "boosts": [
+      "mig"
+    ],
     "statCap": 7,
-    "description": "Thick roast pork with berry sauce, buttered taters and cress.",
-    "hint": "It wants something rich melted over it."
-  },
-  {
-    "id": "hedgerow_hand_pie",
-    "name": "Hedgerow Hand Pie",
-    "unknownName": "A berry dish",
-    "class": "food",
-    "method": "cook",
-    "lead": "hedgerow_berry",
-    "staple": "flour",
-    "boosts": ["agi"],
-    "statCap": 7,
-    "description": "A crust full of dark berries, with a little pork, tater and cress.",
-    "hint": "It wants a crust around it."
-  },
-  {
-    "id": "goodmans_stew",
-    "name": "Goodman's Stew",
-    "unknownName": "A tater dish",
-    "class": "food",
-    "method": "cook",
-    "lead": "taters",
-    "staple": "onion",
-    "boosts": ["vit"],
-    "statCap": 7,
-    "description": "Thick tater stew with pork, cress and sharp berries.",
-    "hint": "It wants something frying at the bottom of the pot first.",
+    "ingredients": [
+      {
+        "id": "boar",
+        "qty": 1
+      },
+      {
+        "id": "apples",
+        "qty": 1
+      },
+      {
+        "id": "sage",
+        "qty": 1
+      }
+    ],
+    "description": "Boar roasted slow over apples and sage, until the fat runs into the fruit.",
     "knownAtStart": true
   },
   {
-    "id": "brookcress_bannock",
-    "name": "Brookcress Bannock",
-    "unknownName": "A brookcress dish",
+    "id": "buttered_trout",
+    "name": "Buttered Trout",
     "class": "food",
-    "method": "cook",
-    "lead": "brookcress",
-    "staple": "flour",
-    "boosts": ["wil"],
+    "boosts": [
+      "agi"
+    ],
     "statCap": 7,
-    "description": "Green-flecked griddle bread stuffed with pork and tater, with berry jam.",
-    "hint": "It wants something to hold it together on the griddle."
+    "ingredients": [
+      {
+        "id": "trout",
+        "qty": 1
+      },
+      {
+        "id": "wild_leek",
+        "qty": 1
+      },
+      {
+        "id": "rosemary",
+        "qty": 1
+      }
+    ],
+    "description": "Trout fried in butter with wild leeks and rosemary. The skin should crackle.",
+    "knownAtStart": true
   },
   {
-    "id": "plain_pork_supper",
-    "name": "Plain Pork Supper",
+    "id": "spiced_mutton_roast",
+    "name": "Spiced Mutton Roast",
     "class": "food",
-    "method": "cook",
-    "lead": "hog",
-    "plain": true,
-    "boosts": ["mig"],
+    "boosts": [
+      "vit"
+    ],
     "statCap": 7,
-    "description": "Pork, and what was to hand. It fills a plate."
+    "ingredients": [
+      {
+        "id": "mutton",
+        "qty": 1
+      },
+      {
+        "id": "taters",
+        "qty": 1
+      },
+      {
+        "id": "caraway",
+        "qty": 1
+      }
+    ],
+    "description": "Mutton rubbed with caraway, and taters done in the dripping.",
+    "knownAtStart": true
   },
   {
-    "id": "plain_berry_supper",
-    "name": "Plain Berry Supper",
+    "id": "mushroom_supper",
+    "name": "Mushroom Supper",
     "class": "food",
-    "method": "cook",
-    "lead": "hedgerow_berry",
-    "plain": true,
-    "boosts": ["agi"],
+    "boosts": [
+      "wil"
+    ],
     "statCap": 7,
-    "description": "Stewed berries, and what was to hand. It fills a plate."
-  },
-  {
-    "id": "plain_tater_supper",
-    "name": "Plain Tater Supper",
-    "class": "food",
-    "method": "cook",
-    "lead": "taters",
-    "plain": true,
-    "boosts": ["vit"],
-    "statCap": 7,
-    "description": "Boiled taters, and what was to hand. It fills a plate."
-  },
-  {
-    "id": "plain_cress_supper",
-    "name": "Plain Cress Supper",
-    "class": "food",
-    "method": "cook",
-    "lead": "brookcress",
-    "plain": true,
-    "boosts": ["wil"],
-    "statCap": 7,
-    "description": "Wilted cress, and what was to hand. It fills a plate."
-  },
-  {
-    "id": "warmth_draught",
-    "name": "Warmth Draught",
-    "unknownName": "A pepper draught",
-    "class": "draught",
-    "method": "brew",
-    "lead": "heartflame_pepper",
-    "staple": "honey",
-    "hazardEffect": "cold",
-    "description": "Heartflame pepper steeped in honey, thick and red. It burns going down, and goes on burning.",
-    "hint": "It wants something sweet to take the edge off."
-  },
-  {
-    "id": "plain_pepper_brew",
-    "name": "Plain Pepper Brew",
-    "class": "draught",
-    "method": "brew",
-    "lead": "heartflame_pepper",
-    "plain": true,
-    "hazardEffect": "cold",
-    "description": "Hot pepper in hot water, and what was to hand. Hard to swallow."
+    "ingredients": [
+      {
+        "id": "mushrooms",
+        "qty": 1
+      },
+      {
+        "id": "barley",
+        "qty": 1
+      },
+      {
+        "id": "thyme",
+        "qty": 1
+      }
+    ],
+    "description": "Mushrooms and barley cooked thick with thyme. Best straight from the pan.",
+    "knownAtStart": true
   },
   {
     "id": "athelas_poultice",

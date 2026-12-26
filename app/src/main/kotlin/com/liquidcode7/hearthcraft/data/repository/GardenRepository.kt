@@ -3,7 +3,6 @@ package com.liquidcode7.hearthcraft.data.repository
 import com.liquidcode7.hearthcraft.data.db.GardenBed
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.db.dao.GardenBedDao
-import com.liquidcode7.hearthcraft.data.model.Crop
 import com.liquidcode7.hearthcraft.data.model.Garden
 import com.liquidcode7.hearthcraft.data.model.Stop
 import com.liquidcode7.hearthcraft.data.model.plantsNeeded
@@ -24,35 +23,33 @@ class GardenRepository @Inject constructor(
 
     /** A new game begins with one bed, already planted. */
     suspend fun plantFirstBed(garden: Garden) {
-        val crop = garden.crops.first()
-        dao.upsert(GardenBed(id = 0, garden.startingCrop, crop.grade.ordinal, readyAt = crop.stops))
+        dao.upsert(GardenBed(id = 0, garden.startingCrop, readyAt = garden.stopsToGrow))
     }
 
-    /** Plants an empty bed, using the worst plants first. Does nothing if the player can't pay for it. */
-    suspend fun plant(garden: Garden, bedId: Int, ingredientId: String, crop: Crop): Boolean = transactions.run {
+    /** Plants an empty bed. Does nothing if there isn't enough to plant. */
+    suspend fun plant(garden: Garden, bedId: Int, ingredientId: String): Boolean = transactions.run {
         val state = player.get() ?: return@run false
         val bed = dao.get(bedId) ?: return@run false
         val owned = inventory.ingredientQty(ingredientId)
-        val plants = plantsNeeded(garden, ingredientId, crop, owned)
-        if (bed.ingredientId != null || owned < plants || state.compost < crop.compost) return@run false
+        val plants = plantsNeeded(garden, ingredientId, owned)
+        if (bed.ingredientId != null || owned < plants) return@run false
         inventory.removeIngredient(ingredientId, plants)
-        player.addCompost(-crop.compost)
-        dao.upsert(GardenBed(bedId, ingredientId, crop.grade.ordinal, state.stopsWalked + stopsUnderway() + crop.stops))
+        dao.upsert(GardenBed(bedId, ingredientId, state.stopsWalked + stopsUnderway() + garden.stopsToGrow))
         true
     }
 
     /**
      * Brings in a ripe bed and returns what was growing there, or null if it isn't ready.
-     * With [plantAgain], the same crop goes straight back in if the player can pay for it.
+     * With [plantAgain], the same crop goes straight back in.
      */
     suspend fun harvest(garden: Garden, bedId: Int, plantAgain: Boolean = false): GardenBed? = transactions.run {
         val state = player.get() ?: return@run null
         val bed = dao.get(bedId) ?: return@run null
         val ingredientId = bed.ingredientId ?: return@run null
         if (state.stopsWalked < bed.readyAt) return@run null
-        inventory.addIngredient(ingredientId, bed.grade, garden.harvest)
+        inventory.addIngredient(ingredientId, garden.harvest)
         dao.upsert(GardenBed(bedId))
-        if (plantAgain) plant(garden, bedId, ingredientId, garden.crops.first { it.grade.ordinal == bed.grade })
+        if (plantAgain) plant(garden, bedId, ingredientId)
         bed
     }
 

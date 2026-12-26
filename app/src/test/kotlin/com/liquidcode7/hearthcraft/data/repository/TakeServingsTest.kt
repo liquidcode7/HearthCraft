@@ -7,7 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private const val STEW = "goodmans_stew"
+private const val STEW = "spiced_mutton_roast"
 private const val CRUDE = 0
 private const val PRISTINE = 4
 
