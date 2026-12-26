@@ -7,6 +7,8 @@ import com.liquidcode7.hearthcraft.data.db.dao.BandMemberStateDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohSessionDao
 import com.liquidcode7.hearthcraft.worker.HohWorker
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -40,6 +42,11 @@ class HohRepository @Inject constructor(
         3 to floatArrayOf(1.00f, 0.65f, 0.40f, 0.310f, 0.20f),
         4 to floatArrayOf(1.00f, 0.60f, 0.35f, 0.280f, 0.18f)
     )
+
+    /** The kinds of wound already treated, by member. */
+    fun observeTreated(): Flow<Map<String, Set<String>>> = hohSessionDao.observeAll().map { sessions ->
+        sessions.associate { it.memberId to it.treatedTypes.split(",").filter(String::isNotBlank).toSet() }
+    }
 
     suspend fun applyPreparedItem(
         memberId: String,

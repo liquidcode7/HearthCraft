@@ -1,7 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -20,7 +19,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -48,13 +46,13 @@ private const val SHORT_ALPHA = 0.55f   // dim enough to skip past, clear enough
 /** The book of dishes. Tapping one slides its panel up over the list. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun KitchenScreen(onViewPantry: () -> Unit, viewModel: KitchenViewModel = hiltViewModel()) {
+fun CookTab(viewModel: KitchenViewModel = hiltViewModel()) {
     val session0 by viewModel.session0.collectAsState()
     val session1 by viewModel.session1.collectAsState()
     val pot by viewModel.pot.collectAsState()
     val camp by viewModel.camp.collectAsState()
 
-    KitchenBookPage(viewModel, camp, session0, session1, onViewPantry)
+    KitchenBookPage(viewModel, camp, session0, session1)
     pot?.let {
         ModalBottomSheet(
             onDismissRequest = viewModel::close,
@@ -67,15 +65,10 @@ fun KitchenScreen(onViewPantry: () -> Unit, viewModel: KitchenViewModel = hiltVi
 }
 
 @Composable
-private fun KitchenBookPage(viewModel: KitchenViewModel, camp: CampDetail, session0: CookingSession?, session1: CookingSession?, onViewPantry: () -> Unit) {
+private fun KitchenBookPage(viewModel: KitchenViewModel, camp: CampDetail, session0: CookingSession?, session1: CookingSession?) {
     val book by viewModel.book.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = SCREEN_EDGE, vertical = 12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.weight(1f)) { ScreenTitle("Kitchen") }
-            OutlinedButton(onClick = onViewPantry) { Text("Pantry") }
-        }
-        Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Fire("Fire 1", session0, viewModel::dishName, Modifier.weight(1f))
             if (camp.hasSecondFire) Fire("Fire 2", session1, viewModel::dishName, Modifier.weight(1f))

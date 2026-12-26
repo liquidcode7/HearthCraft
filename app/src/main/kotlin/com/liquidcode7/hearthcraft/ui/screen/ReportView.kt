@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import com.liquidcode7.hearthcraft.data.model.GuideEntry
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -37,6 +38,7 @@ internal fun ReportView(
     ingredientName: (String) -> String,
     grimoireName: (String) -> String,
     relic: Relic?,              // what they won, if anything
+    guide: List<GuideEntry>,    // how fights work, behind the "?"
     onWatchAgain: (() -> Unit)?,
     onDismiss: () -> Unit
 ) {
@@ -56,7 +58,10 @@ internal fun ReportView(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Column {
-                Text(result, style = MaterialTheme.typography.displaySmall, color = resultColor)
+                Row {
+                    Text(result, style = MaterialTheme.typography.displaySmall, color = resultColor, modifier = Modifier.weight(1f))
+                    HelpButton("Fights", guide)
+                }
                 Text(report.encounterName, style = MaterialTheme.typography.titleMedium)
                 Text(foughtLine(report), style = MaterialTheme.typography.bodySmall, color = Sage)
             }

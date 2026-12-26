@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
 import com.liquidcode7.hearthcraft.data.model.Chance
 import com.liquidcode7.hearthcraft.data.model.Encounter
+import com.liquidcode7.hearthcraft.data.model.GuideEntry
 import com.liquidcode7.hearthcraft.data.model.InspirationInfo
 import com.liquidcode7.hearthcraft.data.model.inspirationName
 import com.liquidcode7.hearthcraft.data.model.inspirationsOf
@@ -107,6 +108,8 @@ class BandViewModel @Inject constructor(
 
     fun inspirationName(id: String): String =
         inspirationName(gameData.inspirations, id, members.value.find { it.role.lowercase() == "fighter" }?.fighterBuild ?: "ranged")
+
+    val fightGuide: List<GuideEntry> = gameData.fightGuide
 
     fun ingredientName(id: String): String = gameData.ingredients.find { it.id == id }?.name ?: id
     /** What the player has won from hidden bosses. */

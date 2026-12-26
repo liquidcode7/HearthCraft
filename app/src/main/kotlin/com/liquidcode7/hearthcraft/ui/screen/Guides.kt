@@ -1,0 +1,73 @@
+package com.liquidcode7.hearthcraft.ui.screen
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.liquidcode7.hearthcraft.data.model.GuideEntry
+import com.liquidcode7.hearthcraft.ui.theme.Brass
+
+// What the Journal used to explain, now behind a "?" where it's needed. Fights have theirs in fight_guide.json.
+
+internal val STATS_GUIDE = listOf(
+    GuideEntry("Might", "Every hit hurts a little less. The Warden, the Captain and a melee Fighter strike harder with it."),
+    GuideEntry("Agility", "A chance to avoid a hit completely. A ranged Fighter strikes harder with it."),
+    GuideEntry("Vitality", "More health. The surest way to last longer, and the only one that helps against a steady drain."),
+    GuideEntry("Will", "The Keeper's magic and healing, and the Captain's Light and healing hands. Others get little from it for now."),
+    GuideEntry("Fate", "How often someone goes on a streak: a few seconds where everything they do is half again as strong. No food raises it."),
+    GuideEntry("The Captain's presence", "While he stands, the others hit harder. His Might makes it stronger. It stops the moment he falls.")
+)
+
+internal val FOOD_GUIDE = listOf(
+    GuideEntry("Meals", "A meal raises one of the eater's stats by a percentage, so it does most for someone already strong in it."),
+    GuideEntry("Quality", "Better cooking gives a bigger percentage: 35% for Common, 40% for Fine, 47% for Superb, 55% for Pristine."),
+    GuideEntry("Practice", "Every pot of a dish makes the next one likelier to come out well. Each dish has its own practice."),
+    GuideEntry("Cooking with care", "It takes longer and gives better odds. It teaches no more than cooking quickly."),
+    GuideEntry("Bree-land food", "Only the first 7 points of a stat count. A band that outgrows Bree-land needs food from further off."),
+    GuideEntry("Dark Hours", "When someone can't get back up and a second person is close to it, one of the company may do something extraordinary. The better they ate, the likelier it is.")
+)
+
+/** A round "?" that opens a short explanation. */
+@Composable
+fun HelpButton(title: String, entries: List<GuideEntry>) {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    OutlinedButton(
+        onClick = { isOpen = true },
+        modifier = Modifier.size(44.dp).semantics { contentDescription = "$title, explained" },
+        shape = CircleShape, border = BorderStroke(1.dp, Brass), contentPadding = PaddingValues(0.dp)
+    ) { Text("?", style = MaterialTheme.typography.labelLarge, color = Brass) }
+
+    if (isOpen) AlertDialog(
+        onDismissRequest = { isOpen = false },
+        title = { Text(title) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                entries.forEach { entry ->
+                    Column {
+                        Text(entry.name, style = MaterialTheme.typography.labelMedium, color = Brass)
+                        Text(entry.text, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { isOpen = false }) { Text("Close") } }
+    )
+}

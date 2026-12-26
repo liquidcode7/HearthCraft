@@ -12,7 +12,7 @@ class FightGuideTest {
     private fun read(file: String) = javaClass.classLoader!!.getResourceAsStream("data/$file")!!.bufferedReader().readText()
 
     @Test
-    fun `every entry in the Journal has a name and a description`() {
+    fun `every entry in the guide has a name and a description`() {
         val guide: List<GuideEntry> = json.decodeFromString(read("fight_guide.json"))
         assertTrue(guide.isNotEmpty())
         assertTrue(guide.all { it.name.isNotBlank() && it.text.isNotBlank() })

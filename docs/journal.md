@@ -7,13 +7,13 @@
 
 ## Current Status — 26 December 2026
 
-**Phase:** Wes's "what to build next" page, 25 December 2026 (`design/what-to-build-next.md`). It wins over the design doc and the roadmap where they disagree. Steps 1 to 3, fights, cooking and finding food, are built and waiting for Wes to play them. Then step 4, the Lone-lands. GUI work is happening at the same time on the branch `gui-work`, in `../HearthCraft-side`.
+**Phase:** Wes's "what to build next" page, 25 December 2026 (`design/what-to-build-next.md`). It wins over the design doc and the roadmap where they disagree. Steps 1 to 3, fights, cooking and finding food, are built and waiting for Wes to play them. Then step 4, the Lone-lands. The new menus from the branch `gui-work` are merged in.
 **What the app does today:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Cooking a dish builds practice in that dish, which improves its odds of Fine, Superb and Pristine. Cooking with care takes longer and improves them more. There is no cooking level, no draughts, and ingredients have no quality. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. You plan a day of three stops. Each one gathers something you pick from a place you know, or explores a direction. New places are always in the same spots, and the field book has a map. Going for a plant gives a clipping by the third trip, and a garden bed grows it for good. Gold buys a second fire, garden beds and a proper kitchen. Somewhere beautiful gives the company new strength for one fight. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals until he's too weary. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. The database is at version 38, and old saves are wiped.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. The gathering level does nothing yet. Wes is working out what it should do. Ingredients still pile up late in Bree-land.
 **Waiting on Wes:** playing steps 1 to 3, what the gathering level does, the beautiful place's name, line and picture, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.3.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.4.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -50,6 +50,14 @@
 **Found while testing:** the test app had no first garden bed, so more couldn't be bought. Fixed.
 
 **Checked:** the full build and its 327 tests, and a day out, the garden and the camp on the virtual phone.
+
+### The new menus, merged from `gui-work`
+
+**Built in a separate session:** a bottom bar with Home in the middle, tabs inside Gather, Kitchen and Company, the company around the hearth on Home, and panels that slide up. The Journal screen is gone, and its explanations are behind a "?" where they're needed.
+
+**Joined by hand:** four screens clashed with step 3. They use the new layout, with step 3's bed buying, map, camp, hidden second fire and new-strength line added.
+
+**Checked:** the full build and its 334 tests, every tab and the start of a Wolf-Master fight on the virtual phone, and 0.4 installing over 0.3 with a pot still cooking. The new-strength line wasn't seen in the new mission panel.
 
 ---
 
