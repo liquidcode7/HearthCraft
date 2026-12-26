@@ -293,24 +293,24 @@ private fun OpenFight(fight: EncounterDetail, chance: Chance?, hasNewStrength: B
         modifier = Modifier.fillMaxWidth().background(color.copy(alpha = 0.22f)).padding(horizontal = SCREEN_EDGE, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(fight.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-            HelpButton("Fights", guide)
-        }
+        Text(fight.name, style = MaterialTheme.typography.headlineSmall)
+        Text(fight.story, style = MaterialTheme.typography.bodyMedium)
         Text(fight.flavorLine, style = MaterialTheme.typography.bodyMedium)
-        Text(goalLine(fight.stage), style = MaterialTheme.typography.bodySmall, color = Sage)
+        Column(modifier = Modifier.padding(vertical = 6.dp)) {
+            fightFacts(fight).forEach { (name, value) ->
+                Row {
+                    Text(name, style = MaterialTheme.typography.bodyMedium, color = Sage, modifier = Modifier.weight(1f))
+                    Text(value, style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+        Text(goalLine(fight.stage), style = MaterialTheme.typography.bodyMedium)
         if (hasNewStrength) Text("The beauty of Middle-earth is still with them.\n$NEW_STRENGTH", style = MaterialTheme.typography.bodySmall, color = Brass)
-        Text(statsLine(fight), style = MaterialTheme.typography.bodySmall)
         fight.findLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         fight.relicLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        BattleGuideButton(guide)
     }
 }
-
-private fun statsLine(fight: EncounterDetail): String = listOfNotNull(
-    "Level ${fight.recLevel}",
-    "${readable(fight.stage.resolve.toFloat())} health".takeIf { fight.stage.objective != FightType.HOLD },
-    "${fight.rewardMoneyMin * fight.rewardMultiplier} to ${fight.rewardMoneyMax * fight.rewardMultiplier} gold"
-).joinToString(", ")
 
 /** A button for one thing someone is taking. It says what to do until something is chosen, then shows it. */
 @Composable

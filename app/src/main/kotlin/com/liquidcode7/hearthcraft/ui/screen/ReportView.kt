@@ -60,7 +60,7 @@ internal fun ReportView(
             Column {
                 Row {
                     Text(result, style = MaterialTheme.typography.displaySmall, color = resultColor, modifier = Modifier.weight(1f))
-                    HelpButton("Fights", guide)
+                    BattleGuideButton(guide)
                 }
                 Text(report.encounterName, style = MaterialTheme.typography.titleMedium)
                 Text(foughtLine(report), style = MaterialTheme.typography.bodySmall, color = Sage)

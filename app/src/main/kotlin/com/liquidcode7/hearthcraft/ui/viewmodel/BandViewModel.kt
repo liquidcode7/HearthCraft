@@ -181,6 +181,7 @@ class BandViewModel @Inject constructor(
                 name                 = enc.name,
                 difficulty           = enc.difficulty,
                 recLevel             = enc.recLevel,
+                story                = enc.flavorIntro,
                 flavorLine           = enc.flavorLine,
                 rewardMoneyMin       = enc.rewardMoneyMin,
                 rewardMoneyMax       = enc.rewardMoneyMax,

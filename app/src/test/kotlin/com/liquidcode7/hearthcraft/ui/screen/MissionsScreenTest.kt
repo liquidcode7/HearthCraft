@@ -3,8 +3,10 @@ package com.liquidcode7.hearthcraft.ui.screen
 import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Stage
+import com.liquidcode7.hearthcraft.data.model.MapPoint
 import com.liquidcode7.hearthcraft.engine.FIGHT_SPEED
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
+import com.liquidcode7.hearthcraft.ui.viewmodel.EncounterDetail
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -38,13 +40,27 @@ class MissionsScreenTest {
 
     @Test
     fun `the player is told how each type is won`() {
-        assertEquals("Hold: be standing when 5m 0s is up. It can't be beaten.", goalLine(stage(FightType.HOLD)))
-        assertEquals("Fend off: hurt it enough within 5m 0s and it gives up. It hits very hard until then.", goalLine(stage(FightType.FEND_OFF)))
-        assertEquals("Defeat: bring it down before it overwhelms you.", goalLine(stage(FightType.DEFEAT)))
+        assertEquals("Still be standing when the time is up. They can't be beaten.", goalLine(stage(FightType.HOLD)))
+        assertEquals("Hurt it enough before the time is up and it gives up. It hits very hard until then.", goalLine(stage(FightType.FEND_OFF)))
+        assertEquals("Bring it down before it overwhelms you.", goalLine(stage(FightType.DEFEAT)))
         assertEquals(
-            "Defeat: bring it down before it overwhelms you. It gets more dangerous the longer it lasts.",
+            "Bring it down before it overwhelms you. It gets more dangerous the longer it lasts.",
             goalLine(stage(FightType.DEFEAT, growth = 10f))
         )
+    }
+
+    private fun fight(type: FightType) = EncounterDetail(
+        encounterId = "e", name = "", difficulty = "", recLevel = 3, story = "", flavorLine = "", rewardMoneyMin = 5, rewardMoneyMax = 8, rewardMultiplier = 1,
+        findLine = null, relicLine = null, stage = stage(type).copy(resolve = 96_000), enemyCategory = null, chargeLine = "", overrunLine = "", isUnlocked = true, at = MapPoint(0f, 0f)
+    )
+
+    @Test
+    fun `the player is told the type, length and health of every fight`() {
+        assertEquals(
+            listOf("Type" to "Fend off", "Length" to "5m 0s at most", "Enemy health" to "96,000", "Level" to "3", "Reward" to "5 to 8 gold"),
+            fightFacts(fight(FightType.FEND_OFF))
+        )
+        assertEquals(listOf("Hold", "5m 0s", "Can't be beaten"), fightFacts(fight(FightType.HOLD)).take(3).map { it.second })
     }
 
     private fun member(name: String, role: String, wounds: String = "healthy") =

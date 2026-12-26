@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.23.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.24.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -273,6 +273,18 @@
 **Fate, being thought about:** Wes likes streaks and wants one to make another likelier, without skewing the numbers. Tried in a copy, not built. One hit at 5 times the damage, half as often as now, and 8 times as likely again for the next 20 seconds: 40, 51 and 33% wins, against 41, 46 and 32% now. About 45% of them lead to another, and a run of five comes about once every two fights.
 
 **Words for Wes to approve:** "+50% inspiration chance in their next fight", and "They are inspired."
+
+### Missions explain themselves. Version 0.24
+
+**Decided by Wes:** a mission has to say why they're going, what type of fight it is, how long it is and how much health the enemy has, and there should be a battle guide.
+
+**Built:** each fight's story was already in `encounters.json` and never shown. Now it is, with the facts in a short list. The "?" is a "Battle guide" button, and the guide starts with Defeat, Hold, Fend off and Dark Hours, which it never explained before.
+
+**Tests:** the wording of how each type is won changed, because the type and length have their own lines now. New ones check the facts, that the guide covers every type, and that every fight has a story.
+
+**Stories that need Wes:** the Neekerbreekers' says "Clear them out", but they can't be beaten. The Wolves' doesn't say why the company is at Andrath.
+
+**Checked:** the full build and its 376 tests. On the virtual phone: all three missions and the guide.
 
 ---
 

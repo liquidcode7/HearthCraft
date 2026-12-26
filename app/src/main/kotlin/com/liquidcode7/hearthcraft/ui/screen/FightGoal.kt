@@ -3,13 +3,34 @@ package com.liquidcode7.hearthcraft.ui.screen
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.engine.watchingMs
+import com.liquidcode7.hearthcraft.ui.viewmodel.EncounterDetail
 
-/** What kind of fight it is and how to win it, for reading before choosing the food. */
+/** What the player calls this kind of fight. The battle guide explains each one. */
+internal fun typeName(type: FightType): String = when (type) {
+    FightType.DEFEAT -> "Defeat"
+    FightType.HOLD -> "Hold"
+    FightType.FEND_OFF -> "Fend off"
+}
+
+/** How to win it, for reading before choosing the food. */
 internal fun goalLine(stage: Stage): String = when (stage.objective) {
-    FightType.DEFEAT -> "Defeat: bring it down before it overwhelms you." +
+    FightType.DEFEAT -> "Bring it down before it overwhelms you." +
         if (stage.growthPctPerMin > 0f) " It gets more dangerous the longer it lasts." else ""
-    FightType.HOLD -> "Hold: be standing when ${minutesAndSeconds(stage.durationSec)} is up. It can't be beaten."
-    FightType.FEND_OFF -> "Fend off: hurt it enough within ${minutesAndSeconds(stage.durationSec)} and it gives up. It hits very hard until then."
+    FightType.HOLD -> "Still be standing when the time is up. They can't be beaten."
+    FightType.FEND_OFF -> "Hurt it enough before the time is up and it gives up. It hits very hard until then."
+}
+
+/** The plain facts of a fight, one to a line. */
+internal fun fightFacts(fight: EncounterDetail): List<Pair<String, String>> {
+    val time = minutesAndSeconds(fight.stage.durationSec)
+    val isHold = fight.stage.objective == FightType.HOLD
+    return listOf(
+        "Type" to typeName(fight.stage.objective),
+        "Length" to if (isHold) time else "$time at most",
+        "Enemy health" to if (isHold) "Can't be beaten" else readable(fight.stage.resolve.toFloat()),
+        "Level" to "${fight.recLevel}",
+        "Reward" to "${fight.rewardMoneyMin * fight.rewardMultiplier} to ${fight.rewardMoneyMax * fight.rewardMultiplier} gold"
+    )
 }
 
 // Counted in the time the player watches, not the fight's own seconds.

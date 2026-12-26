@@ -1,4 +1,12 @@
 [
+  { "name": "Defeat",
+    "text": "Bring the enemy's health down to nothing before it wears the company out." },
+  { "name": "Hold",
+    "text": "The enemy can't be beaten. Last until the time is up and you've won." },
+  { "name": "Fend off",
+    "text": "The enemy gives up once it's been hurt enough. It hits very hard until then, and you have to do it before the time is up." },
+  { "name": "Dark Hours and inspiration",
+    "text": "When someone can't get back up and a second person is close to it, one of the company may be inspired to do something extraordinary. The better they ate, the likelier it is." },
   { "name": "Charges",
     "text": "Some enemies rush everyone at the same moment, once in a fight. Anyone might still dodge it." },
   { "name": "Growing danger",

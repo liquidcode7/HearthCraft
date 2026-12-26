@@ -18,7 +18,7 @@ class MissionSpotsTest {
     private val fights = json.decodeFromString<List<Encounter>>(read("encounters")).filterNot { it.parked }
 
     private fun detail(fight: Encounter, bandLevel: Int) = EncounterDetail(
-        encounterId = fight.id, name = fight.name, difficulty = fight.difficulty, recLevel = fight.recLevel, flavorLine = fight.flavorLine,
+        encounterId = fight.id, name = fight.name, difficulty = fight.difficulty, recLevel = fight.recLevel, story = "", flavorLine = fight.flavorLine,
         rewardMoneyMin = 0, rewardMoneyMax = 0, rewardMultiplier = 1, findLine = null, relicLine = null, stage = fight.stages.first(),
         enemyCategory = null, chargeLine = "", overrunLine = "", isUnlocked = fight.isOpenTo(bandLevel), at = MapPoint(fight.x, fight.y)
     )

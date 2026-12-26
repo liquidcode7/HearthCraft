@@ -54,9 +54,21 @@ fun HelpButton(title: String, entries: List<GuideEntry>) {
         modifier = Modifier.size(44.dp).semantics { contentDescription = "$title, explained" },
         shape = CircleShape, border = BorderStroke(1.dp, Brass), contentPadding = PaddingValues(0.dp)
     ) { Text("?", style = MaterialTheme.typography.labelLarge, color = Brass) }
+    if (isOpen) GuideDialog(title, entries, onClose = { isOpen = false })
+}
 
-    if (isOpen) AlertDialog(
-        onDismissRequest = { isOpen = false },
+/** The way into the battle guide. It has its name on it, because fights take more explaining than a stat does. */
+@Composable
+fun BattleGuideButton(entries: List<GuideEntry>) {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    OutlinedButton(onClick = { isOpen = true }, border = BorderStroke(1.dp, Brass)) { Text("Battle guide", color = Brass) }
+    if (isOpen) GuideDialog("Battle guide", entries, onClose = { isOpen = false })
+}
+
+@Composable
+private fun GuideDialog(title: String, entries: List<GuideEntry>, onClose: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
         title = { Text(title) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -68,6 +80,6 @@ fun HelpButton(title: String, entries: List<GuideEntry>) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { isOpen = false }) { Text("Close") } }
+        confirmButton = { TextButton(onClick = onClose) { Text("Close") } }
     )
 }

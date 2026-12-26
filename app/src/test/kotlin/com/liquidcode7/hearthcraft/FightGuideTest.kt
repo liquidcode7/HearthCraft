@@ -1,7 +1,9 @@
 package com.liquidcode7.hearthcraft
 
 import com.liquidcode7.hearthcraft.data.model.Encounter
+import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.GuideEntry
+import com.liquidcode7.hearthcraft.ui.screen.typeName
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,6 +18,18 @@ class FightGuideTest {
         val guide: List<GuideEntry> = json.decodeFromString(read("fight_guide.json"))
         assertTrue(guide.isNotEmpty())
         assertTrue(guide.all { it.name.isNotBlank() && it.text.isNotBlank() })
+    }
+
+    @Test
+    fun `the guide explains every type of fight`() {
+        val guide: List<GuideEntry> = json.decodeFromString(read("fight_guide.json"))
+        FightType.entries.forEach { type -> assertTrue("$type", guide.any { it.name == typeName(type) }) }
+    }
+
+    @Test
+    fun `every fight says why they have to go`() {
+        val fights: List<Encounter> = json.decodeFromString(read("encounters.json"))
+        assertTrue(fights.all { it.flavorIntro.isNotBlank() })
     }
 
     @Test

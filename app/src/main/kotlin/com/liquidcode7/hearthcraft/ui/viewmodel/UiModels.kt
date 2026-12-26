@@ -114,6 +114,7 @@ data class EncounterDetail(
     val name: String,
     val difficulty: String,
     val recLevel: Int,
+    val story: String,      // why they have to go
     val flavorLine: String,
     val rewardMoneyMin: Int,
     val rewardMoneyMax: Int,
