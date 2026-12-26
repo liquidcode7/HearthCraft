@@ -19,8 +19,13 @@ data class Land(
     val places: List<Place>,
     val directions: List<Direction>,
     val sights: List<Sight>,
-    val closed: List<ClosedPlace>
+    val closed: List<ClosedPlace>,
+    val bree: MapPoint              // home, where every day out starts and ends
 )
+
+/** Somewhere on the map, as shares of its width and height. */
+@Serializable
+data class MapPoint(val x: Float, val y: Float)
 
 /** A way to explore. Its finds always come in the same order, one a trip, and never by luck. */
 @Serializable

@@ -72,12 +72,15 @@ fun mapSpots(land: Land, explored: Map<String, Int>, pages: Map<String, FieldNot
             isWanted = wanted in place.ingredientIds
         )
     }
-    val mist = land.directions.filter { hasMore(it, explored) }.map { way ->
+    return places + mistySpots(land, explored, isLost) + sightsSeen(land, explored).map(::SightSpot) + land.closed.map(::ClosedSpot)
+}
+
+/** Every way that still has something to find. */
+fun mistySpots(land: Land, explored: Map<String, Int>, isLost: Boolean): List<MistySpot> =
+    land.directions.filter { hasMore(it, explored) }.map { way ->
         val trips = explored[way.id] ?: 0
         MistySpot(way, tripsLeft = way.finds.size - trips, isPartway = trips > 0, isWanted = isLost)
     }
-    return places + mist + sightsSeen(land, explored).map(::SightSpot) + land.closed.map(::ClosedSpot)
-}
 
 /** What a trip brings home, before luck decides which surprises. */
 data class HaulDetail(val wanted: Int, val surprises: Int)

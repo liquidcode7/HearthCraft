@@ -44,7 +44,6 @@ import com.liquidcode7.hearthcraft.BuildConfig
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
 import com.liquidcode7.hearthcraft.ui.theme.DoorLine
-import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
@@ -61,6 +60,8 @@ private const val AWAY_ALPHA = 0.45f
 fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit, bandViewModel: BandViewModel = hiltViewModel()) {
     val running by viewModel.running.collectAsState()
     val status by viewModel.status.collectAsState()
+    val route by viewModel.route.collectAsState()
+    val mist by viewModel.mist.collectAsState()
     val members by bandViewModel.members.collectAsState()
     val main = running.firstOrNull()
 
@@ -72,7 +73,6 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit, bandViewModel:
             when (main?.place) {
                 null           -> "The hearth is quiet"
                 Place.MISSIONS -> "The band is away"
-                Place.MAP      -> "Out in the wild"
                 else           -> "Something is on the fire"
             }
         )
@@ -83,7 +83,7 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit, bandViewModel:
                 pair.forEach { AlsoRunning(it, Modifier.weight(1f), onClick = { onGoTo(it.place) }) }
             }
         }
-        if (status.isHaulWaiting) SmallButton("Gathering", "Back", Modifier.fillMaxWidth(), onClick = { onGoTo(Place.MAP) })
+        DayCard(route, viewModel.bree, mist, onOpenMap = { onGoTo(Place.MAP) })
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             BigButton(Icons.Filled.SportsBar, Place.PONY, status.pony, onGoTo, Modifier.weight(1f))
             BigButton(Icons.Filled.Yard, Place.GARDEN, status.garden, onGoTo, Modifier.weight(1f))
@@ -158,7 +158,6 @@ private fun BigButton(icon: ImageVector, place: Place, notice: Notice, onGoTo: (
 
 private fun colorOf(running: Running): Color = when (running.place) {
     Place.MISSIONS -> Danger
-    Place.MAP      -> Good
     else           -> Brass
 }
 

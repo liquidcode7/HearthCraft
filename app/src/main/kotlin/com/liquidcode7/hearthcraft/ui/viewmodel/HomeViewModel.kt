@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.db.EncounterSession
+import com.liquidcode7.hearthcraft.data.model.MapPoint
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
+import com.liquidcode7.hearthcraft.data.model.countsFrom
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import com.liquidcode7.hearthcraft.data.repository.CombatRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
@@ -49,19 +51,29 @@ class HomeViewModel @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     private val report: Flow<CombatReport?> = bandId.flatMapLatest { if (it.isEmpty()) flowOf(null) else combat.observe(it) }
 
-    /** Everything with a timer, the most important first. */
+    /** Everything with a timer but the day out, the most important first. */
     val running: StateFlow<List<Running>> = combine(
-        fight, sessions.observeCookingSlot(0), sessions.observeCookingSlot(1), sessions.observeGathering(), sessions.observeHohCookingSession()
-    ) { fight, fire1, fire2, outing, remedy ->
+        fight, sessions.observeCookingSlot(0), sessions.observeCookingSlot(1), sessions.observeHohCookingSession()
+    ) { fight, fire1, fire2, remedy ->
         inOrder(listOfNotNull(
             fight?.let { Running("Fighting", fightName(it.encounterId), it.startedAtMs, it.durationMs, Place.MISSIONS) },
             fire1?.let { onTheFire("Fire 1", it) },
             fire2?.let { onTheFire("Fire 2", it) },
-            // Once they're home it isn't running any more. Home says they're back instead.
-            outing?.takeIf { it.pendingResultJson == null }?.let { Running("Gathering", "Out gathering", it.startedAtMs, it.durationMs, Place.MAP) },
             remedy?.let { Running("Healing", dishName(it.recipeId), it.startedAtMs, it.durationMs, Place.HEALING) }
         ))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val bree: MapPoint = gameData.land.bree
+
+    /** The day out, or null while the player is home. */
+    val route: StateFlow<DayRoute?> = sessions.observeGathering()
+        .map { outing -> outing?.let { dayRoute(gameData.land, it) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val mist: StateFlow<List<MistySpot>> = player.observe()
+        .map { mistySpots(gameData.land, countsFrom(it?.explored.orEmpty()), isLost = false) }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private fun onTheFire(fire: String, pot: CookingSession) = Running(fire, dishName(pot.recipeId), pot.startedAtMs, pot.durationMs, Place.COOK)
     private fun dishName(id: String): String = gameData.recipes.find { it.id == id }?.name ?: id

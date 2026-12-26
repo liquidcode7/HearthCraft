@@ -70,16 +70,16 @@ private val PUFFS = listOf(
     Triple(-0.04f, -0.09f, 0.15f), Triple(0.07f, -0.07f, 0.14f), Triple(0f, 0.09f, 0.15f)
 )
 
-/** Bree-land, with everything on it that can be tapped. The mist is drawn over the picture, so finding a place uncovers it. */
+/** The picture of Bree-land. The mist is drawn over it, so finding a place uncovers it. */
 @Composable
-fun BreeMap(spots: List<MapSpot>, onOpen: (MapSpot) -> Unit) {
+internal fun MapPicture(mist: List<MistySpot>, modifier: Modifier = Modifier, onTop: @Composable () -> Unit) {
     val picture = ImageBitmap.imageResource(R.drawable.bree_map)
-    Box(modifier = Modifier.fillMaxWidth().aspectRatio(picture.width.toFloat() / picture.height).clip(RoundedCornerShape(8.dp))) {
+    Box(modifier = modifier.fillMaxWidth().aspectRatio(picture.width.toFloat() / picture.height).clip(RoundedCornerShape(8.dp))) {
         Image(picture, contentDescription = "Map of Bree-land", contentScale = ContentScale.FillBounds, filterQuality = FilterQuality.None, modifier = Modifier.fillMaxSize())
         Canvas(Modifier.fillMaxSize()) {
             val frame = FRAME * size.width
             clipRect(frame, frame, size.width - frame, size.height - frame) {
-                spots.filterIsInstance<MistySpot>().forEach { spot ->
+                mist.forEach { spot ->
                     val thick = if (spot.isPartway) THIN_MIST else 1f
                     PUFFS.forEach { (dx, dy, reach) ->
                         val center = Offset((spot.x + dx) * size.width, spot.y * size.height + dy * size.width)
@@ -90,6 +90,14 @@ fun BreeMap(spots: List<MapSpot>, onOpen: (MapSpot) -> Unit) {
                 }
             }
         }
+        onTop()
+    }
+}
+
+/** The map, with everything on it that can be tapped. */
+@Composable
+fun BreeMap(spots: List<MapSpot>, onOpen: (MapSpot) -> Unit) {
+    MapPicture(spots.filterIsInstance<MistySpot>()) {
         // Each mark is centered on its place, then nudged in if it would hang over the edge.
         Layout(modifier = Modifier.fillMaxSize(), content = { spots.forEach { Mark(it, onOpen) } }) { marks, constraints ->
             val placed = marks.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }

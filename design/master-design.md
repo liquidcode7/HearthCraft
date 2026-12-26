@@ -708,6 +708,7 @@ Wes approved this on 25 December 2026. It's Bag End's round green door at dusk, 
 
 - Deep green, milk-white words and one brass color. Brass marks what you can press and what's running. The phone's own colors and light mode don't change it.
 - Circles are for people and for anything with a timer.
+- **Home shows cooking and gathering at once (Wes, 26 December 2026).** The ring is for a fight, or else the fire. Under it, a card has a small map of the day out: where the player is, where they're going next, and how long until they get there. The first third or so of each stop is drawn as walking. That's only for show, and doesn't change how long the day takes.
 - Things you can tap look like buttons.
 - **The meters are the star of a fight.** The company's damage a second is the biggest number. Under it, one bar for each person, ranked, with their total, damage a second and share. The bars change places as the lead changes. Healing has its own.
 - Each person keeps one color everywhere.
