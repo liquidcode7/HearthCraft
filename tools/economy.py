@@ -107,7 +107,7 @@ def win_chance(fight, company, plates):
 
 def cook(rng, times, care, kitchen):
     """The same sums as Cooking.kt."""
-    skill = min(COOKING["mostPractice"], times * COOKING["practicePerPot"]) + (COOKING["care"] if care else 0) + (COOKING["kitchen"] if kitchen else 0)
+    skill = min(COOKING["mostPractice"], times * COOKING["mostPractice"] // COOKING["potsToMaster"]) + (COOKING["care"] if care else 0) + (COOKING["kitchen"] if kitchen else 0)
     roll, quality = rng.randrange(100), COMMON
     for odds in COOKING["odds"]:
         if skill < odds["from"]:
@@ -120,7 +120,7 @@ def cook(rng, times, care, kitchen):
 
 def cook_minutes(times, care, speedups):
     first, mastered = (COOKING["carefulMinutes"], COOKING["carefulMinutesMastered"]) if care else (COOKING["quickMinutes"], COOKING["quickMinutesMastered"])
-    practice = min(COOKING["mostPractice"], times * COOKING["practicePerPot"])
+    practice = min(COOKING["mostPractice"], times * COOKING["mostPractice"] // COOKING["potsToMaster"])
     return first - (first - mastered) * practice // COOKING["mostPractice"] if "cooking" in speedups else first
 
 
@@ -142,6 +142,7 @@ def play(rng, habit, care, speedups):
     outing, fight = None, None              # (haul, when they're home) and (won, gold, name, when it ends)
     fit_at = 0
     fight_xp = fights = gold = looks = 0
+    boss_chance = superb_by_boss = 0       # the first time they face him
     eaten = [0] * 5
     reached = {}
 
@@ -256,6 +257,9 @@ def play(rng, habit, care, speedups):
             prize = rng.randint(pick["rewardMoneyMin"], pick["rewardMoneyMax"]) * pick["rewardMultiplier"]
             fight = (rng.random() < win_chance(pick["id"], company, plates), prize, pick["id"], now + FIGHT_MINUTES)
             fights += 1
+            if pick["id"] == "greycloaks_wolf_master" and not boss_chance:
+                boss_chance = 100 * win_chance(pick["id"], company, plates)
+                superb_by_boss = 100 * (eaten[SUPERB] + eaten[PRISTINE]) / sum(eaten)
             if pick["id"] == "greycloaks_wolf_master" and win_chance(pick["id"], company, plates) >= RELIABLE:
                 reached.setdefault("boss reliable", now)
 
@@ -268,7 +272,7 @@ def play(rng, habit, care, speedups):
             "all places": len(known & set(PLACES)) == len(PLACES),
             "level 7": level(fight_xp) >= 7,
             "level 10": level(fight_xp) >= 10,
-            "all mastered": min(pots.values()) * COOKING["practicePerPot"] >= COOKING["mostPractice"],
+            "all mastered": min(pots.values()) >= COOKING["potsToMaster"],
         }.items():
             if is_done:
                 reached.setdefault(name, now)
@@ -281,11 +285,11 @@ def play(rng, habit, care, speedups):
 
     days = {name: (when - began) / DAY for name, when in reached.items()}
     return {**{m: LONGEST / DAY for m in MILESTONES}, **days, "looks": looks, "pots": sum(pots.values()), "fights": fights, "gold": gold,
-            "raw left": sum(stock.values()), "pristine %": 100 * eaten[PRISTINE] / max(sum(eaten), 1)}
+            "raw left": sum(stock.values()), "1st boss %": boss_chance, "superb+ %": superb_by_boss, "pristine %": 100 * eaten[PRISTINE] / max(sum(eaten), 1)}
 
 
 MILESTONES = ("all places", "level 7", "boss beaten", "boss reliable", "level 10", "kitchen", "all mastered", "DONE")
-COUNTS = ("looks", "pots", "fights", "gold", "raw left", "pristine %")
+COUNTS = ("looks", "pots", "fights", "gold", "raw left", "1st boss %", "superb+ %", "pristine %")
 ALL_SPEEDUPS = ("cooking", "gathering", "garden")
 
 

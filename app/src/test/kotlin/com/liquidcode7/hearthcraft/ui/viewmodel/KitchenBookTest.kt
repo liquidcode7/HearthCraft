@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import com.liquidcode7.hearthcraft.data.db.InventoryItem
+import com.liquidcode7.hearthcraft.data.model.practiceFrom
 import com.liquidcode7.hearthcraft.data.model.Cooking
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.RecipeIngredient
@@ -35,7 +36,7 @@ class KitchenBookTest {
     @Test
     fun `each dish has its own practice`() {
         val entries = book(setOf("trout", "roast"), pots = mapOf("trout" to 4)).associate { it.dish.id to it.practice }
-        assertEquals(mapOf("trout" to rules.practicePerPot * 4, "roast" to 0), entries)
+        assertEquals(mapOf("trout" to practiceFrom(rules, timesCooked = 4), "roast" to 0), entries)
     }
 
     @Test

@@ -412,7 +412,7 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 ### Practice and care
 
 - **One number, out of 100:** practice, plus care, plus a proper kitchen.
-- Each pot adds 1 practice, up to 60. Care adds 20, and the kitchen adds 20.
+- 40 pots of a dish give all its practice, which is worth 60 (Wes, 26 December 2026). It was 60 pots, and Bree-land took too long. Care adds 20, and the kitchen adds 20.
 - Quick takes 5 minutes and careful takes 15. **The more you make a dish, the faster you cook it (Wes, 26 December 2026):** with all its practice, 3 and 9.
 - The dish shows the number, what it's made of, and the chance of each quality:
 
@@ -420,10 +420,10 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 |---|---|---|---|---|
 | 0: first ever pot, quick | 60% | 40% | | |
 | 20: first ever pot, careful | 48% | 52% | | |
-| 40: 20 pots in, careful | 36% | 44% | 20% | |
-| 60: 60 pots in, quick | 24% | 36% | 30% | 10% |
-| 80: 60 pots in, careful | 12% | 28% | 30% | 30% |
-| 100: 60 pots in, careful, in a proper kitchen | | 20% | 30% | 50% |
+| 40: about 13 pots in, careful | 36% | 44% | 20% | |
+| 60: 40 pots in, quick | 24% | 36% | 30% | 10% |
+| 80: 40 pots in, careful | 12% | 28% | 30% | 30% |
+| 100: 40 pots in, careful, in a proper kitchen | | 20% | 30% | 50% |
 
 - Nothing comes out Crude. A bad pot is Common.
 - The quality is settled when the pot goes on, so closing the app can't roll it again. The practice is counted when the pot is done.

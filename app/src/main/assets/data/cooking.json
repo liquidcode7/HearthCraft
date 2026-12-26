@@ -3,7 +3,7 @@
   "carefulMinutes": 15,
   "quickMinutesMastered": 3,
   "carefulMinutesMastered": 9,
-  "practicePerPot": 1,
+  "potsToMaster": 40,
   "mostPractice": 60,
   "care": 20,
   "kitchen": 20,

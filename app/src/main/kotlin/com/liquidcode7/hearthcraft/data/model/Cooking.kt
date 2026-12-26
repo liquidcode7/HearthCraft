@@ -16,7 +16,7 @@ data class Cooking(
     val carefulMinutes: Int,
     val quickMinutesMastered: Int,      // once a dish has all its practice
     val carefulMinutesMastered: Int,
-    val practicePerPot: Int,        // quick or careful, a pot teaches the same
+    val potsToMaster: Int,          // quick or careful, a pot teaches the same
     val mostPractice: Int,
     val care: Int,                  // what cooking with care adds
     val kitchen: Int,               // what a proper kitchen adds
@@ -33,7 +33,7 @@ private fun QualityOdds.chanceAt(skill: Int): Int {
     return (chanceThere + (chanceAt100 - chanceThere) * climbed).roundToInt()
 }
 
-fun practiceFrom(rules: Cooking, timesCooked: Int): Int = minOf(rules.mostPractice, timesCooked * rules.practicePerPot)
+fun practiceFrom(rules: Cooking, timesCooked: Int): Int = minOf(rules.mostPractice, timesCooked * rules.mostPractice / rules.potsToMaster)
 
 /** The one number behind a pot. */
 fun skill(rules: Cooking, timesCooked: Int, withCare: Boolean, hasKitchen: Boolean): Int =

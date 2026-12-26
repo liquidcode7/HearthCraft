@@ -9,11 +9,11 @@
 
 **Phase:** Wes's "what to build next" page, 25 December 2026 (`design/what-to-build-next.md`). It wins over the design doc and the roadmap where they disagree. Steps 1 to 3, fights, cooking and finding food, are built and waiting for Wes to play them. Then step 4, the Lone-lands. The new menus from the branch `gui-work` are merged in. The Houses of Healing are on hold (Wes, 26 December).
 **What the app does today:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Cooking a dish builds practice in that dish, which improves its odds of Fine, Superb and Pristine. Cooking with care takes longer and improves them more. There is no cooking level, no draughts, and ingredients have no quality. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. Bree-land is a map you tap. Known places show what grows there and let you gather. Unknown ones are a "?" in the mist to explore. You fill a morning, noon and evening from the map, with different places or the same one. New places are always in the same spots. Anything you can't do yet says what's missing, with a button to go and get it. The garden starts bare. Days out have a rare chance of a clipping, which goes up with the gathering level. The player plants them, and each bed has a 30-minute timer. Harvesting empties the bed, and replanting is free. Gold buys a second fire, garden beds and a proper kitchen. Somewhere beautiful gives the company new strength for one fight. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals until he's too weary. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. Meals can be picked on the Company tab, which shows what each one does for that person. The pick is saved until they leave. The database is at version 39. Saves from 38 are kept, and older ones are wiped.
-**Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A pot can get stuck on the fire at 0:00 if the phone loses power at the wrong moment (seen once on the virtual phone, cause not proven). Finishing Bree-land takes about 25 days at five short sittings a day, and Wes wants 1 to 2 weeks.
+**Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A pot can get stuck on the fire at 0:00 if the phone loses power at the wrong moment (seen once on the virtual phone, cause not proven). Finishing Bree-land takes about 17 days at five short sittings a day and 10 days at ten. Wes wants 1 to 2 weeks. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Waiting on Wes:** playing steps 1 to 3, the beautiful place's name, line and picture, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.18.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.19.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -191,6 +191,36 @@
 **Words for Wes to approve:** "A trip here takes 7 minutes. One more trip and it'll be quicker.", "You know every shortcut.", "Last time: Taters. Anything else will grow faster.", and the new halves of the Garden and Practice explanations.
 
 **Checked:** the full build and its 371 tests. On the virtual phone, a 0.17 save updated with everything kept and a day out still running. A day at a place with 19 trips took 21 minutes instead of 30, sage after taters took 20 minutes, and boar at 60 pots took 3 and 9.
+
+### 40 pots to master a dish, and what Fate really does. Version 0.19
+
+**Decided by Wes:** 40 pots of a dish give all its practice, down from 60. The practice is still worth 60 points, so the odds at the top are the same. Saves count the pots already cooked, so everyone's practice goes up.
+
+**Days until Bree-land is done, from `tools/economy.py`:**
+
+| Habit | 60 pots | 40 pots |
+|---|---|---|
+| 3 sittings of 10 minutes a day | 41 | 29 |
+| 5 sittings of 10 minutes | 25 | 17 |
+| 10 sittings of 5 minutes | 14 | 10 |
+| 2 hours each evening | 13 | 9 |
+
+- The Wolf-Master isn't any easier when he opens: the first try is about 53% either way. By then 12% of plates have been Superb or better, up from 8%.
+- About a third less is left over at the end.
+
+**Fate, measured.** 10,000 fights each, with a good plan and Fine food:
+
+| | Without Fate | As it is | Everyone +1 Fate | Everyone +1 of another stat |
+|---|---|---|---|---|
+| Neekerbreekers | 66% | 68% | 67% | 75% to 100% |
+| Wolves | 69% | 74% | 75% | 92% to 99% |
+| Wolf-Master | 77% | 82% | 82% | 92% to 95% |
+
+- Each person is on a streak about 3% of the time.
+- **Why it's so weak:** the streak numbers were picked in July for Fate of 6 to 13. Fate is 2 to 4 now, and they were never raised to match.
+- Fate used to do two more things: slip a blow, and make inspirations likelier. Agility and food quality do those now.
+
+**Checked:** the full build and its 371 tests. On the virtual phone, 20 pots of trout went from 30 practice to 45.
 
 ---
 

@@ -19,12 +19,14 @@ class CookingTest {
     private val rules: Cooking = Json.decodeFromString(
         javaClass.classLoader!!.getResourceAsStream("data/cooking.json")!!.bufferedReader().readText()
     )
-    private val potsToMaster = rules.mostPractice / rules.practicePerPot
+    private val potsToMaster = rules.potsToMaster
 
     @Test
     fun `practice grows with every pot, and stops at the most there is`() {
         assertEquals(0, practiceFrom(rules, timesCooked = 0))
-        assertEquals(rules.practicePerPot * 3, practiceFrom(rules, timesCooked = 3))
+        assertTrue((0..potsToMaster).zipWithNext().all { (now, next) -> practiceFrom(rules, next) > practiceFrom(rules, now) })
+        assertEquals(rules.mostPractice / 2, practiceFrom(rules, timesCooked = potsToMaster / 2))
+        assertEquals(rules.mostPractice, practiceFrom(rules, timesCooked = potsToMaster))
         assertEquals(rules.mostPractice, practiceFrom(rules, timesCooked = potsToMaster + 50))
     }
 
