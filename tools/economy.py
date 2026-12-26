@@ -84,8 +84,8 @@ def play(rng, stops_a_visit, most_pots, care):
     wanted, waiting = rng.choice(list(DISHES)), True
     known, explored = set(LAND["startingPlaces"]), dict.fromkeys((d["id"] for d in LAND["directions"]), 0)
     clippings, trips = set(), {}
-    beds = [[GARDEN["startingCrop"], GARDEN["stopsToGrow"]]]    # what's growing, and when it's ready
-    fires, kitchen, walked = 1, False, 0
+    beds = [None]               # what's growing in each
+    fires, kitchen = 1, False
     fight_xp = fights = gold = resting = 0
     eaten = [0] * 5
     reached = {}
@@ -97,6 +97,8 @@ def play(rng, stops_a_visit, most_pots, care):
         return stock.get(item, 0)
 
     for visit in range(1, LONGEST + 1):
+        if visit > 1:
+            clippings.add(LAND["firstSeed"])
         # The first visit cooks from what the player starts with.
         for stop in range(stops_a_visit if visit > 1 else 0):
             ways = [d for d in LAND["directions"] if explored[d["id"]] < len(d["finds"])]
@@ -105,6 +107,9 @@ def play(rng, stops_a_visit, most_pots, care):
                 known.add(way["finds"][explored[way["id"]]])
                 explored[way["id"]] += 1
                 haul = rng.choices(way["brings"], k=LAND["haul"])
+                new = [i for i in haul if i in GROWS and i not in clippings]
+                if new and rng.randrange(LAND["clippingOneIn"]) == 0:
+                    clippings.add(rng.choice(new))
             else:
                 choices = [(i, p) for p in PLACES.values() if p["id"] in known for i in p["ingredientIds"] if any(i in d for d in DISHES.values())]
                 target, place = min(choices, key=lambda c: (have(c[0]), rng.random()))
@@ -117,18 +122,17 @@ def play(rng, stops_a_visit, most_pots, care):
                     clippings.add(target)
             for item in haul:
                 stock[item] = have(item) + 1
-            walked += 1
-        for bed in beds:
-            if bed[0] is None and clippings:
-                bed[:] = [min(clippings - {b[0] for b in beds} or clippings, key=have), walked + GARDEN["stopsToGrow"]]
-            elif bed[0] and walked >= bed[1]:
-                stock[bed[0]] = have(bed[0]) + GARDEN["harvest"]
-                bed[1] = walked + GARDEN["stopsToGrow"]
+        # A bed is ready every visit, because it takes less time than anyone waits between visits.
+        for i, crop in enumerate(beds):
+            if crop:
+                stock[crop] = have(crop) + GARDEN["harvest"]
+            elif clippings:
+                beds[i] = LAND["firstSeed"] if i == 0 else min(clippings - set(beds) or clippings, key=have)
         if fires == 1 and gold >= CAMP["secondFire"]:
             gold, fires, reached["second fire"] = gold - CAMP["secondFire"], 2, visit
         if fires == 2 and len(beds) <= len(GARDEN["bedPrices"]) and gold >= GARDEN["bedPrices"][len(beds) - 1]:
             gold -= GARDEN["bedPrices"][len(beds) - 1]
-            beds.append([None, 0])
+            beds.append(None)
             reached["all beds"] = visit
         if len(beds) > len(GARDEN["bedPrices"]) and not kitchen and gold >= CAMP["kitchen"]:
             gold, kitchen, reached["kitchen"] = gold - CAMP["kitchen"], True, visit

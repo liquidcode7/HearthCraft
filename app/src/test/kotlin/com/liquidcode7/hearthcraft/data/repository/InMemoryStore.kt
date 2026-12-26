@@ -141,7 +141,7 @@ class InMemoryStore {
     val sessions = SessionRepository(
         gatheringDao, cookingDao, encounterDao, notUsedHere(), hohCookingDao, transactions
     )
-    fun garden(player: PlayerRepository) = GardenRepository(bedDao, inventory, player, sessions, transactions)
+    fun garden(player: PlayerRepository) = GardenRepository(bedDao, inventory, player, transactions)
 }
 
 /** A DAO the test never touches. Calling anything on it fails the test. */

@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -17,17 +18,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.liquidcode7.hearthcraft.ui.theme.Good
+import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BedDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.GardenDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.PlantDetail
 
-/** The beds at home. They grow by the time the player spends outdoors, not by the clock. */
+/** The beds at home. The player chooses what goes in, and the clock does the rest. */
 @Composable
 fun GardenTab(
     garden: GardenDetail?,
-    minutesPerStop: Int,
     onPlant: (bedId: Int, ingredientId: String) -> Unit,
     onHarvest: (bedId: Int) -> Unit,
     onBuyBed: () -> Unit,
@@ -44,15 +47,16 @@ fun GardenTab(
     }
 
     ScrollingColumn {
-        SmallNote("The garden grows while you're out. A bed gives ${garden.harvest} for every ${garden.stopsToGrow * minutesPerStop} minutes you spend outdoors, for good.")
+        Text("Seeds and clippings", style = MaterialTheme.typography.titleSmall)
+        SmallNote(garden.toGrow.joinToString(", ") { it.name }.ifEmpty { "None yet." })
         garden.beds.forEach { bed ->
-            BedCard(bed, minutesPerStop, canChange = garden.toGrow.any { it.ingredientId != bed.cropId }, onPlant = { plantingBed = bed }, onHarvest = { onHarvest(bed.id) }, onGather = onGather)
+            BedCard(bed, garden.minutesToGrow, canChange = garden.toGrow.any { it.ingredientId != bed.cropId }, onPlant = { plantingBed = bed }, onHarvest = { onHarvest(bed.id) }, onGather = onGather)
         }
         garden.bedPrice?.let { price ->
             SmallNote("You have ${garden.gold} gold.")
             Button(onClick = onBuyBed, enabled = garden.gold >= price, modifier = Modifier.fillMaxWidth()) { Text("New bed: $price gold") }
         }
-        SmallNote("Go for a plant a few times and you'll bring back a clipping. One is all you need to grow it.")
+        SmallNote("A bed gives ${garden.harvest} every ${garden.minutesToGrow} minutes, and keeps growing after you harvest. You find seeds and clippings on your days out, and one is all you ever need.")
     }
 }
 
@@ -62,19 +66,26 @@ private fun SmallNote(text: String) {
 }
 
 @Composable
-private fun BedCard(bed: BedDetail, minutesPerStop: Int, canChange: Boolean, onPlant: () -> Unit, onHarvest: () -> Unit, onGather: () -> Unit) {
+private fun BedCard(bed: BedDetail, minutesToGrow: Int, canChange: Boolean, onPlant: () -> Unit, onHarvest: () -> Unit, onGather: () -> Unit) {
     Entry {
-        Column(modifier = Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Bed ${bed.id + 1}", style = MaterialTheme.typography.titleSmall)
+        Column(modifier = Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (bed.cropName == null) {
-                SmallNote("Bare earth.")
-                if (canChange) OutlinedButton(onClick = onPlant) { Text("Plant") }
-                else Missing("Nothing to plant yet. Go for a plant a few times to get a clipping.", "Gather", onGather)
+                Text("Bed ${bed.id + 1}: bare earth", style = MaterialTheme.typography.titleSmall)
+                if (canChange) Button(onClick = onPlant, modifier = Modifier.fillMaxWidth()) { Text("Plant something") }
+                else Missing("Nothing to plant yet. You'll find seeds on your days out.", "Go out", onGather)
                 return@Column
             }
-            Text(bed.cropName, style = MaterialTheme.typography.bodyMedium)
-            if (bed.stopsLeft > 0) SmallNote("Ready after ${bed.stopsLeft * minutesPerStop} more minutes outdoors.")
-            else Button(onClick = onHarvest, modifier = Modifier.fillMaxWidth()) { Text("Harvest") }
+            val left = (bed.readyAtMs - rememberNow()).coerceAtLeast(0)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Ring(fraction = 1f - left.toFloat() / (minutesToGrow * 60_000L), color = Good, size = 64.dp, stroke = 5.dp) {
+                    Text(if (left == 0L) "Ready" else clock(left), style = MaterialTheme.typography.labelMedium)
+                }
+                Column {
+                    Text("Bed ${bed.id + 1}", style = MaterialTheme.typography.labelSmall, color = Sage)
+                    Text(bed.cropName, style = MaterialTheme.typography.titleMedium)
+                }
+            }
+            if (left == 0L) Button(onClick = onHarvest, modifier = Modifier.fillMaxWidth()) { Text("Harvest") }
             if (canChange) OutlinedButton(onClick = onPlant) { Text("Grow something else") }
         }
     }

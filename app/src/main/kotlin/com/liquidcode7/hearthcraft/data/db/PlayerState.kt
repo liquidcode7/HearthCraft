@@ -29,7 +29,7 @@ data class PlayerState(
     val guestName: String = "",         // the hungry guest at the inn. Empty when nobody's waiting
     val guestDishId: String = "",       // what they want, or what the last one had
     val timesCooked: String = "",       // "buttered_trout:12" for each dish ever cooked, separated by commas
-    val stopsWalked: Int = 0,           // every stop ever made. The garden grows by it
+    val stopsWalked: Int = 0,           // not used any more. Taking the column out would wipe everyone's save
     val cuttingIds: String = "",        // plants they have a clipping of, separated by commas
     val explored: String = "",          // "north:2" for how many times each way has been explored, separated by commas
     val timesGathered: String = "",     // "sage:2" for how often they've gone for each thing

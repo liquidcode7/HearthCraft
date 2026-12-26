@@ -1,6 +1,5 @@
 {
-  "startingCrop": "taters",
   "bedPrices": [60, 100],
-  "stopsToGrow": 2,
+  "minutesToGrow": 30,
   "harvest": 5
 }

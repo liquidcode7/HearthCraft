@@ -9,9 +9,7 @@ import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.HarvestItem
 import com.liquidcode7.hearthcraft.data.model.Stop
 import com.liquidcode7.hearthcraft.data.model.countsFrom
-import com.liquidcode7.hearthcraft.data.model.cuttings
 import com.liquidcode7.hearthcraft.data.model.dayLengthMs
-import com.liquidcode7.hearthcraft.data.model.plantable
 import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.GardenRepository
@@ -179,7 +177,7 @@ class GatheringViewModel @Inject constructor(
         items.forEach { inventory.addIngredient(it.ingredientId, it.quantity) }
 
     val garden: StateFlow<GardenDetail?> = combine(player.observe(), beds.observeBeds()) { state, dug ->
-        state?.let { gardenDetail(gardenRules, it, dug, plantable(gardenRules, gameData.ingredients, it.cuttings)) }
+        state?.let { gardenDetail(gardenRules, it, dug, gameData.ingredients) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun plant(bedId: Int, ingredientId: String) {

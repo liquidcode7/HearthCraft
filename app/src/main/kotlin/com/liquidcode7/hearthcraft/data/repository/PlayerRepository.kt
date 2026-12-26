@@ -32,10 +32,10 @@ class PlayerRepository @Inject constructor(
         ))
     }
 
-    /** Home again: new weather, and the garden has grown by the stops made. */
-    suspend fun startNewDay(forecast: List<String>, stopsWalked: Int) {
+    /** Home again, to new weather. */
+    suspend fun startNewDay(forecast: List<String>) {
         val state = dao.get() ?: return
-        dao.upsert(state.copy(forecast = forecast.joinToString(","), stopsWalked = state.stopsWalked + stopsWalked))
+        dao.upsert(state.copy(forecast = forecast.joinToString(",")))
     }
 
     suspend fun seatGuest(guest: HungryGuest) {

@@ -49,7 +49,7 @@ class BandSelectionViewModel @Inject constructor(
                 player.init(company, _fighterBuild.value, forecast(gameData.land))
                 band.initMembers(company)
                 stockTheKitchen(company)
-                garden.plantFirstBed(gameData.garden)
+                garden.digFirstBed()
                 guests.welcomeGuest(gameData.inns.first(), gameData.recipes)
             }
             _navigateToMain.emit(Unit)

@@ -19,12 +19,14 @@ import com.liquidcode7.hearthcraft.data.repository.SessionRepository
 import com.liquidcode7.hearthcraft.ui.screen.Place
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -79,9 +81,12 @@ class HomeViewModel @Inject constructor(
     private fun dishName(id: String): String = gameData.recipes.find { it.id == id }?.name ?: id
     private fun fightName(id: String): String = gameData.encounters.find { it.id == id }?.name ?: id
 
+    // The beds grow by the clock, so this looks again every second.
+    private val gardenNow: Flow<Notice> = combine(garden.observeBeds(), everySecond()) { beds, now -> gardenNotice(beds, now) }.distinctUntilChanged()
+
     private val places: Flow<HomeStatus> = combine(
-        player.observe(), garden.observeBeds(), inventory.observePreparedFood(), band.observeMemberStates(), healing.observeTreated()
-    ) { state, beds, stock, members, treated ->
+        player.observe(), gardenNow, inventory.observePreparedFood(), band.observeMemberStates(), healing.observeTreated()
+    ) { state, gardenNotice, stock, members, treated ->
         if (state == null) return@combine HomeStatus()
         val plates = preparedMeals(stock, gameData.recipes)
         val company = chosenMembers(gameData.bandMembers, state.chosenBandId, state.fighterBuild).map { it.id }.toSet()
@@ -90,7 +95,7 @@ class HomeViewModel @Inject constructor(
             .toSet()
         HomeStatus(
             pony = ponyNotice(state.guestDishId.takeIf { state.guestName.isNotEmpty() }, plates),
-            garden = gardenNotice(beds, state.stopsWalked),
+            garden = gardenNotice,
             pantry = pantryNotice(plates),
             healing = healingNotice(members.filter { it.memberId in company }, treatable, treated),
             hasSecondFire = state.hasSecondFire
@@ -104,4 +109,11 @@ class HomeViewModel @Inject constructor(
             isReportWaiting = report != null && fight == null
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeStatus())
+}
+
+private fun everySecond(): Flow<Long> = flow {
+    while (true) {
+        emit(System.currentTimeMillis())
+        delay(1000)
+    }
 }

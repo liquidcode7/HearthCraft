@@ -52,7 +52,7 @@ class GatheringWorker @AssistedInject constructor(
         val paid = sessions.finishForage(id.toString(), Json.encodeToString(home)) {
             fieldBook.write(day.travels.pages.values)
             player.remember(day.travels, sights = home.sightIds.size)
-            player.startNewDay(forecast(gameData.land), stopsWalked = stops.size)
+            player.startNewDay(forecast(gameData.land))
             guests.welcomeGuest(gameData.inns.first(), gameData.recipes)
             player.addGatheringXp(PlayerRepository.XP_GATHER_STOP * stops.size)
         }

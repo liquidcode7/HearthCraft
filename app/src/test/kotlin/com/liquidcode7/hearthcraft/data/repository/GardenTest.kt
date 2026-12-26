@@ -1,10 +1,10 @@
 package com.liquidcode7.hearthcraft.data.repository
 
 import com.liquidcode7.hearthcraft.FakePlayerStateDao
-import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.Garden
 import com.liquidcode7.hearthcraft.data.model.Ingredient
+import com.liquidcode7.hearthcraft.data.model.cuttings
 import com.liquidcode7.hearthcraft.data.model.plantable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -17,7 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private const val TATERS = "taters"
-private const val SAGE = "sage"        // wild, so it takes a clipping
+private const val SAGE = "sage"        // also grows wild
 
 class GardenTest {
     private val json = Json { ignoreUnknownKeys = true }
@@ -32,36 +32,48 @@ class GardenTest {
     private val player = PlayerRepository(dao)
     private val garden = store.garden(player)
 
-    private suspend fun walk(stops: Int) = player.startNewDay(emptyList(), stops)
     private suspend fun have(id: String) = store.inventory.ingredientQty(id)
+    private suspend fun bareBedAndTaters() { garden.digFirstBed(); player.addCutting(TATERS) }
+
     @Test
-    fun `a new game has taters growing, ready after the first stops`() = runBlocking {
-        garden.plantFirstBed(rules)
-        assertNull(garden.harvest(rules, 0))
-        walk(rules.stopsToGrow)
-        assertNotNull(garden.harvest(rules, 0))
+    fun `a new game has one bare bed, and nothing to plant`() = runBlocking {
+        garden.digFirstBed()
+        assertEquals(listOf(null), garden.observeBeds().first().map { it.ingredientId })
+        assertTrue(plantable(ingredients, dao.state!!.cuttings).isEmpty())
+        assertFalse(garden.plant(rules, 0, TATERS, now = 0))
+        assertNull(garden.harvest(rules, 0, now = rules.growingMs))
+    }
+
+    @Test
+    fun `a bed is ready when its time is up, and not before`() = runBlocking {
+        bareBedAndTaters()
+        assertTrue(garden.plant(rules, 0, TATERS, now = 1000))
+        assertNull(garden.harvest(rules, 0, now = 999 + rules.growingMs))
+        assertEquals(TATERS, garden.harvest(rules, 0, now = 1000 + rules.growingMs))
         assertEquals(rules.harvest, have(TATERS))
     }
 
     @Test
-    fun `a harvest is only given once`() = runBlocking {
-        garden.plantFirstBed(rules)
-        walk(rules.stopsToGrow)
-        garden.harvest(rules, 0)
-        assertNull(garden.harvest(rules, 0))
+    fun `a harvest is only given once, however long the player was away`() = runBlocking {
+        bareBedAndTaters()
+        garden.plant(rules, 0, TATERS, now = 0)
+        val muchLater = rules.growingMs * 10
+        garden.harvest(rules, 0, muchLater)
+        assertNull(garden.harvest(rules, 0, muchLater))
         assertEquals(rules.harvest, have(TATERS))
     }
 
     @Test
     fun `a bed keeps growing after a harvest, and costs nothing more`() = runBlocking {
-        garden.plantFirstBed(rules)
-        repeat(3) { walk(rules.stopsToGrow); assertEquals(TATERS, garden.harvest(rules, 0)) }
+        bareBedAndTaters()
+        garden.plant(rules, 0, TATERS, now = 0)
+        (1..3).forEach { assertEquals(TATERS, garden.harvest(rules, 0, now = it * rules.growingMs)) }
         assertEquals(rules.harvest * 3, have(TATERS))
     }
 
     @Test
-    fun `nothing grows without a clipping, and one is enough for good`() = runBlocking {
-        garden.plantFirstBed(rules)
+    fun `nothing grows without a seed or clipping, and one is enough for good`() = runBlocking {
+        bareBedAndTaters()
         assertFalse(garden.plant(rules, 0, SAGE))
         player.addCutting(SAGE)
         assertTrue(garden.plant(rules, 0, SAGE))
@@ -70,37 +82,16 @@ class GardenTest {
     }
 
     @Test
-    fun `taters can always be grown, so nobody is ever stuck without them`() = runBlocking {
-        garden.plantFirstBed(rules)
-        player.addCutting(SAGE)
-        garden.plant(rules, 0, SAGE)
-        assertTrue(garden.plant(rules, 0, TATERS))
-    }
-
-    @Test
-    fun `planting what's already there changes nothing`() = runBlocking {
-        garden.plantFirstBed(rules)
-        walk(rules.stopsToGrow)
-        assertFalse(garden.plant(rules, 0, TATERS))
-        assertNotNull(garden.harvest(rules, 0))
-    }
-
-    @Test
-    fun `planting while out doesn't count the stops already under way`() = runBlocking {
-        garden.plantFirstBed(rules)
-        player.addCutting(SAGE)
-        val threeStops = List(3) { """{"placeId":"chetwood","weather":"frost"}""" }.joinToString(",", "[", "]")
-        store.sessions.startGathering(GatheringSession(stopsJson = threeStops, startedAtMs = 0, durationMs = 1, workRequestId = "job"))
-        garden.plant(rules, 0, SAGE)
-        walk(3)
-        assertNull(garden.harvest(rules, 0))
-        walk(rules.stopsToGrow)
-        assertNotNull(garden.harvest(rules, 0))
+    fun `planting what's already there doesn't start it again`() = runBlocking {
+        bareBedAndTaters()
+        garden.plant(rules, 0, TATERS, now = 0)
+        assertFalse(garden.plant(rules, 0, TATERS, now = 500))
+        assertNotNull(garden.harvest(rules, 0, now = rules.growingMs))
     }
 
     @Test
     fun `beds cost gold, once each, until there's no more room`() = runBlocking {
-        garden.plantFirstBed(rules)
+        garden.digFirstBed()
         assertFalse(garden.buyBed(rules))
         dao.state = dao.state!!.copy(money = rules.bedPrices.sum())
         rules.bedPrices.forEach { assertTrue(garden.buyBed(rules)) }
@@ -114,6 +105,6 @@ class GardenTest {
     @Test
     fun `meat can't be grown`() {
         val everything = ingredients.map { it.id }.toSet()
-        assertFalse(plantable(rules, ingredients, everything).any { it.kind == "meat" || it.kind == "fish" })
+        assertFalse(plantable(ingredients, everything).any { it.kind == "meat" || it.kind == "fish" })
     }
 }

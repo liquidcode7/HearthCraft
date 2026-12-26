@@ -29,15 +29,13 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.HarvestReadout
 /** [wanted] is an ingredient they came here to find, or null when they're only looking. */
 @Composable
 fun GatheringScreen(
-    tab: Int, onTab: (Int) -> Unit, wanted: String?, onSetOut: () -> Unit, onGoTo: (Place) -> Unit, viewModel: GatheringViewModel = hiltViewModel()
+    tab: Int, onTab: (Int) -> Unit, isBedReady: Boolean, wanted: String?, onSetOut: () -> Unit, onGoTo: (Place) -> Unit, viewModel: GatheringViewModel = hiltViewModel()
 ) {
     val garden by viewModel.garden.collectAsState()
     val lastHarvest by viewModel.lastHarvest.collectAsState()
     val gatheringXp by viewModel.gatheringXpProgress.collectAsState()
     val wildReady by viewModel.wildReady.collectAsState()
     LaunchedEffect(wanted) { viewModel.lookFor(wanted) }
-
-    val isBedReady = garden?.beds.orEmpty().any { it.cropName != null && it.stopsLeft == 0 }
 
     if (lastHarvest != null) {
         HarvestResultDialog(readout = lastHarvest!!, onDismiss = { viewModel.clearLastHarvest() })
@@ -50,7 +48,6 @@ fun GatheringScreen(
         when (place) {
             Place.GARDEN -> GardenTab(
                 garden = garden,
-                minutesPerStop = viewModel.minutesPerStop,
                 onPlant = { bed, plant -> viewModel.plant(bed, plant) },
                 onHarvest = { viewModel.harvestBed(it) },
                 onBuyBed = { viewModel.buyBed() },

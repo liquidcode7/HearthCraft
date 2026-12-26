@@ -44,15 +44,18 @@ fun ponyNotice(wants: String?, plates: List<PreparedFoodDetail>): Notice =
     if (wants == null) Notice("Nobody waiting")
     else Notice("Guest waiting", needsYou = plates.any { it.recipeId == wants && it.quantity > 0 })
 
-fun gardenNotice(beds: List<GardenBed>, stopsWalked: Int): Notice {
-    val (ready, growing) = beds.filter { it.ingredientId != null }.partition { it.readyAt <= stopsWalked }
+fun gardenNotice(beds: List<GardenBed>, now: Long): Notice {
+    val (ready, growing) = beds.filter { it.ingredientId != null }.partition { it.readyAt <= now }
     return when {
         ready.size == 1      -> Notice("1 bed ready", needsYou = true)
         ready.isNotEmpty()   -> Notice("${ready.size} beds ready", needsYou = true)
-        growing.isNotEmpty() -> Notice("${growing.size} growing")
+        growing.isNotEmpty() -> Notice("Ready in ${minutesUntil(growing.minOf { it.readyAt }, now)} min")
         else                 -> Notice("Nothing planted")
     }
 }
+
+// Rounded up, so it never says 0 while there's still time to go.
+private fun minutesUntil(then: Long, now: Long): Long = (then - now + 59_999) / 60_000
 
 fun pantryNotice(plates: List<PreparedFoodDetail>): Notice = when (val meals = plates.sumOf { it.quantity }) {
     0    -> Notice("No meals")

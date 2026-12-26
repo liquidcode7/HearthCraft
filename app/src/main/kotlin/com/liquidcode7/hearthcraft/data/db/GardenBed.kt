@@ -8,5 +8,5 @@ import androidx.room.PrimaryKey
 data class GardenBed(
     @PrimaryKey val id: Int,
     val ingredientId: String? = null,
-    val readyAt: Int = 0    // ready once the player has walked this many stops in all
+    val readyAt: Long = 0   // when it can be harvested, in milliseconds
 )

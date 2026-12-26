@@ -24,12 +24,13 @@ class HomeStatusTest {
     @Test
     fun `the garden counts what is ready before what is growing`() {
         val bare = GardenBed(0)
-        val growing = GardenBed(1, "sage", readyAt = 9)
-        val ready = GardenBed(2, "sage", readyAt = 5)
-        assertEquals(Notice("Nothing planted"), gardenNotice(listOf(bare), stopsWalked = 5))
-        assertEquals(Notice("1 growing"), gardenNotice(listOf(bare, growing), stopsWalked = 5))
-        assertEquals(Notice("1 bed ready", needsYou = true), gardenNotice(listOf(growing, ready), stopsWalked = 5))
-        assertEquals(Notice("2 beds ready", needsYou = true), gardenNotice(listOf(growing, ready), stopsWalked = 9))
+        val growing = GardenBed(1, "sage", readyAt = 90_000)
+        val ready = GardenBed(2, "sage", readyAt = 5_000)
+        assertEquals(Notice("Nothing planted"), gardenNotice(listOf(bare), now = 5_000))
+        assertEquals(Notice("Ready in 2 min"), gardenNotice(listOf(bare, growing), now = 5_000))
+        assertEquals(Notice("Ready in 1 min"), gardenNotice(listOf(growing), now = 89_000))
+        assertEquals(Notice("1 bed ready", needsYou = true), gardenNotice(listOf(growing, ready), now = 5_000))
+        assertEquals(Notice("2 beds ready", needsYou = true), gardenNotice(listOf(growing, ready), now = 90_000))
     }
 
     @Test

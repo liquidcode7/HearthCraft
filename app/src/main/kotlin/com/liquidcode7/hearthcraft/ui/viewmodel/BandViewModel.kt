@@ -245,7 +245,7 @@ class BandViewModel @Inject constructor(
     fun selectEncounter(detail: EncounterDetail?) { _selectedEncounter.value = detail }
 
     private fun canGrow(state: PlayerState?): Set<String> =
-        plantable(gameData.garden, gameData.ingredients, state?.cuttings.orEmpty()).map { it.id }.toSet()
+        plantable(gameData.ingredients, state?.cuttings.orEmpty()).map { it.id }.toSet()
 
     /** They've seen somewhere beautiful since the last fight, so someone is sure to answer if it's nearly lost. */
     val hasNewStrength: StateFlow<Boolean> = playerState

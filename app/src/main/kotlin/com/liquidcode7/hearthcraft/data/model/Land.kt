@@ -12,8 +12,9 @@ data class Land(
     val haul: Int,                  // how many of the thing they went for, or how many things exploring turns up
     val surprises: Int,             // other things a stop brings home besides
     val bestWeatherSurprises: Int,  // and how many more in the place's best weather
+    val firstSeed: String,          // the first trip out always brings home the seed for this
     val tripsForClipping: Int,      // going for a plant this many times always gives a clipping
-    val clippingOneIn: Int,         // before that, one trip in this many does
+    val clippingOneIn: Int,         // before that, one trip in this many does, and so does one spent exploring
     val weathers: List<Weather>,
     val startingPlaces: List<String>,
     val places: List<Place>,
@@ -121,26 +122,32 @@ fun hasMore(direction: Direction, explored: Map<String, Int>): Boolean =
 
 /**
  * Walks the stops in order, so a place found in the morning is known by noon.
- * Only plants in [canClip] ever give a clipping.
+ * Only plants in [canClip] ever give a seed or clipping. The first seed comes home whatever they went for.
  */
 fun dayOut(land: Land, stops: List<Stop>, before: Travels, canClip: Set<String>, random: Random = Random.Default): DayOut {
-    val end = stops.fold(DayOut(emptyList(), emptyList(), before)) { day, stop ->
+    val start = before.copy(clippings = before.clippings + land.firstSeed)
+    val end = stops.fold(DayOut(emptyList(), emptyList(), start)) { day, stop ->
         val direction = land.directions.find { it.id == stop.placeId }
-        if (direction != null) explore(land, direction, day, random) else gather(land, stop, day, canClip, random)
+        if (direction != null) explore(land, direction, day, canClip, random) else gather(land, stop, day, canClip, random)
     }
     val piles = end.finds.groupBy { it.ingredientId }.map { (id, same) -> Find(id, same.sumOf { it.quantity }) }
     return end.copy(finds = piles)
 }
 
-private fun explore(land: Land, direction: Direction, day: DayOut, random: Random): DayOut {
+private fun explore(land: Land, direction: Direction, day: DayOut, canClip: Set<String>, random: Random): DayOut {
     val explored = day.travels.explored
     val found = direction.finds.getOrNull(explored[direction.id] ?: 0)
     val carried = List(land.haul) { Find(direction.brings.random(random), 1) }
-    if (found == null) return day.copy(finds = day.finds + carried)
+    // Only from what they're carrying home, so the seed always makes sense.
+    val newPlants = carried.map { it.ingredientId }.filter { it in canClip && it !in day.travels.clippings }
+    val clipping = if (newPlants.isNotEmpty() && random.nextInt(land.clippingOneIn) == 0) setOf(newPlants.random(random)) else emptySet()
     return DayOut(
         finds = day.finds + carried,
-        discovered = if (found.isEmpty()) day.discovered else day.discovered + found,
-        travels = day.travels.copy(explored = explored.plusOne(direction.id))
+        discovered = if (found.isNullOrEmpty()) day.discovered else day.discovered + found,
+        travels = day.travels.copy(
+            explored = if (found == null) explored else explored.plusOne(direction.id),
+            clippings = day.travels.clippings + clipping
+        )
     )
 }
 

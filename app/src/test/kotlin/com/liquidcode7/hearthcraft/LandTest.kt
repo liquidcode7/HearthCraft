@@ -114,9 +114,26 @@ class LandTest {
     }
 
     @Test
-    fun `meat never gives a clipping`() {
+    fun `meat never gives anything to plant`() {
         val stops = List(12) { Stop("chetwood", badWeather, "boar") }.toTypedArray()
-        assertTrue(go(*stops).travels.clippings.isEmpty())
+        assertEquals(setOf(land.firstSeed), go(*stops).travels.clippings)
+    }
+
+    @Test
+    fun `the first trip out always brings home the first seed, wherever they go`() {
+        for (stop in listOf(Stop("chetwood", badWeather, "boar"), Stop("west", badWeather))) {
+            val home = homecoming(land, ingredients, go(stop, seed = 3), emptySet())
+            assertTrue("You found something to plant: Taters." in home.news)
+        }
+        assertTrue(land.firstSeed in growable)
+    }
+
+    @Test
+    fun `exploring sometimes turns up something to plant, but only what they carried home`() {
+        val days = (1..200).map { go(Stop("north", badWeather), before = Travels(clippings = setOf(land.firstSeed)), seed = it) }
+        val found = days.map { day -> (day.travels.clippings - land.firstSeed).onEach { assertTrue(day.count(it) > 0) } }
+        assertTrue(found.any { it.isNotEmpty() } && found.any { it.isEmpty() })
+        assertTrue(found.flatten().all { it in growable })
     }
 
     @Test
@@ -153,10 +170,10 @@ class LandTest {
 
     @Test
     fun `coming home says what was found and which clippings are new`() {
-        val before = Travels(timesGathered = mapOf("sage" to land.tripsForClipping), clippings = setOf("barley"))
+        val before = Travels(timesGathered = mapOf("sage" to land.tripsForClipping), clippings = growable - "sage")
         val stops = listOf(Stop("south", badWeather), Stop("hedgerows", badWeather, "sage"))
         val home = homecoming(land, ingredients, dayOut(land, stops, before, growable, Random(1)), before.clippings)
-        assertEquals(listOf("You found a new place: Streams near Staddle.", "You took a clipping: Sage."), home.news)
+        assertEquals(listOf("You found a new place: Streams near Staddle.", "You found something to plant: Sage."), home.news)
     }
 
     @Test
