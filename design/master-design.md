@@ -533,7 +533,7 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 - Every part of a day out has a 1% chance (Wes), gathering or exploring, and one a day at most. That comes to 2 or 3 times in all of Bree-land.
 - It has its own screen when they get home, before the harvest: a picture, that the beauty of Middle-earth reminded them there are still good things worth fighting for, and what it does. It gives no loot, XP or gold.
 - The west has nothing to find now, so it's off the map.
-- In their next fight, the first Dark Hour is sure to be answered. It's spent on that fight even if no Dark Hour comes. The mission says they have it.
+- **+50% inspiration chance in their next fight (Wes).** It's added to every inspiration roll, so with Fine food 18% becomes 68%. It's spent on that fight even if no Dark Hour comes. The mission says they have it.
 - Still a stand-in: the picture.
 
 ### What you learn about a place

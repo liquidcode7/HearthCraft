@@ -120,15 +120,21 @@ class DarkHourTest {
     }
 
     @Test
-    fun `with new strength, someone always answers the first Dark Hour`() {
-        val dark = (1L..300L).map { EncounterEngine.resolve(stage(), band(grade = null), it, newStrength = true) }.filter { it.darkHours > 0 }
-        assertTrue(dark.isNotEmpty())
-        assertTrue(dark.all { (it.inspired - "lightning").isNotEmpty() })
+    fun `being inspired by beauty makes inspirations much likelier, but never certain`() {
+        fun answered(newStrength: Boolean): Float {
+            val dark = (1L..1_000L).map { EncounterEngine.resolve(stage(), band(grade = null), it, recordTicks = false, newStrength = newStrength) }.filter { it.darkHours == 1 }
+            return dark.count { (it.inspired - "lightning").isNotEmpty() }.toFloat() / dark.size
+        }
+        assertEquals(0.03f, answered(newStrength = false), 0.03f)
+        assertEquals(0.53f, answered(newStrength = true), 0.08f)
     }
 
     @Test
-    fun `new strength changes nothing in a fight that never gets dark`() {
+    fun `being inspired by beauty counts for lightning too`() {
         val easy = stage(drain = 0.1f, resolve = 3_000).copy(spike = 1f)
-        assertEquals(EncounterEngine.resolve(easy, band(), 5L), EncounterEngine.resolve(easy, band(), 5L, newStrength = true))
+        fun lightning(newStrength: Boolean) =
+            (1L..1_000L).count { "lightning" in EncounterEngine.resolve(easy, band(grade = null), it, recordTicks = false, newStrength = newStrength).inspired } / 1_000f
+        assertEquals(0.03f, lightning(newStrength = false), 0.03f)
+        assertEquals(0.53f, lightning(newStrength = true), 0.06f)
     }
 }

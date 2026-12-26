@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.22.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.23.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -251,6 +251,28 @@
 **Words for Wes to approve:** the title "There is still good in the world", the line, and "If a Dark Hour comes in their next fight, someone is sure to answer it."
 
 **Checked:** the full build and its 373 tests. On the virtual phone, with the chance turned up for the test: the new screen, then the harvest, then the line on the mission.
+
+### Beauty adds 50% to inspiration chance. Version 0.23
+
+**Decided by Wes:** it's a percentage boost, not a sure thing, shown as a gold line under the story. 50% is the size.
+
+**Built:** +50 on every inspiration roll in their next fight, in place of the first Dark Hour always being answered. The number on screen comes from the engine, so the two can't disagree.
+
+**Tests:** the rules "someone always answers" and "it changes nothing without a Dark Hour" are gone, so their two tests are too. Two new ones check the +50, for Dark Hours and for lightning.
+
+**Win rates** (Fine food, a decent plan, each fight's own level; 6,000 fights for the first and 2,000 for the others):
+
+| Fight | Without it | Sure to answer (before) | +50% (now) |
+|---|---|---|---|
+| Neekerbreekers | 41% | 99% | 94% |
+| Wolves | 46% | 100% | 94% |
+| Wolf-Master | 32% | 100% | 91% |
+
+**Checked:** the full build and its 373 tests. On the virtual phone, with the chance turned up for the test: the gold line on the screen and on the mission.
+
+**Fate, being thought about:** Wes likes streaks and wants one to make another likelier, without skewing the numbers. Tried in a copy, not built. One hit at 5 times the damage, half as often as now, and 8 times as likely again for the next 20 seconds: 40, 51 and 33% wins, against 41, 46 and 32% now. About 45% of them lead to another, and a run of five comes about once every two fights.
+
+**Words for Wes to approve:** "+50% inspiration chance in their next fight", and "They are inspired."
 
 ---
 

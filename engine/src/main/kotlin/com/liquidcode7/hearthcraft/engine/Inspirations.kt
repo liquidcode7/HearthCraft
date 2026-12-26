@@ -19,6 +19,9 @@ private val CHANCE_BY_GRADE = floatArrayOf(0.12f, 0.15f, 0.18f, 0.21f, 0.24f)
 internal fun inspirationChance(meals: List<Grade?>): Float =
     if (meals.isEmpty()) 0f else meals.map { if (it == null) CHANCE_UNFED else CHANCE_BY_GRADE[it.ordinal] }.average().toFloat()
 
+/** What being moved by beauty adds to every inspiration roll in the next fight. Big, because it only happens two or three times in Bree-land. */
+const val BEAUTY_CHANCE = 0.50f
+
 internal const val SECOND_IN_TROUBLE = 0.35f    // a Dark Hour needs a second person below this much health
 internal const val KINDLED_SECONDS   = 30       // one inspiration gives someone else a chance this much later
 internal const val KINDLED_CHANCE    = 0.25f

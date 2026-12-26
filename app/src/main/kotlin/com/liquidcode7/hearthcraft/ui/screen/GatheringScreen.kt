@@ -28,12 +28,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.R
 import com.liquidcode7.hearthcraft.data.model.Sight
+import com.liquidcode7.hearthcraft.engine.BEAUTY_CHANCE
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.viewmodel.GatheringViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.HarvestReadout
+import kotlin.math.roundToInt
 
 /** What being struck by beauty does. The mission says it too. */
-internal const val NEW_STRENGTH = "If a Dark Hour comes in their next fight, someone is sure to answer it."
+internal val NEW_STRENGTH = "+${(BEAUTY_CHANCE * 100).roundToInt()}% inspiration chance in their next fight"
 
 private const val GARDEN_ROWS = 78   // down to the turned earth in front of the cabbages
 
@@ -83,7 +85,7 @@ private fun SightDialog(sight: Sight, onDismiss: () -> Unit) {
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SightPicture(sight)
-                Text(NEW_STRENGTH, style = MaterialTheme.typography.bodyMedium, color = Brass)
+                Text(NEW_STRENGTH, style = MaterialTheme.typography.titleSmall, color = Brass)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Go on") } }

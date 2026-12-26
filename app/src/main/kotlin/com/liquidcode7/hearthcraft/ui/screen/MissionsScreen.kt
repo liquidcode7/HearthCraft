@@ -299,7 +299,7 @@ private fun OpenFight(fight: EncounterDetail, chance: Chance?, hasNewStrength: B
         }
         Text(fight.flavorLine, style = MaterialTheme.typography.bodyMedium)
         Text(goalLine(fight.stage), style = MaterialTheme.typography.bodySmall, color = Sage)
-        if (hasNewStrength) Text("The beauty of Middle-earth is still with them. $NEW_STRENGTH", style = MaterialTheme.typography.bodySmall, color = Brass)
+        if (hasNewStrength) Text("The beauty of Middle-earth is still with them.\n$NEW_STRENGTH", style = MaterialTheme.typography.bodySmall, color = Brass)
         Text(statsLine(fight), style = MaterialTheme.typography.bodySmall)
         fight.findLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         fight.relicLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }

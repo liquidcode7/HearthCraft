@@ -33,7 +33,7 @@ data class PlayerState(
     val cuttingIds: String = "",        // plants they have a clipping of, separated by commas
     val explored: String = "",          // "north:2" for how many times each way has been explored, separated by commas
     val timesGathered: String = "",     // not used any more, like stopsWalked
-    val newStrength: Int = 0,           // beautiful places seen that haven't helped in a fight yet
+    val newStrength: Int = 0,           // times beauty has moved them that haven't helped in a fight yet
     val hasSecondFire: Boolean = false,
     val hasKitchen: Boolean = false,
     val relicBearers: String = "",      // "barrow_blade:mira" for each relic won, separated by commas. No name after it when nobody has it yet

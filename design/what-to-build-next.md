@@ -74,7 +74,7 @@ If this can't be reached by changing the fight's numbers and timing, stop and te
 **Beautiful places [Wes]:** once in a while, exploring finds somewhere strikingly beautiful, and it gives the company new strength to go on.
 
 - A small chance on any trip, wherever they go. It's never a place to visit (Wes, 26 December 2026). One pixel picture and one line that Wes writes. No loot, XP or gold.
-- In their next fight, if a Dark Hour comes, someone is sure to answer it. Once each time. [Rec]
+- +50% inspiration chance in their next fight. [Wes]
 
 ## 4. The Lone-lands
 

@@ -110,7 +110,7 @@ object EncounterEngine {
         seed: Long = System.nanoTime(),
         grievousWoundSpecs: List<GrievousWoundSpec> = emptyList(),
         recordTicks: Boolean = true,
-        newStrength: Boolean = false     // they've seen somewhere beautiful, so someone is sure to answer the first Dark Hour
+        newStrength: Boolean = false     // moved by beauty, so every inspiration is likelier (BEAUTY_CHANCE)
     ): EncounterResult {
         val rng = Random(seed)
         val physMit = stage.physMitPct / 100f
@@ -314,9 +314,11 @@ object EncounterEngine {
             }
         }
 
+        val inspiredBy = if (newStrength) BEAUTY_CHANCE else 0f
+
         fun rollFor(chance: Float) {
             val ready = standing().filter { it.input.id !in answered }
-            if (ready.isNotEmpty() && rng.nextFloat() < chance) inspire(ready.random(rng))
+            if (ready.isNotEmpty() && rng.nextFloat() < chance + inspiredBy) inspire(ready.random(rng))
         }
 
         /** Near the end the Keeper gets one chance to go for the kill, whether or not things are going well. */
@@ -324,7 +326,7 @@ object EncounterEngine {
             if (lightningRolled || holding || keeper == null || keeper !in standing() || during(Inspiration.LAURELIN)) return
             if (boss - beatenAt > (stage.resolve - beatenAt) * NEARLY_BEATEN) return
             lightningRolled = true
-            if (rng.nextFloat() >= inspirationChance(standing().map { it.input.grade })) return
+            if (rng.nextFloat() >= inspirationChance(standing().map { it.input.grade }) + inspiredBy) return
             inspired.add(Inspiration.LIGHTNING)
             secondsLeft[Inspiration.LIGHTNING] = Inspiration.LIGHTNING.seconds
         }
@@ -338,7 +340,7 @@ object EncounterEngine {
             stuckBefore = stuck
             darkHours++
             darkHourShown = DARK_HOUR_SHOWN
-            rollFor(if (newStrength && darkHours == 1) 1f else inspirationChance(standing().map { it.input.grade }))
+            rollFor(inspirationChance(standing().map { it.input.grade }))
         }
 
         // Builds a TickSnapshot from current mutable state — used at every snapshot site

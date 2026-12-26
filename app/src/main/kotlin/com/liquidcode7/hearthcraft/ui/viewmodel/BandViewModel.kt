@@ -266,7 +266,7 @@ class BandViewModel @Inject constructor(
     private fun canGrow(state: PlayerState?): Set<String> =
         plantable(gameData.ingredients, state?.cuttings.orEmpty()).map { it.id }.toSet()
 
-    /** They've seen somewhere beautiful since the last fight, so someone is sure to answer if it's nearly lost. */
+    /** They've been moved by beauty since the last fight, so inspirations are likelier in the next one. */
     val hasNewStrength: StateFlow<Boolean> = playerState
         .map { (it?.newStrength ?: 0) > 0 }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
