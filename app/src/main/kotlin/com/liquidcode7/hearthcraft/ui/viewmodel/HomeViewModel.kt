@@ -16,6 +16,7 @@ import com.liquidcode7.hearthcraft.data.repository.HohRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
+import com.liquidcode7.hearthcraft.data.repository.donePots
 import com.liquidcode7.hearthcraft.ui.screen.Place
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -98,6 +99,7 @@ class HomeViewModel @Inject constructor(
             garden = gardenNotice,
             pantry = pantryNotice(plates),
             healing = healingNotice(members.filter { it.memberId in company }, treatable, treated),
+            doneDishes = state.donePots.map { dishName(it.recipeId) },
             hasSecondFire = state.hasSecondFire
         )
     }

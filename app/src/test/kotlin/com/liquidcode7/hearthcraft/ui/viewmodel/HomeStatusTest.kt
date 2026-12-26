@@ -81,6 +81,7 @@ class HomeStatusTest {
 
         val waiting = Notice("", needsYou = true)
         assertTrue(quiet.copy(pony = waiting).isWaiting(Section.KITCHEN))
+        assertTrue(quiet.copy(doneDishes = listOf("Buttered Trout")).isWaiting(Section.KITCHEN))
         assertTrue(quiet.copy(garden = waiting).isWaiting(Section.MAP))
         assertTrue(quiet.copy(isHaulWaiting = true).isWaiting(Section.MAP))
         assertTrue(quiet.copy(healing = waiting).isWaiting(Section.COMPANY))

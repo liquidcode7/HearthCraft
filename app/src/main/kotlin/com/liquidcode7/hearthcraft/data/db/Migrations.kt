@@ -25,3 +25,10 @@ val ADD_FATE = object : Migration(40, 41) {
         db.execSQL("ALTER TABLE `combat_reports` ADD COLUMN `fateBestRun` INTEGER NOT NULL DEFAULT 0")
     }
 }
+
+/** Remembers which pots are done, until the player has seen them. */
+val ADD_FINISHED_POTS = object : Migration(41, 42) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `player_state` ADD COLUMN `finishedPots` TEXT NOT NULL DEFAULT ''")
+    }
+}

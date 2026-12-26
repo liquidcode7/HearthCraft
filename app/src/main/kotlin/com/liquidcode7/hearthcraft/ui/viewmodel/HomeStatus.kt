@@ -18,12 +18,13 @@ data class HomeStatus(
     val healing: Notice = Notice(),
     val isHaulWaiting: Boolean = false,     // home from a day out, and not unpacked
     val isReportWaiting: Boolean = false,   // a fight is over, and the report hasn't been closed
+    val doneDishes: List<String> = emptyList(),   // what came off the fire and hasn't been seen yet
     val hasSecondFire: Boolean = false
 ) {
     /** Whether the bar shows a dot on [section]. */
     fun isWaiting(section: Section): Boolean = when (section) {
         Section.MAP   -> isHaulWaiting || garden.needsYou
-        Section.KITCHEN  -> pony.needsYou
+        Section.KITCHEN  -> pony.needsYou || doneDishes.isNotEmpty()
         Section.HOME     -> false
         Section.COMPANY  -> healing.needsYou
         Section.MISSIONS -> isReportWaiting

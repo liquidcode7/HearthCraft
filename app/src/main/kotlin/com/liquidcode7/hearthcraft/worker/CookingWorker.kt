@@ -42,6 +42,7 @@ class CookingWorker @AssistedInject constructor(
         val paid = sessions.finishCooking(slot, id.toString()) {
             repeat(SERVINGS_PER_POT) { inventory.addPreparedFood(dish.id, dishGrade) }
             player.countPot(dish.id)
+            player.potIsDone(dish.id, dishGrade)
         }
         if (paid) {
             val quality = Grade.fromOrdinal(dishGrade).displayName

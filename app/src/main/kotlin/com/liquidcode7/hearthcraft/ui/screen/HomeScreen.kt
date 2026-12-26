@@ -73,13 +73,13 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
     val mist by viewModel.mist.collectAsState()
     val main = running.firstOrNull()
     val title = when (main?.place) {
-        null           -> "The hearth is quiet"
+        null           -> if (status.doneDishes.isEmpty()) "The hearth is quiet" else "The food is ready"
         Place.MISSIONS -> "The band is away"
         else           -> "Something is on the fire"
     }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Hearth(main, isLit = running.any { it.place == Place.COOK }, title, status.hasSecondFire, onGoTo)
+        Hearth(main, isLit = running.any { it.place == Place.COOK }, title, status.doneDishes, status.hasSecondFire, onGoTo)
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = SCREEN_EDGE).padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -106,14 +106,17 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
 
 /** The hearth, with the ring on the belly of its cauldron. On a phone held sideways there's only the ring. */
 @Composable
-private fun Hearth(main: Running?, isLit: Boolean, title: String, hasSecondFire: Boolean, onGoTo: (Place) -> Unit) {
+private fun Hearth(main: Running?, isLit: Boolean, title: String, doneDishes: List<String>, hasSecondFire: Boolean, onGoTo: (Place) -> Unit) {
     val width = LocalConfiguration.current.screenWidthDp
     val height = backdropRoom(width, HEARTH_ROWS).dp
     val ring = @Composable { modifier: Modifier ->
         Box(modifier) {
             if (main != null) {
                 TimerRing(main.name, main.kind, main.startedAtMs, main.durationMs, colorOf(main), size = CAULDRON_SIZE, fill = Iron, onClick = { onGoTo(main.place) })
-            } else QuietRing(if (hasSecondFire) "Both fires are out" else "The fire is out", onClick = { onGoTo(Place.COOK) })
+            } else if (doneDishes.isNotEmpty()) {
+                QuietRing(doneDishes.singleOrNull() ?: "${doneDishes.size} pots", "Ready", onClick = { onGoTo(Place.COOK) })
+                WaitingDot(Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 14.dp))
+            } else QuietRing(if (hasSecondFire) "Both fires are out" else "The fire is out", "Cook something", onClick = { onGoTo(Place.COOK) })
         }
     }
     if (height == 0.dp) {
@@ -202,11 +205,11 @@ private fun InsideRing(size: Dp, content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun QuietRing(title: String, onClick: () -> Unit) {
+private fun QuietRing(title: String, words: String, onClick: () -> Unit) {
     Ring(fraction = 0f, color = Brass, size = CAULDRON_SIZE, stroke = 9.dp, fill = Iron, modifier = Modifier.clip(CircleShape).clickable(onClick = onClick)) {
         InsideRing(CAULDRON_SIZE) {
             Text(title, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
-            Text("Cook something", style = MaterialTheme.typography.labelLarge, color = Brass)
+            Text(words, style = MaterialTheme.typography.labelLarge, color = Brass)
         }
     }
 }

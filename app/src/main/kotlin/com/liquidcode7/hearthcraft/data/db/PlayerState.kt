@@ -36,5 +36,7 @@ data class PlayerState(
     val newStrength: Int = 0,           // times beauty has moved them that haven't helped in a fight yet
     val hasSecondFire: Boolean = false,
     val hasKitchen: Boolean = false,
+    @ColumnInfo(defaultValue = "")
+    val finishedPots: String = "",      // "buttered_trout:2" for each pot done but not looked at yet, with its quality. Separated by commas
     val relicBearers: String = "",      // "barrow_blade:mira" for each relic won, separated by commas. No name after it when nobody has it yet
 )

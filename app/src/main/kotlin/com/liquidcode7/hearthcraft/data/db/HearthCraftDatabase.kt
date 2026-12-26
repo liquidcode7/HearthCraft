@@ -36,7 +36,7 @@ import com.liquidcode7.hearthcraft.data.db.dao.SeedStockDao
         FieldNote::class,
         PackedMeal::class,
     ],
-    version = 41,
+    version = 42,
     exportSchema = true
 )
 abstract class HearthCraftDatabase : RoomDatabase() {

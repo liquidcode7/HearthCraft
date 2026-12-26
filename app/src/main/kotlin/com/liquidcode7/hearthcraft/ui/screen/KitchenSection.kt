@@ -15,12 +15,12 @@ private const val INN_ROWS = 95   // down to the road in front of the Pony
 
 /** Cooking, what's in store, and the guests who eat what's left. */
 @Composable
-fun KitchenSection(tab: Int, onTab: (Int) -> Unit, isGuestServable: Boolean, onFind: (Place, String) -> Unit, pantryViewModel: PantryViewModel = hiltViewModel()) {
+fun KitchenSection(tab: Int, onTab: (Int) -> Unit, isGuestServable: Boolean, isPotDone: Boolean, onFind: (Place, String) -> Unit, pantryViewModel: PantryViewModel = hiltViewModel()) {
     val gold by pantryViewModel.money.collectAsState()
     val inn = Backdrop(Place.COOK, R.drawable.bree_inn, INN_ROWS, rememberScrollState())
     TabbedSection(
         section = Section.KITCHEN, tab = tab, onTab = onTab,
-        isWaiting = { it == Place.PONY && isGuestServable },
+        isWaiting = { (it == Place.PONY && isGuestServable) || (it == Place.COOK && isPotDone) },
         beside = {
             // Gold only comes from the Pony, and the "?" is about food.
             if (tab == Place.PONY.tab) Text("${readable(gold.toFloat())} gold", style = MaterialTheme.typography.titleMedium, color = Brass)

@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -33,6 +34,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.model.SERVINGS_PER_POT
 import com.liquidcode7.hearthcraft.data.model.cookMinutes
+import com.liquidcode7.hearthcraft.data.repository.DonePot
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
 import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
@@ -54,8 +56,11 @@ fun CookTab(backdrop: Backdrop, onFind: (Place, String) -> Unit, viewModel: Kitc
     val session1 by viewModel.session1.collectAsState()
     val pot by viewModel.pot.collectAsState()
     val camp by viewModel.camp.collectAsState()
+    val donePots by viewModel.donePots.collectAsState()
 
     KitchenBookPage(viewModel, backdrop, camp, session0, session1)
+    // Waits while a dish is open, so it never lands on top of what they're doing.
+    if (donePots.isNotEmpty() && pot == null) DonePotsDialog(donePots, viewModel::dishName, onDismiss = { viewModel.potsSeen(donePots.size) })
     pot?.let {
         ModalBottomSheet(
             onDismissRequest = viewModel::close,
@@ -65,6 +70,28 @@ fun CookTab(backdrop: Backdrop, onFind: (Place, String) -> Unit, viewModel: Kitc
             DishPanel(it, viewModel, onFind = { place, id -> viewModel.close(); onFind(place, id) }, hasFreeFire = session0 == null || (camp.hasSecondFire && session1 == null))
         }
     }
+}
+
+/** What came off the fire, and how well. */
+@Composable
+private fun DonePotsDialog(pots: List<DonePot>, dishName: (String) -> String, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Off the fire") },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                pots.forEach { pot ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(dishName(pot.recipeId), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                        GradeBadge(pot.grade)
+                        Text("×$SERVINGS_PER_POT", style = MaterialTheme.typography.titleMedium, color = Brass)
+                    }
+                }
+                Text("In your pantry now.", style = MaterialTheme.typography.bodySmall, color = Sage)
+            }
+        },
+        confirmButton = { Button(onClick = onDismiss) { Text("Cook something else") } }
+    )
 }
 
 @Composable

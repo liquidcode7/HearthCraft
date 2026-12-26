@@ -24,8 +24,8 @@ android {
         applicationId = "com.liquidcode7.hearthcraft"
         minSdk = 26
         targetSdk = 36
-        versionCode = 24         // has to go up with every release, or phones won't update
-        versionName = "0.25"
+        versionCode = 25         // has to go up with every release, or phones won't update
+        versionName = "0.26"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

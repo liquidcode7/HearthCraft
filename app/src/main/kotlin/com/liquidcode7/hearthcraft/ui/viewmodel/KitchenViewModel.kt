@@ -17,6 +17,8 @@ import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
+import com.liquidcode7.hearthcraft.data.repository.DonePot
+import com.liquidcode7.hearthcraft.data.repository.donePots
 import com.liquidcode7.hearthcraft.data.repository.potsCooked
 import com.liquidcode7.hearthcraft.worker.CookingWorker
 import com.liquidcode7.hearthcraft.worker.enqueueAndWait
@@ -56,6 +58,10 @@ class KitchenViewModel @Inject constructor(
 
     val session0: StateFlow<CookingSession?> = sessions.observeCookingSlot(0).keep(null)
     val session1: StateFlow<CookingSession?> = sessions.observeCookingSlot(1).keep(null)
+
+    /** Pots that are done and haven't been seen yet. */
+    val donePots: StateFlow<List<DonePot>> = player.observe().map { it?.donePots.orEmpty() }.keep(emptyList())
+    fun potsSeen(count: Int) { viewModelScope.launch { transactions.run { player.potsSeen(count) } } }
 
     /** What the camp has, and the gold to add to it. */
     val camp: StateFlow<CampDetail> = player.observe()

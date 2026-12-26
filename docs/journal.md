@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.25.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.26.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -323,6 +323,18 @@
 **Words for Wes to approve:** the call, "From Fate", "Fate struck 14 times, 3 in a row at best.", and the Fate entries in the battle guide and the stats guide.
 
 **Checked:** the full build and its 386 tests. On the virtual phone: a 0.24 save upgraded with nothing lost, the call for a single strike, and the bar in the report.
+
+### A finished pot says so, and gold is a coin. Version 0.26
+
+**Asked for by Wes:** cooking just stopped, and Home said the fire was out. They wanted a dot saying it's done, go start another.
+
+**Built:** a dot on Kitchen and on its Cook tab, the dish in Home's ring with "Ready", and a small screen in the kitchen with each dish, its quality and how many. The save went from version 41 to 42 to remember which pots haven't been seen, with an upgrade that keeps everything.
+
+**Chosen by Claude:** nothing has to be collected. The meals go straight to the pantry, as before.
+
+**Words for Wes to approve:** "The food is ready", "Ready", "Off the fire", "In your pantry now." and "Cook something else".
+
+**Checked:** the full build and its 388 tests. On the virtual phone: a pot started in 0.25 kept cooking through the upgrade, finished, and showed everywhere it should. Three at once fit.
 
 ---
 
