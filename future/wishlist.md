@@ -378,3 +378,7 @@ Nothing here is decided. Wes thinks cooking, discovery and how recipes are handl
   - **A place shows when there's still something there to find (Wes)**, so nobody stops going and misses it.
 - **Quick cooking has no point yet (Wes, 26 December 2026)**: Wes always cooks with care. Maybe someone who has mastered a dish can turn out Pristine quickly.
 - **More pipe-weed (Wes, 26 December 2026)**: the first two leaves and the ale cask are built. Ideas for later regions: Longbottom Leaf, for XP or for giving the Keeper his strength back slowly in long fights, and Southern Star for inspiration. More jars could be an upgrade.
+- **More for athelas to do (27 December 2026)**: set aside to keep athelas meals simple. None of it is tested.
+  - Each treated dish has a small effect from its own herb: sage against steady drains, rosemary to wake sooner, caraway for more health back at the fire, thyme for stronger healing.
+  - At a higher healing level, a second herb of the player's choice.
+  - Athelas steeped in hot water at the fire, which helps everyone a little.

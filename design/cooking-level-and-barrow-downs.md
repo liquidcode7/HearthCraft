@@ -110,7 +110,7 @@ The idea is **[Wes]**. The details are **[Rec]**.
 | | Damage to the dead |
 |---|---|
 | Plain steel | A third |
-| Steel, after an athelas dish | Full |
+| Steel, after an athelas meal | Full |
 | Light | Full |
 | Westernesse | 1.2 times |
 
@@ -121,27 +121,19 @@ The idea is **[Wes]**. The details are **[Rec]**.
 
 ### Athelas meals
 
-> Cook a meal in the Kitchen, then treat it with athelas in the Houses of Healing. It no longer raises a stat. Their weapons bite on the dead, and athelas brings out the herb in the dish.
+> An athelas meal lets them hurt the dead, but it doesn't make them stronger.
 
-Treating the four dishes the player already has, that they lose their stat boost, and that each has its own small effect, are all **[Wes, 27 December]**. The rest is **[Rec]**.
+**[Wes, 27 December]**
 
-- One finished meal and 1 athelas. It takes a minute or two at most, because the meal has already been cooked.
-- The meal's quality and the healing level set how strong the small effect is. Otherwise a Common meal would treat as well as a Pristine one.
-- The effect belongs to the herb already in the dish. These are examples, and none has been tested:
-
-| Treated dish | Its herb | Small effect |
-|---|---|---|
-| Boar with Apples | Sage | A steady drain, like the fog, wears them down less |
-| Buttered Trout | Rosemary | They wake sooner from the wight's sleep |
-| Spiced Mutton Roast | Caraway | They get a little more health back at the fire |
-| Mushroom Supper | Thyme | The healing they do is a little stronger |
-
-- At a higher healing level, the player can add one more herb for a second effect. The barrows have to be winnable without it.
+- The player cooks one of the four dishes in the Kitchen, then treats it with athelas in the Houses of Healing. It loses its stat boost.
+- It never heals anyone. Healing at the fire is what poultices are for.
+- One finished meal and 1 athelas. It takes a minute or two at most, because the meal has already been cooked **[Rec]**.
+- All four dishes do the same thing once they're treated. Small effects for each dish, a second herb and athelas steeped at the fire were cut to keep this simple. They're on the wishlist.
 - The Houses open with the Wolf-Master's book, at about level 7. The first barrow can be won with ordinary food, so the barrows don't teach recipes any more. **The Houses have to be built before this part.**
 - Poultices use athelas too, so the two compete for it. The best plan in the tests needs 8 for a trip: 2 meals and 3 poultices.
 - In the Lone-lands, warmth is added to a meal the same way.
 
-**Tested without the small effects,** at level 8, with the fire not healing anyone who fell. The best plan found for each:
+**Tested** at level 8, with the fire not healing anyone who fell. The best plan found for each:
 
 | The Barrow-wight's health | Fine | Pristine |
 |---|---|---|
@@ -151,7 +143,7 @@ Treating the four dishes the player already has, that they lose their stat boost
 | **70,000, no boost [Rec]** | 24% | 89% |
 | 60,000, no boost | 37% | 96% |
 
-The small effects will make it a little easier, so his health gets set again once they're in. The tables further down still use the smaller boost.
+The tables further down still use the smaller boost, and 87,000.
 
 ### Relics
 
@@ -194,8 +186,8 @@ The choice is **[Wes]**. The barrows themselves are **[Rec]**.
 Three kinds of fight in one trip is the puzzle. What's best in the first barrow isn't best in the second.
 
 - Every trip starts at the first barrow, which can be beaten with ordinary food.
-- Everyone eats before they set out. That meal lasts the whole trip.
-- The enemies: the first wight has 70,000 health and hits for 29 about every 10 seconds. The fog wears everyone down and hits for 12 about every 6. The Barrow-wight has 87,000 health and hits for 21.5 about every 18, growing 10% a minute. He puts someone to sleep 60 seconds in and every 2 minutes after, for 30 seconds. These are the engine's seconds, and the player watches at three times the speed.
+- Everyone eats before they set out. That meal lasts the whole trip, unless they get a new one at a fire.
+- The enemies: the first wight has 70,000 health and hits for 29 about every 10 seconds. The fog wears everyone down and hits for 12 about every 6. The Barrow-wight has 70,000 health and hits for 21.5 about every 18, growing 10% a minute. He puts someone to sleep 60 seconds in and every 2 minutes after, for 30 seconds. These are the engine's seconds, and the player watches at three times the speed.
 - **Losing ends the trip.** Everyone rests 30 minutes, and they keep everything from the barrows they already won.
 - **Going home** means the usual 10 minutes for anyone wounded.
 - Each barrow won gives XP and gold the way a fight does now.
@@ -226,7 +218,17 @@ The fire is **[Wes]**. How it works is **[Rec]**.
 
 So the choice is who to mend, and whether to save one for the wight. They can also change stances. Whatever isn't used comes home.
 
-**No meals in the pack [Rec].** They were in the last version. With three poultices as well, two packed meals added about 1 point with Pristine food. Three other versions of the barrows didn't reliably fix that.
+**Spare meals.** At the fire, the player can give anyone a new meal. It replaces the one they had **[Wes, 27 December]**. Up to 4 spares can be packed, one for each person **[Rec]**. Nobody ever has two meals at once, so athelas always costs that person their strength.
+
+Tested at level 8, best plan found, 3,000 trips each:
+
+| Spare meals packed | Fine | Superb | Pristine |
+|---|---|---|---|
+| None | 23% | 60% | 88% |
+| Up to 2 | 26% | 66% | 88% |
+| Up to 4 | 28% | 70% | 88% |
+
+The best use is mutton for Borin in the first two barrows, then athelas meals for him and the Fighter before the wight.
 
 - Poultices come from the Wolf-Master's book, at level 7. Before that there's nothing to pack. That gives the book a real use, and it arrives just before the wight.
 - **A poultice should work the same way at home,** and end that person's rest at once. Today it takes 2 hours, the same as resting without one. This is part of the Houses of Healing, so it's settled there, before part 4 is built.
