@@ -59,10 +59,8 @@ Flat boosts are **[Wes]**. The numbers are **[Rec]**.
 | | Crude | Common | Fine | Superb | Pristine |
 |---|---|---|---|---|---|
 | Bree-land | +6 | +8 | +10 | +13 | +16 |
-| Athelas dishes | +2 | +3 | +5 | +8 | +11 |
 | Lone-lands, for later | | +15 | +18 | +21 | +25 |
 
-- Quality matters more in the athelas dishes, because the Barrow-downs should reward the best cooking.
 - The hidden zone cap goes away. Old food fades because the company's own stats grow.
 - Nothing cooks Crude now. The number is there for old food in the pantry and for the simulator.
 - Mutton for everyone still loses, so it doesn't need a smaller number: 26% against the Wolves and 33% against the Wolf-Master.
@@ -123,25 +121,37 @@ The idea is **[Wes]**. The details are **[Rec]**.
 
 ### Athelas meals
 
-> Cook a meal in the Kitchen, then treat it with athelas in the Houses of Healing. It loses some of its strength, and their weapons bite on the dead.
+> Cook a meal in the Kitchen, then treat it with athelas in the Houses of Healing. It no longer raises a stat. Their weapons bite on the dead, and athelas brings out the herb in the dish.
 
-Treating the four dishes the player already has, each with its own small effect, is **[Wes, 27 December]**. It replaces four separate athelas recipes. The rest is **[Rec]**.
+Treating the four dishes the player already has, that they lose their stat boost, and that each has its own small effect, are all **[Wes, 27 December]**. The rest is **[Rec]**.
 
-- One finished meal and 1 athelas. The meal keeps its quality.
-- The boost is the athelas row in the table in part 1. A better healer keeps more of the meal's strength. The tests below used the numbers in that row for everyone, so this has to be tested.
-- It takes a minute or two at most, because the meal has already been cooked.
-- The effects are examples. None has been tested, and Wes hasn't picked them:
+- One finished meal and 1 athelas. It takes a minute or two at most, because the meal has already been cooked.
+- The meal's quality and the healing level set how strong the small effect is. Otherwise a Common meal would treat as well as a Pristine one.
+- The effect belongs to the herb already in the dish. These are examples, and none has been tested:
 
-| Treated dish | Raises | Small effect |
+| Treated dish | Its herb | Small effect |
 |---|---|---|
-| Boar with Apples | Might | A steady drain, like the fog, wears them down less |
-| Buttered Trout | Agility | They wake sooner from the wight's sleep |
-| Spiced Mutton Roast | Vitality | They get a little more health back at the fire |
-| Mushroom Supper | Will | The healing they do is a little stronger |
+| Boar with Apples | Sage | A steady drain, like the fog, wears them down less |
+| Buttered Trout | Rosemary | They wake sooner from the wight's sleep |
+| Spiced Mutton Roast | Caraway | They get a little more health back at the fire |
+| Mushroom Supper | Thyme | The healing they do is a little stronger |
 
+- At a higher healing level, the player can add one more herb for a second effect. The barrows have to be winnable without it.
 - The Houses open with the Wolf-Master's book, at about level 7. The first barrow can be won with ordinary food, so the barrows don't teach recipes any more. **The Houses have to be built before this part.**
 - Poultices use athelas too, so the two compete for it. The best plan in the tests needs 8 for a trip: 2 meals and 3 poultices.
 - In the Lone-lands, warmth is added to a meal the same way.
+
+**Tested without the small effects,** at level 8, with the fire not healing anyone who fell. The best plan found for each:
+
+| The Barrow-wight's health | Fine | Pristine |
+|---|---|---|
+| 87,000, with the smaller boost tested before | 15% | 80% |
+| 87,000, no boost | 5% | 32% |
+| 80,000, no boost | 8% | 52% |
+| **70,000, no boost [Rec]** | 24% | 89% |
+| 60,000, no boost | 37% | 96% |
+
+The small effects will make it a little easier, so his health gets set again once they're in. The tables further down still use the smaller boost.
 
 ### Relics
 
