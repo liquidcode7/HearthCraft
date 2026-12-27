@@ -3,12 +3,16 @@ package com.liquidcode7.hearthcraft.worker
 import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.*
+import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit
+
+// Athelas is athelas, so every remedy comes out the same. This is the quality one had when it was made from ordinary finds.
+val REMEDY_GRADE = Grade.FINE
 
 @HiltWorker
 class HohCookingWorker @AssistedInject constructor(

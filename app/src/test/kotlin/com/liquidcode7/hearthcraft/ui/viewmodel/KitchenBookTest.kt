@@ -57,6 +57,12 @@ class KitchenBookTest {
     }
 
     @Test
+    fun `a new cook is told that careful batches won't stay this short`() {
+        assertEquals(true, book(setOf("trout"), pots = mapOf("roast" to rules.firstXp - 1)).single().isNewCook)
+        assertEquals(false, book(setOf("trout"), pots = mapOf("roast" to rules.firstXp)).single().isNewCook)
+    }
+
+    @Test
     fun `a dish is mastered once its bar is full`() {
         val entries = book(setOf("trout", "roast"), pots = mapOf("trout" to rules.xpToMaster, "roast" to rules.xpToMaster - 1)).associateBy { it.dish.id }
         assertTrue(entries.getValue("trout").isMastered)

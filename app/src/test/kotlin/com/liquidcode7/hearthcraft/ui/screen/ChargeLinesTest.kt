@@ -25,6 +25,10 @@ class ChargeLinesTest {
         assertEquals("The first charge brought Borin down, and nobody was left to shield Cael.", line(emptyMap(), mapOf("b" to 1, "c" to 1, "m" to 1)))
 
     @Test
+    fun `a charge that brings everyone down says so`() =
+        assertEquals("The first charge brought down the whole company.", line(emptyMap(), people.associate { it.memberId to 1 }))
+
+    @Test
     fun `when others fall to the charge, the pack still gets its share of the blame`() =
         assertEquals("The first charge brought down Mira and Aldric, and $OVERRUN", line(emptyMap(), mapOf("m" to 1, "a" to 1)))
 

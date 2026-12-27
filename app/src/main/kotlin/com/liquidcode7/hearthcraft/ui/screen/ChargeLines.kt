@@ -27,6 +27,7 @@ internal fun chargeReport(fight: List<TickSnapshot>, chargeAtSec: Int, members: 
     val before = fight.find { it.tick == chargeAtSec - 1 }?.wounds.orEmpty()
     val fell = members.filter { (after[it.memberId] ?: 0) > (before[it.memberId] ?: 0) }
     if (fell.isEmpty()) return "They stood through the charge, but $overrun"
+    if (fell.size == members.size) return "The first charge brought down the whole company."
 
     val warden = fell.find { it.role.lowercase() == "warden" }
     val keeper = fell.find { it.role.lowercase() == "keeper" }

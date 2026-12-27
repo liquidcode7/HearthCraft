@@ -45,9 +45,12 @@ fun practiceFrom(rules: Cooking, xp: Int): Int = minOf(rules.mostPractice, xp * 
 fun skill(rules: Cooking, xp: Int, withCare: Boolean, hasKitchen: Boolean): Int =
     practiceFrom(rules, xp) + (if (withCare) rules.care else 0) + (if (hasKitchen) rules.kitchen else 0)
 
+/** Their first careful batches are short. [allXp] is from every dish together. */
+fun isNewCook(rules: Cooking, allXp: Int): Boolean = allXp < rules.firstXp
+
 /** How long a pot takes. Practice brings it down a minute at a time. [allXp] is from every dish together. */
 fun cookMinutes(rules: Cooking, withCare: Boolean, xp: Int, allXp: Int): Int {
-    if (withCare && allXp < rules.firstXp) return rules.firstCarefulMinutes
+    if (withCare && isNewCook(rules, allXp)) return rules.firstCarefulMinutes
     val first = if (withCare) rules.carefulMinutes else rules.quickMinutes
     val mastered = if (withCare) rules.carefulMinutesMastered else rules.quickMinutesMastered
     return first - (first - mastered) * practiceFrom(rules, xp) / rules.mostPractice

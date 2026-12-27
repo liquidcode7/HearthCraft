@@ -30,6 +30,8 @@ import com.liquidcode7.hearthcraft.data.db.dao.PreparedFoodDao
 import com.liquidcode7.hearthcraft.data.db.dao.SeedStockDao
 import com.liquidcode7.hearthcraft.data.db.RoomTransactions
 import com.liquidcode7.hearthcraft.data.db.Transactions
+import com.liquidcode7.hearthcraft.data.repository.AndroidJobs
+import com.liquidcode7.hearthcraft.data.repository.Jobs
 import com.liquidcode7.hearthcraft.data.repository.databaseName
 import com.liquidcode7.hearthcraft.data.repository.openSave
 import dagger.Module
@@ -55,6 +57,8 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideTransactions(db: HearthCraftDatabase): Transactions = RoomTransactions(db)
+
+    @Provides fun provideJobs(jobs: AndroidJobs): Jobs = jobs
 
     @Provides fun providePlayerStateDao(db: HearthCraftDatabase): PlayerStateDao = db.playerStateDao()
     @Provides fun provideInventoryDao(db: HearthCraftDatabase): InventoryDao = db.inventoryDao()

@@ -21,6 +21,9 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit
 
+/** Marks the job that ends someone's treatment. */
+fun treatmentTag(memberId: String): String = "hoh_$memberId"
+
 @HiltWorker
 class HohWorker @AssistedInject constructor(
     @Assisted context: Context,
@@ -75,7 +78,7 @@ class HohWorker @AssistedInject constructor(
             OneTimeWorkRequestBuilder<HohWorker>()
                 .setInputData(workDataOf(KEY_MEMBER_ID to memberId))
                 .setInitialDelay(durationMs, TimeUnit.MILLISECONDS)
-                .addTag("hoh_$memberId")
+                .addTag(treatmentTag(memberId))
                 .build()
     }
 }

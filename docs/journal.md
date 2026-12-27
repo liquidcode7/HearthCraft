@@ -7,13 +7,13 @@
 
 ## Current Status — 27 December 2026
 
-**Phase:** Wes's "what to build next" page, 25 December 2026 (`design/what-to-build-next.md`). It wins over the design doc and the roadmap where they disagree. Steps 1 to 3, fights, cooking and finding food, are built and waiting for Wes to play them. Then step 4, the Lone-lands. The new menus from the branch `gui-work` are merged in. The Houses of Healing are on hold (Wes, 26 December).
+**Phase:** Wes's "what to build next" page, 25 December 2026 (`design/what-to-build-next.md`). It wins over the design doc and the roadmap where they disagree. Steps 1 to 3, fights, cooking and finding food, are built and waiting for Wes to play them. Then step 4, the Lone-lands. The new menus from the branch `gui-work` are merged in.
 **What the app does today:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Cooking a dish builds practice in that dish, which improves its odds of Fine, Superb and Pristine. Cooking with care takes longer and improves them more. There is no cooking level, no draughts, and ingredients have no quality. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. Bree-land is a map you tap. Known places show what grows there and let you gather. Unknown ones are a "?" in the mist to explore. You fill a morning, noon and evening from the map, with different places or the same one. New places are always in the same spots. Anything you can't do yet says what's missing, with a button to go and get it. The garden starts bare. Days out have a rare chance of a clipping, which goes up with the gathering level. The player plants them, and each bed has a 30-minute timer. Harvesting empties the bed, and replanting is free. Gold buys a second fire, garden beds and a proper kitchen. Somewhere beautiful gives the company new strength for one fight. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals once someone is below half health, until his mana runs out. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. Meals can be picked on the Company tab, which shows what each one does for that person. The pick is saved until they leave. The database is at version 39. Saves from 38 are kept, and older ones are wiped.
-**Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A pot can get stuck on the fire at 0:00 if the phone loses power at the wrong moment (seen once on the virtual phone, cause not proven). Finishing Bree-land takes about 17 days at five short sittings a day and 10 days at ten. Wes wants 1 to 2 weeks. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
+**Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. Finishing Bree-land takes about 17 days at five short sittings a day and 10 days at ten. Wes wants 1 to 2 weeks. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
-**Next:** Wes plays Bree-land. Watch the Wolves, which got harder in 0.40 (Session 33). Don't start step 4 until they say it's fun.
+**Next:** talk through the Barrow-downs, then the design of the Houses of Healing, which Wes has picked up again (27 December). Wes also plays Bree-land. Watch the Wolves, which got harder in 0.40 (Session 33). Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.40.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.41.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -45,6 +45,18 @@
 **A test that measured the wrong thing:** the one for beauty and inspiration only counted fights with exactly one Dark Hour. An answered company often lives to meet a second, so those fights were left out. It now checks the first Dark Hour. The rule itself is right: 2.9% and 52.9%, against 3% and 53%.
 
 **Checked:** the full build and its 452 tests, and a separate review of the engine change, which found nothing. The recorded fights were made again because the rule changed. Not tried on a phone.
+
+### Timers that got stuck at 0:00. Version 0.41
+
+**The cause:** the game and Android's background jobs are saved in two separate files, and losing power can undo the last few seconds of either one. On the virtual phone, one power cut erased a batch that was 7 seconds old. If the job is lost and the batch isn't, nothing ever ends the wait. The exact split was recreated by deleting the job file. It wasn't caught happening from a power cut alone.
+
+**The fix:** opening the game gives a new job to anything whose old one is gone: batches, days out, fights, poultices, rests and treatments. The new job takes over, so the old one can't pay as well. A batch that can't say what it would have been comes out Fine. The code is in `LostTimers.kt`, and Test mode uses it too.
+
+**Also fixed:** a charge that brings down everyone is reported that way, instead of naming only Borin and Cael. The kitchen tells a new cook that careful batches are short until 100 XP in all.
+
+**New words for Wes to check:** "Your first careful batches are short. After 100 XP in all, they take 45 min." and "The first charge brought down the whole company."
+
+**Checked:** the full build and its 463 tests, and a separate review, which found nothing to fix. On the virtual phone, with the job lost: a stuck batch paid 3 servings once, a day out came home, a fight ended, and four people finished resting on time. A healthy batch kept its own job. The poultice and treatments were only tested in code.
 
 ---
 

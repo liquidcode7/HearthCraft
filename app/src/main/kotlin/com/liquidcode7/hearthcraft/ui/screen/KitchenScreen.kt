@@ -248,6 +248,12 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
                 CareChip("Quickly, ${entry.quickMinutes} min", isPicked = !pot.withCare) { viewModel.chooseCare(false) }
                 CareChip("With care, ${entry.carefulMinutes} min", isPicked = pot.withCare) { viewModel.chooseCare(true) }
             }
+            if (entry.isNewCook) {
+                Text(
+                    "Your first careful batches are short. After ${rules.firstXp} XP in all, they take ${rules.carefulMinutes} min.",
+                    style = MaterialTheme.typography.bodySmall, color = Sage
+                )
+            }
             XpNote(pot)
             PipeChoice(pipes, pipe, viewModel::choosePipe)
             Spacer(Modifier.height(8.dp))

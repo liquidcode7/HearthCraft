@@ -6,6 +6,7 @@ import com.liquidcode7.hearthcraft.data.db.HohSession
 import com.liquidcode7.hearthcraft.data.db.dao.BandMemberStateDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohSessionDao
 import com.liquidcode7.hearthcraft.worker.HohWorker
+import com.liquidcode7.hearthcraft.worker.treatmentTag
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -99,7 +100,7 @@ class HohRepository @Inject constructor(
         player.addHohXp(xp)
 
         val workManager = WorkManager.getInstance(context)
-        workManager.cancelAllWorkByTag("hoh_$memberId")
+        workManager.cancelAllWorkByTag(treatmentTag(memberId))
         workManager.enqueue(HohWorker.buildRequest(memberId, creditedTimer))
 
         return ApplyResult(timerMs = creditedTimer, grade = grade, allWoundsCleared = allWoundsCleared)

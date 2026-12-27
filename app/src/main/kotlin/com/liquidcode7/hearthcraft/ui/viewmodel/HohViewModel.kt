@@ -1,6 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
-import com.liquidcode7.hearthcraft.data.model.Grade
+import com.liquidcode7.hearthcraft.worker.REMEDY_GRADE
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -31,9 +31,6 @@ import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 private const val BREW_TIME_MS = 5L * 60_000
-
-// Athelas is athelas, so every remedy comes out the same. This is the quality one had when it was made from ordinary finds.
-private val REMEDY_GRADE = Grade.FINE
 
 @HiltViewModel
 class HohViewModel @Inject constructor(

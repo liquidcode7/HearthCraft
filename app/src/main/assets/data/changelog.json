@@ -1,4 +1,10 @@
 [
+  { "version": "0.41",
+    "changes": [
+      "Cooking, days out, fights and rests can't get stuck at 0:00 after the phone loses power. If one did, opening the game finishes it.",
+      "The kitchen says when careful batches will start taking longer.",
+      "If a charge brings everyone down, the report says so."
+    ] },
   { "version": "0.40",
     "changes": [
       "The Keeper fights until someone is below half health, and only then heals.",

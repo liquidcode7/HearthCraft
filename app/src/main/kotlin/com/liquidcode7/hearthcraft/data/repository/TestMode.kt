@@ -1,13 +1,7 @@
 package com.liquidcode7.hearthcraft.data.repository
 
-import com.liquidcode7.hearthcraft.data.db.CookingSession
-import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.aleCasks
 import com.liquidcode7.hearthcraft.data.model.saved
-import com.liquidcode7.hearthcraft.data.model.servingsFrom
-import com.liquidcode7.hearthcraft.data.model.xpFrom
-import com.liquidcode7.hearthcraft.worker.Promised
-import com.liquidcode7.hearthcraft.worker.enqueueAndWait
 import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkInfo
 import androidx.work.WorkRequest
@@ -51,7 +45,8 @@ class TestMode @Inject constructor(
     private val band: BandRepository,
     private val sessions: SessionRepository,
     private val gameData: GameDataRepository,
-    private val transactions: Transactions
+    private val transactions: Transactions,
+    private val lostTimers: LostTimers
 ) {
     private val settings = context.getSharedPreferences("test_mode", Context.MODE_PRIVATE)
     private val _isFast = MutableStateFlow(settings.getBoolean("fast_timers", false))
@@ -121,8 +116,9 @@ class TestMode @Inject constructor(
             val promised = job?.let { CookingWorker.promised(it.tags) }
             val startedAt = startedAtFor(batch.startedAtMs, batch.durationMs, now, newWait)
             val doneAt = startedAt + batch.durationMs
+            // Its job is lost, or started before 0.36 and can't say what it would have been. It comes out Fine.
             if (promised == null) {
-                if (work.getWorkInfoByIdFlow(id).first()?.state != WorkInfo.State.RUNNING) replaceBatch(batch, startedAt, doneAt - now)
+                if (work.getWorkInfoByIdFlow(id).first()?.state != WorkInfo.State.RUNNING) lostTimers.replaceBatch(batch, startedAt, doneAt - now, fineBatch(gameData.cooking))
                 continue
             }
             transactions.run {
@@ -130,22 +126,6 @@ class TestMode @Inject constructor(
             }
             bringForward(CookingWorker.buildRequest(batch.recipeId, job.delayToRunAt(doneAt), slot, promised, id))
         }
-    }
-
-    /**
-     * For a batch whose job is lost, or started before 0.36 and can't say what it would have been. It comes out Fine.
-     * The batch belongs to the new job from here on, so the old one can't pay for it as well.
-     */
-    private suspend fun replaceBatch(batch: CookingSession, startedAt: Long, wait: Long) {
-        val rules = gameData.cooking
-        val fine = Promised(Grade.FINE, xpFrom(rules, Grade.FINE, withCare = true), servingsFrom(rules, withCare = true))
-        val job = CookingWorker.buildRequest(batch.recipeId, wait, batch.id, fine)
-        transactions.run {
-            if (sessions.activeCookingSlot(batch.id) != batch) return@run
-            sessions.startCookingInSlot(batch.copy(startedAtMs = startedAt, workRequestId = job.id.toString()))
-            work.enqueueAndWait(job)
-        }
-        work.cancelWorkById(UUID.fromString(batch.workRequestId)).await()
     }
 
     private suspend fun hurryDayOut(now: Long, newWait: (Long) -> Long) {
