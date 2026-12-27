@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.29.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.30.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -379,6 +379,10 @@
 ### XP bars after a fight. Version 0.29
 
 **Asked for by Wes.** The battle report fills an XP bar for each person, with a bell and the new stats when they level up. It plays once for each fight. "+40 band XP" is now "+40 XP each". The bell was made with a few lines of Python, so there's no license to track. The save file didn't change.
+
+### Two equal hearths, and what's already cooked. Version 0.30
+
+**Asked for by Wes.** With two hearths, Home shows two rings of the same size, and each hearth keeps its own side. A fight still takes the big ring, and the hearths get small rings under it. In the Kitchen, each dish now says how many servings are in the pantry, by quality, and the "×3" on the right says "3 batches". The count includes meals already handed to someone but not eaten yet.
 
 ---
 

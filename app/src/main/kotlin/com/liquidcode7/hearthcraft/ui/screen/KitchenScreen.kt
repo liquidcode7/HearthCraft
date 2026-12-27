@@ -143,7 +143,7 @@ private fun SectionTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 6.dp))
 }
 
-/** One dish: its name, what it does, what you have out of what it needs, and how practiced you are. Dim when you're short, but it still opens. */
+/** One dish: its name, what it does, how many are cooked already, what you have out of what it needs, and how practiced you are. Dim when you're short, but it still opens. */
 @Composable
 private fun BookRow(entry: BookEntry, mostPractice: Int, ingredientName: (String) -> String, onOpen: () -> Unit) {
     val canMake = entry.pots > 0
@@ -152,6 +152,7 @@ private fun BookRow(entry: BookEntry, mostPractice: Int, ingredientName: (String
             Column(modifier = Modifier.weight(1f).alpha(if (canMake) 1f else SHORT_ALPHA)) {
                 Text(entry.dish.name, style = MaterialTheme.typography.titleSmall)
                 Text(entry.effect, style = MaterialTheme.typography.labelMedium, color = Brass)
+                InStock(entry.inStock)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     entry.lines.forEach { line ->
                         Text(
@@ -165,11 +166,29 @@ private fun BookRow(entry: BookEntry, mostPractice: Int, ingredientName: (String
                     Bar(entry.practice.toFloat() / mostPractice, Brass, Modifier.weight(1f))
                 }
             }
-            if (canMake) Text(
-                "×${entry.pots}",
-                style = MaterialTheme.typography.titleMedium, color = Brass, modifier = Modifier.padding(start = 12.dp)
-            )
+            if (canMake) Column(modifier = Modifier.padding(start = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("${entry.pots}", style = MaterialTheme.typography.titleMedium, color = Brass)
+                Text(if (entry.pots == 1) "batch" else "batches", style = MaterialTheme.typography.labelSmall, color = Sage)
+            }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Brass)
+        }
+    }
+}
+
+/** How many servings are in the pantry already, for each quality. */
+@Composable
+private fun InStock(servings: Map<Int, Int>) {
+    if (servings.isEmpty()) {
+        Text("None in your pantry", style = MaterialTheme.typography.bodySmall, color = Sage)
+        return
+    }
+    FlowRow(modifier = Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("You have", style = MaterialTheme.typography.bodySmall)
+        servings.forEach { (grade, count) ->
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("$count", style = MaterialTheme.typography.labelMedium)
+                GradeBadge(grade)
+            }
         }
     }
 }

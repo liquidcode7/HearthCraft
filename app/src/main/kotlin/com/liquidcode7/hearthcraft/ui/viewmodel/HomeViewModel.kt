@@ -62,8 +62,8 @@ class HomeViewModel @Inject constructor(
     ) { fight, fire1, fire2, remedy ->
         inOrder(listOfNotNull(
             fight?.let { Running("Fighting", fightName(it.encounterId), it.startedAtMs, it.durationMs, Place.MISSIONS) },
-            fire1?.let { onTheFire("Hearth 1", it) },
-            fire2?.let { onTheFire("Hearth 2", it) },
+            fire1?.let { onHearth(0, it) },
+            fire2?.let { onHearth(1, it) },
             remedy?.let { Running("Healing", dishName(it.recipeId), it.startedAtMs, it.durationMs, Place.HEALING) }
         ))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -80,7 +80,8 @@ class HomeViewModel @Inject constructor(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    private fun onTheFire(fire: String, pot: CookingSession) = Running(fire, dishName(pot.recipeId), pot.startedAtMs, pot.durationMs, Place.COOK)
+    private fun onHearth(hearth: Int, batch: CookingSession) =
+        Running("Hearth ${hearth + 1}", dishName(batch.recipeId), batch.startedAtMs, batch.durationMs, Place.COOK, hearth)
     private fun dishName(id: String): String = gameData.recipes.find { it.id == id }?.name ?: id
     private fun fightName(id: String): String = gameData.encounters.find { it.id == id }?.name ?: id
 

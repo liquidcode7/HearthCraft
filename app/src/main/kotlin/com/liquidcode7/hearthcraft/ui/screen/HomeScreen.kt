@@ -1,6 +1,5 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -8,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,7 +25,6 @@ import androidx.compose.material.icons.filled.SportsBar
 import androidx.compose.material.icons.filled.Yard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -50,16 +47,17 @@ import com.liquidcode7.hearthcraft.BuildConfig
 import com.liquidcode7.hearthcraft.R
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
-import com.liquidcode7.hearthcraft.ui.theme.DoorLine
 import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
-import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.HomeStatus
 import com.liquidcode7.hearthcraft.ui.viewmodel.HomeViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.Notice
+import com.liquidcode7.hearthcraft.ui.viewmodel.HearthOnHome
 import com.liquidcode7.hearthcraft.ui.viewmodel.Running
+import com.liquidcode7.hearthcraft.ui.viewmodel.bothHearths
 
 private val CAULDRON_SIZE = 156.dp
+private val PAIR_SIZE = 148.dp                // two of these fit side by side on a narrow phone
 private const val HEARTH_ROWS = 230           // how tall the pictures are, in their own pixels
 private const val CAULDRON_MIDDLE = 0.56f     // how far down the picture the cauldron is
 private const val LONG_NAME = 16             // more letters than this and a name needs smaller lettering in the ring
@@ -73,6 +71,7 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
     val route by viewModel.route.collectAsState()
     val mist by viewModel.mist.collectAsState()
     val main = running.firstOrNull()
+    val isPair = status.hasSecondFire && main?.place != Place.MISSIONS    // a fight takes the big ring for itself
     val title = when (main?.place) {
         null           -> if (status.doneDishes.isEmpty()) "The hearth is quiet" else "The food is ready"
         Place.MISSIONS -> "The band is away"
@@ -80,13 +79,14 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
     }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Hearth(main, isLit = running.any { it.place == Place.COOK }, title, status, onGoTo)
+        Hearth(main, if (isPair) bothHearths(running, status.doneDishes) else null, isLit = running.any { it.place == Place.COOK }, title, status, onGoTo)
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = SCREEN_EDGE).padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // Two to a row, so the names and times always fit.
-            running.drop(1).chunked(2).forEach { pair ->
+            val below = if (isPair) running.filter { it.hearth == null } else running.drop(1).sortedBy { it.hearth }
+            below.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     pair.forEach { AlsoRunning(it, Modifier.weight(1f), onClick = { onGoTo(it.place) }) }
                 }
@@ -105,20 +105,22 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
     }
 }
 
-/** The hearth, with the ring on the belly of its cauldron. On a phone held sideways there's only the ring. */
+/** The hearth, with the ring on the belly of its cauldron, or a ring for each hearth when there are two to show in [pair]. On a phone held sideways there's only the ring. */
 @Composable
-private fun Hearth(main: Running?, isLit: Boolean, title: String, status: HomeStatus, onGoTo: (Place) -> Unit) {
+private fun Hearth(main: Running?, pair: List<HearthOnHome>?, isLit: Boolean, title: String, status: HomeStatus, onGoTo: (Place) -> Unit) {
     val doneDishes = status.doneDishes
     val width = LocalConfiguration.current.screenWidthDp
     val height = backdropRoom(width, HEARTH_ROWS).dp
     val ring = @Composable { modifier: Modifier ->
-        Box(modifier) {
+        if (pair != null) Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            pair.forEachIndexed { place, hearth -> HearthRing("Hearth ${place + 1}", hearth, onClick = { onGoTo(Place.COOK) }) }
+        } else Box(modifier) {
             if (main != null) {
                 TimerRing(main.name, main.kind, main.startedAtMs, main.durationMs, colorOf(main), size = CAULDRON_SIZE, fill = Iron, onClick = { onGoTo(main.place) })
             } else if (doneDishes.isNotEmpty()) {
-                QuietRing(doneDishes.singleOrNull() ?: "${doneDishes.size} pots", "Ready", onClick = { onGoTo(Place.COOK) })
+                QuietRing(doneDishes.singleOrNull() ?: "${doneDishes.size} dishes", "Ready", onClick = { onGoTo(Place.COOK) })
                 WaitingDot(Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 14.dp))
-            } else QuietRing(if (status.hasSecondFire) "Both hearths are cold" else "The hearth is cold", "Cook something", onClick = { onGoTo(Place.COOK) })
+            } else QuietRing("The hearth is cold", "Cook something", onClick = { onGoTo(Place.COOK) })
         }
     }
     if (height == 0.dp) {
@@ -134,7 +136,23 @@ private fun Hearth(main: Running?, isLit: Boolean, title: String, status: HomeSt
             contentScale = ContentScale.FillBounds, filterQuality = FilterQuality.None, modifier = Modifier.fillMaxSize()
         )
         TitleAndGold(title, status.gold, Modifier.padding(horizontal = SCREEN_EDGE, vertical = 12.dp))
-        ring(Modifier.align(Alignment.TopCenter).padding(top = height * CAULDRON_MIDDLE - CAULDRON_SIZE / 2))
+        ring(Modifier.align(Alignment.TopCenter).padding(top = height * CAULDRON_MIDDLE - (if (pair == null) CAULDRON_SIZE else PAIR_SIZE) / 2))
+    }
+}
+
+/** One of two hearths. They're the same size, so neither looks like the lesser one. */
+@Composable
+private fun HearthRing(name: String, hearth: HearthOnHome, onClick: () -> Unit) {
+    val batch = hearth.cooking
+    Box {
+        when {
+            batch != null -> TimerRing(batch.name, name, batch.startedAtMs, batch.durationMs, Brass, size = PAIR_SIZE, fill = Iron, onClick = onClick)
+            hearth.doneDish != null -> {
+                QuietRing(hearth.doneDish, "Ready", PAIR_SIZE, onClick)
+                WaitingDot(Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 14.dp))
+            }
+            else -> QuietRing("$name is cold", "Cook", PAIR_SIZE, onClick)
+        }
     }
 }
 
@@ -146,21 +164,21 @@ private fun TitleAndGold(title: String, gold: Int, modifier: Modifier = Modifier
     }
 }
 
-/** A timer that isn't the one in the ring. */
+/** A timer that isn't one of the big ones. */
 @Composable
 private fun AlsoRunning(running: Running, modifier: Modifier, onClick: () -> Unit) {
     val now = rememberNow()
-    SmallButton(running.kind, clock((running.endsAtMs - now).coerceAtLeast(0L)), modifier, onClick)
-}
-
-@Composable
-private fun SmallButton(name: String, words: String, modifier: Modifier, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick, modifier = modifier.heightIn(min = 48.dp),
-        border = BorderStroke(1.dp, DoorLine), contentPadding = PaddingValues(horizontal = 16.dp)
-    ) {
-        Text(name, style = MaterialTheme.typography.labelMedium, color = Milk, maxLines = 1, modifier = Modifier.weight(1f))
-        Text(words, style = MaterialTheme.typography.labelLarge, color = Brass)
+    val left = (running.endsAtMs - now).coerceAtLeast(0L)
+    Tile(onClick = onClick, modifier = modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Ring(fraction = 1f - left.toFloat() / running.durationMs.coerceAtLeast(1L), color = Brass, size = 56.dp, stroke = 5.dp, fill = Iron) {
+                FixedTextSize { Text(clock(left), style = MaterialTheme.typography.labelMedium) }
+            }
+            Column {
+                Text(running.kind, style = MaterialTheme.typography.labelSmall, color = Sage)
+                Text(running.name, style = MaterialTheme.typography.labelMedium, maxLines = 3)
+            }
+        }
     }
 }
 
@@ -215,9 +233,9 @@ private fun InsideRing(size: Dp, content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun QuietRing(title: String, words: String, onClick: () -> Unit) {
-    Ring(fraction = 0f, color = Brass, size = CAULDRON_SIZE, stroke = 9.dp, fill = Iron, modifier = Modifier.clip(CircleShape).clickable(onClick = onClick)) {
-        InsideRing(CAULDRON_SIZE) {
+private fun QuietRing(title: String, words: String, size: Dp = CAULDRON_SIZE, onClick: () -> Unit) {
+    Ring(fraction = 0f, color = Brass, size = size, stroke = 9.dp, fill = Iron, modifier = Modifier.clip(CircleShape).clickable(onClick = onClick)) {
+        InsideRing(size) {
             Text(title, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
             Text(words, style = MaterialTheme.typography.labelLarge, color = Brass)
         }

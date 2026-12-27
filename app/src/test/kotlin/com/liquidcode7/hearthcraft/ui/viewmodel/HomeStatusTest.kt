@@ -88,4 +88,20 @@ class HomeStatusTest {
         assertTrue(quiet.copy(isReportWaiting = true).isWaiting(Section.MISSIONS))
         assertFalse(quiet.copy(pony = waiting).isWaiting(Section.HOME))
     }
+
+    private fun batch(name: String, hearth: Int) = Running("Hearth ${hearth + 1}", name, 0, 100, Place.COOK, hearth)
+
+    @Test fun `each hearth keeps its own place, whichever finishes first`() {
+        val shown = bothHearths(listOf(batch("Trout", 1), batch("Mutton", 0)), doneDishes = emptyList())
+        assertEquals(listOf("Mutton", "Trout"), shown.map { it.cooking?.name })
+    }
+
+    @Test fun `a finished dish shows on the free hearth`() {
+        val shown = bothHearths(listOf(batch("Mutton", 0)), doneDishes = listOf("Trout"))
+        assertEquals(listOf(null, "Trout"), shown.map { it.doneDish })
+    }
+
+    @Test fun `a hearth with nothing on it is cold`() {
+        assertEquals(listOf(HearthOnHome(), HearthOnHome()), bothHearths(emptyList(), emptyList()))
+    }
 }

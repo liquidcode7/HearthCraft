@@ -34,13 +34,23 @@ data class HomeStatus(
 }
 
 /** Something with a timer: a pot, a remedy or a fight. A day out has its own card. */
-data class Running(val kind: String, val name: String, val startedAtMs: Long, val durationMs: Long, val place: Place) {
+data class Running(val kind: String, val name: String, val startedAtMs: Long, val durationMs: Long, val place: Place, val hearth: Int? = null) {
     val endsAtMs: Long get() = startedAtMs + durationMs
 }
 
 /** A fight first, then whatever finishes soonest. The first one gets the big ring. */
 fun inOrder(running: List<Running>): List<Running> =
     running.sortedWith(compareBy({ it.place != Place.MISSIONS }, { it.endsAtMs }))
+
+/** One hearth on Home: what's cooking on it, or what came off it, or neither when it's cold. */
+data class HearthOnHome(val cooking: Running? = null, val doneDish: String? = null)
+
+/** Both hearths, each always in its own place. A finished dish shows on whichever is free. */
+fun bothHearths(running: List<Running>, doneDishes: List<String>): List<HearthOnHome> {
+    val cooking = listOf(0, 1).map { hearth -> running.find { it.hearth == hearth } }
+    val waiting = doneDishes.iterator()
+    return cooking.map { HearthOnHome(it, if (it == null && waiting.hasNext()) waiting.next() else null) }
+}
 
 /** [wants] is the dish the guest is hungry for, or null when nobody's in. */
 fun ponyNotice(wants: String?, plates: List<PreparedFoodDetail>): Notice =

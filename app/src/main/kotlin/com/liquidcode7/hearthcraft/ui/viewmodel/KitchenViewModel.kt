@@ -81,9 +81,9 @@ class KitchenViewModel @Inject constructor(
     private val choice = MutableStateFlow(PotChoice())
 
     val book: StateFlow<List<BookEntry>> = combine(
-        inventory.observeIngredients(), player.observeDiscoveredIds(), player.observe()
-    ) { pantry, known, state ->
-        kitchenBook(gameData.recipes, known, pantry, state?.potsCooked.orEmpty(), rules)
+        inventory.observeIngredients(), player.observeDiscoveredIds(), player.observe(), inventory.observePreparedFood()
+    ) { pantry, known, state, cooked ->
+        kitchenBook(gameData.recipes, known, pantry, state?.potsCooked.orEmpty(), rules, cooked)
     }.keep(emptyList())
 
     /** The open dish, or null while the book is showing. */

@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import com.liquidcode7.hearthcraft.data.db.InventoryItem
+import com.liquidcode7.hearthcraft.data.db.PreparedFood
 import com.liquidcode7.hearthcraft.data.model.practiceFrom
 import com.liquidcode7.hearthcraft.data.model.Cooking
 import com.liquidcode7.hearthcraft.data.model.Recipe
@@ -31,6 +32,13 @@ class KitchenBookTest {
         val entry = book(setOf("trout"), pantry = listOf(InventoryItem("fish", 5), InventoryItem("leek", 2))).single()
         assertEquals(2, entry.pots)
         assertEquals(0, book(setOf("trout"), pantry = listOf(InventoryItem("fish", 5))).single().pots)
+    }
+
+    @Test
+    fun `a dish shows what's cooked already, the best first`() {
+        val cooked = listOf(PreparedFood("trout", 1, 4), PreparedFood("trout", 3, 2), PreparedFood("trout", 2, 0), PreparedFood("roast", 1, 9))
+        val entry = kitchenBook(listOf(trout), setOf("trout"), emptyList(), emptyMap(), rules, cooked).single()
+        assertEquals(listOf(3 to 2, 1 to 4), entry.inStock.toList())
     }
 
     @Test
