@@ -27,7 +27,7 @@ Wes plays each part before the next one starts.
 
 1. The cooking level and flat food
 2. Stances
-3. The athelas dishes, and the wight as a single fight
+3. The Houses of Healing, which have their own design to write, then athelas meals and the wight as a single fight
 4. The other barrows, the fire between them, and going deeper or going home
 
 ---
@@ -121,24 +121,27 @@ The idea is **[Wes]**. The details are **[Rec]**.
 - A relic and an athelas dish don't add together **[Rec]**.
 - The simulator tries Westernesse at 1.2 and at 1.5 **[Wes suggested both, Rec starts at 1.2]**.
 
-### Four athelas dishes
+### Athelas meals
 
-One for each stat, with a much smaller boost **[Wes]**. The names and ingredients are only suggestions. They use what already grows in Bree-land.
+> Cook a meal in the Kitchen, then treat it with athelas in the Houses of Healing. It loses some of its strength, and their weapons bite on the dead.
 
-| Dish | Raises | Needs |
+Treating the four dishes the player already has, each with its own small effect, is **[Wes, 27 December]**. It replaces four separate athelas recipes. The rest is **[Rec]**.
+
+- One finished meal and 1 athelas. The meal keeps its quality.
+- The boost is the athelas row in the table in part 1. A better healer keeps more of the meal's strength. The tests below used the numbers in that row for everyone, so this has to be tested.
+- It takes a minute or two at most, because the meal has already been cooked.
+- The effects are examples. None has been tested, and Wes hasn't picked them:
+
+| Treated dish | Raises | Small effect |
 |---|---|---|
-| Boar and Taters with Athelas | Might | Boar, taters, athelas |
-| Barley Trout with Athelas | Agility | Trout, barley, athelas |
-| Mutton and Apples with Athelas | Vitality | Mutton, apples, athelas |
-| Mushroom and Leek Broth with Athelas | Will | Mushrooms, wild leek, athelas |
+| Boar with Apples | Might | A steady drain, like the fog, wears them down less |
+| Buttered Trout | Agility | They wake sooner from the wight's sleep |
+| Spiced Mutton Roast | Vitality | They get a little more health back at the fire |
+| Mushroom Supper | Will | The healing they do is a little stronger |
 
-- The barrows teach them **[Rec]**. The first win in each teaches these:
-  - First barrow: the one for your Fighter
-  - Second barrow: Vitality, and the other of Might and Agility
-  - The wight: Will
-- In part 3 there's only the wight, so part 3 teaches all four when the Downs are found. Part 4 moves them into the barrows.
-- They're no harder to cook. The smaller boost is the cost.
-- Athelas is also what poultices are made of, so the two compete for it.
+- The Houses open with the Wolf-Master's book, at about level 7. The first barrow can be won with ordinary food, so the barrows don't teach recipes any more. **The Houses have to be built before this part.**
+- Poultices use athelas too, so the two compete for it. The best plan in the tests needs 8 for a trip: 2 meals and 3 poultices.
+- In the Lone-lands, warmth is added to a meal the same way.
 
 ### Relics
 
@@ -304,7 +307,7 @@ It takes about 10 trips, 7 of them won, to find all three relics. This counts th
 | Question | Picked | Passed over |
 |---|---|---|
 | The Downs | Go deeper or go home **[Wes]** | A place with no fight, which is over in a minute. One secret boss, which is one more fight to repeat |
-| Hurting the dead | Four athelas dishes **[Wes]** | Adding athelas to any dish. Fewer recipes, but Wes wanted real new dishes |
+| Hurting the dead | Treating the four dishes with athelas in the Houses **[Wes, 27 December]** | Four new athelas recipes, which was the plan before. One extra herb of the player's choice, which is more to learn |
 | Getting better at cooking | One level **[Wes]** | XP for each dish, which would start from zero with every new recipe |
 | Food | Flat **[Wes]** | A percentage with a hidden cap |
 
@@ -321,4 +324,4 @@ It takes about 10 trips, 7 of them won, to find all three relics. This counts th
 ## What changes in the other docs once this is approved
 
 - `master-design.md`: section 4 (the wight), section 6 (flat food), section 7 (the cooking level replaces practice for each dish) and section 9 (damage to the dead, relics).
-- `what-to-build-next.md`: the secret of the barrow leaves step 4, and so does the page about the old kings' blades. The wraith no longer needs the blade. Step 4 adds warmth to any dish with pepper, but athelas comes as its own dishes. The two should work the same way, so Wes picks one before the Lone-lands.
+- `what-to-build-next.md`: the secret of the barrow leaves step 4, and so does the page about the old kings' blades. The wraith no longer needs the blade. Step 4 adds warmth to any dish with pepper, and athelas now works the same way.
