@@ -89,7 +89,8 @@ class BandRepository @Inject constructor(
         bandId: String,
         memberFood: Map<String, PreparedFoodDetail?>,  // memberId → food detail (null = no food)
         going: Set<String>,                            // memberIds. Everyone else stays home
-        enemyCategory: String?
+        enemyCategory: String?,
+        moreFate: Float = 0f                           // from pipe-weed
     ): List<MemberInput> {
         val relicBearers = player.get()?.relics.orEmpty()
         return partyOrder(membersOf(bandId)).filter { it.id in going }.map { member ->
@@ -103,7 +104,8 @@ class BandRepository @Inject constructor(
                     EncounterEngine.recoveryBuffMultiplier(state.recoveryBuffGrade, state.recoveryBuffTier)
                 else 1.0f,
                 relic            = relicCarriedBy(member, gameData.relics, relicBearers),
-                enemyCategory    = enemyCategory
+                enemyCategory    = enemyCategory,
+                moreFate         = moreFate
             )
         }
     }

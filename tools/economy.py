@@ -10,6 +10,8 @@ What it assumes, so don't trust it for exact numbers:
 - A day out always has three stops. The first explores until there's nothing left to find. The
   rest go for whatever they're shortest of, and so does the garden.
 - Gold goes on the second fire first, then beds, then the kitchen.
+- One pipe-weed bed always grows Old Toby, and they smoke it as soon as there is any.
+- A cask of ale is always aging, and is sold when it's worth the most.
 - They cook with care, whichever dish they've practiced least, and what the guest wants if they can.
 - They take the hardest fight they have an even chance in, with a good plan for the plates but
   not the best one.
@@ -34,6 +36,7 @@ def read(name):
     return json.loads((DATA / f"{name}.json").read_text())
 
 
+LEAF, ALE = read("pipeweed"), read("ale")
 LAND, GARDEN, COOKING, PONY, CAMP = read("land"), read("garden"), read("cooking"), read("inns")[0], read("camp")
 GROWS = {i["id"] for i in read("ingredients") if i.get("cultivatable")}
 PLACES = {p["id"]: p for p in LAND["places"]}
@@ -130,7 +133,7 @@ def stop_minutes(trips, speedups):
     return max(LAND["quickestStop"], LAND["minutesPerStop"] - trips // LAND["tripsPerMinuteSaved"])
 
 
-def play(rng, habit, care, speedups):
+def play(rng, habit, care, speedups, leaf_and_ale=True):
     stock = dict(STARTER)
     pots = dict.fromkeys(DISHES, 0)
     meals = {dish: [0] * 5 for dish in DISHES}
@@ -138,7 +141,8 @@ def play(rng, habit, care, speedups):
     known, explored, trips = set(LAND["startingPlaces"]), dict.fromkeys((d["id"] for d in LAND["directions"]), 0), dict.fromkeys(PLACES, 0)
     clippings, seen, gather_xp = set(), set(), 0
     beds, last_crop = [None], [None]        # beds hold (crop, when it's ready)
-    fires, kitchen = [None], False          # fires hold (dish, quality, when it's done)
+    fires, kitchen = [None], False          # fires hold (dish, quality, when it's done, batches of practice)
+    leaf_ready, pipefuls, jar_filled, cask = None, 0, 0, None
     outing, fight = None, None              # (haul, when they're home) and (won, gold, name, when it ends)
     fit_at = 0
     fight_xp = fights = gold = looks = 0
@@ -193,12 +197,22 @@ def play(rng, habit, care, speedups):
         for i, fire in enumerate(fires):
             if fire and fire[2] <= now:
                 meals[fire[0]][fire[1]] += SERVINGS
-                pots[fire[0]] += 1
+                pots[fire[0]] += fire[3]
                 fires[i] = None
         for i, bed in enumerate(beds):
             if bed and bed[1] <= now:
                 stock[bed[0]] = have(bed[0]) + GARDEN["harvest"]
                 beds[i], last_crop[i] = None, bed[0]
+        if leaf_and_ale:
+            if leaf_ready is not None and leaf_ready <= now and not pipefuls:
+                leaf_ready, pipefuls, jar_filled = None, LEAF["harvest"], now
+            if leaf_ready is None:
+                leaf_ready = now + LEAF["hoursToGrow"] * 60
+            if cask is not None and now >= cask + ALE["ages"][-1]["hours"] * 60:
+                cask, gold = None, gold + ALE["ages"][-1]["gold"]
+            if cask is None and have(ALE["ingredientId"]) >= ALE["quantity"]:
+                stock[ALE["ingredientId"]] -= ALE["quantity"]
+                cask = now
         if fight and fight[3] <= now:
             won, prize, name, _ = fight
             fight = None
@@ -235,7 +249,11 @@ def play(rng, habit, care, speedups):
             dish = wanted if for_guest else min(can, key=lambda d: (pots[d] + cooking.count(d), rng.random()))
             for item, qty in DISHES[dish].items():
                 stock[item] -= qty
-            fires[i] = (dish, cook(rng, pots[dish], care, kitchen), now + cook_minutes(pots[dish], care, speedups))
+            practice = 1
+            if pipefuls and pots[dish] < COOKING["potsToMaster"]:
+                pipefuls -= 1
+                practice += [a for a in LEAF["ages"] if now >= jar_filled + a["hours"] * 60][-1]["extraPractice"]
+            fires[i] = (dish, cook(rng, pots[dish], care, kitchen), now + cook_minutes(pots[dish], care, speedups), practice)
         if not outing:
             outing = go_out(now)
 
@@ -293,8 +311,8 @@ COUNTS = ("looks", "pots", "fights", "gold", "raw left", "1st boss %", "superb+ 
 ALL_SPEEDUPS = ("cooking", "gathering", "garden")
 
 
-def line(title, habit, care=True, speedups=ALL_SPEEDUPS):
-    runs = [play(random.Random(seed), habit, care, speedups) for seed in range(PLAYTHROUGHS)]
+def line(title, habit, care=True, speedups=ALL_SPEEDUPS, leaf_and_ale=True):
+    runs = [play(random.Random(seed), habit, care, speedups, leaf_and_ale) for seed in range(PLAYTHROUGHS)]
     return (f"{title:34}" + "".join(f"{median(run[name] for run in runs):>14.1f}" for name in MILESTONES)
             + "".join(f"{round(median(run[name] for run in runs)):>12}" for name in COUNTS))
 
@@ -304,10 +322,10 @@ if __name__ == "__main__":
     print(" " * 34 + "".join(f"{name:>14}" for name in MILESTONES) + "".join(f"{name:>12}" for name in COUNTS))
     jobs = []
     for name, habit in HABITS.items():
-        jobs += [(name, habit), ("   without the speed-ups", habit, True, ())]
+        jobs += [(name, habit), ("   without pipe-weed and ale", habit, True, ALL_SPEEDUPS, False), ("   without the speed-ups", habit, True, ())]
     evening = HABITS["2 hours each evening"]
     jobs += [(f"   evening, only {speedup}", evening, True, (speedup,)) for speedup in ALL_SPEEDUPS]
     jobs.append(("   evening, always quick", evening, False))
     with ProcessPoolExecutor(max_workers=6) as pool:
-        for row in pool.map(line, *zip(*[(*job, *(True, ALL_SPEEDUPS)[len(job) - 2:]) for job in jobs])):
+        for row in pool.map(line, *zip(*[(*job, *(True, ALL_SPEEDUPS, True)[len(job) - 2:]) for job in jobs])):
             print(row)

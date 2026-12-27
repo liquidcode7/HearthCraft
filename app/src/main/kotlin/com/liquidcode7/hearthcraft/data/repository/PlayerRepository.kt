@@ -88,10 +88,11 @@ class PlayerRepository @Inject constructor(
     private suspend fun saveRelics(state: PlayerState, relics: Map<String, String>) =
         dao.upsert(state.copy(relicBearers = relics.entries.joinToString(",") { "${it.key}:${it.value}" }))
 
-    /** Remembers that a pot of this was cooked. That's what practice is made of. */
-    suspend fun countPot(recipeId: String) {
+    /** Remembers that a pot of this was cooked. That's what practice is made of. A pipe while cooking makes it count for more. */
+    suspend fun countPot(recipeId: String, worth: Int = 1) {
         val state = dao.get() ?: return
-        dao.upsert(state.copy(timesCooked = state.potsCooked.plusOne(recipeId).asText()))
+        val counts = (1..worth).fold(state.potsCooked) { counted, _ -> counted.plusOne(recipeId) }
+        dao.upsert(state.copy(timesCooked = counts.asText()))
     }
 
     /** Keeps a finished pot in mind until the player has seen how it came out. The meals are already in the pantry. */
@@ -107,6 +108,11 @@ class PlayerRepository @Inject constructor(
     }
 
     private fun List<DonePot>.asText(): String = joinToString(",") { "${it.recipeId}:${it.grade}" }
+
+    suspend fun setCask(filledAt: Long) {
+        val state = dao.get() ?: return
+        dao.upsert(state.copy(caskFilledAt = filledAt))
+    }
 
     suspend fun addMoney(amount: Int) = dao.addMoney(amount)
 

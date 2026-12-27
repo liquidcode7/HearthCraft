@@ -1,5 +1,9 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.repository.PipeWeedRepository
+import com.liquidcode7.hearthcraft.data.model.pipesFor
+import com.liquidcode7.hearthcraft.data.model.Smoker
+import com.liquidcode7.hearthcraft.data.model.Pipe
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -83,6 +87,7 @@ class BandViewModel @Inject constructor(
     private val inventory: InventoryRepository,
     private val sessions: SessionRepository,
     private val player: PlayerRepository,
+    private val pipeWeed: PipeWeedRepository,
     private val combatRepo: CombatRepository,
     private val transactions: Transactions
 ) : ViewModel() {
@@ -95,8 +100,11 @@ class BandViewModel @Inject constructor(
         val foodMap: Map<String, PreparedFoodDetail?>,
         val going: List<BandMemberWithState>,
         val bandId: String?,
-        val newStrength: Boolean
+        val extras: Extras
     )
+
+    /** What helps them besides food. */
+    private data class Extras(val newStrength: Boolean, val moreFate: Float)
 
     private val playerState = player.observe()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -271,12 +279,27 @@ class BandViewModel @Inject constructor(
         .map { (it?.newStrength ?: 0) > 0 }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
+    /** Every jar the company could smoke from. */
+    val pipes: StateFlow<List<Pipe>> = combine(pipeWeed.observeJars(), ticking(A_MINUTE_MS)) { jars, now ->
+        gameData.pipeWeed.pipesFor(Smoker.COMPANY, jars, now)
+    }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val pickedJar = MutableStateFlow<Int?>(null)
+
+    /** What they'll smoke before the next fight. Null when it's nothing, or there isn't enough to go round. */
+    val pipe: StateFlow<Pipe?> = combine(pipes, pickedJar, members) { offered, jarId, company ->
+        offered.find { it.jarId == jarId && it.pipefuls >= company.count { member -> member.isFit } }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    fun passRound(jarId: Int?) { pickedJar.value = jarId }
+
     fun sendOnEncounter() {
         val encounter = _selectedEncounter.value ?: return
         val bandId    = activeBandId.value ?: return
         val enc       = encounterRepo.get(encounter.encounterId) ?: return
         val going     = members.value.filter { it.isFit }.map { it.memberId }.toSet()
         val foodMap   = memberFood.value.filterKeys { it in going }
+        val pipe      = pipe.value
         viewModelScope.launch {
             if (sessions.activeEncounter(bandId) != null) return@launch
             // Pre-compute fight to find actual end time — band may die early.
@@ -285,7 +308,8 @@ class BandViewModel @Inject constructor(
                 bandId         = bandId,
                 memberFood     = foodMap,
                 going          = going,
-                enemyCategory  = enc.enemyCategory
+                enemyCategory  = enc.enemyCategory,
+                moreFate       = pipe.moreFate
             )
             if (members.isEmpty()) return@launch
             val saved = player.get()
@@ -344,7 +368,9 @@ class BandViewModel @Inject constructor(
             val sent = transactions.run {
                 // Checked again here because a double tap can get this far twice.
                 if (sessions.activeEncounter(bandId) != null) return@run false
+                if (pipe != null && !pipeWeed.holds(pipe.jarId, going.size)) return@run false
                 if (!inventory.takeServings(plates)) return@run false
+                if (pipe != null) pipeWeed.smoke(pipe.jarId, going.size)
                 inventory.unpack(going)
                 if (newStrength) player.spendStrength()
                 combatRepo.save(report)
@@ -362,22 +388,26 @@ class BandViewModel @Inject constructor(
                 true
             }
             if (!sent) return@launch
+            pickedJar.value = null
             _selectedEncounter.value = null
         }
     }
+
+    private val Pipe?.moreFate: Float get() = (this?.age?.fatePercent ?: 0) / 100f
+    private val extras: Flow<Extras> = combine(hasNewStrength, pipe) { newStrength, pipe -> Extras(newStrength, pipe.moreFate) }
 
     private val going: Flow<List<BandMemberWithState>> = members.map { list -> list.filter { it.isFit } }
 
     /** The chance of winning with what they've been given. Null while it's being worked out. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val chanceNow: StateFlow<Float?> = combine(_selectedEncounter, memberFood, going, activeBandId, hasNewStrength, ::NowQuery)
+    private val chanceNow: StateFlow<Float?> = combine(_selectedEncounter, memberFood, going, activeBandId, extras, ::NowQuery)
         .distinctUntilChanged()
         .transformLatest { query ->
             emit(null)
             val stage = query.encounter?.stage ?: return@transformLatest
             val bandId = query.bandId ?: return@transformLatest
             val ids = query.going.map { it.memberId }.toSet()
-            emit(winChance(stage, band.memberInputsForBand(bandId, query.foodMap, ids, query.encounter.enemyCategory), newStrength = query.newStrength))
+            emit(winChance(stage, band.memberInputsForBand(bandId, query.foodMap, ids, query.encounter.enemyCategory, query.extras.moreFate), newStrength = query.extras.newStrength))
         }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)    // shared, so the color and the line under it don't each work it out

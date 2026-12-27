@@ -3,6 +3,7 @@ package com.liquidcode7.hearthcraft.di
 import android.content.Context
 import androidx.room.Room
 import com.liquidcode7.hearthcraft.data.db.ADD_FATE
+import com.liquidcode7.hearthcraft.data.db.ADD_LEAF_AND_ALE
 import com.liquidcode7.hearthcraft.data.db.ADD_FINISHED_POTS
 import com.liquidcode7.hearthcraft.data.db.ADD_LAST_CROP
 import com.liquidcode7.hearthcraft.data.db.ADD_PACKED_MEALS
@@ -19,6 +20,7 @@ import com.liquidcode7.hearthcraft.data.db.dao.HohCookingSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.InventoryDao
 import com.liquidcode7.hearthcraft.data.db.dao.PackedMealDao
+import com.liquidcode7.hearthcraft.data.db.dao.PipeWeedDao
 import com.liquidcode7.hearthcraft.data.db.dao.PlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.dao.PreparedFoodDao
 import com.liquidcode7.hearthcraft.data.db.dao.SeedStockDao
@@ -39,7 +41,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): HearthCraftDatabase =
         Room.databaseBuilder(context, HearthCraftDatabase::class.java, "hearthcraft.db")
-            .addMigrations(ADD_PACKED_MEALS, ADD_LAST_CROP, ADD_FATE, ADD_FINISHED_POTS)
+            .addMigrations(ADD_PACKED_MEALS, ADD_LAST_CROP, ADD_FATE, ADD_FINISHED_POTS, ADD_LEAF_AND_ALE)
             // Saves from any other version are wiped, not upgraded, while the redesign is being built.
             .fallbackToDestructiveMigration(true)
             .build()
@@ -62,5 +64,6 @@ object DatabaseModule {
     @Provides fun provideHohSessionDao(db: HearthCraftDatabase): HohSessionDao = db.hohSessionDao()
     @Provides fun provideEncounterTicksDao(db: HearthCraftDatabase): EncounterTicksDao = db.encounterTicksDao()
     @Provides fun provideHohCookingSessionDao(db: HearthCraftDatabase): HohCookingSessionDao = db.hohCookingSessionDao()
+    @Provides fun providePipeWeedDao(db: HearthCraftDatabase): PipeWeedDao = db.pipeWeedDao()
     @Provides fun provideFieldNoteDao(db: HearthCraftDatabase): FieldNoteDao = db.fieldNoteDao()
 }

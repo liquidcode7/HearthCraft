@@ -1,5 +1,9 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.repository.PipeWeedRepository
+import com.liquidcode7.hearthcraft.data.model.pipesFor
+import com.liquidcode7.hearthcraft.data.model.Smoker
+import com.liquidcode7.hearthcraft.data.model.Pipe
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -41,7 +45,8 @@ data class CampDetail(val hasSecondFire: Boolean, val hasKitchen: Boolean, val g
 /** Which dish is open, and how the player means to cook it. */
 data class PotChoice(
     val dishId: String? = null,   // null means the book is showing
-    val withCare: Boolean = false
+    val withCare: Boolean = false,
+    val jarId: Int? = null      // what they're smoking while it cooks, or null for nothing
 )
 
 @HiltViewModel
@@ -51,6 +56,7 @@ class KitchenViewModel @Inject constructor(
     private val inventory: InventoryRepository,
     private val sessions: SessionRepository,
     private val player: PlayerRepository,
+    private val pipeWeed: PipeWeedRepository,
     private val transactions: Transactions
 ) : ViewModel() {
 
@@ -86,9 +92,18 @@ class KitchenViewModel @Inject constructor(
     }.keep(null)
 
     // Quick or careful stays picked, so cooking the same way again is one tap.
-    fun open(dish: Recipe) { choice.value = choice.value.copy(dishId = dish.id) }
+    fun open(dish: Recipe) { choice.value = choice.value.copy(dishId = dish.id, jarId = null) }
     fun close() { choice.value = choice.value.copy(dishId = null) }
     fun chooseCare(withCare: Boolean) { choice.value = choice.value.copy(withCare = withCare) }
+
+    fun choosePipe(jarId: Int?) { choice.value = choice.value.copy(jarId = jarId) }
+
+    /** What the cook could smoke with the open dish. Nothing once there's no more practice to get. */
+    val pipes: StateFlow<List<Pipe>> = combine(pot, pipeWeed.observeJars(), ticking(A_MINUTE_MS)) { open, jars, now ->
+        if (open == null || open.entry.practice >= rules.mostPractice) emptyList() else gameData.pipeWeed.pipesFor(Smoker.COOK, jars, now)
+    }.keep(emptyList())
+
+    val pickedPipe: StateFlow<Pipe?> = combine(pipes, choice) { offered, picked -> offered.find { it.jarId == picked.jarId } }.keep(null)
 
     /** Where to go for anything the open dish is short of. */
     val sources: StateFlow<Map<String, Source>> = combine(pot, player.observe()) { open, state ->
@@ -103,16 +118,17 @@ class KitchenViewModel @Inject constructor(
 
     fun startCooking() {
         val picked = choice.value
+        val pipe = pickedPipe.value
         // Closed first, so the second half of a double tap finds nothing to cook.
         val dish = gameData.recipes.find { it.id == picked.dishId } ?: return
         close()
         viewModelScope.launch {
-            cookingMutex.withLock { transactions.run { cook(dish, picked.withCare) } }
+            cookingMutex.withLock { transactions.run { cook(dish, picked.withCare, pipe) } }
         }
     }
 
     // Takes the ingredients, fills the slot and starts the timer as one save.
-    private suspend fun cook(dish: Recipe, withCare: Boolean) {
+    private suspend fun cook(dish: Recipe, withCare: Boolean, pipe: Pipe?) {
         val state = player.get() ?: return
         val fires = if (state.hasSecondFire) listOf(0, 1) else listOf(0)
         val slot = fires.firstOrNull { sessions.activeCookingSlot(it) == null } ?: return
@@ -124,7 +140,8 @@ class KitchenViewModel @Inject constructor(
         val durationMs = cookMinutes(rules, withCare, timesCooked) * 60_000L
 
         inventory.takeLines(lines)
-        val request = CookingWorker.buildRequest(dish.id, durationMs, slot, grade)
+        val extraPractice = if (pipe != null && pipeWeed.smoke(pipe.jarId, 1)) pipe.age.extraPractice else 0
+        val request = CookingWorker.buildRequest(dish.id, durationMs, slot, grade, practice = 1 + extraPractice)
         sessions.startCookingInSlot(
             CookingSession(
                 id = slot,

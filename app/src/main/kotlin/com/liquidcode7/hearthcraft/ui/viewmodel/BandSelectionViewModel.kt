@@ -8,6 +8,7 @@ import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.GardenRepository
 import com.liquidcode7.hearthcraft.data.repository.InnRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
+import com.liquidcode7.hearthcraft.data.repository.PipeWeedRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -27,6 +28,7 @@ class BandSelectionViewModel @Inject constructor(
     private val band: BandRepository,
     private val inventory: InventoryRepository,
     private val guests: InnRepository,
+    private val pipeWeed: PipeWeedRepository,
     private val garden: GardenRepository,
     private val transactions: Transactions
 ) : ViewModel() {
@@ -49,6 +51,7 @@ class BandSelectionViewModel @Inject constructor(
                 band.initMembers(company)
                 stockTheKitchen(company)
                 garden.digFirstBed()
+                pipeWeed.digFirstBed()
                 guests.welcomeGuest(gameData.inns.first(), gameData.recipes)
             }
             _navigateToMain.emit(Unit)

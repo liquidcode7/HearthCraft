@@ -51,6 +51,7 @@ data class FightSetup(
     val warmth: Map<String, Grade> = emptyMap(),   // who has Warmth against the cold, and how good it is
     val relics: Map<String, String> = emptyMap(),  // who carries which relic
     val potency: Float = 0f,
+    val pipe: Int = 0,                             // how much more Fate everyone has from pipe-weed, in percent
     val missing: Set<String> = emptySet(),
     val fighterBuild: String = "ranged",
     val changes: EnemyChanges = EnemyChanges()
@@ -96,7 +97,8 @@ fun prepare(data: GameData, setup: FightSetup): PreparedFight {
                 member, data.curves, setup.level, plate, setup.potency,
                 warmth = setup.warmth[member.role.lowercase()]?.let(::coldKeptOut) ?: 0f,
                 relic = setup.relics[member.role.lowercase()]?.let { relicFor(member, data, it) },
-                enemyCategory = fight.enemyCategory
+                enemyCategory = fight.enemyCategory,
+                moreFate = setup.pipe / 100f
             )
         }
     return PreparedFight(changed(fight.stages.first(), setup.changes), party, fight.grievousWoundSpecs)
@@ -105,6 +107,7 @@ fun prepare(data: GameData, setup: FightSetup): PreparedFight {
 private fun checkParty(roles: List<String>, setup: FightSetup) {
     check(setup.level in 1..COMBAT_MAX_LEVEL) { "The level has to be 1 to $COMBAT_MAX_LEVEL." }
     check(setup.fighterBuild in listOf("ranged", "melee")) { "The fighter is ranged or melee, not \"${setup.fighterBuild}\"." }
+    check(setup.pipe >= 0) { "Pipe-weed can't take Fate away." }
     check(setup.potency.isFinite() && setup.potency >= 0f) { "The draught's potency can't be below 0." }
     val unknown = (setup.food.keys + setup.warmth.keys + setup.relics.keys + setup.missing).firstOrNull { it !in roles }
     check(unknown == null) { "There's no \"$unknown\" in this band. It has: ${roles.joinToString()}." }

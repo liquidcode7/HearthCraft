@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.nextAge
+import com.liquidcode7.hearthcraft.data.model.hasEmptyJar
+import com.liquidcode7.hearthcraft.data.repository.PipeWeedRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.db.CombatReport
@@ -20,14 +23,12 @@ import com.liquidcode7.hearthcraft.data.repository.donePots
 import com.liquidcode7.hearthcraft.ui.screen.Place
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -39,6 +40,7 @@ class HomeViewModel @Inject constructor(
     player: PlayerRepository,
     sessions: SessionRepository,
     garden: GardenRepository,
+    pipeWeed: PipeWeedRepository,
     band: BandRepository,
     inventory: InventoryRepository,
     combat: CombatRepository,
@@ -60,8 +62,8 @@ class HomeViewModel @Inject constructor(
     ) { fight, fire1, fire2, remedy ->
         inOrder(listOfNotNull(
             fight?.let { Running("Fighting", fightName(it.encounterId), it.startedAtMs, it.durationMs, Place.MISSIONS) },
-            fire1?.let { onTheFire("Fire 1", it) },
-            fire2?.let { onTheFire("Fire 2", it) },
+            fire1?.let { onTheFire("Hearth 1", it) },
+            fire2?.let { onTheFire("Hearth 2", it) },
             remedy?.let { Running("Healing", dishName(it.recipeId), it.startedAtMs, it.durationMs, Place.HEALING) }
         ))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -83,7 +85,16 @@ class HomeViewModel @Inject constructor(
     private fun fightName(id: String): String = gameData.encounters.find { it.id == id }?.name ?: id
 
     // The beds grow by the clock, so this looks again every second.
-    private val gardenNow: Flow<Notice> = combine(garden.observeBeds(), everySecond()) { beds, now -> gardenNotice(beds, now) }.distinctUntilChanged()
+    private val gardenNow: Flow<Notice> = combine(
+        garden.observeBeds(), pipeWeed.observeBeds(), pipeWeed.observeJars(), ticking(1000)
+    ) { beds, leafBeds, jars, now ->
+        gardenNotice(beds + leafBedsToWatch(leafBeds, gameData.pipeWeed.hasEmptyJar(jars), now), now)
+    }.distinctUntilChanged()
+
+    private val isAleAtBest: Flow<Boolean> = combine(player.observe(), ticking(A_MINUTE_MS)) { state, now ->
+        val filledAt = state?.caskFilledAt ?: 0
+        filledAt > 0 && gameData.ale.nextAge(filledAt, now) == null
+    }.distinctUntilChanged()
 
     private val places: Flow<HomeStatus> = combine(
         player.observe(), gardenNow, inventory.observePreparedFood(), band.observeMemberStates(), healing.observeTreated()
@@ -105,18 +116,12 @@ class HomeViewModel @Inject constructor(
         )
     }
 
-    val status: StateFlow<HomeStatus> = combine(places, sessions.observeGathering(), fight, report) { places, outing, fight, report ->
+    val status: StateFlow<HomeStatus> = combine(places, sessions.observeGathering(), fight, report, isAleAtBest) { places, outing, fight, report, isAleAtBest ->
         places.copy(
+            pony = withCask(places.pony, isAleAtBest),
             isHaulWaiting = outing?.pendingResultJson != null,
             // The report is saved when they set out, so it only counts once the fight is over.
             isReportWaiting = report != null && fight == null
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeStatus())
-}
-
-private fun everySecond(): Flow<Long> = flow {
-    while (true) {
-        emit(System.currentTimeMillis())
-        delay(1000)
-    }
 }

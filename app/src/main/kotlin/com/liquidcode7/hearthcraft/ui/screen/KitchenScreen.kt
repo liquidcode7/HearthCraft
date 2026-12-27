@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.Pipe
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -77,7 +78,7 @@ fun CookTab(backdrop: Backdrop, onFind: (Place, String) -> Unit, viewModel: Kitc
 private fun DonePotsDialog(pots: List<DonePot>, dishName: (String) -> String, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Off the fire") },
+        title = { Text("Off the hearth") },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 pots.forEach { pot ->
@@ -101,8 +102,8 @@ private fun KitchenBookPage(viewModel: KitchenViewModel, backdrop: Backdrop, cam
     Column(modifier = Modifier.fillMaxSize().verticalScroll(backdrop.scroll).padding(horizontal = SCREEN_EDGE, vertical = 12.dp)) {
         // One above the other, so they stay clear of the inn on the right.
         Column(modifier = Modifier.fillMaxWidth(FIRES_WIDTH).heightIn(min = backdrop.room), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Fire("Fire 1", session0, viewModel::dishName)
-            if (camp.hasSecondFire) Fire("Fire 2", session1, viewModel::dishName)
+            Fire("Hearth 1", session0, viewModel::dishName)
+            if (camp.hasSecondFire) Fire("Hearth 2", session1, viewModel::dishName)
         }
 
         Spacer(Modifier.height(20.dp))
@@ -118,9 +119,9 @@ private fun CampUpgrades(camp: CampDetail, viewModel: KitchenViewModel) {
     if (camp.hasSecondFire && camp.hasKitchen) return
     Spacer(Modifier.height(20.dp))
     SectionTitle("The camp")
-    if (!camp.hasSecondFire) Upgrade("A second fire", "Two pots at once.", viewModel.campPrices.secondFire, camp.gold, viewModel::buildSecondFire)
+    if (!camp.hasSecondFire) Upgrade("A second hearth", "Two dishes at once.", viewModel.campPrices.secondFire, camp.gold, viewModel::buildSecondFire)
     if (!camp.hasKitchen) {
-        Upgrade("A proper kitchen", "Adds ${viewModel.rules.kitchen} to every pot.", viewModel.campPrices.kitchen, camp.gold, viewModel::buildKitchen)
+        Upgrade("A proper kitchen", "Adds ${viewModel.rules.kitchen} to every batch.", viewModel.campPrices.kitchen, camp.gold, viewModel::buildKitchen)
     }
 }
 
@@ -177,6 +178,8 @@ private fun BookRow(entry: BookEntry, mostPractice: Int, ingredientName: (String
 @Composable
 private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place, String) -> Unit, hasFreeFire: Boolean) {
     val sources by viewModel.sources.collectAsState()
+    val pipes by viewModel.pipes.collectAsState()
+    val pipe by viewModel.pickedPipe.collectAsState()
     val entry = pot.entry
     val rules = viewModel.rules
     Column {
@@ -197,6 +200,7 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
                 CareChip("Quickly, ${cookMinutes(rules, withCare = false, entry.timesCooked)} min", isPicked = !pot.withCare) { viewModel.chooseCare(false) }
                 CareChip("With care, ${cookMinutes(rules, withCare = true, entry.timesCooked)} min", isPicked = pot.withCare) { viewModel.chooseCare(true) }
             }
+            PipeChoice(pipes, pipe, viewModel::choosePipe)
             Spacer(Modifier.height(8.dp))
             SkillMeter(pot, care = rules.care, kitchen = rules.kitchen)
             Spacer(Modifier.height(8.dp))
@@ -208,6 +212,19 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
 @Composable
 private fun CareChip(label: String, isPicked: Boolean, onPick: () -> Unit) {
     FilterChip(selected = isPicked, onClick = onPick, label = { Text(label, style = MaterialTheme.typography.labelLarge) })
+}
+
+/** A pipe while it cooks. Not there at all without anything to smoke. */
+@Composable
+private fun PipeChoice(pipes: List<Pipe>, picked: Pipe?, onPick: (Int?) -> Unit) {
+    if (pipes.isEmpty()) return
+    Spacer(Modifier.height(12.dp))
+    SectionTitle("Smoke a pipe while it cooks?")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        CareChip("No pipe", isPicked = picked == null) { onPick(null) }
+        pipes.forEach { CareChip(it.name, isPicked = it == picked) { onPick(it.jarId) } }
+    }
+    picked?.let { Text("${practiceWords(it.age)}. You have ${pipefuls(it.pipefuls)}.", style = MaterialTheme.typography.bodySmall, color = Brass) }
 }
 
 /** The one number, what it's made of, and what it means for this pot. */
@@ -242,7 +259,7 @@ private fun CookButton(pot: PotState, hasFreeFire: Boolean, onCook: () -> Unit) 
         Text(
             when {
                 !pot.hasEverything -> "Not enough ingredients"
-                !hasFreeFire -> "No fire is free"
+                !hasFreeFire -> "No hearth is free"
                 else -> "Cook $SERVINGS_PER_POT servings"
             }
         )

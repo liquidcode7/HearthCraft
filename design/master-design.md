@@ -447,7 +447,7 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 
 | Upgrade | Gold | What it does |
 |---|---|---|
-| A second fire | 40 | Two pots at once. The player starts with one |
+| A second hearth | 40 | Two dishes at once. The player starts with one |
 | Garden beds | 60, then 100 | Something else to grow. The first bed is free |
 | A proper kitchen | 400 | Adds 20 to every pot |
 
@@ -563,6 +563,26 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 - The garden pays no gathering XP. That comes from going out.
 - Compost is gone for now. It paid for better crops. Wes's page keeps it for later, as a bigger harvest.
 - Meat can't be grown. It's always hunted.
+
+### Pipe-weed
+
+- **Two beds of its own (Wes, 26 December 2026).** The first is free and the second costs 80 gold. A bed takes 8 hours and fills one jar with 8 pipefuls.
+- **Old Toby is for the cook, and Southlinch, Bree's own leaf, is for the company (Wes chose the idea, Claude the leaves).** A pipeful while a batch cooks makes it count for more practice. A pipeful each before a fight gives everyone more Fate, with one button.
+- **The longer it's in the jar, the stronger it is (Wes).** There are only two jars, and a full one can't take a new harvest.
+
+| Age | After | Old Toby: counts as | Southlinch |
+|---|---|---|---|
+| Fresh | 0 | 2 batches of practice | +1% Fate |
+| Cured | 1 day | 3 batches | +3% Fate |
+| Aged | 3 days | 4 batches | +5% Fate |
+
+- Wes set the Fate at 1 to 5%. In the simulator that changes the win rate by less than half a point. 20, 40 and 60% would add about 2, 5 and 7 points.
+- No Fate food still holds. This is a leaf, not a meal.
+- More leaves come with later regions. The numbers are in `pipeweed.json`.
+
+### Ale
+
+- **One cask at the Pony, for income (Wes, 26 December 2026).** It takes 6 barley. The longer it's left, the more it sells for: 5 gold after 8 hours, 20 after 1 day, 75 after 3 days, and no more after that. The numbers are in `ale.json`, and they're first guesses.
 
 ---
 

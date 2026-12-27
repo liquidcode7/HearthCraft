@@ -32,3 +32,13 @@ val ADD_FINISHED_POTS = object : Migration(41, 42) {
         db.execSQL("ALTER TABLE `player_state` ADD COLUMN `finishedPots` TEXT NOT NULL DEFAULT ''")
     }
 }
+
+/** Adds pipe-weed, with its first bed already dug, and the ale cask. */
+val ADD_LEAF_AND_ALE = object : Migration(42, 43) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `leaf_beds` (`id` INTEGER NOT NULL, `leafId` TEXT, `readyAt` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `leaf_jars` (`id` INTEGER NOT NULL, `leafId` TEXT NOT NULL, `pipefuls` INTEGER NOT NULL, `filledAt` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+        db.execSQL("INSERT INTO `leaf_beds` (`id`, `leafId`, `readyAt`) VALUES (0, NULL, 0)")
+        db.execSQL("ALTER TABLE `player_state` ADD COLUMN `caskFilledAt` INTEGER NOT NULL DEFAULT 0")
+    }
+}

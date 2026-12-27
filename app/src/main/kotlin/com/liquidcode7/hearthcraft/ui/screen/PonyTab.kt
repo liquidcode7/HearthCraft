@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.nextAge
+import com.liquidcode7.hearthcraft.data.model.ageOf
+import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,6 +43,7 @@ fun PonyTab(viewModel: PantryViewModel) {
             plates = plates.filter { it.recipeId == guest?.dishId },
             onServe = viewModel::serveGuest
         )
+        CaskTile(viewModel)
         Text(inn.note, style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(top = 8.dp))
         if (plates.isEmpty()) Text("Nothing cooked yet.", style = MaterialTheme.typography.bodyMedium)
         else if (forSale.isEmpty()) Text("The company is taking every meal you have.", style = MaterialTheme.typography.bodyMedium)
@@ -65,6 +69,32 @@ private fun GuestTile(inn: Inn, guest: HungryGuest?, dishName: String, plates: L
                 }
             }
         }
+    }
+}
+
+/** The one cask. It's worth more the longer it's left. */
+@Composable
+private fun CaskTile(viewModel: PantryViewModel) {
+    val filledAt by viewModel.caskFilledAt.collectAsState()
+    val have by viewModel.haveForAle.collectAsState()
+    val ale = viewModel.ale
+    Tile {
+        Text("The ale cask", style = MaterialTheme.typography.titleSmall)
+        val since = filledAt
+        if (since == null) {
+            val best = ale.ages.last()
+            Text("The longer it ages, the more it sells for: up to ${best.gold} gold after ${best.hours / 24} days.", style = MaterialTheme.typography.bodySmall, color = Sage)
+            Button(onClick = viewModel::fillCask, enabled = have >= ale.quantity, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                Text("Brew with ${ale.quantity} ${viewModel.aleIngredient.lowercase()} (you have $have)")
+            }
+            return@Tile
+        }
+        val now = rememberNow()
+        val age = ale.ageOf(since, now)
+        val next = ale.nextAge(since, now)
+        Text(if (age == null) "Not fit to drink yet." else "${age.name} ale", style = MaterialTheme.typography.bodyMedium)
+        if (next != null) Text("${next.name} in ${clock(since + next.hours * HOUR_MS - now)}, and worth ${next.gold} gold.", style = MaterialTheme.typography.bodySmall, color = Sage)
+        if (age != null) Button(onClick = viewModel::tapCask, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) { Text("Sell the cask: ${age.gold} gold") }
     }
 }
 

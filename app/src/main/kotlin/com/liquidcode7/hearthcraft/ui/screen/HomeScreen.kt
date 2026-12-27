@@ -76,7 +76,7 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
     val title = when (main?.place) {
         null           -> if (status.doneDishes.isEmpty()) "The hearth is quiet" else "The food is ready"
         Place.MISSIONS -> "The band is away"
-        else           -> "Food is on the fire"
+        else           -> "Food is on the hearth"
     }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -118,7 +118,7 @@ private fun Hearth(main: Running?, isLit: Boolean, title: String, status: HomeSt
             } else if (doneDishes.isNotEmpty()) {
                 QuietRing(doneDishes.singleOrNull() ?: "${doneDishes.size} pots", "Ready", onClick = { onGoTo(Place.COOK) })
                 WaitingDot(Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 14.dp))
-            } else QuietRing(if (status.hasSecondFire) "Both fires are out" else "The fire is out", "Cook something", onClick = { onGoTo(Place.COOK) })
+            } else QuietRing(if (status.hasSecondFire) "Both hearths are cold" else "The hearth is cold", "Cook something", onClick = { onGoTo(Place.COOK) })
         }
     }
     if (height == 0.dp) {
@@ -225,4 +225,7 @@ private fun QuietRing(title: String, words: String, onClick: () -> Unit) {
 }
 
 /** 96 seconds as "1:36". */
-internal fun clock(ms: Long): String = "%d:%02d".format(ms / 60_000, ms / 1000 % 60)
+internal fun clock(ms: Long): String {
+    val minutes = ms / 60_000
+    return if (minutes >= 60) "${minutes / 60}h ${minutes % 60}m" else "%d:%02d".format(minutes, ms / 1000 % 60)
+}

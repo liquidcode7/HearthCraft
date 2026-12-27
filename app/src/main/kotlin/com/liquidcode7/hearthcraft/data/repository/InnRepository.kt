@@ -1,9 +1,11 @@
 package com.liquidcode7.hearthcraft.data.repository
 
 import com.liquidcode7.hearthcraft.data.db.Transactions
+import com.liquidcode7.hearthcraft.data.model.Ale
 import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
 import com.liquidcode7.hearthcraft.data.model.Inn
 import com.liquidcode7.hearthcraft.data.model.Recipe
+import com.liquidcode7.hearthcraft.data.model.ageOf
 import com.liquidcode7.hearthcraft.data.model.nextGuest
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -29,6 +31,24 @@ class InnRepository @Inject constructor(
         player.guestLeaves()
         player.addMoney(inn.gold[plate.grade] * inn.guestGoldTimes)
         true
+    }
+
+    /** Brews a cask. Does nothing if there's one aging already, or not enough to make it from. */
+    suspend fun fillCask(ale: Ale, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
+        val state = player.get() ?: return@run false
+        if (state.caskFilledAt > 0 || inventory.ingredientQty(ale.ingredientId) < ale.quantity) return@run false
+        inventory.removeIngredient(ale.ingredientId, ale.quantity)
+        player.setCask(now)
+        true
+    }
+
+    /** Sells the whole cask for what it's worth by now, and returns the gold. Null if it isn't fit to drink. */
+    suspend fun tapCask(ale: Ale, now: Long = System.currentTimeMillis()): Int? = transactions.run {
+        val filledAt = player.get()?.caskFilledAt?.takeIf { it > 0 } ?: return@run null
+        val gold = ale.ageOf(filledAt, now)?.gold ?: return@run null
+        player.setCask(0)
+        player.addMoney(gold)
+        gold
     }
 
     /** Fills the chair if it's empty. Whoever is already waiting stays. */

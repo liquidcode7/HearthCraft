@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.Pipe
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -204,6 +205,8 @@ private fun MissionPanel(
     val chance by bandViewModel.chance.collectAsState()
     val readiness by bandViewModel.readiness.collectAsState()
     val hasNewStrength by bandViewModel.hasNewStrength.collectAsState()
+    val pipes by bandViewModel.pipes.collectAsState()
+    val pipe by bandViewModel.pipe.collectAsState()
     var feedingId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column {
@@ -219,6 +222,13 @@ private fun MissionPanel(
                         asFed = { bandViewModel.asFed(member, it) },
                         onOpen = { feedingId = if (feedingId == id) null else id },
                         onChoose = { bandViewModel.assignFoodToMember(id, it); feedingId = null }
+                    )
+                }
+                val going = members.filter { it.isFit }
+                if (going.isNotEmpty()) pipes.forEach { offered ->
+                    PipeToPassRound(
+                        offered, smokers = going.size, isPicked = offered == pipe,
+                        onPick = { bandViewModel.passRound(if (offered == pipe) null else offered.jarId) }
                     )
                 }
             }
@@ -255,6 +265,23 @@ private fun PlateFor(
     }
     // The full width of the panel, so the numbers have room.
     if (choices != null && member.isFit) MealPicker(member, plate, choices, asFed, onChoose)
+}
+
+/** One button for all of them. Nobody wants to hand out pipes one at a time. */
+@Composable
+private fun PipeToPassRound(pipe: Pipe, smokers: Int, isPicked: Boolean, onPick: () -> Unit) {
+    val isEnough = pipe.pipefuls >= smokers
+    Tile(isMarked = isPicked) {
+        Text(pipe.name, style = MaterialTheme.typography.titleSmall)
+        Text(leafEffect(pipe.leaf.smokedBy, pipe.age), style = MaterialTheme.typography.labelMedium, color = Good)
+        Text("Takes $smokers of ${pipefuls(pipe.pipefuls)}.", style = MaterialTheme.typography.bodySmall, color = Sage)
+        val modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+        when {
+            !isEnough -> Text("Not enough to go round.", style = MaterialTheme.typography.bodySmall, color = Risky)
+            isPicked  -> OutlinedButton(onClick = onPick, modifier = modifier) { Text("Put it away") }
+            else      -> Button(onClick = onPick, modifier = modifier) { Text("Pass it round") }
+        }
+    }
 }
 
 @Composable

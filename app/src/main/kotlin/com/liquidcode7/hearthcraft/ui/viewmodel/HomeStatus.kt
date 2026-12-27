@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.db.LeafBed
 import com.liquidcode7.hearthcraft.data.db.BandMemberState
 import com.liquidcode7.hearthcraft.data.db.GardenBed
 import com.liquidcode7.hearthcraft.ui.screen.Place
@@ -51,13 +52,25 @@ fun gardenNotice(beds: List<GardenBed>, now: Long): Notice {
     return when {
         ready.size == 1      -> Notice("1 bed ready", needsYou = true)
         ready.isNotEmpty()   -> Notice("${ready.size} beds ready", needsYou = true)
-        growing.isNotEmpty() -> Notice("Ready in ${minutesUntil(growing.minOf { it.readyAt }, now)} min")
+        growing.isNotEmpty() -> Notice("Ready in ${timeUntil(growing.minOf { it.readyAt }, now)}")
         else                 -> Notice("Nothing planted")
     }
 }
 
+private fun timeUntil(then: Long, now: Long): String {
+    val minutes = minutesUntil(then, now)
+    return if (minutes >= 120) "${minutes / 60} hours" else "$minutes min"
+}
+
 // Rounded up, so it never says 0 while there's still time to go.
 private fun minutesUntil(then: Long, now: Long): Long = (then - now + 59_999) / 60_000
+
+/** Pipe-weed beds, as beds the garden's notice understands. A ripe one only counts when there's a jar for it. */
+fun leafBedsToWatch(beds: List<LeafBed>, hasEmptyJar: Boolean, now: Long): List<GardenBed> =
+    beds.filter { it.leafId != null && (hasEmptyJar || it.readyAt > now) }.map { GardenBed(it.id, it.leafId, it.readyAt) }
+
+/** A cask that's worth all it ever will be is worth a dot, unless a guest already has one. */
+fun withCask(pony: Notice, isAtBest: Boolean): Notice = if (isAtBest && !pony.needsYou) Notice("The ale is ready", needsYou = true) else pony
 
 fun pantryNotice(plates: List<PreparedFoodDetail>): Notice = when (val meals = plates.sumOf { it.quantity }) {
     0    -> Notice("No meals")

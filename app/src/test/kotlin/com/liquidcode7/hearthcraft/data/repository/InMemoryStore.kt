@@ -16,6 +16,9 @@ import com.liquidcode7.hearthcraft.data.db.dao.GardenBedDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohCookingSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.InventoryDao
 import com.liquidcode7.hearthcraft.data.db.dao.PackedMealDao
+import com.liquidcode7.hearthcraft.data.db.LeafBed
+import com.liquidcode7.hearthcraft.data.db.LeafJar
+import com.liquidcode7.hearthcraft.data.db.dao.PipeWeedDao
 import com.liquidcode7.hearthcraft.data.db.dao.PreparedFoodDao
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -29,6 +32,8 @@ private data class Saved(
     val encounters: Map<String, EncounterSession> = emptyMap(),
     val gathering: GatheringSession? = null,
     val beds: Map<Int, GardenBed> = emptyMap(),
+    val leafBeds: Map<Int, LeafBed> = emptyMap(),
+    val leafJars: Map<Int, LeafJar> = emptyMap(),
     val ingredients: Map<String, InventoryItem> = emptyMap()
 )
 
@@ -122,6 +127,16 @@ class InMemoryStore {
         override suspend fun upsert(bed: GardenBed) { saved = saved.copy(beds = saved.beds + (bed.id to bed)) }
     }
 
+    private val pipeWeedDao = object : PipeWeedDao {
+        override fun observeBeds() = flowOf(saved.leafBeds.values.toList())
+        override suspend fun beds() = saved.leafBeds.values.toList()
+        override suspend fun saveBed(bed: LeafBed) { saved = saved.copy(leafBeds = saved.leafBeds + (bed.id to bed)) }
+        override fun observeJars() = flowOf(saved.leafJars.values.toList())
+        override suspend fun jars() = saved.leafJars.values.toList()
+        override suspend fun saveJar(jar: LeafJar) { saved = saved.copy(leafJars = saved.leafJars + (jar.id to jar)) }
+        override suspend fun removeJar(id: Int) { saved = saved.copy(leafJars = saved.leafJars - id) }
+    }
+
     private val ingredientDao = object : InventoryDao {
         private fun change(id: String, by: Int) {
             val item = saved.ingredients[id] ?: return
@@ -150,6 +165,8 @@ class InMemoryStore {
     val sessions = SessionRepository(
         gatheringDao, cookingDao, encounterDao, notUsedHere(), hohCookingDao, transactions
     )
+    fun pipeWeed(player: PlayerRepository) = PipeWeedRepository(pipeWeedDao, player, transactions)
+    fun inn(player: PlayerRepository) = InnRepository(inventory, player, transactions)
     fun garden(player: PlayerRepository) = GardenRepository(bedDao, inventory, player, transactions)
 }
 

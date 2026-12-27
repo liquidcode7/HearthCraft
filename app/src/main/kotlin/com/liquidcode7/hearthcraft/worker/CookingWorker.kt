@@ -41,7 +41,7 @@ class CookingWorker @AssistedInject constructor(
 
         val paid = sessions.finishCooking(slot, id.toString()) {
             repeat(SERVINGS_PER_POT) { inventory.addPreparedFood(dish.id, dishGrade) }
-            player.countPot(dish.id)
+            player.countPot(dish.id, inputData.getInt(KEY_PRACTICE, 1))
             player.potIsDone(dish.id, dishGrade)
         }
         if (paid) {
@@ -77,14 +77,16 @@ class CookingWorker @AssistedInject constructor(
         const val KEY_RECIPE_ID  = "recipeId"
         const val KEY_SLOT       = "slot"
         const val KEY_DISH_GRADE = "dishGrade"
+        const val KEY_PRACTICE   = "practice"   // how many batches it counts as
         const val NOTIFICATION_ID = 2
 
-        fun buildRequest(recipeId: String, durationMs: Long, slot: Int, dishGrade: Grade): OneTimeWorkRequest =
+        fun buildRequest(recipeId: String, durationMs: Long, slot: Int, dishGrade: Grade, practice: Int): OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<CookingWorker>()
                 .setInputData(workDataOf(
                     KEY_RECIPE_ID  to recipeId,
                     KEY_SLOT       to slot,
-                    KEY_DISH_GRADE to dishGrade.ordinal
+                    KEY_DISH_GRADE to dishGrade.ordinal,
+                    KEY_PRACTICE   to practice
                 ))
                 .setInitialDelay(durationMs, TimeUnit.MILLISECONDS)
                 .build()

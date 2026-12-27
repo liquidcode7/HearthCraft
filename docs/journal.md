@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.27.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.28.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -361,6 +361,20 @@
 **Asked for by Wes:** sometimes just send them somewhere and get some of whatever grows there.
 
 **Built:** a choice beside the ingredients at every place. It brings home the same 5 things as any stop, shared out evenly, so neither way is better.
+
+### Pipe-weed and ale. Version 0.28
+
+**Asked for by Wes.** The design is in `design/master-design.md`. The save went from version 42 to 43, with an upgrade that keeps everything and digs the first pipe-weed bed.
+
+**Chosen by Claude:** a harvest goes straight into a jar, so there are no piles of different ages to sort. A pipe only shows up while cooking if there's still practice to get. First guesses: every number except the Fate, which Wes set at 1, 3 and 5%.
+
+**The pace,** from `tools/economy.py`, without and with: 3 sittings a day, 28 days to 15. 5 sittings, 17 to 10. 10 short sittings, 9 to 6. Two hours each evening, 9 to 6. Wes's target is 1 to 2 weeks.
+
+**Also:** the fires are called Hearth 1 and Hearth 2 (Wes). Cael's strength is a bar on his own tile in a fight, because Wes hadn't noticed the old one. Nothing says "pots" to the player any more.
+
+**Not built, waiting on Wes:** several batches at once is finished but set aside in `git stash`, because it sped Bree-land up too much. Its save upgrade also uses version 43, so it would need to become 44.
+
+**Words for Wes to approve:** everything on the pipe-weed and cask screens, and the food guide's line about pipe-weed.
 
 ---
 

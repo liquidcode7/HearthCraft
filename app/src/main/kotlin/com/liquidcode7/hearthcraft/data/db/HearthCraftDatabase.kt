@@ -14,6 +14,7 @@ import com.liquidcode7.hearthcraft.data.db.dao.HohCookingSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohSessionDao
 import com.liquidcode7.hearthcraft.data.db.dao.InventoryDao
 import com.liquidcode7.hearthcraft.data.db.dao.PackedMealDao
+import com.liquidcode7.hearthcraft.data.db.dao.PipeWeedDao
 import com.liquidcode7.hearthcraft.data.db.dao.PlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.dao.PreparedFoodDao
 import com.liquidcode7.hearthcraft.data.db.dao.SeedStockDao
@@ -35,8 +36,10 @@ import com.liquidcode7.hearthcraft.data.db.dao.SeedStockDao
         HohCookingSession::class,
         FieldNote::class,
         PackedMeal::class,
+        LeafBed::class,
+        LeafJar::class,
     ],
-    version = 42,
+    version = 43,
     exportSchema = true
 )
 abstract class HearthCraftDatabase : RoomDatabase() {
@@ -54,5 +57,6 @@ abstract class HearthCraftDatabase : RoomDatabase() {
     abstract fun hohSessionDao(): HohSessionDao
     abstract fun encounterTicksDao(): EncounterTicksDao
     abstract fun hohCookingSessionDao(): HohCookingSessionDao
+    abstract fun pipeWeedDao(): PipeWeedDao
     abstract fun fieldNoteDao(): FieldNoteDao
 }
