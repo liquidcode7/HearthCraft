@@ -56,6 +56,7 @@ data class BandMemberWithState(
     val isAlive: Boolean,
     val woundStatus: String = "healthy",
     val level: Int = 1,
+    val combatXp: Int = 0,
     val woundedSinceMs: Long = 0L,
     val woundedDurationMs: Long = 0L,
     val woundTypes: List<String> = emptyList(),

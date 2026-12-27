@@ -49,8 +49,23 @@ fun levelForCombatXp(xp: Int): Int {
     return lo + 1
 }
 
+/** How far someone is toward their next level. Both are 0 at the last level. */
+data class LevelProgress(val level: Int, val earned: Int, val needed: Int) {
+    val fraction: Float get() = if (needed == 0) 1f else earned.toFloat() / needed
+}
+
+fun levelProgress(xp: Int): LevelProgress {
+    val level = levelForCombatXp(xp)
+    if (level >= COMBAT_MAX_LEVEL) return LevelProgress(level, 0, 0)
+    return LevelProgress(level, xp - COMBAT_XP_THRESHOLDS[level - 1], xpToNextCombatLevel(level))
+}
+
 /** Someone's stats in whole points. */
-data class MemberStats(val might: Int, val agility: Int, val vitality: Int, val will: Int, val fate: Int)
+data class MemberStats(val might: Int, val agility: Int, val vitality: Int, val will: Int, val fate: Int) {
+    operator fun minus(before: MemberStats) = MemberStats(
+        might - before.might, agility - before.agility, vitality - before.vitality, will - before.will, fate - before.fate
+    )
+}
 
 /** The one place a member's stats are worked out, so the screen and the fight always agree. */
 fun memberStatsAtLevel(member: BandMember, curves: List<GrowthCurve>, level: Int): MemberStats {

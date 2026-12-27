@@ -33,6 +33,7 @@ import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.model.isOpenTo
 import com.liquidcode7.hearthcraft.data.model.levelForCombatXp
+import com.liquidcode7.hearthcraft.data.model.MemberStats
 import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import com.liquidcode7.hearthcraft.data.repository.CombatRepository
@@ -161,6 +162,7 @@ class BandViewModel @Inject constructor(
                     isAlive = state?.isAlive != false,
                     woundStatus = state?.woundStatus ?: "healthy",
                     level = level,
+                    combatXp = state?.combatXp ?: 0,
                     woundedSinceMs = state?.woundedSinceMs ?: 0L,
                     woundedDurationMs = state?.woundedDurationMs ?: 0L,
                     woundTypes = state?.woundTypes?.split(",")?.filter { it.isNotBlank() } ?: emptyList(),
@@ -257,6 +259,12 @@ class BandViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
     /** Someone's stats and strengths if they ate this. Null means going hungry. */
+    /** What going from one level to another did for someone's stats. */
+    fun statsGained(memberId: String, fromLevel: Int, toLevel: Int): MemberStats {
+        val member = gameData.bandMembers.first { it.id == memberId }
+        return memberStatsAtLevel(member, gameData.growthCurves, toLevel) - memberStatsAtLevel(member, gameData.growthCurves, fromLevel)
+    }
+
     fun asFed(member: BandMemberWithState, plate: Plate?): MemberInput =
         memberInput(gameData.bandMembers.first { it.id == member.memberId }, gameData.growthCurves, member.level, plate)
 

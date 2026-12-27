@@ -136,6 +136,7 @@ fun MissionsScreen(
                 ingredientName = bandViewModel::ingredientName,
                 grimoireName = bandViewModel::grimoireName,
                 relic = bandViewModel.relic(report.foundRelicId),
+                statsGained = bandViewModel::statsGained,
                 guide = bandViewModel.fightGuide,
                 onWatchAgain = if (ticks != null) ({ replayStartedAtMs = System.currentTimeMillis() }) else null,
                 onDismiss = { bandViewModel.dismissCombatReport() }

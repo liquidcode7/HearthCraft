@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.model.FIND_SIZE
 import com.liquidcode7.hearthcraft.data.model.FightType
+import com.liquidcode7.hearthcraft.data.model.MemberStats
 import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.engine.watchingMs
 import com.liquidcode7.hearthcraft.ui.theme.Brass
@@ -38,6 +39,7 @@ internal fun ReportView(
     ingredientName: (String) -> String,
     grimoireName: (String) -> String,
     relic: Relic?,              // what they won, if anything
+    statsGained: (memberId: String, fromLevel: Int, toLevel: Int) -> MemberStats,
     guide: List<GuideEntry>,    // how fights work, behind the "?"
     onWatchAgain: (() -> Unit)?,
     onDismiss: () -> Unit
@@ -69,6 +71,7 @@ internal fun ReportView(
             lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Risky) }
 
             Rewards(report, ingredientName, grimoireName, relic, members)
+            if (report.xpGranted > 0) XpGained(report.createdAtMs, report.xpGranted, members.filter { it.isAlive }, statsGained)
 
             val damage = numbersById(report.dpsJson)
             val healing = numbersById(report.healJson)
@@ -106,8 +109,7 @@ internal fun ReportView(
 private fun Rewards(report: CombatReport, ingredientName: (String) -> String, grimoireName: (String) -> String, relic: Relic?, members: List<BandMemberWithState>) {
     if (report.outcome == "DEFEAT") return
     val earned = listOfNotNull(
-        "+${readable(report.moneyGranted.toFloat())} gold".takeIf { report.moneyGranted > 0 },
-        "+${report.xpGranted} band XP".takeIf { report.xpGranted > 0 }
+        "+${readable(report.moneyGranted.toFloat())} gold".takeIf { report.moneyGranted > 0 }
     )
     Column {
         if (earned.isNotEmpty()) Text(earned.joinToString("   "), style = MaterialTheme.typography.titleMedium, color = Brass)

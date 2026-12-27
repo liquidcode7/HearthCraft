@@ -151,6 +151,7 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 
 **[PROPOSED]**
 - Members earn XP from fights: full for a win, a little for a draw, none for a loss.
+- **The report shows it (Wes, 26 December 2026).** Everyone's XP bar fills, one after another. A new level pops, rings a small bell and lists the stats it gave. The bell is the game's first sound, and it keeps quiet when the phone is on silent or vibrate.
 - **Stats go up in whole points (Wes, 26 December 2026).** Everyone gets better at what they're best at. A best stat gains 1 every level, so it's 5 at level 1 and 34 at level 30. Borin's Might gains 1 every 2 levels, Aldric's Might and Will 2 every 3, Cael's Vitality and everyone's Fate 1 every 3, and anything else 1 every 4. The numbers are in `growth_curves.json`.
 - **A point gained counts for a fifth of a starting point in a fight.** That keeps the fights about as they were, and keeps a good meal worth more than several levels.
 - The band's cap in code is 50. This version uses 1–30.

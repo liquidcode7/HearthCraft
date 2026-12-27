@@ -60,4 +60,20 @@ class CombatLevelingTest {
         assertTrue(xpToNextCombatLevel(1) > 0)
         assertTrue(xpToNextCombatLevel(25) > 0)
     }
+
+    @Test fun `progress starts empty at each new level`() {
+        assertEquals(LevelProgress(1, 0, 20), levelProgress(0))
+        assertEquals(LevelProgress(1, 19, 20), levelProgress(19))
+        assertEquals(LevelProgress(2, 0, xpToNextCombatLevel(2)), levelProgress(20))
+    }
+
+    @Test fun `the bar is full at the last level`() {
+        val progress = levelProgress(Int.MAX_VALUE)
+        assertEquals(COMBAT_MAX_LEVEL, progress.level)
+        assertEquals(1f, progress.fraction, 0f)
+    }
+
+    @Test fun `what a level gave is the difference in stats`() {
+        assertEquals(MemberStats(1, 0, 2, 0, 1), MemberStats(5, 4, 6, 3, 2) - MemberStats(4, 4, 4, 3, 1))
+    }
 }
