@@ -36,6 +36,8 @@ internal fun ReportView(
     members: List<BandMemberWithState>,
     type: FightType,
     lines: List<String>,        // the cold, and any Dark Hour
+    fateDamage: Map<String, FateShare>,
+    fateHealing: Map<String, FateShare>,
     ingredientName: (String) -> String,
     grimoireName: (String) -> String,
     relic: Relic?,              // what they won, if anything
@@ -75,9 +77,9 @@ internal fun ReportView(
 
             val damage = numbersById(report.dpsJson)
             val healing = numbersById(report.healJson)
-            Meter("Damage", meterLines(damage) { damage.getValue(it) / seconds }, nameOf, colorOf)
-            FateBar(report.fateDamage, damage.values.maxOrNull() ?: 0f, note = fateLine(report.fateHits, report.fateBestRun))
-            Meter("Healing", meterLines(healing) { healing.getValue(it) / seconds }, nameOf, colorOf)
+            Meter("Damage", meterLines(damage) { damage.getValue(it) / seconds }, nameOf, colorOf, fate = fateDamage)
+            fateLine(report.fateHits, report.fateBestRun)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
+            Meter("Healing", meterLines(healing) { healing.getValue(it) / seconds }, nameOf, colorOf, fate = fateHealing)
             presenceLine(report)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
 
             if (wounds.isNotEmpty()) Column {

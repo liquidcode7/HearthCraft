@@ -44,7 +44,7 @@ import com.liquidcode7.hearthcraft.ui.theme.FateRed
 import com.liquidcode7.hearthcraft.ui.theme.HealthBad
 import com.liquidcode7.hearthcraft.ui.theme.HealthGood
 import com.liquidcode7.hearthcraft.ui.theme.HealthLow
-import com.liquidcode7.hearthcraft.ui.theme.KeeperLightColor
+import com.liquidcode7.hearthcraft.ui.theme.ManaBlue
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.theme.NightRaised
 import com.liquidcode7.hearthcraft.ui.theme.Sage
@@ -141,13 +141,14 @@ internal fun BattleView(
             lines = meterLines(snapshots[damageTick].cumDamage) { id -> perSecond(snapshots, damageTick) { it.cumDamage[id] ?: 0f } },
             nameOf = nameOf, colorOf = colorOf,
             note = "best ${readable(bestSoFar[damageTick])}",
-            surging = setOfNotNull(fate?.memberId)
+            surging = setOfNotNull(fate?.memberId),
+            fate = fateShares(snapshots, isHealing = false, damageTick)
         )
-        FateBar(snapshots[damageTick].fateDamage, snapshots[damageTick].cumDamage.values.maxOrNull() ?: 0f)
         Meter(
             title = "Healing",
             lines = meterLines(snapshot.cumHeal) { id -> perSecond(snapshots, tick) { it.cumHeal[id] ?: 0f } },
-            nameOf = nameOf, colorOf = colorOf
+            nameOf = nameOf, colorOf = colorOf,
+            fate = fateShares(snapshots, isHealing = true, tick)
         )
         if (onStopWatching != null) {
             OutlinedButton(onClick = onStopWatching, modifier = Modifier.fillMaxWidth()) { Text("Back to the report") }
@@ -225,11 +226,11 @@ private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxH
             }
             Row(modifier = Modifier.padding(bottom = if (mana == null) 0.dp else MANA_BAR)) {
                 Text(state, style = MaterialTheme.typography.labelSmall, color = if (isDown) Danger else Milk, maxLines = 1, modifier = Modifier.weight(1f))
-                if (mana != null) Text("Mana ${(mana * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = KeeperLightColor, maxLines = 1)
+                if (mana != null) Text("Mana ${(mana * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = Milk, maxLines = 1)
             }
         }
         // The player reads this as mana. The engine calls it light.
-        if (mana != null) Bar(mana, KeeperLightColor, Modifier.align(Alignment.BottomCenter).fillMaxWidth(), height = MANA_BAR)
+        if (mana != null) Bar(mana, ManaBlue, Modifier.align(Alignment.BottomCenter).fillMaxWidth(), height = MANA_BAR)
     }
 }
 

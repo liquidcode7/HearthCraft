@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.33.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.34.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -427,6 +427,12 @@
 **Also waiting on Wes:** resting after any fall, even in a win. The new ale quest with a competition and yeast.
 
 **Words for Wes to approve:** the lines about XP on the dishes, in the food guide and on the pipe-weed, the two lines about mana, and the change log.
+
+### Who Fate struck for, and blue mana. Version 0.34
+
+**Asked for by Wes.** Each person's bar on the damage and healing meters has a red part for what Fate gave them, with how many strikes and how much. It replaced the single "From Fate" bar. It's read from the saved recording, so the save didn't change. Mana is blue.
+
+**Tested, waiting on Wes: 3 free pick-ups for Cael with harder enemies.** A hit would go up to 10.6 from 9 for the Neekerbreekers, 28 from 23.8 for the Wolves, 15.5 from 13.5 for the Wolf-Master and 18 from 14.2 for the Barrow-wight. With Fine meals that keeps the win rates within about 5 points of today's.
 
 ---
 

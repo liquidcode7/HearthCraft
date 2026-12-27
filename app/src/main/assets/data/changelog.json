@@ -1,4 +1,9 @@
 [
+  { "version": "0.34",
+    "changes": [
+      "The red part of each person's damage and healing bar is what Fate gave them, with how often it struck.",
+      "Mana is blue."
+    ] },
   { "version": "0.33",
     "changes": [
       "Every dish has an XP bar, and there's no daily limit on learning.",

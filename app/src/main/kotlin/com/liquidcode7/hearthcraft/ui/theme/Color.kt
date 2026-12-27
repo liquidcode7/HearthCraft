@@ -34,4 +34,4 @@ val FighterColor = Color(0xFFA64A33)
 val KeeperColor = Color(0xFF2F719C)
 val WardenColor = Color(0xFF6C5C92)
 
-val KeeperLightColor = Color(0xFFF4E6A4)
+val ManaBlue = Color(0xFF4DA3FF)

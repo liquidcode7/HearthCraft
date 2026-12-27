@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.ui.theme.Brass
+import com.liquidcode7.hearthcraft.ui.theme.FateRed
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -53,7 +54,7 @@ internal fun meterLines(totals: Map<String, Float>, perSecond: (String) -> Float
 /** 42904 as "42,904". */
 internal fun readable(number: Float): String = "%,d".format(Locale.US, number.toInt())
 
-internal val LINE_HEIGHT = 34.dp
+private val LINE_HEIGHT = 34.dp
 private val LINE_GAP = 4.dp
 
 /** Ranked bars that slide past each other as the lead changes, under the company's speed in big figures. */
@@ -64,7 +65,8 @@ internal fun Meter(
     nameOf: (String) -> String,
     colorOf: (String) -> Color,
     note: String? = null,                   // beside the title
-    surging: Set<String> = emptySet()       // their bars light up
+    surging: Set<String> = emptySet(),      // their bars light up
+    fate: Map<String, FateShare> = emptyMap()   // the red part of each bar
 ) {
     if (lines.isEmpty()) return
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -85,7 +87,7 @@ internal fun Meter(
             lines.forEachIndexed { rank, line ->
                 key(line.id) {
                     val top by animateDpAsState((LINE_HEIGHT + LINE_GAP) * rank, label = "rank")
-                    MeterBar(line, nameOf(line.id), colorOf(line.id), line.id in surging, Modifier.offset(y = top))
+                    MeterBar(line, nameOf(line.id), colorOf(line.id), line.id in surging, fate[line.id], Modifier.offset(y = top))
                 }
             }
         }
@@ -93,16 +95,23 @@ internal fun Meter(
 }
 
 @Composable
-private fun MeterBar(line: MeterLine, name: String, color: Color, isSurging: Boolean, modifier: Modifier) {
+private fun MeterBar(line: MeterLine, name: String, color: Color, isSurging: Boolean, fate: FateShare?, modifier: Modifier) {
     val length by animateFloatAsState(line.barFraction, label = "bar")
     val fill by animateColorAsState(if (isSurging) lerp(color, Color.White, 0.25f) else color, label = "surge")
     Box(
         modifier = modifier.fillMaxWidth().height(LINE_HEIGHT).clip(RoundedCornerShape(5.dp)).background(color.copy(alpha = 0.22f)),
         contentAlignment = Alignment.CenterStart
     ) {
-        Box(Modifier.fillMaxWidth(length).fillMaxHeight().background(fill))
+        // What Fate did is part of what they did, so it's the end of the same bar.
+        Box(Modifier.fillMaxWidth(length).fillMaxHeight().background(fill), contentAlignment = Alignment.CenterEnd) {
+            if (fate != null) Box(Modifier.fillMaxWidth((fate.amount / line.total).coerceIn(0f, 1f)).fillMaxHeight().background(FateRed))
+        }
         Row(modifier = Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+            Text(name, style = MaterialTheme.typography.labelLarge)
+            Text(
+                fate?.let { "Fate ×${it.strikes}: ${readable(it.amount)}" }.orEmpty(),
+                style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.weight(1f).padding(start = 8.dp)
+            )
             Text(readable(line.total), style = MaterialTheme.typography.bodySmall)
             // Fixed widths, so the columns stay put as the numbers grow.
             Text(readable(line.perSecond), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.End, modifier = Modifier.width(60.dp))

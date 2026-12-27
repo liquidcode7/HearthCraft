@@ -124,6 +124,7 @@ fun MissionsScreen(
                 if (report.outcome != "DEFEAT" || fought == null || fought.stage.charge <= 0f) null
                 else chargeReport(recordingOf(ticks), fought.stage.chargeAtSec, members, fought.overrunLine)
             }
+            val recording = remember(ticks?.ticksJson) { recordingOf(ticks) }
             ReportView(
                 report = report,
                 members = members,
@@ -133,6 +134,8 @@ fun MissionsScreen(
                     coldReport(report, fought?.stage?.cold ?: 0) { id -> members.find { it.memberId == id }?.name ?: id },
                     darkHourLine(report, bandViewModel::inspirationName)
                 ),
+                fateDamage = fateShares(recording, isHealing = false),
+                fateHealing = fateShares(recording, isHealing = true),
                 ingredientName = bandViewModel::ingredientName,
                 grimoireName = bandViewModel::grimoireName,
                 relic = bandViewModel.relic(report.foundRelicId),

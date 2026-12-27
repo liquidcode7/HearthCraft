@@ -144,7 +144,7 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - **No Fate food, ever.** Fate only grows with levels.
 - **Fate strikes (Wes, 26 December 2026).** Now and then, what someone does in one second is five times as strong, whether that's a hit or a heal. For the next 20 seconds another is 8 times likelier. Nearly half of them lead to another. It works the same for every role, and a lucky heal doesn't tire the Keeper any more than an ordinary one.
 - **Five in a row at most (Wes).** Then their luck starts over, so nobody runs away with a fight.
-- **The player sees it (Wes).** The fight calls it out in red, with how many in a row. A red bar shows the damage that came from Fate, during the fight and in the report.
+- **The player sees it (Wes).** The fight calls it out in red, with how many in a row. The red part of each person's damage or healing bar is what came from Fate, with how often it struck them, during the fight and in the report.
 - Fate no longer affects inspirations.
 
 ### Growing
