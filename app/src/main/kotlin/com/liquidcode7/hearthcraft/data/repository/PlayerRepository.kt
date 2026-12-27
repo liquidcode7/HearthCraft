@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.AleStep
+import com.liquidcode7.hearthcraft.data.model.aleStep
 import com.liquidcode7.hearthcraft.data.model.HungryGuest
 import com.liquidcode7.hearthcraft.data.model.Travels
 import com.liquidcode7.hearthcraft.data.model.asText
@@ -62,6 +64,11 @@ class PlayerRepository @Inject constructor(
     suspend fun buildSecondFire(price: Int): Boolean = build(price, { it.hasSecondFire }) { it.copy(hasSecondFire = true) }
     suspend fun buildKitchen(price: Int): Boolean = build(price, { it.hasKitchen }) { it.copy(hasKitchen = true) }
 
+    suspend fun buildCellar(price: Int): Boolean =
+        build(price, { it.aleStep != AleStep.HAS_RECIPE }) { it.copy(aleProgress = AleStep.HAS_CELLAR.ordinal) }
+    suspend fun buyBarrels(price: Int): Boolean =
+        build(price, { it.hasGoodBarrels || it.aleStep != AleStep.SUPPLIES_PONY }) { it.copy(hasGoodBarrels = true) }
+
     private suspend fun build(price: Int, isBuilt: (PlayerState) -> Boolean, built: (PlayerState) -> PlayerState): Boolean {
         val state = dao.get() ?: return false
         if (isBuilt(state) || state.money < price) return false
@@ -108,6 +115,11 @@ class PlayerRepository @Inject constructor(
     }
 
     private fun List<DonePot>.asText(): String = joinToString(",") { "${it.recipeId}:${it.grade}" }
+
+    suspend fun setAleStep(step: AleStep) {
+        val state = dao.get() ?: return
+        dao.upsert(state.copy(aleProgress = step.ordinal))
+    }
 
     suspend fun setCask(filledAt: Long) {
         val state = dao.get() ?: return

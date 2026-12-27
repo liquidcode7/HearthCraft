@@ -3,6 +3,7 @@ package com.liquidcode7.hearthcraft.di
 import android.content.Context
 import androidx.room.Room
 import com.liquidcode7.hearthcraft.data.db.ADD_FATE
+import com.liquidcode7.hearthcraft.data.db.ADD_ALE_STEPS
 import com.liquidcode7.hearthcraft.data.db.ADD_LEAF_AND_ALE
 import com.liquidcode7.hearthcraft.data.db.ADD_FINISHED_POTS
 import com.liquidcode7.hearthcraft.data.db.ADD_LAST_CROP
@@ -41,7 +42,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): HearthCraftDatabase =
         Room.databaseBuilder(context, HearthCraftDatabase::class.java, "hearthcraft.db")
-            .addMigrations(ADD_PACKED_MEALS, ADD_LAST_CROP, ADD_FATE, ADD_FINISHED_POTS, ADD_LEAF_AND_ALE)
+            .addMigrations(ADD_PACKED_MEALS, ADD_LAST_CROP, ADD_FATE, ADD_FINISHED_POTS, ADD_LEAF_AND_ALE, ADD_ALE_STEPS)
             // Saves from any other version are wiped, not upgraded, while the redesign is being built.
             .fallbackToDestructiveMigration(true)
             .build()

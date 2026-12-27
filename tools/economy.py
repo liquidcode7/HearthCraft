@@ -143,6 +143,7 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
     beds, last_crop = [None], [None]        # beds hold (crop, when it's ready)
     fires, kitchen = [None], False          # fires hold (dish, quality, when it's done, batches of practice)
     leaf_ready, pipefuls, jar_filled, cask = None, 0, 0, None
+    cellar, sold_ale, barrels = False, False, False
     outing, fight = None, None              # (haul, when they're home) and (won, gold, name, when it ends)
     fit_at = 0
     fight_xp = fights = gold = looks = 0
@@ -208,9 +209,10 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
                 leaf_ready, pipefuls, jar_filled = None, LEAF["harvest"], now
             if leaf_ready is None:
                 leaf_ready = now + LEAF["hoursToGrow"] * 60
-            if cask is not None and now >= cask + ALE["ages"][-1]["hours"] * 60:
-                cask, gold = None, gold + ALE["ages"][-1]["gold"]
-            if cask is None and have(ALE["ingredientId"]) >= ALE["quantity"]:
+            age = [a for a in ALE["ages"] if barrels or not a.get("needsBarrels")][-1]
+            if cask is not None and now >= cask + age["hours"] * 60:
+                cask, gold, sold_ale = None, gold + age["gold"] * (1 if sold_ale else ALE["firstCaskTimes"]), True
+            if cellar and cask is None and have(ALE["ingredientId"]) >= ALE["quantity"]:
                 stock[ALE["ingredientId"]] -= ALE["quantity"]
                 cask = now
         if fight and fight[3] <= now:
@@ -227,6 +229,10 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
         if len(fires) == 1 and gold >= CAMP["secondFire"]:
             gold -= CAMP["secondFire"]
             fires.append(None)
+        if leaf_and_ale and len(fires) == 2 and not cellar and gold >= ALE["cellarPrice"]:
+            gold, cellar, reached["cellar"] = gold - ALE["cellarPrice"], True, now
+        if sold_ale and not barrels and gold >= ALE["barrelsPrice"]:
+            gold, barrels, reached["barrels"] = gold - ALE["barrelsPrice"], True, now
         if len(fires) == 2 and len(beds) <= len(GARDEN["bedPrices"]) and gold >= GARDEN["bedPrices"][len(beds) - 1]:
             gold -= GARDEN["bedPrices"][len(beds) - 1]
             beds.append(None)
@@ -306,7 +312,7 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
             "raw left": sum(stock.values()), "1st boss %": boss_chance, "superb+ %": superb_by_boss, "pristine %": 100 * eaten[PRISTINE] / max(sum(eaten), 1)}
 
 
-MILESTONES = ("all places", "level 7", "boss beaten", "boss reliable", "level 10", "kitchen", "all mastered", "DONE")
+MILESTONES = ("all places", "level 7", "boss beaten", "boss reliable", "level 10", "cellar", "barrels", "kitchen", "all mastered", "DONE")
 COUNTS = ("looks", "pots", "fights", "gold", "raw left", "1st boss %", "superb+ %", "pristine %")
 ALL_SPEEDUPS = ("cooking", "gathering", "garden")
 

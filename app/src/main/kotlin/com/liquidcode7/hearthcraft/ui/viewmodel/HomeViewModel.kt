@@ -1,6 +1,5 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
-import com.liquidcode7.hearthcraft.data.model.nextAge
 import com.liquidcode7.hearthcraft.data.model.hasEmptyJar
 import com.liquidcode7.hearthcraft.data.repository.PipeWeedRepository
 import androidx.lifecycle.ViewModel
@@ -92,10 +91,9 @@ class HomeViewModel @Inject constructor(
         gardenNotice(beds + leafBedsToWatch(leafBeds, gameData.pipeWeed.hasEmptyJar(jars), now), now)
     }.distinctUntilChanged()
 
-    private val isAleAtBest: Flow<Boolean> = combine(player.observe(), ticking(A_MINUTE_MS)) { state, now ->
-        val filledAt = state?.caskFilledAt ?: 0
-        filledAt > 0 && gameData.ale.nextAge(filledAt, now) == null
-    }.distinctUntilChanged()
+    private val withAle: Flow<(Notice) -> Notice> = combine(player.observe(), ticking(A_MINUTE_MS)) { state, now ->
+        { pony -> withAle(pony, state, gameData.ale, now) }
+    }
 
     private val places: Flow<HomeStatus> = combine(
         player.observe(), gardenNow, inventory.observePreparedFood(), band.observeMemberStates(), healing.observeTreated()
@@ -117,9 +115,9 @@ class HomeViewModel @Inject constructor(
         )
     }
 
-    val status: StateFlow<HomeStatus> = combine(places, sessions.observeGathering(), fight, report, isAleAtBest) { places, outing, fight, report, isAleAtBest ->
+    val status: StateFlow<HomeStatus> = combine(places, sessions.observeGathering(), fight, report, withAle) { places, outing, fight, report, withAle ->
         places.copy(
-            pony = withCask(places.pony, isAleAtBest),
+            pony = withAle(places.pony),
             isHaulWaiting = outing?.pendingResultJson != null,
             // The report is saved when they set out, so it only counts once the fight is over.
             isReportWaiting = report != null && fight == null

@@ -1,6 +1,5 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
-import com.liquidcode7.hearthcraft.data.model.Ale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.model.HungryGuest
@@ -42,22 +41,6 @@ class PantryViewModel @Inject constructor(
     val guest: StateFlow<HungryGuest?> = player.observe()
         .map { state -> state?.takeIf { it.guestName.isNotEmpty() }?.let { HungryGuest(it.guestName, it.guestDishId) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    val ale: Ale = gameData.ale
-
-    /** When the cask was filled, or null when it's empty. */
-    val caskFilledAt: StateFlow<Long?> = player.observe()
-        .map { state -> state?.caskFilledAt?.takeIf { it > 0 } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    val aleIngredient: String = gameData.ingredients.find { it.id == ale.ingredientId }?.name ?: ale.ingredientId
-
-    val haveForAle: StateFlow<Int> = inventory.observeIngredients()
-        .map { items -> items.find { it.ingredientId == ale.ingredientId }?.quantity ?: 0 }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
-
-    fun fillCask() { viewModelScope.launch { guests.fillCask(ale) } }
-    fun tapCask() { viewModelScope.launch { guests.tapCask(ale) } }
 
     fun dishName(id: String): String = gameData.recipes.find { it.id == id }?.name ?: id
 

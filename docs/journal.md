@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.30.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.31.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -383,6 +383,16 @@
 ### Two equal hearths, and what's already cooked. Version 0.30
 
 **Asked for by Wes.** With two hearths, Home shows two rings of the same size, and each hearth keeps its own side. A fight still takes the big ring, and the hearths get small rings under it. In the Kitchen, each dish now says how many servings are in the pantry, by quality, and the "×3" on the right says "3 batches". The count includes meals already handed to someone but not eaten yet.
+
+### Ale is earned. Version 0.31
+
+**Asked for by Wes:** the Pony runs dry and asks for ale, and the player pays for a cellar and then better barrels. The design is in `design/master-design.md`. The save went from version 43 to 44. Anyone with a cask aging keeps it, and the barrel it can get old in. The stashed batch cooking would now need to be 45.
+
+**Chosen by Claude:** the Pony runs dry when the second hearth is built. The first cask pays double.
+
+**The pace,** from `tools/economy.py`: at 3 sittings a day the second hearth comes on day 7, the cellar on day 10, the barrels on day 15 and Bree-land is done on day 18. At 5 sittings: 4, 6, 9 and 11. A 25 gold cellar and 60 gold barrels would make it 8, 10 and 17 at 3 sittings. Wes hasn't picked the prices yet.
+
+**Words for Wes to approve:** the Pony's request and everything on the cellar tiles, and the food guide's line about ale.
 
 ---
 

@@ -42,3 +42,12 @@ val ADD_LEAF_AND_ALE = object : Migration(42, 43) {
         db.execSQL("ALTER TABLE `player_state` ADD COLUMN `caskFilledAt` INTEGER NOT NULL DEFAULT 0")
     }
 }
+
+/** Ale has to be earned now. Anyone with a cask aging keeps it, and the barrel it can get old in. */
+val ADD_ALE_STEPS = object : Migration(43, 44) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `player_state` ADD COLUMN `aleProgress` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `player_state` ADD COLUMN `hasGoodBarrels` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("UPDATE `player_state` SET `hasGoodBarrels` = 1 WHERE `caskFilledAt` > 0")
+    }
+}

@@ -40,5 +40,9 @@ data class PlayerState(
     val finishedPots: String = "",      // "buttered_trout:2" for each pot done but not looked at yet, with its quality. Separated by commas
     @ColumnInfo(defaultValue = "0")
     val caskFilledAt: Long = 0,         // when the ale went into the cask, in milliseconds. 0 when it's empty
+    @ColumnInfo(defaultValue = "0")
+    val aleProgress: Int = 0,           // the AleStep they've reached, by number. 0 until they take the Pony's recipe
+    @ColumnInfo(defaultValue = "0")
+    val hasGoodBarrels: Boolean = false,
     val relicBearers: String = "",      // "barrow_blade:mira" for each relic won, separated by commas. No name after it when nobody has it yet
 )

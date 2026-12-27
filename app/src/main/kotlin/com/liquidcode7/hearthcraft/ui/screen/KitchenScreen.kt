@@ -32,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.liquidcode7.hearthcraft.ui.viewmodel.AleDetail
+import com.liquidcode7.hearthcraft.ui.viewmodel.AleViewModel
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.model.SERVINGS_PER_POT
 import com.liquidcode7.hearthcraft.data.model.cookMinutes
@@ -52,14 +54,17 @@ private const val SHORT_ALPHA = 0.55f   // dim enough to skip past, clear enough
 /** The book of dishes. Tapping one slides its panel up over the list. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CookTab(backdrop: Backdrop, onFind: (Place, String) -> Unit, viewModel: KitchenViewModel = hiltViewModel()) {
+fun CookTab(
+    backdrop: Backdrop, onFind: (Place, String) -> Unit, onOpenPony: () -> Unit,
+    viewModel: KitchenViewModel = hiltViewModel(), aleViewModel: AleViewModel = hiltViewModel()
+) {
     val session0 by viewModel.session0.collectAsState()
     val session1 by viewModel.session1.collectAsState()
     val pot by viewModel.pot.collectAsState()
     val camp by viewModel.camp.collectAsState()
     val donePots by viewModel.donePots.collectAsState()
 
-    KitchenBookPage(viewModel, backdrop, camp, session0, session1)
+    KitchenBookPage(viewModel, aleViewModel, backdrop, camp, session0, session1, onOpenPony)
     // Waits while a dish is open, so it never lands on top of what they're doing.
     if (donePots.isNotEmpty() && pot == null) DonePotsDialog(donePots, viewModel::dishName, onDismiss = { viewModel.potsSeen(donePots.size) })
     pot?.let {
@@ -96,7 +101,11 @@ private fun DonePotsDialog(pots: List<DonePot>, dishName: (String) -> String, on
 }
 
 @Composable
-private fun KitchenBookPage(viewModel: KitchenViewModel, backdrop: Backdrop, camp: CampDetail, session0: CookingSession?, session1: CookingSession?) {
+private fun KitchenBookPage(
+    viewModel: KitchenViewModel, aleViewModel: AleViewModel, backdrop: Backdrop, camp: CampDetail,
+    session0: CookingSession?, session1: CookingSession?, onOpenPony: () -> Unit
+) {
+    val ale by aleViewModel.detail.collectAsState()
     val book by viewModel.book.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(backdrop.scroll).padding(horizontal = SCREEN_EDGE, vertical = 12.dp)) {
@@ -109,24 +118,30 @@ private fun KitchenBookPage(viewModel: KitchenViewModel, backdrop: Backdrop, cam
         Spacer(Modifier.height(20.dp))
         SectionTitle("Dishes you know")
         book.forEach { BookRow(it, viewModel.rules.mostPractice, viewModel::ingredientName, onOpen = { viewModel.open(it.dish) }) }
-        CampUpgrades(camp, viewModel)
+        ale?.takeIf { it.hasCellar }?.let {
+            Spacer(Modifier.height(20.dp))
+            SectionTitle("The cellar")
+            CellarTile(it, aleViewModel, onOpenPony)
+        }
+        CampUpgrades(camp, viewModel, ale, aleViewModel)
     }
 }
 
 /** What gold can add to the camp. Gone once it's all built. */
 @Composable
-private fun CampUpgrades(camp: CampDetail, viewModel: KitchenViewModel) {
-    if (camp.hasSecondFire && camp.hasKitchen) return
+private fun CampUpgrades(camp: CampDetail, viewModel: KitchenViewModel, ale: AleDetail?, aleViewModel: AleViewModel) {
+    if (camp.hasSecondFire && camp.hasKitchen && ale?.hasUpgrade != true) return
     Spacer(Modifier.height(20.dp))
     SectionTitle("The camp")
     if (!camp.hasSecondFire) Upgrade("A second hearth", "Two dishes at once.", viewModel.campPrices.secondFire, camp.gold, viewModel::buildSecondFire)
+    if (ale != null) CellarUpgrades(ale, aleViewModel)
     if (!camp.hasKitchen) {
         Upgrade("A proper kitchen", "Adds ${viewModel.rules.kitchen} to every batch.", viewModel.campPrices.kitchen, camp.gold, viewModel::buildKitchen)
     }
 }
 
 @Composable
-private fun Upgrade(name: String, note: String, price: Int, gold: Int, onBuild: () -> Unit) {
+internal fun Upgrade(name: String, note: String, price: Int, gold: Int, onBuild: () -> Unit) {
     Entry {
         Row(modifier = Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {

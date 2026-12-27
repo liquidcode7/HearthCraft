@@ -29,8 +29,8 @@ fun KitchenSection(
     ) { place ->
         when (place) {
             Place.PANTRY -> PantryTab(pantryViewModel)
-            Place.PONY   -> PonyTab(pantryViewModel)
-            else         -> CookTab(inn, onFind)
+            Place.PONY   -> PonyTab(pantryViewModel, onOpenKitchen = { onTab(Place.COOK.tab) })
+            else         -> CookTab(inn, onFind, onOpenPony = { onTab(Place.PONY.tab) })
         }
     }
 }

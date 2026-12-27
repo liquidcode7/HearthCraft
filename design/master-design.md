@@ -583,7 +583,21 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 
 ### Ale
 
-- **One cask at the Pony, for income (Wes, 26 December 2026).** It takes 6 barley. The longer it's left, the more it sells for: 5 gold after 8 hours, 20 after 1 day, 75 after 3 days, and no more after that. The numbers are in `ale.json`, and they're first guesses.
+**Ale is for income, and it's earned one step at a time (Wes, 26 December 2026).** The player pays people to build things. There's no timber or stone to carry.
+
+1. The Pony runs dry once there's a second hearth, asks if the player can make ale, and gives them a plain recipe.
+2. An ale cellar, for 60 gold. It holds one cask, which takes 6 barley. Ale is brewed there and sold at the Pony.
+3. The first cask pays double.
+4. Better barrels, for 120 gold. Without them ale stops at "Good".
+
+| Age | After | Sells for |
+|---|---|---|
+| Young | 8 hours | 5 gold |
+| Good | 1 day | 20 |
+| Old, in better barrels | 3 days | 75 |
+
+- **[PROPOSED]** Every number here is a first guess. They're in `ale.json`.
+- **[PROPOSED] Still to build:** an ale competition at the Pony, which ends in a regular order that pays more and a second cask. Rare recipes found while exploring. The first recipe is never a rare find, so bad luck can't hold up the quest.
 
 ---
 

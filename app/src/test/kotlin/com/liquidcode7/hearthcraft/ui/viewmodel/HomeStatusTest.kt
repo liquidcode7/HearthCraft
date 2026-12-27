@@ -1,5 +1,10 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.db.PlayerState
+import com.liquidcode7.hearthcraft.data.model.Ale
+import com.liquidcode7.hearthcraft.data.model.AleAge
+import com.liquidcode7.hearthcraft.data.model.AleStep
+import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import com.liquidcode7.hearthcraft.data.db.BandMemberState
 import com.liquidcode7.hearthcraft.data.db.GardenBed
 import com.liquidcode7.hearthcraft.ui.screen.Place
@@ -103,5 +108,21 @@ class HomeStatusTest {
 
     @Test fun `a hearth with nothing on it is cold`() {
         assertEquals(listOf(HearthOnHome(), HearthOnHome()), bothHearths(emptyList(), emptyList()))
+    }
+
+    private val ale = Ale("barley", quantity = 6, cellarPrice = 1, barrelsPrice = 1, firstCaskTimes = 2, ages = listOf(AleAge("Good", 1, 5), AleAge("Old", 3, 9, needsBarrels = true)))
+
+    @Test fun `the Pony gets a dot when it runs dry, but a guest comes first`() {
+        val dry = PlayerState(hasSecondFire = true)
+        assertEquals(Notice("They've run dry", needsYou = true), withAle(Notice(), dry, ale, now = 0))
+        val guest = Notice("Guest waiting", needsYou = true)
+        assertEquals(guest, withAle(guest, dry, ale, now = 0))
+    }
+
+    @Test fun `ale is ready once it's as good as their barrels allow`() {
+        val aging = PlayerState(aleProgress = AleStep.SUPPLIES_PONY.ordinal, caskFilledAt = 1)
+        val ready = Notice("The ale is ready", needsYou = true)
+        assertEquals(ready, withAle(Notice(), aging, ale, now = 1 + 2 * HOUR_MS))
+        assertEquals(Notice(), withAle(Notice(), aging.copy(hasGoodBarrels = true), ale, now = 1 + 2 * HOUR_MS))
     }
 }
