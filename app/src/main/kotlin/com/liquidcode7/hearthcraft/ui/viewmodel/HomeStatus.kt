@@ -3,7 +3,7 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.Ale
 import com.liquidcode7.hearthcraft.data.model.AleStep
-import com.liquidcode7.hearthcraft.data.model.agedIn
+import com.liquidcode7.hearthcraft.data.model.aleCasks
 import com.liquidcode7.hearthcraft.data.model.aleStep
 import com.liquidcode7.hearthcraft.data.model.nextAge
 import com.liquidcode7.hearthcraft.data.db.LeafBed
@@ -85,12 +85,12 @@ private fun minutesUntil(then: Long, now: Long): Long = (then - now + 59_999) / 
 fun leafBedsToWatch(beds: List<LeafBed>, hasEmptyJar: Boolean, now: Long): List<GardenBed> =
     beds.filter { it.leafId != null && (hasEmptyJar || it.readyAt > now) }.map { GardenBed(it.id, it.leafId, it.readyAt) }
 
-/** The Pony running dry, or a cask that won't get any better, is worth a dot, unless a guest already has one. */
+/** The competition, or a cask that won't get any better, is worth a dot, unless a guest already has one. */
 fun withAle(pony: Notice, state: PlayerState?, ale: Ale, now: Long): Notice {
     if (state == null || pony.needsYou) return pony
     return when {
-        state.caskFilledAt > 0 && ale.agedIn(state.hasGoodBarrels).nextAge(state.caskFilledAt, now) == null -> Notice("The ale is ready", needsYou = true)
-        state.aleStep == AleStep.PONY_IS_DRY -> Notice("They've run dry", needsYou = true)
+        state.aleStep == AleStep.COMPETITION -> Notice("Ale competition", needsYou = true)
+        state.aleStep >= AleStep.ENTERED && state.aleCasks.any { ale.nextAge(it, now) == null } -> Notice("The ale is ready", needsYou = true)
         else -> pony
     }
 }

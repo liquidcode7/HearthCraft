@@ -1,12 +1,26 @@
 {
   "ingredientId": "barley",
   "quantity": 6,
-  "cellarPrice": 60,
-  "barrelsPrice": 120,
-  "firstCaskTimes": 2,
+  "barrelPrices": [60, 120],
+  "prize": 50,
+  "roundsInACask": 5,
+  "roundXpPercent": 10,
   "ages": [
-    { "name": "Young", "hours": 8, "gold": 5 },
-    { "name": "Good", "hours": 24, "gold": 20 },
-    { "name": "Old", "hours": 72, "gold": 75, "needsBarrels": true }
+    { "grade": "FINE", "hours": 24, "gold": 20, "winChance": 25 },
+    { "grade": "SUPERB", "hours": 48, "gold": 45, "winChance": 60 },
+    { "grade": "PRISTINE", "hours": 72, "gold": 75, "winChance": 90 }
+  ],
+  "yeasts": [
+    { "id": "bakers", "name": "Baker's yeast", "best": "FINE" },
+    {
+      "id": "orchard", "name": "Orchard yeast", "best": "SUPERB",
+      "findChance": 30, "pickingId": "apples",
+      "found": "You found orchard yeast on the skins of the apples. It makes better ale."
+    },
+    {
+      "id": "honey", "name": "Honey yeast", "best": "PRISTINE",
+      "findChance": 20, "placeId": "chetwood",
+      "found": "You found a wild bees' nest in the Chetwood, with honey yeast in the comb. It makes the best ale there is."
+    }
   ]
 }

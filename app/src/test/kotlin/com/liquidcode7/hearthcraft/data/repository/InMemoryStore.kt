@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.db.dao.CombatReportDao
+import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.db.EncounterSession
 import com.liquidcode7.hearthcraft.data.db.GatheringSession
@@ -167,6 +169,14 @@ class InMemoryStore {
     )
     fun pipeWeed(player: PlayerRepository) = PipeWeedRepository(pipeWeedDao, player, transactions)
     fun inn(player: PlayerRepository) = InnRepository(inventory, player, transactions)
+    var report: CombatReport? = null
+    private val reportDao = object : CombatReportDao {
+        override suspend fun upsert(report: CombatReport) { this@InMemoryStore.report = report }
+        override suspend fun get(bandId: String) = report
+        override fun observe(bandId: String) = flowOf(report)
+        override suspend fun clear(bandId: String) { report = null }
+    }
+    fun brewery(player: PlayerRepository) = AleRepository(inventory, player, CombatRepository(reportDao), transactions)
     fun garden(player: PlayerRepository) = GardenRepository(bedDao, inventory, player, transactions)
 }
 

@@ -34,7 +34,9 @@ fun PonyTab(viewModel: PantryViewModel, onOpenKitchen: () -> Unit, aleViewModel:
     val plates by viewModel.preparedFood.collectAsState()
     val forSale by viewModel.forSale.collectAsState()
     val guest by viewModel.guest.collectAsState()
+    val verdict by aleViewModel.verdict.collectAsState()
     val inn = viewModel.inn
+    verdict?.let { VerdictDialog(it, prize = aleViewModel.rules.prize, roundsLeft = aleViewModel.rules.roundsInACask, onDismiss = aleViewModel::verdictSeen) }
 
     ScrollingColumn {
         GuestTile(

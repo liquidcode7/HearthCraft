@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.Yeast
+import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.Ale
 import com.liquidcode7.hearthcraft.data.model.AleAge
@@ -110,19 +112,23 @@ class HomeStatusTest {
         assertEquals(listOf(HearthOnHome(), HearthOnHome()), bothHearths(emptyList(), emptyList()))
     }
 
-    private val ale = Ale("barley", quantity = 6, cellarPrice = 1, barrelsPrice = 1, firstCaskTimes = 2, ages = listOf(AleAge("Good", 1, 5), AleAge("Old", 3, 9, needsBarrels = true)))
+    private val ale = Ale(
+        "barley", quantity = 6, barrelPrices = listOf(1), prize = 1, roundsInACask = 1, roundXpPercent = 10,
+        ages = listOf(AleAge(Grade.FINE, 1, 5, 25), AleAge(Grade.PRISTINE, 3, 9, 90)),
+        yeasts = listOf(Yeast("bakers", "Baker's yeast", Grade.FINE), Yeast("honey", "Honey yeast", Grade.PRISTINE, findChance = 1))
+    )
 
-    @Test fun `the Pony gets a dot when it runs dry, but a guest comes first`() {
-        val dry = PlayerState(hasSecondFire = true)
-        assertEquals(Notice("They've run dry", needsYou = true), withAle(Notice(), dry, ale, now = 0))
+    @Test fun `the Pony gets a dot for the competition, but a guest comes first`() {
+        val open = PlayerState(hasSecondFire = true)
+        assertEquals(Notice("Ale competition", needsYou = true), withAle(Notice(), open, ale, now = 0))
         val guest = Notice("Guest waiting", needsYou = true)
-        assertEquals(guest, withAle(guest, dry, ale, now = 0))
+        assertEquals(guest, withAle(guest, open, ale, now = 0))
     }
 
-    @Test fun `ale is ready once it's as good as their barrels allow`() {
-        val aging = PlayerState(aleProgress = AleStep.SUPPLIES_PONY.ordinal, caskFilledAt = 1)
+    @Test fun `ale is ready once it's as good as its yeast can make it`() {
+        fun aging(yeastId: String) = PlayerState(aleProgress = AleStep.ENTERED.ordinal, casks = "$yeastId:1")
         val ready = Notice("The ale is ready", needsYou = true)
-        assertEquals(ready, withAle(Notice(), aging, ale, now = 1 + 2 * HOUR_MS))
-        assertEquals(Notice(), withAle(Notice(), aging.copy(hasGoodBarrels = true), ale, now = 1 + 2 * HOUR_MS))
+        assertEquals(ready, withAle(Notice(), aging("bakers"), ale, now = 1 + 2 * HOUR_MS))
+        assertEquals(Notice(), withAle(Notice(), aging("honey"), ale, now = 1 + 2 * HOUR_MS))
     }
 }

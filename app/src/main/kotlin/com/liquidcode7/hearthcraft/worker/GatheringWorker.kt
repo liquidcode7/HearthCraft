@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.worker
 
+import java.time.LocalDate
 import java.util.UUID
 import android.app.PendingIntent
 import android.content.Context
@@ -18,6 +19,7 @@ import com.liquidcode7.hearthcraft.data.model.cuttings
 import com.liquidcode7.hearthcraft.data.model.dayOut
 import com.liquidcode7.hearthcraft.data.model.stopsOf
 import com.liquidcode7.hearthcraft.data.model.homecoming
+import com.liquidcode7.hearthcraft.data.model.lookForYeast
 import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.InnRepository
@@ -48,10 +50,13 @@ class GatheringWorker @AssistedInject constructor(
         val before = Travels(fieldBook.pages(), countsFrom(state.explored), state.cuttings)
         val canClip = gameData.ingredients.filter { it.cultivatable }.map { it.id }.toSet()
         val day = dayOut(gameData.land, stops, before, canClip, state.gatheringLevel)
-        val home = homecoming(gameData.land, gameData.ingredients, day, before.clippings)
+        val today = LocalDate.now().toEpochDay()
+        val yeast = gameData.ale.lookForYeast(state, stops, gameData.land, today)
+        val home = homecoming(gameData.land, gameData.ingredients, day, before.clippings, yeast.found)
         val paid = sessions.finishForage(id.toString(), Json.encodeToString(home)) {
             fieldBook.write(day.travels.pages.values)
             player.remember(day.travels, sights = home.sightIds.size)
+            if (yeast.didLook) player.lookedForYeast(yeast.found?.id, today)
             guests.welcomeGuest(gameData.inns.first(), gameData.recipes)
             player.addGatheringXp(PlayerRepository.XP_GATHER_STOP * stops.size)
         }

@@ -1,115 +1,239 @@
 package com.liquidcode7.hearthcraft.data.repository
 
 import com.liquidcode7.hearthcraft.FakePlayerStateDao
+import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.Ale
 import com.liquidcode7.hearthcraft.data.model.AleStep
-import com.liquidcode7.hearthcraft.data.model.aleStep
+import com.liquidcode7.hearthcraft.data.model.Cask
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
+import com.liquidcode7.hearthcraft.data.model.Land
+import com.liquidcode7.hearthcraft.data.model.Stop
+import com.liquidcode7.hearthcraft.data.model.ageOf
+import com.liquidcode7.hearthcraft.data.model.aleCasks
+import com.liquidcode7.hearthcraft.data.model.aleStep
+import com.liquidcode7.hearthcraft.data.model.lookForYeast
+import com.liquidcode7.hearthcraft.data.model.saved
+import com.liquidcode7.hearthcraft.data.model.yeastsOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.random.Random
+
+private const val LONG_AFTER = Long.MAX_VALUE / 2
+private const val TODAY = 20_000L
 
 class AleTest {
-    private val ale: Ale = Json.decodeFromString(
-        javaClass.classLoader!!.getResourceAsStream("data/ale.json")!!.bufferedReader().readText()
+    private inline fun <reified T> read(name: String): T = Json { ignoreUnknownKeys = true }.decodeFromString(
+        javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
     )
+
+    private val ale: Ale = read("ale")
+    private val land: Land = read("land")
     private val store = InMemoryStore()
-    private val dao = FakePlayerStateDao().apply { state = PlayerState(aleProgress = AleStep.SUPPLIES_PONY.ordinal, hasGoodBarrels = true) }
-    private val inn = store.inn(PlayerRepository(dao))
+    private val dao = FakePlayerStateDao()
+    private val player = PlayerRepository(dao)
+    private val brewery = store.brewery(player)
+
+    private fun begin(step: AleStep, barrels: Int = 1, yeasts: String = "", casks: List<Cask> = emptyList(), money: Int = 0, rounds: Int = 0) {
+        dao.state = PlayerState(aleProgress = step.ordinal, barrels = barrels, yeastIds = yeasts, casks = casks.saved(), money = money, aleRounds = rounds)
+    }
+
+    private val state get() = dao.state!!
 
     @Test
-    fun `a cask takes its barley once, and can't be filled twice`() = runBlocking {
-        assertFalse(inn.fillCask(ale, now = 1))
-        store.inventory.addIngredient(ale.ingredientId, ale.quantity * 2)
-        assertTrue(inn.fillCask(ale, now = 1))
-        assertFalse(inn.fillCask(ale, now = 2))
-        assertEquals(ale.quantity, store.inventory.ingredientQty(ale.ingredientId))
+    fun `the competition is only on once there's a second hearth, and they enter once`() = runBlocking {
+        dao.state = PlayerState()
+        assertFalse(brewery.enter())
+        dao.state = PlayerState(hasSecondFire = true)
+        assertTrue(brewery.enter())
+        assertFalse(brewery.enter())
+        assertEquals(AleStep.ENTERED, state.aleStep)
     }
 
     @Test
-    fun `it pays by its age, once`() = runBlocking {
-        for (age in ale.ages) {
-            store.inventory.addIngredient(ale.ingredientId, ale.quantity)
-            dao.state = dao.state!!.copy(money = 0)
-            inn.fillCask(ale, now = 1)
-            assertEquals(age.gold, inn.tapCask(ale, now = 1 + age.hours * HOUR_MS))
-            assertNull(inn.tapCask(ale, now = Long.MAX_VALUE / 2))
-            assertEquals(age.gold, dao.state!!.money)
+    fun `there's no brewing without the recipe, the barley and an empty barrel`() = runBlocking {
+        begin(AleStep.COMPETITION)
+        store.inventory.addIngredient(ale.ingredientId, ale.quantity * 3 - 1)
+        assertFalse(brewery.brew(ale, now = 1))
+        begin(AleStep.ENTERED, barrels = 3)
+        assertTrue(brewery.brew(ale, now = 1))
+        assertTrue(brewery.brew(ale, now = 1))
+        assertFalse("not enough barley", brewery.brew(ale, now = 1))
+        store.inventory.addIngredient(ale.ingredientId, ale.quantity * 2)
+        assertTrue(brewery.brew(ale, now = 1))
+        assertFalse("no empty barrel", brewery.brew(ale, now = 1))
+        assertEquals(ale.quantity * 2 - 1, store.inventory.ingredientQty(ale.ingredientId))
+        assertEquals(3, state.aleCasks.size)
+    }
+
+    @Test
+    fun `they brew with the best yeast they have`() = runBlocking {
+        store.inventory.addIngredient(ale.ingredientId, ale.quantity * 2)
+        begin(AleStep.ENTERED)
+        brewery.brew(ale, now = 1)
+        assertEquals("bakers", state.aleCasks.single().yeastId)
+        begin(AleStep.ENTERED, yeasts = "orchard")
+        brewery.brew(ale, now = 1)
+        assertEquals("orchard", state.aleCasks.single().yeastId)
+    }
+
+    @Test
+    fun `the yeast sets how good it can get, and time gets it there`() {
+        for (yeast in ale.yeasts) {
+            val cask = Cask(yeast.id, filledAt = 1)
+            assertNull(ale.ageOf(cask, now = ale.ages.first().hours * HOUR_MS))
+            for (age in ale.ages.filter { it.grade <= yeast.best }) assertEquals(age, ale.ageOf(cask, now = 1 + age.hours * HOUR_MS))
+            assertEquals(yeast.best, ale.ageOf(cask, LONG_AFTER)!!.grade)
         }
     }
 
     @Test
-    fun `it can't be sold before it's fit to drink, and stays in the cask`() = runBlocking {
-        store.inventory.addIngredient(ale.ingredientId, ale.quantity)
-        inn.fillCask(ale, now = 1)
-        assertNull(inn.tapCask(ale, now = ale.ages.first().hours * HOUR_MS))
-        assertEquals(1L, dao.state!!.caskFilledAt)
+    fun `better ale always wins more often and sells for more`() {
+        ale.ages.zipWithNext().forEach { (worse, better) ->
+            assertTrue(better.winChance > worse.winChance && better.gold > worse.gold && better.hours > worse.hours)
+            assertTrue("waiting is never worse for each hour", better.gold / better.hours.toFloat() > worse.gold / worse.hours.toFloat())
+        }
     }
 
     @Test
-    fun `waiting always pays better for each hour`() {
-        ale.ages.zipWithNext().forEach { (sooner, later) -> assertTrue(later.gold / later.hours.toFloat() > sooner.gold / sooner.hours.toFloat()) }
-    }
-
-    private fun begin(state: PlayerState) { dao.state = state }
-
-    @Test
-    fun `the Pony only runs dry once there's a second hearth`() = runBlocking {
-        begin(PlayerState())
-        assertFalse(inn.takeRecipe())
-        begin(PlayerState(hasSecondFire = true))
-        assertTrue(inn.takeRecipe())
-        assertFalse(inn.takeRecipe())
-        assertEquals(AleStep.HAS_RECIPE, dao.state!!.aleStep)
+    fun `a cask wins as often as the screen says`() = runBlocking {
+        for (yeast in ale.yeasts) {
+            val cask = Cask(yeast.id, 1)
+            val wins = (1..4000).count {
+                begin(AleStep.ENTERED, casks = listOf(cask))
+                brewery.judge(ale, cask, LONG_AFTER, Random(it))!!.hasWon
+            }
+            assertEquals(ale.ageOf(cask, LONG_AFTER)!!.winChance.toFloat(), wins / 40f, 3f)
+        }
     }
 
     @Test
-    fun `there's no brewing without a cellar, and no cellar without the recipe`() = runBlocking {
-        begin(PlayerState(hasSecondFire = true, money = 1000))
-        store.inventory.addIngredient(ale.ingredientId, ale.quantity)
-        assertFalse(inn.buildCellar(ale))
-        inn.takeRecipe()
-        assertFalse(inn.fillCask(ale, now = 1))
-        assertTrue(inn.buildCellar(ale))
-        assertFalse(inn.buildCellar(ale))
-        assertEquals(1000 - ale.cellarPrice, dao.state!!.money)
-        assertTrue(inn.fillCask(ale, now = 1))
+    fun `win or lose, the cask goes once and leaves some rounds, and only winning pays`() = runBlocking {
+        val cask = Cask("orchard", 1)
+        val seen = mutableSetOf<Boolean>()
+        for (seed in 1..20) {
+            begin(AleStep.ENTERED, casks = listOf(cask))
+            val hasWon = brewery.judge(ale, cask, LONG_AFTER, Random(seed))!!.hasWon
+            seen += hasWon
+            assertNull(brewery.judge(ale, cask, LONG_AFTER, Random(seed)))
+            assertEquals(if (hasWon) AleStep.SELLS_ALE else AleStep.ENTERED, state.aleStep)
+            assertEquals(if (hasWon) ale.prize else 0, state.money)
+            assertEquals(ale.roundsInACask, state.aleRounds)
+            assertTrue(state.aleCasks.isEmpty())
+        }
+        assertEquals(setOf(true, false), seen)
     }
 
     @Test
-    fun `only the first cask pays extra`() = runBlocking {
-        begin(PlayerState(aleProgress = AleStep.HAS_CELLAR.ordinal))
-        store.inventory.addIngredient(ale.ingredientId, ale.quantity * 2)
-        val young = ale.ages.first()
-        inn.fillCask(ale, now = 1)
-        assertEquals(young.gold * ale.firstCaskTimes, inn.tapCask(ale, now = 1 + young.hours * HOUR_MS))
-        inn.fillCask(ale, now = 1)
-        assertEquals(young.gold, inn.tapCask(ale, now = 1 + young.hours * HOUR_MS))
+    fun `the Pony only buys the winner's ale, and pays once`() = runBlocking {
+        val cask = Cask("honey", 1)
+        begin(AleStep.ENTERED, casks = listOf(cask))
+        assertNull(brewery.sell(ale, cask, LONG_AFTER))
+        begin(AleStep.SELLS_ALE, casks = listOf(cask, Cask("bakers", 1)))
+        assertNull("not fit to drink", brewery.sell(ale, cask, now = 2))
+        assertEquals(ale.ages.last().gold, brewery.sell(ale, cask, LONG_AFTER))
+        assertNull(brewery.sell(ale, cask, LONG_AFTER))
+        assertFalse(brewery.keep(ale, cask, LONG_AFTER))
+        assertEquals(ale.ages.last().gold, state.money)
+        assertEquals(listOf(Cask("bakers", 1)), state.aleCasks)
     }
 
     @Test
-    fun `ale only gets old in better barrels, and they come after the first cask`() = runBlocking {
-        begin(PlayerState(aleProgress = AleStep.HAS_CELLAR.ordinal, money = 1000))
-        assertFalse(inn.buyBarrels(ale))
-        begin(PlayerState(aleProgress = AleStep.SUPPLIES_PONY.ordinal, money = 1000))
-        store.inventory.addIngredient(ale.ingredientId, ale.quantity * 2)
-        inn.fillCask(ale, now = 1)
-        assertEquals(ale.ages.last { !it.needsBarrels }.gold, inn.tapCask(ale, now = Long.MAX_VALUE / 2))
-        assertTrue(inn.buyBarrels(ale))
-        assertFalse(inn.buyBarrels(ale))
-        inn.fillCask(ale, now = 1)
-        assertEquals(ale.ages.last().gold, inn.tapCask(ale, now = Long.MAX_VALUE / 2))
+    fun `a cask they keep gives rounds and no gold`() = runBlocking {
+        val cask = Cask("bakers", 1)
+        begin(AleStep.SELLS_ALE, casks = listOf(cask))
+        assertTrue(brewery.keep(ale, cask, LONG_AFTER))
+        assertFalse(brewery.keep(ale, cask, LONG_AFTER))
+        assertEquals(ale.roundsInACask, state.aleRounds)
+        assertEquals(0, state.money)
     }
 
     @Test
-    fun `a cask from before ale had to be earned can still be sold`() = runBlocking {
-        begin(PlayerState(hasSecondFire = true, caskFilledAt = 1, hasGoodBarrels = true))
-        assertEquals(ale.ages.last().gold, inn.tapCask(ale, now = Long.MAX_VALUE / 2))
-        assertEquals(AleStep.PONY_IS_DRY, dao.state!!.aleStep)
+    fun `more barrels come after winning, each at its own price, and there are three at most`() = runBlocking {
+        begin(AleStep.ENTERED, money = 1000)
+        assertFalse(brewery.buyBarrel(ale))
+        begin(AleStep.SELLS_ALE, money = ale.barrelPrices.sum())
+        assertTrue(brewery.buyBarrel(ale))
+        assertEquals(ale.barrelPrices[1], state.money)
+        assertTrue(brewery.buyBarrel(ale))
+        assertEquals(0, state.money)
+        player.addMoney(1000)
+        assertFalse(brewery.buyBarrel(ale))
+        assertEquals(3, state.barrels)
+    }
+
+    private fun report(outcome: String, xp: Int = 25) = CombatReport(
+        "company", "wolves", "Wolves", outcome, 10, 10, "", 0, 0, 0f, 0L, xpGranted = xp
+    )
+
+    @Test
+    fun `a round is shared once after a win, and never without ale`() = runBlocking {
+        var given = 0
+        suspend fun share() = brewery.shareRound(ale, "company") { given += it }
+        begin(AleStep.SELLS_ALE)
+        store.report = report("VICTORY")
+        assertFalse(share())
+        begin(AleStep.SELLS_ALE, rounds = 2)
+        store.report = report("DEFEAT", xp = 0)
+        assertFalse(share())
+        store.report = report("VICTORY")
+        assertTrue(share())
+        assertFalse(share())
+        assertEquals("a tenth of 25, rounded up", 3, given)
+        assertEquals(28, store.report!!.xpGranted)
+        assertEquals(1, state.aleRounds)
+    }
+
+    private val apples = listOf(Stop("hedgerows", "apples"))
+    private val chetwood = listOf(Stop("chetwood", "boar"))
+
+    private fun findsIn(stops: List<Stop>, yeasts: String = "", step: AleStep = AleStep.ENTERED, lookedOn: Long = 0): Map<String?, Int> {
+        begin(step, yeasts = yeasts)
+        dao.state = state.copy(yeastLookedOn = lookedOn)
+        return (1..5000).map { ale.lookForYeast(state, stops, land, TODAY, Random(it)).found?.id }.groupingBy { it }.eachCount()
+    }
+
+    @Test
+    fun `yeast turns up as often as ale json says, orchard first and then honey`() {
+        assertEquals(30f, findsIn(apples).getValue("orchard") / 50f, 3f)
+        assertEquals(20f, findsIn(chetwood, yeasts = "orchard").getValue("honey") / 50f, 3f)
+        assertEquals("a bit of everything has apples in it", setOf("orchard", null), findsIn(listOf(Stop("hedgerows"))).keys)
+        assertEquals("no honey before orchard", setOf(null), findsIn(chetwood).keys)
+        assertEquals("nothing left to find", setOf(null), findsIn(apples + chetwood, yeasts = "orchard,honey").keys)
+    }
+
+    @Test
+    fun `nobody finds yeast in the wrong place, before they brew, or twice a day`() {
+        assertEquals(setOf(null), findsIn(listOf(Stop("hedgerows", "sage"), Stop("south"), Stop("streams", "trout"))).keys)
+        assertEquals(setOf(null), findsIn(apples, step = AleStep.COMPETITION).keys)
+        assertEquals(setOf(null), findsIn(apples, lookedOn = TODAY).keys)
+    }
+
+    @Test
+    fun `a day's look is used up, and finding one lets them look for the next`() = runBlocking {
+        begin(AleStep.ENTERED)
+        assertTrue(ale.lookForYeast(state, apples, land, TODAY).didLook)
+        assertFalse(ale.lookForYeast(state, chetwood, land, TODAY).didLook)
+        player.lookedForYeast(null, TODAY)
+        assertEquals(TODAY, state.yeastLookedOn)
+        player.lookedForYeast("orchard", TODAY)
+        assertEquals(listOf("bakers", "orchard"), ale.yeastsOf(state).map { it.id })
+        assertTrue(ale.lookForYeast(state, chetwood, land, TODAY).didLook)
+    }
+
+    @Test
+    fun `every place and ingredient the yeasts name is real`() {
+        for (yeast in ale.yeasts.filter { it.findChance > 0 }) {
+            assertTrue(yeast.placeId.isEmpty() || land.places.any { it.id == yeast.placeId })
+            assertTrue(yeast.pickingId.isEmpty() || land.places.any { yeast.pickingId in it.ingredientIds })
+            assertTrue(yeast.found.isNotEmpty())
+        }
+        assertNotNull(ale.yeasts.find { it.findChance == 0 })
     }
 }

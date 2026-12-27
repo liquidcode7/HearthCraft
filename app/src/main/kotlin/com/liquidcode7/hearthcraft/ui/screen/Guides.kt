@@ -40,7 +40,7 @@ internal val FOOD_GUIDE = listOf(
     GuideEntry("Meals", "A meal adds points to one stat. It adds the most to what the eater is already good at."),
     GuideEntry("Quality", "Better cooking adds more points. For someone's best stat, a Fine meal starts at about 10 and a Pristine one at about 14."),
     GuideEntry("Pipe-weed", "Old Toby is for the cook: a pipe while you cook with care gives more XP. Southlinch is for the company: a pipe before a fight gives everyone more Fate. Both get stronger in the jar."),
-    GuideEntry("Ale", "Brew it in the cellar and sell it at the Pony. The longer it ages, the more it's worth."),
+    GuideEntry("Ale", "Win the competition at the Pony, and they'll sell your ale. The yeast sets how good it can get, and time in the barrel gets it there. A round shared after a win gives a little more XP."),
     GuideEntry("XP", "Each dish has its own XP. The more you have, the likelier it is to come out well, and the quicker it cooks."),
     GuideEntry("Cooking with care", "This is how you learn. It takes longer, gives better food, and better food gives more XP. Your first few batches are short ones."),
     GuideEntry("Cooking quickly", "It puts food on the table soon, and gives very little XP."),

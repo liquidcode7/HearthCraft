@@ -119,6 +119,7 @@ fun MissionsScreen(
             )
         }
         report != null -> {
+            val aleRounds by bandViewModel.aleRounds.collectAsState()
             val fought = encounters.find { it.encounterId == report.encounterId }
             val chargeLine = remember(report, fought, ticks?.ticksJson, members) {
                 if (report.outcome != "DEFEAT" || fought == null || fought.stage.charge <= 0f) null
@@ -141,6 +142,9 @@ fun MissionsScreen(
                 relic = bandViewModel.relic(report.foundRelicId),
                 statsGained = bandViewModel::statsGained,
                 guide = bandViewModel.fightGuide,
+                aleRounds = aleRounds,
+                roundXp = bandViewModel.roundXp(report),
+                onShareRound = bandViewModel::shareRound,
                 onWatchAgain = if (ticks != null) ({ replayStartedAtMs = System.currentTimeMillis() }) else null,
                 onDismiss = { bandViewModel.dismissCombatReport() }
             )

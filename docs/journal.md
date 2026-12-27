@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.37.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.38.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -454,7 +454,19 @@
 
 **Asked for by Wes, for the ale update:** the ale recipe goes in the Kitchen with all the others.
 
-**Ale, agreed with Wes, not built yet:** the Pony holds a competition and only sells the winner's ale. The first ale is brewed at home. Three yeasts set the best an ale can be: baker's (Fine, from the start), orchard (Superb, from apples) and honey (Pristine). They're rare finds, kept for good. Barrels are all the same, and up to three can age at once. Sharing a round after a win gives a little more XP, 10%. Show Wes the odds and the yeast chances before they go in.
+**Ale, agreed with Wes, built in 0.38:** the Pony holds a competition and only sells the winner's ale. The first ale is brewed at home. Three yeasts set the best an ale can be: baker's (Fine, from the start), orchard (Superb, from apples) and honey (Pristine). They're rare finds, kept for good. Barrels are all the same, and up to three can age at once. Sharing a round after a win gives a little more XP, 10%. Show Wes the odds and the yeast chances before they go in.
+
+### The ale competition, and fast timers that catch up. Version 0.38
+
+**Built, with Wes's OK on every number:** the competition, three yeasts, up to three barrels, and rounds to share. The design is in `design/master-design.md`. Ale has its own repository now, `AleRepository`. The pipe line in the Kitchen says "Smokes 1 pipeful", because Wes read "8 pipefuls" as smoking all eight.
+
+**The save went from version 46 to 47.** Whoever paid for the cellar has a second barrel, and whoever bought better barrels has a third. Anyone already selling ale counts as having won. A cask that was already in better barrels can still get to 75 gold.
+
+**Fixed:** turning on fast timers only changed what started afterward. Now it shortens cooking, days out, fights and rests that are already going. Android counts a job's delay from when it was first queued, so the new delay is worked out from that.
+
+**Found, not changed:** a treated wound takes 2 hours with a poultice, the same as the long rest without one. All it adds is 10% more healing in the next fight. So the Wolf-Master's book is hardly worth having. It's part of the Houses of Healing, which are on hold.
+
+**Words for Wes to approve:** the competition, the yeasts and where they're found, the verdict, the ale recipe page and the round button.
 
 ---
 

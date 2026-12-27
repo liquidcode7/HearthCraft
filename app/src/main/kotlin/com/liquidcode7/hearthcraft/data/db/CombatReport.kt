@@ -32,5 +32,6 @@ data class CombatReport(
     val xpGranted: Int = 0,
     @ColumnInfo(defaultValue = "0") val fateDamage: Float = 0f,  // how much of the damage came from Fate
     @ColumnInfo(defaultValue = "0") val fateHits: Int = 0,       // how often it struck, healing included
-    @ColumnInfo(defaultValue = "0") val fateBestRun: Int = 0     // the most anyone had in a row
+    @ColumnInfo(defaultValue = "0") val fateBestRun: Int = 0,    // the most anyone had in a row
+    @ColumnInfo(defaultValue = "0") val sharedRound: Boolean = false // of ale. Its XP is in xpGranted already
 )

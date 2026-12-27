@@ -66,10 +66,7 @@ class PlayerRepository @Inject constructor(
     suspend fun buildSecondFire(price: Int): Boolean = build(price, { it.hasSecondFire }) { it.copy(hasSecondFire = true) }
     suspend fun buildKitchen(price: Int): Boolean = build(price, { it.hasKitchen }) { it.copy(hasKitchen = true) }
 
-    suspend fun buildCellar(price: Int): Boolean =
-        build(price, { it.aleStep != AleStep.HAS_RECIPE }) { it.copy(aleProgress = AleStep.HAS_CELLAR.ordinal) }
-    suspend fun buyBarrels(price: Int): Boolean =
-        build(price, { it.hasGoodBarrels || it.aleStep != AleStep.SUPPLIES_PONY }) { it.copy(hasGoodBarrels = true) }
+    suspend fun buyBarrel(price: Int): Boolean = build(price, { it.aleStep != AleStep.SELLS_ALE }) { it.copy(barrels = it.barrels + 1) }
 
     private suspend fun build(price: Int, isBuilt: (PlayerState) -> Boolean, built: (PlayerState) -> PlayerState): Boolean {
         val state = dao.get() ?: return false
@@ -122,9 +119,29 @@ class PlayerRepository @Inject constructor(
         dao.upsert(state.copy(aleProgress = step.ordinal))
     }
 
-    suspend fun setCask(filledAt: Long) {
+    suspend fun setCasks(casks: String) {
         val state = dao.get() ?: return
-        dao.upsert(state.copy(caskFilledAt = filledAt))
+        dao.upsert(state.copy(casks = casks))
+    }
+
+    suspend fun addRounds(count: Int) {
+        val state = dao.get() ?: return
+        dao.upsert(state.copy(aleRounds = state.aleRounds + count))
+    }
+
+    /** Remembers the day's one look for yeast. Finding one frees them to look for the next. */
+    suspend fun lookedForYeast(foundId: String?, today: Long) {
+        val state = dao.get() ?: return
+        dao.upsert(
+            if (foundId == null) state.copy(yeastLookedOn = today)
+            else state.copy(yeastIds = (state.yeastIds.split(",").filter { it.isNotBlank() } + foundId).joinToString(","), yeastLookedOn = 0)
+        )
+    }
+
+    /** For Test mode: yesterday's look doesn't count today. */
+    suspend fun canLookForYeast() {
+        val state = dao.get() ?: return
+        dao.upsert(state.copy(yeastLookedOn = 0))
     }
 
     suspend fun addMoney(amount: Int) = dao.addMoney(amount)

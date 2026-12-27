@@ -11,7 +11,8 @@ What it assumes, so don't trust it for exact numbers:
   rest go for whatever they're shortest of, and so does the garden.
 - Gold goes on the second fire first, then beds, then the kitchen.
 - One pipe-weed bed always grows Old Toby, and they smoke it as soon as there is any.
-- A cask of ale is always aging, and is sold when it's worth the most.
+- Every barrel always has ale in it, with their best yeast. It goes to the competition, or is sold, once it's
+  as good as it gets. They never go looking for yeast on purpose. Rounds are shared after a win while they last.
 - They cook with care, whichever dish has the least XP, and what the guest wants if they can.
 - They take the hardest fight they have an even chance in, with a good plan for the plates but
   not the best one.
@@ -136,6 +137,12 @@ def stop_minutes(trips, speedups):
     return max(LAND["quickestStop"], LAND["minutesPerStop"] - trips // LAND["tripsPerMinuteSaved"])
 
 
+def best_ale(found):
+    """What a cask of their best yeast ends up as."""
+    best = [y for y in ALE["yeasts"] if not y.get("findChance") or y["id"] in found][-1]["best"]
+    return next(a for a in ALE["ages"] if a["grade"] == best)
+
+
 def play(rng, habit, care, speedups, leaf_and_ale=True):
     stock = dict(STARTER)
     learned, batches = dict.fromkeys(DISHES, 0), 0
@@ -145,8 +152,9 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
     clippings, seen, gather_xp = set(), set(), 0
     beds, last_crop = [None], [None]        # beds hold (crop, when it's ready)
     fires, kitchen = [None], False          # fires hold (dish, quality, when it's done, the XP it gives)
-    leaf_ready, pipefuls, jar_filled, cask = None, 0, 0, None
-    cellar, sold_ale, barrels = False, False, False
+    leaf_ready, pipefuls, jar_filled = None, 0, 0
+    casks, barrels, has_won, rounds = [], 1, False, 0       # casks hold (what it ends up as, when that is)
+    yeasts, looked_on = set(), None
     outing, fight = None, None              # (haul, when they're home) and (won, gold, name, when it ends)
     fit_at = 0
     fight_xp = fights = gold = looks = 0
@@ -161,7 +169,7 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
         return stock.get(item, 0)
 
     def go_out(now):
-        nonlocal gather_xp
+        nonlocal gather_xp, looked_on
         haul, minutes, coming = [], 0, {}
         for stop in range(len(LAND["partsOfDay"])):
             ways = [d for d in LAND["directions"] if explored[d["id"]] < len(d["finds"])]
@@ -176,6 +184,14 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
                 target, place = min(choices, key=lambda c: (have(c[0]) + coming.get(c[0], 0), rng.random()))
                 minutes += stop_minutes(trips[place["id"]], speedups)
                 trips[place["id"]] += 1
+                rarer = next((y for y in ALE["yeasts"] if y.get("findChance") and y["id"] not in yeasts), None)
+                if leaf_and_ale and len(fires) == 2 and rarer and looked_on != now // DAY \
+                        and rarer.get("pickingId", target) == target and rarer.get("placeId", place["id"]) == place["id"]:
+                    looked_on = now // DAY
+                    if rng.randrange(100) < rarer["findChance"]:
+                        yeasts.add(rarer["id"])
+                        reached[f"{rarer['id']} yeast"] = now
+                        looked_on = None
                 found = [target] * LAND["haul"] + rng.choices([i for i in place["ingredientIds"] if i != target], k=LAND["surprises"])
             new = [i for i in found if i in GROWS and i not in clippings]
             chance = min(LAND["clippingMostChance"], LAND["clippingChance"] + LAND["clippingChancePerLevel"] * (level(gather_xp) - 1))
@@ -215,18 +231,27 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
                 leaf_ready, pipefuls, jar_filled = None, LEAF["harvest"], now
             if leaf_ready is None:
                 leaf_ready = now + LEAF["hoursToGrow"] * 60
-            age = [a for a in ALE["ages"] if barrels or not a.get("needsBarrels")][-1]
-            if cask is not None and now >= cask + age["hours"] * 60:
-                cask, gold, sold_ale = None, gold + age["gold"] * (1 if sold_ale else ALE["firstCaskTimes"]), True
-            if cellar and cask is None and have(ALE["ingredientId"]) >= ALE["quantity"]:
+            for cask in [c for c in casks if c[1] <= now]:
+                casks.remove(cask)
+                if has_won:
+                    gold += cask[0]["gold"]
+                    continue
+                rounds += ALE["roundsInACask"]
+                if rng.randrange(100) < cask[0]["winChance"]:
+                    has_won, gold, reached["ale wins"] = True, gold + ALE["prize"], now
+            while len(fires) == 2 and len(casks) < barrels and have(ALE["ingredientId"]) >= ALE["quantity"]:
                 stock[ALE["ingredientId"]] -= ALE["quantity"]
-                cask = now
+                ale = best_ale(yeasts)
+                casks.append((ale, now + ale["hours"] * 60))
         if fight and fight[3] <= now:
             won, prize, name, _ = fight
             fight = None
             if won:
                 gold += prize
                 fight_xp += XP_FIGHT_WIN
+                if rounds:
+                    rounds -= 1
+                    fight_xp += -(-XP_FIGHT_WIN * ALE["roundXpPercent"] // 100)
                 fit_at = now + REST_AFTER_WIN
                 if name == "greycloaks_wolf_master":
                     reached.setdefault("boss beaten", now)
@@ -236,10 +261,10 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
         if len(fires) == 1 and gold >= CAMP["secondFire"]:
             gold -= CAMP["secondFire"]
             fires.append(None)
-        if leaf_and_ale and len(fires) == 2 and not cellar and gold >= ALE["cellarPrice"]:
-            gold, cellar, reached["cellar"] = gold - ALE["cellarPrice"], True, now
-        if sold_ale and not barrels and gold >= ALE["barrelsPrice"]:
-            gold, barrels, reached["barrels"] = gold - ALE["barrelsPrice"], True, now
+        if has_won and barrels <= len(ALE["barrelPrices"]) and gold >= ALE["barrelPrices"][barrels - 1]:
+            gold, barrels = gold - ALE["barrelPrices"][barrels - 1], barrels + 1
+            if barrels == 3:
+                reached["3 barrels"] = now
         if len(fires) == 2 and len(beds) <= len(GARDEN["bedPrices"]) and gold >= GARDEN["bedPrices"][len(beds) - 1]:
             gold -= GARDEN["bedPrices"][len(beds) - 1]
             beds.append(None)
@@ -321,7 +346,7 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
             "raw left": sum(stock.values()), "1st boss %": boss_chance, "superb+ %": superb_by_boss, "pristine %": 100 * eaten[PRISTINE] / max(sum(eaten), 1)}
 
 
-MILESTONES = ("all places", "level 7", "boss beaten", "boss reliable", "level 10", "cellar", "barrels", "kitchen", "1st mastered", "all mastered", "DONE")
+MILESTONES = ("all places", "level 7", "boss beaten", "boss reliable", "level 10", "orchard yeast", "honey yeast", "ale wins", "3 barrels", "kitchen", "1st mastered", "all mastered", "DONE")
 COUNTS = ("looks", "batches", "fights", "gold", "raw left", "1st boss %", "superb+ %", "pristine %")
 ALL_SPEEDUPS = ("cooking", "gathering", "garden")
 

@@ -588,19 +588,26 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 
 **Ale is for income, and it's earned one step at a time (Wes, 26 December 2026).** The player pays people to build things. There's no timber or stone to carry.
 
-1. The Pony runs dry once there's a second hearth, asks if the player can make ale, and gives them a plain recipe.
-2. An ale cellar, for 60 gold. It holds one cask, which takes 6 barley. Ale is brewed there and sold at the Pony.
-3. The first cask pays double.
-4. Better barrels, for 120 gold. Without them ale stops at "Good".
+1. Once there's a second hearth, the Pony holds an ale competition. They only sell the winner's ale, which is the reason to make a good one. Everyone who enters gets a plain recipe.
+2. They brew at home in one free barrel. A cask takes 6 barley. Water is free.
+3. They enter a cask, and the button shows the chance to win. They can try again with every cask, and it always leaves 5 rounds.
+4. Winning pays 50 gold, and the Pony buys their ale from then on.
+5. A second barrel costs 60 gold and a third 120. Barrels are all alike. More of them means more ale (Wes).
 
-| Age | After | Sells for |
-|---|---|---|
-| Young | 8 hours | 5 gold |
-| Good | 1 day | 20 |
-| Old, in better barrels | 3 days | 75 |
+**The yeast sets how good ale can get, and time in the barrel gets it there.** A yeast is kept for good once it's found.
 
-- **[PROPOSED]** Every number here is a first guess. They're in `ale.json`.
-- **[PROPOSED] Still to build:** an ale competition at the Pony, which ends in a regular order that pays more and a second cask. Rare recipes found while exploring. The first recipe is never a rare find, so bad luck can't hold up the quest.
+| Yeast | Found | Best ale | Takes | Wins | Sells for |
+|---|---|---|---|---|---|
+| Baker's | from the start | Fine | 1 day | 25% | 20 gold |
+| Orchard | 30%, the first time they pick apples each day | Superb | 2 days | 60% | 45 |
+| Honey | 20%, the first time they gather in the Chetwood each day, once they have orchard | Pristine | 3 days | 90% | 75 |
+
+- **One chance a day, not one a trip.** With a chance on every trip, someone playing 3 times a day waited weeks for what a half-hour player found in 2 days. This way going out more never becomes a chore.
+- **A round shared after a win adds 10% to its XP, which is 3 for each of them.** Rounds come from casks they entered, or a cask they keep instead of selling. Once for each fight.
+- Ale never heals and never shortens a rest. That belongs to the Houses of Healing.
+- By `tools/economy.py`, someone checking every half hour has orchard yeast on day 2, wins on day 3 and has honey on day 5. At 3 visits a day it's days 6, 6 and 9.
+- Wes agreed to all of these numbers. They're in `ale.json`.
+- **[PROPOSED] Still to build:** a regular order that pays more, and rare recipes found while exploring.
 
 ---
 

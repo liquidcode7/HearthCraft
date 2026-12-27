@@ -82,3 +82,22 @@ val PRACTICE_TO_XP = object : Migration(45, 46) {
         db.execSQL("UPDATE `player_state` SET `practiceLearned` = ?", arrayOf<Any>(xpFromPractice(practice)))
     }
 }
+
+/**
+ * The Pony holds a competition now. What anyone paid for a cellar buys their second barrel, and better barrels
+ * their third. Whoever sells ale already has won. A cask that could have got old still can.
+ */
+val ADD_ALE_COMPETITION = object : Migration(46, 47) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `player_state` ADD COLUMN `barrels` INTEGER NOT NULL DEFAULT 1")
+        db.execSQL("ALTER TABLE `player_state` ADD COLUMN `casks` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `player_state` ADD COLUMN `yeastIds` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `player_state` ADD COLUMN `yeastLookedOn` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `player_state` ADD COLUMN `aleRounds` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `combat_reports` ADD COLUMN `sharedRound` INTEGER NOT NULL DEFAULT 0")
+        // aleProgress was 2 with the recipe, 3 with a cellar, and 4 once the first cask was sold.
+        db.execSQL("UPDATE `player_state` SET `barrels` = CASE WHEN `aleProgress` = 4 AND `hasGoodBarrels` = 1 THEN 3 WHEN `aleProgress` >= 3 THEN 2 ELSE 1 END")
+        db.execSQL("UPDATE `player_state` SET `casks` = CASE WHEN `hasGoodBarrels` = 1 THEN 'honey:' ELSE 'bakers:' END || `caskFilledAt` WHERE `caskFilledAt` > 0")
+        db.execSQL("UPDATE `player_state` SET `aleProgress` = `aleProgress` - 1 WHERE `aleProgress` >= 3")
+    }
+}

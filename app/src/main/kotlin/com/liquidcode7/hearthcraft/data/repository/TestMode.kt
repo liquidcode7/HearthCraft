@@ -2,6 +2,8 @@ package com.liquidcode7.hearthcraft.data.repository
 
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.model.Grade
+import com.liquidcode7.hearthcraft.data.model.aleCasks
+import com.liquidcode7.hearthcraft.data.model.saved
 import com.liquidcode7.hearthcraft.data.model.servingsFrom
 import com.liquidcode7.hearthcraft.data.model.xpFrom
 import com.liquidcode7.hearthcraft.worker.Promised
@@ -68,7 +70,7 @@ class TestMode @Inject constructor(
     fun timer(normalMs: Long): Long = timerMs(normalMs, isFast.value)
 
     /**
-     * Ends every wait: batches, the day out, the fight, beds, jars, the cask, and rests.
+     * Ends every wait: batches, the day out, the fight, beds, jars, casks, rests, and the day's wait to look for yeast.
      * A running job is brought forward, so it still pays out once and the same as it would have.
      */
     suspend fun finishWaiting(now: Long = System.currentTimeMillis()) {
@@ -78,7 +80,8 @@ class TestMode @Inject constructor(
             garden.getAll().forEach { garden.upsert(it.ripe(now)) }
             pipeWeed.beds().forEach { pipeWeed.saveBed(it.ripe(now)) }
             pipeWeed.jars().forEach { pipeWeed.saveJar(it.aged(now)) }
-            if ((player.get()?.caskFilledAt ?: 0) > 0) player.setCask(now - LONG_AGO_MS)
+            player.setCasks(player.get()?.aleCasks.orEmpty().map { it.copy(filledAt = minOf(it.filledAt, now - LONG_AGO_MS)) }.saved())
+            player.canLookForYeast()
             resting.forEach { band.healWound(it) }
         }
         hurryCooking(now, ::noTime)

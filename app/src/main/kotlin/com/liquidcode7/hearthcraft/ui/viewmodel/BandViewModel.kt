@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.roundXp
+import com.liquidcode7.hearthcraft.data.repository.AleRepository
 import com.liquidcode7.hearthcraft.data.repository.TestMode
 import com.liquidcode7.hearthcraft.data.repository.PipeWeedRepository
 import com.liquidcode7.hearthcraft.data.model.pipesFor
@@ -92,7 +94,8 @@ class BandViewModel @Inject constructor(
     private val pipeWeed: PipeWeedRepository,
     private val combatRepo: CombatRepository,
     private val transactions: Transactions,
-    private val testMode: TestMode
+    private val testMode: TestMode,
+    private val brewery: AleRepository
 ) : ViewModel() {
 
     /** What the best preparation depends on. Changing the food doesn't, so it isn't worked out again for that. */
@@ -242,6 +245,17 @@ class BandViewModel @Inject constructor(
             else sessions.observeEncounterTicks(bandId)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val aleRounds: StateFlow<Int> = playerState
+        .map { it?.aleRounds ?: 0 }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    fun roundXp(report: CombatReport): Int = gameData.ale.roundXp(report.xpGranted)
+
+    fun shareRound() {
+        val bandId = activeBandId.value ?: return
+        viewModelScope.launch { brewery.shareRound(gameData.ale, bandId) { xp -> band.grantCombatXp(bandId, xp) } }
+    }
 
     fun dismissCombatReport() {
         val bandId = activeBandId.value ?: return

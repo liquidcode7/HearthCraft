@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import com.liquidcode7.hearthcraft.data.model.servingsFrom
 import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.data.model.Pipe
@@ -49,7 +52,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.PotLine
 import com.liquidcode7.hearthcraft.ui.viewmodel.PotState
 
 private const val FIRES_WIDTH = 0.42f   // stops short of the Pony's sign
-private const val SHORT_ALPHA = 0.55f   // dim enough to skip past, clear enough to read
+internal const val SHORT_ALPHA = 0.55f   // dim enough to skip past, clear enough to read
 
 /** The book of dishes. Tapping one slides its panel up over the list. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,6 +103,7 @@ private fun DonePotsDialog(pots: List<DonePot>, dishName: (String) -> String, on
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun KitchenBookPage(
     viewModel: KitchenViewModel, aleViewModel: AleViewModel, backdrop: Backdrop, camp: CampDetail,
@@ -107,6 +111,12 @@ private fun KitchenBookPage(
 ) {
     val ale by aleViewModel.detail.collectAsState()
     val book by viewModel.book.collectAsState()
+    var isAleOpen by rememberSaveable { mutableStateOf(false) }
+    ale?.takeIf { isAleOpen }?.let {
+        ModalBottomSheet(onDismissRequest = { isAleOpen = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = DoorRaised) {
+            AlePanel(it, aleViewModel.ingredientName, onBrew = { aleViewModel.brew(); isAleOpen = false })
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(backdrop.scroll).padding(horizontal = SCREEN_EDGE, vertical = 12.dp)) {
         // One above the other, so they stay clear of the inn on the right.
@@ -116,12 +126,13 @@ private fun KitchenBookPage(
         }
 
         Spacer(Modifier.height(20.dp))
-        SectionTitle("Dishes you know")
+        SectionTitle("Recipes you know")
         book.forEach { BookRow(it, viewModel.rules.xpToMaster, viewModel::ingredientName, onOpen = { viewModel.open(it.dish) }) }
-        ale?.takeIf { it.hasCellar }?.let {
+        ale?.takeIf { it.hasRecipe }?.let {
+            AleRow(it, aleViewModel.ingredientName, onOpen = { isAleOpen = true })
             Spacer(Modifier.height(20.dp))
-            SectionTitle("The cellar")
-            CellarTile(it, aleViewModel, onOpenPony)
+            SectionTitle("Your barrels")
+            BarrelsTile(it, onOpenPony)
         }
         CampUpgrades(camp, viewModel, ale, aleViewModel)
     }
@@ -130,11 +141,11 @@ private fun KitchenBookPage(
 /** What gold can add to the camp. Gone once it's all built. */
 @Composable
 private fun CampUpgrades(camp: CampDetail, viewModel: KitchenViewModel, ale: AleDetail?, aleViewModel: AleViewModel) {
-    if (camp.hasSecondFire && camp.hasKitchen && ale?.hasUpgrade != true) return
+    if (camp.hasSecondFire && camp.hasKitchen && ale?.canBuyBarrel != true) return
     Spacer(Modifier.height(20.dp))
     SectionTitle("The camp")
     if (!camp.hasSecondFire) Upgrade("A second hearth", "Two dishes at once.", viewModel.campPrices.secondFire, camp.gold, viewModel::buildSecondFire)
-    if (ale != null) CellarUpgrades(ale, aleViewModel)
+    if (ale != null) BarrelUpgrade(ale, onBuy = aleViewModel::buyBarrel)
     if (!camp.hasKitchen) {
         Upgrade("A proper kitchen", "Adds ${viewModel.rules.kitchen} to every batch.", viewModel.campPrices.kitchen, camp.gold, viewModel::buildKitchen)
     }
@@ -275,7 +286,7 @@ private fun PipeChoice(pipes: List<Pipe>, picked: Pipe?, onPick: (Int?) -> Unit)
         CareChip("No pipe", isPicked = picked == null) { onPick(null) }
         pipes.forEach { CareChip(it.name, isPicked = it == picked) { onPick(it.jarId) } }
     }
-    picked?.let { Text("${practiceWords(it.age)}. You have ${pipefuls(it.pipefuls)}.", style = MaterialTheme.typography.bodySmall, color = Brass) }
+    picked?.let { Text("${practiceWords(it.age)}. Smokes 1 pipeful. You have ${it.pipefuls}.", style = MaterialTheme.typography.bodySmall, color = Brass) }
 }
 
 /** The one number, what it's made of, and what it means for this pot. */

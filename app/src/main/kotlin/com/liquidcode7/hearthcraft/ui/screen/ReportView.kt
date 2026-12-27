@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.text.style.TextAlign
 import com.liquidcode7.hearthcraft.ui.viewmodel.A_MINUTE_MS
 import com.liquidcode7.hearthcraft.worker.restAfter
@@ -48,6 +49,9 @@ internal fun ReportView(
     relic: Relic?,              // what they won, if anything
     statsGained: (memberId: String, fromLevel: Int, toLevel: Int) -> MemberStats,
     guide: List<GuideEntry>,    // how fights work, behind the "?"
+    aleRounds: Int,             // how many rounds they could share
+    roundXp: Int,               // what one adds for each of them
+    onShareRound: () -> Unit,
     onWatchAgain: (() -> Unit)?,
     onDismiss: () -> Unit
 ) {
@@ -79,6 +83,7 @@ internal fun ReportView(
 
             Rewards(report, ingredientName, grimoireName, relic, members)
             if (report.xpGranted > 0) XpGained(report.createdAtMs, report.xpGranted, members.filter { it.isAlive }, statsGained)
+            Round(report, aleRounds, roundXp, onShareRound)
 
             val damage = numbersById(report.dpsJson)
             val healing = numbersById(report.healJson)
@@ -105,6 +110,15 @@ internal fun ReportView(
             if (onWatchAgain != null) OutlinedButton(onClick = onWatchAgain, modifier = Modifier.weight(1f)) { Text("Watch again") }
             Button(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("Done") }
         }
+    }
+}
+
+/** Ale after a win. There's nothing here without any to share. */
+@Composable
+private fun Round(report: CombatReport, aleRounds: Int, roundXp: Int, onShare: () -> Unit) {
+    if (report.sharedRound) Text("They shared a round of ale.", style = MaterialTheme.typography.bodyMedium, color = Sage)
+    else if (report.outcome == "VICTORY" && report.xpGranted > 0 && aleRounds > 0) {
+        OutlinedButton(onClick = onShare, modifier = Modifier.fillMaxWidth()) { Text("Share a round: +$roundXp XP each (you have $aleRounds)") }
     }
 }
 

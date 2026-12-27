@@ -1,4 +1,13 @@
 [
+  { "version": "0.38",
+    "changes": [
+      "The Pony holds an ale competition once you have a second hearth. Win it and they sell your ale.",
+      "The yeast sets how good ale can get. You start with one, and there are two better ones to find.",
+      "All barrels are the same now, and you can have three. If you paid for the cellar or better barrels, you have the extra ones already.",
+      "Share a round of ale after a win for a little more XP.",
+      "The ale recipe is in the Kitchen with the others.",
+      "Turning on fast timers speeds up what's already going too."
+    ] },
   { "version": "0.37",
     "changes": [
       "Cooking with care makes 3 servings and takes 45 minutes, down from an hour. A mastered dish takes 33.",

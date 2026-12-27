@@ -2,36 +2,88 @@ package com.liquidcode7.hearthcraft.data.model
 
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import kotlinx.serialization.Serializable
+import kotlin.random.Random
 
-/** The rules of the one cask, from ale.json. The longer it's left, the more the Pony pays. */
+/** How ale works, from ale.json. The yeast sets the best it can be, and time in the barrel gets it there. */
 @Serializable
 data class Ale(
     val ingredientId: String,
     val quantity: Int,
-    val cellarPrice: Int,
-    val barrelsPrice: Int,
-    val firstCaskTimes: Int,    // the Pony is desperate for the first one, so it pays this many times the price
-    val ages: List<AleAge>
+    val barrelPrices: List<Int>,    // the second barrel, then the third. The first is free
+    val prize: Int,
+    val roundsInACask: Int,
+    val roundXpPercent: Int,        // what sharing a round adds to the XP from a win
+    val ages: List<AleAge>,         // youngest first
+    val yeasts: List<Yeast>         // plainest first. The next one can't be found before the last
 )
 
+/** What ale is worth once it's been in the barrel for [hours]. [winChance] is out of 100. */
 @Serializable
-data class AleAge(val name: String, val hours: Int, val gold: Int, val needsBarrels: Boolean = false)
+data class AleAge(val grade: Grade, val hours: Int, val gold: Int, val winChance: Int)
+
+/**
+ * [findChance] is out of 100, once a day, for picking [pickingId] or going to [placeId].
+ * It's 0 for the yeast everyone has.
+ */
+@Serializable
+data class Yeast(
+    val id: String, val name: String, val best: Grade,
+    val findChance: Int = 0, val pickingId: String = "", val placeId: String = "", val found: String = ""
+)
+
+data class Cask(val yeastId: String, val filledAt: Long)
 
 /** How far the player has come with ale. Each step opens the next. */
-enum class AleStep { PONY_HAS_ALE, PONY_IS_DRY, HAS_RECIPE, HAS_CELLAR, SUPPLIES_PONY }
+enum class AleStep { NO_COMPETITION, COMPETITION, ENTERED, SELLS_ALE }
 
-/** The Pony runs dry once there's a second hearth. After that, the save remembers how far they've come. */
+/** The competition is on once there's a second hearth. After that, the save remembers how far they've come. */
 val PlayerState.aleStep: AleStep get() = when {
     aleProgress > 0 -> AleStep.entries[aleProgress]
-    hasSecondFire   -> AleStep.PONY_IS_DRY
-    else            -> AleStep.PONY_HAS_ALE
+    hasSecondFire   -> AleStep.COMPETITION
+    else            -> AleStep.NO_COMPETITION
 }
 
-/** The same ale, with only the ages it can reach in the barrels they have. */
-fun Ale.agedIn(goodBarrels: Boolean): Ale = if (goodBarrels) this else copy(ages = ages.filterNot { it.needsBarrels })
+val PlayerState.aleCasks: List<Cask> get() = casks.split(",").filter { it.isNotBlank() }
+    .map { Cask(it.substringBefore(":"), it.substringAfter(":").toLong()) }
 
-/** How old the cask is by now, or null while it isn't fit to drink. */
-fun Ale.ageOf(filledAt: Long, now: Long): AleAge? = ages.lastOrNull { now >= filledAt + it.hours * HOUR_MS }
+fun List<Cask>.saved(): String = joinToString(",") { "${it.yeastId}:${it.filledAt}" }
 
-/** What it turns into next, or null when it's worth all it ever will be. */
-fun Ale.nextAge(filledAt: Long, now: Long): AleAge? = ages.firstOrNull { now < filledAt + it.hours * HOUR_MS }
+/** Every yeast they have, plainest first. */
+fun Ale.yeastsOf(state: PlayerState): List<Yeast> {
+    val found = state.yeastIds.split(",")
+    return yeasts.filter { it.findChance == 0 || it.id in found }
+}
+
+private fun Ale.agesOf(cask: Cask): List<AleAge> {
+    val best = yeasts.find { it.id == cask.yeastId }?.best ?: yeasts.first().best
+    return ages.filter { it.grade <= best }
+}
+
+/** What the cask has become by now, or null while it isn't fit to drink. */
+fun Ale.ageOf(cask: Cask, now: Long): AleAge? = agesOf(cask).lastOrNull { now >= cask.filledAt + it.hours * HOUR_MS }
+
+/** What it turns into next, or null when it's as good as its yeast can make it. */
+fun Ale.nextAge(cask: Cask, now: Long): AleAge? = agesOf(cask).firstOrNull { now < cask.filledAt + it.hours * HOUR_MS }
+
+fun Ale.nextBarrelPrice(barrels: Int): Int? = barrelPrices.getOrNull(barrels - 1)
+
+/** What a round adds for each of them, rounded up. */
+fun Ale.roundXp(xpFromWin: Int): Int = (xpFromWin * roundXpPercent + 99) / 100
+
+/** [didLook] is true when this was the day's one chance. */
+data class YeastSearch(val found: Yeast?, val didLook: Boolean)
+
+/** They only look once they brew, only for the next yeast, and only once a day. That way going out more never makes it a chore. */
+fun Ale.lookForYeast(state: PlayerState, stops: List<Stop>, land: Land, today: Long, random: Random = Random.Default): YeastSearch {
+    val next = (yeasts - yeastsOf(state).toSet()).firstOrNull()
+    if (next == null || state.aleStep < AleStep.ENTERED || state.yeastLookedOn == today || stops.none { next.couldBeAt(it, land) }) {
+        return YeastSearch(null, didLook = false)
+    }
+    return YeastSearch(next.takeIf { random.nextInt(100) < it.findChance }, didLook = true)
+}
+
+private fun Yeast.couldBeAt(stop: Stop, land: Land): Boolean {
+    val place = land.places.find { it.id == stop.placeId } ?: return false     // exploring
+    val isPicking = stop.goingFor == pickingId || (stop.goingFor.isEmpty() && pickingId in place.ingredientIds)
+    return (placeId.isEmpty() || place.id == placeId) && (pickingId.isEmpty() || isPicking)
+}

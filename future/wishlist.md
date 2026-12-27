@@ -363,7 +363,7 @@ Nothing here is decided. Wes thinks cooking, discovery and how recipes are handl
 - **Upgrade the base (Wes, 26 December 2026)**: the kitchen upgrade should be part of building up the whole base. Wes also wants bigger culinary upgrades, and to talk through what each one gives. Wes asked to be reminded.
 - **A base that gets built up piece by piece (Wes, 26 December 2026)**: more upgrades and more choices. The player pays people to build them, with no building materials to collect (Wes). The ale cellar is built. Pipe-weed beds and something to age the leaf in are built too, not given. Not designed yet.
   - **Separate unlocks, not one bundle (Wes):** some chores are fine, because the game is meant to take time and each unlock is its own reward.
-  - **An ale competition at the Pony (Wes)**: win it, and they want ale regularly. Rare ale recipes turn up while exploring.
+  - **A regular order for ale at the Pony (Wes)**, now that the competition is built. Rare ale recipes turn up while exploring.
   - **Pipe-weed gets unlocked (Wes)**, by finding the leaf while out gathering or exploring. Leaves should be rare.
   - **A place shows when there's still something there to find (Wes)**, so nobody stops going and misses it.
 - **Quick cooking has no point yet (Wes, 26 December 2026)**: Wes always cooks with care. Maybe someone who has mastered a dish can turn out Pristine quickly.
