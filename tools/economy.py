@@ -15,7 +15,7 @@ What it assumes, so don't trust it for exact numbers:
 - They cook with care, whichever dish has the least XP, and what the guest wants if they can.
 - They take the hardest fight they have an even chance in, with a good plan for the plates but
   not the best one.
-- A loss costs everyone the 30 minute rest. Some losses cost more.
+- A win costs everyone the 10 minute rest and a loss the 30 minute one. Some losses cost more.
 
 "Done" is what Wes calls finishing Bree-land: the Wolf-Master is beaten, every dish has all its
 practice, the kitchen is built, and they win against him 3 times in 4.
@@ -52,13 +52,15 @@ XP_GATHER_STOP, XP_GATHER_DISCOVERY = 10, 20
 SERVINGS = 2
 FIGHT_MINUTES = 4           # about 11 to 15 minutes, played at three times speed
 WOUND_MINUTES = 30
+REST_AFTER_WIN = 10         # nearly everyone picks up a wound, even in a win
 
-# Chances to win, from Common to Pristine, by level. They come from `tools/sim.sh grid` on
-# 26 December 2026: the plan that beats 9 in 10 others. Past the last level, use the last.
+# Chances to win, from Common to Pristine, by level, measured with the simulator on 26 December
+# 2026, after the free rescues: five plans that beat about 9 in 10 others. `tools/sim.sh grid` ranks
+# the plans. Past the last level, use the last.
 WIN_CHANCE = {
-    "greycloaks_neekerbreekers": {1: (88, 95, 100, 100), 2: (98, 100, 100, 100)},
-    "greycloaks_wolves": {3: (42, 50, 67, 83), 4: (58, 67, 88, 96), 5: (71, 83, 96, 100), 6: (96, 96, 100, 100)},
-    "greycloaks_wolf_master": {7: (29, 38, 50, 54), 8: (42, 50, 58, 67), 9: (50, 58, 75, 83), 10: (67, 71, 79, 83)},
+    "greycloaks_neekerbreekers": {1: (85, 88, 94, 97), 2: (87, 91, 96, 98)},
+    "greycloaks_wolves": {3: (42, 57, 74, 88), 4: (61, 73, 87, 95), 5: (75, 86, 95, 98), 6: (91, 95, 98, 99)},
+    "greycloaks_wolf_master": {7: (35, 44, 52, 63), 8: (46, 56, 68, 74), 9: (59, 69, 77, 85), 10: (73, 79, 84, 89)},
 }
 
 # --- THE PLAYER ---
@@ -226,6 +228,7 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
             if won:
                 gold += prize
                 fight_xp += XP_FIGHT_WIN
+                fit_at = now + REST_AFTER_WIN
                 if name == "greycloaks_wolf_master":
                     reached.setdefault("boss beaten", now)
             else:
