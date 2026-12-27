@@ -10,10 +10,11 @@ import com.liquidcode7.hearthcraft.data.model.against
 import com.liquidcode7.hearthcraft.data.model.fightValue
 import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
 
+private const val THE_DEAD = "wraith"          // wights and wraiths, in Encounter.enemyCategory
 private const val SECOND_STAT_SHARE = 0.5f   // a dish that raises two stats gives the second one half
 
 /** What one member ate before the fight. [points] go from Crude to Pristine. */
-data class Plate(val boosts: List<String>, val points: List<Int>, val grade: Grade) {
+data class Plate(val boosts: List<String>, val points: List<Int>, val grade: Grade, val hasAthelas: Boolean = false) {
     /** How much this adds to a stat in a fight. It's the same whoever eats it. */
     fun boostFor(stat: String): Float = when (boosts.indexOf(stat)) {
         -1   -> 0f
@@ -63,6 +64,7 @@ fun memberInput(
         unfedVitality    = fightValue(member.startingVitality, stats.vitality),
         grade            = plate?.grade,
         warmth           = warmth,
+        bites            = plate?.hasAthelas == true && enemyCategory == THE_DEAD,
         relicBonus       = relic?.against(enemyCategory) ?: 1f
     )
 }

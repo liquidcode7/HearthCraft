@@ -74,6 +74,11 @@ data class MemberInput(
     val unfedVitality: Float = vitality, // before food. Most of the Keeper's light comes from this
     val grade: Grade? = null,           // how good their meal was. Null = hungry
     val warmth: Float = 0f,             // how much of the cold they keep out. 0 = none, 1 = all
+    val bites: Boolean = false,         // an athelas dish, against the dead: steel does its full damage
+    val otherStance: Boolean = false,   // fighting their other way
+    val startHealth: Float = 1f,        // share of full health they go in with. Less than 1 after an earlier fight on the same trip
+    val startMana: Float = 1f,          // the same for the Keeper's mana
+    val manaBack: Float = 0f,           // share of his full mana that pipe-weed brings back, once he's below half
     val relicBonus: Float = 1f          // how many times harder a relic makes their weapon hit this enemy, or the Keeper's light
 )
 
@@ -98,7 +103,9 @@ data class EncounterResult(
     val captainDownSec: Int = 0,    // how long the others fought on without him
     val fateDamage: Float = 0f,     // how much of the damage came from Fate
     val fateHits: Int = 0,          // how often it struck, healing included
-    val fateBestRun: Int = 0        // the most anyone had in a row
+    val fateBestRun: Int = 0,       // the most anyone had in a row
+    val healthLeft: Map<String, Float> = emptyMap(), // share of full health each ended with. 0 = down
+    val manaLeft: Float = 0f        // share of full mana the Keeper ended with
 )
 
 /** What someone's stats are worth before a fight, for showing the player. [avoids] and [softens] are shares of 1. */
@@ -130,7 +137,7 @@ object EncounterEngine {
         // magical fraction. Consumed by the live-combat-visibility UI to color DPS bars.
         val physFractionByMember: Map<String, Float> = members.associate { m ->
             val physFrac = physicalFraction(m)
-            val physTerm = physFrac * (1f - effArmor)
+            val physTerm = physFrac * (1f - effArmor) * steelBites(m, stage)
             val magicTerm = 1f - physFrac
             val total = physTerm + magicTerm
             m.id to (if (total > 0f) physTerm / total else 1f)
@@ -139,10 +146,15 @@ object EncounterEngine {
         // Member state — MS is intentionally defined inside resolve()
         data class MS(
             val input: MemberInput,
-            var hp: Float = morale(input),
+            var hp: Float = morale(input) * input.startHealth,
             val maxHp: Float = morale(input),
             var wounds: Int = 0,
             var grievous: Boolean = false,
+            var asleepUntil: Int = 0,
+            var damage: Float = 0f,         // done so far
+            var healing: Float = 0f,
+            var luckyFor: Int = 0,          // seconds that another strike of Fate is likelier
+            var inARow: Int = 0,
             val recoveryBuffMult: Float = input.recoveryBuffMult
         )
 
@@ -172,7 +184,14 @@ object EncounterEngine {
         }
 
         val party = members.map { MS(it) }.toMutableList()
-        val standing  = { party.filter { !it.grievous && it.hp > 0 } }
+        fun isUp(m: MS): Boolean = !m.grievous && m.hp > 0f
+        // Asked for many times a second, so every possible answer is made once.
+        val whoCanStand = Array(1 shl party.size) { up -> party.filterIndexed { i, _ -> up shr i and 1 == 1 } }
+        val standing = {
+            var up = 0
+            for (i in party.indices) if (isUp(party[i])) up = up or (1 shl i)
+            whoCanStand[up]
+        }
         val active    = { party.filter { !it.grievous } }
 
         var boss = stage.resolve.toFloat()
@@ -193,8 +212,6 @@ object EncounterEngine {
         var captainDownSec = 0
 
         // Per-member combat accumulators — surfaced on EncounterResult for the recap UI.
-        val damageAcc   = party.associate { it.input.id to 0f }.toMutableMap()
-        val healingAcc  = party.associate { it.input.id to 0f }.toMutableMap()
         var keeperHealTicksCount = 0
         var keeperDpsTicksCount  = 0
         val snapshots = mutableListOf<TickSnapshot>()
@@ -208,22 +225,25 @@ object EncounterEngine {
 
         // What the others' damage is multiplied by. The moment he falls they lose heart, and they
         // never had it if he stayed home.
-        fun captainStands() = captain != null && captain in standing()
-        fun presence(): Float = if (captainStands()) 1f + presenceBonus(captain!!.input) else LOST_HEART_DAMAGE
+        var now = 0
+        fun asleep(m: MS?) = m != null && m.asleepUntil > now && m.hp > 0f
+        fun captainStands() = captain != null && isUp(captain)
+        fun presence(): Float = if (asleep(captain)) 1f else if (captainStands()) 1f + presenceBonus(captain!!.input) else LOST_HEART_DAMAGE
         fun hurtMore(): Float = if (captainStands()) 1f else LOST_HEART_HURT
 
         // Cold slows whatever someone does, whether that's fighting or healing.
         fun chill(m: MS): Float = 1f - stage.cold / 100f * (1f - m.input.warmth)
 
-        val secondsLeft = mutableMapOf<Inspiration, Int>()     // of each inspiration under way
-        fun during(what: Inspiration) = (secondsLeft[what] ?: 0) > 0
+        val secondsLeft = IntArray(Inspiration.entries.size)     // of each inspiration under way
+        fun during(what: Inspiration) = secondsLeft[what.ordinal] > 0
 
         val lightAtStart = keeper?.input?.let {
             LIGHT_PER_VITALITY * (it.unfedVitality + LIGHT_FROM_FOOD * (it.vitality - it.unfedVitality))
         } ?: 0f
-        var light = lightAtStart
+        var light = lightAtStart * (keeper?.input?.startMana ?: 1f)
+        var manaBackLeft = -1       // seconds of it still to come. Below 0 = hasn't started
 
-        fun needsHealing(m: MS): Boolean = m.hp < HURT_ENOUGH * m.maxHp
+        fun needsHealing(m: MS): Boolean = m.hp < (if (keeper != null && keeper.input.otherStance) OtherStance.KEEPER_HEALS_BELOW else HURT_ENOUGH) * m.maxHp
 
         /** The Keeper heals someone, and it takes that much of his light. Someone well rested gets more from the same light, and so does a lucky heal. */
         fun giveLight(m: MS, amount: Float, fate: Float): Float {
@@ -242,9 +262,9 @@ object EncounterEngine {
                 applyDamage(warden, hit, invulnerable = true)
                 return
             }
-            if (rng.nextFloat() < dodgeChance(target.input)) return
+            if (rng.nextFloat() < dodgeChance(target.input) && !asleep(target)) return
             val hit = softened(roll, target.input)
-            val wardenSteps = target === keeper && warden != null && warden in standing() && wardGuards < WARD_CAP && wouldDown(target, hit)
+            val wardenSteps = target === keeper && warden != null && !warden.input.otherStance && !asleep(warden) && isUp(warden) && wardGuards < WARD_CAP && wouldDown(target, hit)
             if (wardenSteps) {
                 applyDamage(warden!!, softened(roll, warden.input))
                 wardGuards++
@@ -270,10 +290,10 @@ object EncounterEngine {
         var captainHealFlashTicks = 0
 
         fun tally(acc: MutableMap<String, Float>, m: MS, amount: Float) { acc[m.input.id] = (acc[m.input.id] ?: 0f) + amount }
+        fun damageBy() = party.associate { it.input.id to it.damage }
+        fun healingBy() = party.associate { it.input.id to it.healing }
 
         // Fate
-        class Luck(var secondsLeft: Int = 0, var inARow: Int = 0)
-        val lucks = party.associate { it.input.id to Luck() }
         var fated = emptySet<String>()              // whoever it strikes for this second
         val fateDealt = mutableMapOf<String, Float>()   // and what they did with it
         val fateHealed = mutableMapOf<String, Float>()
@@ -281,26 +301,31 @@ object EncounterEngine {
         var fateHits = 0
         var fateBestRun = 0
 
-        fun fateOf(m: MS): Float = if (m.input.id in fated) FATE_POWER else 1f
+        fun fateOf(m: MS): Float = if (fated.isNotEmpty() && m.input.id in fated) FATE_POWER else 1f
 
         fun rollForFate(m: MS): Boolean {
-            val luck = lucks.getValue(m.input.id)
-            val isLucky = luck.secondsLeft > 0
+            val isLucky = m.luckyFor > 0
             if (rng.nextFloat() >= m.input.fate * FATE_K * (if (isLucky) LUCK_TIMES else 1f)) {
-                if (isLucky) luck.secondsLeft--
+                if (isLucky) m.luckyFor--
                 return false
             }
-            luck.inARow = if (isLucky) luck.inARow + 1 else 1
-            luck.secondsLeft = if (luck.inARow >= LUCK_CAP) 0 else LUCK_SECONDS
+            m.inARow = if (isLucky) m.inARow + 1 else 1
+            m.luckyFor = if (m.inARow >= LUCK_CAP) 0 else LUCK_SECONDS
             return true
+        }
+
+        fun strikesOfFate(): Set<String> {
+            var struck = emptySet<String>()
+            for (m in party) if (!m.grievous && rollForFate(m)) struck = struck + m.input.id
+            return struck
         }
 
         /** Keeps count of what Fate did, for the player to see. */
         fun countFate(m: MS, damage: Float = 0f, healing: Float = 0f) {
-            if (m.input.id !in fated || damage + healing <= 0f) return
+            if (fated.isEmpty() || m.input.id !in fated || damage + healing <= 0f) return
             if (m.input.id !in fateDealt && m.input.id !in fateHealed) {
                 fateHits++
-                fateBestRun = maxOf(fateBestRun, lucks.getValue(m.input.id).inARow)
+                fateBestRun = maxOf(fateBestRun, m.inARow)
             }
             fateDamage += damage
             if (damage > 0f) tally(fateDealt, m, damage)
@@ -311,7 +336,7 @@ object EncounterEngine {
         fun fateHitsNow(): List<FateHit> = fated.mapNotNull { id ->
             val dealt = fateDealt[id]
             val amount = dealt ?: fateHealed[id] ?: return@mapNotNull null
-            FateHit(id, amount, isHealing = dealt == null, inARow = lucks.getValue(id).inARow)
+            FateHit(id, amount, isHealing = dealt == null, inARow = party.first { it.input.id == id }.inARow)
         }
 
         // Dark Hours and inspirations
@@ -328,8 +353,10 @@ object EncounterEngine {
         var keeperHealingThisTick = false  // set once the Keeper has acted
 
         fun canGiveLight() = light > 0f || during(Inspiration.LAURELIN)
-        fun canRescue() = keeper != null && keeper in standing() &&
+        fun canRescue() = keeper != null && isUp(keeper) &&
             (during(Inspiration.LAURELIN) || rescuesLeft > 0)
+        // Sleep passes, so it doesn't count as being past help.
+        fun canRescueNow() = !asleep(keeper) && canRescue()
 
         /** Someone answers a Dark Hour. */
         fun inspire(m: MS) {
@@ -339,27 +366,28 @@ object EncounterEngine {
                 "keeper"  -> Inspiration.LAURELIN
                 else      -> Inspiration.BLACK_ARROW
             }
+            m.asleepUntil = 0       // nothing sleeps through a Dark Hour it answers
             answered.add(m.input.id)
             inspired.add(what)
-            secondsLeft[what] = what.seconds
+            secondsLeft[what.ordinal] = what.seconds
             kindledFor = KINDLED_SECONDS
             when (what) {
                 Inspiration.LIGHTNING -> {}    // never answers a Dark Hour
                 Inspiration.RED_DAWN -> {
-                    standing().forEach { tally(healingAcc, m, applyHeal(it, DAWN_HEAL * it.maxHp)) }
+                    standing().forEach { m.healing += applyHeal(it, DAWN_HEAL * it.maxHp) }
                     // Fewer wounds can put someone who was out for good back within the Keeper's reach.
                     party.forEach { it.wounds = max(0, it.wounds - DAWN_WOUNDS); it.grievous = it.grievous && it.wounds >= GRIEVOUS_WOUNDS }
                 }
                 Inspiration.BARUK_KHAZAD -> { m.hp = m.maxHp; takenByWarden = 0f }
                 // They keep their wounds, so one more fall puts them out again.
-                Inspiration.LAURELIN -> party.filter { it !in standing() }.forEach {
+                Inspiration.LAURELIN -> party.filter { !isUp(it) }.forEach {
                     it.grievous = false
                     it.hp = LAURELIN_HEALTH * it.maxHp
-                    tally(healingAcc, m, it.hp)
+                    m.healing += it.hp
                 }
                 Inspiration.BLACK_ARROW -> if (holding) secondsOffHold = (stage.durationSec * ARROW_CLOCK).roundToInt() else {
                     hurt(stage.resolve * ARROW_DAMAGE)
-                    tally(damageAcc, m, stage.resolve * ARROW_DAMAGE)
+                    m.damage += stage.resolve * ARROW_DAMAGE
                 }
             }
         }
@@ -373,16 +401,21 @@ object EncounterEngine {
 
         /** Near the end the Keeper gets one chance to go for the kill, whether or not things are going well. */
         fun checkForLightning() {
-            if (lightningRolled || holding || keeper == null || keeper !in standing() || during(Inspiration.LAURELIN)) return
-            if (boss - beatenAt > (stage.resolve - beatenAt) * NEARLY_BEATEN) return
+            if (lightningRolled || holding || boss - beatenAt > (stage.resolve - beatenAt) * NEARLY_BEATEN) return
+            if (keeper == null || !isUp(keeper) || during(Inspiration.LAURELIN)) return
             lightningRolled = true
-            if (rng.nextFloat() >= inspirationChance(standing().map { it.input.grade }) + inspiredBy) return
+            val likelier = if (keeper.input.otherStance) OtherStance.KEEPER_LIGHTNING else 1f
+            if (rng.nextFloat() >= inspirationChance(standing().map { it.input.grade }) * likelier + inspiredBy) return
             inspired.add(Inspiration.LIGHTNING)
-            secondsLeft[Inspiration.LIGHTNING] = Inspiration.LIGHTNING.seconds
+            secondsLeft[Inspiration.LIGHTNING.ordinal] = Inspiration.LIGHTNING.seconds
         }
 
         /** The fight is nearly lost when someone can't be got back up and a second person is down or close to it. */
         fun checkForDarkHour() {
+            if (party.all(::isUp)) {        // nearly always, and looking closer every second is slow
+                stuckBefore = emptySet()
+                return
+            }
             val stuck = party.filter { it.grievous || (it.hp <= 0f && !canRescue()) }.map { it.input.id }.toSet()
             stuckBefore = stuckBefore intersect stuck       // someone brought back counts again if they fall
             val inTrouble = party.count { it.grievous || it.hp < SECOND_IN_TROUBLE * it.maxHp }
@@ -399,8 +432,8 @@ object EncounterEngine {
             tick = t,
             bossResolve = maxOf(0f, bossVal),
             memberHp = party.associate { it.input.id to maxOf(0f, it.hp) },
-            cumDamage = damageAcc.toMap(),
-            cumHeal = healingAcc.toMap(),
+            cumDamage = damageBy(),
+            cumHeal = healingBy(),
             wounds = party.filter { it.wounds > 0 }.associate { it.input.id to it.wounds },
             light = if (lightAtStart > 0f) light / lightAtStart else 0f,
             fateHits = fateHitsNow(),
@@ -411,7 +444,8 @@ object EncounterEngine {
             inspired = Inspiration.entries.filter(::during).map { it.id }.toSet(),
             critical = critical,
             rescuesLeft = rescuesLeft,
-            shieldsLeft = WARD_CAP - wardGuards
+            shieldsLeft = WARD_CAP - wardGuards,
+            asleep = party.filter { asleep(it) }.map { it.input.id }.toSet()
         )
 
         fun recordTick(t: Int, bossVal: Float) {
@@ -426,8 +460,8 @@ object EncounterEngine {
             rescuesUsed = rescues, wardGuardsUsed = wardGuards,
             resolveRemainingFraction = resolveRemainingFraction, endedAtSec = endedAtSec,
             grievousWoundTypes = buildGrievousWoundMap(party.filter { it.grievous }.map { it.input.id }, grievousWoundSpecs, rng),
-            damageByMember = damageAcc.toMap(),
-            healingByMember = healingAcc.toMap(),
+            damageByMember = damageBy(),
+            healingByMember = healingBy(),
             keeperHealTicks = keeperHealTicksCount,
             keeperDpsTicks = keeperDpsTicksCount,
             memberMaxHp = party.associate { it.input.id to it.maxHp },
@@ -439,22 +473,25 @@ object EncounterEngine {
             captainDownSec = captainDownSec,
             fateDamage = fateDamage,
             fateHits = fateHits,
-            fateBestRun = fateBestRun
+            fateBestRun = fateBestRun,
+            healthLeft = party.associate { it.input.id to if (it.grievous) 0f else max(0f, it.hp / it.maxHp) },
+            manaLeft = if (lightAtStart > 0f) max(0f, light / lightAtStart) else 0f
         )
 
         for (t in 1..stage.durationSec) {
+            now = t
             keeperHealingThisTick = false
             critical = 0f
             fateDealt.clear()
             fateHealed.clear()
-            fated = active().filter(::rollForFate).map { it.input.id }.toSet()
+            fated = strikesOfFate()
             if (darkHourShown > 0) darkHourShown--
-            val heldTheLine = secondsLeft[Inspiration.BARUK_KHAZAD] == 1
-            for ((what, left) in secondsLeft) secondsLeft[what] = max(0, left - 1)
+            val heldTheLine = secondsLeft[Inspiration.BARUK_KHAZAD.ordinal] == 1
+            for (i in secondsLeft.indices) if (secondsLeft[i] > 0) secondsLeft[i]--
             if (heldTheLine && warden != null) {
-                val back = takenByWarden * STRIKE_BACK * (1f - effArmor)
+                val back = takenByWarden * STRIKE_BACK * (1f - effArmor) * steelBites(warden.input, stage) * max(1f, warden.input.relicBonus)
                 hurt(back)
-                tally(damageAcc, warden, back)
+                warden.damage += back
             }
             if (kindledFor > 0 && --kindledFor == 0) rollFor(KINDLED_CHANCE)
 
@@ -466,7 +503,7 @@ object EncounterEngine {
                     if (target != null && !target.grievous && target.hp > 0) {
                         val delivered = giveLight(target, hot.healPerTick * healMult, fateOf(keeper))
                         countFate(keeper, healing = delivered)
-                        healingAcc[keeper.input.id] = (healingAcc[keeper.input.id] ?: 0f) + delivered
+                        keeper.healing += delivered
                     }
                     hot.ticksLeft--
                 }
@@ -480,14 +517,14 @@ object EncounterEngine {
             // comment above. captainHealFlashTicks just keeps the target visible in the
             // UI badge for a few ticks after the instant cast. ─────────────────────────
             if (captainHealFlashTicks > 0) captainHealFlashTicks--
-            if (captain != null && !captain.grievous && captain.hp > 0) {
+            if (captain != null && !captain.grievous && captain.hp > 0 && !asleep(captain)) {
                 captainHealCooldown--
                 if (captainHealCooldown <= 0) {
                     val target = standing().minByOrNull { it.hp / it.maxHp }
                     if (target != null) {
                         val delivered = applyHeal(target, captain.input.will * CAPTAIN_HEAL_MUL * fateOf(captain) * chill(captain) * target.recoveryBuffMult)
                         countFate(captain, healing = delivered)
-                        healingAcc[captain.input.id] = (healingAcc[captain.input.id] ?: 0f) + delivered
+                        captain.healing += delivered
                         captainHealFlashTargetId = target.input.id
                         captainHealFlashTicks = CAPTAIN_HEAL_FLASH_TICKS
                     }
@@ -499,17 +536,18 @@ object EncounterEngine {
             val jMul = 1f + rng.nextFloat() * 2 * JITTER - JITTER
             val dawnDpsMult = if (during(Inspiration.RED_DAWN)) DAWN_DAMAGE else 1f
             val presenceNow = presence()
-            if (captain != null && captain !in standing()) captainDownSec++
+            if (captain != null && !isUp(captain)) captainDownSec++
             var nonKeeperDps = 0f
-            for (m in standing().filter { it.input.role != "keeper" }) {
+            for (m in standing()) {
+                if (m === keeper || asleep(m)) continue
                 val lift = if (m === captain) 1f else presenceNow
                 val mult = fateOf(m) * dawnDpsMult * lift * chill(m)
                 val raw = rawDps(m.input).toFloat() * mult * jMul
                 val physFrac = physicalFraction(m.input)
-                val dmg = raw * physFrac * m.input.relicBonus * (1f - effArmor) + raw * (1f - physFrac)
+                val dmg = raw * physFrac * m.input.relicBonus * (1f - effArmor) * steelBites(m.input, stage) + raw * (1f - physFrac)
                 nonKeeperDps += dmg
                 if (lift > 1f) presenceDamage += dmg - dmg / lift
-                damageAcc[m.input.id] = (damageAcc[m.input.id] ?: 0f) + dmg
+                m.damage += dmg
                 countFate(m, damage = dmg)
             }
             hurt(nonKeeperDps)
@@ -562,8 +600,23 @@ object EncounterEngine {
                 nextSpike = t + (stage.spikeIntervalSec * rng.nextDouble(0.5, 1.5)).toFloat()
             }
 
+            // ── Sleep ─────────────────────────────────────────────────────────
+            if (stage.sleepAtSec > 0 && t >= stage.sleepAtSec && (t == stage.sleepAtSec || stage.sleepEverySec > 0 && (t - stage.sleepAtSec) % stage.sleepEverySec == 0)) {
+                val chosen = standing().randomOrNull(rng)
+                chosen?.asleepUntil = t + stage.sleepSec
+            }
+
+            // ── Pipe-weed that brings mana back ───────────────────────────────
+            if (keeper != null && keeper.input.manaBack > 0f) {
+                if (manaBackLeft < 0 && light < lightAtStart * MANA_BACK_BELOW) manaBackLeft = MANA_BACK_SECONDS
+                if (manaBackLeft > 0) {
+                    manaBackLeft--
+                    light = min(lightAtStart, max(0f, light) + lightAtStart * keeper.input.manaBack / MANA_BACK_SECONDS)
+                }
+            }
+
             // ── Keeper rescue ─────────────────────────────────────────────────
-            if (canRescue() && keeper != null) {
+            if (canRescueNow() && keeper != null) {
                 val downed = active().filter { it.hp <= 0 && it.input.id != keeper.input.id }
                 if (downed.isNotEmpty()) {
                     val rescued = downed.find { it === captain } ?: downed.first()   // everyone is lost without him
@@ -587,7 +640,7 @@ object EncounterEngine {
             }
 
             // ── Keeper action ─────────────────────────────────────────────────────
-            if (keeper != null && !keeper.grievous && keeper.hp > 0) {
+            if (keeper != null && !keeper.grievous && keeper.hp > 0 && !asleep(keeper)) {
                 val healPerTick = keeper.input.will * HOT_HEAL_MUL
                 val healMult = chill(keeper)
                 if (triageCooldown > 0) triageCooldown--
@@ -601,7 +654,7 @@ object EncounterEngine {
                         standing().forEach { m ->
                             totalGroupHeal += giveLight(m, groupHeal, fateOf(keeper))
                         }
-                        healingAcc[keeper.input.id] = (healingAcc[keeper.input.id] ?: 0f) + totalGroupHeal
+                        keeper.healing += totalGroupHeal
                         countFate(keeper, healing = totalGroupHeal)
                         groupHealTimer = GROUP_HEAL_IV
                         actionTaken = true
@@ -614,7 +667,7 @@ object EncounterEngine {
                         if (triageTarget != null && triageCooldown == 0 && canGiveLight()) {
                             val delivered = giveLight(triageTarget, keeper.input.will * TRIAGE_MUL * healMult, fateOf(keeper))
                             countFate(keeper, healing = delivered)
-                            healingAcc[keeper.input.id] = (healingAcc[keeper.input.id] ?: 0f) + delivered
+                            keeper.healing += delivered
                             triageCooldown = TRIAGE_COOLDOWN
                             actionTaken = true
                             keeperHealTicksCount++
@@ -646,7 +699,7 @@ object EncounterEngine {
                     if (lift > 1f) presenceDamage += keeperDmg - keeperDmg / lift
                     if (isCritical) critical = keeperDmg
                     hurt(keeperDmg)
-                    damageAcc[keeper.input.id] = (damageAcc[keeper.input.id] ?: 0f) + keeperDmg
+                    keeper.damage += keeperDmg
                     countFate(keeper, damage = keeperDmg)
                     keeperDpsTicksCount++
                 }
@@ -701,12 +754,21 @@ object EncounterEngine {
 
     // ── Top-level helpers (no MS dependency) ─────────────────────────────────
 
-    private fun morale(m: MemberInput): Float = (m.baseHealth + m.vitality * HEALTH_PER_VITALITY).roundToInt().toFloat()
+    private fun morale(m: MemberInput): Float = ((m.baseHealth + m.vitality * HEALTH_PER_VITALITY) * (if (m.otherStance && m.role == "fighter") OtherStance.FIGHTER_HEALTH else 1f)).roundToInt().toFloat()
 
     private fun share(stat: Float, scale: Float) = stat / (stat + scale)
 
     internal fun dodgeChance(m: MemberInput): Float = share(m.agility, DODGE_SCALE)
-    private fun softened(hit: Float, m: MemberInput): Float = hit * (1f - share(m.might, TOUGHNESS_SCALE))
+    private fun softened(hit: Float, m: MemberInput): Float = hit * (1f - share(m.might, TOUGHNESS_SCALE)) * stanceTakes(m)
+
+    private fun stanceTakes(m: MemberInput): Float = when {
+        !m.otherStance -> 1f
+        m.role == "captain" -> OtherStance.CAPTAIN_TAKES
+        else -> 1f
+    }
+
+    /** How much of this person's weapon damage counts against the dead. Armor is separate, and still takes its share. */
+    private fun steelBites(m: MemberInput, stage: Stage): Float = if (m.bites || m.relicBonus > 1f) 1f else 1f - stage.steelLostPct / 100f
     private fun presenceBonus(captain: MemberInput): Float = share(captain.might, PRESENCE_SCALE)
 
     // Damage per point of the stat each role hits with. Aims for these totals over a fight,
@@ -716,7 +778,14 @@ object EncounterEngine {
     private const val KEEPER_COEF  = 2.84f
     private const val CAPTAIN_COEF = 2.0f   // counted for both Might and Will, so his damage is half and half
 
-    internal fun rawDps(m: MemberInput): Float = when (m.role) {
+    internal fun rawDps(m: MemberInput): Float = usualDps(m) * if (!m.otherStance) 1f else when (m.role) {
+        "warden" -> OtherStance.WARDEN_HITS
+        "fighter" -> OtherStance.FIGHTER_HITS
+        "keeper" -> OtherStance.KEEPER_HITS
+        else -> OtherStance.CAPTAIN_HITS
+    }
+
+    private fun usualDps(m: MemberInput): Float = when (m.role) {
         "warden"  -> m.might * WARDEN_COEF
         // Each Fighter only hits with their own stat, which is always their higher one.
         "fighter" -> max(m.might, m.agility) * FIGHTER_COEF

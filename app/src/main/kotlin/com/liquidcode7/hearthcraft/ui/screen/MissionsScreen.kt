@@ -313,7 +313,7 @@ private fun SendBar(
     }
 }
 
-private fun colorOf(chance: Chance): Color = when (chance) {
+internal fun colorOf(chance: Chance): Color = when (chance) {
     Chance.DANGER   -> Danger
     Chance.RISKY    -> Risky
     Chance.POSSIBLE -> Possible

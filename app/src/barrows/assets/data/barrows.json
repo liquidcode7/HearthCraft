@@ -1,0 +1,94 @@
+[
+  {
+    "id": "barrow_first",
+    "bandId": "greycloaks",
+    "name": "The first barrow",
+    "region": "Barrow-downs",
+    "difficulty": "hard",
+    "recLevel": 5,
+    "flavorIntro": "",
+    "flavorLine": "A lesser wight. Hurt it enough and it goes back to its stones.",
+    "rewardMoneyMin": 0,
+    "rewardMoneyMax": 0,
+    "rewardMultiplier": 1,
+    "enemyCategory": "wraith",
+    "stages": [
+      {
+        "stageId": "main",
+        "label": "Lesser wight",
+        "type": "attrition",
+        "objective": "fend_off",
+        "durationSec": 870,
+        "resolve": 70000,
+        "drain": 0.15,
+        "spike": 29,
+        "spikeIntervalSec": 10,
+        "physMitPct": 0,
+        "steelLostPct": 67,
+        "breaksAtPct": 40
+      }
+    ]
+  },
+  {
+    "id": "barrow_second",
+    "bandId": "greycloaks",
+    "name": "The second barrow",
+    "region": "Barrow-downs",
+    "difficulty": "hard",
+    "recLevel": 7,
+    "flavorIntro": "",
+    "flavorLine": "Fog, and hands in the dark. Last until the fog lifts.",
+    "rewardMoneyMin": 0,
+    "rewardMoneyMax": 0,
+    "rewardMultiplier": 1,
+    "enemyCategory": "wraith",
+    "stages": [
+      {
+        "stageId": "main",
+        "label": "Fog",
+        "type": "attrition",
+        "objective": "hold",
+        "durationSec": 750,
+        "resolve": 0,
+        "drain": 1.0,
+        "spike": 12,
+        "spikeIntervalSec": 6,
+        "physMitPct": 0,
+        "steelLostPct": 67
+      }
+    ]
+  },
+  {
+    "id": "barrow_last",
+    "bandId": "greycloaks",
+    "name": "The last barrow",
+    "region": "Barrow-downs",
+    "difficulty": "hard",
+    "recLevel": 8,
+    "flavorIntro": "",
+    "flavorLine": "The Barrow-wight. He puts someone to sleep partway through, and does it again until he falls.",
+    "rewardMoneyMin": 0,
+    "rewardMoneyMax": 0,
+    "rewardMultiplier": 1,
+    "enemyCategory": "wraith",
+    "stages": [
+      {
+        "stageId": "main",
+        "label": "Barrow-wight",
+        "type": "attrition",
+        "objective": "kill",
+        "durationSec": 1500,
+        "resolve": 70000,
+        "drain": 0.2,
+        "spike": 21.5,
+        "spikeIntervalSec": 18,
+        "physMitPct": 0,
+        "steelLostPct": 67,
+        "growthPctPerMin": 10,
+        "sleepAtSec": 60,
+        "sleepEverySec": 120,
+        "sleepSec": 30
+      }
+    ]
+  }
+]

@@ -55,6 +55,12 @@ android {
             applicationIdSuffix = ".playtest"
             matchingFallbacks += "debug"
         }
+        // Only the Barrow-downs, to try them out before they're built into the game. Its own app too, with no save at all.
+        create("barrows") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".barrows"
+            matchingFallbacks += "debug"
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -68,6 +74,13 @@ android {
         getByName("test") {
             resources.srcDirs("src/main/assets")
         }
+    }
+}
+
+// Only the debug app gets unit tests unless another one asks for them.
+androidComponents {
+    beforeVariants(selector().withBuildType("barrows")) {
+        it.hostTests[com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE]?.enable = true
     }
 }
 

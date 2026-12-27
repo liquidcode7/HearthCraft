@@ -62,9 +62,14 @@ class GoldenFightsTest {
             )
         }
 
+    // What's needed for the barrows was added after these were recorded, and none of it touches these fights.
+    private fun asRecorded(r: EncounterResult): String =
+        r.copy(healthLeft = emptyMap(), manaLeft = 0f).toString()
+            .replace(", healthLeft={}, manaLeft=0.0)", ")").replace(", asleep=[])", ")")
+
     // A readable summary, then a hash of everything the engine reported, every tick included.
     private fun describe(r: EncounterResult): String {
-        val hash = MessageDigest.getInstance("SHA-256").digest(r.toString().toByteArray())
+        val hash = MessageDigest.getInstance("SHA-256").digest(asRecorded(r).toByteArray())
             .take(8).joinToString("") { "%02x".format(it) }
         return "${r.outcome} at ${r.endedAtSec}s, ${r.resolveRemainingFraction} left, wounds ${r.woundsByMember.values}, $hash"
     }

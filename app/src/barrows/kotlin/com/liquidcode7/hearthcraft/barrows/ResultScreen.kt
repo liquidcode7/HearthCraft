@@ -1,0 +1,65 @@
+package com.liquidcode7.hearthcraft.barrows
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.liquidcode7.hearthcraft.data.model.Encounter
+import com.liquidcode7.hearthcraft.data.model.FightType
+import com.liquidcode7.hearthcraft.engine.watchingMs
+import com.liquidcode7.hearthcraft.ui.screen.Meter
+import com.liquidcode7.hearthcraft.ui.screen.firstName
+import com.liquidcode7.hearthcraft.ui.screen.meterLines
+import com.liquidcode7.hearthcraft.ui.screen.minutesAndSeconds
+import com.liquidcode7.hearthcraft.ui.screen.roleColor
+import com.liquidcode7.hearthcraft.ui.theme.Danger
+import com.liquidcode7.hearthcraft.ui.theme.Risky
+import com.liquidcode7.hearthcraft.ui.theme.Sage
+import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
+import kotlin.math.roundToInt
+
+/** How a barrow went, and where to go from here. */
+@Composable
+internal fun ResultScreen(
+    barrow: Encounter, fought: Fought, members: List<BandMemberWithState>, isLast: Boolean,
+    onWatchAgain: () -> Unit, onFire: () -> Unit, onHome: () -> Unit
+) {
+    val result = fought.result
+    val nameOf = { id: String -> firstName(members.find { it.memberId == id }?.name ?: id) }
+    val colorOf = { id: String -> roleColor(members.find { it.memberId == id }?.role.orEmpty()) }
+    Page(buttons = {
+        OutlinedButton(onClick = onWatchAgain, modifier = Modifier.fillMaxWidth()) { Text("Watch again") }
+        if (fought.isWon && !isLast) Button(onClick = onFire, modifier = Modifier.fillMaxWidth()) { Text("To the fire") }
+        else Button(onClick = onHome, modifier = Modifier.fillMaxWidth()) { Text("Home") }
+    }) {
+        val (title, color) = if (!fought.isWon) "Lost" to Danger else if (isLast) "All three barrows cleared" to MaterialTheme.colorScheme.primary else "Won" to MaterialTheme.colorScheme.primary
+        Text(title, style = MaterialTheme.typography.displaySmall, color = color)
+        Text("${barrow.name}, ${minutesAndSeconds(result.endedAtSec)}", style = MaterialTheme.typography.titleMedium)
+        reportLines(barrow, fought, cael(members), nameOf).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Risky) }
+
+        val seconds = (watchingMs(result.endedAtSec) / 1000f).coerceAtLeast(1f)
+        Meter("Damage", meterLines(result.damageByMember) { result.damageByMember.getValue(it) / seconds }, nameOf, colorOf)
+        Meter("Healing", meterLines(result.healingByMember) { result.healingByMember.getValue(it) / seconds }, nameOf, colorOf)
+        if (cael(members) in result.memberMaxHp) Text("Cael had ${(result.manaLeft * 100).roundToInt()}% of his mana left.", style = MaterialTheme.typography.bodySmall, color = Sage)
+    }
+}
+
+/** What went wrong, for working out what to change. */
+internal fun reportLines(barrow: Encounter, fought: Fought, caelId: String, nameOf: (String) -> String): List<String> {
+    val result = fought.result
+    val stage = barrow.stages.first()
+    val falls = result.woundsByMember.filterValues { it > 0 }.map { (id, count) -> "${nameOf(id)} fell ${if (count == 1) "once" else "$count times"}." }
+    val left = when {
+        fought.isWon -> null
+        stage.objective == FightType.HOLD -> "There were ${minutesAndSeconds(stage.durationSec - result.endedAtSec)} left to hold."
+        else -> "The enemy had ${(result.resolveRemainingFraction * 100).roundToInt()}% of its health left."
+    }
+    val dry = if (caelId in result.memberMaxHp) result.snapshots.find { it.light <= 0f } else null     // he may have stayed at the fire
+    val outOfMana = dry?.let { "Cael ran out of mana ${minutesAndSeconds(it.tick)} into the fight." }
+    return listOfNotNull(left) + falls + listOfNotNull(outOfMana)
+}
+
+private fun cael(members: List<BandMemberWithState>): String = members.first { it.role.lowercase() == "keeper" }.memberId
