@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.repository.TestMode
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -43,7 +44,8 @@ class GatheringViewModel @Inject constructor(
     private val beds: GardenRepository,
     private val gameData: GameDataRepository,
     private val fieldBook: FieldBookRepository,
-    private val transactions: Transactions
+    private val transactions: Transactions,
+    private val testMode: TestMode
 ) : ViewModel() {
 
     val forageSession: StateFlow<GatheringSession?> = sessions.observeGathering()
@@ -120,7 +122,7 @@ class GatheringViewModel @Inject constructor(
                 val pages = fieldBook.pages()
                 val stops = planned.filterNotNull().map { Stop(it.placeId, it.goingFor, stopMinutes(land, pages[it.placeId])) }
                 if (stops.isEmpty()) return@run
-                val duration = dayLengthMs(stops)
+                val duration = testMode.timer(dayLengthMs(stops))
                 val request = GatheringWorker.buildRequest(duration)
                 sessions.startGathering(
                     GatheringSession(

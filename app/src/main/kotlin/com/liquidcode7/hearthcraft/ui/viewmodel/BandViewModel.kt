@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.repository.TestMode
 import com.liquidcode7.hearthcraft.data.repository.PipeWeedRepository
 import com.liquidcode7.hearthcraft.data.model.pipesFor
 import com.liquidcode7.hearthcraft.data.model.Smoker
@@ -90,7 +91,8 @@ class BandViewModel @Inject constructor(
     private val player: PlayerRepository,
     private val pipeWeed: PipeWeedRepository,
     private val combatRepo: CombatRepository,
-    private val transactions: Transactions
+    private val transactions: Transactions,
+    private val testMode: TestMode
 ) : ViewModel() {
 
     /** What the best preparation depends on. Changing the food doesn't, so it isn't worked out again for that. */
@@ -325,7 +327,7 @@ class BandViewModel @Inject constructor(
             val result = EncounterEngine.resolve(stage, members, newStrength = newStrength)
 
             val watched = withChargeSeen(withLastLook(result.snapshots), stage.chargeAtSec)
-            val actualDelayMs = watchingMs(watched.size)
+            val actualDelayMs = testMode.timer(watchingMs(watched.size))
 
             // Store combat report so EncounterWorker can apply results and UI can show them.
             val find = if (result.outcome == Outcome.VICTORY) rollFind(enc, canGrow(saved)) else null

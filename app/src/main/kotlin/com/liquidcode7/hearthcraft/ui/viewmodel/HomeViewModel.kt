@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import kotlinx.coroutines.launch
+import com.liquidcode7.hearthcraft.data.repository.TestMode
 import com.liquidcode7.hearthcraft.data.model.PatchNotes
 import com.liquidcode7.hearthcraft.data.model.hasEmptyJar
 import com.liquidcode7.hearthcraft.data.repository.PipeWeedRepository
@@ -47,11 +49,16 @@ class HomeViewModel @Inject constructor(
     inventory: InventoryRepository,
     combat: CombatRepository,
     healing: HohRepository,
-    private val gameData: GameDataRepository
+    private val gameData: GameDataRepository,
+    private val testMode: TestMode
 ) : ViewModel() {
 
     /** What changed in the last few versions, newest first. */
     val patchNotes: List<PatchNotes> = gameData.changelog.take(PATCHES_SHOWN)
+
+    val isFast: StateFlow<Boolean> = testMode.isFast
+    fun setFast(isOn: Boolean) = testMode.setFast(isOn)
+    fun finishWaiting() { viewModelScope.launch { testMode.finishWaiting() } }
 
     private val bandId: Flow<String> = player.observe().map { it?.chosenBandId.orEmpty() }.distinctUntilChanged()
 

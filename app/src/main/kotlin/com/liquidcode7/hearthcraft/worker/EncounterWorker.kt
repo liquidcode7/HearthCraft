@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.worker
 
+import com.liquidcode7.hearthcraft.data.repository.TestMode
 import com.liquidcode7.hearthcraft.engine.Outcome
 import com.liquidcode7.hearthcraft.engine.GRIEVOUS_WOUNDS
 import android.app.PendingIntent
@@ -45,7 +46,8 @@ class EncounterWorker @AssistedInject constructor(
     private val sessions: SessionRepository,
     private val band: BandRepository,
     private val combatRepo: CombatRepository,
-    private val gameData: GameDataRepository
+    private val gameData: GameDataRepository,
+    private val testMode: TestMode
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -170,9 +172,10 @@ class EncounterWorker @AssistedInject constructor(
         result.wounds.forEach { (memberId, wounds) ->
             val outcome = restAfter(result.outcome, wounds, hohAvailable) ?: return@forEach
             val woundTypes = if (outcome.grievous) result.grievousWoundTypes[memberId] ?: emptyList() else emptyList()
-            band.woundMember(memberId, outcome.grievous, outcome.durationMs, woundTypes)
+            val restMs = testMode.timer(outcome.durationMs)
+            band.woundMember(memberId, outcome.grievous, restMs, woundTypes)
             if (!outcome.grievous) {
-                scheduleRecovery(memberId, outcome.durationMs)
+                scheduleRecovery(memberId, restMs)
                 if (outcome.durationMs == SAFETY_NET_WOUND_MS) safetyNetTriggered = true
             } else {
                 // A genuinely grievous wound requires HoH treatment, not a timer. If this
@@ -191,14 +194,14 @@ class EncounterWorker @AssistedInject constructor(
     // unsaved. Otherwise the app dying in between would leave someone wounded for good.
     private suspend fun scheduleRecovery(memberId: String, durationMs: Long) {
         WorkManager.getInstance(applicationContext).enqueueUniqueWork(
-            "wound_recovery_$memberId",
+            recoveryWorkName(memberId),
             ExistingWorkPolicy.REPLACE,
             WoundRecoveryWorker.buildRequest(memberId, durationMs)
         ).await()
     }
 
     private suspend fun cancelRecovery(memberId: String) {
-        WorkManager.getInstance(applicationContext).cancelUniqueWork("wound_recovery_$memberId").await()
+        WorkManager.getInstance(applicationContext).cancelUniqueWork(recoveryWorkName(memberId)).await()
     }
 
     private fun notify(title: String, text: String) {

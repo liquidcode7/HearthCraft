@@ -5,6 +5,7 @@
       "Enemies hit harder to match.",
       "Dots under the Keeper and the Warden show the rescues and shields they have left.",
       "The report shows shields and rescues on the line of whoever did them.",
+      "Test mode, at the bottom of Home, makes timers 60 times faster.",
       "Anyone wounded rests 10 minutes, even after a win. Lose, and everyone rests 30 minutes."
     ] },
   { "version": "0.34",

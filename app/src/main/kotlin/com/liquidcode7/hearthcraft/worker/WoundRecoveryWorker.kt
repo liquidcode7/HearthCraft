@@ -19,6 +19,9 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit
 
+/** Each person has one rest at a time, under this name. */
+fun recoveryWorkName(memberId: String): String = "wound_recovery_$memberId"
+
 @HiltWorker
 class WoundRecoveryWorker @AssistedInject constructor(
     @Assisted context: Context,

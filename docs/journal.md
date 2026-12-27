@@ -440,9 +440,15 @@
 
 **On the screen:** dots for rescues left under Cael and shields left under Borin, and each person's wounds. The report's "2 shields" at the top confused Wes, so it's gone. Each person's own line now says what they did, their wounds and whether they rest.
 
-**Two balance limits moved, with Wes's OK:** stew for everyone against the Neekerbreekers may win 93% (was 95), and a careless plan against the Wolf-Master must win under 48% (was 46). The recorded fights were recorded again because the rule changed.
+**Four balance limits moved, with Wes's OK:** a good plan against the Wolves may win 89% (was 87), and stew for everyone 29% (was 27). Also, stew for everyone against the Neekerbreekers may win 93% (was 95), and a careless plan against the Wolf-Master must win under 48% (was 46). The recorded fights were recorded again because the rule changed.
 
 **Not done:** `tools/economy.py` knows the longer rest, but its win chances are from before this change. Run the grid again before using it to pace the ale.
+
+**Test mode, asked for by Wes.** A button at the bottom of Home. Fast timers makes cooking, days out, fights and rests 60 times faster if they start while it's on. "Finish the waiting" ripens every bed, ages the pipe-weed and ale, and gets everyone resting back up. The poultice's timers aren't included. The switch is kept in the app's settings and not in the save. It has to come out, or be hidden, before anyone but Wes plays the game.
+
+**Tested, not built: careful cooking at 30 minutes for 4 servings, with double the ingredients and half the XP.** For someone checking every half hour, mastering every dish goes from 6.2 days to 5.3, but the Wolf-Master falls on day 1.1 (was 2.5) and about 4,600 gold is left over (was 400). Halving the Pony's prices and giving 20 XP a win only gets that to day 1.5 and 2,700 gold. Three servings is the next thing to try. Win chances in that test are from before the rescues.
+
+**Asked for by Wes, for the ale update:** the ale recipe goes in the Kitchen with all the others.
 
 **Ale, agreed with Wes, not built yet:** the Pony holds a competition and only sells the winner's ale. The first ale is brewed at home. Three yeasts set the best an ale can be: baker's (Fine, from the start), orchard (Superb, from apples) and honey (Pristine). They're rare finds, kept for good. Barrels are all the same, and up to three can age at once. Sharing a round after a win gives a little more XP, 10%. Show Wes the odds and the yeast chances before they go in.
 

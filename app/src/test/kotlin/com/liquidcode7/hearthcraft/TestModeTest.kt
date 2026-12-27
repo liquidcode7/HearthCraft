@@ -1,0 +1,45 @@
+package com.liquidcode7.hearthcraft
+
+import com.liquidcode7.hearthcraft.data.db.GardenBed
+import com.liquidcode7.hearthcraft.data.db.LeafBed
+import com.liquidcode7.hearthcraft.data.db.LeafJar
+import com.liquidcode7.hearthcraft.data.model.HOUR_MS
+import com.liquidcode7.hearthcraft.data.repository.aged
+import com.liquidcode7.hearthcraft.data.repository.ripe
+import com.liquidcode7.hearthcraft.data.repository.timerMs
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+private const val NOW = 1_800_000_000_000L
+
+class TestModeTest {
+    @Test
+    fun `an hour takes a minute when timers are fast, and an hour when they aren't`() {
+        assertEquals(HOUR_MS / 60, timerMs(HOUR_MS, isFast = true))
+        assertEquals(HOUR_MS, timerMs(HOUR_MS, isFast = false))
+    }
+
+    @Test
+    fun `a fast timer still runs for a second, and is never longer than the real one`() {
+        assertEquals(1_000L, timerMs(3_000L, isFast = true))
+        assertEquals(500L, timerMs(500L, isFast = true))
+    }
+
+    @Test
+    fun `finishing ripens what's growing and leaves bare beds alone`() {
+        assertEquals(NOW, GardenBed(0, "sage", readyAt = NOW + HOUR_MS).ripe(NOW).readyAt)
+        assertEquals("already ripe", NOW - 5, GardenBed(0, "sage", readyAt = NOW - 5).ripe(NOW).readyAt)
+        assertEquals(GardenBed(1), GardenBed(1).ripe(NOW))
+        assertEquals(NOW, LeafBed(0, "old_toby", readyAt = NOW + HOUR_MS).ripe(NOW).readyAt)
+        assertEquals(LeafBed(1), LeafBed(1).ripe(NOW))
+    }
+
+    @Test
+    fun `finishing makes pipe-weed as old as it gets and keeps every pipeful`() {
+        val jar = LeafJar(0, "old_toby", pipefuls = 3, filledAt = NOW)
+        val aged = jar.aged(NOW)
+        assertTrue(NOW - aged.filledAt >= 72 * HOUR_MS)
+        assertEquals(jar, aged.copy(filledAt = NOW))
+    }
+}

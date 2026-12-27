@@ -77,6 +77,7 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
     val status by viewModel.status.collectAsState()
     val route by viewModel.route.collectAsState()
     val mist by viewModel.mist.collectAsState()
+    val isFast by viewModel.isFast.collectAsState()
     val main = running.firstOrNull()
     val isPair = status.hasSecondFire && main?.place != Place.MISSIONS    // a fight takes the big ring for itself
     val title = when (main?.place) {
@@ -108,6 +109,7 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
                 BigButton(Icons.Filled.Healing, Place.HEALING, status.healing, onGoTo, Modifier.weight(1f))
             }
             WhatsNew(viewModel.patchNotes)
+            TestModeButton(isFast, viewModel::setFast, viewModel::finishWaiting)
         }
     }
 }

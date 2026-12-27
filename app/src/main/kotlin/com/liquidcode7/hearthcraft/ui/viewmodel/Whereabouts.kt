@@ -20,9 +20,11 @@ data class Whereabouts(val at: MapPoint, val placeName: String?, val nextName: S
 
 fun dayRoute(land: Land, outing: GatheringSession): DayRoute {
     val saved = stopsOf(outing)
+    // Test mode makes the whole day shorter, so each stop gets its share of the time they're really out.
+    val plannedMs = saved.sumOf { it.minutes } * 60_000L
     val stops = saved.map { stop ->
         // A day saved by an older version has no minutes, and every stop took the same time then.
-        val lengthMs = if (stop.minutes > 0) stop.minutes * 60_000L else outing.durationMs / saved.size
+        val lengthMs = if (stop.minutes > 0) stop.minutes * 60_000L * outing.durationMs / plannedMs else outing.durationMs / saved.size
         val place = land.places.find { it.id == stop.placeId }
         if (place != null) RouteStop(place.name, MapPoint(place.x, place.y), lengthMs)
         else land.directions.first { it.id == stop.placeId }.let { RouteStop(it.name, MapPoint(it.x, it.y), lengthMs) }

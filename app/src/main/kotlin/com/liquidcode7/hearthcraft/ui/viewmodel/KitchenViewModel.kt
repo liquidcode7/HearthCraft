@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.repository.TestMode
 import com.liquidcode7.hearthcraft.data.model.xpFrom
 import com.liquidcode7.hearthcraft.data.model.dishXp
 import com.liquidcode7.hearthcraft.data.repository.PipeWeedRepository
@@ -58,7 +59,8 @@ class KitchenViewModel @Inject constructor(
     private val sessions: SessionRepository,
     private val player: PlayerRepository,
     private val pipeWeed: PipeWeedRepository,
-    private val transactions: Transactions
+    private val transactions: Transactions,
+    private val testMode: TestMode
 ) : ViewModel() {
 
     val rules: Cooking = gameData.cooking
@@ -138,7 +140,7 @@ class KitchenViewModel @Inject constructor(
         val xp = state.dishXp[dish.id] ?: 0
         // Settled now, not when the pot is done, so restarting the app can't roll it again.
         val grade = cookPot(rules, skill(rules, xp, withCare, state.hasKitchen))
-        val durationMs = cookMinutes(rules, withCare, xp, allXp = state.dishXp.values.sum()) * 60_000L
+        val durationMs = testMode.timer(cookMinutes(rules, withCare, xp, allXp = state.dishXp.values.sum()) * 60_000L)
 
         inventory.takeLines(lines)
         val fromPipe = if (pipe != null && withCare && pipeWeed.smoke(pipe.jarId, 1)) pipe.age.extraXp else 0
