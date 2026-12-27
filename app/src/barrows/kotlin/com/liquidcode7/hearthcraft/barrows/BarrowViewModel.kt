@@ -38,8 +38,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-/** A tenth of all the Keeper's mana. That's the best the new pipe-weed gives, once it's aged. */
-private const val PIPE_WEED_MANA = 0.1f
 private const val PLAN_SETTLES_MS = 250L    // so tapping through the meals doesn't work out the chance of each one
 
 data class Fought(val result: EncounterResult, val ticks: EncounterTicks, val startedAtMs: Long, val lengthMs: Long) {
@@ -62,18 +60,18 @@ class BarrowViewModel(app: Application) : AndroidViewModel(app) {
     val barrows: List<Encounter> = Json.decodeFromString(app.assets.open("data/barrows.json").bufferedReader().use { it.readText() })
     val meals: List<Meal> = mealsFrom(gameData.recipes)
 
-    private val _state = MutableStateFlow(BarrowState())
+    private val _state = MutableStateFlow(BarrowState(Setup(pack = meals.associateWith { MOST_OF_EACH_MEAL })))
     val state: StateFlow<BarrowState> = _state.asStateFlow()
 
     /** How the next barrow looks. Null while it's being worked out. */
     val chance: StateFlow<Chance?> = _state
-        .map { if (it.trip == null || it.fought != null) null else barrows[it.trip.barrow] to party(it.setup, it.trip) }
+        .map { if (it.trip == null || it.fought != null) null else Triple(barrows[it.trip.barrow], party(it.setup, it.trip), it.trip.inspiration) }
         .distinctUntilChanged()
         .transformLatest { query ->
             emit(null)
             if (query == null) return@transformLatest
             delay(PLAN_SETTLES_MS)
-            emit(gameData.oddsGuide.chance(winChance(query.first.stages.first(), query.second)))
+            emit(gameData.oddsGuide.chance(winChance(query.first.stages.first(), query.second, inspirationTimes = query.third)))
         }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -92,14 +90,13 @@ class BarrowViewModel(app: Application) : AndroidViewModel(app) {
     fun inspirationName(id: String): String = inspirationName(gameData.inspirations, id, _state.value.setup.fighterBuild)
 
     private fun party(setup: Setup, trip: Trip): List<MemberInput> = company(setup).filter { it.id in trip.going }.map { member ->
-        val isKeeper = member.role.lowercase() == "keeper"
         memberInput(
             member, gameData.growthCurves, setup.level, trip.mealOf(member.id)?.plate(setup.grade), enemyCategory = barrows[trip.barrow].enemyCategory
         ).copy(
             otherStance = member.id in trip.otherWay,
             startHealth = trip.conditionOf(member.id).health,
-            startMana = if (isKeeper) trip.mana else 1f,
-            manaBack = if (isKeeper && setup.hasPipeWeed) PIPE_WEED_MANA else 0f
+            startMana = trip.mana,
+            recoveryBuffMult = trip.healing
         )
     }
 
@@ -111,10 +108,9 @@ class BarrowViewModel(app: Application) : AndroidViewModel(app) {
     fun setOut() {
         val setup = _state.value.setup
         val ids = company(setup).map { it.id }
-        _state.value = BarrowState(setup, Trip(
-            conditions = ids.associateWith { Condition() }, giving = lastMeals.filterKeys { it in ids }, otherWay = lastStances,
-            poultices = setup.poultices, spares = setup.spares
-        ))
+        val packed = Trip(ids.associateWith { Condition() }, otherWay = lastStances, poultices = setup.poultices, pack = setup.pack)
+        // Only what's in the pack this time.
+        _state.value = BarrowState(setup, lastMeals.filterKeys { it in ids }.entries.fold(packed) { trip, (id, meal) -> trip.give(id, meal) })
     }
 
     fun change(trip: Trip) {
@@ -131,7 +127,7 @@ class BarrowViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val stage = barrows[trip.barrow].stages.first()
             val fought = withContext(Dispatchers.Default) {
-                val result = EncounterEngine.resolve(stage, party(now.setup, trip))
+                val result = EncounterEngine.resolve(stage, party(now.setup, trip), inspirationTimes = trip.inspiration)
                 val watched = withLastLook(result.snapshots)
                 Fought(result, EncounterTicks(
                     bandId = "", ticksJson = Json.encodeToString(watched), totalTicks = watched.size, bossMaxResolve = stage.resolve.toFloat(),

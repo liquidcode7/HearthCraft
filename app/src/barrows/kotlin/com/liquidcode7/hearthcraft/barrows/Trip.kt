@@ -9,7 +9,7 @@ import com.liquidcode7.hearthcraft.engine.atTheFire
 import com.liquidcode7.hearthcraft.engine.manaAtTheFire
 
 const val MOST_POULTICES = 3
-const val MOST_SPARES = 4
+const val MOST_OF_EACH_MEAL = 3
 
 /** What someone can eat. An athelas meal raises nothing, and lets them hurt the dead. */
 data class Meal(val name: String, val recipe: Recipe, val hasAthelas: Boolean = false) {
@@ -22,19 +22,25 @@ fun mealsFrom(recipes: List<Recipe>): List<Meal> {
     return dishes.map { Meal(it.name, it) } + Meal("Athelas meal", dishes.first(), hasAthelas = true)
 }
 
+/** One pipe at each fire, for the next barrow. Tested so that none of the three is always the best. */
+enum class Leaf { MANA, HEALING, INSPIRATION }
+
+private const val LEAF_RESTORES = 0.5f          // of the mana the Keeper is still missing
+private const val LEAF_HEALS = 1.2f             // times as much, for the same mana
+private const val LEAF_INSPIRES = 2f            // times likelier
+
 /** What the tester picks before setting out. */
 data class Setup(
     val level: Int = 8,
     val grade: Grade = Grade.FINE,
     val fighterBuild: String = "ranged",
-    val hasPipeWeed: Boolean = true,
     val poultices: Int = MOST_POULTICES,
-    val spares: List<Meal> = emptyList()
+    val pack: Map<Meal, Int> = emptyMap()
 )
 
 /**
- * The company before a barrow. Changes made at a fire wait in [giving] and [mending] until they go in, so they can be taken back.
- * [barrow] counts from 0. Before the first one, the meals are a free choice.
+ * The company before a barrow. Changes wait in [giving], [mending] and [leaf] until they go in, so they can be taken back.
+ * [barrow] counts from 0. Every meal comes out of the [pack], the first ones too.
  */
 data class Trip(
     val conditions: Map<String, Condition>,
@@ -43,23 +49,31 @@ data class Trip(
     val giving: Map<String, Meal> = emptyMap(),
     val mending: Set<String> = emptySet(),
     val otherWay: Set<String> = emptySet(),     // whoever is fighting in their other stance
-    val mana: Float = 1f,
+    val leaf: Leaf? = null,
+    val manaBeforePipe: Float = 1f,
     val poultices: Int = 0,
-    val spares: List<Meal> = emptyList()
+    val pack: Map<Meal, Int> = emptyMap()
 ) {
-    private val isSettingOut get() = barrow == 0
-
     fun mealOf(id: String): Meal? = giving[id] ?: eaten[id]
     fun conditionOf(id: String): Condition = if (id in mending) Condition() else conditions.getValue(id)
     val going: List<String> get() = conditions.keys.filter { !conditionOf(it).isOut }
     val poulticesLeft: Int get() = poultices - mending.size
-    val sparesLeft: List<Meal> get() = if (isSettingOut) spares else giving.values.fold(spares) { left, meal -> left - meal }
+    val packLeft: Map<Meal, Int> get() = pack.mapValues { (meal, count) -> count - giving.values.count { it == meal } }
+
+    /** The Keeper's mana if this was what they smoked. */
+    fun manaWith(leaf: Leaf?): Float = if (leaf == Leaf.MANA) manaBeforePipe + (1f - manaBeforePipe) * LEAF_RESTORES else manaBeforePipe
+    val mana: Float get() = manaWith(leaf)
+    val healing: Float get() = if (leaf == Leaf.HEALING) LEAF_HEALS else 1f
+    val inspiration: Float get() = if (leaf == Leaf.INSPIRATION) LEAF_INSPIRES else 1f
 
     /** Null puts back what they had. */
-    fun give(id: String, meal: Meal?): Trip = when {
-        meal == null -> copy(giving = giving - id)
-        isSettingOut -> copy(giving = giving + (id to meal))
-        else -> copy(giving = giving - id).let { if (meal in it.sparesLeft) it.copy(giving = it.giving + (id to meal)) else this }
+    fun give(id: String, meal: Meal?): Trip {
+        val without = copy(giving = giving - id)
+        return when {
+            meal == null -> without
+            (without.packLeft[meal] ?: 0) > 0 -> without.copy(giving = without.giving + (id to meal))
+            else -> this
+        }
     }
 
     fun mend(id: String): Trip = when {
@@ -70,6 +84,9 @@ data class Trip(
 
     fun changeStance(id: String): Trip = copy(otherWay = if (id in otherWay) otherWay - id else otherWay + id)
 
+    /** Picking the same one again puts the pipe away. */
+    fun smoke(picked: Leaf): Trip = copy(leaf = picked.takeIf { it != leaf })
+
     /** After a win and a rest at the fire. */
     fun after(fight: EncounterResult): Trip = copy(
         conditions = atTheFire(conditions.mapValues { conditionOf(it.key) }, fight),
@@ -77,8 +94,9 @@ data class Trip(
         eaten = eaten + giving,
         giving = emptyMap(),
         mending = emptySet(),
-        mana = manaAtTheFire(fight.manaLeft),
+        leaf = null,
+        manaBeforePipe = manaAtTheFire(fight.manaLeft),
         poultices = poulticesLeft,
-        spares = sparesLeft
+        pack = packLeft
     )
 }

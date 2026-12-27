@@ -41,8 +41,8 @@ internal fun BarrowScreen(barrows: BarrowViewModel, onDarkHour: (Boolean) -> Uni
         trip == null -> SetupScreen(state.setup, barrows.meals, barrows::change, barrows::setOut)
         fought == null -> {
             val chance by barrows.chance.collectAsState()
-            // Each fire opens at the top, with nobody's meals open.
-            key(trip.barrow) { CampScreen(state, trip, barrows.barrows[trip.barrow], members, barrows.meals, chance, barrows::change, barrows::goIn, barrows::goHome) }
+            // Each fire opens at its first step.
+            key(trip.barrow) { CampScreen(state, trip, barrows.barrows, members, chance, barrows::change, barrows::goIn, barrows::goHome) }
         }
         state.isWatching -> {
             LaunchedEffect(fought.startedAtMs) {
@@ -76,28 +76,30 @@ internal fun Page(buttons: @Composable () -> Unit, content: @Composable () -> Un
 private fun SetupScreen(setup: Setup, meals: List<Meal>, onChange: (Setup) -> Unit, onSetOut: () -> Unit) {
     Page(buttons = { Button(onClick = onSetOut, modifier = Modifier.fillMaxWidth()) { Text("Set out") } }) {
         Text("The Barrow-downs", style = MaterialTheme.typography.headlineMedium)
-        Text("A test. Three barrows in a row, with a fire between them. Pick anything you like here, then choose meals on the next screen.", style = MaterialTheme.typography.bodyMedium)
+        Text("Three barrows in a row, with a fire between them. This is a test, so everything is free.", style = MaterialTheme.typography.bodyMedium)
         Choice("Company level", LEVELS.toList(), setup.level, { "$it" }) { onChange(setup.copy(level = it)) }
         Choice("How good the food is", Grade.entries.drop(1), setup.grade, { it.displayName }) { onChange(setup.copy(grade = it)) }
         Choice("Fighter", listOf("ranged", "melee"), setup.fighterBuild, { if (it == "ranged") "Mira, with a bow" else "Melee" }) { onChange(setup.copy(fighterBuild = it)) }
-        Choice("Cael smokes the new pipe-weed", listOf(true, false), setup.hasPipeWeed, { if (it) "Yes" else "No" }) { onChange(setup.copy(hasPipeWeed = it)) }
-        Text("It gives him some mana back in each fight, once he's below half.", style = MaterialTheme.typography.bodySmall, color = Sage)
-        Choice("Poultices to pack", (0..MOST_POULTICES).toList(), setup.poultices, { "$it" }) { onChange(setup.copy(poultices = it)) }
-        Text("Each one heals one person completely at a fire.", style = MaterialTheme.typography.bodySmall, color = Sage)
 
-        Text("Spare meals to pack: ${setup.spares.size} of $MOST_SPARES", style = MaterialTheme.typography.titleSmall)
-        Text("At a fire, a new meal replaces the one they had.", style = MaterialTheme.typography.bodySmall, color = Sage)
+        Text("The pack", style = MaterialTheme.typography.headlineSmall)
+        Text("It has to last the whole trip. Take up to $MOST_OF_EACH_MEAL of each meal. One is used up when someone eats it, and the rest come home.", style = MaterialTheme.typography.bodyMedium)
         meals.forEach { meal ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(meal.name, style = MaterialTheme.typography.labelLarge)
-                    Text(effectOf(meal, setup.grade), style = MaterialTheme.typography.bodySmall, color = Sage)
-                }
-                OutlinedButton(onClick = { onChange(setup.copy(spares = setup.spares - meal)) }, enabled = meal in setup.spares) { Text("−") }
-                Text("${setup.spares.count { it == meal }}", style = MaterialTheme.typography.titleMedium)
-                OutlinedButton(onClick = { onChange(setup.copy(spares = setup.spares + meal)) }, enabled = setup.spares.size < MOST_SPARES) { Text("+") }
-            }
+            Count(meal.name, effectOf(meal, setup.grade), setup.pack[meal] ?: 0, MOST_OF_EACH_MEAL) { onChange(setup.copy(pack = setup.pack + (meal to it))) }
         }
+        Count("Poultice", "Heals one person completely, at a fire", setup.poultices, MOST_POULTICES) { onChange(setup.copy(poultices = it)) }
+    }
+}
+
+@Composable
+private fun Count(name: String, effect: String, count: Int, most: Int, onChange: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(name, style = MaterialTheme.typography.labelLarge)
+            Text(effect, style = MaterialTheme.typography.bodySmall, color = Sage)
+        }
+        OutlinedButton(onClick = { onChange(count - 1) }, enabled = count > 0) { Text("−") }
+        Text("$count", style = MaterialTheme.typography.titleMedium)
+        OutlinedButton(onClick = { onChange(count + 1) }, enabled = count < most) { Text("+") }
     }
 }
 

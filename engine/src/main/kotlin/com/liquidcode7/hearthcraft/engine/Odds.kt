@@ -8,8 +8,8 @@ private const val SEARCH_FIGHTS = 40    // enough to tell a good meal from a bad
 private const val SEARCH_ROUNDS = 3     // it nearly always settles in two
 
 /** The chance of winning, 0 to 1. Fights it over and over with the same runs of luck, so a better plan is never let down by a worse roll. */
-fun winChance(stage: Stage, party: List<MemberInput>, fights: Int = ODDS_FIGHTS, newStrength: Boolean = false): Float =
-    if (party.isEmpty()) 0f else results(stage, party, fights, newStrength).count { it.outcome == Outcome.VICTORY }.toFloat() / fights
+fun winChance(stage: Stage, party: List<MemberInput>, fights: Int = ODDS_FIGHTS, newStrength: Boolean = false, inspirationTimes: Float = 1f): Float =
+    if (party.isEmpty()) 0f else results(stage, party, fights, newStrength, inspirationTimes).count { it.outcome == Outcome.VICTORY }.toFloat() / fights
 
 /**
  * The best win rate this band could get. [choices] has a list for each person: them after each
@@ -40,8 +40,8 @@ fun bestWinChance(stage: Stage, choices: List<List<MemberInput>>, newStrength: B
     return setOf(improved(allTheSame), improved(allForDamage)).maxOf { winChance(stage, it, newStrength = newStrength) }
 }
 
-private fun results(stage: Stage, party: List<MemberInput>, fights: Int, newStrength: Boolean = false) =
-    (0 until fights).asSequence().map { EncounterEngine.resolve(stage, party, seed = it.toLong(), recordTicks = false, newStrength = newStrength) }
+private fun results(stage: Stage, party: List<MemberInput>, fights: Int, newStrength: Boolean = false, inspirationTimes: Float = 1f) =
+    (0 until fights).asSequence().map { EncounterEngine.resolve(stage, party, seed = it.toLong(), recordTicks = false, newStrength = newStrength, inspirationTimes = inspirationTimes) }
 
 /** Wins first. When nothing wins, how close it came, so the search knows which way is better. */
 private fun howWell(stage: Stage, party: List<MemberInput>): Float = results(stage, party, SEARCH_FIGHTS).map {

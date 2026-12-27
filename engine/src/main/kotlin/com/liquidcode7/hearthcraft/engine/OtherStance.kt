@@ -15,7 +15,3 @@ internal object OtherStance {
     const val FIGHTER_HITS = 1.2f
     const val FIGHTER_HEALTH = 0.5f
 }
-
-// The pipe-weed that brings back the Keeper's mana
-internal const val MANA_BACK_BELOW = 0.5f    // it starts once he has less than this
-internal const val MANA_BACK_SECONDS = 90    // 30 as the player watches it

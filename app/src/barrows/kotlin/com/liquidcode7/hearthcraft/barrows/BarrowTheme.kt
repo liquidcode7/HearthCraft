@@ -42,7 +42,7 @@ private val Ember = Color(0xFFE2813C)
 
 private val BarrowColors = DoorColors.copy(
     primary = Ice, onPrimary = Color(0xFF0B161D), background = GROUND[0], surface = GROUND[0],
-    surfaceVariant = Stone, onSurfaceVariant = Mist, secondary = Mist, outline = StoneEdge, outlineVariant = StoneEdge
+    surfaceContainerHigh = GROUND[0], surfaceVariant = Stone, onSurfaceVariant = Mist, secondary = Mist, outline = StoneEdge, outlineVariant = StoneEdge
 )
 
 private const val FOG_DRIFTS_MS = 40_000

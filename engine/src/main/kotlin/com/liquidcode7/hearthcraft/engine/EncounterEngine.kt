@@ -78,7 +78,6 @@ data class MemberInput(
     val otherStance: Boolean = false,   // fighting their other way
     val startHealth: Float = 1f,        // share of full health they go in with. Less than 1 after an earlier fight on the same trip
     val startMana: Float = 1f,          // the same for the Keeper's mana
-    val manaBack: Float = 0f,           // share of his full mana that pipe-weed brings back, once he's below half
     val relicBonus: Float = 1f          // how many times harder a relic makes their weapon hit this enemy, or the Keeper's light
 )
 
@@ -123,7 +122,8 @@ object EncounterEngine {
         seed: Long = System.nanoTime(),
         grievousWoundSpecs: List<GrievousWoundSpec> = emptyList(),
         recordTicks: Boolean = true,
-        newStrength: Boolean = false     // moved by beauty, so every inspiration is likelier (BEAUTY_CHANCE)
+        newStrength: Boolean = false,    // moved by beauty, so every inspiration is likelier (BEAUTY_CHANCE)
+        inspirationTimes: Float = 1f     // and a leaf smoked at the fire makes them this many times likelier
     ): EncounterResult {
         val rng = Random(seed)
         val physMit = stage.physMitPct / 100f
@@ -241,7 +241,6 @@ object EncounterEngine {
             LIGHT_PER_VITALITY * (it.unfedVitality + LIGHT_FROM_FOOD * (it.vitality - it.unfedVitality))
         } ?: 0f
         var light = lightAtStart * (keeper?.input?.startMana ?: 1f)
-        var manaBackLeft = -1       // seconds of it still to come. Below 0 = hasn't started
 
         fun needsHealing(m: MS): Boolean = m.hp < (if (keeper != null && keeper.input.otherStance) OtherStance.KEEPER_HEALS_BELOW else HURT_ENOUGH) * m.maxHp
 
@@ -405,7 +404,7 @@ object EncounterEngine {
             if (keeper == null || !isUp(keeper) || during(Inspiration.LAURELIN)) return
             lightningRolled = true
             val likelier = if (keeper.input.otherStance) OtherStance.KEEPER_LIGHTNING else 1f
-            if (rng.nextFloat() >= inspirationChance(standing().map { it.input.grade }) * likelier + inspiredBy) return
+            if (rng.nextFloat() >= inspirationChance(standing().map { it.input.grade }) * likelier * inspirationTimes + inspiredBy) return
             inspired.add(Inspiration.LIGHTNING)
             secondsLeft[Inspiration.LIGHTNING.ordinal] = Inspiration.LIGHTNING.seconds
         }
@@ -423,7 +422,7 @@ object EncounterEngine {
             stuckBefore = stuck
             darkHours++
             darkHourShown = DARK_HOUR_SHOWN
-            rollFor(inspirationChance(standing().map { it.input.grade }))
+            rollFor(inspirationChance(standing().map { it.input.grade }) * inspirationTimes)
         }
 
         // Builds a TickSnapshot from current mutable state — used at every snapshot site
@@ -604,15 +603,6 @@ object EncounterEngine {
             if (stage.sleepAtSec > 0 && t >= stage.sleepAtSec && (t == stage.sleepAtSec || stage.sleepEverySec > 0 && (t - stage.sleepAtSec) % stage.sleepEverySec == 0)) {
                 val chosen = standing().randomOrNull(rng)
                 chosen?.asleepUntil = t + stage.sleepSec
-            }
-
-            // ── Pipe-weed that brings mana back ───────────────────────────────
-            if (keeper != null && keeper.input.manaBack > 0f) {
-                if (manaBackLeft < 0 && light < lightAtStart * MANA_BACK_BELOW) manaBackLeft = MANA_BACK_SECONDS
-                if (manaBackLeft > 0) {
-                    manaBackLeft--
-                    light = min(lightAtStart, max(0f, light) + lightAtStart * keeper.input.manaBack / MANA_BACK_SECONDS)
-                }
             }
 
             // ── Keeper rescue ─────────────────────────────────────────────────
