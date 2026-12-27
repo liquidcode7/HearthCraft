@@ -121,11 +121,16 @@ internal fun BattleView(
         val fighting = members.filter { it.memberId in snapshot.memberHp }    // anyone wounded stayed home
         fighting.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                pair.forEach { HealthTile(it, snapshot, maxHealth[it.memberId] ?: 1f, isCold = it.memberId in coldIds, Modifier.weight(1f)) }
+                pair.forEach { HealthTile(
+                    it, snapshot, maxHealth[it.memberId] ?: 1f, isCold = it.memberId in coldIds,
+                    strength = if (it.role.lowercase() == "keeper") snapshot.light else null, Modifier.weight(1f)
+                ) }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
-        fighting.find { it.role.lowercase() == "keeper" }?.let { KeeperLight(it.name, snapshot.light) }
+        fighting.find { it.role.lowercase() == "keeper" }?.takeIf { snapshot.light <= 0f }?.let {
+            Text("${it.name} is too weary to heal. He can only fight now.", style = MaterialTheme.typography.bodyMedium, color = Danger)
+        }
         members.find { it.role.lowercase() == "captain" }?.takeIf { snapshot.memberHp[it.memberId] == 0f }?.let {
             Text("${it.name} is down, and the others are losing heart.", style = MaterialTheme.typography.bodyMedium, color = Danger)
         }
@@ -160,6 +165,7 @@ internal fun numbersById(saved: String): Map<String, Float> = saved.split(",").m
 internal fun bestBursts(snapshots: List<TickSnapshot>): List<Float> =
     snapshots.indices.map { tick -> perSecond(snapshots, tick) { it.cumDamage.values.sum() } }.runningReduce(::maxOf)
 
+private val STRENGTH_BAR = 8.dp
 private val MOMENT_HEIGHT = 62.dp    // tall enough for the little characters
 
 /** What just happened, in big letters. It keeps its room when nothing has, so the bars below don't jump. */
@@ -190,9 +196,9 @@ private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String, 
     }
 }
 
-/** A person's whole tile is their health bar. */
+/** A person's whole tile is their health bar. [strength] is how much healing the Keeper has left to give, and null for everyone else. */
 @Composable
-private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxHealth: Float, isCold: Boolean, modifier: Modifier) {
+private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxHealth: Float, isCold: Boolean, strength: Float?, modifier: Modifier) {
     val health = snapshot.memberHp[member.memberId] ?: 0f
     val isDown = health <= 0f
     val fraction by animateFloatAsState((health / maxHealth).coerceIn(0f, 1f), label = "health")
@@ -217,22 +223,13 @@ private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxH
                 )
                 Text("${health.toInt()} / ${maxHealth.toInt()}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.alignByBaseline())
             }
-            Text(state, style = MaterialTheme.typography.labelSmall, color = if (isDown) Danger else Milk, maxLines = 1)
+            Row(modifier = Modifier.padding(bottom = if (strength == null) 0.dp else STRENGTH_BAR)) {
+                Text(state, style = MaterialTheme.typography.labelSmall, color = if (isDown) Danger else Milk, maxLines = 1, modifier = Modifier.weight(1f))
+                if (strength != null) Text("Strength ${(strength * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = KeeperLightColor, maxLines = 1)
+            }
         }
-    }
-}
-
-/** How much healing the Keeper has left to give. The player reads it as weariness; the engine calls it light. */
-@Composable
-private fun KeeperLight(name: String, left: Float) {
-    if (left <= 0f) {
-        Text("$name is too weary to heal. He can only fight now.", style = MaterialTheme.typography.bodyMedium, color = Danger)
-        return
-    }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("$name's strength", style = MaterialTheme.typography.bodySmall)
-        Bar(left, KeeperLightColor, Modifier.weight(1f), height = 8.dp)
-        Text("${(left * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
+        // The player reads this as weariness. The engine calls it light.
+        if (strength != null) Bar(strength, KeeperLightColor, Modifier.align(Alignment.BottomCenter).fillMaxWidth(), height = STRENGTH_BAR)
     }
 }
 
