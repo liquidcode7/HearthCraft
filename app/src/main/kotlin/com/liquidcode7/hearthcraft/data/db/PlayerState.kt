@@ -55,7 +55,7 @@ data class PlayerState(
     @ColumnInfo(defaultValue = "0")
     val aleRounds: Int = 0,             // rounds left to share after a win
     @ColumnInfo(defaultValue = "")
-    val practiceLearned: String = "",   // "buttered_trout:120" for the XP they have with each dish, separated by commas
+    val practiceLearned: String = "",   // "buttered_trout:120" for the cooking XP each dish has given them, separated by commas. All of it together sets their level
     @ColumnInfo(defaultValue = "")
     val lessonsLeft: String = "",       // not used any more. XP has no daily limit
     @ColumnInfo(defaultValue = "0")

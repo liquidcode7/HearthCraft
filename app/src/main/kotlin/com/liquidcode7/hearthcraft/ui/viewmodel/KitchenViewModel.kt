@@ -4,7 +4,10 @@ import com.liquidcode7.hearthcraft.data.model.servingsFrom
 import com.liquidcode7.hearthcraft.worker.Promised
 import com.liquidcode7.hearthcraft.data.repository.TestMode
 import com.liquidcode7.hearthcraft.data.model.xpFrom
-import com.liquidcode7.hearthcraft.data.model.dishXp
+import com.liquidcode7.hearthcraft.data.model.LevelProgress
+import com.liquidcode7.hearthcraft.data.model.cookingLevel
+import com.liquidcode7.hearthcraft.data.model.cookingXp
+import com.liquidcode7.hearthcraft.data.model.isTopLevel
 import com.liquidcode7.hearthcraft.data.repository.PipeWeedRepository
 import com.liquidcode7.hearthcraft.data.model.pipesFor
 import com.liquidcode7.hearthcraft.data.model.Smoker
@@ -88,8 +91,10 @@ class KitchenViewModel @Inject constructor(
     val book: StateFlow<List<BookEntry>> = combine(
         inventory.observeIngredients(), player.observeDiscoveredIds(), player.observe(), inventory.observePreparedFood()
     ) { pantry, known, state, cooked ->
-        kitchenBook(gameData.recipes, known, pantry, state?.dishXp.orEmpty(), rules, cooked)
+        kitchenBook(gameData.recipes, known, pantry, state?.cookingXp ?: 0, rules, cooked)
     }.keep(emptyList())
+
+    val level: StateFlow<LevelProgress> = player.observe().map { cookingLevel(rules, it?.cookingXp ?: 0) }.keep(cookingLevel(rules, xp = 0))
 
     /** The open dish, or null while the book is showing. */
     val pot: StateFlow<PotState?> = combine(choice, book, player.observe()) { picked, entries, state ->
@@ -103,9 +108,9 @@ class KitchenViewModel @Inject constructor(
 
     fun choosePipe(jarId: Int?) { choice.value = choice.value.copy(jarId = jarId) }
 
-    /** What the cook could smoke with the open dish. Only with care, and not once it's mastered, when there's no more XP to get. */
+    /** What the cook could smoke with the open dish. Only with care, and not at the top level, when there's no more XP to get. */
     val pipes: StateFlow<List<Pipe>> = combine(pot, pipeWeed.observeJars(), ticking(A_MINUTE_MS)) { open, jars, now ->
-        if (open == null || !open.withCare || open.entry.isMastered) emptyList() else gameData.pipeWeed.pipesFor(Smoker.COOK, jars, now)
+        if (open == null || !open.withCare || open.entry.isTopLevel) emptyList() else gameData.pipeWeed.pipesFor(Smoker.COOK, jars, now)
     }.keep(emptyList())
 
     val pickedPipe: StateFlow<Pipe?> = combine(pipes, choice) { offered, picked -> offered.find { it.jarId == picked.jarId } }.keep(null)
@@ -139,15 +144,16 @@ class KitchenViewModel @Inject constructor(
         val slot = fires.firstOrNull { sessions.activeCookingSlot(it) == null } ?: return
         val lines = potLines(dish.ingredients, inventory.allIngredients())
         if (!lines.all { it.isEnough }) return
-        val xp = state.dishXp[dish.id] ?: 0
+        val xp = state.cookingXp
         // Settled now, not when the pot is done, so restarting the app can't roll it again.
         val grade = cookPot(rules, skill(rules, xp, withCare, state.hasKitchen))
-        val durationMs = testMode.timer(cookMinutes(rules, withCare, xp, allXp = state.dishXp.values.sum()) * 60_000L)
+        val durationMs = testMode.timer(cookMinutes(rules, withCare, xp) * 60_000L)
 
         inventory.takeLines(lines)
         val fromPipe = if (pipe != null && withCare && pipeWeed.smoke(pipe.jarId, 1)) pipe.age.extraXp else 0
+        val learned = if (isTopLevel(rules, xp)) 0 else xpFrom(rules, grade, withCare) + fromPipe
         val request = CookingWorker.buildRequest(
-            dish.id, durationMs, slot, Promised(grade, xpFrom(rules, grade, withCare) + fromPipe, servingsFrom(rules, withCare))
+            dish.id, durationMs, slot, Promised(grade, learned, servingsFrom(rules, withCare))
         )
         sessions.startCookingInSlot(
             CookingSession(

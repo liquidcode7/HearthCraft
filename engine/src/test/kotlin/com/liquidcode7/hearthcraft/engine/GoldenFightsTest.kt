@@ -14,6 +14,7 @@ import java.security.MessageDigest
 
 private const val VETERAN_LEVEL = 15   // high enough that fights at rec level 1 to 9 play out differently
 private const val STRONG_DRAUGHT = 65f // the better of the two potency draughts on the Missions screen
+private val POINTS = listOf(6, 8, 10, 13, 16)   // what Bree-land's food added when these were recorded
 private const val REST_BONUS = 1.2f    // a typical healing boost after the Houses of Healing
 
 /**
@@ -36,14 +37,14 @@ class GoldenFightsTest {
 
     private fun damagePlate(role: String, build: String) = Plate(
         boosts = listOf(when (role) { "warden" -> "mig"; "fighter" -> if (build == "melee") "mig" else "agi"; else -> "wil" }),
-        statCap = 7f, grade = Grade.FINE
+        points = POINTS, grade = Grade.FINE
     )
 
     private val plans = listOf(
         Plan("hungry", 0f, 1f) { _, _ -> null },
         Plan("damage", 0f, 1f, ::damagePlate),
         Plan("damage+draught+rested", STRONG_DRAUGHT, REST_BONUS, ::damagePlate),
-        Plan("vitality", STRONG_DRAUGHT, 1f) { _, _ -> Plate(listOf("vit"), 7f, Grade.PRISTINE) }
+        Plan("vitality", STRONG_DRAUGHT, 1f) { _, _ -> Plate(listOf("vit"), POINTS, Grade.PRISTINE) }
     )
 
     // No fight has wound types that need a roll, so give them some to cover that code too.

@@ -1,33 +1,39 @@
 package com.liquidcode7.hearthcraft
 
+import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.db.practiceFromBatches
 import com.liquidcode7.hearthcraft.data.db.xpFromPractice
 import com.liquidcode7.hearthcraft.data.model.Cooking
 import com.liquidcode7.hearthcraft.data.model.countsFrom
-import com.liquidcode7.hearthcraft.data.model.isMastered
-import com.liquidcode7.hearthcraft.data.model.practiceFrom
+import com.liquidcode7.hearthcraft.data.model.cookingLevel
+import com.liquidcode7.hearthcraft.data.model.cookingXp
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Saves from before XP. Nobody loses any practice, and nobody gains any. */
+/** Older saves. Nobody loses any XP. */
 class XpUpgradeTest {
     private val rules: Cooking = Json.decodeFromString(
         javaClass.classLoader!!.getResourceAsStream("data/cooking.json")!!.bufferedReader().readText()
     )
 
+    private fun levelFrom(practiceLearned: String) = cookingLevel(rules, PlayerState(practiceLearned = practiceLearned).cookingXp).level
+
     @Test
-    fun `every dish stays exactly as far along as it was`() {
-        for (practice in 0..80) assertEquals("at $practice", practice * rules.mostPractice / 80, practiceFrom(rules, xpFromPractice(practice)))
-        assertTrue(isMastered(rules, xpFromPractice(80)))
+    fun `the XP from every dish is added up to set the cooking level`() {
+        assertEquals(720, PlayerState(practiceLearned = "trout:120,roast:600").cookingXp)
+        assertEquals(1, levelFrom(""))
+        assertTrue(levelFrom("trout:120,roast:600") > levelFrom("trout:120"))
     }
 
     @Test
+    fun `someone who had mastered every dish is at the top`() =
+        assertEquals(rules.topLevel, levelFrom("trout:1500,roast:1500,supper:1500,boar:1500"))
+
+    @Test
     fun `a save from before the daily lessons goes all the way through`() {
-        val xp = countsFrom(xpFromPractice(practiceFromBatches("trout:10,roast:40")))
-        assertEquals(15, practiceFrom(rules, xp.getValue("trout")))
-        assertTrue(isMastered(rules, xp.getValue("roast")))
+        assertEquals(mapOf("trout" to 375, "roast" to 1500), countsFrom(xpFromPractice(practiceFromBatches("trout:10,roast:40"))))
         assertEquals("", xpFromPractice(practiceFromBatches("")))
     }
 }

@@ -13,13 +13,13 @@ What it assumes, so don't trust it for exact numbers:
 - One pipe-weed bed always grows Old Toby, and they smoke it as soon as there is any.
 - Every barrel always has ale in it, with their best yeast. It goes to the competition, or is sold, once it's
   as good as it gets. They never go looking for yeast on purpose. Rounds are shared after a win while they last.
-- They cook with care, whichever dish has the least XP, and what the guest wants if they can.
+- They cook with care, whichever dish they have the fewest meals of, and what the guest wants if they can.
 - They take the hardest fight they have an even chance in, with a good plan for the plates but
   not the best one.
 - A win costs everyone the 10 minute rest and a loss the 30 minute one. Some losses cost more.
 
-"Done" is what Wes calls finishing Bree-land: the Wolf-Master is beaten, every dish has all its
-practice, the kitchen is built, and they win against him 3 times in 4.
+"Done" is what Wes calls finishing Bree-land: the Wolf-Master is beaten, the cooking level is
+at its top, the kitchen is built, and they win against him 3 times in 4.
 
 The food, the land, the garden and the cooking rules are read from the game's own files.
 The numbers under THE GAME are copies. If you change one in the game, change it here too.
@@ -55,12 +55,12 @@ WOUND_MINUTES = 30
 REST_AFTER_WIN = 10         # nearly everyone picks up a wound, even in a win
 
 # Chances to win, from Common to Pristine, by level, measured with the simulator on 27 December
-# 2026, after the Keeper began waiting to heal: five plans that beat about 9 in 10 others. `tools/sim.sh grid` ranks
-# the plans. Past the last level, use the last.
+# 2026 with flat food: five plans that beat about 9 in 10 others. `tools/sim.sh grid` ranks the
+# plans. Past the last level, use the last.
 WIN_CHANCE = {
-    "greycloaks_neekerbreekers": {1: (78, 86, 91, 95), 2: (84, 90, 95, 97)},
-    "greycloaks_wolves": {3: (32, 44, 60, 75), 4: (45, 58, 75, 89), 5: (65, 76, 88, 96), 6: (82, 91, 98, 99)},
-    "greycloaks_wolf_master": {7: (34, 45, 49, 57), 8: (43, 49, 62, 70), 9: (55, 63, 71, 81), 10: (69, 76, 83, 88)},
+    "greycloaks_neekerbreekers": {1: (53, 76, 95, 99), 2: (61, 82, 96, 100)},
+    "greycloaks_wolves": {3: (29, 43, 70, 89), 4: (37, 58, 83, 95), 5: (52, 71, 91, 97), 6: (69, 86, 97, 99)},
+    "greycloaks_wolf_master": {7: (25, 40, 57, 71), 8: (36, 54, 67, 80), 9: (50, 63, 78, 88), 10: (65, 74, 86, 94)},
 }
 
 # --- THE PLAYER ---
@@ -110,9 +110,17 @@ def win_chance(fight, company, plates):
     return sum(row[max(q, COMMON) - COMMON] for q in plates) / len(plates) / 100
 
 
-def cook(rng, times, care, kitchen):
+def cooking_level(xp):
+    reached = 1
+    while reached < COOKING["topLevel"] and xp >= round(COOKING["firstLevelXp"] * reached ** COOKING["levelCurve"]):
+        xp -= round(COOKING["firstLevelXp"] * reached ** COOKING["levelCurve"])
+        reached += 1
+    return reached
+
+
+def cook(rng, xp, care, kitchen):
     """The same sums as Cooking.kt."""
-    skill = min(COOKING["mostPractice"], times * COOKING["mostPractice"] // COOKING["xpToMaster"]) + (COOKING["care"] if care else 0) + (COOKING["kitchen"] if kitchen else 0)
+    skill = cooking_level(xp) * COOKING["perLevel"] + (COOKING["care"] if care else 0) + (COOKING["kitchen"] if kitchen else 0)
     roll, quality = rng.randrange(100), COMMON
     for odds in COOKING["odds"]:
         if skill < odds["from"]:
@@ -123,12 +131,11 @@ def cook(rng, times, care, kitchen):
     return quality
 
 
-def cook_minutes(times, care, speedups, all_xp):
-    if care and all_xp < COOKING["firstXp"]:
+def cook_minutes(xp, care, speedups):
+    if care and xp < COOKING["firstXp"]:
         return COOKING["firstCarefulMinutes"]
-    first, mastered = (COOKING["carefulMinutes"], COOKING["carefulMinutesMastered"]) if care else (COOKING["quickMinutes"], COOKING["quickMinutesMastered"])
-    practice = min(COOKING["mostPractice"], times * COOKING["mostPractice"] // COOKING["xpToMaster"])
-    return first - (first - mastered) * practice // COOKING["mostPractice"] if "cooking" in speedups else first
+    first, at_top = (COOKING["carefulMinutes"], COOKING["carefulMinutesAtTop"]) if care else (COOKING["quickMinutes"], COOKING["quickMinutesAtTop"])
+    return first - (first - at_top) * (cooking_level(xp) - 1) // (COOKING["topLevel"] - 1) if "cooking" in speedups else first
 
 
 def stop_minutes(trips, speedups):
@@ -145,7 +152,7 @@ def best_ale(found):
 
 def play(rng, habit, care, speedups, leaf_and_ale=True):
     stock = dict(STARTER)
-    learned, batches = dict.fromkeys(DISHES, 0), 0
+    learned, batches = 0, 0
     meals = {dish: [0] * 5 for dish in DISHES}
     wanted, waiting = rng.choice(list(DISHES)), True
     known, explored, trips = set(LAND["startingPlaces"]), dict.fromkeys((d["id"] for d in LAND["directions"]), 0), dict.fromkeys(PLACES, 0)
@@ -217,10 +224,10 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
         for i, fire in enumerate(fires):
             if fire and fire[2] <= now:
                 meals[fire[0]][fire[1]] += COOKING["carefulServings" if care else "quickServings"]
-                learned[fire[0]] += fire[3]
+                learned += fire[3]
                 batches += 1
-                if learned[fire[0]] >= COOKING["xpToMaster"]:
-                    reached.setdefault("1st mastered", now)
+                if cooking_level(learned) >= 6:
+                    reached.setdefault("cooking 6", now)
                 fires[i] = None
         for i, bed in enumerate(beds):
             if bed and bed[1] <= now:
@@ -284,16 +291,16 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
                 continue
             cooking = [f[0] for f in fires if f]
             for_guest = waiting and wanted in can and wanted not in cooking and not sum(meals[wanted])
-            dish = wanted if for_guest else min(can, key=lambda d: (learned[d] + COOKING["carefulXp"][FINE] * cooking.count(d), rng.random()))
+            dish = wanted if for_guest else min(can, key=lambda d: (sum(meals[d]) + cooking.count(d), rng.random()))
             for item, qty in DISHES[dish].items():
                 stock[item] -= qty
-            quality, teaches = cook(rng, learned[dish], care, kitchen), 0
-            if learned[dish] < COOKING["xpToMaster"]:
+            quality, teaches = cook(rng, learned, care, kitchen), 0
+            if cooking_level(learned) < COOKING["topLevel"]:
                 teaches = COOKING["carefulXp"][quality] if care else COOKING["quickXp"]
                 if pipefuls and care:
                     pipefuls -= 1
                     teaches += [a for a in LEAF["ages"] if now >= jar_filled + a["hours"] * 60][-1]["extraXp"]
-            fires[i] = (dish, quality, now + cook_minutes(learned[dish], care, speedups, sum(learned.values())), teaches)
+            fires[i] = (dish, quality, now + cook_minutes(learned, care, speedups), teaches)
         if not outing:
             outing = go_out(now)
 
@@ -330,11 +337,11 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
             "all places": len(known & set(PLACES)) == len(PLACES),
             "level 7": level(fight_xp) >= 7,
             "level 10": level(fight_xp) >= 10,
-            "all mastered": min(learned.values()) >= COOKING["xpToMaster"],
+            "cooking top": cooking_level(learned) >= COOKING["topLevel"],
         }.items():
             if is_done:
                 reached.setdefault(name, now)
-        if all(name in reached for name in ("boss beaten", "boss reliable", "all mastered", "kitchen")):
+        if all(name in reached for name in ("boss beaten", "boss reliable", "cooking top", "kitchen")):
             reached["DONE"] = now
             break
 
@@ -346,7 +353,7 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
             "raw left": sum(stock.values()), "1st boss %": boss_chance, "superb+ %": superb_by_boss, "pristine %": 100 * eaten[PRISTINE] / max(sum(eaten), 1)}
 
 
-MILESTONES = ("all places", "level 7", "boss beaten", "boss reliable", "level 10", "orchard yeast", "honey yeast", "ale wins", "3 barrels", "kitchen", "1st mastered", "all mastered", "DONE")
+MILESTONES = ("all places", "level 7", "boss beaten", "boss reliable", "level 10", "orchard yeast", "honey yeast", "ale wins", "3 barrels", "kitchen", "cooking 6", "cooking top", "DONE")
 COUNTS = ("looks", "batches", "fights", "gold", "raw left", "1st boss %", "superb+ %", "pristine %")
 ALL_SPEEDUPS = ("cooking", "gathering", "garden")
 

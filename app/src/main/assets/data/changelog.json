@@ -1,4 +1,10 @@
 [
+  { "version": "0.42",
+    "changes": [
+      "One cooking level replaces the XP on each dish. Everything you cook raises it, and it improves every dish. Your old XP is added up to set it, so if you mostly cooked one dish, that dish may come out a little worse and the others better.",
+      "Meals add the same points whoever eats them: 8 for Common, 10 for Fine, 13 for Superb and 16 for Pristine.",
+      "The three fights are adjusted to match. How well you cook matters more than it did."
+    ] },
   { "version": "0.41",
     "changes": [
       "Cooking, days out, fights and rests can't get stuck at 0:00 after the phone loses power. If one did, opening the game finishes it.",

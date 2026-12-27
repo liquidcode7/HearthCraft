@@ -1,55 +1,40 @@
 package com.liquidcode7.hearthcraft.engine
 
+import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.Grade
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-private const val BREE_CAP = 7f
+private val POINTS = listOf(6, 8, 10, 13, 16)
 
 class MemberInputStatTest {
-    private fun plate(grade: Grade, vararg boosts: String) = Plate(boosts.toList(), BREE_CAP, grade)
+    private val json = Json { ignoreUnknownKeys = true }
+    private val members: List<BandMember> =
+        json.decodeFromString(javaClass.classLoader!!.getResourceAsStream("golden/band_members.json")!!.bufferedReader().readText())
+
+    private fun plate(grade: Grade, vararg boosts: String) = Plate(boosts.toList(), POINTS, grade)
+    private fun points(grade: Grade) = pointsGained(0f, plate(grade, "mig").boostFor("mig"))
 
     @Test
-    fun `food is a percentage of the eater's stat`() {
-        assertEquals(2f, plate(Grade.FINE, "mig").boostFor("mig", 5f), 0.001f)      // 40% of 5
-        assertEquals(2.4f, plate(Grade.FINE, "mig").boostFor("mig", 6f), 0.001f)
+    fun `better cooking adds more points, and they're the ones on the dish`() =
+        Grade.entries.forEach { assertEquals("$it", POINTS[it.ordinal].toFloat(), points(it), 0.001f) }
+
+    @Test
+    fun `a meal adds the same whoever eats it, at any level`() {
+        for (member in members) for (level in listOf(1, 10, 30)) {
+            val hungry = memberInput(member, emptyList(), level, plate = null)
+            val fed = memberInput(member, emptyList(), level, plate(Grade.FINE, "mig"))
+            assertEquals("${member.id} at $level", 10f, pointsGained(hungry.might, fed.might), 0.001f)
+        }
     }
 
     @Test
-    fun `better cooking gives a bigger percentage`() {
-        val boosts = Grade.entries.map { plate(it, "mig").boostFor("mig", 1f) }
-        listOf(0.30f, 0.35f, 0.40f, 0.47f, 0.55f).zip(boosts).forEach { (want, got) -> assertEquals(want, got, 0.001f) }
-    }
-
-    @Test
-    fun `the player sees a meal as whole points, about 10 for Fine and 14 for Pristine in a best stat`() {
-        fun points(grade: Grade) = pointsGained(5f, 5f + plate(grade, "mig").boostFor("mig", 5f))
-        assertEquals(10f, points(Grade.FINE), 0.001f)
-        assertEquals(13.75f, points(Grade.PRISTINE), 0.001f)
-    }
-
-    @Test
-    fun `food only touches the stats it's for`() {
-        assertEquals(0f, plate(Grade.PRISTINE, "mig").boostFor("wil", 5f), 0.001f)
-    }
+    fun `food only touches the stats it's for`() = assertEquals(0f, plate(Grade.PRISTINE, "mig").boostFor("wil"), 0f)
 
     @Test
     fun `the second stat on a plate gets half`() {
         val plate = plate(Grade.FINE, "mig", "vit")
-        assertEquals(2f, plate.boostFor("mig", 5f), 0.001f)
-        assertEquals(1f, plate.boostFor("vit", 5f), 0.001f)
-    }
-
-    @Test
-    fun `old food stops growing once the eater passes the zone's cap`() {
-        val atCap = plate(Grade.FINE, "mig").boostFor("mig", BREE_CAP)
-        assertEquals(atCap, plate(Grade.FINE, "mig").boostFor("mig", 14f), 0.001f)
-    }
-
-    @Test
-    fun `food from a higher zone gives a low-level band nothing extra`() {
-        val bree = Plate(listOf("mig"), 7f, Grade.FINE)
-        val later = Plate(listOf("mig"), 10f, Grade.FINE)
-        assertEquals(bree.boostFor("mig", 5f), later.boostFor("mig", 5f), 0.001f)
+        assertEquals(plate.boostFor("mig") / 2, plate.boostFor("vit"), 0.001f)
     }
 }

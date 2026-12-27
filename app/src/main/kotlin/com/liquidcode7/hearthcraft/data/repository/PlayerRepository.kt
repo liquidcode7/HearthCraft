@@ -1,7 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
 import com.liquidcode7.hearthcraft.worker.SERVINGS_BEFORE
-import com.liquidcode7.hearthcraft.data.model.dishXp
 import com.liquidcode7.hearthcraft.data.model.AleStep
 import com.liquidcode7.hearthcraft.data.model.aleStep
 import com.liquidcode7.hearthcraft.data.model.HungryGuest
@@ -97,7 +96,8 @@ class PlayerRepository @Inject constructor(
     /** Adds the XP from a finished batch. */
     suspend fun learn(dishId: String, xp: Int) {
         val state = dao.get() ?: return
-        if (xp > 0) dao.upsert(state.copy(practiceLearned = (state.dishXp + (dishId to (state.dishXp[dishId] ?: 0) + xp)).asText()))
+        val byDish = countsFrom(state.practiceLearned)
+        if (xp > 0) dao.upsert(state.copy(practiceLearned = (byDish + (dishId to (byDish[dishId] ?: 0) + xp)).asText()))
     }
 
     /** Keeps a finished pot in mind until the player has seen how it came out. The meals are already in the pantry. */

@@ -3,8 +3,10 @@ package com.liquidcode7.hearthcraft.ui.screen
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import com.liquidcode7.hearthcraft.data.model.cookMinutes
 import com.liquidcode7.hearthcraft.data.model.servingsFrom
 import com.liquidcode7.hearthcraft.ui.theme.Good
+import com.liquidcode7.hearthcraft.data.model.LevelProgress
 import com.liquidcode7.hearthcraft.data.model.Pipe
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -111,6 +113,7 @@ private fun KitchenBookPage(
 ) {
     val ale by aleViewModel.detail.collectAsState()
     val book by viewModel.book.collectAsState()
+    val level by viewModel.level.collectAsState()
     var isAleOpen by rememberSaveable { mutableStateOf(false) }
     ale?.takeIf { isAleOpen }?.let {
         ModalBottomSheet(onDismissRequest = { isAleOpen = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = DoorRaised) {
@@ -126,8 +129,10 @@ private fun KitchenBookPage(
         }
 
         Spacer(Modifier.height(20.dp))
+        CookingLevel(level)
+        Spacer(Modifier.height(20.dp))
         SectionTitle("Recipes you know")
-        book.forEach { BookRow(it, viewModel.rules.xpToMaster, viewModel::ingredientName, onOpen = { viewModel.open(it.dish) }) }
+        book.forEach { BookRow(it, viewModel::ingredientName, onOpen = { viewModel.open(it.dish) }) }
         ale?.takeIf { it.hasRecipe }?.let {
             AleRow(it, aleViewModel.ingredientName, onOpen = { isAleOpen = true })
             Spacer(Modifier.height(20.dp))
@@ -135,6 +140,19 @@ private fun KitchenBookPage(
             BarrelsTile(it, onOpenPony)
         }
         CampUpgrades(camp, viewModel, ale, aleViewModel)
+    }
+}
+
+/** How good a cook they are. It counts for every dish. */
+@Composable
+private fun CookingLevel(level: LevelProgress) {
+    SectionTitle("Cooking level ${level.level}")
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Bar(level.fraction, Brass, Modifier.weight(1f))
+        Text(
+            if (level.needed == 0) "As far as Bree-land goes" else "XP ${level.earned} / ${level.needed}",
+            style = MaterialTheme.typography.labelSmall, color = Sage
+        )
     }
 }
 
@@ -169,9 +187,9 @@ private fun SectionTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 6.dp))
 }
 
-/** One dish: its name, what it does, how many are cooked already, what you have out of what it needs, and how practiced you are. Dim when you're short, but it still opens. */
+/** One dish: its name, what it does, how many are cooked already, and what you have out of what it needs. Dim when you're short, but it still opens. */
 @Composable
-private fun BookRow(entry: BookEntry, xpToMaster: Int, ingredientName: (String) -> String, onOpen: () -> Unit) {
+private fun BookRow(entry: BookEntry, ingredientName: (String) -> String, onOpen: () -> Unit) {
     val canMake = entry.pots > 0
     Entry(onClick = onOpen) {
         Row(modifier = Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -186,13 +204,6 @@ private fun BookRow(entry: BookEntry, xpToMaster: Int, ingredientName: (String) 
                             style = MaterialTheme.typography.bodySmall, color = if (line.isEnough) Sage else Danger
                         )
                     }
-                }
-                Row(modifier = Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        if (entry.isMastered) "Mastered" else "XP ${entry.xp} / $xpToMaster",
-                        style = MaterialTheme.typography.labelSmall, color = if (entry.isMastered) Brass else Sage
-                    )
-                    Bar(entry.xp.toFloat() / xpToMaster, Brass, Modifier.weight(1f))
                 }
             }
             if (canMake) Column(modifier = Modifier.padding(start = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -250,7 +261,7 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
             }
             if (entry.isNewCook) {
                 Text(
-                    "Your first careful batches are short. After ${rules.firstXp} XP in all, they take ${rules.carefulMinutes} min.",
+                    "Your first careful batches are short. After ${rules.firstXp} XP, they take ${cookMinutes(rules, withCare = true, xp = rules.firstXp)} min.",
                     style = MaterialTheme.typography.bodySmall, color = Sage
                 )
             }
@@ -272,7 +283,7 @@ private fun CareChip(label: String, isPicked: Boolean, onPick: () -> Unit) {
 /** What the batch will teach them. */
 @Composable
 private fun XpNote(pot: PotState) {
-    if (pot.entry.isMastered) return
+    if (pot.entry.isTopLevel) return
     val xp = if (pot.xp.first == pot.xp.last) "+${pot.xp.first} XP" else "+${pot.xp.first} to ${pot.xp.last} XP"
     Spacer(Modifier.height(12.dp))
     Text(xp, style = MaterialTheme.typography.titleSmall, color = Good)
@@ -303,7 +314,7 @@ private fun SkillMeter(pot: PotState, care: Int, kitchen: Int) {
         Bar(pot.skill / 100f, Brass, Modifier.weight(1f))
     }
     Text(
-        "XP adds ${pot.entry.practice}" + (if (pot.withCare) ", care $care" else "") + (if (pot.hasKitchen) ", the kitchen $kitchen" else ""),
+        "Your level adds ${pot.entry.fromLevel}" + (if (pot.withCare) ", care $care" else "") + (if (pot.hasKitchen) ", the kitchen $kitchen" else ""),
         style = MaterialTheme.typography.bodySmall, color = Sage
     )
     FlowRow(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

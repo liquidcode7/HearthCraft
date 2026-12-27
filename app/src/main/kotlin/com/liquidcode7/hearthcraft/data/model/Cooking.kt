@@ -1,29 +1,32 @@
 package com.liquidcode7.hearthcraft.data.model
 
 import kotlinx.serialization.Serializable
+import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
 private const val SURE = 100
 
 /**
- * How cooking works, from cooking.json. Practice, care and a proper kitchen add up to one number
+ * How cooking works, from cooking.json. The cooking level, care and a proper kitchen add up to one number
  * out of 100, and that number sets the odds.
  */
 @Serializable
 data class Cooking(
     val quickMinutes: Int,
     val carefulMinutes: Int,
-    val quickMinutesMastered: Int,      // once a dish is mastered
-    val carefulMinutesMastered: Int,
+    val quickMinutesAtTop: Int,     // at the top level
+    val carefulMinutesAtTop: Int,
     val quickServings: Int,
     val carefulServings: Int,
     val firstCarefulMinutes: Int,   // a new cook's first few careful batches, so nobody waits long on day one
-    val firstXp: Int,               // until they have this much XP, counting every dish
-    val xpToMaster: Int,            // for each dish
+    val firstXp: Int,               // until they have this much XP
+    val firstLevelXp: Int,          // from level 1 to 2
+    val levelCurve: Double,         // how much more each level after that takes
+    val topLevel: Int,              // as far as Bree-land goes
     val carefulXp: List<Int>,       // what a careful batch gives, Crude to Pristine
     val quickXp: Int,
-    val mostPractice: Int,
+    val perLevel: Int,              // what each cooking level adds
     val care: Int,                  // what cooking with care adds
     val kitchen: Int,               // what a proper kitchen adds
     val odds: List<QualityOdds>     // plainest first. Whatever they don't cover comes out Common
@@ -39,21 +42,35 @@ private fun QualityOdds.chanceAt(skill: Int): Int {
     return (chanceThere + (chanceAt100 - chanceThere) * climbed).roundToInt()
 }
 
-fun practiceFrom(rules: Cooking, xp: Int): Int = minOf(rules.mostPractice, xp * rules.mostPractice / rules.xpToMaster)
+private fun xpToNextLevel(rules: Cooking, level: Int): Int = (rules.firstLevelXp * level.toDouble().pow(rules.levelCurve)).roundToInt()
+
+/** One level for all their cooking, and how far they are toward the next. */
+fun cookingLevel(rules: Cooking, xp: Int): LevelProgress {
+    var level = 1
+    var left = xp
+    while (level < rules.topLevel && left >= xpToNextLevel(rules, level)) left -= xpToNextLevel(rules, level++)
+    return if (level == rules.topLevel) LevelProgress(level, 0, 0) else LevelProgress(level, left, xpToNextLevel(rules, level))
+}
+
+/** What their level adds to the number behind a pot. */
+fun skillFromLevel(rules: Cooking, xp: Int): Int = cookingLevel(rules, xp).level * rules.perLevel
+
+/** There's nothing more to learn until there's somewhere new to cook. */
+fun isTopLevel(rules: Cooking, xp: Int): Boolean = cookingLevel(rules, xp).level == rules.topLevel
 
 /** The one number behind a pot. */
 fun skill(rules: Cooking, xp: Int, withCare: Boolean, hasKitchen: Boolean): Int =
-    practiceFrom(rules, xp) + (if (withCare) rules.care else 0) + (if (hasKitchen) rules.kitchen else 0)
+    skillFromLevel(rules, xp) + (if (withCare) rules.care else 0) + (if (hasKitchen) rules.kitchen else 0)
 
-/** Their first careful batches are short. [allXp] is from every dish together. */
-fun isNewCook(rules: Cooking, allXp: Int): Boolean = allXp < rules.firstXp
+/** Their first careful batches are short. */
+fun isNewCook(rules: Cooking, xp: Int): Boolean = xp < rules.firstXp
 
-/** How long a pot takes. Practice brings it down a minute at a time. [allXp] is from every dish together. */
-fun cookMinutes(rules: Cooking, withCare: Boolean, xp: Int, allXp: Int): Int {
-    if (withCare && isNewCook(rules, allXp)) return rules.firstCarefulMinutes
+/** How long a pot takes. Every level brings it down a little. */
+fun cookMinutes(rules: Cooking, withCare: Boolean, xp: Int): Int {
+    if (withCare && isNewCook(rules, xp)) return rules.firstCarefulMinutes
     val first = if (withCare) rules.carefulMinutes else rules.quickMinutes
-    val mastered = if (withCare) rules.carefulMinutesMastered else rules.quickMinutesMastered
-    return first - (first - mastered) * practiceFrom(rules, xp) / rules.mostPractice
+    val atTop = if (withCare) rules.carefulMinutesAtTop else rules.quickMinutesAtTop
+    return first - (first - atTop) * (cookingLevel(rules, xp).level - 1) / (rules.topLevel - 1)
 }
 
 fun servingsFrom(rules: Cooking, withCare: Boolean): Int = if (withCare) rules.carefulServings else rules.quickServings

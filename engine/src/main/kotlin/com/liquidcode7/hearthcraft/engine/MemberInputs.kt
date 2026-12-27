@@ -8,25 +8,21 @@ import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.data.model.POINT_WORTH
 import com.liquidcode7.hearthcraft.data.model.against
 import com.liquidcode7.hearthcraft.data.model.fightValue
-import com.liquidcode7.hearthcraft.data.model.foodPercent
 import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
 
 private const val SECOND_STAT_SHARE = 0.5f   // a dish that raises two stats gives the second one half
 
-/** What one member ate before the fight. */
-data class Plate(val boosts: List<String>, val statCap: Float, val grade: Grade) {
-    /** How much this adds in a fight to a stat that counts for [own]. */
-    fun boostFor(stat: String, own: Float): Float = minOf(own, statCap) * percentFor(stat)
-
-    /** The same thing as a share of the stat: 0.4 means 40%. */
-    fun percentFor(stat: String): Float = when (boosts.indexOf(stat)) {
+/** What one member ate before the fight. [points] go from Crude to Pristine. */
+data class Plate(val boosts: List<String>, val points: List<Int>, val grade: Grade) {
+    /** How much this adds to a stat in a fight. It's the same whoever eats it. */
+    fun boostFor(stat: String): Float = when (boosts.indexOf(stat)) {
         -1   -> 0f
-        0    -> foodPercent(grade)
-        else -> foodPercent(grade) * SECOND_STAT_SHARE
+        0    -> points[grade.ordinal] * POINT_WORTH
+        else -> points[grade.ordinal] * POINT_WORTH * SECOND_STAT_SHARE
     }
 }
 
-fun Recipe.plate(grade: Grade) = Plate(boosts, statCap, grade)
+fun Recipe.plate(grade: Grade) = Plate(boosts, points, grade)
 
 /** How many points of a stat a meal added, given what it counted for [before] and [after]. */
 fun pointsGained(before: Float, after: Float): Float = (after - before) / POINT_WORTH
@@ -52,7 +48,7 @@ fun memberInput(
     moreFate: Float = 0f            // from pipe-weed, as a share of their own: 0.2 means 20% more
 ): MemberInput {
     val stats = memberStatsAtLevel(member, curves, level)
-    fun fed(stat: String, starting: Int, points: Int) = fightValue(starting, points).let { own -> own + (plate?.boostFor(stat, own) ?: 0f) }
+    fun fed(stat: String, starting: Int, points: Int) = fightValue(starting, points) + (plate?.boostFor(stat) ?: 0f)
     return MemberInput(
         id               = member.id,
         role             = member.role.lowercase(),

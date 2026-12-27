@@ -32,11 +32,12 @@ class BestMealsTest {
     }
 
     @Test
-    fun `the best they could have is every dish the player knows, each as good as its own practice makes it`() {
+    fun `the best they could have is every dish the player knows, as good as their level makes it`() {
         val known = setOf("buttered_trout", "mushroom_supper")
-        val meals = bestMeals(recipes, known, mapOf("buttered_trout" to rules.xpToMaster), rules, hasKitchen = false).associate { it.recipeId to it.grade }
-        assertEquals(mapOf("buttered_trout" to usualBest(rules, rules.xpToMaster, hasKitchen = false).ordinal, "mushroom_supper" to usualBest(rules, 0, hasKitchen = false).ordinal), meals)
-        assertTrue(meals.getValue("buttered_trout") > meals.getValue("mushroom_supper"))
+        val meals = bestMeals(recipes, known, cookingXp = 100_000, rules, hasKitchen = false).associate { it.recipeId to it.grade }
+        val usual = usualBest(rules, 100_000, hasKitchen = false).ordinal
+        assertEquals(mapOf("buttered_trout" to usual, "mushroom_supper" to usual), meals)
+        assertTrue(usual > usualBest(rules, 0, hasKitchen = false).ordinal)
     }
 
     @Test

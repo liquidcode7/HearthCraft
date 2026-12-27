@@ -18,6 +18,7 @@ Rewritten 25 December 2026 from `docs/redesign.md`. The design it replaced is in
 - An offline Android game set in Middle-earth. You're the hobbit who cooks for a small company of fighters. You never fight. What you put on their plates decides whether they come home.
 - There is one band, a mixed company of different peoples.
 - The food should feel really homey.
+- **What the player learns stays true (Wes, 27 December 2026).** A rule learned in Bree-land works the same way in every later zone. New places can add something new or ask for different preparation, but they never change how something already works.
 - It will never have multiplayer, trading, leaderboards, accounts, cloud saves, ads, purchases, or anything that needs the internet.
 
 **[PROPOSED]**
@@ -259,25 +260,26 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 3. You go back prepared and win.
 4. You may find one of the three barrow relics (section 9). Built.
 
-**A fight opens when the company reaches its level.** Neekerbreekers 1, Wolves 3, Wolf-Master 7. Cooking has no level (Wes, 26 December 2026).
+**A fight opens when the company reaches its level.** Neekerbreekers 1, Wolves 3, Wolf-Master 7. It never depends on the cooking level.
 
-**Numbers in the game now**, from the simulator with Fine food at each fight's level:
+**Numbers in the game now**, from the simulator with Fine food at each fight's level. Measured on 27 December 2026, after food became flat:
 
 | Fight | Right plan | Stew for everyone | Watch time |
 |---|---|---|---|
 | Neekerbreekers: Vitality, with Will for the Captain | nearly always | nearly always | 5 minutes at most |
-| Wolves: a mix of damage, stew for the Keeper, Will for the Captain | about 72% | about 24% | 4 minutes, and never more than 4m 50s |
-| Wolf-Master: stew for the Warden, damage from the Fighter, Will for the Keeper and Captain | about 89% | about 28% | 4 minutes |
-| Barrow-wight: damage, everyone with Fine Warmth | about 84% | about 23% | 4 to 5 minutes |
+| Wolves: a mix of damage, stew for the Keeper, Will for the Captain | about 79% | about 26% | 4 minutes, and never more than 4m 50s |
+| Wolf-Master: stew for the Warden, damage from the Fighter, Will for the Keeper and Captain | about 80% | about 34% | 4 minutes |
+| Barrow-wight: damage, everyone with Fine Warmth | about 63% | not measured again | 4 to 5 minutes |
 
 - **The Wolf-Master's charge (Wes, 25 December 2026).** Nine seconds in, as the player watches it, the pack hits everyone at the same moment. If it would knock the Keeper down, the Warden takes that hit too, the same way he covers him from any other. After that the pack gets 28% stronger every minute.
   - The fight screen says "The pack charges" when it lands. The "?" on a mission explains charges and the other fight rules in a line or two each, and never says what to bring.
   - The Warden needs stew here, which Wes is fine with. Without it they win about 1 time in 4.
-  - The others have a choice. Might for the Captain wins about 82%, stew for the Keeper about 82%, and stew for the Fighter about 60%.
-  - Damage for everyone wins about 28%. Stew for all but the Captain, who gets Will, wins about 50%.
+  - The others have a choice. Might for the Captain wins about 73%, and stew for the Keeper about 80%.
+  - Damage for everyone wins about 27%. Stew for all but the Captain, who gets Will, wins about 56%, which is over Wes's guide of 50. Part 2 of `cooking-level-and-barrow-downs.md` retunes this fight.
 - **The Neekerbreekers are gentle (Wes, 26 December 2026).** They're only bugs, and it's the first fight. About 1 fight in 5 reaches a Dark Hour with the right meals, down from nearly all of them.
-- Damage for everyone wins about 40% against the Neekerbreekers and about 66% against the Wolves.
-- The right plan with Pristine food wins about 98% or more in all four. With Crude it wins about 36% against the Wolves and 60% against the Wolf-Master, and with no food 1 to 3%. The Neekerbreekers are easier: about 90% with Crude and 9% with no food.
+- Damage for everyone wins about 21% against the Neekerbreekers and about 56% against the Wolves.
+- The right plan with Pristine food wins about 99% or more in the first three fights. With Common it wins about 85% against the Neekerbreekers, 49% against the Wolves and 56% against the Wolf-Master.
+- **Everything from here down was measured before food became flat.** With Crude it wins about 36% against the Wolves and 60% against the Wolf-Master, and with no food 1 to 3%. The Neekerbreekers are easier: about 90% with Crude and 9% with no food.
 - One level is worth about 15 to 20 points near an even fight, and two or three levels are worth about as much as going from Fine to Pristine. With no food, a band five levels over still wins only about 19% against the Wolves and 28% against the Wolf-Master. Against the Neekerbreekers it wins about 73%.
 - If the Captain goes down for long, the band still wins only about 1 time in 3 with Fine food: 33% against the Wolves and 35% against the Barrow-wight (Wes is fine with both, 26 December 2026). The Neekerbreekers and the Wolf-Master are kinder. Against him it's about 51% when he's down more than 7 seconds as the player watches it, and about 13% when it's close to a minute (Wes is fine with this, 25 December 2026).
 - Going without him from the start is nearly always a loss: under 1% against the Neekerbreekers at level 1, and about 17% there with a level 10 band and Pristine food.
@@ -368,7 +370,7 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 | Thing | What it decides |
 |---|---|
 | Zone | Which food it is |
-| Practice | How likely each dish is to come out well |
+| Cooking level | How likely every dish is to come out well |
 | Quality | How good this particular dish is |
 
 ### The rules
@@ -376,19 +378,18 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 **[PROPOSED]**
 
 1. **One scale.** Dungeons and the band both use 1–30 for this version. At 10 levels a zone, Hollin and Caradhras would be 31–40 and Moria 41–50.
-2. **Food is a percentage of what the eater's stat counts for in a fight, with a cap set by the zone. The player sees it as points (Wes, 26 December 2026).** For a best stat at level 1, Fine is +10 and Pristine is +14. Someone weak in that stat gets less. Higher-zone food gives a low-level band nothing extra. Old food fades as the band outgrows its cap.
-   - Bree-land food stops growing at about +14 for Fine and +19 for Pristine, a little past level 10. In the data that's `statCap` 7. That number is a first guess.
-3. **Quality sets the percentage.** Pristine should be worth about 3 levels over Fine. Check that in the simulator.
+2. **Food adds a flat number of points, the same whoever eats it (Wes, 27 December 2026).** This replaced a percentage with a hidden cap. Each zone's food adds more than the last, so there's a clear reason to want it. Old food fades because the company's own stats grow.
+3. **Quality sets how many.** The numbers are `points` in `recipes.json`.
 
-   | Crude | Common | Fine | Superb | Pristine |
-   |---|---|---|---|---|
-   | 30% | 35% | 40% | 47% | 55% |
+   | | Crude | Common | Fine | Superb | Pristine |
+   |---|---|---|---|---|---|
+   | Bree-land | 6 | 8 | 10 | 13 | 16 |
 
-4. **Practice sets the odds of each quality.** There is no cooking level (Wes, 26 December 2026). See section 7.
+4. **One cooking level sets the odds of each quality (Wes, 27 December 2026).** See section 7.
 5. **XP:** early levels in a zone come fast, and the last few are slow.
 6. **Recipe Rank is removed,** and cooking grimoires too.
 7. **Sweeping old dungeons is allowed,** with reduced XP and loot.
-8. **Two-stat food starts at Rivendell,** using the dishes the player already knows. The lead stat gets the full percentage and the second gets half. Third and fourth stats come well after Moria, so don't design them now. Store a dish's boosts as a list so they can be added later.
+8. **Two-stat food starts at Rivendell,** using the dishes the player already knows. The lead stat gets all the points and the second gets half. Third and fourth stats come well after Moria, so don't design them now. Store a dish's boosts as a list so they can be added later.
 
 ---
 
@@ -398,9 +399,9 @@ Rewritten 26 December 2026 from step 2 of Wes's page. Built. The numbers are fir
 
 **[DECIDED]** Marked [Wes] on the page, or agreed to since:
 - **A recipe is just a recipe.** It has its own ingredients, shares very few with other recipes, and raises one stat.
-- **Practice makes quality.** The more you cook a recipe, the better its odds of Fine, Superb and Pristine. Each recipe has its own practice.
-- **Cooking with care** takes longer and gives better odds. It teaches the same as cooking quickly.
-- **There is no cooking level.** Draughts are gone.
+- **One cooking level (Wes, 27 December 2026).** Every dish you cook raises it, and a higher level improves the odds of every dish. No dish is locked behind it. This replaced practice for each recipe.
+- **Cooking with care** takes longer, gives better odds and teaches much more than cooking quickly.
+- Draughts are gone.
 
 **[PROPOSED]** The rest.
 
@@ -415,27 +416,27 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 | Spiced Mutton Roast | Vitality | Mutton, taters, caraway |
 | Mushroom Supper | Will | Mushrooms, barley, thyme |
 
-### Practice and care
+### The cooking level and care
 
-- **One number, out of 100:** practice, plus care, plus a proper kitchen.
-- **Every dish has an XP bar (Wes, 26 December 2026).** 1,500 XP masters it, and a mastered dish adds 60 to the number. Care adds 20, and the kitchen adds 20. There's no daily limit. This replaced fresh lessons, which only ever shipped in 0.32.
+- **One number, out of 100:** the cooking level, plus care, plus a proper kitchen.
+- **[PROPOSED]** Levels 1 to 10 in Bree-land. Each adds 6 to the number, so level 10 adds 60. Care adds 20, and the kitchen adds 20. The first level takes 45 XP and each one after takes more, about 3,800 in all. It stops at 10 until the Lone-lands exist.
+- Older saves add up the XP from every dish to set the level.
 - **Cooking with care is how you learn.** It gives 15 XP for Common, 22 for Fine, 30 for Superb and 37 for Pristine. Cooking quickly gives 2, so doing it nonstop is never the fastest way to learn.
-- Quick takes 5 minutes and careful takes 45 minutes. **The more you make a dish, the faster you cook it (Wes, 26 December 2026):** once mastered, 3 and 33.
-- A new cook's careful batches take 15 minutes until they have 100 XP from all their dishes together, which is about the first five or six.
-- **[PROPOSED]** The numbers are in `cooking.json`. By `tools/economy.py`, every dish is mastered in 6 to 7 days for someone who checks in every half hour, 4 to 5 days for someone playing 16 hours a day, 19 days at 5 sittings a day and 29 at 3. The Wolf-Master is beaten on day 2 to 3 at every half hour.
+- Quick takes 5 minutes and careful takes 45 minutes. **The better the cook, the faster it goes (Wes, 26 December 2026):** 3 and 33 at level 10.
+- A new cook's careful batches take 15 minutes until they have 100 XP, which is about the first five or six.
+- **[PROPOSED]** The numbers are in `cooking.json`. By `tools/economy.py`, Bree-land is finished in about 12 days at 5 sittings a day, 18 at 3 and 6 at 10. It was about 19 at 5 sittings before the cooking level.
 - The dish shows the number, what it's made of, and the chance of each quality:
 
 | Number | Common | Fine | Superb | Pristine |
 |---|---|---|---|---|
-| 0: first ever pot, quick | 60% | 40% | | |
-| 20: first ever pot, careful | 48% | 52% | | |
-| 40: a third of the XP, careful | 36% | 44% | 20% | |
-| 60: mastered, quick | 24% | 36% | 30% | 10% |
-| 80: mastered, careful | 12% | 28% | 30% | 30% |
-| 100: mastered, careful, in a proper kitchen | | 20% | 30% | 50% |
+| 6: first ever pot, quick | 56% | 44% | | |
+| 26: first ever pot, careful | 44% | 50% | 6% | |
+| 60: level 10, quick | 24% | 36% | 30% | 10% |
+| 80: level 10, careful | 12% | 28% | 30% | 30% |
+| 100: level 10, careful, in a proper kitchen | | 20% | 30% | 50% |
 
 - Nothing comes out Crude. A bad pot is Common.
-- The quality is settled when the pot goes on, so closing the app can't roll it again. The practice is counted when the pot is done.
+- The quality is settled when the pot goes on, so closing the app can't roll it again. The XP is counted when the pot is done.
 
 ### Serving the guests
 

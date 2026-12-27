@@ -8,6 +8,16 @@
 
 ## Gameplay Systems
 
+- **Special dishes (Wes, 27 December 2026)** — ideas for later, once food gives flat boosts:
+  - A rare dish with a flat boost and a small percentage on top.
+  - A dish that gives back a little health all through the fight. This goes against a DECIDED rule:
+    food never heals during a fight.
+  - A dish that gives back mana all through the fight. Today mana never comes back during one.
+  - A dish that makes someone hit harder the longer the fight goes, while they take more and more
+    physical damage.
+  - A dish that trades one stat for another, such as giving up all their Might for as much Agility
+    as possible.
+
 - **Achievements** — discrete milestone rewards (XP, resources, money) for meaningful first-time and
   cumulative accomplishments. Examples: "First Pristine Harvest," "Fed the band three wins in a row,"
   "Mastered your first recipe." Fits the design identity: reinforces the same spike XP moments the

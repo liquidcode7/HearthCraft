@@ -1,6 +1,6 @@
 # HearthCraft: what to build next
 
-Updated 25 December 2026. For Claude Code. Where this page and `design/master-design.md` disagree, this page wins. Anything it doesn't mention stays as it is.
+Updated 25 December 2026. For Claude Code. Where this page and `design/master-design.md` disagree, this page wins. Anything it doesn't mention stays as it is. On cooking, food and the Barrow-downs, `cooking-level-and-barrow-downs.md` wins over both (27 December 2026).
 
 **[Wes]** is his idea or something he agreed to. **[Rec]** is Claude's recommendation, for Wes to approve or change. Names and numbers are first guesses.
 
@@ -49,7 +49,7 @@ If this can't be reached by changing the fight's numbers and timing, stop and te
 | Spiced Mutton Roast | Vitality | Mutton, taters, caraway |
 | Mushroom Supper | Will | Mushrooms, barley, thyme |
 
-- **Practice makes quality [Wes].** The more you cook a recipe, the better its odds of Fine, Superb and Pristine. Each recipe has its own practice.
+- **Practice makes quality [Wes].** The more you cook a recipe, the better its odds of Fine, Superb and Pristine. Each recipe has its own practice. **Replaced on 27 December 2026 [Wes]: one cooking level for every dish, and flat food. `cooking-level-and-barrow-downs.md` wins over this page on cooking, food and the Barrow-downs.**
 - **Cooking with care [Wes]** takes longer and gives better odds. Quick and careful cooking count as the same amount of practice. [Rec]
 - Practice, the kitchen and care add up to one number on the screen. [Rec]
 - Ingredients have no quality. Cooking level doesn't limit quality. [Rec]

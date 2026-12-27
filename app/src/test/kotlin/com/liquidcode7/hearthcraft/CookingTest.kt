@@ -7,7 +7,10 @@ import com.liquidcode7.hearthcraft.data.model.chanceOfEach
 import com.liquidcode7.hearthcraft.data.model.cookPot
 import com.liquidcode7.hearthcraft.data.model.cookMinutes
 import com.liquidcode7.hearthcraft.data.model.servingsFrom
-import com.liquidcode7.hearthcraft.data.model.practiceFrom
+import com.liquidcode7.hearthcraft.data.model.LevelProgress
+import com.liquidcode7.hearthcraft.data.model.cookingLevel
+import com.liquidcode7.hearthcraft.data.model.isTopLevel
+import com.liquidcode7.hearthcraft.data.model.skillFromLevel
 import com.liquidcode7.hearthcraft.data.model.skill
 import com.liquidcode7.hearthcraft.data.model.usualBest
 import kotlinx.serialization.json.Json
@@ -16,45 +19,58 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
-/** Practice and care add up to one number, and that number sets the odds. */
+/** The cooking level and care add up to one number, and that number sets the odds. */
 class CookingTest {
     private val rules: Cooking = Json.decodeFromString(
         javaClass.classLoader!!.getResourceAsStream("data/cooking.json")!!.bufferedReader().readText()
     )
-    private val toMaster = rules.xpToMaster
+    private val toTop = (0..100_000).first { isTopLevel(rules, it) }
 
     @Test
-    fun `practice grows with XP, and stops at the most there is`() {
-        assertEquals(0, practiceFrom(rules, xp = 0))
-        assertTrue((0..toMaster step rules.carefulXp.min() * 2).zipWithNext().all { (now, next) -> practiceFrom(rules, next) > practiceFrom(rules, now) })
-        assertEquals(rules.mostPractice / 2, practiceFrom(rules, xp = toMaster / 2))
-        assertEquals(rules.mostPractice, practiceFrom(rules, xp = toMaster))
-        assertEquals(rules.mostPractice, practiceFrom(rules, xp = toMaster + 50))
+    fun `every level takes more XP than the last, up to the top`() {
+        val reachedAt = (1..rules.topLevel).map { level -> (0..toTop).first { cookingLevel(rules, it).level == level } }
+        val needed = reachedAt.zipWithNext { now, next -> next - now }
+        assertEquals(rules.firstLevelXp, needed.first())
+        assertEquals(needed.sorted().distinct(), needed)
+        assertEquals(rules.topLevel, cookingLevel(rules, toTop * 10).level)
     }
 
     @Test
-    fun `care adds the same amount however practiced the cook is, and takes longer`() {
-        for (times in listOf(0, 5, toMaster)) {
-            assertEquals(rules.care, skill(rules, times, withCare = true, hasKitchen = false) - skill(rules, times, withCare = false, hasKitchen = false))
+    fun `the bar fills to the next level and starts again, and stays full at the top`() {
+        assertEquals(LevelProgress(1, 0, rules.firstLevelXp), cookingLevel(rules, 0))
+        assertEquals(LevelProgress(1, rules.firstLevelXp - 1, rules.firstLevelXp), cookingLevel(rules, rules.firstLevelXp - 1))
+        assertEquals(2 to 0, cookingLevel(rules, rules.firstLevelXp).let { it.level to it.earned })
+        assertEquals(1f, cookingLevel(rules, toTop).fraction, 0f)
+    }
+
+    @Test
+    fun `each level adds the same to every pot`() {
+        assertEquals(rules.perLevel, skillFromLevel(rules, xp = 0))
+        assertEquals(rules.perLevel * 2, skillFromLevel(rules, rules.firstLevelXp))
+        assertEquals(rules.perLevel * rules.topLevel, skillFromLevel(rules, toTop))
+    }
+
+    @Test
+    fun `care adds the same amount however good the cook is`() {
+        for (xp in listOf(0, 500, toTop)) {
+            assertEquals(rules.care, skill(rules, xp, withCare = true, hasKitchen = false) - skill(rules, xp, withCare = false, hasKitchen = false))
         }
     }
 
     @Test
-    fun `the more a dish is made the faster it cooks, and care always takes longer`() {
+    fun `a better cook is quicker, and care always takes longer`() {
         for (care in listOf(false, true)) {
-            val minutes = (0..toMaster + 20).map { cookMinutes(rules, care, xp = it, allXp = rules.firstXp) }
+            val minutes = (rules.firstXp..toTop + 20).map { cookMinutes(rules, care, it) }
             assertTrue(minutes.zipWithNext().all { (now, next) -> next <= now })
-            assertEquals(if (care) rules.carefulMinutes else rules.quickMinutes, minutes.first())
-            assertEquals(if (care) rules.carefulMinutesMastered else rules.quickMinutesMastered, minutes[toMaster])
-            assertEquals(minutes[toMaster], minutes.last())
+            assertEquals(if (care) rules.carefulMinutesAtTop else rules.quickMinutesAtTop, minutes.last())
         }
-        assertTrue((0..toMaster).all { cookMinutes(rules, true, it, rules.firstXp) > cookMinutes(rules, false, it, rules.firstXp) })
-        assertTrue(rules.quickMinutesMastered < rules.quickMinutes && rules.carefulMinutesMastered < rules.carefulMinutes)
+        assertEquals(rules.quickMinutes, cookMinutes(rules, withCare = false, xp = 0))
+        assertTrue((0..toTop).all { cookMinutes(rules, true, it) > cookMinutes(rules, false, it) })
     }
 
     @Test
     fun `there's room left over for the kitchen`() {
-        assertTrue(skill(rules, toMaster, withCare = true, hasKitchen = false) < 100)
+        assertTrue(skill(rules, toTop, withCare = true, hasKitchen = false) < 100)
     }
 
     @Test
@@ -93,19 +109,19 @@ class CookingTest {
     @Test
     fun `the usual best is what a careful cook makes at least half the time`() {
         assertEquals(Grade.FINE, usualBest(rules, xp = 0, hasKitchen = false))
-        assertEquals(Grade.SUPERB, usualBest(rules, xp = toMaster, hasKitchen = false))
+        assertEquals(Grade.SUPERB, usualBest(rules, xp = toTop, hasKitchen = false))
     }
 
     @Test
-    fun `practice, care and a proper kitchen make a hundred between them`() {
-        assertEquals(100, rules.mostPractice + rules.care + rules.kitchen)
+    fun `the top level, care and a proper kitchen make a hundred between them`() {
+        assertEquals(100, rules.perLevel * rules.topLevel + rules.care + rules.kitchen)
         assertEquals(rules.kitchen, skill(rules, 0, withCare = false, hasKitchen = true) - skill(rules, 0, withCare = false, hasKitchen = false))
     }
 
     @Test
     fun `a new cook's first careful batches are short`() {
-        assertEquals(rules.firstCarefulMinutes, cookMinutes(rules, withCare = true, xp = 0, allXp = rules.firstXp - 1))
-        assertEquals(rules.carefulMinutes, cookMinutes(rules, withCare = true, xp = 0, allXp = rules.firstXp))
+        assertEquals(rules.firstCarefulMinutes, cookMinutes(rules, withCare = true, xp = rules.firstXp - 1))
+        assertTrue(cookMinutes(rules, withCare = true, xp = rules.firstXp) > rules.carefulMinutesAtTop)
         assertTrue(rules.firstCarefulMinutes in rules.quickMinutes + 1 until rules.carefulMinutes)
     }
 
@@ -118,9 +134,9 @@ class CookingTest {
 
     @Test
     fun `cooking quickly over and over is never the fastest way to learn`() {
-        for (xp in 0 until toMaster step 10) {
-            val quick = rules.quickXp.toFloat() / cookMinutes(rules, withCare = false, xp, allXp = rules.firstXp)
-            val careful = rules.carefulXp[Grade.FINE.ordinal].toFloat() / cookMinutes(rules, withCare = true, xp, allXp = rules.firstXp)
+        for (xp in 0 until toTop step 10) {
+            val quick = rules.quickXp.toFloat() / cookMinutes(rules, withCare = false, xp)
+            val careful = rules.carefulXp[Grade.FINE.ordinal].toFloat() / cookMinutes(rules, withCare = true, xp)
             assertTrue("at $xp", quick < careful)
         }
     }
@@ -128,7 +144,7 @@ class CookingTest {
     @Test
     fun `care makes more servings, but quick cooking still feeds more in an hour`() {
         val (quick, careful) = listOf(false, true).map { care ->
-            servingsFrom(rules, care) to servingsFrom(rules, care).toFloat() / cookMinutes(rules, care, xp = 0, allXp = rules.firstXp)
+            servingsFrom(rules, care) to servingsFrom(rules, care).toFloat() / cookMinutes(rules, care, xp = rules.firstXp)
         }
         assertTrue(careful.first > quick.first)
         assertTrue(quick.second > careful.second)

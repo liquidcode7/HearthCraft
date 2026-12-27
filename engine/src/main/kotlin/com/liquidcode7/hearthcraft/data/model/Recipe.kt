@@ -21,8 +21,8 @@ data class Recipe(
     val name: String,
     val band: String = "all",
     @SerialName("class") val recipeClass: String = "food",
-    val boosts: List<String> = emptyList(),   // the stats this food raises. The first gets the full percentage.
-    val statCap: Float = 0f,           // food only counts this many points of a stat. Set by the zone.
+    val boosts: List<String> = emptyList(),   // the stats this food raises. The first gets all the points.
+    val points: List<Int> = emptyList(),   // what it adds to a stat, Crude to Pristine, whoever eats it. Set by the zone.
     val description: String = "",
     val ingredients: List<RecipeIngredient> = emptyList(),
     val staple: String? = null,        // remedies only: something that goes in and never runs out

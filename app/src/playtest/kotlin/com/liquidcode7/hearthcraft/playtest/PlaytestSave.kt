@@ -26,7 +26,7 @@ private const val FIGHTER = "ranged"
 private const val MEALS_OF_EACH = 20    // several fights' worth, whatever the plan
 private const val STOCK_OF_EACH = 20    // and plenty to cook with
 private const val GOLD = 150            // for a second fire and a bed, but not the whole camp
-private const val POTS_COOKED = 20      // some practice, with most of it still to earn
+private const val XP_FROM_EACH = 300    // cooking level 6, with the best of it still to earn
 
 /**
  * Only in HearthCraft Test. Writes the save the first time the app starts, and heals everyone each
@@ -63,7 +63,7 @@ class PlaytestSave : ContentProvider() {
             money = GOLD,
             cuttingIds = "taters",
             discoveredRecipeIds = dishes.joinToString(","),
-            timesCooked = dishes.joinToString(",") { "$it:$POTS_COOKED" }
+            practiceLearned = dishes.joinToString(",") { "$it:$XP_FROM_EACH" }
         ))
         val combatXp = (1 until COMPANY_LEVEL).sumOf { xpToNextCombatLevel(it) }
         members.forEach { db.bandMemberStateDao().upsert(BandMemberState(memberId = it.id, combatXp = combatXp)) }

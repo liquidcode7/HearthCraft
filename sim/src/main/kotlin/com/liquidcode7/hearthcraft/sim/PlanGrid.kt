@@ -12,7 +12,7 @@ data class PlanResult(val food: Map<String, Meal>, val summary: Summary)
 fun gridChoices(data: GameData, bandId: String): List<GridChoice> =
     dishesFor(data, bandId)
         .filter { it.boosts.isNotEmpty() }
-        .groupBy { it.boosts to it.statCap }
+        .groupBy { it.boosts to it.points }
         .map { (effect, dishes) ->
             GridChoice(effect.first.joinToString(", ") { STAT_NAMES[it] ?: it }, dishes.map { it.id })
         }

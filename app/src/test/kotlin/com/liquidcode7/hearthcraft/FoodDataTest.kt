@@ -4,6 +4,7 @@ import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
 import com.liquidcode7.hearthcraft.data.model.Garden
+import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Ingredient
 import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.Place
@@ -31,7 +32,8 @@ class FoodDataTest {
     @Test
     fun `there's one meal for each stat, and the player knows them all from the start`() {
         assertEquals(listOf("mig", "agi", "vit", "wil"), meals.map { it.boosts.single() })
-        assertTrue(meals.all { it.knownAtStart && it.statCap > 0f })
+        assertTrue(meals.all { it.knownAtStart })
+        assertTrue("a number for each quality, and better is always more", meals.all { it.points.size == Grade.entries.size && it.points == it.points.sorted().distinct() })
     }
 
     @Test
