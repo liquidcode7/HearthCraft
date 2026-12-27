@@ -184,4 +184,22 @@ class MissionsScreenTest {
 
     @Test
     fun `a fight uses first names`() = assertEquals("Borin", firstName("Borin Ironmantle"))
+
+    private fun person(id: String, name: String, role: String) = BandMemberWithState(id, name, "", "", "", role, isAlive = true)
+
+    @Test
+    fun `the report says who was wounded and who has to rest`() {
+        val won = report(outcome = "VICTORY", endedAtSec = 100, durationSec = 1000).copy(woundsJson = "mira:2,cael:0,borin:1")
+        assertEquals(listOf("mira" to "2 wounds, rests 10 minutes", "borin" to "1 wound, rests 10 minutes"), afterTheFight(won, emptyList()))
+        val lost = won.copy(outcome = "DEFEAT", woundsJson = "mira:5,cael:0")
+        assertEquals(listOf("mira" to "5 wounds, needs a long rest", "cael" to "Rests 30 minutes"), afterTheFight(lost, emptyList()))
+    }
+
+    @Test
+    fun `shields and rescues are told on the line of whoever did them`() {
+        val company = listOf(person("borin", "Borin", "warden"), person("cael", "Cael", "keeper"))
+        val r = report(outcome = "VICTORY", endedAtSec = 100, durationSec = 1000, rescuesUsed = 1, wardGuardsUsed = 2).copy(woundsJson = "borin:1,cael:0")
+        assertEquals(listOf("borin" to "Shielded Cael 2 times, 1 wound, rests 10 minutes", "cael" to "1 rescue"), afterTheFight(r, company))
+        assertEquals(emptyList<Pair<String, String>>(), afterTheFight(r.copy(rescuesUsed = 0, wardGuardsUsed = 0, woundsJson = "borin:0,cael:0"), company))
+    }
 }

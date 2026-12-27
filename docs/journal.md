@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.34.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.35.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -433,6 +433,18 @@
 **Asked for by Wes.** Each person's bar on the damage and healing meters has a red part for what Fate gave them, with how many strikes and how much. It replaced the single "From Fate" bar. It's read from the saved recording, so the save didn't change. Mana is blue.
 
 **Tested, waiting on Wes: 3 free pick-ups for Cael with harder enemies.** A hit would go up to 10.6 from 9 for the Neekerbreekers, 28 from 23.8 for the Wolves, 15.5 from 13.5 for the Wolf-Master and 18 from 14.2 for the Barrow-wight. With Fine meals that keeps the win rates within about 5 points of today's.
+
+### Free rescues, harder enemies and a new rest rule. Version 0.35
+
+**Decided by Wes.** Cael gets someone up 3 times a fight for no mana, with the harder hits above. Any wound means resting, even after a win, 10 minutes. (I had suggested only whoever was still down at the end, because the Captain falls in 69 to 90% of wins. Wes wants every wound to count.) After a loss everyone rests 30. Someone who fell 5 times in a loss still needs the poultice, or 2 hours before it's found. Losing with nobody hurt can't happen any more.
+
+**On the screen:** dots for rescues left under Cael and shields left under Borin, and each person's wounds. The report's "2 shields" at the top confused Wes, so it's gone. Each person's own line now says what they did, their wounds and whether they rest.
+
+**Two balance limits moved, with Wes's OK:** stew for everyone against the Neekerbreekers may win 93% (was 95), and a careless plan against the Wolf-Master must win under 48% (was 46). The recorded fights were recorded again because the rule changed.
+
+**Not done:** `tools/economy.py` knows the longer rest, but its win chances are from before this change. Run the grid again before using it to pace the ale.
+
+**Ale, agreed with Wes, not built yet:** the Pony holds a competition and only sells the winner's ale. The first ale is brewed at home. Three yeasts set the best an ale can be: baker's (Fine, from the start), orchard (Superb, from apples) and honey (Pristine). They're rare finds, kept for good. Barrels are all the same, and up to three can age at once. Sharing a round after a win gives a little more XP, 10%. Show Wes the odds and the yeast chances before they go in.
 
 ---
 

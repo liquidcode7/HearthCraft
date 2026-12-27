@@ -58,14 +58,15 @@ class LightTest {
         assertEquals(healed(keeper()) * 1.2f, healed(keeper().copy(recoveryBuffMult = 1.2f), friend(rest = 1.2f)), 2f)
 
     @Test
-    fun `getting someone up takes light, and he can't do it without`() {
-        val fragile = friend(vitality = 0.5f)
-        val fights = (1L..40L).map { EncounterEngine.resolve(stage(spike = 60f), listOf(fragile, keeper(vitality = 8f)), it) }
-        val pickUps = fights.map { it.rescuesUsed }
-        assertTrue("$pickUps", pickUps.any { it > 0 })
-        assertTrue("never more than his light allows: $pickUps", pickUps.all { it <= 10 })
-        val fight = fights.first { it.rescuesUsed > 0 }
-        assertTrue(fight.snapshots.last().light <= 1f - 0.1f * fight.rescuesUsed + 0.001f)
+    fun `he can get someone up three times, and it takes none of his light`() {
+        // Nothing heals here but the rescues, because one hit always brings his friend down.
+        val fights = (1L..40L).map { EncounterEngine.resolve(stage(spike = 60f), listOf(friend(vitality = 0.5f), keeper(vitality = 60f)), it) }
+        assertEquals(RESCUES, fights.maxOf { it.rescuesUsed })
+        val fight = fights.first { it.rescuesUsed == RESCUES }
+        assertEquals(RESCUES, fight.snapshots.first().rescuesLeft)
+        assertEquals(0, fight.snapshots.last().rescuesLeft)
+        fight.snapshots.zipWithNext().filter { (before, after) -> after.rescuesLeft!! < before.rescuesLeft!! }.also { assertEquals(RESCUES, it.size) }
+            .forEach { (before, after) -> assertTrue("a rescue took light", before.light - after.light < 0.05f) }
     }
 
     @Test

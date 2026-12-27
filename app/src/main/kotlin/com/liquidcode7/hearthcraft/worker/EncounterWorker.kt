@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.worker
 
+import com.liquidcode7.hearthcraft.engine.Outcome
+import com.liquidcode7.hearthcraft.engine.GRIEVOUS_WOUNDS
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -108,17 +110,19 @@ class EncounterWorker @AssistedInject constructor(
                 }
                 band.grantCombatXp(bandId, xp = 40)
                 recordRewards(bandId, money = money, grimoires = grimoires, xp = 40)
+                sendToRest(result, hohAvailable = false)
                 "Mission Complete" to "${encounter.name} — your band has returned."
             }
             "STALEMATE" -> {
                 band.grantCombatXp(bandId, xp = 15)
                 recordRewards(bandId, money = 0, grimoires = emptyList(), xp = 15)
+                sendToRest(result, hohAvailable = false)
                 "No Result" to "${encounter.name} — the band held but couldn't finish it."
             }
             else -> { // DEFEAT
                 val foundGrimoires = player.getFoundGrimoireIds()
                 val hohAvailable = gameData.recipes.any { isHealingKnown(it, foundGrimoires) }
-                val safetyNetTriggered = applyWounds(result.wounds, hohAvailable, result.grievousWoundTypes)
+                val safetyNetTriggered = sendToRest(result, hohAvailable)
                 "Mission Failed" to if (safetyNetTriggered) {
                     "${encounter.name} — the band was nearly overwhelmed. Without a healer's " +
                         "true craft, they pulled back to recover. It will be a long recovery."
@@ -161,15 +165,15 @@ class EncounterWorker @AssistedInject constructor(
         }.toMap()
 
     // Returns true if the HoH-availability safety net downgraded any member's wound this call.
-    private suspend fun applyWounds(woundsByMember: Map<String, Int>, hohAvailable: Boolean, grievousWoundTypes: Map<String, List<String>>): Boolean {
+    private suspend fun sendToRest(result: FightResult, hohAvailable: Boolean): Boolean {
         var safetyNetTriggered = false
-        woundsByMember.forEach { (memberId, wounds) ->
-            val outcome = resolveWoundOutcome(wounds, hohAvailable) ?: return@forEach
-            val woundTypes = if (outcome.grievous) grievousWoundTypes[memberId] ?: emptyList() else emptyList()
+        result.wounds.forEach { (memberId, wounds) ->
+            val outcome = restAfter(result.outcome, wounds, hohAvailable) ?: return@forEach
+            val woundTypes = if (outcome.grievous) result.grievousWoundTypes[memberId] ?: emptyList() else emptyList()
             band.woundMember(memberId, outcome.grievous, outcome.durationMs, woundTypes)
             if (!outcome.grievous) {
                 scheduleRecovery(memberId, outcome.durationMs)
-                if (wounds >= 5) safetyNetTriggered = true
+                if (outcome.durationMs == SAFETY_NET_WOUND_MS) safetyNetTriggered = true
             } else {
                 // A genuinely grievous wound requires HoH treatment, not a timer. If this
                 // member already had a recovery worker pending from an earlier lighter
@@ -237,27 +241,21 @@ class EncounterWorker @AssistedInject constructor(
     }
 }
 
-// Wound recovery durations (master-design.md §6.8). Corrected 05 Jul 2026 — both the
-// original 1h/2h/6h design figures and this file's earlier seconds-scale test
-// stand-ins were wrong. These are the real production values.
-private const val LIGHT_WOUND_MS       = 1_080_000L  // 18 minutes
-private const val HEAVY_WOUND_MS       = 1_800_000L  // 30 minutes
-// Deliberately harsh, not a soft nudge toward HoH: a real penalty for
-// under-provisioning. Starting areas have no HoH recipe available at all, so this
-// is the only consequence a new player faces for a 5+ down-count result.
-private const val SAFETY_NET_WOUND_MS  = 7_200_000L  // 2 hours
+private const val WOUND_REST_MS       = 600_000L    // 10 minutes
+private const val LOST_REST_MS        = 1_800_000L  // 30 minutes
+// Deliberately harsh. Until the player has a remedy, it's the only price for someone falling this often.
+private const val SAFETY_NET_WOUND_MS = 7_200_000L  // 2 hours
 
 data class WoundOutcome(val grievous: Boolean, val durationMs: Long)
 
-// Pure function extracted from EncounterWorker — testable without Android context.
-// Down-count -> severity. Wounds never kill (death-by-combat-wound was removed).
-// 5+ wounds is genuinely grievous only if the player has a usable HoH recipe;
-// otherwise it's capped at heavy-wounded with a longer safety-net timer so the
-// band never gets permanently stuck before HoH content exists.
-fun resolveWoundOutcome(wounds: Int, hohAvailable: Boolean): WoundOutcome? = when {
-    wounds >= 5 -> if (hohAvailable) WoundOutcome(grievous = true, durationMs = 0L)
-                   else WoundOutcome(grievous = false, durationMs = SAFETY_NET_WOUND_MS)
-    wounds >= 3 -> WoundOutcome(grievous = false, durationMs = HEAVY_WOUND_MS)
-    wounds >= 1 -> WoundOutcome(grievous = false, durationMs = LIGHT_WOUND_MS)
-    else        -> null
+/**
+ * How long someone rests after a fight, or null if they don't have to. Nobody ever dies.
+ * Any wound means resting, even after a win. Lose, and everyone rests, for longer.
+ * Someone out for good in a fight that was lost needs a remedy, once the player can make one.
+ */
+fun restAfter(outcome: String, wounds: Int, hohAvailable: Boolean): WoundOutcome? = when {
+    outcome != Outcome.DEFEAT.name -> if (wounds > 0) WoundOutcome(grievous = false, durationMs = WOUND_REST_MS) else null
+    wounds < GRIEVOUS_WOUNDS       -> WoundOutcome(grievous = false, durationMs = LOST_REST_MS)
+    hohAvailable                   -> WoundOutcome(grievous = true, durationMs = 0L)
+    else                           -> WoundOutcome(grievous = false, durationMs = SAFETY_NET_WOUND_MS)
 }

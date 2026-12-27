@@ -18,5 +18,7 @@
   { "name": "Mana",
     "text": "The Keeper spends mana to heal, and it doesn't come back until the fight is over. When it runs out, he can only fight." },
   { "name": "Going down",
-    "text": "The Keeper can get someone back up if he has the mana for it. Each fall is a wound, and someone with five is out for the rest of the fight." }
+    "text": "The Keeper has three rescues in a fight. Each one gets someone back up. Each fall is a wound, and someone with five is out for the rest of it." },
+  { "name": "Resting",
+    "text": "Anyone wounded rests for 10 minutes after a fight, even if you win. Lose, and everyone rests for 30." }
 ]

@@ -11,7 +11,7 @@ import kotlin.random.Random
 
 private const val FULL_BAND    = 4
 private const val PEN_SCALE    = 80f
-private const val WARD_CAP     = 3
+const val WARD_CAP     = 3
 const val GRIEVOUS_WOUNDS      = 5       // knocked down this many times, and they are out for the rest of the fight
 // Toughness, dodge and presence all follow stat / (stat + this number), so they start near
 // zero, keep growing, and can never reach 100%. A bigger number means a weaker effect.
@@ -32,7 +32,8 @@ private const val SHADOW_RATE  = 0.0011f // per-tick stat drain per point of sha
 // The Light of the Eldar. The Keeper heals by giving of his own light, and it doesn't come back.
 private const val LIGHT_PER_VITALITY = 200f    // about as much as the whole band's health
 private const val LIGHT_FROM_FOOD    = 1f / 3f // how much of a Vitality meal reaches his light. More, and stew is his only good meal
-private const val PICK_UP_LIGHT      = 0.10f   // share of his starting light to get a fallen friend up
+const val RESCUES                    = 3       // fallen friends he can get up in a fight. They take none of his light
+private const val RESCUE_HEALTH      = 0.10f   // the most health it gives, as a share of his starting light
 
 // Keeper healing constants
 private const val HOT_DURATION    = 8      // ticks per HoT application
@@ -184,6 +185,7 @@ object EncounterEngine {
         fun healthLeft(): Float = if (holding) 1f else max(0f, boss / stage.resolve)
 
         var rescues = 0
+        var rescuesLeft = RESCUES
         var wardGuards = 0
         var takenByWarden = 0f      // while he holds the line for everyone
         var presenceDamage = 0f
@@ -323,8 +325,8 @@ object EncounterEngine {
         var keeperHealingThisTick = false  // set once the Keeper has acted
 
         fun canGiveLight() = light > 0f || during(Inspiration.LAURELIN)
-        fun canPickUp() = keeper != null && keeper in standing() &&
-            (during(Inspiration.LAURELIN) || light >= lightAtStart * PICK_UP_LIGHT)
+        fun canRescue() = keeper != null && keeper in standing() &&
+            (during(Inspiration.LAURELIN) || rescuesLeft > 0)
 
         /** Someone answers a Dark Hour. */
         fun inspire(m: MS) {
@@ -378,7 +380,7 @@ object EncounterEngine {
 
         /** The fight is nearly lost when someone can't be got back up and a second person is down or close to it. */
         fun checkForDarkHour() {
-            val stuck = party.filter { it.grievous || (it.hp <= 0f && !canPickUp()) }.map { it.input.id }.toSet()
+            val stuck = party.filter { it.grievous || (it.hp <= 0f && !canRescue()) }.map { it.input.id }.toSet()
             stuckBefore = stuckBefore intersect stuck       // someone brought back counts again if they fall
             val inTrouble = party.count { it.grievous || it.hp < SECOND_IN_TROUBLE * it.maxHp }
             if ((stuck - stuckBefore).isEmpty() || inTrouble < 2 || standing().isEmpty()) return
@@ -404,7 +406,9 @@ object EncounterEngine {
             keeperHealing = keeperHealingThisTick,
             darkHour = darkHourShown > 0,
             inspired = Inspiration.entries.filter(::during).map { it.id }.toSet(),
-            critical = critical
+            critical = critical,
+            rescuesLeft = rescuesLeft,
+            shieldsLeft = WARD_CAP - wardGuards
         )
 
         fun recordTick(t: Int, bossVal: Float) {
@@ -556,13 +560,12 @@ object EncounterEngine {
             }
 
             // ── Keeper rescue ─────────────────────────────────────────────────
-            if (canPickUp() && keeper != null) {
+            if (canRescue() && keeper != null) {
                 val downed = active().filter { it.hp <= 0 && it.input.id != keeper.input.id }
                 if (downed.isNotEmpty()) {
                     val rescued = downed.find { it === captain } ?: downed.first()   // everyone is lost without him
-                    val taken = lightAtStart * PICK_UP_LIGHT
-                    rescued.hp = min(taken, 40f + keeper.input.will * 4f) * rescued.recoveryBuffMult
-                    if (!during(Inspiration.LAURELIN)) light -= taken
+                    rescued.hp = min(lightAtStart * RESCUE_HEALTH, 40f + keeper.input.will * 4f) * rescued.recoveryBuffMult
+                    if (!during(Inspiration.LAURELIN)) rescuesLeft--
                     rescues++
                 }
             }

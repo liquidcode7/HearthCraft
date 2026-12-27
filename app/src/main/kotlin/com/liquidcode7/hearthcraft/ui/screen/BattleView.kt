@@ -1,5 +1,14 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.theme.Risky
+import com.liquidcode7.hearthcraft.engine.WARD_CAP
+import com.liquidcode7.hearthcraft.engine.RESCUES
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -121,10 +130,15 @@ internal fun BattleView(
         val fighting = members.filter { it.memberId in snapshot.memberHp }    // anyone wounded stayed home
         fighting.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                pair.forEach { HealthTile(
-                    it, snapshot, maxHealth[it.memberId] ?: 1f, isCold = it.memberId in coldIds,
-                    mana = if (it.role.lowercase() == "keeper") snapshot.light else null, Modifier.weight(1f)
-                ) }
+                pair.forEach {
+                    Column(Modifier.weight(1f)) {
+                        HealthTile(
+                            it, snapshot, maxHealth[it.memberId] ?: 1f, isCold = it.memberId in coldIds,
+                            mana = if (it.role.lowercase() == "keeper") snapshot.light else null, Modifier.fillMaxWidth()
+                        )
+                        UnderTile(it.role.lowercase(), snapshot, wounds = snapshot.wounds[it.memberId] ?: 0)
+                    }
+                }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
@@ -206,12 +220,10 @@ private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxH
     val color by animateColorAsState(
         when { fraction > 0.5f -> HealthGood; fraction > 0.25f -> HealthLow; else -> HealthBad }, label = "health color"
     )
-    val wounds = snapshot.wounds[member.memberId] ?: 0
     val state = listOfNotNull(
         "Down".takeIf { isDown },
         "Healing".takeIf { !isDown && member.memberId in snapshot.hotTargets },
-        "Cold".takeIf { isCold },
-        "$wounds wound${if (wounds == 1) "" else "s"}".takeIf { wounds > 0 }
+        "Cold".takeIf { isCold }
     ).joinToString(", ")
 
     Box(modifier = modifier.height(62.dp).clip(RoundedCornerShape(8.dp)).background(if (snapshot.darkHour) NightRaised else DoorRaised)) {
@@ -233,6 +245,36 @@ private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxH
         if (mana != null) Bar(mana, ManaBlue, Modifier.align(Alignment.BottomCenter).fillMaxWidth(), height = MANA_BAR)
     }
 }
+
+/** What someone has left to spend, and their wounds. It keeps its room when it's empty, so nothing jumps. */
+@Composable
+private fun UnderTile(role: String, snapshot: TickSnapshot, wounds: Int) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(22.dp).padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        when (role) {
+            "keeper" -> snapshot.rescuesLeft?.let { Charges("Rescues", it, RESCUES) }
+            "warden" -> snapshot.shieldsLeft?.let { Charges("Shields", it, WARD_CAP) }
+        }
+        Spacer(Modifier.weight(1f))
+        if (wounds > 0) Text(woundsWords(wounds), style = MaterialTheme.typography.labelSmall, color = Risky, maxLines = 1)
+    }
+}
+
+/** A dot for each one, filled while it's still there to use. */
+@Composable
+private fun Charges(name: String, left: Int, outOf: Int) {
+    Row(
+        modifier = Modifier.clearAndSetSemantics { contentDescription = "$name, $left of $outOf left" },
+        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(name, style = MaterialTheme.typography.labelSmall, color = Sage)
+        repeat(outOf) { Box(Modifier.size(8.dp).border(1.dp, Milk, CircleShape).background(if (it < left) Milk else Color.Transparent, CircleShape)) }
+    }
+}
+
+internal fun woundsWords(wounds: Int): String = if (wounds == 1) "1 wound" else "$wounds wounds"
 
 @Composable
 private fun HoldClock(secondsLeft: Int, outOf: Int) {

@@ -15,7 +15,7 @@ What it assumes, so don't trust it for exact numbers:
 - They cook with care, whichever dish has the least XP, and what the guest wants if they can.
 - They take the hardest fight they have an even chance in, with a good plan for the plates but
   not the best one.
-- A loss costs everyone the short wound timer. Some losses cost more.
+- A loss costs everyone the 30 minute rest. Some losses cost more.
 
 "Done" is what Wes calls finishing Bree-land: the Wolf-Master is beaten, every dish has all its
 practice, the kitchen is built, and they win against him 3 times in 4.
@@ -51,7 +51,7 @@ FIGHT_LEVEL_COST, SLOW_CURVE, XP_FIGHT_WIN = 20, 1.35, 40     # gathering levels
 XP_GATHER_STOP, XP_GATHER_DISCOVERY = 10, 20
 SERVINGS = 2
 FIGHT_MINUTES = 4           # about 11 to 15 minutes, played at three times speed
-WOUND_MINUTES = 18
+WOUND_MINUTES = 30
 
 # Chances to win, from Common to Pristine, by level. They come from `tools/sim.sh grid` on
 # 26 December 2026: the plan that beats 9 in 10 others. Past the last level, use the last.

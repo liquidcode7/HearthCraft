@@ -179,7 +179,7 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - He can keep two steady heals going at once, on anyone including himself.
 - When someone is close to falling, he gives them a big single heal.
 - He can heal the whole band at once, for less each.
-- He can bring back someone who has gone down, as long as he has the mana for it. These are his **pick-ups**.
+- He can bring back someone who has gone down, three times in a fight. These are his **rescues** (named by Wes).
 
 ### The Keeper's mana
 
@@ -188,7 +188,7 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 "Healing takes mana. When Cael runs out, he can only fight."
 - He starts each fight with all his mana. It doesn't come back by itself.
 - Healing takes mana, point for point. Healing someone who's full takes none. Extra healing no longer becomes a shield.
-- Getting a fallen friend up takes about 10% of his starting mana, and never less than the health it gives. This replaces the limit of 5 pick-ups.
+- **Getting a fallen friend up takes no mana, and he can do it 3 times in a fight (Wes, 26 December 2026).** During the Light of Laurelin it doesn't use one up. Enemies hit harder to match. Dots under him show how many are left, and dots under the Warden show the 3 hits he can take for him.
 - About two thirds of his mana is always there. Vitality raises the rest. Will makes his heals and attacks stronger but adds no mana.
 - The Captain's heal drops to about a quarter of today's, so it can't make up for the limit.
 - **Tested against the Wolves:** stew and bannock were about equally good for Cael. When all his mana came from Vitality, stew was the must-pick.
@@ -313,7 +313,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 ### When a Dark Hour comes
 
 **[PROPOSED, built]** Both must be true:
-1. Someone is down and isn't getting back up: they're out for good, or the Keeper is down or is out of mana to lift them.
+1. Someone is down and isn't getting back up: they're out for good, or the Keeper is down or has no rescues left.
 2. A second person is down too, or below 35% health.
 
 - At least one person must still be standing to answer.
@@ -346,7 +346,7 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 | The melee Fighter | Bullroarer's Five-Iron (DECIDED) | The same effect and numbers as Black Arrow |
 
 - **Wrath of Zirakzigil doesn't answer a Dark Hour.** When the enemy is down to its last quarter, Cael gets one roll at the same chances. If Laurelin is under way, the roll waits until it ends. It never comes in a Hold. A Dark Hour is always Laurelin for him, because that's when he has no light left and has to protect people.
-- Someone Laurelin gets up keeps their wounds, so one more fall puts them out again, and they still go to the Houses of Healing afterward.
+- Someone Laurelin gets up keeps their wounds, so one more fall puts them out again, and if the fight is lost they still go to the Houses of Healing afterward.
 - Each character's page shows their inspirations from the start. The battle report says whether a Dark Hour came and who answered. The names and descriptions are in `inspirations.json`.
 
 **Check in the simulator:** how often a Dark Hour comes, how often a band wins from there, and that a wrong plan still wins under 25% of the time. If inspirations save too many bad plans, lower the chances before weakening the effects. Also check that Borin's strike doesn't end hard-hitting fights by itself.
@@ -663,15 +663,17 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 
 **Wounds never kill.** Nobody in the company dies.
 
-**[PROPOSED]** How badly someone is hurt depends on how many times they went down in the fight:
+**Who rests (Wes, 26 December 2026).** "Any wound means resting, even if you win." A fall is a wound.
 
-| Times down | Wound | Recovery |
+| How it ended | Who rests | How long |
 |---|---|---|
-| 1–2 | Light | Rests 18 minutes |
-| 3–4 | Heavy | Rests 30 minutes |
-| 5 or more | Grievous. They're out for good in that fight | Needs the Houses of Healing |
+| Won, or ran out of time | Anyone with a wound | 10 minutes |
+| Lost | Everyone who went | 30 minutes |
+| Lost, and someone fell 5 times | That person | Needs the Houses of Healing |
 
-Today only a lost fight wounds anyone. Phase 6 changes that so wins and draws can too, because Red Dawn's rule needs it.
+The Captain falls in most wins, so he'll often need the 10 minutes. Someone who falls 5 times is out for the rest of the fight. Only the Light of Laurelin or Red Dawn brings them back.
+
+Ale never heals anyone or shortens a rest. That belongs to the Houses (Wes, 26 December 2026).
 
 ### Houses of Healing
 

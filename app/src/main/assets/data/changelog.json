@@ -1,4 +1,12 @@
 [
+  { "version": "0.35",
+    "changes": [
+      "The Keeper has three rescues in a fight to get someone back up, and they take no mana.",
+      "Enemies hit harder to match.",
+      "Dots under the Keeper and the Warden show the rescues and shields they have left.",
+      "The report shows shields and rescues on the line of whoever did them.",
+      "Anyone wounded rests 10 minutes, even after a win. Lose, and everyone rests 30 minutes."
+    ] },
   { "version": "0.34",
     "changes": [
       "The red part of each person's damage and healing bar is what Fate gave them, with how often it struck.",

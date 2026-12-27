@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.ui.text.style.TextAlign
+import com.liquidcode7.hearthcraft.ui.viewmodel.A_MINUTE_MS
+import com.liquidcode7.hearthcraft.worker.restAfter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import com.liquidcode7.hearthcraft.data.model.GuideEntry
@@ -28,6 +31,8 @@ import com.liquidcode7.hearthcraft.ui.theme.Risky
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import com.liquidcode7.hearthcraft.ui.viewmodel.bearersOf
+
+private const val AN_HOUR_MS = 60 * A_MINUTE_MS
 
 /** How a fight went: who did what, what it cost, and what they brought home. */
 @Composable
@@ -67,7 +72,7 @@ internal fun ReportView(
                     BattleGuideButton(guide)
                 }
                 Text(report.encounterName, style = MaterialTheme.typography.titleMedium)
-                Text(foughtLine(report), style = MaterialTheme.typography.bodySmall, color = Sage)
+                Text("Fought for ${minutesAndSeconds(report.endedAtSec)}", style = MaterialTheme.typography.bodySmall, color = Sage)
             }
             Text(buildCombatNarrative(report, wounds.values.sum(), type), style = MaterialTheme.typography.bodyMedium)
             lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Risky) }
@@ -82,17 +87,13 @@ internal fun ReportView(
             Meter("Healing", meterLines(healing) { healing.getValue(it) / seconds }, nameOf, colorOf, fate = fateHealing)
             presenceLine(report)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
 
-            if (wounds.isNotEmpty()) Column {
-                Text("Wounds", style = MaterialTheme.typography.titleSmall)
-                wounds.entries.sortedByDescending { it.value }.forEach { (id, count) ->
-                    val (howBad, color) = when {
-                        count >= 5 -> "Grievous" to Danger
-                        count >= 3 -> "Heavy" to Risky
-                        else       -> "Light" to Milk
-                    }
+            val after = afterTheFight(report, members)
+            if (after.isNotEmpty()) Column {
+                Text("After the fight", style = MaterialTheme.typography.titleSmall)
+                after.forEach { (id, words) ->
                     Row(modifier = Modifier.padding(vertical = 3.dp)) {
-                        Text(nameOf(id), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                        Text("$howBad, down $count time${if (count == 1) "" else "s"}", style = MaterialTheme.typography.bodyMedium, color = color)
+                        Text(nameOf(id), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 12.dp))
+                        Text(words, modifier = Modifier.weight(1f), textAlign = TextAlign.End, style = MaterialTheme.typography.bodyMedium, color = if ("rest" in words.lowercase()) Risky else Sage)
                     }
                 }
             }
@@ -129,11 +130,28 @@ private fun Rewards(report: CombatReport, ingredientName: (String) -> String, gr
 private fun bearerNote(bearers: List<BandMemberWithState>): String =
     bearers.singleOrNull()?.let { "${firstName(it.name)} carries it." } ?: "Choose who carries it on the company's page."
 
-private fun foughtLine(report: CombatReport): String = listOfNotNull(
-    "Fought for ${minutesAndSeconds(report.endedAtSec)}",
-    "${report.rescuesUsed} rescued".takeIf { report.rescuesUsed > 0 },
-    "${report.wardGuardsUsed} shields".takeIf { report.wardGuardsUsed > 0 }
-).joinToString(", ")
+/**
+ * What each person did for the others, their wounds and whether they have to rest, most wounds first.
+ * Anyone with nothing to tell is left off.
+ */
+internal fun afterTheFight(report: CombatReport, members: List<BandMemberWithState>): List<Pair<String, String>> {
+    val keeperName = members.find { it.role.lowercase() == "keeper" }?.let { firstName(it.name) } ?: "the Keeper"
+    return numbersById(report.woundsJson).toList().sortedByDescending { it.second }.mapNotNull { (id, count) ->
+        val wounds = count.toInt()
+        val deed = when (members.find { it.memberId == id }?.role?.lowercase()) {
+            "warden" -> "shielded $keeperName ${timesWords(report.wardGuardsUsed)}".takeIf { report.wardGuardsUsed > 0 }
+            "keeper" -> "${report.rescuesUsed} ${if (report.rescuesUsed == 1) "rescue" else "rescues"}".takeIf { report.rescuesUsed > 0 }
+            else -> null
+        }
+        val words = listOfNotNull(deed, woundsWords(wounds).takeIf { wounds > 0 }, restWords(report.outcome, wounds))
+        if (words.isEmpty()) null else id to words.joinToString(", ").replaceFirstChar(Char::uppercase)
+    }
+}
+
+private fun restWords(outcome: String, wounds: Int): String? {
+    val restMs = restAfter(outcome, wounds, hohAvailable = false)?.durationMs ?: return null
+    return if (restMs >= AN_HOUR_MS) "needs a long rest" else "rests ${restMs / A_MINUTE_MS} minutes"
+}
 
 internal fun foundLine(report: CombatReport, ingredientName: (String) -> String): String {
     val name = ingredientName(report.foundId)
@@ -181,3 +199,5 @@ internal fun buildCombatNarrative(report: CombatReport, totalWounds: Int, type: 
         }
     }
 }
+
+private fun timesWords(count: Int): String = if (count == 1) "once" else "$count times"
