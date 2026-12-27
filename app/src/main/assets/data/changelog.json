@@ -1,4 +1,9 @@
 [
+  { "version": "0.40",
+    "changes": [
+      "The Keeper fights until someone is below half health, and only then heals.",
+      "He has 15% less mana and hits 7% softer to match."
+    ] },
   { "version": "0.39",
     "changes": [
       "Three saves, at the bottom of Test mode. You can start a new game, go back to an old one, or clear one.",

@@ -5,16 +5,46 @@
 
 ---
 
-## Current Status — 26 December 2026
+## Current Status — 27 December 2026
 
 **Phase:** Wes's "what to build next" page, 25 December 2026 (`design/what-to-build-next.md`). It wins over the design doc and the roadmap where they disagree. Steps 1 to 3, fights, cooking and finding food, are built and waiting for Wes to play them. Then step 4, the Lone-lands. The new menus from the branch `gui-work` are merged in. The Houses of Healing are on hold (Wes, 26 December).
-**What the app does today:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Cooking a dish builds practice in that dish, which improves its odds of Fine, Superb and Pristine. Cooking with care takes longer and improves them more. There is no cooking level, no draughts, and ingredients have no quality. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. Bree-land is a map you tap. Known places show what grows there and let you gather. Unknown ones are a "?" in the mist to explore. You fill a morning, noon and evening from the map, with different places or the same one. New places are always in the same spots. Anything you can't do yet says what's missing, with a button to go and get it. The garden starts bare. Days out have a rare chance of a clipping, which goes up with the gathering level. The player plants them, and each bed has a 30-minute timer. Harvesting empties the bed, and replanting is free. Gold buys a second fire, garden beds and a proper kitchen. Somewhere beautiful gives the company new strength for one fight. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals until he's too weary. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. Meals can be picked on the Company tab, which shows what each one does for that person. The pick is saved until they leave. The database is at version 39. Saves from 38 are kept, and older ones are wiped.
+**What the app does today:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Cooking a dish builds practice in that dish, which improves its odds of Fine, Superb and Pristine. Cooking with care takes longer and improves them more. There is no cooking level, no draughts, and ingredients have no quality. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. Bree-land is a map you tap. Known places show what grows there and let you gather. Unknown ones are a "?" in the mist to explore. You fill a morning, noon and evening from the map, with different places or the same one. New places are always in the same spots. Anything you can't do yet says what's missing, with a button to go and get it. The garden starts bare. Days out have a rare chance of a clipping, which goes up with the gathering level. The player plants them, and each bed has a 30-minute timer. Harvesting empties the bed, and replanting is free. Gold buys a second fire, garden beds and a proper kitchen. Somewhere beautiful gives the company new strength for one fight. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals once someone is below half health, until his mana runs out. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. Meals can be picked on the Company tab, which shows what each one does for that person. The pick is saved until they leave. The database is at version 39. Saves from 38 are kept, and older ones are wiped.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A pot can get stuck on the fire at 0:00 if the phone loses power at the wrong moment (seen once on the virtual phone, cause not proven). Finishing Bree-land takes about 17 days at five short sittings a day and 10 days at ten. Wes wants 1 to 2 weeks. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
-**Next:** finish the Keeper change (see "Paused" at the end of Session 32), once Wes answers about the damage. Then Wes plays Bree-land. Don't start step 4 until they say it's fun.
+**Next:** Wes plays Bree-land. Watch the Wolves, which got harder in 0.40 (Session 33). Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.39.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.40.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 33 — 27 December 2026
+**The Keeper waits until someone is below half health. Version 0.40**
+
+**Built:** the change paused at the end of Session 32. The Keeper fights until someone is below half health, with 15% less mana and 7% less damage. The "?" on Mana says so.
+
+**Decided by Wes:** the 7%, and the four limits that moved: stew for everyone against the Neekerbreekers may win 90% (was 93), a good mix against the Wolf-Master 89% (was 88), a lazy plan there must stay under 50% (was 48), and after losing the Captain there, 51% (was 49).
+
+**Win rates, 2,000 fights each, Fine food:**
+
+| | Before | Now |
+|---|---|---|
+| Neekerbreekers, right plan | 96.9% | 97.6% |
+| Neekerbreekers, stew for all | 93.1% | 91.2% |
+| Wolves, right plan | 88.4% | 72.4% |
+| Wolves, damage for all | 77.2% | 65.9% |
+| Wolves, stew for all | 27.4% | 24.3% |
+| Wolf-Master, right plan | 85.3% | 89.4% |
+| Wolf-Master, lazy plan | 47.5% | 49.5% |
+| Barrow-wight, right plan | 81.9% | 83.9% |
+
+**Missing from the paused table:** the Wolves are clearly harder. That's inside the limits and near the 70% target, but Wes agreed to the 7% before seeing it. With Crude food the right plan there now wins 36%.
+
+**The pace,** from `tools/economy.py` with new win chances: Bree-land takes as long as before. At 5 sittings a day the Wolf-Master is first beaten on day 9.0, up from 7.4. The five middling plans behind those chances were picked again, so they aren't the same five as last time.
+
+**A test that measured the wrong thing:** the one for beauty and inspiration only counted fights with exactly one Dark Hour. An answered company often lives to meet a second, so those fights were left out. It now checks the first Dark Hour. The rule itself is right: 2.9% and 52.9%, against 3% and 53%.
+
+**Checked:** the full build and its 452 tests, and a separate review of the engine change, which found nothing. The recorded fights were made again because the rule changed. Not tried on a phone.
 
 ---
 

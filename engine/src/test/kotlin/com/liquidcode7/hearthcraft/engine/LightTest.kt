@@ -42,6 +42,18 @@ class LightTest {
     }
 
     @Test
+    fun `he fights until someone is below half health, and only then heals`() {
+        val fight = EncounterEngine.resolve(stage(drain = 10f), listOf(friend(), keeper(), captain), 1L).snapshots
+        val healthiest = fight.first().memberHp
+        val firstHeal = fight.indexOfFirst { it.light < 1f }
+        assertTrue("he never healed", firstHeal > 0)
+        val before = fight[firstHeal - 1].memberHp
+        assertTrue("someone was hurt before that", before.any { (id, hp) -> hp < healthiest.getValue(id) * 0.9f })
+        assertTrue("he healed before anyone was near half", before.any { (id, hp) -> hp < healthiest.getValue(id) * 0.55f })
+        assertEquals("he fought the whole time", 0f, fight[firstHeal - 1].cumHeal["keeper"] ?: 0f, 0f)
+    }
+
+    @Test
     fun `more Will heals faster but gives no more in all`() =
         assertEquals(healed(keeper(will = 5f)), healed(keeper(will = 8f)), 1f)
 

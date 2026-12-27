@@ -64,7 +64,7 @@ class FateTest {
 
     @Test
     fun `a heal from Fate doesn't tire the Keeper any more than an ordinary one`() {
-        val lightAtStart = 200f * 4f
+        val lightAtStart = 170f * 4f
         val lucky = fights(20f, 10L).flatMap { it.snapshots.zipWithNext() }
             .filter { (before, now) -> now.fateHits.any { it.memberId == "keeper" && it.isHealing } && before.inspired.isEmpty() && now.inspired.isEmpty() && before.memberHp.values.none { it <= 0f } }
         assertTrue(lucky.isNotEmpty())

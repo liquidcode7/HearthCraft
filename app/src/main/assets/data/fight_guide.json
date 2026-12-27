@@ -16,7 +16,7 @@
   { "name": "Shielding",
     "text": "When a hit would bring the Keeper down, the Warden takes it instead, as long as he's standing. He can do it three times in a fight." },
   { "name": "Mana",
-    "text": "The Keeper spends mana to heal, and it doesn't come back until the fight is over. When it runs out, he can only fight." },
+    "text": "The Keeper heals once someone is below half health. Healing takes mana, and it doesn't come back until the fight is over. When it runs out, he can only fight." },
   { "name": "Going down",
     "text": "The Keeper has three rescues in a fight. Each one gets someone back up. Each fall is a wound, and someone with five is out for the rest of it." },
   { "name": "Resting",

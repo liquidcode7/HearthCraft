@@ -30,12 +30,13 @@ private const val SHADOW_FLOOR = 0.55f   // used when shadow encounters are adde
 private const val SHADOW_RATE  = 0.0011f // per-tick stat drain per point of shadow severity (V2)
 
 // The Light of the Eldar. The Keeper heals by giving of his own light, and it doesn't come back.
-private const val LIGHT_PER_VITALITY = 200f    // about as much as the whole band's health
+private const val LIGHT_PER_VITALITY = 170f    // a bit less than the whole band's health, because waiting to heal makes it go further
 private const val LIGHT_FROM_FOOD    = 1f / 3f // how much of a Vitality meal reaches his light. More, and stew is his only good meal
 const val RESCUES                    = 3       // fallen friends he can get up in a fight. They take none of his light
-private const val RESCUE_HEALTH      = 0.10f   // the most health it gives, as a share of his starting light
+private const val RESCUE_HEALTH      = 0.1176f // the most health it gives, as a share of his starting light
 
 // Keeper healing constants
+private const val HURT_ENOUGH     = 0.5f   // he fights until someone is below this much of their health
 private const val HOT_DURATION    = 8      // ticks per HoT application
 private const val HOT_HEAL_MUL    = 0.15f  // healPerTick = keeper.will × HOT_HEAL_MUL
 private const val TRIAGE_HP       = 0.25f  // triage fires when target hp < maxHp × TRIAGE_HP
@@ -221,6 +222,8 @@ object EncounterEngine {
             LIGHT_PER_VITALITY * (it.unfedVitality + LIGHT_FROM_FOOD * (it.vitality - it.unfedVitality))
         } ?: 0f
         var light = lightAtStart
+
+        fun needsHealing(m: MS): Boolean = m.hp < HURT_ENOUGH * m.maxHp
 
         /** The Keeper heals someone, and it takes that much of his light. Someone well rested gets more from the same light, and so does a lucky heal. */
         fun giveLight(m: MS, amount: Float, fate: Float): Float {
@@ -592,7 +595,7 @@ object EncounterEngine {
 
                 val actionTaken: Boolean
                 when {
-                    groupHealTimer <= 0 && canGiveLight() && standing().any { it.hp < it.maxHp } -> {
+                    groupHealTimer <= 0 && canGiveLight() && standing().any(::needsHealing) -> {
                         val groupHeal = keeper.input.will * GROUP_HEAL_MUL * healMult
                         var totalGroupHeal = 0f
                         standing().forEach { m ->
@@ -619,7 +622,7 @@ object EncounterEngine {
                             if (canGiveLight() && (hot1 == null || hot2 == null)) {
                                 val covered = setOfNotNull(hot1?.targetId, hot2?.targetId)
                                 val hotTarget = standing()
-                                    .filter { it.input.id !in covered && it.hp < it.maxHp }
+                                    .filter { it.input.id !in covered && needsHealing(it) }
                                     .minByOrNull { it.hp / it.maxHp }
                                 if (hotTarget != null) {
                                     val h = HoT(hotTarget.input.id, HOT_DURATION, healPerTick)
@@ -710,7 +713,7 @@ object EncounterEngine {
     // with the Fighter at 100: Keeper 75 (after the time he spends healing), Captain 75, Warden 35.
     private const val WARDEN_COEF  = 1.3f
     private const val FIGHTER_COEF = 3.73f
-    private const val KEEPER_COEF  = 3.05f
+    private const val KEEPER_COEF  = 2.84f
     private const val CAPTAIN_COEF = 2.0f   // counted for both Might and Will, so his damage is half and half
 
     internal fun rawDps(m: MemberInput): Float = when (m.role) {

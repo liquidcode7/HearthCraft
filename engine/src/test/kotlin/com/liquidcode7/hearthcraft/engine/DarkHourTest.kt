@@ -122,11 +122,14 @@ class DarkHourTest {
     @Test
     fun `being inspired by beauty makes inspirations much likelier, but never certain`() {
         fun answered(newStrength: Boolean): Float {
-            val dark = (1L..1_000L).map { EncounterEngine.resolve(stage(), band(grade = null), it, recordTicks = false, newStrength = newStrength) }.filter { it.darkHours == 1 }
-            return dark.count { (it.inspired - "lightning").isNotEmpty() }.toFloat() / dark.size
+            // Only the first Dark Hour. An answer keeps them going long enough to meet another, so counting whole fights skews it.
+            val firstDarkHours = (1L..1_000L).mapNotNull { seed ->
+                EncounterEngine.resolve(stage(), band(grade = null), seed, newStrength = newStrength).snapshots.firstOrNull { it.darkHour }
+            }
+            return firstDarkHours.count { (it.inspired - "lightning").isNotEmpty() }.toFloat() / firstDarkHours.size
         }
         assertEquals(0.03f, answered(newStrength = false), 0.03f)
-        assertEquals(0.53f, answered(newStrength = true), 0.08f)
+        assertEquals(0.53f, answered(newStrength = true), 0.06f)
     }
 
     @Test

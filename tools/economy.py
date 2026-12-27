@@ -54,13 +54,13 @@ FIGHT_MINUTES = 4           # about 11 to 15 minutes, played at three times spee
 WOUND_MINUTES = 30
 REST_AFTER_WIN = 10         # nearly everyone picks up a wound, even in a win
 
-# Chances to win, from Common to Pristine, by level, measured with the simulator on 26 December
-# 2026, after the free rescues: five plans that beat about 9 in 10 others. `tools/sim.sh grid` ranks
+# Chances to win, from Common to Pristine, by level, measured with the simulator on 27 December
+# 2026, after the Keeper began waiting to heal: five plans that beat about 9 in 10 others. `tools/sim.sh grid` ranks
 # the plans. Past the last level, use the last.
 WIN_CHANCE = {
-    "greycloaks_neekerbreekers": {1: (85, 88, 94, 97), 2: (87, 91, 96, 98)},
-    "greycloaks_wolves": {3: (42, 57, 74, 88), 4: (61, 73, 87, 95), 5: (75, 86, 95, 98), 6: (91, 95, 98, 99)},
-    "greycloaks_wolf_master": {7: (35, 44, 52, 63), 8: (46, 56, 68, 74), 9: (59, 69, 77, 85), 10: (73, 79, 84, 89)},
+    "greycloaks_neekerbreekers": {1: (78, 86, 91, 95), 2: (84, 90, 95, 97)},
+    "greycloaks_wolves": {3: (32, 44, 60, 75), 4: (45, 58, 75, 89), 5: (65, 76, 88, 96), 6: (82, 91, 98, 99)},
+    "greycloaks_wolf_master": {7: (34, 45, 49, 57), 8: (43, 49, 62, 70), 9: (55, 63, 71, 81), 10: (69, 76, 83, 88)},
 }
 
 # --- THE PLAYER ---
