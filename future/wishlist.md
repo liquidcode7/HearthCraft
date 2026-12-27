@@ -382,3 +382,5 @@ Nothing here is decided. Wes thinks cooking, discovery and how recipes are handl
   - Each treated dish has a small effect from its own herb: sage against steady drains, rosemary to wake sooner, caraway for more health back at the fire, thyme for stronger healing.
   - At a higher healing level, a second herb of the player's choice.
   - Athelas steeped in hot water at the fire, which helps everyone a little.
+- **Several fights in one trip as its own kind of combat (Wes, 27 December 2026)**: places like the Barrow-downs could have their own reward track. Wes wants to talk about it later. Nothing is designed.
+- **A look for each place like that (Wes, 27 December 2026)**: the barrows are darker, foggier and icy while the company is inside. A first version is in Barrow-downs Test, on the branch `barrow-test`.
