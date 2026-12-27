@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.worker
 
+import java.util.UUID
 import com.liquidcode7.hearthcraft.data.repository.TestMode
 import com.liquidcode7.hearthcraft.engine.Outcome
 import com.liquidcode7.hearthcraft.engine.GRIEVOUS_WOUNDS
@@ -232,9 +233,11 @@ class EncounterWorker @AssistedInject constructor(
         fun buildRequest(
             encounterId: String,
             bandId: String,
-            durationMs: Long
+            durationMs: Long,
+            id: UUID = UUID.randomUUID()
         ): OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<EncounterWorker>()
+                .setId(id)
                 .setInputData(workDataOf(
                     KEY_ENCOUNTER_ID    to encounterId,
                     KEY_BAND_ID         to bandId

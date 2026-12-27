@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.35.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.36.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -442,11 +442,13 @@
 
 **Four balance limits moved, with Wes's OK:** a good plan against the Wolves may win 89% (was 87), and stew for everyone 29% (was 27). Also, stew for everyone against the Neekerbreekers may win 93% (was 95), and a careless plan against the Wolf-Master must win under 48% (was 46). The recorded fights were recorded again because the rule changed.
 
-**Not done:** `tools/economy.py` knows the longer rest, but its win chances are from before this change. Run the grid again before using it to pace the ale.
+**The pacing tool** (`tools/economy.py`) has the new win chances and both rests.
 
-**Test mode, asked for by Wes.** A button at the bottom of Home. Fast timers makes cooking, days out, fights and rests 60 times faster if they start while it's on. "Finish the waiting" ripens every bed, ages the pipe-weed and ale, and gets everyone resting back up. The poultice's timers aren't included. The switch is kept in the app's settings and not in the save. It has to come out, or be hidden, before anyone but Wes plays the game.
+**Test mode, asked for by Wes.** A button at the bottom of Home. Fast timers makes cooking, days out, fights and rests 60 times faster if they start while it's on. "Finish the waiting" ends every wait: cooking, days out, fights, rests, beds, pipe-weed and ale. (Cooking, days out and fights came in 0.36, because Wes expected them. It brings the running job forward and never starts another, so nothing pays twice.) The poultice's timers aren't included. The switch is kept in the app's settings and not in the save. It has to come out, or be hidden, before anyone but Wes plays the game.
 
-**Tested, not built: careful cooking at 30 minutes for 4 servings, with double the ingredients and half the XP.** For someone checking every half hour, mastering every dish goes from 6.2 days to 5.3, but the Wolf-Master falls on day 1.1 (was 2.5) and about 4,600 gold is left over (was 400). Halving the Pony's prices and giving 20 XP a win only gets that to day 1.5 and 2,700 gold. Three servings is the next thing to try. Win chances in that test are from before the rescues.
+**Tested, not built: careful cooking at 30 minutes for 4 servings, with double the ingredients and half the XP.** For someone checking every half hour, mastering every dish goes from 6.2 days to 5.3, but the Wolf-Master falls on day 1.1 (was 2.5) and about 4,600 gold is left over (was 400). Halving the Pony's prices and giving 20 XP a win only gets that to day 1.5 and 2,700 gold. 
+
+**Then tested with 3 servings and the new win chances,** for someone checking every half hour. Today: mastered 6.2 days, Wolf-Master day 2.4, 490 gold left. 30 minutes, half XP: 5.3, 1.1, 3,700. The same with half the Pony's prices and 20 XP a win: 5.4, 2.1, 2,200, but someone who plays 3 times a day needs 37 days (today 28). 45 minutes, three quarters of the XP and 25 XP a win: 6.5, 2.3, 2,100, and 29 days for the 3-times-a-day player. Waiting on Wes.
 
 **Asked for by Wes, for the ale update:** the ale recipe goes in the Kitchen with all the others.
 

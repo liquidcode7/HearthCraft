@@ -46,7 +46,7 @@ internal fun TestModeButton(isFast: Boolean, onSetFast: (Boolean) -> Unit, onFin
                 )
                 Button(onClick = onFinishWaiting, modifier = Modifier.fillMaxWidth()) { Text("Finish the waiting") }
                 Text(
-                    "Everything growing is ripe, pipe-weed and ale are as old as they get, and everyone resting is up again.",
+                    "Whatever you're waiting for is done: cooking, days out, fights, rests, the garden, pipe-weed and ale.",
                     style = MaterialTheme.typography.bodySmall
                 )
             }

@@ -1,4 +1,8 @@
 [
+  { "version": "0.36",
+    "changes": [
+      "In Test mode, \"Finish the waiting\" also finishes cooking, days out and fights that are already going."
+    ] },
   { "version": "0.35",
     "changes": [
       "The Keeper has three rescues in a fight to get someone back up, and they take no mana.",

@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.worker
 
+import java.util.UUID
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -81,8 +82,9 @@ class GatheringWorker @AssistedInject constructor(
     companion object {
         const val NOTIFICATION_ID = 1
 
-        fun buildRequest(durationMs: Long): OneTimeWorkRequest =
+        fun buildRequest(durationMs: Long, id: UUID = UUID.randomUUID()): OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<GatheringWorker>()
+                .setId(id)
                 .setInitialDelay(durationMs, TimeUnit.MILLISECONDS)
                 .build()
     }

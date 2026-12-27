@@ -3,11 +3,14 @@ package com.liquidcode7.hearthcraft
 import com.liquidcode7.hearthcraft.data.db.GardenBed
 import com.liquidcode7.hearthcraft.data.db.LeafBed
 import com.liquidcode7.hearthcraft.data.db.LeafJar
+import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import com.liquidcode7.hearthcraft.data.repository.aged
 import com.liquidcode7.hearthcraft.data.repository.ripe
 import com.liquidcode7.hearthcraft.data.repository.timerMs
+import com.liquidcode7.hearthcraft.worker.CookingWorker
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -42,4 +45,16 @@ class TestModeTest {
         assertTrue(NOW - aged.filledAt >= 72 * HOUR_MS)
         assertEquals(jar, aged.copy(filledAt = NOW))
     }
+
+    @Test
+    fun `a batch finished early comes out the same as it would have`() {
+        val batch = CookingWorker.buildRequest("mushroom_supper", HOUR_MS, slot = 1, Grade.SUPERB, xp = 60)
+        assertEquals(Grade.SUPERB to 60, CookingWorker.promised(batch.tags))
+        val early = CookingWorker.buildRequest("mushroom_supper", 0, slot = 1, Grade.SUPERB, xp = 60, id = batch.id)
+        assertEquals("the same job, so it can't pay twice", batch.id, early.id)
+        assertEquals(batch.workSpec.input, early.workSpec.input)
+    }
+
+    @Test
+    fun `a batch from before this is left to finish by itself`() = assertNull(CookingWorker.promised(setOf("CookingWorker")))
 }

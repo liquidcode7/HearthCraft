@@ -1,5 +1,12 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import androidx.work.WorkRequest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.liquidcode7.hearthcraft.worker.EncounterWorker
+import com.liquidcode7.hearthcraft.worker.GatheringWorker
+import com.liquidcode7.hearthcraft.worker.CookingWorker
+import java.util.UUID
 import android.content.Context
 import androidx.work.WorkManager
 import androidx.work.await
@@ -31,6 +38,7 @@ class TestMode @Inject constructor(
     private val pipeWeed: PipeWeedDao,
     private val player: PlayerRepository,
     private val band: BandRepository,
+    private val sessions: SessionRepository,
     private val transactions: Transactions
 ) {
     private val settings = context.getSharedPreferences("test_mode", Context.MODE_PRIVATE)
@@ -42,13 +50,18 @@ class TestMode @Inject constructor(
         _isFast.value = isOn
     }
 
+    private val work get() = WorkManager.getInstance(context)
+
     /** How long a timer starting now should run. One that's already going keeps its own time. */
     fun timer(normalMs: Long): Long = timerMs(normalMs, isFast.value)
 
-    /** Ripens every bed, ages the jars and the cask all the way, and gets everyone who's resting up. */
+    /**
+     * Ends every wait: batches, the day out, the fight, beds, jars, the cask, and rests.
+     * A running job is brought forward, never replaced, so it still pays out once and the same as it would have.
+     */
     suspend fun finishWaiting(now: Long = System.currentTimeMillis()) {
         val resting = band.observeMemberStates().first().filter { it.woundStatus == "wounded" }.map { it.memberId }
-        resting.forEach { WorkManager.getInstance(context).cancelUniqueWork(recoveryWorkName(it)).await() }
+        resting.forEach { work.cancelUniqueWork(recoveryWorkName(it)).await() }
         transactions.run {
             garden.getAll().forEach { garden.upsert(it.ripe(now)) }
             pipeWeed.beds().forEach { pipeWeed.saveBed(it.ripe(now)) }
@@ -56,6 +69,43 @@ class TestMode @Inject constructor(
             if ((player.get()?.caskFilledAt ?: 0) > 0) player.setCask(now - LONG_AGO_MS)
             resting.forEach { band.healWound(it) }
         }
+        finishCooking(now)
+        finishDayOut(now)
+        finishFight(now)
+    }
+
+    /** Changes nothing if the job has already run. */
+    private suspend fun bringForward(job: WorkRequest) {
+        withContext(Dispatchers.IO) { work.updateWork(job).get() }
+    }
+
+    private suspend fun finishCooking(now: Long) {
+        for (slot in 0..1) {
+            val batch = sessions.activeCookingSlot(slot) ?: continue
+            val id = UUID.fromString(batch.workRequestId)
+            val tags = work.getWorkInfoByIdFlow(id).first()?.tags ?: continue
+            val (grade, xp) = CookingWorker.promised(tags) ?: continue
+            transactions.run {
+                if (sessions.activeCookingSlot(slot) == batch) sessions.startCookingInSlot(batch.copy(startedAtMs = now - batch.durationMs))
+            }
+            bringForward(CookingWorker.buildRequest(batch.recipeId, durationMs = 0, slot, grade, xp, id))
+        }
+    }
+
+    private suspend fun finishDayOut(now: Long) {
+        val outing = sessions.activeGathering()?.takeIf { it.pendingResultJson == null } ?: return
+        transactions.run {
+            if (sessions.activeGathering() == outing) sessions.startGathering(outing.copy(startedAtMs = now - outing.durationMs))
+        }
+        bringForward(GatheringWorker.buildRequest(durationMs = 0, UUID.fromString(outing.workRequestId)))
+    }
+
+    private suspend fun finishFight(now: Long) {
+        val fight = sessions.activeEncounter(player.get()?.chosenBandId ?: return) ?: return
+        transactions.run {
+            if (sessions.activeEncounter(fight.bandId) == fight) sessions.startEncounter(fight.copy(startedAtMs = now - fight.durationMs))
+        }
+        bringForward(EncounterWorker.buildRequest(fight.encounterId, fight.bandId, durationMs = 0, UUID.fromString(fight.workRequestId)))
     }
 }
 

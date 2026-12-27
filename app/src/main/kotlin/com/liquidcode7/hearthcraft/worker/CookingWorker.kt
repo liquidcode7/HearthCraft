@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.worker
 
+import java.util.UUID
 import com.liquidcode7.hearthcraft.data.db.xpFromPractice
 import com.liquidcode7.hearthcraft.data.db.OLD_BATCH_TAUGHT
 import com.liquidcode7.hearthcraft.data.model.SERVINGS_PER_POT
@@ -80,6 +81,16 @@ class CookingWorker @AssistedInject constructor(
     }
 
     companion object {
+        // Android won't hand back what a waiting job was given, only its tags. Test mode needs these to finish a batch early.
+        private const val GRADE_TAG = "grade:"
+        private const val XP_TAG    = "xp:"
+
+        /** The quality and XP a waiting batch will come out with, or null for one started before it was tagged. */
+        fun promised(tags: Set<String>): Pair<Grade, Int>? {
+            fun number(tag: String) = tags.firstNotNullOfOrNull { it.removePrefix(tag).takeIf { rest -> rest != it }?.toIntOrNull() }
+            return Grade.fromOrdinal(number(GRADE_TAG) ?: return null) to (number(XP_TAG) ?: return null)
+        }
+
         const val KEY_RECIPE_ID  = "recipeId"
         const val KEY_SLOT       = "slot"
         const val KEY_DISH_GRADE = "dishGrade"
@@ -88,8 +99,14 @@ class CookingWorker @AssistedInject constructor(
         const val KEY_OLD_PRACTICE = "practice" // what came before that: how many batches it counted as
         const val NOTIFICATION_ID = 2
 
-        fun buildRequest(recipeId: String, durationMs: Long, slot: Int, dishGrade: Grade, xp: Int): OneTimeWorkRequest =
+        /** [id] is only given to change a batch that's already cooking. */
+        fun buildRequest(
+            recipeId: String, durationMs: Long, slot: Int, dishGrade: Grade, xp: Int, id: UUID = UUID.randomUUID()
+        ): OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<CookingWorker>()
+                .setId(id)
+                .addTag("$GRADE_TAG${dishGrade.ordinal}")
+                .addTag("$XP_TAG$xp")
                 .setInputData(workDataOf(
                     KEY_RECIPE_ID  to recipeId,
                     KEY_SLOT       to slot,
