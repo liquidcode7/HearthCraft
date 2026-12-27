@@ -8,6 +8,7 @@ import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import com.liquidcode7.hearthcraft.data.repository.aged
 import com.liquidcode7.hearthcraft.data.repository.ripe
+import com.liquidcode7.hearthcraft.data.repository.startedAtFor
 import com.liquidcode7.hearthcraft.data.repository.timerMs
 import com.liquidcode7.hearthcraft.worker.CookingWorker
 import org.junit.Assert.assertEquals
@@ -58,4 +59,13 @@ class TestModeTest {
 
     @Test
     fun `a batch from before this is left to finish by itself`() = assertNull(CookingWorker.promised(setOf("CookingWorker")))
+
+    @Test
+    fun `turning on fast timers shortens what's left of something already going, and only that`() {
+        val fast = { left: Long -> timerMs(left, isFast = true) }
+        val halfway = startedAtFor(startedAt = NOW - HOUR_MS, durationMs = 2 * HOUR_MS, now = NOW, newWait = fast)
+        assertEquals("an hour was left, so now it's a minute", NOW + 60_000L, halfway + 2 * HOUR_MS)
+        val overdue = startedAtFor(startedAt = NOW - 3 * HOUR_MS, durationMs = HOUR_MS, now = NOW, newWait = fast)
+        assertEquals("one that's done stays done", NOW, overdue + HOUR_MS)
+    }
 }

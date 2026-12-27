@@ -6,7 +6,10 @@ import com.liquidcode7.hearthcraft.data.model.servingsFrom
 import com.liquidcode7.hearthcraft.data.model.xpFrom
 import com.liquidcode7.hearthcraft.worker.Promised
 import com.liquidcode7.hearthcraft.worker.enqueueAndWait
+import androidx.work.ExistingWorkPolicy
+import androidx.work.WorkInfo
 import androidx.work.WorkRequest
+import com.liquidcode7.hearthcraft.worker.WoundRecoveryWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.liquidcode7.hearthcraft.worker.EncounterWorker
@@ -52,14 +55,16 @@ class TestMode @Inject constructor(
     private val _isFast = MutableStateFlow(settings.getBoolean("fast_timers", false))
     val isFast: StateFlow<Boolean> = _isFast.asStateFlow()
 
-    fun setFast(isOn: Boolean) {
+    /** Turning it on also speeds up whatever is already running. Turning it off doesn't slow anything down again. */
+    suspend fun setFast(isOn: Boolean, now: Long = System.currentTimeMillis()) {
         settings.edit().putBoolean("fast_timers", isOn).apply()
         _isFast.value = isOn
+        if (isOn) speedUp(now)
     }
 
     private val work get() = WorkManager.getInstance(context)
 
-    /** How long a timer starting now should run. One that's already going keeps its own time. */
+    /** How long a timer starting now should run. */
     fun timer(normalMs: Long): Long = timerMs(normalMs, isFast.value)
 
     /**
@@ -76,30 +81,51 @@ class TestMode @Inject constructor(
             if ((player.get()?.caskFilledAt ?: 0) > 0) player.setCask(now - LONG_AGO_MS)
             resting.forEach { band.healWound(it) }
         }
-        finishCooking(now)
-        finishDayOut(now)
-        finishFight(now)
+        hurryCooking(now, ::noTime)
+        hurryDayOut(now, ::noTime)
+        hurryFight(now, ::noTime)
     }
+
+    private suspend fun speedUp(now: Long) {
+        hurryCooking(now, ::timer)
+        hurryDayOut(now, ::timer)
+        hurryFight(now, ::timer)
+        band.observeMemberStates().first().filter { it.woundStatus == "wounded" }.forEach { member ->
+            val left = timer((member.woundedSinceMs + member.woundedDurationMs - now).coerceAtLeast(0))
+            transactions.run {
+                band.woundMember(member.memberId, grievous = false, durationMs = left)
+                work.enqueueUniqueWork(recoveryWorkName(member.memberId), ExistingWorkPolicy.REPLACE, WoundRecoveryWorker.buildRequest(member.memberId, left)).await()
+            }
+        }
+    }
+
+    private suspend fun waiting(id: UUID): WorkInfo? = work.getWorkInfoByIdFlow(id).first()?.takeIf { it.state == WorkInfo.State.ENQUEUED }
+
+    /** The delay that makes a job run at [at]. Android counts it from when the job was first queued, not from now. */
+    private fun WorkInfo.delayToRunAt(at: Long): Long = (initialDelayMillis + at - nextScheduleTimeMillis).coerceAtLeast(0)
 
     /** Changes nothing if the job has already run. */
     private suspend fun bringForward(job: WorkRequest) {
         withContext(Dispatchers.IO) { work.updateWork(job).get() }
     }
 
-    private suspend fun finishCooking(now: Long) {
+    /** [newWait] turns the time that was left into the time that's left now. */
+    private suspend fun hurryCooking(now: Long, newWait: (Long) -> Long) {
         for (slot in 0..1) {
             val batch = sessions.activeCookingSlot(slot) ?: continue
             val id = UUID.fromString(batch.workRequestId)
-            val waiting = work.getWorkInfoByIdFlow(id).first()?.takeUnless { it.state.isFinished }
-            val promised = waiting?.let { CookingWorker.promised(it.tags) }
+            val job = waiting(id)
+            val promised = job?.let { CookingWorker.promised(it.tags) }
+            val startedAt = startedAtFor(batch.startedAtMs, batch.durationMs, now, newWait)
+            val doneAt = startedAt + batch.durationMs
             if (promised == null) {
-                replaceBatch(batch, now)
+                if (work.getWorkInfoByIdFlow(id).first()?.state != WorkInfo.State.RUNNING) replaceBatch(batch, startedAt, doneAt - now)
                 continue
             }
             transactions.run {
-                if (sessions.activeCookingSlot(slot) == batch) sessions.startCookingInSlot(batch.copy(startedAtMs = now - batch.durationMs))
+                if (sessions.activeCookingSlot(slot) == batch) sessions.startCookingInSlot(batch.copy(startedAtMs = startedAt))
             }
-            bringForward(CookingWorker.buildRequest(batch.recipeId, durationMs = 0, slot, promised, id))
+            bringForward(CookingWorker.buildRequest(batch.recipeId, job.delayToRunAt(doneAt), slot, promised, id))
         }
     }
 
@@ -107,34 +133,46 @@ class TestMode @Inject constructor(
      * For a batch whose job is lost, or started before 0.36 and can't say what it would have been. It comes out Fine.
      * The batch belongs to the new job from here on, so the old one can't pay for it as well.
      */
-    private suspend fun replaceBatch(batch: CookingSession, now: Long) {
+    private suspend fun replaceBatch(batch: CookingSession, startedAt: Long, wait: Long) {
         val rules = gameData.cooking
         val fine = Promised(Grade.FINE, xpFrom(rules, Grade.FINE, withCare = true), servingsFrom(rules, withCare = true))
-        val job = CookingWorker.buildRequest(batch.recipeId, durationMs = 0, batch.id, fine)
+        val job = CookingWorker.buildRequest(batch.recipeId, wait, batch.id, fine)
         transactions.run {
             if (sessions.activeCookingSlot(batch.id) != batch) return@run
-            sessions.startCookingInSlot(batch.copy(startedAtMs = now - batch.durationMs, workRequestId = job.id.toString()))
+            sessions.startCookingInSlot(batch.copy(startedAtMs = startedAt, workRequestId = job.id.toString()))
             work.enqueueAndWait(job)
         }
         work.cancelWorkById(UUID.fromString(batch.workRequestId)).await()
     }
 
-    private suspend fun finishDayOut(now: Long) {
+    private suspend fun hurryDayOut(now: Long, newWait: (Long) -> Long) {
         val outing = sessions.activeGathering()?.takeIf { it.pendingResultJson == null } ?: return
+        val id = UUID.fromString(outing.workRequestId)
+        val job = waiting(id) ?: return
+        val startedAt = startedAtFor(outing.startedAtMs, outing.durationMs, now, newWait)
         transactions.run {
-            if (sessions.activeGathering() == outing) sessions.startGathering(outing.copy(startedAtMs = now - outing.durationMs))
+            if (sessions.activeGathering() == outing) sessions.startGathering(outing.copy(startedAtMs = startedAt))
         }
-        bringForward(GatheringWorker.buildRequest(durationMs = 0, UUID.fromString(outing.workRequestId)))
+        bringForward(GatheringWorker.buildRequest(job.delayToRunAt(startedAt + outing.durationMs), id))
     }
 
-    private suspend fun finishFight(now: Long) {
+    private suspend fun hurryFight(now: Long, newWait: (Long) -> Long) {
         val fight = sessions.activeEncounter(player.get()?.chosenBandId ?: return) ?: return
+        val id = UUID.fromString(fight.workRequestId)
+        val job = waiting(id) ?: return
+        val startedAt = startedAtFor(fight.startedAtMs, fight.durationMs, now, newWait)
         transactions.run {
-            if (sessions.activeEncounter(fight.bandId) == fight) sessions.startEncounter(fight.copy(startedAtMs = now - fight.durationMs))
+            if (sessions.activeEncounter(fight.bandId) == fight) sessions.startEncounter(fight.copy(startedAtMs = startedAt))
         }
-        bringForward(EncounterWorker.buildRequest(fight.encounterId, fight.bandId, durationMs = 0, UUID.fromString(fight.workRequestId)))
+        bringForward(EncounterWorker.buildRequest(fight.encounterId, fight.bandId, job.delayToRunAt(startedAt + fight.durationMs), id))
     }
 }
+
+private fun noTime(@Suppress("UNUSED_PARAMETER") left: Long): Long = 0
+
+/** Moves a timer's start back, so what's left of it becomes [newWait] of what was left. Its length stays the same. */
+internal fun startedAtFor(startedAt: Long, durationMs: Long, now: Long, newWait: (Long) -> Long): Long =
+    now + newWait((startedAt + durationMs - now).coerceAtLeast(0)) - durationMs
 
 internal fun timerMs(normalMs: Long, isFast: Boolean): Long =
     if (isFast) (normalMs / TIMES_FASTER).coerceIn(minOf(SHORTEST_MS, normalMs), normalMs) else normalMs

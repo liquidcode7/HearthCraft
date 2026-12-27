@@ -57,7 +57,7 @@ class HomeViewModel @Inject constructor(
     val patchNotes: List<PatchNotes> = gameData.changelog.take(PATCHES_SHOWN)
 
     val isFast: StateFlow<Boolean> = testMode.isFast
-    fun setFast(isOn: Boolean) = testMode.setFast(isOn)
+    fun setFast(isOn: Boolean) { viewModelScope.launch { testMode.setFast(isOn) } }
     fun finishWaiting() { viewModelScope.launch { testMode.finishWaiting() } }
 
     private val bandId: Flow<String> = player.observe().map { it?.chosenBandId.orEmpty() }.distinctUntilChanged()
