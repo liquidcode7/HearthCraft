@@ -109,7 +109,7 @@ private fun MeterBar(line: MeterLine, name: String, color: Color, isSurging: Boo
         Row(modifier = Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(name, style = MaterialTheme.typography.labelLarge)
             Text(
-                fate?.let { "Fate ×${it.strikes}: ${readable(it.amount)}" }.orEmpty(),
+                fate?.line().orEmpty(),
                 style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.weight(1f).padding(start = 8.dp)
             )
             Text(readable(line.total), style = MaterialTheme.typography.bodySmall)

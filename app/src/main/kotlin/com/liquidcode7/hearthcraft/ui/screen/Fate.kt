@@ -24,8 +24,11 @@ internal fun fateLine(hits: Int, bestRun: Int): String? = when {
     else -> "Fate struck $hits times, $bestRun in a row at best."
 }
 
-/** What Fate has given one person so far. */
-internal data class FateShare(val strikes: Int, val amount: Float)
+/** What Fate has given one person so far. [bestRun] is the most they had in a row. */
+internal data class FateShare(val strikes: Int, val amount: Float, val bestRun: Int) {
+    /** "Fate 9, best ×4: 1,261". A best of one isn't a streak, so it's left out. */
+    fun line(): String = "Fate $strikes${if (bestRun > 1) ", best ×$bestRun" else ""}: ${readable(amount)}"
+}
 
 /**
  * Everyone's share by [tick], either of the damage or of the healing.
@@ -33,4 +36,4 @@ internal data class FateShare(val strikes: Int, val amount: Float)
  */
 internal fun fateShares(snapshots: List<TickSnapshot>, isHealing: Boolean, tick: Int = snapshots.lastIndex): Map<String, FateShare> =
     snapshots.take(tick + 1).distinctBy { it.tick }.flatMap { it.fateHits }.filter { it.isHealing == isHealing }
-        .groupBy { it.memberId }.mapValues { (_, hits) -> FateShare(hits.size, hits.sumOf { it.amount.toDouble() }.toFloat()) }
+        .groupBy { it.memberId }.mapValues { (_, hits) -> FateShare(hits.size, hits.sumOf { it.amount.toDouble() }.toFloat(), hits.maxOf { it.inARow }) }

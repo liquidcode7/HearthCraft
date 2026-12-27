@@ -1,5 +1,9 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import com.liquidcode7.hearthcraft.data.repository.SaveSlots
+import com.liquidcode7.hearthcraft.data.repository.SaveSlot
 import kotlinx.coroutines.launch
 import com.liquidcode7.hearthcraft.data.repository.TestMode
 import com.liquidcode7.hearthcraft.data.model.PatchNotes
@@ -50,7 +54,8 @@ class HomeViewModel @Inject constructor(
     combat: CombatRepository,
     healing: HohRepository,
     private val gameData: GameDataRepository,
-    private val testMode: TestMode
+    private val testMode: TestMode,
+    private val saveSlots: SaveSlots
 ) : ViewModel() {
 
     /** What changed in the last few versions, newest first. */
@@ -58,6 +63,14 @@ class HomeViewModel @Inject constructor(
 
     val isFast: StateFlow<Boolean> = testMode.isFast
     fun setFast(isOn: Boolean) { viewModelScope.launch { testMode.setFast(isOn) } }
+    private val _saves = MutableStateFlow(saveSlots.all())
+    val saves: StateFlow<List<SaveSlot>> = _saves.asStateFlow()
+
+    fun openSave(save: Int) { viewModelScope.launch { saveSlots.open(save) } }
+    fun clearSave(save: Int) {
+        saveSlots.clear(save)
+        _saves.value = saveSlots.all()
+    }
     fun finishWaiting() { viewModelScope.launch { testMode.finishWaiting() } }
 
     private val bandId: Flow<String> = player.observe().map { it?.chosenBandId.orEmpty() }.distinctUntilChanged()

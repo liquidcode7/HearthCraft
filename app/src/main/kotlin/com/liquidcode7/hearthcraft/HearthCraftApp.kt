@@ -5,7 +5,11 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import com.liquidcode7.hearthcraft.data.repository.clearIfAsked
+import com.liquidcode7.hearthcraft.data.repository.openSave
+import com.liquidcode7.hearthcraft.data.repository.saveFiles
 import dagger.hilt.android.HiltAndroidApp
+import java.io.File
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -18,7 +22,14 @@ class HearthCraftApp : Application(), Configuration.Provider {
             .setWorkerFactory(workerFactory)
             .build()
 
+    private val save by lazy { openSave(this) }
+
+    /** Android's folder for things that don't get backed up. WorkManager keeps its timers here, so each save gets its own. */
+    override fun getNoBackupFilesDir(): File =
+        saveFiles(this, super.getNoBackupFilesDir()).timersFolder(save).apply { mkdirs() }
+
     override fun onCreate() {
+        clearIfAsked(this, saveFiles(this, super.getNoBackupFilesDir()))
         super.onCreate()
         createNotificationChannel()
     }

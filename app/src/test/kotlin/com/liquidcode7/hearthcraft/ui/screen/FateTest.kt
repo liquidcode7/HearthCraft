@@ -39,15 +39,21 @@ class FateTest {
     fun `everyone's share is added up, up to the moment being watched`() {
         val heal = FateHit("cael", 40f, isHealing = true, inARow = 1)
         val fight = listOf(moment(1, hit), moment(2, hit, heal), moment(3), moment(4, hit.copy(memberId = "aldric", amount = 100f)))
-        assertEquals(mapOf("mira" to FateShare(2, 2624.8f), "aldric" to FateShare(1, 100f)), fateShares(fight, isHealing = false))
-        assertEquals(mapOf("cael" to FateShare(1, 40f)), fateShares(fight, isHealing = true))
-        assertEquals(mapOf("mira" to FateShare(1, 1312.4f)), fateShares(fight, isHealing = false, tick = 0))
+        assertEquals(mapOf("mira" to FateShare(2, 2624.8f, bestRun = 3), "aldric" to FateShare(1, 100f, bestRun = 3)), fateShares(fight, isHealing = false))
+        assertEquals(mapOf("cael" to FateShare(1, 40f, bestRun = 1)), fateShares(fight, isHealing = true))
+        assertEquals(mapOf("mira" to FateShare(1, 1312.4f, bestRun = 3)), fateShares(fight, isHealing = false, tick = 0))
         assertEquals(emptyMap<String, FateShare>(), fateShares(emptyList(), isHealing = false))
     }
 
     @Test
+    fun `everyone's own line says how often it struck and their longest streak`() {
+        assertEquals("Fate 9, best ×4: 1,261", FateShare(9, 1261f, bestRun = 4).line())
+        assertEquals("never twice in a row", "Fate 2: 280", FateShare(2, 280f, bestRun = 1).line())
+    }
+
+    @Test
     fun `a moment held on screen only counts once`() =
-        assertEquals(FateShare(1, 1312.4f), fateShares(List(3) { moment(1, hit) }, isHealing = false)["mira"])
+        assertEquals(FateShare(1, 1312.4f, bestRun = 3), fateShares(List(3) { moment(1, hit) }, isHealing = false)["mira"])
 
     @Test
     fun `a fight recorded by an older version can still be watched`() {

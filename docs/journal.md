@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.38.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.39.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -467,6 +467,26 @@
 **Found, not changed:** a treated wound takes 2 hours with a poultice, the same as the long rest without one. All it adds is 10% more healing in the next fight. So the Wolf-Master's book is hardly worth having. It's part of the Houses of Healing, which are on hold.
 
 **Words for Wes to approve:** the competition, the yeasts and where they're found, the verdict, the ale recipe page and the round button.
+
+### Three saves, 30 XP a win, and everyone's best streak. Version 0.39
+
+**Saves, asked for by Wes for testing.** They're at the bottom of Test mode. Each save has its own database and its own WorkManager folder, so timers can't cross over. `HearthCraftApp` picks the folder and `SaveSlots` does the switching. Changing saves restarts the app, because everything in it reads from the open one. Save 1 is the game people already have. Timers for a closed save wait, and anything that ran out is ready when it's opened again.
+
+**Checked on the virtual phone:** a batch kept its time after a trip to another save, one that ran out while its save was closed was ready on return, and clearing worked on a closed save and on the open one.
+
+**A win gives 30 XP, up from 25 (Wes: the way to the Wolf-Master was too steep).** Level 7 takes 23 wins, down from 28. Checking every half hour, the Wolf-Master is first beaten around day 2.1, down from 2.3. At 3 visits a day it's 12.3, down from 13.3.
+
+**Wes had never seen Mira on a Fate streak.** Nothing was wrong: Mira gets two or more in a row in about 3 of 4 fights, like Aldric and Cael. The report said "Fate ×9" for nine strikes, which looked like a streak. Now it says "Fate 9, best ×4".
+
+**Tested, not built: the Keeper only heals someone once they're below half health (Wes's idea).** It's stronger, so the Keeper needs less mana. Wins with Fine food, waiting until half:
+
+| | Now | Same mana | 10% less | 15% less | 20% less | 25% less |
+|---|---|---|---|---|---|---|
+| Neekerbreekers, level 1 | 93% | 98% | 94% | 92% | 86% | 79% |
+| Wolves, level 3 | 78% | 91% | 84% | 79% | 71% | 64% |
+| Wolves, level 5 | 96% | 99% | 97% | 96% | 93% | 90% |
+| Wolf-Master, level 7 | 86% | 97% | 94% | 92% | 87% | 84% |
+| Wolf-Master, level 9 | 96% | 100% | 99% | 99% | 98% | 96% |
 
 ---
 

@@ -48,7 +48,7 @@ QUALITIES = ["CRUDE", "COMMON", "FINE", "SUPERB", "PRISTINE"]
 COMMON, FINE, SUPERB, PRISTINE = 1, 2, 3, 4
 
 # --- THE GAME (PlayerRepository.kt, CombatLeveling.kt, Recipe.kt, EncounterWorker.kt) ---
-FIGHT_LEVEL_COST, SLOW_CURVE, XP_FIGHT_WIN = 20, 1.35, 25     # gathering levels cost the same
+FIGHT_LEVEL_COST, SLOW_CURVE, XP_FIGHT_WIN = 20, 1.35, 30     # gathering levels cost the same
 XP_GATHER_STOP, XP_GATHER_DISCOVERY = 10, 20
 FIGHT_MINUTES = 4           # about 11 to 15 minutes, played at three times speed
 WOUND_MINUTES = 30

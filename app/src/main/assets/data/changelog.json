@@ -1,4 +1,10 @@
 [
+  { "version": "0.39",
+    "changes": [
+      "Three saves, at the bottom of Test mode. You can start a new game, go back to an old one, or clear one.",
+      "Winning a fight gives 30 XP, up from 25.",
+      "After a fight, each person's line shows the most times Fate struck for them in a row."
+    ] },
   { "version": "0.38",
     "changes": [
       "The Pony holds an ale competition once you have a second hearth. Win it and they sell your ale.",
