@@ -140,7 +140,7 @@ The idea is **[Wes]**. The details are **[Rec]**.
 | 87,000, with the smaller boost tested before | 15% | 80% |
 | 87,000, no boost | 5% | 32% |
 | 80,000, no boost | 8% | 52% |
-| **70,000, no boost [Rec]** | 24% | 89% |
+| 70,000, no boost | 24% | 89% |
 | 60,000, no boost | 37% | 96% |
 
 The tables further down still use the smaller boost, and 87,000.
@@ -187,7 +187,7 @@ Three kinds of fight in one trip is the puzzle. What's best in the first barrow 
 
 - Every trip starts at the first barrow, which can be beaten with ordinary food.
 - Everyone eats before they set out. That meal lasts the whole trip, unless they get a new one at a fire.
-- The enemies: the first wight has 70,000 health and hits for 29 about every 10 seconds. The fog wears everyone down and hits for 12 about every 6. The Barrow-wight has 70,000 health and hits for 21.5 about every 18, growing 10% a minute. He puts someone to sleep 60 seconds in and every 2 minutes after, for 30 seconds. These are the engine's seconds, and the player watches at three times the speed.
+- The enemies: the first wight has 70,000 health and hits for 29 about every 10 seconds. The fog wears everyone down and hits for 12 about every 6. The Barrow-wight has 77,000 health and hits for 21.5 about every 18, growing 10% a minute. He puts someone to sleep 60 seconds in and every 2 minutes after, for 30 seconds. These are the engine's seconds, and the player watches at three times the speed.
 - **Losing ends the trip.** Everyone rests 30 minutes, and they keep everything from the barrows they already won.
 - **Going home** means the usual 10 minutes for anyone wounded.
 - Each barrow won gives XP and gold the way a fight does now.
@@ -218,9 +218,22 @@ The fire is **[Wes]**. How it works is **[Rec]**.
 
 So the choice is who to mend, and whether to save one for the wight. They can also change stances. Whatever isn't used comes home.
 
-**Spare meals.** At the fire, the player can give anyone a new meal. It replaces the one they had **[Wes, 27 December]**. Up to 4 spares can be packed, one for each person **[Rec]**. Nobody ever has two meals at once, so athelas always costs that person their strength.
+**Spare meals.** At the fire, the player can give anyone a new meal. It replaces the one they had **[Wes, 27 December]**. The pack holds up to 3 of each meal **[Wes]**, and what they eat before setting out comes from it too **[Rec]**. A meal is used up when someone eats it, and the rest come home. Nobody ever has two meals at once, so athelas always costs that person their strength.
 
-Tested at level 8, best plan found, 3,000 trips each:
+**One plan with each leaf,** smoked at both fires. Level 8, 1,000 trips each, the wight at 77,000:
+
+| Leaf | Fine | Superb | Pristine |
+|---|---|---|---|
+| None | 7% | 22% | 45% |
+| Mana | 22% | 55% | 83% |
+| Healing | 26% | 63% | 90% |
+| Inspiration | 23% | 49% | 72% |
+
+Better plans do a little more. Mana at the first fire and inspiration at the second cleared 78% with Superb.
+
+**The fire is one step at a time:** mend, smoke, eat, then how they fight. The next barrow and its color stay in view.
+
+The next table is from before the pipe, with the wight at 70,000. Tested at level 8, best plan found, 3,000 trips each:
 
 | Spare meals packed | Fine | Superb | Pristine |
 |---|---|---|---|
@@ -232,9 +245,13 @@ The best use is mutton for Borin in the first two barrows, then athelas meals fo
 
 - Poultices come from the Wolf-Master's book, at level 7. Before that there's nothing to pack. That gives the book a real use, and it arrives just before the wight.
 - **A poultice should work the same way at home,** and end that person's rest at once. Today it takes 2 hours, the same as resting without one. This is part of the Houses of Healing, so it's settled there, before part 4 is built.
-- **A new pipe-weed for Cael [Wes].** The first time he drops below half his mana in a fight, some of it comes back over the next 30 seconds. It works the same in every fight, not only in the barrows. [Rec] It brings back 4% of his full mana when fresh, 7% cured and 10% aged. Each person smokes one pipeful before a fight, so Cael has this or Southlinch. It's found on the first trip west, grows in the same beds and gets its own jar. Wes picks the name.
-  - 2% a second for 30 seconds is 60% of his mana. In the simulator that won 99 to 100% of every fight. Even 10% in all took the Wolves from 72% to 85%.
-- **The other pipe-weed and ale keep their usual rules,** and don't take up the pack. A pipeful before a fight gives a little more Fate, and that includes the next barrow. A round after a win gives more XP. Ale still never heals.
+- **A pipe at the fire [Wes].** Anything that helps Cael's mana is only smoked there, never before an ordinary fight. One pipe at each fire, and it lasts for the next barrow. There are three leaves, so there's a reason not to pick mana every time **[Wes]**. The numbers are **[Rec]**, and Wes picks the names:
+  - **Mana:** Cael gets back half the mana he's still missing, on top of what the fire gives.
+  - **Healing:** all healing is 20% stronger, for the same mana.
+  - **Inspiration:** inspirations are twice as likely, for everyone.
+  - Giving back all his mana cleared 97% with Superb food, against 56% without a pipe. Healing 30% stronger cleared 96%. Both are too much.
+  - Where the leaves are found, and whether they age, isn't designed.
+- Ale keeps its usual rules and doesn't take up the pack. A round after a win gives more XP. It still never heals. How Southlinch fits with the pipe at the fire isn't settled.
 - The fire shows how everyone is, and the color for the next barrow. It never says what would help.
 - It waits as long as it takes, even with the app closed. The company is away until the player chooses.
 

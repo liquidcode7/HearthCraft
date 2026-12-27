@@ -384,3 +384,4 @@ Nothing here is decided. Wes thinks cooking, discovery and how recipes are handl
   - Athelas steeped in hot water at the fire, which helps everyone a little.
 - **Several fights in one trip as its own kind of combat (Wes, 27 December 2026)**: places like the Barrow-downs could have their own reward track. Wes wants to talk about it later. Nothing is designed.
 - **A look for each place like that (Wes, 27 December 2026)**: the barrows are darker, foggier and icy while the company is inside. A first version is in Barrow-downs Test, on the branch `barrow-test`.
+- **Inspirations a little more often (Wes, 27 December 2026)**: Wes loves them. Tested at 1.25 times as likely in the three fights with Fine food: the right plans gain 1 to 3 points, and lazy ones 0 to 6. The right plan against the Wolves would see one in 44% of fights, up from 38%. Not decided.
