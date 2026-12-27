@@ -16,7 +16,9 @@ data class Cooking(
     val carefulMinutes: Int,
     val quickMinutesMastered: Int,      // once a dish is mastered
     val carefulMinutesMastered: Int,
-    val firstCarefulMinutes: Int,   // a new cook's first few careful batches, so nobody waits an hour on day one
+    val quickServings: Int,
+    val carefulServings: Int,
+    val firstCarefulMinutes: Int,   // a new cook's first few careful batches, so nobody waits long on day one
     val firstXp: Int,               // until they have this much XP, counting every dish
     val xpToMaster: Int,            // for each dish
     val carefulXp: List<Int>,       // what a careful batch gives, Crude to Pristine
@@ -50,6 +52,8 @@ fun cookMinutes(rules: Cooking, withCare: Boolean, xp: Int, allXp: Int): Int {
     val mastered = if (withCare) rules.carefulMinutesMastered else rules.quickMinutesMastered
     return first - (first - mastered) * practiceFrom(rules, xp) / rules.mostPractice
 }
+
+fun servingsFrom(rules: Cooking, withCare: Boolean): Int = if (withCare) rules.carefulServings else rules.quickServings
 
 /** The chance of each quality, out of 100. They add up to 100, and anything that can't happen is left out. */
 fun chanceOfEach(rules: Cooking, skill: Int): Map<Grade, Int> {

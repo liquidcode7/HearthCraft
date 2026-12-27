@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.servingsFrom
+import com.liquidcode7.hearthcraft.worker.Promised
 import com.liquidcode7.hearthcraft.data.repository.TestMode
 import com.liquidcode7.hearthcraft.data.model.xpFrom
 import com.liquidcode7.hearthcraft.data.model.dishXp
@@ -144,7 +146,9 @@ class KitchenViewModel @Inject constructor(
 
         inventory.takeLines(lines)
         val fromPipe = if (pipe != null && withCare && pipeWeed.smoke(pipe.jarId, 1)) pipe.age.extraXp else 0
-        val request = CookingWorker.buildRequest(dish.id, durationMs, slot, grade, xp = xpFrom(rules, grade, withCare) + fromPipe)
+        val request = CookingWorker.buildRequest(
+            dish.id, durationMs, slot, Promised(grade, xpFrom(rules, grade, withCare) + fromPipe, servingsFrom(rules, withCare))
+        )
         sessions.startCookingInSlot(
             CookingSession(
                 id = slot,

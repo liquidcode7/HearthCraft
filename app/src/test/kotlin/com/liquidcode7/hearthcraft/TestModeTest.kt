@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft
 
+import com.liquidcode7.hearthcraft.worker.Promised
 import com.liquidcode7.hearthcraft.data.db.GardenBed
 import com.liquidcode7.hearthcraft.data.db.LeafBed
 import com.liquidcode7.hearthcraft.data.db.LeafJar
@@ -48,9 +49,9 @@ class TestModeTest {
 
     @Test
     fun `a batch finished early comes out the same as it would have`() {
-        val batch = CookingWorker.buildRequest("mushroom_supper", HOUR_MS, slot = 1, Grade.SUPERB, xp = 60)
-        assertEquals(Grade.SUPERB to 60, CookingWorker.promised(batch.tags))
-        val early = CookingWorker.buildRequest("mushroom_supper", 0, slot = 1, Grade.SUPERB, xp = 60, id = batch.id)
+        val batch = CookingWorker.buildRequest("mushroom_supper", HOUR_MS, slot = 1, Promised(Grade.SUPERB, xp = 60, servings = 3))
+        assertEquals(Promised(Grade.SUPERB, 60, 3), CookingWorker.promised(batch.tags))
+        val early = CookingWorker.buildRequest("mushroom_supper", 0, slot = 1, Promised(Grade.SUPERB, xp = 60, servings = 3), id = batch.id)
         assertEquals("the same job, so it can't pay twice", batch.id, early.id)
         assertEquals(batch.workSpec.input, early.workSpec.input)
     }

@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.servingsFrom
 import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.data.model.Pipe
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +37,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.AleDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.AleViewModel
 import com.liquidcode7.hearthcraft.data.db.CookingSession
-import com.liquidcode7.hearthcraft.data.model.SERVINGS_PER_POT
 import com.liquidcode7.hearthcraft.data.repository.DonePot
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
@@ -90,7 +90,7 @@ private fun DonePotsDialog(pots: List<DonePot>, dishName: (String) -> String, on
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(dishName(pot.recipeId), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                         GradeBadge(pot.grade)
-                        Text("×$SERVINGS_PER_POT", style = MaterialTheme.typography.titleMedium, color = Brass)
+                        Text("×${pot.servings}", style = MaterialTheme.typography.titleMedium, color = Brass)
                     }
                 }
                 Text("In your pantry now.", style = MaterialTheme.typography.bodySmall, color = Sage)
@@ -243,7 +243,7 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
             SkillMeter(pot, care = rules.care, kitchen = rules.kitchen)
             Spacer(Modifier.height(8.dp))
         }
-        CookButton(pot, hasFreeFire, onCook = { viewModel.startCooking() })
+        CookButton(pot, servingsFrom(rules, pot.withCare), hasFreeFire, onCook = { viewModel.startCooking() })
     }
 }
 
@@ -301,7 +301,7 @@ private fun SkillMeter(pot: PotState, care: Int, kitchen: Int) {
 
 /** It stays put while the rest scrolls. */
 @Composable
-private fun CookButton(pot: PotState, hasFreeFire: Boolean, onCook: () -> Unit) {
+private fun CookButton(pot: PotState, servings: Int, hasFreeFire: Boolean, onCook: () -> Unit) {
     Button(
         onClick = onCook,
         enabled = pot.hasEverything && hasFreeFire,
@@ -311,7 +311,7 @@ private fun CookButton(pot: PotState, hasFreeFire: Boolean, onCook: () -> Unit) 
             when {
                 !pot.hasEverything -> "Not enough ingredients"
                 !hasFreeFire -> "No hearth is free"
-                else -> "Cook $SERVINGS_PER_POT servings"
+                else -> "Cook $servings servings"
             }
         )
     }

@@ -47,9 +47,8 @@ QUALITIES = ["CRUDE", "COMMON", "FINE", "SUPERB", "PRISTINE"]
 COMMON, FINE, SUPERB, PRISTINE = 1, 2, 3, 4
 
 # --- THE GAME (PlayerRepository.kt, CombatLeveling.kt, Recipe.kt, EncounterWorker.kt) ---
-FIGHT_LEVEL_COST, SLOW_CURVE, XP_FIGHT_WIN = 20, 1.35, 40     # gathering levels cost the same
+FIGHT_LEVEL_COST, SLOW_CURVE, XP_FIGHT_WIN = 20, 1.35, 25     # gathering levels cost the same
 XP_GATHER_STOP, XP_GATHER_DISCOVERY = 10, 20
-SERVINGS = 2
 FIGHT_MINUTES = 4           # about 11 to 15 minutes, played at three times speed
 WOUND_MINUTES = 30
 REST_AFTER_WIN = 10         # nearly everyone picks up a wound, even in a win
@@ -201,7 +200,7 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
                 wanted, waiting = rng.choice([d for d in DISHES if d != wanted]), True
         for i, fire in enumerate(fires):
             if fire and fire[2] <= now:
-                meals[fire[0]][fire[1]] += SERVINGS
+                meals[fire[0]][fire[1]] += COOKING["carefulServings" if care else "quickServings"]
                 learned[fire[0]] += fire[3]
                 batches += 1
                 if learned[fire[0]] >= COOKING["xpToMaster"]:

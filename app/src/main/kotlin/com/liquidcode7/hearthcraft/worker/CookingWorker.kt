@@ -3,7 +3,6 @@ package com.liquidcode7.hearthcraft.worker
 import java.util.UUID
 import com.liquidcode7.hearthcraft.data.db.xpFromPractice
 import com.liquidcode7.hearthcraft.data.db.OLD_BATCH_TAUGHT
-import com.liquidcode7.hearthcraft.data.model.SERVINGS_PER_POT
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -26,6 +25,12 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit
 
+/** Every batch made this many before 0.37. One could still be cooking. */
+const val SERVINGS_BEFORE = 2
+
+/** How a batch will turn out. It's settled the moment it goes on, so restarting the app can't roll it again. */
+data class Promised(val grade: Grade, val xp: Int, val servings: Int)
+
 @HiltWorker
 class CookingWorker @AssistedInject constructor(
     @Assisted context: Context,
@@ -42,10 +47,11 @@ class CookingWorker @AssistedInject constructor(
         val slot = inputData.getInt(KEY_SLOT, 0)
         val dishGrade = inputData.getInt(KEY_DISH_GRADE, 0)
 
+        val servings = inputData.getInt(KEY_SERVINGS, SERVINGS_BEFORE)
         val paid = sessions.finishCooking(slot, id.toString()) {
-            repeat(SERVINGS_PER_POT) { inventory.addPreparedFood(dish.id, dishGrade) }
+            repeat(servings) { inventory.addPreparedFood(dish.id, dishGrade) }
             player.learn(dish.id, inputData.getInt(KEY_XP, xpFromOlderVersion()))
-            player.potIsDone(dish.id, dishGrade)
+            player.potIsDone(dish.id, dishGrade, servings)
         }
         if (paid) {
             val quality = Grade.fromOrdinal(dishGrade).displayName
@@ -84,34 +90,40 @@ class CookingWorker @AssistedInject constructor(
         // Android won't hand back what a waiting job was given, only its tags. Test mode needs these to finish a batch early.
         private const val GRADE_TAG = "grade:"
         private const val XP_TAG    = "xp:"
+        private const val SERVINGS_TAG = "servings:"
 
-        /** The quality and XP a waiting batch will come out with, or null for one started before it was tagged. */
-        fun promised(tags: Set<String>): Pair<Grade, Int>? {
+        /** What a waiting batch will come out as, or null for one started before it was tagged. */
+        fun promised(tags: Set<String>): Promised? {
             fun number(tag: String) = tags.firstNotNullOfOrNull { it.removePrefix(tag).takeIf { rest -> rest != it }?.toIntOrNull() }
-            return Grade.fromOrdinal(number(GRADE_TAG) ?: return null) to (number(XP_TAG) ?: return null)
+            return Promised(
+                Grade.fromOrdinal(number(GRADE_TAG) ?: return null), number(XP_TAG) ?: return null, number(SERVINGS_TAG) ?: SERVINGS_BEFORE
+            )
         }
 
         const val KEY_RECIPE_ID  = "recipeId"
         const val KEY_SLOT       = "slot"
         const val KEY_DISH_GRADE = "dishGrade"
         const val KEY_XP         = "xp"
+        const val KEY_SERVINGS   = "servings"
         const val KEY_LEARNED    = "learned"    // what 0.32 sent: practice
         const val KEY_OLD_PRACTICE = "practice" // what came before that: how many batches it counted as
         const val NOTIFICATION_ID = 2
 
         /** [id] is only given to change a batch that's already cooking. */
         fun buildRequest(
-            recipeId: String, durationMs: Long, slot: Int, dishGrade: Grade, xp: Int, id: UUID = UUID.randomUUID()
+            recipeId: String, durationMs: Long, slot: Int, promised: Promised, id: UUID = UUID.randomUUID()
         ): OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<CookingWorker>()
                 .setId(id)
-                .addTag("$GRADE_TAG${dishGrade.ordinal}")
-                .addTag("$XP_TAG$xp")
+                .addTag("$GRADE_TAG${promised.grade.ordinal}")
+                .addTag("$XP_TAG${promised.xp}")
+                .addTag("$SERVINGS_TAG${promised.servings}")
                 .setInputData(workDataOf(
                     KEY_RECIPE_ID  to recipeId,
                     KEY_SLOT       to slot,
-                    KEY_DISH_GRADE to dishGrade.ordinal,
-                    KEY_XP         to xp
+                    KEY_DISH_GRADE to promised.grade.ordinal,
+                    KEY_XP         to promised.xp,
+                    KEY_SERVINGS   to promised.servings
                 ))
                 .setInitialDelay(durationMs, TimeUnit.MILLISECONDS)
                 .build()

@@ -38,17 +38,21 @@ class CountPotTest {
     fun `a finished pot waits to be seen, and only once when its job runs twice`() = runBlocking {
         val sessions = InMemoryStore().sessions
         sessions.startCookingInSlot(CookingSession(0, "trout", 0L, 1L, "job"))
-        repeat(2) { sessions.finishCooking(0, "job") { player.potIsDone("trout", 2) } }
-        assertEquals(listOf(DonePot("trout", 2)), dao.state!!.donePots)
+        repeat(2) { sessions.finishCooking(0, "job") { player.potIsDone("trout", 2, servings = 3) } }
+        assertEquals(listOf(DonePot("trout", 2, servings = 3)), dao.state!!.donePots)
     }
 
     @Test
     fun `a pot that finishes while they look at another isn't lost`() = runBlocking {
-        player.potIsDone("trout", 2)
-        player.potIsDone("trout", 4)
+        player.potIsDone("trout", 2, servings = 3)
+        player.potIsDone("trout", 4, servings = 3)
         player.potsSeen(1)
-        assertEquals(listOf(DonePot("trout", 4)), dao.state!!.donePots)
+        assertEquals(listOf(DonePot("trout", 4, servings = 3)), dao.state!!.donePots)
         player.potsSeen(1)
         assertEquals(emptyList<DonePot>(), dao.state!!.donePots)
     }
+
+    @Test
+    fun `a batch that came off the hearth before servings were saved made two`() =
+        assertEquals(listOf(DonePot("trout", 2, servings = 2)), PlayerState(finishedPots = "trout:2").donePots)
 }

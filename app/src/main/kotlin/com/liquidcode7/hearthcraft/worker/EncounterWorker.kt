@@ -111,8 +111,8 @@ class EncounterWorker @AssistedInject constructor(
                 if (grimoires.isNotEmpty()) {
                     player.discoverGrimoires(grimoires)
                 }
-                band.grantCombatXp(bandId, xp = 40)
-                recordRewards(bandId, money = money, grimoires = grimoires, xp = 40)
+                band.grantCombatXp(bandId, xp = WIN_XP)
+                recordRewards(bandId, money = money, grimoires = grimoires, xp = WIN_XP)
                 sendToRest(result, hohAvailable = false)
                 "Mission Complete" to "${encounter.name} — your band has returned."
             }
@@ -247,6 +247,7 @@ class EncounterWorker @AssistedInject constructor(
     }
 }
 
+private const val WIN_XP              = 25          // keeps the Wolf-Master a few days off, now that there's more food to fight on
 private const val WOUND_REST_MS       = 600_000L    // 10 minutes
 private const val LOST_REST_MS        = 1_800_000L  // 30 minutes
 // Deliberately harsh. Until the player has a remedy, it's the only price for someone falling this often.

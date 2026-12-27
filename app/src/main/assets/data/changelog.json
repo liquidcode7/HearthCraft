@@ -1,4 +1,11 @@
 [
+  { "version": "0.37",
+    "changes": [
+      "Cooking with care makes 3 servings and takes 45 minutes, down from an hour. A mastered dish takes 33.",
+      "Each careful batch gives a little less XP.",
+      "Winning a fight gives 25 XP, down from 40.",
+      "\"Finish the waiting\" works on any batch, even one from an older version."
+    ] },
   { "version": "0.36",
     "changes": [
       "In Test mode, \"Finish the waiting\" also finishes cooking, days out and fights that are already going."

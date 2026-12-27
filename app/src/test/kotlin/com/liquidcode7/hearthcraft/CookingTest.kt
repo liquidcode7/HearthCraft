@@ -6,6 +6,7 @@ import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.chanceOfEach
 import com.liquidcode7.hearthcraft.data.model.cookPot
 import com.liquidcode7.hearthcraft.data.model.cookMinutes
+import com.liquidcode7.hearthcraft.data.model.servingsFrom
 import com.liquidcode7.hearthcraft.data.model.practiceFrom
 import com.liquidcode7.hearthcraft.data.model.skill
 import com.liquidcode7.hearthcraft.data.model.usualBest
@@ -122,5 +123,14 @@ class CookingTest {
             val careful = rules.carefulXp[Grade.FINE.ordinal].toFloat() / cookMinutes(rules, withCare = true, xp, allXp = rules.firstXp)
             assertTrue("at $xp", quick < careful)
         }
+    }
+
+    @Test
+    fun `care makes more servings, but quick cooking still feeds more in an hour`() {
+        val (quick, careful) = listOf(false, true).map { care ->
+            servingsFrom(rules, care) to servingsFrom(rules, care).toFloat() / cookMinutes(rules, care, xp = 0, allXp = rules.firstXp)
+        }
+        assertTrue(careful.first > quick.first)
+        assertTrue(quick.second > careful.second)
     }
 }

@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.worker.SERVINGS_BEFORE
 import com.liquidcode7.hearthcraft.data.model.dishXp
 import com.liquidcode7.hearthcraft.data.model.AleStep
 import com.liquidcode7.hearthcraft.data.model.aleStep
@@ -103,9 +104,9 @@ class PlayerRepository @Inject constructor(
     }
 
     /** Keeps a finished pot in mind until the player has seen how it came out. The meals are already in the pantry. */
-    suspend fun potIsDone(recipeId: String, grade: Int) {
+    suspend fun potIsDone(recipeId: String, grade: Int, servings: Int) {
         val state = dao.get() ?: return
-        dao.upsert(state.copy(finishedPots = (state.donePots + DonePot(recipeId, grade)).asText()))
+        dao.upsert(state.copy(finishedPots = (state.donePots + DonePot(recipeId, grade, servings)).asText()))
     }
 
     /** The player has seen the first [count]. One that finished while they were looking stays. */
@@ -114,7 +115,7 @@ class PlayerRepository @Inject constructor(
         dao.upsert(state.copy(finishedPots = state.donePots.drop(count).asText()))
     }
 
-    private fun List<DonePot>.asText(): String = joinToString(",") { "${it.recipeId}:${it.grade}" }
+    private fun List<DonePot>.asText(): String = joinToString(",") { "${it.recipeId}:${it.grade}:${it.servings}" }
 
     suspend fun setAleStep(step: AleStep) {
         val state = dao.get() ?: return
@@ -298,8 +299,12 @@ class PlayerRepository @Inject constructor(
 }
 
 /** A pot that's done. [grade] is how well it came out. */
-data class DonePot(val recipeId: String, val grade: Int)
+data class DonePot(val recipeId: String, val grade: Int, val servings: Int)
 
 /** The pots the player hasn't seen yet, oldest first. */
 val PlayerState.donePots: List<DonePot> get() = finishedPots.split(",").filter { it.isNotBlank() }
-    .map { DonePot(it.substringBefore(":"), it.substringAfter(":").toIntOrNull() ?: 0) }
+    .map { saved ->
+        val parts = saved.split(":")
+        // Saved without the servings before 0.37.
+        DonePot(parts[0], parts.getOrNull(1)?.toIntOrNull() ?: 0, parts.getOrNull(2)?.toIntOrNull() ?: SERVINGS_BEFORE)
+    }

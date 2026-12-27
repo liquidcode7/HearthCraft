@@ -405,7 +405,7 @@ Rewritten 26 December 2026 from step 2 of Wes's page. Built. The numbers are fir
 
 ### Recipes
 
-The player knows all four from the start. One of each ingredient makes a pot, and a pot is 2 servings.
+The player knows all four from the start. One of each ingredient makes a batch. Cooked quickly it's 2 servings, and with care 3 (Wes, 26 December 2026).
 
 | Dish | Raises | Needs |
 |---|---|---|
@@ -418,10 +418,10 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 
 - **One number, out of 100:** practice, plus care, plus a proper kitchen.
 - **Every dish has an XP bar (Wes, 26 December 2026).** 1,500 XP masters it, and a mastered dish adds 60 to the number. Care adds 20, and the kitchen adds 20. There's no daily limit. This replaced fresh lessons, which only ever shipped in 0.32.
-- **Cooking with care is how you learn.** It gives 20 XP for Common, 30 for Fine, 40 for Superb and 50 for Pristine. Cooking quickly gives 2, so doing it nonstop is never the fastest way to learn.
-- Quick takes 5 minutes and careful takes an hour. **The more you make a dish, the faster you cook it (Wes, 26 December 2026):** once mastered, 3 and 45.
-- A new cook's careful batches take 15 minutes until they have 100 XP from all their dishes together, which is about the first three or four.
-- **[PROPOSED]** The numbers are in `cooking.json`. By `tools/economy.py`, every dish is mastered on day 6 for someone who checks in every half hour, day 5 for someone playing 16 hours a day, day 17 at 5 sittings a day and day 28 at 3.
+- **Cooking with care is how you learn.** It gives 15 XP for Common, 22 for Fine, 30 for Superb and 37 for Pristine. Cooking quickly gives 2, so doing it nonstop is never the fastest way to learn.
+- Quick takes 5 minutes and careful takes 45 minutes. **The more you make a dish, the faster you cook it (Wes, 26 December 2026):** once mastered, 3 and 33.
+- A new cook's careful batches take 15 minutes until they have 100 XP from all their dishes together, which is about the first five or six.
+- **[PROPOSED]** The numbers are in `cooking.json`. By `tools/economy.py`, every dish is mastered in 6 to 7 days for someone who checks in every half hour, 4 to 5 days for someone playing 16 hours a day, 19 days at 5 sittings a day and 29 at 3. The Wolf-Master is beaten on day 2 to 3 at every half hour.
 - The dish shows the number, what it's made of, and the chance of each quality:
 
 | Number | Common | Fine | Superb | Pristine |

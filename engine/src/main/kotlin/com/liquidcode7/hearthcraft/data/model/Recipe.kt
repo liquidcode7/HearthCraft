@@ -11,8 +11,6 @@ data class RecipeIngredient(
 
 const val FOOD_CLASS = "food"
 
-/** How many plates one pot fills. */
-const val SERVINGS_PER_POT = 2
 
 /** The stats food can raise. Never Fate. */
 val STAT_NAMES = mapOf("mig" to "Might", "agi" to "Agility", "vit" to "Vitality", "wil" to "Will")
