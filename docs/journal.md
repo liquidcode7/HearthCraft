@@ -11,7 +11,7 @@
 **What the app does today:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Cooking a dish builds practice in that dish, which improves its odds of Fine, Superb and Pristine. Cooking with care takes longer and improves them more. There is no cooking level, no draughts, and ingredients have no quality. Food gives a percentage of the eater's stat, up to a cap. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. Bree-land is a map you tap. Known places show what grows there and let you gather. Unknown ones are a "?" in the mist to explore. You fill a morning, noon and evening from the map, with different places or the same one. New places are always in the same spots. Anything you can't do yet says what's missing, with a button to go and get it. The garden starts bare. Days out have a rare chance of a clipping, which goes up with the gathering level. The player plants them, and each bed has a 30-minute timer. Harvesting empties the bed, and replanting is free. Gold buys a second fire, garden beds and a proper kitchen. Somewhere beautiful gives the company new strength for one fight. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals until he's too weary. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. Meals can be picked on the Company tab, which shows what each one does for that person. The pick is saved until they leave. The database is at version 39. Saves from 38 are kept, and older ones are wiped.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A pot can get stuck on the fire at 0:00 if the phone loses power at the wrong moment (seen once on the virtual phone, cause not proven). Finishing Bree-land takes about 17 days at five short sittings a day and 10 days at ten. Wes wants 1 to 2 weeks. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
-**Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
+**Next:** finish the Keeper change (see "Paused" at the end of Session 32), once Wes answers about the damage. Then Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.39.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
@@ -487,6 +487,30 @@
 | Wolves, level 5 | 96% | 99% | 97% | 96% | 93% | 90% |
 | Wolf-Master, level 7 | 86% | 97% | 94% | 92% | 87% | 84% |
 | Wolf-Master, level 9 | 96% | 100% | 99% | 99% | 98% | 96% |
+
+### Paused: the Keeper waits until someone is below half health
+
+**Approved by Wes:** the Keeper heals only once someone is below 50% health, with 15% less mana. **It's coded but not in the game.** It's in `git stash`, named "Keeper waits until half health, 15% less mana". The full balance check came out stronger than the first measurements, and some of Wes's limits are missed. The limits haven't been changed.
+
+The extra strength is mostly damage, because the Keeper no longer spends turns healing scratches.
+
+| | Limit | 15% less mana | And 7% less Keeper damage |
+|---|---|---|---|
+| Keeper's damage, against the Fighter's 100 | 72 to 78 | 80.5 | 74.8 |
+| Neekerbreekers, stew for all | 93% or more | 91.0% | 91.0% |
+| Wolves, stew for all | up to 29% | 29.6% | 24.5% |
+| Wolf-Master, good mix | up to 88% | 90.9% | 88.7% |
+| Wolf-Master, lazy plan | under 48% | 53.9% | 49.7% |
+| Wolf-Master, after losing the Captain | up to 49% | 51.2% | 50.8% |
+| Barrow-wight, right plan | up to 87% | 90.6% | 84.7% |
+
+20% less mana, without the damage cut, was only partly measured. The Keeper's damage stayed at 80.6 and the Neekerbreekers dropped to 85%, so it's the worse fix.
+
+**For Wes to decide:** take 7% off the Keeper's damage, and accept the four rows that still miss by about 2 points or less.
+
+**To pick it up again:** apply the stash and add the 7%. Move only the limits Wes agrees to. The fight recording in `golden/fights.txt` has to be made again, because the rule changed on purpose. The mana section of the design doc and the change log need a line each.
+
+**Also asked by Wes:** why a new cook's batches are quicker. Careful batches take 15 minutes until the cook has 100 XP in all, then 45. The game never says so. Claude suggested a line on the cooking screen, and Wes hasn't answered.
 
 ---
 
