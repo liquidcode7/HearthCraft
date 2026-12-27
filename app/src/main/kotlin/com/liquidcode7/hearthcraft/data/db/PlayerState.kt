@@ -45,10 +45,10 @@ data class PlayerState(
     @ColumnInfo(defaultValue = "0")
     val hasGoodBarrels: Boolean = false,
     @ColumnInfo(defaultValue = "")
-    val practiceLearned: String = "",   // "buttered_trout:12" for how much each dish has taught them, separated by commas
+    val practiceLearned: String = "",   // "buttered_trout:120" for the XP they have with each dish, separated by commas
     @ColumnInfo(defaultValue = "")
-    val lessonsLeft: String = "",       // "buttered_trout:2" for the fresh lessons each dish had on lessonsDay
+    val lessonsLeft: String = "",       // not used any more. XP has no daily limit
     @ColumnInfo(defaultValue = "0")
-    val lessonsDay: Long = 0,           // the last day a lesson was used, counted from 1970. 0 before the first
+    val lessonsDay: Long = 0,           // not used any more
     val relicBearers: String = "",      // "barrow_blade:mira" for each relic won, separated by commas. No name after it when nobody has it yet
 )

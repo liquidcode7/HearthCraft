@@ -1,13 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
-import kotlinx.coroutines.flow.distinctUntilChanged
-import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
-import com.liquidcode7.hearthcraft.data.model.Grade
-import com.liquidcode7.hearthcraft.data.model.today
-import com.liquidcode7.hearthcraft.data.model.isMastered
-import com.liquidcode7.hearthcraft.data.model.lessonWorth
-import com.liquidcode7.hearthcraft.data.model.lessonsWaiting
-import com.liquidcode7.hearthcraft.data.model.learned
+import com.liquidcode7.hearthcraft.data.model.xpFrom
+import com.liquidcode7.hearthcraft.data.model.dishXp
 import com.liquidcode7.hearthcraft.data.repository.PipeWeedRepository
 import com.liquidcode7.hearthcraft.data.model.pipesFor
 import com.liquidcode7.hearthcraft.data.model.Smoker
@@ -87,13 +81,10 @@ class KitchenViewModel @Inject constructor(
 
     private val choice = MutableStateFlow(PotChoice())
 
-    // Midnight brings fresh lessons, even with the kitchen open.
-    private val day: Flow<Long> = ticking(A_MINUTE_MS).map { today() }.distinctUntilChanged()
-
     val book: StateFlow<List<BookEntry>> = combine(
-        inventory.observeIngredients(), player.observeDiscoveredIds(), player.observe(), inventory.observePreparedFood(), day
-    ) { pantry, known, state, cooked, day ->
-        kitchenBook(gameData.recipes, known, pantry, state?.learned.orEmpty(), rules, cooked) { lessonsWaiting(rules, state, it, day) }
+        inventory.observeIngredients(), player.observeDiscoveredIds(), player.observe(), inventory.observePreparedFood()
+    ) { pantry, known, state, cooked ->
+        kitchenBook(gameData.recipes, known, pantry, state?.dishXp.orEmpty(), rules, cooked)
     }.keep(emptyList())
 
     /** The open dish, or null while the book is showing. */
@@ -108,9 +99,9 @@ class KitchenViewModel @Inject constructor(
 
     fun choosePipe(jarId: Int?) { choice.value = choice.value.copy(jarId = jarId) }
 
-    /** What the cook could smoke with the open dish. Nothing without a fresh lesson, because a pipe only makes a lesson teach more. */
+    /** What the cook could smoke with the open dish. Only with care, and not once it's mastered, when there's no more XP to get. */
     val pipes: StateFlow<List<Pipe>> = combine(pot, pipeWeed.observeJars(), ticking(A_MINUTE_MS)) { open, jars, now ->
-        if (open == null || open.entry.lessons == 0) emptyList() else gameData.pipeWeed.pipesFor(Smoker.COOK, jars, now)
+        if (open == null || !open.withCare || open.entry.isMastered) emptyList() else gameData.pipeWeed.pipesFor(Smoker.COOK, jars, now)
     }.keep(emptyList())
 
     val pickedPipe: StateFlow<Pipe?> = combine(pipes, choice) { offered, picked -> offered.find { it.jarId == picked.jarId } }.keep(null)
@@ -144,14 +135,14 @@ class KitchenViewModel @Inject constructor(
         val slot = fires.firstOrNull { sessions.activeCookingSlot(it) == null } ?: return
         val lines = potLines(dish.ingredients, inventory.allIngredients())
         if (!lines.all { it.isEnough }) return
-        val learned = state.learned[dish.id] ?: 0
+        val xp = state.dishXp[dish.id] ?: 0
         // Settled now, not when the pot is done, so restarting the app can't roll it again.
-        val grade = cookPot(rules, skill(rules, learned, withCare, state.hasKitchen))
-        val durationMs = cookMinutes(rules, withCare, learned) * 60_000L
+        val grade = cookPot(rules, skill(rules, xp, withCare, state.hasKitchen))
+        val durationMs = cookMinutes(rules, withCare, xp, allXp = state.dishXp.values.sum()) * 60_000L
 
         inventory.takeLines(lines)
-        val teaches = if (isMastered(rules, learned)) 0 else takeLesson(dish.id, grade, pipe)
-        val request = CookingWorker.buildRequest(dish.id, durationMs, slot, grade, learned = teaches)
+        val fromPipe = if (pipe != null && withCare && pipeWeed.smoke(pipe.jarId, 1)) pipe.age.extraXp else 0
+        val request = CookingWorker.buildRequest(dish.id, durationMs, slot, grade, xp = xpFrom(rules, grade, withCare) + fromPipe)
         sessions.startCookingInSlot(
             CookingSession(
                 id = slot,
@@ -162,14 +153,6 @@ class KitchenViewModel @Inject constructor(
             )
         )
         WorkManager.getInstance(context).enqueueAndWait(request)
-    }
-
-    /** Uses a fresh lesson, and a pipeful if there's a pipe, and returns the practice this batch will give. 0 when there's no lesson, and then the pipe isn't lit. */
-    private suspend fun takeLesson(dishId: String, grade: Grade, pipe: Pipe?): Int {
-        val allDishes = gameData.recipes.filter { it.recipeClass == FOOD_CLASS }.map { it.id }
-        if (!player.useLesson(rules, dishId, allDishes)) return 0
-        val fromPipe = if (pipe != null && pipeWeed.smoke(pipe.jarId, 1)) pipe.age.extraPractice else 0
-        return lessonWorth(rules, grade) + fromPipe
     }
 
     private fun <T> Flow<T>.keep(initial: T): StateFlow<T> =

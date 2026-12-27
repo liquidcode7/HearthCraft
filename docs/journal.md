@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.32.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.33.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -409,6 +409,24 @@
 **On trial:** Wes worries it only feels like a brake, and wants to play it before keeping it. Wes doesn't want them called lessons, so the player sees "3 new things to learn". The code still says lessons.
 
 **Words for Wes to approve:** the lines about new things to learn, on the dishes and in the food guide.
+
+### XP bars, Mana and a change log. Version 0.33
+
+**Asked for by Wes:** swap the daily lessons for XP, with quick cooking worth next to nothing, and balance it again. Call the Keeper's strength Mana. Add a change log to the game.
+
+**The pace,** from `tools/economy.py`, for when every dish is mastered and when the Wolf-Master falls: day 6.2 and 2.5 checking in every half hour, 5.1 and 2.2 at 16 hours a day, 26 and 13 for two hours each evening, 17 and 8 at 5 sittings, 28 and 14 at 3 sittings. The boss used to fall on day 1.3 for the half-hour player. The evening player is much slower than with lessons (7 days before), because an hour is a long time in a two hour sitting.
+
+**Why quick gives 2 XP:** at 5, cooking quickly nonstop mastered every dish in 3 days, faster than cooking with care.
+
+**The save** went from version 45 to 46. Every dish stays exactly as far along as it was. The stashed batch cooking would now need to be 47.
+
+**The change log** is `changelog.json`, newest first. Home shows the last three versions. A test fails when the newest notes aren't for the version being built.
+
+**Tested, not built: giving Cael pick-ups that cost no mana.** Win rates with one set of Fine meals, today and then with 1, 2 and 3 pick-ups: Neekerbreekers 75, 95, 97, 97. Wolves 75, 93, 98, 99. Wolf-Master at level 7 87, 31, 52, 97. The enemies would need to be harder to go with it, so Wes has to pick.
+
+**Also waiting on Wes:** resting after any fall, even in a win. The new ale quest with a competition and yeast.
+
+**Words for Wes to approve:** the lines about XP on the dishes, in the food guide and on the pipe-weed, the two lines about mana, and the change log.
 
 ---
 

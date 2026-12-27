@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import org.junit.Assert.assertTrue
 import com.liquidcode7.hearthcraft.data.db.InventoryItem
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
 import com.liquidcode7.hearthcraft.data.model.practiceFrom
@@ -44,7 +45,7 @@ class KitchenBookTest {
     @Test
     fun `each dish has its own practice`() {
         val entries = book(setOf("trout", "roast"), pots = mapOf("trout" to 4)).associate { it.dish.id to it.practice }
-        assertEquals(mapOf("trout" to practiceFrom(rules, learned = 4), "roast" to 0), entries)
+        assertEquals(mapOf("trout" to practiceFrom(rules, xp = 4), "roast" to 0), entries)
     }
 
     @Test
@@ -56,9 +57,16 @@ class KitchenBookTest {
     }
 
     @Test
-    fun `a mastered dish has no lessons waiting`() {
-        val entries = book(setOf("trout", "roast"), pots = mapOf("trout" to rules.practiceToMaster)).associateBy { it.dish.id }
-        assertEquals(0, entries.getValue("trout").lessons)
-        assertEquals(rules.lessonsPerDay, entries.getValue("roast").lessons)
+    fun `a dish is mastered once its bar is full`() {
+        val entries = book(setOf("trout", "roast"), pots = mapOf("trout" to rules.xpToMaster, "roast" to rules.xpToMaster - 1)).associateBy { it.dish.id }
+        assertTrue(entries.getValue("trout").isMastered)
+        assertFalse(entries.getValue("roast").isMastered)
+    }
+
+    @Test
+    fun `the open dish says how much XP the batch could give`() {
+        val entry = book(setOf("trout"), pots = emptyMap()).single()
+        assertEquals(rules.quickXp..rules.quickXp, potState(entry, withCare = false, hasKitchen = false, rules).xp)
+        assertEquals(rules.carefulXp[1]..rules.carefulXp[2], potState(entry, withCare = true, hasKitchen = false, rules).xp)
     }
 }

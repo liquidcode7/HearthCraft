@@ -8,8 +8,8 @@
     { "id": "southlinch", "name": "Southlinch", "smokedBy": "company", "note": "Bree's own leaf. For the company." }
   ],
   "ages": [
-    { "name": "Fresh", "hours": 0, "extraPractice": 1, "fatePercent": 1 },
-    { "name": "Cured", "hours": 24, "extraPractice": 2, "fatePercent": 3 },
-    { "name": "Aged", "hours": 72, "extraPractice": 3, "fatePercent": 5 }
+    { "name": "Fresh", "hours": 0, "extraXp": 10, "fatePercent": 1 },
+    { "name": "Cured", "hours": 24, "extraXp": 20, "fatePercent": 3 },
+    { "name": "Aged", "hours": 72, "extraXp": 30, "fatePercent": 5 }
   ]
 }

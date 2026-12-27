@@ -82,7 +82,7 @@ class PipeWeedTest {
     @Test
     fun `the longer it's in the jar, the stronger it is, up to a point`() {
         rules.ages.zipWithNext().forEach { (younger, older) ->
-            assertTrue(older.hours > younger.hours && older.extraPractice > younger.extraPractice && older.fatePercent > younger.fatePercent)
+            assertTrue(older.hours > younger.hours && older.extraXp > younger.extraXp && older.fatePercent > younger.fatePercent)
             assertEquals(younger, rules.ageOf(0, older.hours * HOUR_MS - 1))
             assertEquals(older, rules.nextAge(0, older.hours * HOUR_MS - 1))
             assertEquals(older, rules.ageOf(0, older.hours * HOUR_MS))

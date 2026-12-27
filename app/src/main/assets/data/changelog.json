@@ -1,0 +1,22 @@
+[
+  { "version": "0.33",
+    "changes": [
+      "Every dish has an XP bar, and there's no daily limit on learning.",
+      "Cooking with care is how you learn, and better food gives more XP. It takes an hour now, after your first few batches.",
+      "Cooking quickly gives very little XP. It's for feeding the company.",
+      "A pipe only gives more XP when you cook with care.",
+      "The Keeper's strength is called Mana.",
+      "You can read what's new from the Home screen."
+    ] },
+  { "version": "0.32",
+    "changes": [
+      "Each dish had new things to teach you every day. XP has replaced this.",
+      "Better food teaches you more."
+    ] },
+  { "version": "0.31",
+    "changes": [
+      "The Pony runs dry and asks you for ale.",
+      "You can pay for an ale cellar, and then for better barrels.",
+      "The first cask you sell pays double."
+    ] }
+]

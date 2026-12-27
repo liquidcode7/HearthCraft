@@ -1,6 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
-import com.liquidcode7.hearthcraft.data.model.learned
+import com.liquidcode7.hearthcraft.data.model.dishXp
 import com.liquidcode7.hearthcraft.FakePlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.db.PlayerState
@@ -8,7 +8,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Practice adds up for each dish, and a batch is only ever counted once. */
+/** XP adds up for each dish, and a batch is only ever counted once. */
 class CountPotTest {
     private val dao = FakePlayerStateDao().apply { state = PlayerState() }
     private val player = PlayerRepository(dao)
@@ -18,12 +18,12 @@ class CountPotTest {
         repeat(3) { player.learn("trout", 2) }
         player.learn("roast", 5)
         player.learn("roast", 0)
-        assertEquals(mapOf("trout" to 6, "roast" to 5), dao.state!!.learned)
+        assertEquals(mapOf("trout" to 6, "roast" to 5), dao.state!!.dishXp)
     }
 
     @Test
     fun `a new cook has made nothing yet`() {
-        assertEquals(emptyMap<String, Int>(), PlayerState().learned)
+        assertEquals(emptyMap<String, Int>(), PlayerState().dishXp)
     }
 
     @Test
@@ -31,7 +31,7 @@ class CountPotTest {
         val sessions = InMemoryStore().sessions
         sessions.startCookingInSlot(CookingSession(0, "trout", 0L, 1L, "job"))
         repeat(2) { sessions.finishCooking(0, "job") { player.learn("trout", 3) } }
-        assertEquals(mapOf("trout" to 3), dao.state!!.learned)
+        assertEquals(mapOf("trout" to 3), dao.state!!.dishXp)
     }
 
     @Test

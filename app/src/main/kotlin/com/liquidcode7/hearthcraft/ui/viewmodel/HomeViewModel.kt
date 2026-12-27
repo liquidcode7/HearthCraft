@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.PatchNotes
 import com.liquidcode7.hearthcraft.data.model.hasEmptyJar
 import com.liquidcode7.hearthcraft.data.repository.PipeWeedRepository
 import androidx.lifecycle.ViewModel
@@ -33,6 +34,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
+private const val PATCHES_SHOWN = 3
+
 /** What's running and what's waiting, for Home and for the dots on the bottom bar. */
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -46,6 +49,9 @@ class HomeViewModel @Inject constructor(
     healing: HohRepository,
     private val gameData: GameDataRepository
 ) : ViewModel() {
+
+    /** What changed in the last few versions, newest first. */
+    val patchNotes: List<PatchNotes> = gameData.changelog.take(PATCHES_SHOWN)
 
     private val bandId: Flow<String> = player.observe().map { it?.chosenBandId.orEmpty() }.distinctUntilChanged()
 

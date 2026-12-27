@@ -179,21 +179,21 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - He can keep two steady heals going at once, on anyone including himself.
 - When someone is close to falling, he gives them a big single heal.
 - He can heal the whole band at once, for less each.
-- He can bring back someone who has gone down, as long as he has the strength for it. These are his **pick-ups**.
+- He can bring back someone who has gone down, as long as he has the mana for it. These are his **pick-ups**.
 
-### The Keeper's weariness
+### The Keeper's mana
 
 **[PROPOSED]** Wes wants this. Built with the fight types in Phase 6, because a Hold means nothing while healing never runs out.
 
-"Healing wearies Cael. When he has nothing left to give, he can only fight."
-- He starts each fight with all his strength. It doesn't come back by itself.
-- Healing takes strength, point for point. Healing someone who's full takes none. Extra healing no longer becomes a shield.
-- Getting a fallen friend up takes about 10% of his starting strength, and never less than the health it gives. This replaces the limit of 5 pick-ups.
-- About two thirds of his strength is always there. Vitality raises the rest. Will makes his heals and attacks stronger but adds none of this strength.
+"Healing takes mana. When Cael runs out, he can only fight."
+- He starts each fight with all his mana. It doesn't come back by itself.
+- Healing takes mana, point for point. Healing someone who's full takes none. Extra healing no longer becomes a shield.
+- Getting a fallen friend up takes about 10% of his starting mana, and never less than the health it gives. This replaces the limit of 5 pick-ups.
+- About two thirds of his mana is always there. Vitality raises the rest. Will makes his heals and attacks stronger but adds no mana.
 - The Captain's heal drops to about a quarter of today's, so it can't make up for the limit.
-- **Tested against the Wolves:** stew and bannock were about equally good for Cael. When all his strength came from Vitality, stew was the must-pick.
-- The Light of Laurelin gives him 30 seconds of healing that doesn't tire him (section 5).
-- **Wording (settled by Wes, 26 December 2026):** healing wearies him, the way it wearied Aragorn in the Houses of Healing. Light isn't something anyone uses up in Tolkien, so the game never says it is. This used to be called the Light of the Eldar, and the code still calls it `light`.
+- **Tested against the Wolves:** stew and bannock were about equally good for Cael. When all his mana came from Vitality, stew was the must-pick.
+- The Light of Laurelin gives him 30 seconds of healing that takes no mana (section 5).
+- **Wording (Wes, 26 December 2026):** the player sees "Mana". Before that it was called strength, and before that the Light of the Eldar. The code still calls it `light`.
 
 ---
 
@@ -313,7 +313,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 ### When a Dark Hour comes
 
 **[PROPOSED, built]** Both must be true:
-1. Someone is down and isn't getting back up: they're out for good, or the Keeper is down or is too weary to lift them.
+1. Someone is down and isn't getting back up: they're out for good, or the Keeper is down or is out of mana to lift them.
 2. A second person is down too, or below 35% health.
 
 - At least one person must still be standing to answer.
@@ -417,18 +417,18 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 ### Practice and care
 
 - **One number, out of 100:** practice, plus care, plus a proper kitchen.
-- **[PROPOSED, on trial] Fresh lessons (Wes, 26 December 2026).** The player never sees that word, because Wes doesn't like it. Each dish has 3 fresh lessons a day, and unused ones save up for three days, to 9. A batch uses one, and only teaches if there is one. Without one it still makes food to eat or sell.
-- **The better a batch turns out, the more its lesson teaches:** 2 practice for Common, 3 for Fine, 4 for Superb and 5 for Pristine. 80 practice masters a dish, and a mastered dish adds 60 to the number. Care adds 20, and the kitchen adds 20.
-- The screen says what's waiting, like "3 new things to learn", and never calls it a limit. New ones come at midnight.
-- It's there so someone playing constantly takes about a week to master the dishes. It doesn't slow down anyone who plays a few times a day.
-- Quick takes 5 minutes and careful takes 15. **The more you make a dish, the faster you cook it (Wes, 26 December 2026):** with all its practice, 3 and 9.
+- **Every dish has an XP bar (Wes, 26 December 2026).** 1,500 XP masters it, and a mastered dish adds 60 to the number. Care adds 20, and the kitchen adds 20. There's no daily limit. This replaced fresh lessons, which only ever shipped in 0.32.
+- **Cooking with care is how you learn.** It gives 20 XP for Common, 30 for Fine, 40 for Superb and 50 for Pristine. Cooking quickly gives 2, so doing it nonstop is never the fastest way to learn.
+- Quick takes 5 minutes and careful takes an hour. **The more you make a dish, the faster you cook it (Wes, 26 December 2026):** once mastered, 3 and 45.
+- A new cook's careful batches take 15 minutes until they have 100 XP from all their dishes together, which is about the first three or four.
+- **[PROPOSED]** The numbers are in `cooking.json`. By `tools/economy.py`, every dish is mastered on day 6 for someone who checks in every half hour, day 5 for someone playing 16 hours a day, day 17 at 5 sittings a day and day 28 at 3.
 - The dish shows the number, what it's made of, and the chance of each quality:
 
 | Number | Common | Fine | Superb | Pristine |
 |---|---|---|---|---|
 | 0: first ever pot, quick | 60% | 40% | | |
 | 20: first ever pot, careful | 48% | 52% | | |
-| 40: a third of the practice, careful | 36% | 44% | 20% | |
+| 40: a third of the XP, careful | 36% | 44% | 20% | |
 | 60: mastered, quick | 24% | 36% | 30% | 10% |
 | 80: mastered, careful | 12% | 28% | 30% | 30% |
 | 100: mastered, careful, in a proper kitchen | | 20% | 30% | 50% |
@@ -571,14 +571,14 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 ### Pipe-weed
 
 - **Two beds of its own (Wes, 26 December 2026).** The first is free and the second costs 80 gold. A bed takes 8 hours and fills one jar with 8 pipefuls.
-- **Old Toby is for the cook, and Southlinch, Bree's own leaf, is for the company (Wes chose the idea, Claude the leaves).** A pipeful while a batch cooks makes its fresh lesson teach more. It never saves a lesson or stands in for one. A pipeful each before a fight gives everyone more Fate, with one button.
+- **Old Toby is for the cook, and Southlinch, Bree's own leaf, is for the company (Wes chose the idea, Claude the leaves).** A pipeful while a batch cooks with care gives more XP. Quick batches get nothing from it. A pipeful each before a fight gives everyone more Fate, with one button.
 - **The longer it's in the jar, the stronger it is (Wes).** There are only two jars, and a full one can't take a new harvest.
 
-| Age | After | Old Toby: a lesson teaches | Southlinch |
+| Age | After | Old Toby: a careful batch gives | Southlinch |
 |---|---|---|---|
-| Fresh | 0 | 1 more practice | +1% Fate |
-| Cured | 1 day | 2 more | +3% Fate |
-| Aged | 3 days | 3 more | +5% Fate |
+| Fresh | 0 | 10 more XP | +1% Fate |
+| Cured | 1 day | 20 more | +3% Fate |
+| Aged | 3 days | 30 more | +5% Fate |
 
 - Wes set the Fate at 1 to 5%. In the simulator that changes the win rate by less than half a point. 20, 40 and 60% would add about 2, 5 and 7 points.
 - No Fate food still holds. This is a leaf, not a meal.

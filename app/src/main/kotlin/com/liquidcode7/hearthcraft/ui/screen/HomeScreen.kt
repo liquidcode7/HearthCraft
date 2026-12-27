@@ -1,5 +1,12 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.BorderStroke
+import com.liquidcode7.hearthcraft.data.model.GuideEntry
+import com.liquidcode7.hearthcraft.data.model.PatchNotes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -100,9 +107,20 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
                 BigButton(Icons.Filled.Inventory2, Place.PANTRY, status.pantry, onGoTo, Modifier.weight(1f))
                 BigButton(Icons.Filled.Healing, Place.HEALING, status.healing, onGoTo, Modifier.weight(1f))
             }
-            Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelSmall, color = Sage)
+            WhatsNew(viewModel.patchNotes)
         }
     }
+}
+
+/** Opens what changed in the last few versions. */
+@Composable
+private fun WhatsNew(patches: List<PatchNotes>) {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    OutlinedButton(onClick = { isOpen = true }, modifier = Modifier.fillMaxWidth(), border = BorderStroke(1.dp, Brass)) {
+        Text("What's new in version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelLarge, color = Brass)
+    }
+    val entries = patches.map { patch -> GuideEntry("Version ${patch.version}", patch.changes.joinToString("\n") { "•  $it" }) }
+    if (isOpen) GuideDialog("What's new", entries, onClose = { isOpen = false })
 }
 
 /** The hearth, with the ring on the belly of its cauldron, or a ring for each hearth when there are two to show in [pair]. On a phone held sideways there's only the ring. */

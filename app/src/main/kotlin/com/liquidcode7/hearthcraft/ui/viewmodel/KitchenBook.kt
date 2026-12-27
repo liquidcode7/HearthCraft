@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.xpFrom
+import com.liquidcode7.hearthcraft.data.model.cookMinutes
 import com.liquidcode7.hearthcraft.data.model.isMastered
 import com.liquidcode7.hearthcraft.data.db.InventoryItem
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
@@ -16,10 +18,11 @@ import com.liquidcode7.hearthcraft.data.model.skill
 data class BookEntry(
     val dish: Recipe,
     val lines: List<PotLine>,
-    val learned: Int,               // practice so far, out of what it takes to master
+    val xp: Int,
     val practice: Int,              // what that adds to the cooking score
-    val lessons: Int,               // fresh ones waiting. None once it's mastered
     val isMastered: Boolean,
+    val quickMinutes: Int,
+    val carefulMinutes: Int,
     val inStock: Map<Int, Int> = emptyMap()
 ) {
     val effect: String get() = raises(dish.boosts)
@@ -34,21 +37,23 @@ data class PotState(
     val withCare: Boolean,
     val hasKitchen: Boolean,
     val skill: Int,                 // practice, care and the kitchen, added up
-    val odds: Map<Grade, Int>       // the chance of each quality, out of 100
+    val odds: Map<Grade, Int>,      // the chance of each quality, out of 100
+    val xp: IntRange                // what the batch could give, from the plainest it could be to the best
 ) {
     val hasEverything: Boolean get() = entry.lines.all { it.isEnough }
 }
 
 fun kitchenBook(
-    recipes: List<Recipe>, known: Set<String>, pantry: List<InventoryItem>, learned: Map<String, Int>, rules: Cooking,
-    cooked: List<PreparedFood> = emptyList(), lessonsFor: (dishId: String) -> Int = { rules.lessonsPerDay }
+    recipes: List<Recipe>, known: Set<String>, pantry: List<InventoryItem>, dishXp: Map<String, Int>, rules: Cooking,
+    cooked: List<PreparedFood> = emptyList()
 ): List<BookEntry> =
     recipes.filter { it.recipeClass == FOOD_CLASS && it.id in known }.map { dish ->
-        val practice = learned[dish.id] ?: 0
-        val isMastered = isMastered(rules, practice)
+        val xp = dishXp[dish.id] ?: 0
+        val allXp = dishXp.values.sum()
         BookEntry(
-            dish, potLines(dish.ingredients, pantry), practice, practiceFrom(rules, practice),
-            lessons = if (isMastered) 0 else lessonsFor(dish.id), isMastered, servingsByGrade(dish.id, cooked)
+            dish, potLines(dish.ingredients, pantry), xp, practiceFrom(rules, xp), isMastered(rules, xp),
+            quickMinutes = cookMinutes(rules, withCare = false, xp, allXp), carefulMinutes = cookMinutes(rules, withCare = true, xp, allXp),
+            inStock = servingsByGrade(dish.id, cooked)
         )
     }
 
@@ -56,8 +61,9 @@ private fun servingsByGrade(dishId: String, cooked: List<PreparedFood>): Map<Int
     cooked.filter { it.recipeId == dishId && it.quantity > 0 }.sortedByDescending { it.grade }.associate { it.grade to it.quantity }
 
 fun potState(entry: BookEntry, withCare: Boolean, hasKitchen: Boolean, rules: Cooking): PotState {
-    val skill = skill(rules, entry.learned, withCare, hasKitchen)
-    return PotState(entry, withCare, hasKitchen, skill, chanceOfEach(rules, skill))
+    val skill = skill(rules, entry.xp, withCare, hasKitchen)
+    val odds = chanceOfEach(rules, skill)
+    return PotState(entry, withCare, hasKitchen, skill, odds, xpFrom(rules, odds.keys.min(), withCare)..xpFrom(rules, odds.keys.max(), withCare))
 }
 
 /** What a dish does for anyone. How much depends on who eats it. */

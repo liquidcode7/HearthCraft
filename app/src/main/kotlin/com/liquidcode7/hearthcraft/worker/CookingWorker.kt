@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.worker
 
+import com.liquidcode7.hearthcraft.data.db.xpFromPractice
 import com.liquidcode7.hearthcraft.data.db.OLD_BATCH_TAUGHT
 import com.liquidcode7.hearthcraft.data.model.SERVINGS_PER_POT
 import android.app.PendingIntent
@@ -42,9 +43,7 @@ class CookingWorker @AssistedInject constructor(
 
         val paid = sessions.finishCooking(slot, id.toString()) {
             repeat(SERVINGS_PER_POT) { inventory.addPreparedFood(dish.id, dishGrade) }
-            // A batch put on before lessons existed only says how many batches it counted as.
-            val oldBatches = inputData.getInt(KEY_OLD_PRACTICE, 0)
-            player.learn(dish.id, inputData.getInt(KEY_LEARNED, oldBatches * OLD_BATCH_TAUGHT))
+            player.learn(dish.id, inputData.getInt(KEY_XP, xpFromOlderVersion()))
             player.potIsDone(dish.id, dishGrade)
         }
         if (paid) {
@@ -53,6 +52,10 @@ class CookingWorker @AssistedInject constructor(
         }
         return Result.success()
     }
+
+    /** For a batch that was already cooking when the game was updated. */
+    private fun xpFromOlderVersion(): Int =
+        xpFromPractice(inputData.getInt(KEY_LEARNED, inputData.getInt(KEY_OLD_PRACTICE, 0) * OLD_BATCH_TAUGHT))
 
     private fun notify(title: String, text: String, id: Int) {
         val intent = Intent(applicationContext, MainActivity::class.java).apply {
@@ -80,17 +83,18 @@ class CookingWorker @AssistedInject constructor(
         const val KEY_RECIPE_ID  = "recipeId"
         const val KEY_SLOT       = "slot"
         const val KEY_DISH_GRADE = "dishGrade"
-        const val KEY_LEARNED    = "learned"    // the practice it gives, or 0 without a fresh lesson
-        const val KEY_OLD_PRACTICE = "practice"
+        const val KEY_XP         = "xp"
+        const val KEY_LEARNED    = "learned"    // what 0.32 sent: practice
+        const val KEY_OLD_PRACTICE = "practice" // what came before that: how many batches it counted as
         const val NOTIFICATION_ID = 2
 
-        fun buildRequest(recipeId: String, durationMs: Long, slot: Int, dishGrade: Grade, learned: Int): OneTimeWorkRequest =
+        fun buildRequest(recipeId: String, durationMs: Long, slot: Int, dishGrade: Grade, xp: Int): OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<CookingWorker>()
                 .setInputData(workDataOf(
                     KEY_RECIPE_ID  to recipeId,
                     KEY_SLOT       to slot,
                     KEY_DISH_GRADE to dishGrade.ordinal,
-                    KEY_LEARNED    to learned
+                    KEY_XP         to xp
                 ))
                 .setInitialDelay(durationMs, TimeUnit.MILLISECONDS)
                 .build()

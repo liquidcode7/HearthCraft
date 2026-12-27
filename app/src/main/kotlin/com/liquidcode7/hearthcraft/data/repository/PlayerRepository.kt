@@ -1,10 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
-import com.liquidcode7.hearthcraft.data.model.withLessonUsed
-import com.liquidcode7.hearthcraft.data.model.today
-import com.liquidcode7.hearthcraft.data.model.lessonsWaiting
-import com.liquidcode7.hearthcraft.data.model.learned
-import com.liquidcode7.hearthcraft.data.model.Cooking
+import com.liquidcode7.hearthcraft.data.model.dishXp
 import com.liquidcode7.hearthcraft.data.model.AleStep
 import com.liquidcode7.hearthcraft.data.model.aleStep
 import com.liquidcode7.hearthcraft.data.model.HungryGuest
@@ -100,18 +96,10 @@ class PlayerRepository @Inject constructor(
     private suspend fun saveRelics(state: PlayerState, relics: Map<String, String>) =
         dao.upsert(state.copy(relicBearers = relics.entries.joinToString(",") { "${it.key}:${it.value}" }))
 
-    /** Uses one of the dish's fresh lessons. False when there are none waiting. */
-    suspend fun useLesson(rules: Cooking, dishId: String, allDishes: List<String>, today: Long = today()): Boolean {
-        val state = dao.get() ?: return false
-        if (lessonsWaiting(rules, state, dishId, today) <= 0) return false
-        dao.upsert(withLessonUsed(rules, state, dishId, allDishes, today))
-        return true
-    }
-
-    /** Adds what a finished batch taught. */
-    suspend fun learn(dishId: String, practice: Int) {
+    /** Adds the XP from a finished batch. */
+    suspend fun learn(dishId: String, xp: Int) {
         val state = dao.get() ?: return
-        if (practice > 0) dao.upsert(state.copy(practiceLearned = (state.learned + (dishId to (state.learned[dishId] ?: 0) + practice)).asText()))
+        if (xp > 0) dao.upsert(state.copy(practiceLearned = (state.dishXp + (dishId to (state.dishXp[dishId] ?: 0) + xp)).asText()))
     }
 
     /** Keeps a finished pot in mind until the player has seen how it came out. The meals are already in the pantry. */

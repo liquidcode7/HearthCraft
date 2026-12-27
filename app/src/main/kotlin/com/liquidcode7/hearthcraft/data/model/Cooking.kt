@@ -14,12 +14,13 @@ private const val SURE = 100
 data class Cooking(
     val quickMinutes: Int,
     val carefulMinutes: Int,
-    val quickMinutesMastered: Int,      // once a dish has all its practice
+    val quickMinutesMastered: Int,      // once a dish is mastered
     val carefulMinutesMastered: Int,
-    val practiceToMaster: Int,
-    val lessonsPerDay: Int,         // for each dish. A batch only teaches when it has a fresh lesson
-    val lessonDaysSaved: Int,       // unused lessons save up for this many days
-    val lessonTeaches: List<Int>,   // practice from one lesson, Crude to Pristine
+    val firstCarefulMinutes: Int,   // a new cook's first few careful batches, so nobody waits an hour on day one
+    val firstXp: Int,               // until they have this much XP, counting every dish
+    val xpToMaster: Int,            // for each dish
+    val carefulXp: List<Int>,       // what a careful batch gives, Crude to Pristine
+    val quickXp: Int,
     val mostPractice: Int,
     val care: Int,                  // what cooking with care adds
     val kitchen: Int,               // what a proper kitchen adds
@@ -36,17 +37,18 @@ private fun QualityOdds.chanceAt(skill: Int): Int {
     return (chanceThere + (chanceAt100 - chanceThere) * climbed).roundToInt()
 }
 
-fun practiceFrom(rules: Cooking, learned: Int): Int = minOf(rules.mostPractice, learned * rules.mostPractice / rules.practiceToMaster)
+fun practiceFrom(rules: Cooking, xp: Int): Int = minOf(rules.mostPractice, xp * rules.mostPractice / rules.xpToMaster)
 
 /** The one number behind a pot. */
-fun skill(rules: Cooking, learned: Int, withCare: Boolean, hasKitchen: Boolean): Int =
-    practiceFrom(rules, learned) + (if (withCare) rules.care else 0) + (if (hasKitchen) rules.kitchen else 0)
+fun skill(rules: Cooking, xp: Int, withCare: Boolean, hasKitchen: Boolean): Int =
+    practiceFrom(rules, xp) + (if (withCare) rules.care else 0) + (if (hasKitchen) rules.kitchen else 0)
 
-/** How long a pot takes. Practice brings it down a minute at a time. */
-fun cookMinutes(rules: Cooking, withCare: Boolean, learned: Int): Int {
+/** How long a pot takes. Practice brings it down a minute at a time. [allXp] is from every dish together. */
+fun cookMinutes(rules: Cooking, withCare: Boolean, xp: Int, allXp: Int): Int {
+    if (withCare && allXp < rules.firstXp) return rules.firstCarefulMinutes
     val first = if (withCare) rules.carefulMinutes else rules.quickMinutes
     val mastered = if (withCare) rules.carefulMinutesMastered else rules.quickMinutesMastered
-    return first - (first - mastered) * practiceFrom(rules, learned) / rules.mostPractice
+    return first - (first - mastered) * practiceFrom(rules, xp) / rules.mostPractice
 }
 
 /** The chance of each quality, out of 100. They add up to 100, and anything that can't happen is left out. */
@@ -64,7 +66,7 @@ fun cookPot(rules: Cooking, skill: Int, random: Random = Random.Default): Grade 
 }
 
 /** The best quality a careful cook gets at least half the time. */
-fun usualBest(rules: Cooking, learned: Int, hasKitchen: Boolean): Grade {
-    val skill = skill(rules, learned, withCare = true, hasKitchen)
+fun usualBest(rules: Cooking, xp: Int, hasKitchen: Boolean): Grade {
+    val skill = skill(rules, xp, withCare = true, hasKitchen)
     return rules.odds.lastOrNull { it.chanceAt(skill) >= SURE / 2 }?.grade ?: Grade.COMMON
 }

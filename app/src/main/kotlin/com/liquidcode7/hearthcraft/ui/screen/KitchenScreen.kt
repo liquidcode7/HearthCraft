@@ -37,7 +37,6 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.AleDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.AleViewModel
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.model.SERVINGS_PER_POT
-import com.liquidcode7.hearthcraft.data.model.cookMinutes
 import com.liquidcode7.hearthcraft.data.repository.DonePot
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
@@ -118,7 +117,7 @@ private fun KitchenBookPage(
 
         Spacer(Modifier.height(20.dp))
         SectionTitle("Dishes you know")
-        book.forEach { BookRow(it, viewModel.rules.practiceToMaster, viewModel::ingredientName, onOpen = { viewModel.open(it.dish) }) }
+        book.forEach { BookRow(it, viewModel.rules.xpToMaster, viewModel::ingredientName, onOpen = { viewModel.open(it.dish) }) }
         ale?.takeIf { it.hasCellar }?.let {
             Spacer(Modifier.height(20.dp))
             SectionTitle("The cellar")
@@ -161,7 +160,7 @@ private fun SectionTitle(text: String) {
 
 /** One dish: its name, what it does, how many are cooked already, what you have out of what it needs, and how practiced you are. Dim when you're short, but it still opens. */
 @Composable
-private fun BookRow(entry: BookEntry, practiceToMaster: Int, ingredientName: (String) -> String, onOpen: () -> Unit) {
+private fun BookRow(entry: BookEntry, xpToMaster: Int, ingredientName: (String) -> String, onOpen: () -> Unit) {
     val canMake = entry.pots > 0
     Entry(onClick = onOpen) {
         Row(modifier = Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -179,15 +178,11 @@ private fun BookRow(entry: BookEntry, practiceToMaster: Int, ingredientName: (St
                 }
                 Row(modifier = Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        if (entry.isMastered) "Mastered" else "Practice ${entry.learned} / $practiceToMaster",
+                        if (entry.isMastered) "Mastered" else "XP ${entry.xp} / $xpToMaster",
                         style = MaterialTheme.typography.labelSmall, color = if (entry.isMastered) Brass else Sage
                     )
-                    Bar(entry.learned.toFloat() / practiceToMaster, Brass, Modifier.weight(1f))
+                    Bar(entry.xp.toFloat() / xpToMaster, Brass, Modifier.weight(1f))
                 }
-                if (!entry.isMastered) Text(
-                    lessonWords(entry.lessons), style = MaterialTheme.typography.labelMedium, color = if (entry.lessons > 0) Good else Sage,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
             }
             if (canMake) Column(modifier = Modifier.padding(start = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("${entry.pots}", style = MaterialTheme.typography.titleMedium, color = Brass)
@@ -239,10 +234,10 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
             Spacer(Modifier.height(16.dp))
             SectionTitle("How will you cook it?")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CareChip("Quickly, ${cookMinutes(rules, withCare = false, entry.learned)} min", isPicked = !pot.withCare) { viewModel.chooseCare(false) }
-                CareChip("With care, ${cookMinutes(rules, withCare = true, entry.learned)} min", isPicked = pot.withCare) { viewModel.chooseCare(true) }
+                CareChip("Quickly, ${entry.quickMinutes} min", isPicked = !pot.withCare) { viewModel.chooseCare(false) }
+                CareChip("With care, ${entry.carefulMinutes} min", isPicked = pot.withCare) { viewModel.chooseCare(true) }
             }
-            LessonNote(entry)
+            XpNote(pot)
             PipeChoice(pipes, pipe, viewModel::choosePipe)
             Spacer(Modifier.height(8.dp))
             SkillMeter(pot, care = rules.care, kitchen = rules.kitchen)
@@ -257,20 +252,15 @@ private fun CareChip(label: String, isPicked: Boolean, onPick: () -> Unit) {
     FilterChip(selected = isPicked, onClick = onPick, label = { Text(label, style = MaterialTheme.typography.labelLarge) })
 }
 
-internal fun lessonWords(lessons: Int): String = when (lessons) {
-    0    -> "More to learn tomorrow"
-    1    -> "1 new thing to learn"
-    else -> "$lessons new things to learn"
-}
-
-/** Whether this batch will teach anything. */
+/** What the batch will teach them. */
 @Composable
-private fun LessonNote(entry: BookEntry) {
-    if (entry.isMastered) return
+private fun XpNote(pot: PotState) {
+    if (pot.entry.isMastered) return
+    val xp = if (pot.xp.first == pot.xp.last) "+${pot.xp.first} XP" else "+${pot.xp.first} to ${pot.xp.last} XP"
     Spacer(Modifier.height(12.dp))
-    Text(lessonWords(entry.lessons), style = MaterialTheme.typography.titleSmall, color = if (entry.lessons > 0) Good else Sage)
+    Text(xp, style = MaterialTheme.typography.titleSmall, color = Good)
     Text(
-        if (entry.lessons > 0) "This batch teaches you one. The better it turns out, the more you learn." else "You can still cook this to eat or sell.",
+        if (pot.withCare) "The better it turns out, the more you learn." else "Cook with care to learn much more.",
         style = MaterialTheme.typography.bodySmall, color = Sage
     )
 }
@@ -296,7 +286,7 @@ private fun SkillMeter(pot: PotState, care: Int, kitchen: Int) {
         Bar(pot.skill / 100f, Brass, Modifier.weight(1f))
     }
     Text(
-        "Practice adds ${pot.entry.practice}" + (if (pot.withCare) ", care $care" else "") + (if (pot.hasKitchen) ", the kitchen $kitchen" else ""),
+        "XP adds ${pot.entry.practice}" + (if (pot.withCare) ", care $care" else "") + (if (pot.hasKitchen) ", the kitchen $kitchen" else ""),
         style = MaterialTheme.typography.bodySmall, color = Sage
     )
     FlowRow(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -123,13 +123,13 @@ internal fun BattleView(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { HealthTile(
                     it, snapshot, maxHealth[it.memberId] ?: 1f, isCold = it.memberId in coldIds,
-                    strength = if (it.role.lowercase() == "keeper") snapshot.light else null, Modifier.weight(1f)
+                    mana = if (it.role.lowercase() == "keeper") snapshot.light else null, Modifier.weight(1f)
                 ) }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
         fighting.find { it.role.lowercase() == "keeper" }?.takeIf { snapshot.light <= 0f }?.let {
-            Text("${it.name} is too weary to heal. He can only fight now.", style = MaterialTheme.typography.bodyMedium, color = Danger)
+            Text("${it.name} is out of mana. He can only fight now.", style = MaterialTheme.typography.bodyMedium, color = Danger)
         }
         members.find { it.role.lowercase() == "captain" }?.takeIf { snapshot.memberHp[it.memberId] == 0f }?.let {
             Text("${it.name} is down, and the others are losing heart.", style = MaterialTheme.typography.bodyMedium, color = Danger)
@@ -165,7 +165,7 @@ internal fun numbersById(saved: String): Map<String, Float> = saved.split(",").m
 internal fun bestBursts(snapshots: List<TickSnapshot>): List<Float> =
     snapshots.indices.map { tick -> perSecond(snapshots, tick) { it.cumDamage.values.sum() } }.runningReduce(::maxOf)
 
-private val STRENGTH_BAR = 8.dp
+private val MANA_BAR = 8.dp
 private val MOMENT_HEIGHT = 62.dp    // tall enough for the little characters
 
 /** What just happened, in big letters. It keeps its room when nothing has, so the bars below don't jump. */
@@ -196,9 +196,9 @@ private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String, 
     }
 }
 
-/** A person's whole tile is their health bar. [strength] is how much healing the Keeper has left to give, and null for everyone else. */
+/** A person's whole tile is their health bar. [mana] is how much healing the Keeper has left to give, and null for everyone else. */
 @Composable
-private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxHealth: Float, isCold: Boolean, strength: Float?, modifier: Modifier) {
+private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxHealth: Float, isCold: Boolean, mana: Float?, modifier: Modifier) {
     val health = snapshot.memberHp[member.memberId] ?: 0f
     val isDown = health <= 0f
     val fraction by animateFloatAsState((health / maxHealth).coerceIn(0f, 1f), label = "health")
@@ -223,13 +223,13 @@ private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxH
                 )
                 Text("${health.toInt()} / ${maxHealth.toInt()}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.alignByBaseline())
             }
-            Row(modifier = Modifier.padding(bottom = if (strength == null) 0.dp else STRENGTH_BAR)) {
+            Row(modifier = Modifier.padding(bottom = if (mana == null) 0.dp else MANA_BAR)) {
                 Text(state, style = MaterialTheme.typography.labelSmall, color = if (isDown) Danger else Milk, maxLines = 1, modifier = Modifier.weight(1f))
-                if (strength != null) Text("Strength ${(strength * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = KeeperLightColor, maxLines = 1)
+                if (mana != null) Text("Mana ${(mana * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = KeeperLightColor, maxLines = 1)
             }
         }
-        // The player reads this as weariness. The engine calls it light.
-        if (strength != null) Bar(strength, KeeperLightColor, Modifier.align(Alignment.BottomCenter).fillMaxWidth(), height = STRENGTH_BAR)
+        // The player reads this as mana. The engine calls it light.
+        if (mana != null) Bar(mana, KeeperLightColor, Modifier.align(Alignment.BottomCenter).fillMaxWidth(), height = MANA_BAR)
     }
 }
 

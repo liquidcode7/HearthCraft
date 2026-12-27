@@ -30,7 +30,7 @@ data class Leaf(val id: String, val name: String, val smokedBy: Smoker, val note
 data class LeafAge(
     val name: String,
     val hours: Int,
-    val extraPractice: Int,     // for the cook: practice on top of what a fresh lesson teaches
+    val extraXp: Int,           // for the cook, on top of what a careful batch gives
     val fatePercent: Int        // for the company: how much more Fate each of them has in the fight
 )
 

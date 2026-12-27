@@ -69,3 +69,16 @@ val ADD_LESSONS = object : Migration(44, 45) {
         db.execSQL("UPDATE `player_state` SET `practiceLearned` = ?", arrayOf<Any>(practiceFromBatches(timesCooked)))
     }
 }
+
+/** Practice as XP. 80 practice mastered a dish, and now it takes 1500 XP. Rounded up, so nobody loses any. */
+fun xpFromPractice(practice: Int): Int = (practice * 1500 + 79) / 80
+
+fun xpFromPractice(practiceLearned: String): String = countsFrom(practiceLearned).mapValues { xpFromPractice(it.value) }.asText()
+
+/** Dishes give XP now. Every dish stays exactly as far along as it was. */
+val PRACTICE_TO_XP = object : Migration(45, 46) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        val practice = db.query("SELECT `practiceLearned` FROM `player_state`").use { if (it.moveToFirst()) it.getString(0) else return }
+        db.execSQL("UPDATE `player_state` SET `practiceLearned` = ?", arrayOf<Any>(xpFromPractice(practice)))
+    }
+}
