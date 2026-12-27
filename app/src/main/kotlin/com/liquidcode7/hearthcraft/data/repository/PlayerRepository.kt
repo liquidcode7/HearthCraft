@@ -1,5 +1,10 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.withLessonUsed
+import com.liquidcode7.hearthcraft.data.model.today
+import com.liquidcode7.hearthcraft.data.model.lessonsWaiting
+import com.liquidcode7.hearthcraft.data.model.learned
+import com.liquidcode7.hearthcraft.data.model.Cooking
 import com.liquidcode7.hearthcraft.data.model.AleStep
 import com.liquidcode7.hearthcraft.data.model.aleStep
 import com.liquidcode7.hearthcraft.data.model.HungryGuest
@@ -95,11 +100,18 @@ class PlayerRepository @Inject constructor(
     private suspend fun saveRelics(state: PlayerState, relics: Map<String, String>) =
         dao.upsert(state.copy(relicBearers = relics.entries.joinToString(",") { "${it.key}:${it.value}" }))
 
-    /** Remembers that a pot of this was cooked. That's what practice is made of. A pipe while cooking makes it count for more. */
-    suspend fun countPot(recipeId: String, worth: Int = 1) {
+    /** Uses one of the dish's fresh lessons. False when there are none waiting. */
+    suspend fun useLesson(rules: Cooking, dishId: String, allDishes: List<String>, today: Long = today()): Boolean {
+        val state = dao.get() ?: return false
+        if (lessonsWaiting(rules, state, dishId, today) <= 0) return false
+        dao.upsert(withLessonUsed(rules, state, dishId, allDishes, today))
+        return true
+    }
+
+    /** Adds what a finished batch taught. */
+    suspend fun learn(dishId: String, practice: Int) {
         val state = dao.get() ?: return
-        val counts = (1..worth).fold(state.potsCooked) { counted, _ -> counted.plusOne(recipeId) }
-        dao.upsert(state.copy(timesCooked = counts.asText()))
+        if (practice > 0) dao.upsert(state.copy(practiceLearned = (state.learned + (dishId to (state.learned[dishId] ?: 0) + practice)).asText()))
     }
 
     /** Keeps a finished pot in mind until the player has seen how it came out. The meals are already in the pantry. */
@@ -303,6 +315,3 @@ data class DonePot(val recipeId: String, val grade: Int)
 /** The pots the player hasn't seen yet, oldest first. */
 val PlayerState.donePots: List<DonePot> get() = finishedPots.split(",").filter { it.isNotBlank() }
     .map { DonePot(it.substringBefore(":"), it.substringAfter(":").toIntOrNull() ?: 0) }
-
-/** How many pots of each dish the player has ever cooked. */
-val PlayerState.potsCooked: Map<String, Int> get() = countsFrom(timesCooked)

@@ -113,12 +113,4 @@ class PipeWeedTest {
         assertEquals(10_000 - rules.bedPrices.sum(), dao.state!!.money)
         assertEquals(2, beds().size)
     }
-
-    @Test
-    fun `a pipe makes a batch count for more practice`() = runBlocking {
-        val player = PlayerRepository(dao)
-        player.countPot("trout")
-        player.countPot("trout", worth = 1 + rules.ages.last().extraPractice)
-        assertEquals(2 + rules.ages.last().extraPractice, dao.state!!.potsCooked["trout"])
-    }
 }

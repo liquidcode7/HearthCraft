@@ -417,7 +417,10 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 ### Practice and care
 
 - **One number, out of 100:** practice, plus care, plus a proper kitchen.
-- 40 pots of a dish give all its practice, which is worth 60 (Wes, 26 December 2026). It was 60 pots, and Bree-land took too long. Care adds 20, and the kitchen adds 20.
+- **[PROPOSED, on trial] Fresh lessons (Wes, 26 December 2026).** The player never sees that word, because Wes doesn't like it. Each dish has 3 fresh lessons a day, and unused ones save up for three days, to 9. A batch uses one, and only teaches if there is one. Without one it still makes food to eat or sell.
+- **The better a batch turns out, the more its lesson teaches:** 2 practice for Common, 3 for Fine, 4 for Superb and 5 for Pristine. 80 practice masters a dish, and a mastered dish adds 60 to the number. Care adds 20, and the kitchen adds 20.
+- The screen says what's waiting, like "3 new things to learn", and never calls it a limit. New ones come at midnight.
+- It's there so someone playing constantly takes about a week to master the dishes. It doesn't slow down anyone who plays a few times a day.
 - Quick takes 5 minutes and careful takes 15. **The more you make a dish, the faster you cook it (Wes, 26 December 2026):** with all its practice, 3 and 9.
 - The dish shows the number, what it's made of, and the chance of each quality:
 
@@ -425,10 +428,10 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 |---|---|---|---|---|
 | 0: first ever pot, quick | 60% | 40% | | |
 | 20: first ever pot, careful | 48% | 52% | | |
-| 40: about 13 pots in, careful | 36% | 44% | 20% | |
-| 60: 40 pots in, quick | 24% | 36% | 30% | 10% |
-| 80: 40 pots in, careful | 12% | 28% | 30% | 30% |
-| 100: 40 pots in, careful, in a proper kitchen | | 20% | 30% | 50% |
+| 40: a third of the practice, careful | 36% | 44% | 20% | |
+| 60: mastered, quick | 24% | 36% | 30% | 10% |
+| 80: mastered, careful | 12% | 28% | 30% | 30% |
+| 100: mastered, careful, in a proper kitchen | | 20% | 30% | 50% |
 
 - Nothing comes out Crude. A bad pot is Common.
 - The quality is settled when the pot goes on, so closing the app can't roll it again. The practice is counted when the pot is done.
@@ -568,14 +571,14 @@ The player knows all four from the start. One of each ingredient makes a pot, an
 ### Pipe-weed
 
 - **Two beds of its own (Wes, 26 December 2026).** The first is free and the second costs 80 gold. A bed takes 8 hours and fills one jar with 8 pipefuls.
-- **Old Toby is for the cook, and Southlinch, Bree's own leaf, is for the company (Wes chose the idea, Claude the leaves).** A pipeful while a batch cooks makes it count for more practice. A pipeful each before a fight gives everyone more Fate, with one button.
+- **Old Toby is for the cook, and Southlinch, Bree's own leaf, is for the company (Wes chose the idea, Claude the leaves).** A pipeful while a batch cooks makes its fresh lesson teach more. It never saves a lesson or stands in for one. A pipeful each before a fight gives everyone more Fate, with one button.
 - **The longer it's in the jar, the stronger it is (Wes).** There are only two jars, and a full one can't take a new harvest.
 
-| Age | After | Old Toby: counts as | Southlinch |
+| Age | After | Old Toby: a lesson teaches | Southlinch |
 |---|---|---|---|
-| Fresh | 0 | 2 batches of practice | +1% Fate |
-| Cured | 1 day | 3 batches | +3% Fate |
-| Aged | 3 days | 4 batches | +5% Fate |
+| Fresh | 0 | 1 more practice | +1% Fate |
+| Cured | 1 day | 2 more | +3% Fate |
+| Aged | 3 days | 3 more | +5% Fate |
 
 - Wes set the Fate at 1 to 5%. In the simulator that changes the win rate by less than half a point. 20, 40 and 60% would add about 2, 5 and 7 points.
 - No Fate food still holds. This is a leaf, not a meal.

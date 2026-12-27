@@ -19,20 +19,20 @@ class CookingTest {
     private val rules: Cooking = Json.decodeFromString(
         javaClass.classLoader!!.getResourceAsStream("data/cooking.json")!!.bufferedReader().readText()
     )
-    private val potsToMaster = rules.potsToMaster
+    private val toMaster = rules.practiceToMaster
 
     @Test
-    fun `practice grows with every pot, and stops at the most there is`() {
-        assertEquals(0, practiceFrom(rules, timesCooked = 0))
-        assertTrue((0..potsToMaster).zipWithNext().all { (now, next) -> practiceFrom(rules, next) > practiceFrom(rules, now) })
-        assertEquals(rules.mostPractice / 2, practiceFrom(rules, timesCooked = potsToMaster / 2))
-        assertEquals(rules.mostPractice, practiceFrom(rules, timesCooked = potsToMaster))
-        assertEquals(rules.mostPractice, practiceFrom(rules, timesCooked = potsToMaster + 50))
+    fun `practice grows with every lesson, and stops at the most there is`() {
+        assertEquals(0, practiceFrom(rules, learned = 0))
+        assertTrue((0..toMaster step rules.lessonTeaches.min()).zipWithNext().all { (now, next) -> practiceFrom(rules, next) > practiceFrom(rules, now) })
+        assertEquals(rules.mostPractice / 2, practiceFrom(rules, learned = toMaster / 2))
+        assertEquals(rules.mostPractice, practiceFrom(rules, learned = toMaster))
+        assertEquals(rules.mostPractice, practiceFrom(rules, learned = toMaster + 50))
     }
 
     @Test
     fun `care adds the same amount however practiced the cook is, and takes longer`() {
-        for (times in listOf(0, 5, potsToMaster)) {
+        for (times in listOf(0, 5, toMaster)) {
             assertEquals(rules.care, skill(rules, times, withCare = true, hasKitchen = false) - skill(rules, times, withCare = false, hasKitchen = false))
         }
     }
@@ -40,19 +40,19 @@ class CookingTest {
     @Test
     fun `the more a dish is made the faster it cooks, and care always takes longer`() {
         for (care in listOf(false, true)) {
-            val minutes = (0..potsToMaster + 20).map { cookMinutes(rules, care, timesCooked = it) }
+            val minutes = (0..toMaster + 20).map { cookMinutes(rules, care, learned = it) }
             assertTrue(minutes.zipWithNext().all { (now, next) -> next <= now })
             assertEquals(if (care) rules.carefulMinutes else rules.quickMinutes, minutes.first())
-            assertEquals(if (care) rules.carefulMinutesMastered else rules.quickMinutesMastered, minutes[potsToMaster])
-            assertEquals(minutes[potsToMaster], minutes.last())
+            assertEquals(if (care) rules.carefulMinutesMastered else rules.quickMinutesMastered, minutes[toMaster])
+            assertEquals(minutes[toMaster], minutes.last())
         }
-        assertTrue((0..potsToMaster).all { cookMinutes(rules, true, it) > cookMinutes(rules, false, it) })
+        assertTrue((0..toMaster).all { cookMinutes(rules, true, it) > cookMinutes(rules, false, it) })
         assertTrue(rules.quickMinutesMastered < rules.quickMinutes && rules.carefulMinutesMastered < rules.carefulMinutes)
     }
 
     @Test
     fun `there's room left over for the kitchen`() {
-        assertTrue(skill(rules, potsToMaster, withCare = true, hasKitchen = false) < 100)
+        assertTrue(skill(rules, toMaster, withCare = true, hasKitchen = false) < 100)
     }
 
     @Test
@@ -90,8 +90,8 @@ class CookingTest {
 
     @Test
     fun `the usual best is what a careful cook makes at least half the time`() {
-        assertEquals(Grade.FINE, usualBest(rules, timesCooked = 0, hasKitchen = false))
-        assertEquals(Grade.SUPERB, usualBest(rules, timesCooked = potsToMaster, hasKitchen = false))
+        assertEquals(Grade.FINE, usualBest(rules, learned = 0, hasKitchen = false))
+        assertEquals(Grade.SUPERB, usualBest(rules, learned = toMaster, hasKitchen = false))
     }
 
     @Test

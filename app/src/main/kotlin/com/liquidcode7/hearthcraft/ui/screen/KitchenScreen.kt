@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.data.model.Pipe
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -117,7 +118,7 @@ private fun KitchenBookPage(
 
         Spacer(Modifier.height(20.dp))
         SectionTitle("Dishes you know")
-        book.forEach { BookRow(it, viewModel.rules.mostPractice, viewModel::ingredientName, onOpen = { viewModel.open(it.dish) }) }
+        book.forEach { BookRow(it, viewModel.rules.practiceToMaster, viewModel::ingredientName, onOpen = { viewModel.open(it.dish) }) }
         ale?.takeIf { it.hasCellar }?.let {
             Spacer(Modifier.height(20.dp))
             SectionTitle("The cellar")
@@ -160,7 +161,7 @@ private fun SectionTitle(text: String) {
 
 /** One dish: its name, what it does, how many are cooked already, what you have out of what it needs, and how practiced you are. Dim when you're short, but it still opens. */
 @Composable
-private fun BookRow(entry: BookEntry, mostPractice: Int, ingredientName: (String) -> String, onOpen: () -> Unit) {
+private fun BookRow(entry: BookEntry, practiceToMaster: Int, ingredientName: (String) -> String, onOpen: () -> Unit) {
     val canMake = entry.pots > 0
     Entry(onClick = onOpen) {
         Row(modifier = Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -177,9 +178,16 @@ private fun BookRow(entry: BookEntry, mostPractice: Int, ingredientName: (String
                     }
                 }
                 Row(modifier = Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Practice ${entry.practice}", style = MaterialTheme.typography.labelSmall, color = Sage)
-                    Bar(entry.practice.toFloat() / mostPractice, Brass, Modifier.weight(1f))
+                    Text(
+                        if (entry.isMastered) "Mastered" else "Practice ${entry.learned} / $practiceToMaster",
+                        style = MaterialTheme.typography.labelSmall, color = if (entry.isMastered) Brass else Sage
+                    )
+                    Bar(entry.learned.toFloat() / practiceToMaster, Brass, Modifier.weight(1f))
                 }
+                if (!entry.isMastered) Text(
+                    lessonWords(entry.lessons), style = MaterialTheme.typography.labelMedium, color = if (entry.lessons > 0) Good else Sage,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
             }
             if (canMake) Column(modifier = Modifier.padding(start = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("${entry.pots}", style = MaterialTheme.typography.titleMedium, color = Brass)
@@ -231,9 +239,10 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
             Spacer(Modifier.height(16.dp))
             SectionTitle("How will you cook it?")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CareChip("Quickly, ${cookMinutes(rules, withCare = false, entry.timesCooked)} min", isPicked = !pot.withCare) { viewModel.chooseCare(false) }
-                CareChip("With care, ${cookMinutes(rules, withCare = true, entry.timesCooked)} min", isPicked = pot.withCare) { viewModel.chooseCare(true) }
+                CareChip("Quickly, ${cookMinutes(rules, withCare = false, entry.learned)} min", isPicked = !pot.withCare) { viewModel.chooseCare(false) }
+                CareChip("With care, ${cookMinutes(rules, withCare = true, entry.learned)} min", isPicked = pot.withCare) { viewModel.chooseCare(true) }
             }
+            LessonNote(entry)
             PipeChoice(pipes, pipe, viewModel::choosePipe)
             Spacer(Modifier.height(8.dp))
             SkillMeter(pot, care = rules.care, kitchen = rules.kitchen)
@@ -246,6 +255,24 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
 @Composable
 private fun CareChip(label: String, isPicked: Boolean, onPick: () -> Unit) {
     FilterChip(selected = isPicked, onClick = onPick, label = { Text(label, style = MaterialTheme.typography.labelLarge) })
+}
+
+internal fun lessonWords(lessons: Int): String = when (lessons) {
+    0    -> "More to learn tomorrow"
+    1    -> "1 new thing to learn"
+    else -> "$lessons new things to learn"
+}
+
+/** Whether this batch will teach anything. */
+@Composable
+private fun LessonNote(entry: BookEntry) {
+    if (entry.isMastered) return
+    Spacer(Modifier.height(12.dp))
+    Text(lessonWords(entry.lessons), style = MaterialTheme.typography.titleSmall, color = if (entry.lessons > 0) Good else Sage)
+    Text(
+        if (entry.lessons > 0) "This batch teaches you one. The better it turns out, the more you learn." else "You can still cook this to eat or sell.",
+        style = MaterialTheme.typography.bodySmall, color = Sage
+    )
 }
 
 /** A pipe while it cooks. Not there at all without anything to smoke. */
@@ -269,7 +296,7 @@ private fun SkillMeter(pot: PotState, care: Int, kitchen: Int) {
         Bar(pot.skill / 100f, Brass, Modifier.weight(1f))
     }
     Text(
-        "Practice ${pot.entry.practice}" + (if (pot.withCare) ", care $care" else "") + (if (pot.hasKitchen) ", kitchen $kitchen" else ""),
+        "Practice adds ${pot.entry.practice}" + (if (pot.withCare) ", care $care" else "") + (if (pot.hasKitchen) ", the kitchen $kitchen" else ""),
         style = MaterialTheme.typography.bodySmall, color = Sage
     )
     FlowRow(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

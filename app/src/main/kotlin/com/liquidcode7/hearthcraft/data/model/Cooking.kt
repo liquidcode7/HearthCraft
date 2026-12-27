@@ -16,7 +16,10 @@ data class Cooking(
     val carefulMinutes: Int,
     val quickMinutesMastered: Int,      // once a dish has all its practice
     val carefulMinutesMastered: Int,
-    val potsToMaster: Int,          // quick or careful, a pot teaches the same
+    val practiceToMaster: Int,
+    val lessonsPerDay: Int,         // for each dish. A batch only teaches when it has a fresh lesson
+    val lessonDaysSaved: Int,       // unused lessons save up for this many days
+    val lessonTeaches: List<Int>,   // practice from one lesson, Crude to Pristine
     val mostPractice: Int,
     val care: Int,                  // what cooking with care adds
     val kitchen: Int,               // what a proper kitchen adds
@@ -33,17 +36,17 @@ private fun QualityOdds.chanceAt(skill: Int): Int {
     return (chanceThere + (chanceAt100 - chanceThere) * climbed).roundToInt()
 }
 
-fun practiceFrom(rules: Cooking, timesCooked: Int): Int = minOf(rules.mostPractice, timesCooked * rules.mostPractice / rules.potsToMaster)
+fun practiceFrom(rules: Cooking, learned: Int): Int = minOf(rules.mostPractice, learned * rules.mostPractice / rules.practiceToMaster)
 
 /** The one number behind a pot. */
-fun skill(rules: Cooking, timesCooked: Int, withCare: Boolean, hasKitchen: Boolean): Int =
-    practiceFrom(rules, timesCooked) + (if (withCare) rules.care else 0) + (if (hasKitchen) rules.kitchen else 0)
+fun skill(rules: Cooking, learned: Int, withCare: Boolean, hasKitchen: Boolean): Int =
+    practiceFrom(rules, learned) + (if (withCare) rules.care else 0) + (if (hasKitchen) rules.kitchen else 0)
 
 /** How long a pot takes. Practice brings it down a minute at a time. */
-fun cookMinutes(rules: Cooking, withCare: Boolean, timesCooked: Int): Int {
+fun cookMinutes(rules: Cooking, withCare: Boolean, learned: Int): Int {
     val first = if (withCare) rules.carefulMinutes else rules.quickMinutes
     val mastered = if (withCare) rules.carefulMinutesMastered else rules.quickMinutesMastered
-    return first - (first - mastered) * practiceFrom(rules, timesCooked) / rules.mostPractice
+    return first - (first - mastered) * practiceFrom(rules, learned) / rules.mostPractice
 }
 
 /** The chance of each quality, out of 100. They add up to 100, and anything that can't happen is left out. */
@@ -61,7 +64,7 @@ fun cookPot(rules: Cooking, skill: Int, random: Random = Random.Default): Grade 
 }
 
 /** The best quality a careful cook gets at least half the time. */
-fun usualBest(rules: Cooking, timesCooked: Int, hasKitchen: Boolean): Grade {
-    val skill = skill(rules, timesCooked, withCare = true, hasKitchen)
+fun usualBest(rules: Cooking, learned: Int, hasKitchen: Boolean): Grade {
+    val skill = skill(rules, learned, withCare = true, hasKitchen)
     return rules.odds.lastOrNull { it.chanceAt(skill) >= SURE / 2 }?.grade ?: Grade.COMMON
 }

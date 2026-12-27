@@ -12,7 +12,7 @@ What it assumes, so don't trust it for exact numbers:
 - Gold goes on the second fire first, then beds, then the kitchen.
 - One pipe-weed bed always grows Old Toby, and they smoke it as soon as there is any.
 - A cask of ale is always aging, and is sold when it's worth the most.
-- They cook with care, whichever dish they've practiced least, and what the guest wants if they can.
+- They cook with care, whichever dish has a fresh lesson and the least practice, and what the guest wants if they can.
 - They take the hardest fight they have an even chance in, with a good plan for the plates but
   not the best one.
 - A loss costs everyone the short wound timer. Some losses cost more.
@@ -110,7 +110,7 @@ def win_chance(fight, company, plates):
 
 def cook(rng, times, care, kitchen):
     """The same sums as Cooking.kt."""
-    skill = min(COOKING["mostPractice"], times * COOKING["mostPractice"] // COOKING["potsToMaster"]) + (COOKING["care"] if care else 0) + (COOKING["kitchen"] if kitchen else 0)
+    skill = min(COOKING["mostPractice"], times * COOKING["mostPractice"] // COOKING["practiceToMaster"]) + (COOKING["care"] if care else 0) + (COOKING["kitchen"] if kitchen else 0)
     roll, quality = rng.randrange(100), COMMON
     for odds in COOKING["odds"]:
         if skill < odds["from"]:
@@ -123,7 +123,7 @@ def cook(rng, times, care, kitchen):
 
 def cook_minutes(times, care, speedups):
     first, mastered = (COOKING["carefulMinutes"], COOKING["carefulMinutesMastered"]) if care else (COOKING["quickMinutes"], COOKING["quickMinutesMastered"])
-    practice = min(COOKING["mostPractice"], times * COOKING["mostPractice"] // COOKING["potsToMaster"])
+    practice = min(COOKING["mostPractice"], times * COOKING["mostPractice"] // COOKING["practiceToMaster"])
     return first - (first - mastered) * practice // COOKING["mostPractice"] if "cooking" in speedups else first
 
 
@@ -135,13 +135,13 @@ def stop_minutes(trips, speedups):
 
 def play(rng, habit, care, speedups, leaf_and_ale=True):
     stock = dict(STARTER)
-    pots = dict.fromkeys(DISHES, 0)
+    learned, lessons, batches, today = dict.fromkeys(DISHES, 0), dict.fromkeys(DISHES, COOKING["lessonsPerDay"]), 0, 0
     meals = {dish: [0] * 5 for dish in DISHES}
     wanted, waiting = rng.choice(list(DISHES)), True
     known, explored, trips = set(LAND["startingPlaces"]), dict.fromkeys((d["id"] for d in LAND["directions"]), 0), dict.fromkeys(PLACES, 0)
     clippings, seen, gather_xp = set(), set(), 0
     beds, last_crop = [None], [None]        # beds hold (crop, when it's ready)
-    fires, kitchen = [None], False          # fires hold (dish, quality, when it's done, batches of practice)
+    fires, kitchen = [None], False          # fires hold (dish, quality, when it's done, what it teaches)
     leaf_ready, pipefuls, jar_filled, cask = None, 0, 0, None
     cellar, sold_ale, barrels = False, False, False
     outing, fight = None, None              # (haul, when they're home) and (won, gold, name, when it ends)
@@ -189,6 +189,9 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
     began = now
     while now < LONGEST:
         looks += 1
+        if now // DAY > today:
+            most, more = COOKING["lessonsPerDay"] * COOKING["lessonDaysSaved"], COOKING["lessonsPerDay"] * (now // DAY - today)
+            lessons, today = {d: min(most, n + more) for d, n in lessons.items()}, now // DAY
         if outing and outing[1] <= now:
             for item in outing[0]:
                 stock[item] = have(item) + 1
@@ -198,7 +201,10 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
         for i, fire in enumerate(fires):
             if fire and fire[2] <= now:
                 meals[fire[0]][fire[1]] += SERVINGS
-                pots[fire[0]] += fire[3]
+                learned[fire[0]] += fire[3]
+                batches += 1
+                if learned[fire[0]] >= COOKING["practiceToMaster"]:
+                    reached.setdefault("1st mastered", now)
                 fires[i] = None
         for i, bed in enumerate(beds):
             if bed and bed[1] <= now:
@@ -252,14 +258,17 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
                 continue
             cooking = [f[0] for f in fires if f]
             for_guest = waiting and wanted in can and wanted not in cooking and not sum(meals[wanted])
-            dish = wanted if for_guest else min(can, key=lambda d: (pots[d] + cooking.count(d), rng.random()))
+            dish = wanted if for_guest else min(can, key=lambda d: (not (lessons[d] and learned[d] < COOKING["practiceToMaster"]), learned[d] + COOKING["lessonTeaches"][FINE] * cooking.count(d), rng.random()))
             for item, qty in DISHES[dish].items():
                 stock[item] -= qty
-            practice = 1
-            if pipefuls and pots[dish] < COOKING["potsToMaster"]:
-                pipefuls -= 1
-                practice += [a for a in LEAF["ages"] if now >= jar_filled + a["hours"] * 60][-1]["extraPractice"]
-            fires[i] = (dish, cook(rng, pots[dish], care, kitchen), now + cook_minutes(pots[dish], care, speedups), practice)
+            quality, teaches = cook(rng, learned[dish], care, kitchen), 0
+            if lessons[dish] and learned[dish] < COOKING["practiceToMaster"]:
+                lessons[dish] -= 1
+                teaches = COOKING["lessonTeaches"][quality]
+                if pipefuls:
+                    pipefuls -= 1
+                    teaches += [a for a in LEAF["ages"] if now >= jar_filled + a["hours"] * 60][-1]["extraPractice"]
+            fires[i] = (dish, quality, now + cook_minutes(learned[dish], care, speedups), teaches)
         if not outing:
             outing = go_out(now)
 
@@ -296,7 +305,7 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
             "all places": len(known & set(PLACES)) == len(PLACES),
             "level 7": level(fight_xp) >= 7,
             "level 10": level(fight_xp) >= 10,
-            "all mastered": min(pots.values()) >= COOKING["potsToMaster"],
+            "all mastered": min(learned.values()) >= COOKING["practiceToMaster"],
         }.items():
             if is_done:
                 reached.setdefault(name, now)
@@ -308,12 +317,12 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
         now = next_look(max(min(due), now + 1), habit)
 
     days = {name: (when - began) / DAY for name, when in reached.items()}
-    return {**{m: LONGEST / DAY for m in MILESTONES}, **days, "looks": looks, "pots": sum(pots.values()), "fights": fights, "gold": gold,
+    return {**{m: LONGEST / DAY for m in MILESTONES}, **days, "looks": looks, "batches": batches, "fights": fights, "gold": gold,
             "raw left": sum(stock.values()), "1st boss %": boss_chance, "superb+ %": superb_by_boss, "pristine %": 100 * eaten[PRISTINE] / max(sum(eaten), 1)}
 
 
-MILESTONES = ("all places", "level 7", "boss beaten", "boss reliable", "level 10", "cellar", "barrels", "kitchen", "all mastered", "DONE")
-COUNTS = ("looks", "pots", "fights", "gold", "raw left", "1st boss %", "superb+ %", "pristine %")
+MILESTONES = ("all places", "level 7", "boss beaten", "boss reliable", "level 10", "cellar", "barrels", "kitchen", "1st mastered", "all mastered", "DONE")
+COUNTS = ("looks", "batches", "fights", "gold", "raw left", "1st boss %", "superb+ %", "pristine %")
 ALL_SPEEDUPS = ("cooking", "gathering", "garden")
 
 

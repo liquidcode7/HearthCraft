@@ -13,7 +13,7 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays Bree-land. Don't start step 4 until they say it's fun.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.31.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.32.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -393,6 +393,22 @@
 **The pace,** from `tools/economy.py`: at 3 sittings a day the second hearth comes on day 7, the cellar on day 10, the barrels on day 15 and Bree-land is done on day 18. At 5 sittings: 4, 6, 9 and 11. A 25 gold cellar and 60 gold barrels would make it 8, 10 and 17 at 3 sittings. Wes hasn't picked the prices yet.
 
 **Words for Wes to approve:** the Pony's request and everything on the cellar tiles, and the food guide's line about ale.
+
+### Fresh lessons. Version 0.32
+
+**Wes assumes people play constantly,** and by the pacing tool a constant player finished Bree-land in 17 hours to 2.5 days. Wes brought a plan for daily lessons. It asked for about 6 a day, and testing showed 3 is better, with 80 practice to master a dish: at 6 a day it takes 140 to last a week, and that slows down everyone else. Wes agreed.
+
+**The pace,** from `tools/economy.py`, for when every dish is mastered: about day 6 checking in every half hour or never putting it down, day 7 for two hours each evening, day 9 for 5 sittings a day, day 15 for 3 sittings.
+
+**Still wrong:** a constant player beats the Wolf-Master on day 1.3. Wes wants to do the boss after this. Giving the first wins each day more XP is one idea, and it isn't tested.
+
+**The save** went from version 44 to 45, and every dish keeps exactly the practice it had. The stashed batch cooking would now need to be 46, and would have to fit lessons.
+
+**Ale needs changing (Wes):** it makes no sense for the Pony to run out and then wait while a cellar is built. A competition should be the reason to make good ale.
+
+**On trial:** Wes worries it only feels like a brake, and wants to play it before keeping it. Wes doesn't want them called lessons, so the player sees "3 new things to learn". The code still says lessons.
+
+**Words for Wes to approve:** the lines about new things to learn, on the dishes and in the food guide.
 
 ---
 

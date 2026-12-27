@@ -28,7 +28,7 @@ data class PlayerState(
     val forecast: String = "",          // not used any more, like stopsWalked
     val guestName: String = "",         // the hungry guest at the inn. Empty when nobody's waiting
     val guestDishId: String = "",       // what they want, or what the last one had
-    val timesCooked: String = "",       // "buttered_trout:12" for each dish ever cooked, separated by commas
+    val timesCooked: String = "",       // not used any more, like stopsWalked. practiceLearned took over
     val stopsWalked: Int = 0,           // not used any more. Taking the column out would wipe everyone's save
     val cuttingIds: String = "",        // plants they have a clipping of, separated by commas
     val explored: String = "",          // "north:2" for how many times each way has been explored, separated by commas
@@ -44,5 +44,11 @@ data class PlayerState(
     val aleProgress: Int = 0,           // the AleStep they've reached, by number. 0 until they take the Pony's recipe
     @ColumnInfo(defaultValue = "0")
     val hasGoodBarrels: Boolean = false,
+    @ColumnInfo(defaultValue = "")
+    val practiceLearned: String = "",   // "buttered_trout:12" for how much each dish has taught them, separated by commas
+    @ColumnInfo(defaultValue = "")
+    val lessonsLeft: String = "",       // "buttered_trout:2" for the fresh lessons each dish had on lessonsDay
+    @ColumnInfo(defaultValue = "0")
+    val lessonsDay: Long = 0,           // the last day a lesson was used, counted from 1970. 0 before the first
     val relicBearers: String = "",      // "barrow_blade:mira" for each relic won, separated by commas. No name after it when nobody has it yet
 )

@@ -44,7 +44,7 @@ class KitchenBookTest {
     @Test
     fun `each dish has its own practice`() {
         val entries = book(setOf("trout", "roast"), pots = mapOf("trout" to 4)).associate { it.dish.id to it.practice }
-        assertEquals(mapOf("trout" to practiceFrom(rules, timesCooked = 4), "roast" to 0), entries)
+        assertEquals(mapOf("trout" to practiceFrom(rules, learned = 4), "roast" to 0), entries)
     }
 
     @Test
@@ -53,5 +53,12 @@ class KitchenBookTest {
         assertEquals(entry.practice, potState(entry, withCare = false, hasKitchen = false, rules).skill)
         assertEquals(entry.practice + rules.care, potState(entry, withCare = true, hasKitchen = false, rules).skill)
         assertFalse(potState(entry, withCare = true, hasKitchen = false, rules).hasEverything)
+    }
+
+    @Test
+    fun `a mastered dish has no lessons waiting`() {
+        val entries = book(setOf("trout", "roast"), pots = mapOf("trout" to rules.practiceToMaster)).associateBy { it.dish.id }
+        assertEquals(0, entries.getValue("trout").lessons)
+        assertEquals(rules.lessonsPerDay, entries.getValue("roast").lessons)
     }
 }

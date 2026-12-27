@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.worker
 
+import com.liquidcode7.hearthcraft.data.db.OLD_BATCH_TAUGHT
 import com.liquidcode7.hearthcraft.data.model.SERVINGS_PER_POT
 import android.app.PendingIntent
 import android.content.Context
@@ -41,7 +42,9 @@ class CookingWorker @AssistedInject constructor(
 
         val paid = sessions.finishCooking(slot, id.toString()) {
             repeat(SERVINGS_PER_POT) { inventory.addPreparedFood(dish.id, dishGrade) }
-            player.countPot(dish.id, inputData.getInt(KEY_PRACTICE, 1))
+            // A batch put on before lessons existed only says how many batches it counted as.
+            val oldBatches = inputData.getInt(KEY_OLD_PRACTICE, 0)
+            player.learn(dish.id, inputData.getInt(KEY_LEARNED, oldBatches * OLD_BATCH_TAUGHT))
             player.potIsDone(dish.id, dishGrade)
         }
         if (paid) {
@@ -77,16 +80,17 @@ class CookingWorker @AssistedInject constructor(
         const val KEY_RECIPE_ID  = "recipeId"
         const val KEY_SLOT       = "slot"
         const val KEY_DISH_GRADE = "dishGrade"
-        const val KEY_PRACTICE   = "practice"   // how many batches it counts as
+        const val KEY_LEARNED    = "learned"    // the practice it gives, or 0 without a fresh lesson
+        const val KEY_OLD_PRACTICE = "practice"
         const val NOTIFICATION_ID = 2
 
-        fun buildRequest(recipeId: String, durationMs: Long, slot: Int, dishGrade: Grade, practice: Int): OneTimeWorkRequest =
+        fun buildRequest(recipeId: String, durationMs: Long, slot: Int, dishGrade: Grade, learned: Int): OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<CookingWorker>()
                 .setInputData(workDataOf(
                     KEY_RECIPE_ID  to recipeId,
                     KEY_SLOT       to slot,
                     KEY_DISH_GRADE to dishGrade.ordinal,
-                    KEY_PRACTICE   to practice
+                    KEY_LEARNED    to learned
                 ))
                 .setInitialDelay(durationMs, TimeUnit.MILLISECONDS)
                 .build()

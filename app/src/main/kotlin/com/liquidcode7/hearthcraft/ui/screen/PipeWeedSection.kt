@@ -138,7 +138,7 @@ private fun LeafDialog(rules: PipeWeed, onChoose: (String) -> Unit, onDismiss: (
 internal fun pipefuls(count: Int): String = if (count == 1) "1 pipeful" else "$count pipefuls"
 
 private fun leafPurpose(smoker: Smoker): String = when (smoker) {
-    Smoker.COOK    -> "A pipe while you cook gives more practice."
+    Smoker.COOK    -> "A pipe while you cook teaches you more."
     Smoker.COMPANY -> "A pipe before a fight gives everyone more Fate."
 }
 
@@ -148,4 +148,4 @@ internal fun leafEffect(smoker: Smoker, age: LeafAge): String = when (smoker) {
 }
 
 /** What a pipe does for the cook. */
-internal fun practiceWords(age: LeafAge): String = "Counts as ${1 + age.extraPractice} batches of practice"
+internal fun practiceWords(age: LeafAge): String = "+${age.extraPractice} practice when there's something new to learn"

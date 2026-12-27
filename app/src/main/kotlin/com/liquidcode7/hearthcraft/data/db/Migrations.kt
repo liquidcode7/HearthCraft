@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.data.db
 
+import com.liquidcode7.hearthcraft.data.model.countsFrom
+import com.liquidcode7.hearthcraft.data.model.asText
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
@@ -49,5 +51,21 @@ val ADD_ALE_STEPS = object : Migration(43, 44) {
         db.execSQL("ALTER TABLE `player_state` ADD COLUMN `aleProgress` INTEGER NOT NULL DEFAULT 0")
         db.execSQL("ALTER TABLE `player_state` ADD COLUMN `hasGoodBarrels` INTEGER NOT NULL DEFAULT 0")
         db.execSQL("UPDATE `player_state` SET `hasGoodBarrels` = 1 WHERE `caskFilledAt` > 0")
+    }
+}
+
+/** What a batch taught when every batch taught the same, on the scale practice uses now. 40 of them mastered a dish, and now it takes 80 practice. */
+const val OLD_BATCH_TAUGHT = 2
+
+fun practiceFromBatches(timesCooked: String): String = countsFrom(timesCooked).mapValues { it.value * OLD_BATCH_TAUGHT }.asText()
+
+/** Batches teach through fresh lessons now. Every dish keeps exactly the practice it had. */
+val ADD_LESSONS = object : Migration(44, 45) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `player_state` ADD COLUMN `practiceLearned` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `player_state` ADD COLUMN `lessonsLeft` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `player_state` ADD COLUMN `lessonsDay` INTEGER NOT NULL DEFAULT 0")
+        val timesCooked = db.query("SELECT `timesCooked` FROM `player_state`").use { if (it.moveToFirst()) it.getString(0) else return }
+        db.execSQL("UPDATE `player_state` SET `practiceLearned` = ?", arrayOf<Any>(practiceFromBatches(timesCooked)))
     }
 }

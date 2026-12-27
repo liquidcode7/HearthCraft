@@ -43,7 +43,7 @@ import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.Serving
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
-import com.liquidcode7.hearthcraft.data.repository.potsCooked
+import com.liquidcode7.hearthcraft.data.model.learned
 import com.liquidcode7.hearthcraft.engine.Outcome
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.MemberInput
@@ -112,7 +112,7 @@ class BandViewModel @Inject constructor(
 
     /** The best the player can usually cook, whatever is in the pantry. */
     private val mealsAtBest: Flow<List<PreparedFoodDetail>> = combine(playerState, player.observeDiscoveredIds()) { state, known ->
-        bestMeals(gameData.recipes, known, state?.potsCooked.orEmpty(), gameData.cooking, state?.hasKitchen == true)
+        bestMeals(gameData.recipes, known, state?.learned.orEmpty(), gameData.cooking, state?.hasKitchen == true)
     }
 
     fun inspirationsOf(member: BandMemberWithState): List<InspirationInfo> =

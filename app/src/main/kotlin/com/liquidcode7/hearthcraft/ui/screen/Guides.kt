@@ -39,9 +39,10 @@ internal val STATS_GUIDE = listOf(
 internal val FOOD_GUIDE = listOf(
     GuideEntry("Meals", "A meal adds points to one stat. It adds the most to what the eater is already good at."),
     GuideEntry("Quality", "Better cooking adds more points. For someone's best stat, a Fine meal starts at about 10 and a Pristine one at about 14."),
-    GuideEntry("Pipe-weed", "Old Toby is for the cook: a pipe while you cook gives more practice. Southlinch is for the company: a pipe before a fight gives everyone more Fate. Both get stronger in the jar."),
+    GuideEntry("Pipe-weed", "Old Toby is for the cook: a pipe while you cook teaches you more. Southlinch is for the company: a pipe before a fight gives everyone more Fate. Both get stronger in the jar."),
     GuideEntry("Ale", "Brew it in the cellar and sell it at the Pony. The longer it ages, the more it's worth."),
-    GuideEntry("Practice", "Every batch of a dish makes the next one likelier to come out well, and quicker to cook. Each dish has its own practice."),
+    GuideEntry("Practice", "The more practice you have with a dish, the likelier it is to come out well, and the quicker it cooks."),
+    GuideEntry("New things to learn", "Each dish has a few new things to teach you every day, and they save up for three days. The better the batch turns out, the more you learn. When there's nothing new, you still get the food."),
     GuideEntry("Cooking with care", "It takes longer and gives better odds. It teaches no more than cooking quickly."),
     GuideEntry("Bree-land food", "It can only add so much, however strong someone gets. A band that outgrows Bree-land needs food from further off."),
     GuideEntry("Dark Hours", "When someone can't get back up and a second person is close to it, one of the company may do something extraordinary. The better they ate, the likelier it is.")
