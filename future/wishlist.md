@@ -364,4 +364,12 @@ Nothing here is decided. Wes thinks cooking, discovery and how recipes are handl
 - **Ale and pipe-weed (Wes, 26 December 2026)**: something slow to look after besides cooking. No 3% damage bonus (Wes). Not built, and no numbers are settled.
   - **Ale is for income (Wes likes this).** One cask ages, then gets tapped at the Pony. The longer the wait, the more it pays, up to a cap.
   - **Pipe-weed for the cook (Wes likes this).** A pipe while the pot simmers, and that pot counts double for practice.
-  - **Pipe-weed for the company too (Wes).** A small bonus: XP, inspiration or Fate. Not picked yet.
+  - **Pipe-weed for the company too (Wes).** A small bonus: XP, inspiration or Fate. There has to be enough for everyone.
+  - **Different leaves do different things (Wes).** The cook has a favorite of their own, maybe Old Toby or Longbottom Leaf. The rest are for the company.
+  - **The longer it's aged, the stronger it is (Wes).**
+  - **It has two garden beds of its own (Wes).**
+  - Claude's suggestions, not agreed yet:
+    - Old Toby for the cook, Southlinch (Bree's own leaf) for Fate, Longbottom Leaf for XP, Southern Star for inspiration. Only the first two in Bree-land.
+    - Count it in pipefuls: about 8 to a harvest, 1 for each batch cooked, 4 for a fight, handed out with one button.
+    - Three ages, Fresh, Cured and Aged, at about 1 day and 3 days, and only a couple of jars.
+    - It grows much slower than food, about 8 hours.
