@@ -45,7 +45,7 @@
 
 Quality matters more. The right plan against the Wolf-Master goes 56, 80, 99% from Common to Pristine, where it was 78, 89, 99.
 
-**Waiting on Wes:** the lazy plan at 55.6%. The test's limit went from 50 to 57 to let it through. Part 2 retunes that fight. Two more limits moved: damage for all against the Neekerbreekers may now go as low as 10%, and the hidden Barrow-wight's right plan as low as 60%.
+**Also decided by Wes:** the lazy plan at 55.6% is fine until part 2 retunes that fight. The test's limit went from 50 to 57. Two more limits moved: damage for all against the Neekerbreekers may now go as low as 10%, and the hidden Barrow-wight's right plan as low as 60%.
 
 **The pace:** about 12 days to finish Bree-land at 5 sittings a day, from about 19. The barrows aren't counted, because they aren't built.
 
