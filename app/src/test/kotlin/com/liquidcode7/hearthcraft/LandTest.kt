@@ -13,7 +13,9 @@ import com.liquidcode7.hearthcraft.data.model.stopMinutes
 import com.liquidcode7.hearthcraft.data.model.tripsUntilQuicker
 import com.liquidcode7.hearthcraft.data.model.dayOut
 import com.liquidcode7.hearthcraft.data.model.hasMore
+import com.liquidcode7.hearthcraft.data.model.PipeWeed
 import com.liquidcode7.hearthcraft.data.model.addInsFound
+import com.liquidcode7.hearthcraft.data.model.leavesFound
 import com.liquidcode7.hearthcraft.data.model.homecoming
 import com.liquidcode7.hearthcraft.data.model.knownPlaces
 import com.liquidcode7.hearthcraft.data.model.linesLearned
@@ -54,6 +56,22 @@ class LandTest {
             assertFalse(place in knownPlaces(land, everything))
             assertTrue(place in knownPlaces(land, mapOf(place.id to 1)))
         }
+    }
+
+    @Test
+    fun `pipe-weed is found by luck where it grows, and only once`() {
+        val stops = List(500) { Stop("south_slope") }
+        assertEquals(setOf("southlinch"), leavesFound(land, stops, emptySet(), 1, Random(1)))
+        assertEquals(emptySet<String>(), leavesFound(land, stops, setOf("southlinch"), 1, Random(1)))
+        assertEquals(emptySet<String>(), leavesFound(land, List(500) { Stop("chetwood") }, emptySet(), 1, Random(1)))
+        val days = (1..2000).count { leavesFound(land, stops.take(1), emptySet(), 1, Random(it)).isNotEmpty() }
+        assertEquals(land.clippingChance / 100f, days / 2000f, 0.02f)
+    }
+
+    @Test
+    fun `every leaf grows in exactly one place, and exploring finds it`() {
+        val leaves = Json { ignoreUnknownKeys = true }.decodeFromString<PipeWeed>(javaClass.classLoader!!.getResourceAsStream("data/pipeweed.json")!!.bufferedReader().readText()).leaves
+        assertEquals(leaves.map { it.id }.sorted(), explorable.map { it.leafId }.filter { it.isNotEmpty() }.sorted())
     }
 
     @Test

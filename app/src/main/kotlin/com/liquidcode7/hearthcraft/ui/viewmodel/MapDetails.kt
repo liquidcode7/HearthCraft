@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.Leaf
 import com.liquidcode7.hearthcraft.data.model.Ingredient
 import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.db.FieldNote
@@ -108,9 +109,9 @@ data class HaulDetail(val wanted: Int, val surprises: Int) {
 
 fun haulFor(land: Land, parts: Int): HaulDetail = HaulDetail(wanted = land.haul * parts, surprises = land.surprises * parts)
 
-/** Clippings the player doesn't have yet, and the add-in that turns up there. */
-fun stillToFind(spot: KnownSpot, cuttings: Set<String>, ingredients: List<Ingredient>, addIns: List<AddIn>): List<String> {
+/** Clippings the player doesn't have yet, a leaf they haven't found, and the add-in that turns up there. */
+fun stillToFind(spot: KnownSpot, cuttings: Set<String>, ingredients: List<Ingredient>, addIns: List<AddIn>, wildLeaf: Leaf?): List<String> {
     val clippings = ingredients.filter { it.cultivatable && it.id in spot.place.ingredientIds && it.id !in cuttings }.map { "A clipping of ${it.name.lowercase()}" }
     val rare = addIns.filter { it.id == spot.place.addInId }.map { "${it.name}, now and then" }
-    return clippings + rare
+    return clippings + rare + listOfNotNull(wildLeaf?.let { "${it.name}, growing wild" })
 }

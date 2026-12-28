@@ -4,11 +4,13 @@ import com.liquidcode7.hearthcraft.FakePlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.LeafJar
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
+import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.PipeWeed
 import com.liquidcode7.hearthcraft.data.model.Smoker
 import com.liquidcode7.hearthcraft.data.model.ageOf
 import com.liquidcode7.hearthcraft.data.model.nextAge
 import com.liquidcode7.hearthcraft.data.model.pipesFor
+import com.liquidcode7.hearthcraft.data.model.saved
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -26,7 +28,7 @@ class PipeWeedTest {
         javaClass.classLoader!!.getResourceAsStream("data/pipeweed.json")!!.bufferedReader().readText()
     )
     private val ripe = rules.hoursToGrow * HOUR_MS
-    private val dao = FakePlayerStateDao().apply { state = PlayerState() }
+    private val dao = FakePlayerStateDao().apply { state = PlayerState(household = Household(leaves = setOf(TOBY, SOUTHLINCH)).saved()) }
     private val weed = InMemoryStore().pipeWeed(PlayerRepository(dao))
 
     private suspend fun jars() = weed.observeJars().first()
@@ -34,6 +36,14 @@ class PipeWeedTest {
     private suspend fun growAndPick(leaf: String, bed: Int = 0, now: Long = 0) {
         assertTrue(weed.plant(rules, bed, leaf, now))
         assertTrue(weed.harvest(rules, bed, now + ripe))
+    }
+
+    @Test
+    fun `a leaf they haven't found can't be planted`() = runBlocking {
+        weed.digFirstBed()
+        dao.state = PlayerState(household = Household(leaves = setOf(SOUTHLINCH)).saved())
+        assertFalse(weed.plant(rules, 0, TOBY, now = 0))
+        assertTrue(weed.plant(rules, 0, SOUTHLINCH, now = 0))
     }
 
     @Test

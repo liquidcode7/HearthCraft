@@ -39,7 +39,7 @@ internal val STATS_GUIDE = listOf(
 internal val FOOD_GUIDE = listOf(
     GuideEntry("Meals", "A meal adds points to one stat. It adds the same whoever eats it."),
     GuideEntry("Quality", "Better cooking adds more points. A Common meal adds 8, a Fine one 10, a Superb one 13 and a Pristine one 16."),
-    GuideEntry("Pipe-weed", "Old Toby is for the cook: a pipe while you cook with care gives more XP. Southlinch is for the company: a pipe before a fight gives everyone more Fate. Both get stronger in the jar."),
+    GuideEntry("Pipe-weed", "You have to find a leaf growing wild before you can plant it. Old Toby is for the cook: a pipe while you cook with care gives more XP. Southlinch is for the company: a pipe before a fight gives everyone more Fate. Both get stronger in the jar."),
     GuideEntry("Ale", "Win the competition at the Pony, and they'll sell your ale. The yeast sets how good it can get, and time in the barrel gets it there. A round shared after a win gives a little more XP."),
     GuideEntry("Cooking level", "Every dish you cook raises it. A higher level means better food, and quicker cooking."),
     GuideEntry("Cooking with care", "This is how you learn. It takes longer, gives better food, and better food gives more XP. Your first few batches are short ones."),

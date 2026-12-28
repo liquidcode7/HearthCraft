@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.Leaf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,23 +37,26 @@ import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.PipeWeedViewModel
 
-/** Pipe-weed has beds of its own, and jars to age it in. */
+/** Pipe-weed has beds of its own, and jars to age it in. None of it is there until they've found a leaf. */
 @Composable
 internal fun PipeWeedSection(gold: Int, viewModel: PipeWeedViewModel = hiltViewModel()) {
     val beds by viewModel.beds.collectAsState()
     val jars by viewModel.jars.collectAsState()
+    val found by viewModel.found.collectAsState()
     val rules = viewModel.rules
+    // A save from before leaves had to be found can still have some growing, or in a jar.
+    if (found.isEmpty() && jars.isEmpty() && beds.all { it.leafId == null }) return
     var planting by remember { mutableStateOf<Int?>(null) }
 
     planting?.let { bedId ->
-        LeafDialog(rules, onChoose = { viewModel.plant(bedId, it); planting = null }, onDismiss = { planting = null })
+        LeafDialog(found, onChoose = { viewModel.plant(bedId, it); planting = null }, onDismiss = { planting = null })
     }
 
     Text("Pipe-weed", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 20.dp))
     beds.forEach { bed ->
-        LeafBedCard(bed, rules, hasRoom = rules.hasEmptyJar(jars), onPlant = { planting = bed.id }, onHarvest = { viewModel.harvest(bed.id) })
+        LeafBedCard(bed, rules, hasRoom = rules.hasEmptyJar(jars), canPlant = found.isNotEmpty(), onPlant = { planting = bed.id }, onHarvest = { viewModel.harvest(bed.id) })
     }
-    rules.bedPrices.getOrNull(beds.size - 1)?.let { price ->
+    rules.bedPrices.getOrNull(beds.size - 1)?.takeIf { found.isNotEmpty() }?.let { price ->
         Button(onClick = viewModel::buyBed, enabled = gold >= price, modifier = Modifier.fillMaxWidth()) { Text("New pipe-weed bed: $price gold") }
     }
     Text("Jars", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
@@ -64,13 +68,13 @@ internal fun PipeWeedSection(gold: Int, viewModel: PipeWeedViewModel = hiltViewM
 }
 
 @Composable
-private fun LeafBedCard(bed: LeafBed, rules: PipeWeed, hasRoom: Boolean, onPlant: () -> Unit, onHarvest: () -> Unit) {
+private fun LeafBedCard(bed: LeafBed, rules: PipeWeed, hasRoom: Boolean, canPlant: Boolean, onPlant: () -> Unit, onHarvest: () -> Unit) {
     Entry {
         Column(modifier = Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val leaf = bed.leafId?.let(rules::leaf)
             if (leaf == null) {
                 Text("Bed ${bed.id + 1}: bare earth", style = MaterialTheme.typography.titleSmall)
-                Button(onClick = onPlant, modifier = Modifier.fillMaxWidth()) { Text("Plant pipe-weed") }
+                Button(onClick = onPlant, enabled = canPlant, modifier = Modifier.fillMaxWidth()) { Text("Plant pipe-weed") }
                 return@Column
             }
             val left = (bed.readyAt - rememberNow()).coerceAtLeast(0)
@@ -118,13 +122,13 @@ private fun JarCard(jar: LeafJar?, rules: PipeWeed, onEmpty: () -> Unit) {
 }
 
 @Composable
-private fun LeafDialog(rules: PipeWeed, onChoose: (String) -> Unit, onDismiss: () -> Unit) {
+private fun LeafDialog(leaves: List<Leaf>, onChoose: (String) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Which leaf?") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                rules.leaves.forEach { leaf ->
+                leaves.forEach { leaf ->
                     OutlinedButton(onClick = { onChoose(leaf.id) }, modifier = Modifier.fillMaxWidth()) { Text(leaf.name) }
                     Text("${leaf.note} ${leafPurpose(leaf.smokedBy)}", style = MaterialTheme.typography.bodySmall, color = Sage)
                 }

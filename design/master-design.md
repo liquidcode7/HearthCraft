@@ -574,6 +574,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 
 ### Pipe-weed
 
+- **Each leaf has to be found in the wild first (Wes, 28 December 2026).** So far only in HearthCraft Home. Southlinch grows on the sheltered south slope and Old Toby at the old camps. A stop there has the same chance as a clipping, and once is enough. Until then the garden doesn't mention pipe-weed.
 - **Two beds of its own (Wes, 26 December 2026).** The first is free and the second costs 80 gold. A bed takes 8 hours and fills one jar with 8 pipefuls.
 - **Old Toby is for the cook, and Southlinch, Bree's own leaf, is for the company (Wes chose the idea, Claude the leaves).** A pipeful while a batch cooks with care gives more XP. Quick batches get nothing from it. A pipeful each before a fight gives everyone more Fate, with one button.
 - **The longer it's in the jar, the stronger it is (Wes).** There are only two jars, and a full one can't take a new harvest.

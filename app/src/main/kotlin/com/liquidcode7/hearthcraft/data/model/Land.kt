@@ -62,6 +62,7 @@ data class Place(
     val x: Float,
     val y: Float,
     val addInId: String = "",       // the rare thing that turns up here
+    val leafId: String = "",        // the pipe-weed growing wild here
     val opensWith: String = ""      // the win or errand that opens it. Exploring never finds it
 )
 
@@ -126,6 +127,11 @@ fun knownPlaces(land: Land, explored: Map<String, Int>): List<Place> {
 fun addInsFound(land: Land, stops: List<Stop>, random: Random = Random.Default): List<String> =
     stops.mapNotNull { stop -> land.places.find { it.id == stop.placeId }?.addInId?.ifEmpty { null } }
         .filter { random.nextInt(100) < land.addInChance }
+
+/** The pipe-weed a day out turned up. Each new leaf is as rare as a clipping, and is only found once. */
+fun leavesFound(land: Land, stops: List<Stop>, known: Set<String>, gatheringLevel: Int, random: Random = Random.Default): Set<String> =
+    stops.mapNotNull { stop -> land.places.find { it.id == stop.placeId }?.leafId?.ifEmpty { null } }
+        .filter { it !in known && random.nextInt(100) < clippingChance(land, gatheringLevel) }.toSet()
 
 fun hasMore(direction: Direction, explored: Map<String, Int>): Boolean =
     (explored[direction.id] ?: 0) < direction.finds.size

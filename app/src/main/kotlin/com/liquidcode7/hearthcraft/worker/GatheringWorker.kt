@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.worker
 
+import com.liquidcode7.hearthcraft.data.model.leaf
+import com.liquidcode7.hearthcraft.data.model.leavesFound
 import com.liquidcode7.hearthcraft.data.model.withPony
 import com.liquidcode7.hearthcraft.data.model.plus
 import com.liquidcode7.hearthcraft.data.model.home
@@ -58,11 +60,12 @@ class GatheringWorker @AssistedInject constructor(
         val today = LocalDate.now().toEpochDay()
         val yeast = gameData.ale.lookForYeast(state, stops, gameData.land, today)
         val rare = if (SPICE_SHELF in state.home.built) addInsFound(gameData.land, stops) else emptyList()
-        val home = homecoming(gameData.land, gameData.ingredients, day, before.clippings, yeast.found, rare.mapNotNull { id -> gameData.addIns.find { it.id == id } })
+        val leaves = leavesFound(gameData.land, stops, state.home.leaves, state.gatheringLevel)
+        val home = homecoming(gameData.land, gameData.ingredients, day, before.clippings, yeast.found, rare.mapNotNull { id -> gameData.addIns.find { it.id == id } }, leaves.mapNotNull(gameData.pipeWeed::leaf))
         val paid = sessions.finishForage(id.toString(), Json.encodeToString(home)) {
             fieldBook.write(day.travels.pages.values)
             player.remember(day.travels, sights = home.sightIds.size)
-            player.changeHome { rare.fold(it) { now, id -> now.copy(addIns = now.addIns.plus(id, 1)) } }
+            player.changeHome { rare.fold(it) { now, id -> now.copy(addIns = now.addIns.plus(id, 1)) }.copy(leaves = it.leaves + leaves) }
             if (yeast.didLook) player.lookedForYeast(yeast.found?.id, today)
             guests.welcomeGuest(gameData.inns.first(), gameData.recipes)
             player.addGatheringXp(PlayerRepository.XP_GATHER_STOP * stops.size)

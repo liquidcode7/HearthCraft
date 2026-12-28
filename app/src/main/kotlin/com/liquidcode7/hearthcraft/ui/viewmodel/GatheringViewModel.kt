@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.leaf
 import com.liquidcode7.hearthcraft.data.model.withPony
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.MAP_TABLE
@@ -115,7 +116,7 @@ class GatheringViewModel @Inject constructor(
 
     /** What the map table says is still to find at [spot]. Nothing until there is one. */
     val stillToFind: StateFlow<(KnownSpot) -> List<String>> = player.observe().map { state ->
-        { spot: KnownSpot -> if (state == null || MAP_TABLE !in state.home.built) emptyList() else stillToFind(spot, state.cuttings, gameData.ingredients, gameData.addIns) }
+        { spot: KnownSpot -> if (state == null || MAP_TABLE !in state.home.built) emptyList() else stillToFind(spot, state.cuttings, gameData.ingredients, gameData.addIns, gameData.pipeWeed.leaf(spot.place.leafId)?.takeIf { it.id !in state.home.leaves }) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000)) { emptyList() }
 
     fun ingredientName(id: String): String =

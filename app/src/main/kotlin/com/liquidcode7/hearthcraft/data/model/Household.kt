@@ -18,6 +18,7 @@ data class Household(
     val visits: Map<String, Int> = emptyMap(),              // how many times each guest has been fed
     val wins: Map<String, Int> = emptyMap(),
     val addIns: Map<String, Int> = emptyMap(),              // what's on the spice shelf
+    val leaves: Set<String> = emptySet(),                   // the pipe-weed they've found, and can grow
     val packed: Map<String, String> = emptyMap(),           // the add-in picked for each person's next meal
     val favorites: Set<String> = emptySet(),                // the people whose favorite has been found
     val justFound: Set<String> = emptySet(),                // the ones found in the last fight

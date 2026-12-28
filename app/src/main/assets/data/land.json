@@ -88,7 +88,8 @@
       ],
       "x": 0.19,
       "y": 0.18,
-      "addInId": "marrow_bone"
+      "addInId": "marrow_bone",
+      "leafId": "southlinch"
     },
     {
       "id": "old_camps",
@@ -105,7 +106,8 @@
         "Two of athelas with honey make a poultice. It isn't for eating."
       ],
       "x": 0.91,
-      "y": 0.59
+      "y": 0.59,
+      "leafId": "old_toby"
     },
     {
       "id": "marsh",

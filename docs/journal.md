@@ -39,6 +39,8 @@
 
 **Changed in the tests:** the lightning tests are gone with the lightning. The simulator's floor for how often a Dark Hour is answered went from 20% to 15%, because the Wolf-Master is now 17%.
 
+**Fixed after Wes played it:** pipe-weed was there from the first day. Now each leaf has to be found growing wild, with the same chance as a clipping. Southlinch is on the south slope and Old Toby at the old camps. The real game still hands it out.
+
 **Left out:** the still-room, drinks and the Barrow-downs, garden sections, and the sickroom. Smoked bacon gives a little more health instead of helping at campfires.
 
 ---

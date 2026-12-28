@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.db.LeafBed
 import com.liquidcode7.hearthcraft.data.db.LeafJar
 import com.liquidcode7.hearthcraft.data.db.Transactions
@@ -24,10 +25,10 @@ class PipeWeedRepository @Inject constructor(
 
     suspend fun digFirstBed() = dao.saveBed(LeafBed(id = 0))
 
-    /** Plants a bare bed. Does nothing to one that's already growing. */
+    /** Plants a bare bed with a leaf they've found. Does nothing to one that's already growing. */
     suspend fun plant(rules: PipeWeed, bedId: Int, leafId: String, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
         val bed = dao.beds().find { it.id == bedId } ?: return@run false
-        if (bed.leafId != null || rules.leaf(leafId) == null) return@run false
+        if (bed.leafId != null || rules.leaf(leafId) == null || leafId !in player.get()?.home?.leaves.orEmpty()) return@run false
         dao.saveBed(bed.copy(leafId = leafId, readyAt = now + rules.hoursToGrow * HOUR_MS))
         true
     }
