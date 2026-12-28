@@ -102,6 +102,15 @@ Each person smokes their own leaf, and smokes the same one again until it's chan
 | Second | Hold | Hands in the dark, in the fog. Nothing to kill **[Wes]**. Cold | 750 seconds. Hits for 10.2 about every 6, and wears everyone down |
 | Last | Defeat | The Barrow-wight. Cold | 85,000 health. Hits for 21.5 about every 18, growing 10% a minute |
 
+## The story
+
+The fog on the Downs has been spreading as far as the Road, and people who walk into it aren't seen again. Nobody in Bree asks the company to go. They go because somebody should **[Wes]**.
+
+- A short page opens the trip, and another comes before each barrow. They show the first time only, and can be read again **[Rec]**.
+- The last barrow is grander, with one large room, the heart of the fog. The text never says what's in there. The player should just know they've found the boss **[Wes]**.
+- Winning and losing each have a line or two. The words are in `barrows.json` and `barrow_story.json` on the branch `barrow-test`.
+- Still to make: a picture of a misty tomb for the opening, small pictures of the enemies by their health bars, and icons for effects like Cold.
+
 ## What the tests showed
 
 All three barrows, level 8, without a relic or a pipe. 1,000 trips each, in the test app's own code.
