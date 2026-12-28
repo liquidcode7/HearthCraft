@@ -41,7 +41,6 @@ internal enum class Clip(@DrawableRes val sheet: Int, val last: Int, val first: 
     FIVE_IRON(R.drawable.five_iron, last = 39, isCentered = true),
     DAWN(R.drawable.red_dawn, last = 59, isCentered = true),
     LAURELIN(R.drawable.laurelin, last = 59, isCentered = true),
-    LIGHTNING(R.drawable.lightning, last = 59, loopFrom = 26),         // after he has called it down
     SHIELD(R.drawable.baruk_khazad, last = 29, loopFrom = 0),
     STRIKE_BACK(R.drawable.baruk_khazad, first = 40, last = 59);
 
@@ -82,7 +81,6 @@ private fun clipFor(what: Inspiration, hasBow: Boolean): Clip = when (what) {
     Inspiration.RED_DAWN -> Clip.DAWN
     Inspiration.BARUK_KHAZAD -> Clip.SHIELD
     Inspiration.LAURELIN -> Clip.LAURELIN
-    Inspiration.LIGHTNING -> Clip.LIGHTNING
     Inspiration.BLACK_ARROW -> if (hasBow) Clip.ARROW else Clip.FIVE_IRON
 }
 

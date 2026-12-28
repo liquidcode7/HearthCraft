@@ -117,6 +117,7 @@ internal fun Panel(button: @Composable () -> Unit = {}, content: @Composable () 
 private fun KnownPanel(spot: KnownSpot, viewModel: GatheringViewModel, day: List<PartOfDay>, wanted: String?, blocker: String?, onPlan: (StopPlan, Set<Int>) -> Unit) {
     var goingFor by remember(spot.id) { mutableStateOf(wanted?.takeIf { spot.isWanted } ?: spot.targets.first().ingredientId) }
     val growing by viewModel.growing.collectAsState()
+    val stillToFind by viewModel.stillToFind.collectAsState()
     val stop = StopPlan(spot.id, goingFor)
     var parts by remember(stop) { mutableStateOf(partsFor(stop, day.map { it.plan })) }
 
@@ -125,6 +126,8 @@ private fun KnownPanel(spot: KnownSpot, viewModel: GatheringViewModel, day: List
         Text(spot.place.note, style = MaterialTheme.typography.bodyMedium)
         spot.lines.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
         if (spot.hasMoreToLearn) Text("There's more to learn here.", style = MaterialTheme.typography.bodySmall, color = Sage)
+        val still = stillToFind(spot)
+        if (still.isNotEmpty()) Text("Still to find: ${still.joinToString(", ") { it.replaceFirstChar(Char::lowercase) }}.", style = MaterialTheme.typography.bodySmall, color = Brass)
 
         Text(
             "A trip here takes ${spot.minutes} minutes. " + when (val more = spot.tripsUntilQuicker) {

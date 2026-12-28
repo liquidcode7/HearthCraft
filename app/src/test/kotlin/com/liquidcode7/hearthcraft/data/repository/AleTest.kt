@@ -236,4 +236,19 @@ class AleTest {
         }
         assertNotNull(ale.yeasts.find { it.findChance == 0 })
     }
+
+    @Test
+    fun `the Pony's order pays more, and it doesn't want another for a few days`() = runBlocking {
+        val days = ale.orderDays * 24 * HOUR_MS
+        val first = Cask(ale.yeasts.first().id, filledAt = 0)
+        val second = first.copy(filledAt = 1)
+        val now = 30 * 24 * HOUR_MS
+        begin(AleStep.SELLS_ALE, casks = listOf(first, second))
+        val gold = brewery.fillOrder(ale, first, now)
+        assertTrue(gold!! > ale.ageOf(first, now)!!.gold)
+        assertEquals(gold, state.money)
+        assertNull(brewery.fillOrder(ale, second, now + days - 1))
+        assertEquals(1, state.aleCasks.size)
+        assertEquals(gold, brewery.fillOrder(ale, second, now + days))
+    }
 }

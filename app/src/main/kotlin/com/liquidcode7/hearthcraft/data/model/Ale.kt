@@ -12,6 +12,8 @@ data class Ale(
     val barrelPrices: List<Int>,    // the second barrel, then the third. The first is free
     val prize: Int,
     val roundsInACask: Int,
+    val orderDays: Int,             // how often the Pony wants a cask, once it sells the player's ale
+    val orderPercent: Int,          // and how much more it pays for that one
     val roundXpPercent: Int,        // what sharing a round adds to the XP from a win
     val ages: List<AleAge>,         // youngest first
     val yeasts: List<Yeast>         // plainest first. The next one can't be found before the last
@@ -66,6 +68,8 @@ fun Ale.ageOf(cask: Cask, now: Long): AleAge? = agesOf(cask).lastOrNull { now >=
 fun Ale.nextAge(cask: Cask, now: Long): AleAge? = agesOf(cask).firstOrNull { now < cask.filledAt + it.hours * HOUR_MS }
 
 fun Ale.nextBarrelPrice(barrels: Int): Int? = barrelPrices.getOrNull(barrels - 1)
+
+fun Ale.orderGold(age: AleAge): Int = age.gold * (100 + orderPercent) / 100
 
 /** What a round adds for each of them, rounded up. */
 fun Ale.roundXp(xpFromWin: Int): Int = (xpFromWin * roundXpPercent + 99) / 100

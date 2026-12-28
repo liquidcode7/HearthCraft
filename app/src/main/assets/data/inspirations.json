@@ -5,8 +5,6 @@
     "text": "He heals to full. For half a minute every blow lands on him and he can't go down. Then he gives it all back, many times over." },
   { "id": "laurelin", "role": "keeper", "name": "The Light of Laurelin",
     "text": "Everyone gets back up, even those out for good. For half a minute healing doesn't tire him." },
-  { "id": "lightning", "role": "keeper", "name": "Wrath of Zirakzigil",
-    "text": "This one can come when the enemy is nearly beaten. For half a minute he strikes with lightning, and most of it lands as huge criticals." },
   { "id": "black_arrow", "role": "fighter", "fighterBuild": "ranged", "name": "Black Arrow",
     "text": "One shot that takes a quarter of the enemy's full health, whatever its armor. If you only have to hold out, it shortens the wait." },
   { "id": "black_arrow", "role": "fighter", "fighterBuild": "melee", "name": "Bullroarer's Five-Iron",

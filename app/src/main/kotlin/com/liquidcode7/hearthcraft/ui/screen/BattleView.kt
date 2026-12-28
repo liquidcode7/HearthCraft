@@ -188,7 +188,6 @@ private val MOMENT_HEIGHT = 62.dp    // tall enough for the little characters
 private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String, scene: Scene?, sceneStartedAtMs: Long, isBlowOnItsWay: Boolean, chargeLine: String?, fateCall: String?) {
     val (text, color) = when {
         chargeLine != null && scene == null -> chargeLine to Danger
-        snapshot.critical > 0f -> "Critical ${readable(snapshot.critical)}" to Sure
         scene != null -> inspirationName(scene.what.id).takeIf { !isBlowOnItsWay } to Brass
         snapshot.darkHour -> "Dark Hour" to Danger
         fateCall != null -> fateCall to FateRed

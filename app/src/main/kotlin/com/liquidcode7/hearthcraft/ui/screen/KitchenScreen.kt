@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.cookingPlaceName
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,13 +64,12 @@ fun CookTab(
     backdrop: Backdrop, onFind: (Place, String) -> Unit, onOpenPony: () -> Unit,
     viewModel: KitchenViewModel = hiltViewModel(), aleViewModel: AleViewModel = hiltViewModel()
 ) {
-    val session0 by viewModel.session0.collectAsState()
-    val session1 by viewModel.session1.collectAsState()
+    val cooking by viewModel.cooking.collectAsState()
     val pot by viewModel.pot.collectAsState()
     val camp by viewModel.camp.collectAsState()
     val donePots by viewModel.donePots.collectAsState()
 
-    KitchenBookPage(viewModel, aleViewModel, backdrop, camp, session0, session1, onOpenPony)
+    KitchenBookPage(viewModel, aleViewModel, backdrop, camp, cooking, onOpenPony)
     // Waits while a dish is open, so it never lands on top of what they're doing.
     if (donePots.isNotEmpty() && pot == null) DonePotsDialog(donePots, viewModel::dishName, onDismiss = { viewModel.potsSeen(donePots.size) })
     pot?.let {
@@ -78,7 +78,7 @@ fun CookTab(
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = DoorRaised
         ) {
-            DishPanel(it, viewModel, onFind = { place, id -> viewModel.close(); onFind(place, id) }, hasFreeFire = session0 == null || (camp.hasSecondFire && session1 == null))
+            DishPanel(it, viewModel, onFind = { place, id -> viewModel.close(); onFind(place, id) }, hasFreeFire = camp.places.any { place -> cooking.none { it.id == place } })
         }
     }
 }
@@ -109,7 +109,7 @@ private fun DonePotsDialog(pots: List<DonePot>, dishName: (String) -> String, on
 @Composable
 private fun KitchenBookPage(
     viewModel: KitchenViewModel, aleViewModel: AleViewModel, backdrop: Backdrop, camp: CampDetail,
-    session0: CookingSession?, session1: CookingSession?, onOpenPony: () -> Unit
+    cooking: List<CookingSession>, onOpenPony: () -> Unit
 ) {
     val ale by aleViewModel.detail.collectAsState()
     val book by viewModel.book.collectAsState()
@@ -121,11 +121,15 @@ private fun KitchenBookPage(
         }
     }
 
+    val (hearths, oven) = camp.places.partition { it <= 1 }
     Column(modifier = Modifier.fillMaxSize().verticalScroll(backdrop.scroll).padding(horizontal = SCREEN_EDGE, vertical = 12.dp)) {
         // One above the other, so they stay clear of the inn on the right.
         Column(modifier = Modifier.fillMaxWidth(FIRES_WIDTH).heightIn(min = backdrop.room), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Fire("Hearth 1", session0, viewModel::dishName)
-            if (camp.hasSecondFire) Fire("Hearth 2", session1, viewModel::dishName)
+            hearths.forEach { place -> Fire(cookingPlaceName(place), cooking.find { it.id == place }, viewModel::dishName) }
+        }
+        // Below the picture, where there's room for both side by side.
+        if (oven.isNotEmpty()) Row(modifier = Modifier.padding(top = 14.dp)) {
+            oven.forEach { place -> Fire(cookingPlaceName(place), cooking.find { it.id == place }, viewModel::dishName, Modifier.weight(1f)) }
         }
 
         Spacer(Modifier.height(20.dp))
@@ -139,7 +143,7 @@ private fun KitchenBookPage(
             SectionTitle("Your barrels")
             BarrelsTile(it, onOpenPony)
         }
-        CampUpgrades(camp, viewModel, ale, aleViewModel)
+        ale?.takeIf { it.canBuyBarrel }?.let { BarrelUpgrade(it, onBuy = aleViewModel::buyBarrel) }
     }
 }
 
@@ -153,19 +157,6 @@ private fun CookingLevel(level: LevelProgress) {
             if (level.needed == 0) "As far as Bree-land goes" else "XP ${level.earned} / ${level.needed}",
             style = MaterialTheme.typography.labelSmall, color = Sage
         )
-    }
-}
-
-/** What gold can add to the camp. Gone once it's all built. */
-@Composable
-private fun CampUpgrades(camp: CampDetail, viewModel: KitchenViewModel, ale: AleDetail?, aleViewModel: AleViewModel) {
-    if (camp.hasSecondFire && camp.hasKitchen && ale?.canBuyBarrel != true) return
-    Spacer(Modifier.height(20.dp))
-    SectionTitle("The camp")
-    if (!camp.hasSecondFire) Upgrade("A second hearth", "Two dishes at once.", viewModel.campPrices.secondFire, camp.gold, viewModel::buildSecondFire)
-    if (ale != null) BarrelUpgrade(ale, onBuy = aleViewModel::buyBarrel)
-    if (!camp.hasKitchen) {
-        Upgrade("A proper kitchen", "Adds ${viewModel.rules.kitchen} to every batch.", viewModel.campPrices.kitchen, camp.gold, viewModel::buildKitchen)
     }
 }
 

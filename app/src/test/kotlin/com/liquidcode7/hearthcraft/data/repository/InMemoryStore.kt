@@ -176,7 +176,8 @@ class InMemoryStore {
         override fun observe(bandId: String) = flowOf(report)
         override suspend fun clear(bandId: String) { report = null }
     }
-    fun brewery(player: PlayerRepository) = AleRepository(inventory, player, CombatRepository(reportDao), transactions)
+    val combat = CombatRepository(reportDao)
+    fun brewery(player: PlayerRepository) = AleRepository(inventory, player, combat, transactions)
     fun garden(player: PlayerRepository) = GardenRepository(bedDao, inventory, player, transactions)
 }
 

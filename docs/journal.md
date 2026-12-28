@@ -12,9 +12,34 @@
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays part 1 of `design/cooking-level-and-barrow-downs.md`, then part 2 is stances, which also retunes the Wolf-Master. The design of the Houses of Healing comes after (27 December). How the company prepares was settled on 28 December in `design/barrow-draughts.md`, for trying in Barrow-downs Test only. Don't start step 4 until they say it's fun.
+**Also waiting on Wes:** HearthCraft Home, a separate app on the branch `whole-game`, to see what they like of `design/how-the-game-works.md` (Session 36). None of it is on main.
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 36 — 28 December 2026
+**HearthCraft Home: the whole-game draft as its own app**
+
+**Asked for by Wes:** clone the game, make the changes in `design/how-the-game-works.md`, and install it next to the real one. Their changes to that page: the stone oven cooks up to four things at once with both hearths, the proper kitchen stays, and any plant can go in any bed.
+
+**Built, on the branch `whole-game` only:**
+- A house to buy and build up, with a picture outside and inside that changes. 13 things to build. An errand or a win opens most of them, and gold pays.
+- Errands from people at the Pony. Feed a guest three times and they ask for something. Three open at most, no timers.
+- Tonight's supper, news at the bar, and a standing order for ale.
+- One add-in in each meal, a favorite for each person, and rare finds on days out.
+- Three places to gather that open with a win or an errand. The Wolf-Master needs the messenger's errand.
+- The long table: three spare meals after a win for more XP.
+- Cael's lightning is gone, as Wes agreed.
+- Test mode can fill the purse and pantry, give a level, and bring in the next guest.
+- The simulator takes `--add-in`.
+
+**Measured,** 4000 fights each, one plain plan of Fine food at the fight's own level. Wins on main, without lightning, and with everyone's favorite add-in: Neekerbreekers 28, 28, 53%. Wolves 41, 40, 58%. Wolf-Master 23, 22, 50%. Add-ins are strong. They're first guesses and haven't been tuned.
+
+**Changed in the tests:** the lightning tests are gone with the lightning. The simulator's floor for how often a Dark Hour is answered went from 20% to 15%, because the Wolf-Master is now 17%.
+
+**Left out:** the still-room, drinks and the Barrow-downs, garden sections, and the sickroom. Smoked bacon gives a little more health instead of helping at campfires.
 
 ---
 

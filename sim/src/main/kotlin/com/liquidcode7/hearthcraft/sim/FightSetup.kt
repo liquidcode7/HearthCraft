@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.sim
 
+import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.COMBAT_MAX_LEVEL
 import com.liquidcode7.hearthcraft.data.model.Encounter
@@ -16,6 +17,7 @@ import com.liquidcode7.hearthcraft.engine.MemberInput
 import com.liquidcode7.hearthcraft.engine.plate
 import com.liquidcode7.hearthcraft.engine.memberInput
 import com.liquidcode7.hearthcraft.engine.partyOrder
+import com.liquidcode7.hearthcraft.engine.with
 import kotlinx.serialization.Serializable
 
 private const val MAX_SECONDS = 7200   // two hours of fighting. Longer is a typo
@@ -50,6 +52,7 @@ data class FightSetup(
     val food: Map<String, Meal> = emptyMap(),
     val warmth: Map<String, Grade> = emptyMap(),   // who has Warmth against the cold, and how good it is
     val relics: Map<String, String> = emptyMap(),  // who carries which relic
+    val addIns: Map<String, String> = emptyMap(),  // what's in whose meal from the spice shelf
     val potency: Float = 0f,
     val pipe: Int = 0,                             // how much more Fate everyone has from pipe-weed, in percent
     val missing: Set<String> = emptySet(),
@@ -86,6 +89,9 @@ private fun relicFor(member: BandMember, data: GameData, id: String): Relic {
     return relic
 }
 
+private fun findAddIn(data: GameData, id: String): AddIn =
+    data.addIns.find { it.id == id } ?: throw BadSetup("There's no add-in called \"$id\". There's: ${data.addIns.joinToString { it.id }}.")
+
 fun prepare(data: GameData, setup: FightSetup): PreparedFight {
     val fight = findFight(data, setup.fightId)
     checkParty(rolesIn(data, fight.bandId), setup)
@@ -99,7 +105,7 @@ fun prepare(data: GameData, setup: FightSetup): PreparedFight {
                 relic = setup.relics[member.role.lowercase()]?.let { relicFor(member, data, it) },
                 enemyCategory = fight.enemyCategory,
                 moreFate = setup.pipe / 100f
-            )
+            ).with(setup.addIns[member.role.lowercase()]?.let { findAddIn(data, it) })
         }
     return PreparedFight(changed(fight.stages.first(), setup.changes), party, fight.grievousWoundSpecs)
 }
@@ -109,13 +115,15 @@ private fun checkParty(roles: List<String>, setup: FightSetup) {
     check(setup.fighterBuild in listOf("ranged", "melee")) { "The fighter is ranged or melee, not \"${setup.fighterBuild}\"." }
     check(setup.pipe >= 0) { "Pipe-weed can't take Fate away." }
     check(setup.potency.isFinite() && setup.potency >= 0f) { "The draught's potency can't be below 0." }
-    val unknown = (setup.food.keys + setup.warmth.keys + setup.relics.keys + setup.missing).firstOrNull { it !in roles }
+    val unknown = (setup.food.keys + setup.warmth.keys + setup.relics.keys + setup.addIns.keys + setup.missing).firstOrNull { it !in roles }
     check(unknown == null) { "There's no \"$unknown\" in this band. It has: ${roles.joinToString()}." }
     check(!setup.missing.containsAll(roles)) { "Then nobody is fighting." }
     val absentEater = setup.food.keys.firstOrNull { it in setup.missing }
     check(absentEater == null) { "The $absentEater is missing, so they can't eat." }
     val absentDrinker = setup.warmth.keys.firstOrNull { it in setup.missing }
     check(absentDrinker == null) { "The $absentDrinker is missing, so they can't drink." }
+    val unfed = setup.addIns.keys.firstOrNull { it !in setup.food }
+    check(unfed == null) { "The $unfed has no meal to put it in." }
     val absentBearer = setup.relics.keys.firstOrNull { it in setup.missing }
     check(absentBearer == null) { "The $absentBearer is missing, so they can't carry anything." }
 }

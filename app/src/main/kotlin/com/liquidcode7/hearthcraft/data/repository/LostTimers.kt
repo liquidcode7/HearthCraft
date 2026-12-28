@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.COOKING_PLACES
 import com.liquidcode7.hearthcraft.data.db.BandMemberState
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.db.Transactions
@@ -28,7 +29,7 @@ class LostTimers @Inject constructor(
     private val jobs: Jobs
 ) {
     suspend fun restartCooking(rules: Cooking, now: Long) {
-        for (slot in 0..1) {
+        for (slot in 0 until COOKING_PLACES) {
             val batch = sessions.activeCookingSlot(slot) ?: continue
             val job = jobs.find(batch.workRequestId)
             if (job?.isOver == false) continue

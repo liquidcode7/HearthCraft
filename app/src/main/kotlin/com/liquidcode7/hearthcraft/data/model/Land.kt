@@ -18,6 +18,7 @@ data class Land(
     val clippingChance: Int,        // out of 100, for each stop at gathering level 1
     val clippingChancePerLevel: Int,
     val clippingMostChance: Int,
+    val addInChance: Int,           // out of 100, for each stop at a place with an add-in, once there's a shelf for them
     val sightChance: Int,           // out of 100, for each stop, wherever it is
     val startingPlaces: List<String>,
     val places: List<Place>,
@@ -59,7 +60,9 @@ data class Place(
     val ingredientIds: List<String>,    // everything that grows or lives here
     val lines: List<String>,        // what the player learns here, one line a trip
     val x: Float,
-    val y: Float
+    val y: Float,
+    val addInId: String = "",       // the rare thing that turns up here
+    val opensWith: String = ""      // the win or errand that opens it. Exploring never finds it
 )
 
 /**
@@ -110,11 +113,19 @@ fun dayLengthMs(stops: List<Stop>): Long = stops.sumOf { it.minutes } * 60_000L
 private fun Land.foundBy(explored: Map<String, Int>): Set<String> =
     directions.flatMap { it.finds.take(explored[it.id] ?: 0) }.toSet()
 
-/** The places the player can go to: the ones they started with, and any they've found. */
+/**
+ * The places the player can go to: the ones they started with, any they've found, and any a win or an errand opened.
+ * [explored] counts trips each way, and has the id of each place that was opened.
+ */
 fun knownPlaces(land: Land, explored: Map<String, Int>): List<Place> {
     val found = land.foundBy(explored)
-    return land.places.filter { it.id in land.startingPlaces || it.id in found }
+    return land.places.filter { it.id in land.startingPlaces || it.id in found || it.id in explored }
 }
+
+/** The add-ins a day out turned up, one chance a stop. */
+fun addInsFound(land: Land, stops: List<Stop>, random: Random = Random.Default): List<String> =
+    stops.mapNotNull { stop -> land.places.find { it.id == stop.placeId }?.addInId?.ifEmpty { null } }
+        .filter { random.nextInt(100) < land.addInChance }
 
 fun hasMore(direction: Direction, explored: Map<String, Int>): Boolean =
     (explored[direction.id] ?: 0) < direction.finds.size

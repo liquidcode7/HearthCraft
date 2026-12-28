@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.material.icons.filled.Cottage
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -109,8 +110,9 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
                 BigButton(Icons.Filled.Inventory2, Place.PANTRY, status.pantry, onGoTo, Modifier.weight(1f))
                 BigButton(Icons.Filled.Healing, Place.HEALING, status.healing, onGoTo, Modifier.weight(1f))
             }
+            BigButton(Icons.Filled.Cottage, Place.HOUSE, status.house, onGoTo, Modifier)
             WhatsNew(viewModel.patchNotes)
-            TestModeButton(isFast, saves, viewModel::setFast, viewModel::finishWaiting, viewModel::openSave, viewModel::clearSave)
+            TestModeButton(isFast, saves, viewModel::setFast, viewModel::finishWaiting, viewModel::stockUp, viewModel::train, viewModel::openSave, viewModel::clearSave)
         }
     }
 }

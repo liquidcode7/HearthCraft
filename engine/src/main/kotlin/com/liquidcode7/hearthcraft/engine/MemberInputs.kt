@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.engine
 
+import com.liquidcode7.hearthcraft.data.model.AddIn
+import com.liquidcode7.hearthcraft.data.model.AddInEffect
 import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.GrowthCurve
@@ -65,4 +67,16 @@ fun memberInput(
         warmth           = warmth,
         relicBonus       = relic?.against(enemyCategory) ?: 1f
     )
+}
+
+/** The same person with something extra in their meal. */
+fun MemberInput.with(addIn: AddIn?): MemberInput {
+    val amount = addIn?.amountFor(id) ?: return this
+    return when (addIn.effect) {
+        AddInEffect.HEALED_MORE  -> copy(recoveryBuffMult = recoveryBuffMult * (1f + amount))
+        AddInEffect.STRONG_START -> copy(startDamage = 1f + amount)
+        AddInEffect.FIRST_BLOW   -> copy(firstBlow = 1f - amount)
+        AddInEffect.STEADY       -> copy(steadyDamage = 1f - amount)
+        AddInEffect.HEALTHIER    -> copy(healthTimes = 1f + amount)
+    }
 }

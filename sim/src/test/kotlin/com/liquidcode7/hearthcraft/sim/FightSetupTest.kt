@@ -36,6 +36,14 @@ class FightSetupTest {
     }
 
     @Test
+    fun `an add-in needs a meal to go in, and does more for someone who loves it`() {
+        val fed = mapOf("keeper" to Meal("mushroom_supper"), "warden" to Meal("mushroom_supper"))
+        val party = party(FightSetup("greycloaks_wolves", level = 3, food = fed, addIns = mapOf("keeper" to "smoked_bacon", "warden" to "smoked_bacon")))
+        val health = party.map { it.healthTimes }.sorted()
+        assertEquals(listOf(1f, 1f, 1.06f, 1.09f), health.map { Math.round(it * 100) / 100f })
+    }
+
+    @Test
     fun `a relic counts only for its bearer, and only in the barrow`() {
         val carried = mapOf("fighter" to "barrow_bow")
         fun bonuses(fight: String) = party(FightSetup(fight, level = 8, relics = carried)).map { it.relicBonus }
@@ -83,6 +91,8 @@ class FightSetupTest {
         assertTrue(problem(wolves.copy(changes = EnemyChanges(cold = 101))).contains("cold"))
         assertTrue(problem(wolves.copy(relics = mapOf("fighter" to "sting"))).contains("sting"))
         assertTrue(problem(wolves.copy(relics = mapOf("fighter" to "barrow_blade"))).contains("Mira can't use the Barrow-blade"))
+        assertTrue(problem(wolves.copy(addIns = mapOf("keeper" to "smoked_bacon"))).contains("no meal"))
+        assertTrue(problem(wolves.copy(food = mapOf("keeper" to Meal("mushroom_supper")), addIns = mapOf("keeper" to "sugar"))).contains("sugar"))
         assertTrue(problem(wolves.copy(relics = mapOf("captain" to "barrow_blade"), missing = setOf("captain"))).contains("captain"))
         assertTrue(problem(wolves.copy(potency = -1f)).contains("potency"))
         assertTrue(problem(wolves.copy(changes = EnemyChanges(resolve = 0))).contains("health"))

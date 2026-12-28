@@ -2,6 +2,10 @@
 
 28 December 2026. **A draft of ideas for Wes.** Nothing here is decided unless it's marked **[Wes]**. **[In the game]** means it's already built. Everything else is a suggestion to keep, change or cross out. The rules for fights are in `base-rules.md`.
 
+**Most of this can be played** in a separate app, HearthCraft Home, on the branch `whole-game`. It has its own save, and the real game hasn't changed. Three things in it are Wes's answers to this page: the stone oven cooks up to four things at once with both hearths, the proper kitchen stays, and any plant can go in any bed.
+
+**Not in that app:** the still-room, drinks and the Barrow-downs, garden sections, and the sickroom. Smoked bacon gives a little more health there, because Bree-land has no long trips yet. The numbers are first guesses.
+
 ## The game in one breath
 
 > You go out and find good food, grow more of it, and cook it for four people you care about. They go and do something hard. They come home, and home gets better.
@@ -35,12 +39,11 @@ Then it goes round again, with more to work with.
 
 **[In the game]** Beds, clippings, and faster growing when you plant something different from last time.
 
-**New: the garden grows in sections.** Each is a separate thing to build, and each looks different.
+**New: things that grow by themselves.** The orchard and the mushroom cellar are built, and look different. The beds stay as they are: any plant can go in any bed **[Wes]**.
 
 | Section | Grows | What's different |
 |---|---|---|
-| **Herb patch** | Sage, thyme, rosemary, caraway | Where you start |
-| **Field** | Taters, barley, leeks | Bigger harvests |
+| **Garden beds** | Anything you have a clipping of | Where you start |
 | **Orchard** | Apples | Slow to begin, then ripe again without planting |
 | **Mushroom cellar** | Mushrooms | Dark and damp, under the house |
 
@@ -134,7 +137,8 @@ The company has been lodging at the Pony. Early on, they get an old house on the
 | **Second hearth [In the game]** | Cook two pots at once | Gold |
 | **Spice shelf** | Put add-ins in meals | The pedlar's box |
 | **Smokehouse** | Make your own smoked bacon, so one add-in never runs out | The farmer |
-| **Stone oven** | Bake two dishes from one lot of ingredients. Replaces the proper kitchen | The dwarf |
+| **Stone oven** | Two more places to cook. With both hearths, that's four things at once **[Wes]** | The dwarf |
+| **Proper kitchen [In the game]** | Every batch turns out better. It stays **[Wes]** | Gold |
 | **Still-room** | Make drinks against cold, and later against dread | The first time something cold beats you |
 
 ### The house
@@ -150,7 +154,7 @@ The company has been lodging at the Pony. Early on, they get an old house on the
 
 | Build | What it lets you do | Opens with |
 |---|---|---|
-| **Garden sections** | Grow new kinds of food | Clippings and gold |
+| **Orchard and mushroom cellar** | Apples and mushrooms that grow back by themselves | The hobbit from Staddle, and your first win |
 | **Cellar [In the game, as barrels]** | Brew ale | Your second hearth |
 | **Pipe-weed beds [In the game]** | Grow and age your own leaf | Finding the leaf |
 | **Stable** | Keep the pony. Each trip out brings home a bit more | The pedlar |
@@ -193,7 +197,7 @@ You're mostly happy with these, so the shape stays. The rules are in `base-rules
 - **It's a lot.** The heart of it is add-ins, the Pony's slate, a few errands and four or five things to build. The rest could be left out and it would still be the same game.
 - **Add-ins might have one right answer.** If Dark honey is always best on Borin, it's only a chore. They need testing in the simulator before any of these effects are real.
 - **The smokehouse and bacon** only matter on long trips, and Bree-land has one.
-- **The stone oven** might be too generous.
+- **Add-ins are strong.** With one plain food plan, everyone's favorite took the three Bree fights from 28, 40 and 22 wins in a hundred to 53, 58 and 50.
 
 ## 10. Where this changes something you said before
 

@@ -45,7 +45,7 @@ class PantryViewModel @Inject constructor(
     fun dishName(id: String): String = gameData.recipes.find { it.id == id }?.name ?: id
 
     fun serveGuest(food: PreparedFoodDetail) {
-        viewModelScope.launch { guests.serveGuest(inn, Serving(food.recipeId, food.grade)) }
+        viewModelScope.launch { guests.serveGuest(inn, gameData.errands, Serving(food.recipeId, food.grade)) }
     }
 
     fun serve(food: PreparedFoodDetail, count: Int) {

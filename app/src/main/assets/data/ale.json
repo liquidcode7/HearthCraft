@@ -4,6 +4,8 @@
   "barrelPrices": [60, 120],
   "prize": 50,
   "roundsInACask": 5,
+  "orderDays": 3,
+  "orderPercent": 50,
   "roundXpPercent": 10,
   "ages": [
     { "grade": "FINE", "hours": 24, "gold": 20, "winChance": 25 },

@@ -38,9 +38,10 @@ def read(name):
 
 
 LEAF, ALE = read("pipeweed"), read("ale")
-LAND, GARDEN, COOKING, PONY, CAMP = read("land"), read("garden"), read("cooking"), read("inns")[0], read("camp")
+LAND, GARDEN, COOKING, PONY = read("land"), read("garden"), read("cooking"), read("inns")[0]
+PRICES = {build["id"]: build["price"] for build in read("house")["builds"]}
 GROWS = {i["id"] for i in read("ingredients") if i.get("cultivatable")}
-PLACES = {p["id"]: p for p in LAND["places"]}
+PLACES = {p["id"]: p for p in LAND["places"] if not p.get("opensWith")}   # the ones exploring finds
 FIGHTS = {e["id"]: e for e in read("encounters") if not e.get("parked")}
 DISHES = {r["id"]: {i["id"]: i["qty"] for i in r["ingredients"]} for r in read("recipes") if r["class"] == "food"}
 STARTER = {i["id"]: i["qty"] for i in read("starter_inventory")["greycloaks"]}
@@ -265,8 +266,8 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
             else:
                 fit_at = now + WOUND_MINUTES
 
-        if len(fires) == 1 and gold >= CAMP["secondFire"]:
-            gold -= CAMP["secondFire"]
+        if len(fires) == 1 and gold >= PRICES["second_hearth"]:
+            gold -= PRICES["second_hearth"]
             fires.append(None)
         if has_won and barrels <= len(ALE["barrelPrices"]) and gold >= ALE["barrelPrices"][barrels - 1]:
             gold, barrels = gold - ALE["barrelPrices"][barrels - 1], barrels + 1
@@ -276,8 +277,8 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
             gold -= GARDEN["bedPrices"][len(beds) - 1]
             beds.append(None)
             last_crop.append(None)
-        if len(beds) > len(GARDEN["bedPrices"]) and not kitchen and gold >= CAMP["kitchen"]:
-            gold, kitchen, reached["kitchen"] = gold - CAMP["kitchen"], True, now
+        if len(beds) > len(GARDEN["bedPrices"]) and not kitchen and gold >= PRICES["proper_kitchen"]:
+            gold, kitchen, reached["kitchen"] = gold - PRICES["proper_kitchen"], True, now
 
         for i, bed in enumerate(beds):
             if bed is None and clippings:

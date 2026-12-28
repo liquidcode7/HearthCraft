@@ -22,11 +22,11 @@ class InspirationInfoTest {
     }
 
     @Test
-    fun `everyone has one, and the Keeper has two`() {
+    fun `everyone has one`() {
         fun names(role: String, build: String = "ranged") = inspirationsOf(all, role, build).map { it.name }
         assertEquals(listOf("Red Dawn"), names("Captain"))
         assertEquals(1, names("warden").size)
-        assertEquals(2, names("keeper").size)
+        assertEquals(1, names("keeper").size)
         assertEquals(listOf("Black Arrow"), names("fighter"))
         assertEquals(listOf("Bullroarer's Five-Iron"), names("fighter", "melee"))
     }

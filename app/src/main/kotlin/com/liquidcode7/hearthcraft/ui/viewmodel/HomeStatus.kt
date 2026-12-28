@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.OLD_HOUSE
+import com.liquidcode7.hearthcraft.data.model.Household
+import com.liquidcode7.hearthcraft.data.model.House
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.Ale
 import com.liquidcode7.hearthcraft.data.model.AleStep
@@ -15,10 +18,13 @@ import com.liquidcode7.hearthcraft.ui.screen.Section
 // What Home's buttons say, and where the dots go.
 // A dot means there's something to do there right now. One that's always lit would soon be ignored.
 
+private const val NOBODY_WAITING = "Nobody waiting"
+
 /** What's going on somewhere, in a few words. */
 data class Notice(val words: String = "", val needsYou: Boolean = false)
 
 data class HomeStatus(
+    val house: Notice = Notice(),
     val pony: Notice = Notice(),
     val garden: Notice = Notice(),
     val pantry: Notice = Notice(),
@@ -60,7 +66,7 @@ fun bothHearths(running: List<Running>, doneDishes: List<String>): List<HearthOn
 
 /** [wants] is the dish the guest is hungry for, or null when nobody's in. */
 fun ponyNotice(wants: String?, plates: List<PreparedFoodDetail>): Notice =
-    if (wants == null) Notice("Nobody waiting")
+    if (wants == null) Notice(NOBODY_WAITING)
     else Notice("Guest waiting", needsYou = plates.any { it.recipeId == wants && it.quantity > 0 })
 
 fun gardenNotice(beds: List<GardenBed>, now: Long): Notice {
@@ -93,6 +99,22 @@ fun withAle(pony: Notice, state: PlayerState?, ale: Ale, now: Long): Notice {
         state.aleStep >= AleStep.ENTERED && state.aleCasks.any { ale.nextAge(it, now) == null } -> Notice("The ale is ready", needsYou = true)
         else -> pony
     }
+}
+
+/** A supper that's over is worth a dot. Open errands get a mention when nobody's waiting. */
+fun withErrands(pony: Notice, home: Household, now: Long): Notice = when {
+    pony.needsYou -> pony
+    home.supper != null && home.supper.readyAt <= now -> Notice("Supper is over", needsYou = true)
+    home.asked.isNotEmpty() && pony.words == NOBODY_WAITING -> Notice(if (home.asked.size == 1) "1 errand" else "${home.asked.size} errands")
+    else -> pony
+}
+
+/** Something ready to bring in is worth a dot, and so is having the gold for the house itself. */
+fun houseNotice(home: Household, house: House, gold: Int, now: Long): Notice {
+    if (OLD_HOUSE !in home.built) return Notice("Standing empty", needsYou = gold >= house.builds.first { it.id == OLD_HOUSE }.price)
+    val ready = house.builds.filter { build -> home.readyAt[build.id]?.let { it <= now } == true }
+    if (ready.isNotEmpty()) return Notice("${ready.first().name}: ready", needsYou = true)
+    return Notice("${home.built.size} of ${house.builds.size} built")
 }
 
 fun pantryNotice(plates: List<PreparedFoodDetail>): Notice = when (val meals = plates.sumOf { it.quantity }) {

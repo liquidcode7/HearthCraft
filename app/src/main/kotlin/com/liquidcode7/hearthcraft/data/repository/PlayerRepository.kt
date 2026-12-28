@@ -3,12 +3,17 @@ package com.liquidcode7.hearthcraft.data.repository
 import com.liquidcode7.hearthcraft.worker.SERVINGS_BEFORE
 import com.liquidcode7.hearthcraft.data.model.AleStep
 import com.liquidcode7.hearthcraft.data.model.aleStep
+import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.HungryGuest
+import com.liquidcode7.hearthcraft.data.model.PROPER_KITCHEN
+import com.liquidcode7.hearthcraft.data.model.SECOND_HEARTH
+import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.Travels
 import com.liquidcode7.hearthcraft.data.model.asText
 import com.liquidcode7.hearthcraft.data.model.countsFrom
 import com.liquidcode7.hearthcraft.data.model.cuttings
 import com.liquidcode7.hearthcraft.data.model.plusOne
+import com.liquidcode7.hearthcraft.data.model.saved
 import com.liquidcode7.hearthcraft.data.model.relics
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.db.dao.PlayerStateDao
@@ -50,7 +55,8 @@ class PlayerRepository @Inject constructor(
     suspend fun remember(travels: Travels, sights: Int) {
         val state = dao.get() ?: return
         dao.upsert(state.copy(
-            explored = travels.explored.asText(),
+            // Added to what's saved, in case a win opened a place while they were out.
+            explored = (countsFrom(state.explored) + travels.explored).asText(),
             cuttingIds = travels.clippings.joinToString(","),
             newStrength = state.newStrength + sights
         ))
@@ -61,9 +67,25 @@ class PlayerRepository @Inject constructor(
         if (state.newStrength > 0) dao.upsert(state.copy(newStrength = state.newStrength - 1))
     }
 
-    /** Pays for something the camp doesn't have yet. Does nothing if it's already there or there isn't the gold. */
-    suspend fun buildSecondFire(price: Int): Boolean = build(price, { it.hasSecondFire }) { it.copy(hasSecondFire = true) }
-    suspend fun buildKitchen(price: Int): Boolean = build(price, { it.hasKitchen }) { it.copy(hasKitchen = true) }
+    suspend fun changeHome(change: (Household) -> Household) {
+        val state = dao.get() ?: return
+        dao.upsert(state.copy(household = change(state.home).saved()))
+    }
+
+    /** Puts [placeIds] on the map. */
+    suspend fun openPlaces(placeIds: List<String>) {
+        val state = dao.get() ?: return
+        dao.upsert(state.copy(explored = (countsFrom(state.explored) + placeIds.associateWith { 1 }).asText()))
+    }
+
+    /** Pays for something the house doesn't have yet. Does nothing if it's already there or there isn't the gold. */
+    suspend fun buildAtHome(id: String, price: Int): Boolean = build(price, { id in it.home.built }) {
+        it.copy(
+            household = it.home.copy(built = it.home.built + id).saved(),
+            hasSecondFire = it.hasSecondFire || id == SECOND_HEARTH,
+            hasKitchen = it.hasKitchen || id == PROPER_KITCHEN
+        )
+    }
 
     suspend fun buyBarrel(price: Int): Boolean = build(price, { it.aleStep != AleStep.SELLS_ALE }) { it.copy(barrels = it.barrels + 1) }
 

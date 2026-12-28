@@ -5,7 +5,9 @@ import android.content.Context
 import com.liquidcode7.hearthcraft.data.model.Band
 import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.Ale
-import com.liquidcode7.hearthcraft.data.model.Camp
+import com.liquidcode7.hearthcraft.data.model.AddIn
+import com.liquidcode7.hearthcraft.data.model.Errand
+import com.liquidcode7.hearthcraft.data.model.House
 import com.liquidcode7.hearthcraft.data.model.PipeWeed
 import com.liquidcode7.hearthcraft.data.model.Cooking
 import com.liquidcode7.hearthcraft.data.model.Encounter
@@ -45,7 +47,9 @@ class GameDataRepository @Inject constructor(
     val fightGuide: List<GuideEntry> by lazy { load("fight_guide.json") }
     val changelog: List<PatchNotes> by lazy { load("changelog.json") }
     val relics: List<Relic> by lazy { load("relics.json") }
-    val camp: Camp by lazy { json.decodeFromString(readData("camp.json")) }
+    val house: House by lazy { json.decodeFromString(readData("house.json")) }
+    val errands: List<Errand> by lazy { load("errands.json") }
+    val addIns: List<AddIn> by lazy { load("addins.json") }
     val cooking: Cooking by lazy { json.decodeFromString(readData("cooking.json")) }
     val garden: Garden by lazy { json.decodeFromString(readData("garden.json")) }
     val pipeWeed: PipeWeed by lazy { json.decodeFromString(readData("pipeweed.json")) }

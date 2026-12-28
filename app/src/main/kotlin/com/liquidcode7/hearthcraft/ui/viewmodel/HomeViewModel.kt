@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.cookingPlaceName
+import com.liquidcode7.hearthcraft.data.model.home
+import com.liquidcode7.hearthcraft.data.model.Household
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.liquidcode7.hearthcraft.data.repository.SaveSlots
@@ -71,6 +74,8 @@ class HomeViewModel @Inject constructor(
         saveSlots.clear(save)
         _saves.value = saveSlots.all()
     }
+    fun stockUp() { viewModelScope.launch { testMode.stockUp() } }
+    fun train() { viewModelScope.launch { testMode.train() } }
     fun finishWaiting() { viewModelScope.launch { testMode.finishWaiting() } }
 
     private val bandId: Flow<String> = player.observe().map { it?.chosenBandId.orEmpty() }.distinctUntilChanged()
@@ -83,12 +88,10 @@ class HomeViewModel @Inject constructor(
 
     /** Everything with a timer but the day out, the most important first. */
     val running: StateFlow<List<Running>> = combine(
-        fight, sessions.observeCookingSlot(0), sessions.observeCookingSlot(1), sessions.observeHohCookingSession()
-    ) { fight, fire1, fire2, remedy ->
-        inOrder(listOfNotNull(
+        fight, sessions.observeCooking(), sessions.observeHohCookingSession()
+    ) { fight, cooking, remedy ->
+        inOrder(cooking.map(::onHearth) + listOfNotNull(
             fight?.let { Running("Fighting", fightName(it.encounterId), it.startedAtMs, it.durationMs, Place.MISSIONS) },
-            fire1?.let { onHearth(0, it) },
-            fire2?.let { onHearth(1, it) },
             remedy?.let { Running("Healing", dishName(it.recipeId), it.startedAtMs, it.durationMs, Place.HEALING) }
         ))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -105,8 +108,9 @@ class HomeViewModel @Inject constructor(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    private fun onHearth(hearth: Int, batch: CookingSession) =
-        Running("Hearth ${hearth + 1}", dishName(batch.recipeId), batch.startedAtMs, batch.durationMs, Place.COOK, hearth)
+    // Only the hearths have their own rings on Home. What's in the oven goes underneath.
+    private fun onHearth(batch: CookingSession) =
+        Running(cookingPlaceName(batch.id), dishName(batch.recipeId), batch.startedAtMs, batch.durationMs, Place.COOK, batch.id.takeIf { it <= 1 })
     private fun dishName(id: String): String = gameData.recipes.find { it.id == id }?.name ?: id
     private fun fightName(id: String): String = gameData.encounters.find { it.id == id }?.name ?: id
 
@@ -141,9 +145,18 @@ class HomeViewModel @Inject constructor(
         )
     }
 
-    val status: StateFlow<HomeStatus> = combine(places, sessions.observeGathering(), fight, report, withAle) { places, outing, fight, report, withAle ->
+    /** What the house and the people at the Pony say on Home's buttons. */
+    private val household: Flow<Pair<Notice, (Notice) -> Notice>> = combine(player.observe(), ticking(1000)) { state, now ->
+        val home = state?.home ?: Household()
+        houseNotice(home, gameData.house, state?.money ?: 0, now) to { pony: Notice -> withErrands(pony, home, now) }
+    }
+
+    private val outAndBack = combine(sessions.observeGathering(), fight, report, ::Triple)
+
+    val status: StateFlow<HomeStatus> = combine(places, outAndBack, withAle, household) { places, (outing, fight, report), withAle, (house, withErrands) ->
         places.copy(
-            pony = withAle(places.pony),
+            house = house,
+            pony = withErrands(withAle(places.pony)),
             isHaulWaiting = outing?.pendingResultJson != null,
             // The report is saved when they set out, so it only counts once the fight is over.
             isReportWaiting = report != null && fight == null

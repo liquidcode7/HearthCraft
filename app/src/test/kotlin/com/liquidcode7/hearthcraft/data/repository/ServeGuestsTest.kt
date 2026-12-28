@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.data.repository
 
 import com.liquidcode7.hearthcraft.FakePlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.PlayerState
+import com.liquidcode7.hearthcraft.data.model.Errand
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Inn
 import com.liquidcode7.hearthcraft.data.model.Recipe
@@ -20,6 +21,9 @@ class ServeGuestsTest {
     private val store = InMemoryStore()
     private val dao = FakePlayerStateDao().apply { state = PlayerState() }
     private val guests = InnRepository(store.inventory, PlayerRepository(dao), store.transactions)
+    private val errands: List<Errand> = Json.decodeFromString(
+        javaClass.classLoader!!.getResourceAsStream("data/errands.json")!!.bufferedReader().readText()
+    )
     private val pony: Inn = Json.decodeFromString<List<Inn>>(
         javaClass.classLoader!!.getResourceAsStream("data/inns.json")!!.bufferedReader().readText()
     ).single()
@@ -66,8 +70,8 @@ class ServeGuestsTest {
     fun `the hungry guest pays extra once, then leaves`() = runBlocking {
         waitingFor(STEW)
         repeat(2) { store.inventory.addPreparedFood(STEW, FINE) }
-        assertTrue(guests.serveGuest(pony, Serving(STEW, FINE)))
-        assertFalse(guests.serveGuest(pony, Serving(STEW, FINE)))
+        assertTrue(guests.serveGuest(pony, errands, Serving(STEW, FINE)))
+        assertFalse(guests.serveGuest(pony, errands, Serving(STEW, FINE)))
         assertEquals(1, store.inventory.preparedFoodQty(STEW))
         assertEquals(pony.gold[FINE] * pony.guestGoldTimes, dao.state!!.money)
     }
@@ -76,7 +80,7 @@ class ServeGuestsTest {
     fun `the guest turns down anything they didn't ask for`() = runBlocking {
         waitingFor("pie")
         store.inventory.addPreparedFood(STEW, FINE)
-        assertFalse(guests.serveGuest(pony, Serving(STEW, FINE)))
+        assertFalse(guests.serveGuest(pony, errands, Serving(STEW, FINE)))
         assertEquals(1, store.inventory.preparedFoodQty(STEW))
         assertEquals("A dwarf", dao.state!!.guestName)
     }

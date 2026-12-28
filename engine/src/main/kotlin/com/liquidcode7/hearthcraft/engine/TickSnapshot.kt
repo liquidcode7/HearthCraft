@@ -20,7 +20,6 @@ data class TickSnapshot(
     val keeperHealing: Boolean = false,               // true if the Keeper's last-resolved action this tick was healing, not DPS
     val darkHour: Boolean = false,                    // true for a moment as each Dark Hour comes
     val inspired: Set<String> = emptySet(),           // ids of the inspirations under way
-    val critical: Float = 0f,                         // how hard this tick's lightning struck, if it was a critical
     val rescuesLeft: Int? = null,             // how many more times the Keeper can get someone up. Null in fights recorded before this
     val shieldsLeft: Int? = null              // and how many more hits the Warden can take for him
 )

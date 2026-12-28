@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.viewmodel.PonyViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.AleViewModel
 import androidx.compose.foundation.BorderStroke
@@ -29,7 +30,9 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 
 /** The hungry guest, then the common room, which buys anything. */
 @Composable
-fun PonyTab(viewModel: PantryViewModel, onOpenKitchen: () -> Unit, aleViewModel: AleViewModel = hiltViewModel()) {
+fun PonyTab(viewModel: PantryViewModel, onOpenKitchen: () -> Unit, aleViewModel: AleViewModel = hiltViewModel(), ponyViewModel: PonyViewModel = hiltViewModel()) {
+    val pony by ponyViewModel.detail.collectAsState()
+    val finished by ponyViewModel.finished.collectAsState()
     val ale by aleViewModel.detail.collectAsState()
     val plates by viewModel.preparedFood.collectAsState()
     val forSale by viewModel.forSale.collectAsState()
@@ -38,24 +41,34 @@ fun PonyTab(viewModel: PantryViewModel, onOpenKitchen: () -> Unit, aleViewModel:
     val inn = viewModel.inn
     verdict?.let { VerdictDialog(it, prize = aleViewModel.rules.prize, roundsLeft = aleViewModel.rules.roundsInACask, onDismiss = aleViewModel::verdictSeen) }
 
+    finished?.let { ErrandDoneDialog(it, onDismiss = ponyViewModel::finishedSeen) }
+
+    val slate = pony?.slate
     ScrollingColumn {
         GuestTile(
-            inn, guest,
+            inn, guest, visits = pony?.visits?.get(guest?.name) ?: 0,
             dishName = guest?.let { viewModel.dishName(it.dishId) }.orEmpty(),
             plates = plates.filter { it.recipeId == guest?.dishId },
             onServe = viewModel::serveGuest
         )
+        pony?.errands.orEmpty().forEach { errand -> ErrandTile(errand, onGive = { ponyViewModel.give(errand.errand, it) }, onFinish = { ponyViewModel.finish(errand.errand) }) }
+        slate?.let { SlateTile(it, onCollect = ponyViewModel::collectSupper) }
+        NewsTile(pony?.news.orEmpty())
         ale?.let { PonyAleTile(it, aleViewModel, onOpenKitchen) }
         Text(inn.note, style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(top = 8.dp))
         if (plates.isEmpty()) Text("Nothing cooked yet.", style = MaterialTheme.typography.bodyMedium)
         else if (forSale.isEmpty()) Text("The company is taking every meal you have.", style = MaterialTheme.typography.bodyMedium)
-        forSale.forEach { food -> PlateForSale(inn, food, onServe = { viewModel.serve(food, it) }) }
+        forSale.forEach { food -> PlateForSale(inn, food, onServe = { viewModel.serve(food, it) }) {
+            if (slate != null && slate.on == null) Button(onClick = { ponyViewModel.startSupper(food) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                Text("Tonight's supper: ${ponyViewModel.servingsFor(food)} for ${ponyViewModel.supperGold(food, slate.lastDish)} gold")
+            }
+        } }
     }
 }
 
 /** Who's hungry, with a button for each quality of their dish you could give them. */
 @Composable
-private fun GuestTile(inn: Inn, guest: HungryGuest?, dishName: String, plates: List<PreparedFoodDetail>, onServe: (PreparedFoodDetail) -> Unit) {
+private fun GuestTile(inn: Inn, guest: HungryGuest?, visits: Int, dishName: String, plates: List<PreparedFoodDetail>, onServe: (PreparedFoodDetail) -> Unit) {
     Tile(isMarked = plates.isNotEmpty()) {
         if (guest == null) {
             Text("Nobody's waiting. Someone new will be in when you're back from a day out.", style = MaterialTheme.typography.bodyMedium)
@@ -63,6 +76,11 @@ private fun GuestTile(inn: Inn, guest: HungryGuest?, dishName: String, plates: L
         }
         Text("${guest.name} is hungry for $dishName.", style = MaterialTheme.typography.titleSmall)
         Text("Pays ${inn.guestGoldTimes} times the usual gold. No hurry.", style = MaterialTheme.typography.bodySmall, color = Sage)
+        val left = inn.visitsToTrust - visits
+        if (left > 0) Text(
+            if (left == 1) "Once they've eaten, they'll trust you enough to ask for something." else "They don't know you well yet. You've fed them $visits of ${inn.visitsToTrust} times.",
+            style = MaterialTheme.typography.bodySmall, color = Brass
+        )
         plates.forEach { food ->
             Row(modifier = Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 GradeBadge(food.grade)
@@ -75,7 +93,7 @@ private fun GuestTile(inn: Inn, guest: HungryGuest?, dishName: String, plates: L
 }
 
 @Composable
-private fun PlateForSale(inn: Inn, food: PreparedFoodDetail, onServe: (count: Int) -> Unit) {
+private fun PlateForSale(inn: Inn, food: PreparedFoodDetail, onServe: (count: Int) -> Unit, slate: @Composable () -> Unit) {
     val gold = inn.gold[food.grade]
     Tile {
         PlateLine(food)
@@ -85,6 +103,7 @@ private fun PlateForSale(inn: Inn, food: PreparedFoodDetail, onServe: (count: In
                 ServeButton("Serve all ${food.quantity}", gold * food.quantity, Modifier.weight(1f)) { onServe(food.quantity) }
             }
         }
+        slate()
     }
 }
 

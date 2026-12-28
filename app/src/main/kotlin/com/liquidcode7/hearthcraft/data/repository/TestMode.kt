@@ -1,5 +1,11 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.xpToNextCombatLevel
+import com.liquidcode7.hearthcraft.data.model.levelForCombatXp
+import com.liquidcode7.hearthcraft.data.model.plus
+import com.liquidcode7.hearthcraft.data.model.Grade
+import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
+import com.liquidcode7.hearthcraft.data.model.COOKING_PLACES
 import com.liquidcode7.hearthcraft.data.model.aleCasks
 import com.liquidcode7.hearthcraft.data.model.saved
 import androidx.work.ExistingWorkPolicy
@@ -32,6 +38,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val TIMES_FASTER = 60             // an hour takes a minute
+private const val STOCK_GOLD = 200
+private const val STOCK_OF_EACH = 10
+private const val MEALS_OF_EACH = 4
+private const val ADD_INS_OF_EACH = 2
 private const val SHORTEST_MS = 1_000L
 private const val LONG_AGO_MS = 30 * 24 * HOUR_MS   // older than anything in the game ages for
 
@@ -43,6 +53,8 @@ class TestMode @Inject constructor(
     private val pipeWeed: PipeWeedDao,
     private val player: PlayerRepository,
     private val band: BandRepository,
+    private val inventory: InventoryRepository,
+    private val guests: InnRepository,
     private val sessions: SessionRepository,
     private val gameData: GameDataRepository,
     private val transactions: Transactions,
@@ -77,11 +89,32 @@ class TestMode @Inject constructor(
             pipeWeed.jars().forEach { pipeWeed.saveJar(it.aged(now)) }
             player.setCasks(player.get()?.aleCasks.orEmpty().map { it.copy(filledAt = minOf(it.filledAt, now - LONG_AGO_MS)) }.saved())
             player.canLookForYeast()
+            player.changeHome { home ->
+                home.copy(readyAt = home.readyAt.mapValues { minOf(it.value, now) }, supper = home.supper?.let { it.copy(readyAt = minOf(it.readyAt, now)) }, aleOrderFrom = 0)
+            }
             resting.forEach { band.healWound(it) }
+            guests.welcomeGuest(gameData.inns.first(), gameData.recipes)
         }
         hurryCooking(now, ::noTime)
         hurryDayOut(now, ::noTime)
         hurryFight(now, ::noTime)
+    }
+
+    /** Gold, and plenty of everything to cook with and send. */
+    suspend fun stockUp() = transactions.run {
+        player.addMoney(STOCK_GOLD)
+        gameData.recipes.filter { it.recipeClass == FOOD_CLASS }.forEach { dish ->
+            dish.ingredients.forEach { inventory.addIngredient(it.id, STOCK_OF_EACH) }
+            listOf(Grade.FINE, Grade.SUPERB).forEach { grade -> repeat(MEALS_OF_EACH) { inventory.addPreparedFood(dish.id, grade.ordinal) } }
+        }
+        player.changeHome { home -> home.copy(addIns = gameData.addIns.fold(home.addIns) { shelf, addIn -> shelf.plus(addIn.id, ADD_INS_OF_EACH) }) }
+    }
+
+    /** Takes everyone up one level. */
+    suspend fun train() = transactions.run {
+        val company = player.get()?.chosenBandId ?: return@run
+        val xp = band.observeMemberStates().first().maxOfOrNull { it.combatXp } ?: 0
+        band.grantCombatXp(company, xpToNextLevelFrom(xp))
     }
 
     private suspend fun speedUp(now: Long) {
@@ -109,7 +142,7 @@ class TestMode @Inject constructor(
 
     /** [newWait] turns the time that was left into the time that's left now. */
     private suspend fun hurryCooking(now: Long, newWait: (Long) -> Long) {
-        for (slot in 0..1) {
+        for (slot in 0 until COOKING_PLACES) {
             val batch = sessions.activeCookingSlot(slot) ?: continue
             val id = UUID.fromString(batch.workRequestId)
             val job = waiting(id)
@@ -159,6 +192,12 @@ internal fun startedAtFor(startedAt: Long, durationMs: Long, now: Long, newWait:
 
 internal fun timerMs(normalMs: Long, isFast: Boolean): Long =
     if (isFast) (normalMs / TIMES_FASTER).coerceIn(minOf(SHORTEST_MS, normalMs), normalMs) else normalMs
+
+/** What someone with [xp] still needs for their next level. */
+internal fun xpToNextLevelFrom(xp: Int): Int {
+    val level = levelForCombatXp(xp)
+    return (1..level).sumOf { xpToNextCombatLevel(it) } - xp
+}
 
 internal fun GardenBed.ripe(now: Long): GardenBed = if (ingredientId == null) this else copy(readyAt = minOf(readyAt, now))
 internal fun LeafBed.ripe(now: Long): LeafBed = if (leafId == null) this else copy(readyAt = minOf(readyAt, now))

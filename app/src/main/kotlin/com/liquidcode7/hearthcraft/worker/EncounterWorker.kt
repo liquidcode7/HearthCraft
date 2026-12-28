@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.worker
 
+import com.liquidcode7.hearthcraft.data.repository.ErrandRepository
 import java.util.UUID
 import com.liquidcode7.hearthcraft.data.repository.TestMode
 import com.liquidcode7.hearthcraft.engine.Outcome
@@ -47,6 +48,7 @@ class EncounterWorker @AssistedInject constructor(
     private val sessions: SessionRepository,
     private val band: BandRepository,
     private val combatRepo: CombatRepository,
+    private val errands: ErrandRepository,
     private val gameData: GameDataRepository,
     private val testMode: TestMode
 ) : CoroutineWorker(context, params) {
@@ -107,6 +109,7 @@ class EncounterWorker @AssistedInject constructor(
                 val money = (encounter.rewardMoneyMin..encounter.rewardMoneyMax).random() * multiplier
                 player.addMoney(money)
                 bringHomeFind(bandId)
+                errands.won(encounter.id, gameData.errands, gameData.land, gameData.inns.first().visitsToTrust)
                 val grimoires = encounter.grimoireDrops
                 if (grimoires.isNotEmpty()) {
                     player.discoverGrimoires(grimoires)
@@ -247,7 +250,7 @@ class EncounterWorker @AssistedInject constructor(
     }
 }
 
-private const val WIN_XP              = 30          // keeps the Wolf-Master a few days off, now that there's more food to fight on
+internal const val WIN_XP             = 30          // keeps the Wolf-Master a few days off, now that there's more food to fight on
 private const val WOUND_REST_MS       = 600_000L    // 10 minutes
 private const val LOST_REST_MS        = 1_800_000L  // 30 minutes
 // Deliberately harsh. Until the player has a remedy, it's the only price for someone falling this often.

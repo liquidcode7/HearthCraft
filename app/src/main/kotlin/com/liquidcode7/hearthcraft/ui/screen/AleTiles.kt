@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.orderGold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -57,8 +58,13 @@ internal fun PonyAleTile(detail: AleDetail, viewModel: AleViewModel, onOpenKitch
         }
         AleStep.SELLS_ALE -> Tile {
             Title("The Pony sells your ale")
+            val now = rememberNow()
+            val isWanted = now >= detail.orderFrom
+            Note(if (isWanted) "It's waiting for a cask, and pays half as much again for this one." else "It wants its next cask in ${clock(detail.orderFrom - now)}.")
             Casks(detail, onOpenKitchen) { cask, gold ->
-                Button(onClick = { viewModel.sell(cask) }, modifier = BUTTON) { Text("Sell the cask: $gold gold") }
+                val age = detail.ale.ageOf(cask, now)
+                if (isWanted && age != null) Button(onClick = { viewModel.fillOrder(cask) }, modifier = BUTTON) { Text("Fill the order: ${detail.ale.orderGold(age)} gold") }
+                else Button(onClick = { viewModel.sell(cask) }, modifier = BUTTON) { Text("Sell the cask: $gold gold") }
                 OutlinedButton(onClick = { viewModel.keep(cask) }, modifier = BUTTON) { Text("Keep it: ${detail.ale.roundsInACask} rounds for the company") }
             }
         }

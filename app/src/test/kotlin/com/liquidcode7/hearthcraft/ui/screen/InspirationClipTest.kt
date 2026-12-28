@@ -70,12 +70,6 @@ class InspirationClipTest {
         assertEquals(listOf(0, 1, 59, 59), listOf(0L, 50L, 2_950L, 60_000L).map { Clip.DAWN.frameAt(it) })
 
     @Test
-    fun `lightning keeps striking`() {
-        assertEquals(59, Clip.LIGHTNING.frameAt(2_950))
-        assertEquals(26, Clip.LIGHTNING.frameAt(3_000))
-    }
-
-    @Test
     fun `the fight waits for a killing arrow to be seen`() {
         val killed = fight(6, Inspiration.BLACK_ARROW to 5..5)
         val watched = withLastLook(killed)

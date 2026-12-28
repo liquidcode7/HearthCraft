@@ -1,0 +1,56 @@
+package com.liquidcode7.hearthcraft.data.model
+
+import com.liquidcode7.hearthcraft.data.db.PlayerState
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+/** Counts as done once every way out of Bree has been explored to its end. The rest are the ids of builds, errands and fights. */
+const val EXPLORED_ALL = "explored_all"
+
+/** Everything the company has built, who they've helped, and what's going on at home. Saved as one piece of text. */
+@Serializable
+data class Household(
+    val built: Set<String> = emptySet(),
+    val helped: Set<String> = emptySet(),                   // errands that are finished
+    val asked: List<String> = emptyList(),                  // errands that are open, oldest first
+    val given: Map<String, List<String>> = emptyMap(),      // the dishes handed over so far, for each open errand
+    val visits: Map<String, Int> = emptyMap(),              // how many times each guest has been fed
+    val wins: Map<String, Int> = emptyMap(),
+    val addIns: Map<String, Int> = emptyMap(),              // what's on the spice shelf
+    val packed: Map<String, String> = emptyMap(),           // the add-in picked for each person's next meal
+    val favorites: Set<String> = emptySet(),                // the people whose favorite has been found
+    val justFound: Set<String> = emptySet(),                // the ones found in the last fight
+    val readyAt: Map<String, Long> = emptyMap(),            // when the smokehouse, orchard and cellar are done
+    val supper: Supper? = null,
+    val lastSupper: String = "",                            // the last dish on the slate
+    val aleOrderFrom: Long = 0,                             // when the Pony wants its next cask
+    val tableSharedFor: Long = 0                            // the win they last sat down after, by when it was fought
+) {
+    val done: Set<String> get() = built + helped + wins.keys
+}
+
+/** Tonight's supper. The [gold] is settled when it goes on the slate. */
+@Serializable
+data class Supper(val dishId: String, val servings: Int, val gold: Int, val readyAt: Long)
+
+private val json = Json { ignoreUnknownKeys = true }
+
+/** A second hearth or a kitchen bought before there was a house counts as built. */
+val PlayerState.home: Household get() {
+    val saved: Household = if (household.isEmpty()) Household() else json.decodeFromString(household)
+    val before = setOfNotNull(SECOND_HEARTH.takeIf { hasSecondFire }, PROPER_KITCHEN.takeIf { hasKitchen })
+    return saved.copy(built = saved.built + before)
+}
+
+fun Household.saved(): String = json.encodeToString(this)
+
+/** Everything that can open something else. */
+fun doneSoFar(state: PlayerState, land: Land): Set<String> {
+    val explored = countsFrom(state.explored)
+    val hasSeenItAll = land.directions.none { hasMore(it, explored) }
+    return state.home.done + setOfNotNull(EXPLORED_ALL.takeIf { hasSeenItAll })
+}
+
+fun Map<String, Int>.plus(id: String, count: Int): Map<String, Int> =
+    (this + (id to (this[id] ?: 0) + count)).filterValues { it > 0 }

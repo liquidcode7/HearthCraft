@@ -20,6 +20,7 @@ enum class Section(val route: String, val label: String, val icon: ImageVector) 
 /** Everywhere the player can go: a section, and the tab inside it. The order here is the order of the tabs. */
 enum class Place(val section: Section, val label: String) {
     MAP(Section.MAP, "Map"),
+    HOUSE(Section.HOME, "The house"),
     GARDEN(Section.MAP, "Garden"),
     COOK(Section.KITCHEN, "Cook"),
     PANTRY(Section.KITCHEN, "Pantry"),

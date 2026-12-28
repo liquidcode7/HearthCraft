@@ -52,6 +52,7 @@ internal fun ReportView(
     aleRounds: Int,             // how many rounds they could share
     roundXp: Int,               // what one adds for each of them
     onShareRound: () -> Unit,
+    table: LongTable?,      // null until there is one
     onWatchAgain: (() -> Unit)?,
     onDismiss: () -> Unit
 ) {
@@ -84,6 +85,7 @@ internal fun ReportView(
             Rewards(report, ingredientName, grimoireName, relic, members)
             if (report.xpGranted > 0) XpGained(report.createdAtMs, report.xpGranted, members.filter { it.isAlive }, statsGained)
             Round(report, aleRounds, roundXp, onShareRound)
+            table?.let { SitDown(report, it) }
 
             val damage = numbersById(report.dpsJson)
             val healing = numbersById(report.healJson)
@@ -110,6 +112,17 @@ internal fun ReportView(
             if (onWatchAgain != null) OutlinedButton(onClick = onWatchAgain, modifier = Modifier.weight(1f)) { Text("Watch again") }
             Button(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("Done") }
         }
+    }
+}
+
+/** The long table after a win. [hasMeals] is whether there are enough that nobody is taking. */
+internal data class LongTable(val meals: Int, val xp: Int, val hasMeals: Boolean, val isDone: Boolean, val onShare: () -> Unit)
+
+@Composable
+private fun SitDown(report: CombatReport, table: LongTable) {
+    if (table.isDone) Text("They sat down together at the long table.", style = MaterialTheme.typography.bodyMedium, color = Sage)
+    else if (report.outcome == "VICTORY" && report.xpGranted > 0) OutlinedButton(onClick = table.onShare, enabled = table.hasMeals, modifier = Modifier.fillMaxWidth()) {
+        Text(if (table.hasMeals) "Sit down to ${table.meals} spare meals: +${table.xp} XP each" else "The long table needs ${table.meals} spare meals")
     }
 }
 

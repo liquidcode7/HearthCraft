@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import kotlinx.coroutines.flow.combine
+import com.liquidcode7.hearthcraft.data.model.COOKING_PLACES
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.db.EncounterSession
 import com.liquidcode7.hearthcraft.data.db.EncounterTicks
@@ -38,6 +40,9 @@ class SessionRepository @Inject constructor(
     suspend fun clearGathering() = gatheringDao.clear()
 
     fun observeCookingSlot(slot: Int): Flow<CookingSession?> = cookingDao.observeSlot(slot)
+    /** Everything that's cooking, by place. */
+    fun observeCooking(): Flow<List<CookingSession>> =
+        combine((0 until COOKING_PLACES).map(::observeCookingSlot)) { it.filterNotNull() }
     suspend fun activeCookingSlot(slot: Int): CookingSession? = cookingDao.getSlot(slot)
     suspend fun startCookingInSlot(session: CookingSession) = cookingDao.start(session)
     suspend fun clearCookingSlot(slot: Int) = cookingDao.clearSlot(slot)

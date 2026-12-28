@@ -1,5 +1,13 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.worker.WIN_XP
+import com.liquidcode7.hearthcraft.data.repository.tableXp
+import com.liquidcode7.hearthcraft.data.repository.HouseRepository
+import com.liquidcode7.hearthcraft.data.model.eaten
+import com.liquidcode7.hearthcraft.data.model.addInsFor
+import com.liquidcode7.hearthcraft.data.model.home
+import com.liquidcode7.hearthcraft.data.model.Household
+import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.roundXp
 import com.liquidcode7.hearthcraft.data.repository.AleRepository
 import com.liquidcode7.hearthcraft.data.repository.TestMode
@@ -95,7 +103,8 @@ class BandViewModel @Inject constructor(
     private val combatRepo: CombatRepository,
     private val transactions: Transactions,
     private val testMode: TestMode,
-    private val brewery: AleRepository
+    private val brewery: AleRepository,
+    private val houseWork: HouseRepository
 ) : ViewModel() {
 
     /** What the best preparation depends on. Changing the food doesn't, so it isn't worked out again for that. */
@@ -110,7 +119,7 @@ class BandViewModel @Inject constructor(
     )
 
     /** What helps them besides food. */
-    private data class Extras(val newStrength: Boolean, val moreFate: Float)
+    private data class Extras(val newStrength: Boolean, val moreFate: Float, val addIns: Map<String, AddIn>)
 
     private val playerState = player.observe()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -206,11 +215,16 @@ class BandViewModel @Inject constructor(
                 enemyCategory        = enc.enemyCategory,
                 chargeLine           = enc.chargeLine,
                 overrunLine          = enc.overrunLine,
-                isUnlocked           = enc.isOpenTo(bandLevel),
+                isUnlocked           = enc.isOpenTo(bandLevel) && !isHidden(enc.id, state),
+                isHidden             = isHidden(enc.id, state),
                 at                   = MapPoint(enc.x, enc.y)
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** Nobody knows the way there until an errand is done. */
+    private fun isHidden(fightId: String, state: PlayerState?): Boolean =
+        gameData.errands.any { it.opensFight == fightId && it.id !in state?.home?.helped.orEmpty() }
 
     /** What's on the Missions map. */
     val missionSpots: StateFlow<List<MissionSpot>> = encounters
@@ -315,6 +329,45 @@ class BandViewModel @Inject constructor(
         offered.find { it.jarId == jarId && it.pipefuls >= company.count { member -> member.isFit } }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    val home: StateFlow<Household> = playerState.map { it?.home ?: Household() }.distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Household())
+
+    val addIns: List<AddIn> = gameData.addIns
+
+    /** What really goes in each person's meal, by who's eating it. */
+    private val addInsNow: StateFlow<Map<String, AddIn>> = combine(home, memberFood, members) { home, food, company ->
+        home.addInsFor(company.filter { it.isFit && food[it.memberId] != null }.map { it.memberId }, gameData.addIns)
+    }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+
+    fun pickAddIn(memberId: String, addInId: String?) { viewModelScope.launch { houseWork.pickAddIn(memberId, addInId) } }
+
+    /** The plainest meals nobody is taking, enough for the long table. Null when there aren't enough. */
+    val tablePlates: StateFlow<List<Serving>?> = combine(pantry, memberFood) { stock, held ->
+        notHeld(stock, held).sortedBy { it.grade }.flatMap { food -> List(food.quantity) { Serving(food.recipeId, food.grade) } }
+            .take(gameData.house.tableMeals).takeIf { it.size == gameData.house.tableMeals }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val tableMeals: Int = gameData.house.tableMeals
+    val tableXp: Int = gameData.house.tableXp(WIN_XP)
+
+    fun shareTable() {
+        val bandId = activeBandId.value ?: return
+        val plates = tablePlates.value ?: return
+        viewModelScope.launch { houseWork.shareTable(gameData.house, bandId, plates, WIN_XP) { xp -> band.grantCombatXp(bandId, xp) } }
+    }
+
+    /** What the last fight showed or opened. */
+    fun newsFrom(report: CombatReport, home: Household): List<String> {
+        val favorites = home.justFound.mapNotNull { id ->
+            val name = members.value.find { it.memberId == id }?.name?.substringBefore(" ")
+            val loved = gameData.addIns.find { it.isLovedBy(id) }?.name
+            if (name == null || loved == null) null else "$loved is $name's favorite. It does more for $name than for anyone else."
+        }
+        val isFirstWin = report.outcome == Outcome.VICTORY.name && home.wins[report.encounterId] == 1
+        val places = if (isFirstWin) gameData.land.places.filter { it.opensWith == report.encounterId } else emptyList()
+        return favorites + places.map { "There's somewhere new to gather: ${it.name}." }
+    }
+
     fun passRound(jarId: Int?) { pickedJar.value = jarId }
 
     fun sendOnEncounter() {
@@ -324,6 +377,7 @@ class BandViewModel @Inject constructor(
         val going     = members.value.filter { it.isFit }.map { it.memberId }.toSet()
         val foodMap   = memberFood.value.filterKeys { it in going }
         val pipe      = pipe.value
+        val addIns    = addInsNow.value.filterKeys { foodMap[it] != null }
         viewModelScope.launch {
             if (sessions.activeEncounter(bandId) != null) return@launch
             // Pre-compute fight to find actual end time — band may die early.
@@ -333,7 +387,8 @@ class BandViewModel @Inject constructor(
                 memberFood     = foodMap,
                 going          = going,
                 enemyCategory  = enc.enemyCategory,
-                moreFate       = pipe.moreFate
+                moreFate       = pipe.moreFate,
+                addIns         = addIns
             )
             if (members.isEmpty()) return@launch
             val saved = player.get()
@@ -392,10 +447,13 @@ class BandViewModel @Inject constructor(
             val sent = transactions.run {
                 // Checked again here because a double tap can get this far twice.
                 if (sessions.activeEncounter(bandId) != null) return@run false
+                val shelf = player.get()?.home?.addIns.orEmpty()
+                if (addIns.values.groupingBy { it.id }.eachCount().any { (id, count) -> (shelf[id] ?: 0) < count }) return@run false
                 if (pipe != null && !pipeWeed.holds(pipe.jarId, going.size)) return@run false
                 if (!inventory.takeServings(plates)) return@run false
                 if (pipe != null) pipeWeed.smoke(pipe.jarId, going.size)
                 inventory.unpack(going)
+                player.changeHome { it.eaten(addIns) }
                 if (newStrength) player.spendStrength()
                 combatRepo.save(report)
                 sessions.saveTicks(ticks)
@@ -418,7 +476,7 @@ class BandViewModel @Inject constructor(
     }
 
     private val Pipe?.moreFate: Float get() = (this?.age?.fatePercent ?: 0) / 100f
-    private val extras: Flow<Extras> = combine(hasNewStrength, pipe) { newStrength, pipe -> Extras(newStrength, pipe.moreFate) }
+    private val extras: Flow<Extras> = combine(hasNewStrength, pipe, addInsNow) { newStrength, pipe, addIns -> Extras(newStrength, pipe.moreFate, addIns) }
 
     private val going: Flow<List<BandMemberWithState>> = members.map { list -> list.filter { it.isFit } }
 
@@ -431,7 +489,7 @@ class BandViewModel @Inject constructor(
             val stage = query.encounter?.stage ?: return@transformLatest
             val bandId = query.bandId ?: return@transformLatest
             val ids = query.going.map { it.memberId }.toSet()
-            emit(winChance(stage, band.memberInputsForBand(bandId, query.foodMap, ids, query.encounter.enemyCategory, query.extras.moreFate), newStrength = query.extras.newStrength))
+            emit(winChance(stage, band.memberInputsForBand(bandId, query.foodMap, ids, query.encounter.enemyCategory, query.extras.moreFate, query.extras.addIns), newStrength = query.extras.newStrength))
         }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)    // shared, so the color and the line under it don't each work it out

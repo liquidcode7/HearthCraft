@@ -13,6 +13,7 @@ import com.liquidcode7.hearthcraft.data.model.stopMinutes
 import com.liquidcode7.hearthcraft.data.model.tripsUntilQuicker
 import com.liquidcode7.hearthcraft.data.model.dayOut
 import com.liquidcode7.hearthcraft.data.model.hasMore
+import com.liquidcode7.hearthcraft.data.model.addInsFound
 import com.liquidcode7.hearthcraft.data.model.homecoming
 import com.liquidcode7.hearthcraft.data.model.knownPlaces
 import com.liquidcode7.hearthcraft.data.model.linesLearned
@@ -33,13 +34,34 @@ class LandTest {
 
     private val land: Land = json.decodeFromString(read("land"))
     private val ingredients: List<Ingredient> = json.decodeFromString(read("ingredients"))
+    private val explorable = land.places.filter { it.opensWith.isEmpty() }
+    private val everything = land.directions.associate { it.id to it.finds.size }
     private val chetwood = land.places.first { it.id == "chetwood" }
     private fun note(trips: Int) = FieldNote(chetwood.id, trips)
 
     @Test
-    fun `everything wild has exactly one place to find it`() {
+    fun `exploring finds everything wild, in exactly one place each`() {
         val wild = ingredients.filter { it.gatheringMode == "forage" }.map { it.id }
-        assertEquals(wild.sorted(), land.places.flatMap { it.ingredientIds }.sorted())
+        assertEquals(wild.sorted(), explorable.flatMap { it.ingredientIds }.sorted())
+    }
+
+    @Test
+    fun `places opened by a win or an errand only have things that grow elsewhere too`() {
+        val opened = land.places - explorable.toSet()
+        assertEquals(3, opened.size)
+        assertTrue(explorable.flatMap { it.ingredientIds }.containsAll(opened.flatMap { it.ingredientIds }))
+        for (place in opened) {
+            assertFalse(place in knownPlaces(land, everything))
+            assertTrue(place in knownPlaces(land, mapOf(place.id to 1)))
+        }
+    }
+
+    @Test
+    fun `add-ins turn up now and then, only at places that have one, and one a stop at most`() {
+        val stops = List(1000) { Stop("chetwood", "boar") } + List(1000) { Stop("old_camps") } + List(1000) { Stop("north") }
+        val found = addInsFound(land, stops, Random(1))
+        assertEquals(setOf("dark_honey"), found.toSet())
+        assertEquals(land.addInChance * 10f, found.size.toFloat(), 50f)
     }
 
     @Test
@@ -155,8 +177,7 @@ class LandTest {
 
     @Test
     fun `exploring every way finds every place`() {
-        val everything = land.directions.associate { it.id to it.finds.size }
-        assertEquals(land.places, knownPlaces(land, everything))
+        assertEquals(explorable, knownPlaces(land, everything))
         assertEquals(land.startingPlaces.toSet(), knownPlaces(land, emptyMap()).map { it.id }.toSet())
     }
 

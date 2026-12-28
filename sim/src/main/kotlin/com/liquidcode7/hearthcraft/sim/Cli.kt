@@ -9,7 +9,7 @@ private const val DEFAULT_GRID_FIGHTS = 200   // about 7 points either way, enou
 private const val DEFAULT_TOP = 15
 
 private val SETUP_OPTIONS = setOf(
-    "level", "food", "warmth", "relic", "potency", "pipe", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "charge", "charge-at", "seconds", "fights", "seed"
+    "level", "food", "warmth", "relic", "add-in", "potency", "pipe", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "charge", "charge-at", "seconds", "fights", "seed"
 )
 private val GRID_OPTIONS = SETUP_OPTIONS - "food" + setOf("grade", "top")
 
@@ -28,6 +28,8 @@ val HELP = """
                            --warmth keeper=fine,captain=pristine
       --relic warden=barrow_blade,fighter=barrow_bow,keeper=barrow_runes
                            Who carries a relic
+      --add-in keeper=dark_honey,captain=marrow_bone
+                           What's in their meals from the spice shelf
       --potency 65         The potency draught's strength (the game has 45 and 65)
       --pipe 20            How much more Fate everyone has from pipe-weed, in percent
       --missing captain    Who stays home, separated by commas
@@ -117,6 +119,7 @@ fun readSetup(data: GameData, options: Options): FightSetup {
         food = meals.toMap(),
         warmth = readWarmth(options.list("warmth"), rolesIn(data, fight.bandId) - missing),
         relics = options.list("relic").associate(::readRelic),
+        addIns = options.list("add-in").associate(::readAddIn),
         potency = options.float("potency") ?: 0f,
         pipe = options.int("pipe") ?: 0,
         missing = missing,
@@ -146,6 +149,11 @@ private fun readMeal(text: String): Pair<String, Meal> {
 
 private fun readRelic(text: String): Pair<String, String> {
     if ("=" !in text) throw BadSetup("A relic looks like warden=barrow_blade, not \"$text\".")
+    return text.substringBefore("=") to text.substringAfter("=")
+}
+
+private fun readAddIn(text: String): Pair<String, String> {
+    if ("=" !in text) throw BadSetup("An add-in looks like keeper=dark_honey, not \"$text\".")
     return text.substringBefore("=") to text.substringAfter("=")
 }
 

@@ -126,6 +126,7 @@ data class EncounterDetail(
     val chargeLine: String,
     val overrunLine: String,
     val isUnlocked: Boolean,
+    val isHidden: Boolean = false,      // nobody knows the way there yet
     val at: MapPoint
 )
 

@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.sim
 
+import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.GrowthCurve
@@ -17,7 +18,8 @@ class GameData(
     val curves: List<GrowthCurve>,
     val recipes: List<Recipe>,
     val inspirations: List<InspirationInfo>,
-    val relics: List<Relic>
+    val relics: List<Relic>,
+    val addIns: List<AddIn>
 ) {
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
@@ -38,7 +40,8 @@ class GameData(
             curves  = read(folder, "growth_curves.json"),
             recipes = read(folder, "recipes.json"),
             inspirations = read(folder, "inspirations.json"),
-            relics = read(folder, "relics.json")
+            relics = read(folder, "relics.json"),
+            addIns = read(folder, "addins.json")
         )
     }
 }

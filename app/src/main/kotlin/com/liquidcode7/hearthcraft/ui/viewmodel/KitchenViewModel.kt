@@ -1,5 +1,9 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.db.PlayerState
+import com.liquidcode7.hearthcraft.data.model.home
+import com.liquidcode7.hearthcraft.data.model.cookingPlaces
+import com.liquidcode7.hearthcraft.data.model.STONE_OVEN
 import com.liquidcode7.hearthcraft.data.model.servingsFrom
 import com.liquidcode7.hearthcraft.worker.Promised
 import com.liquidcode7.hearthcraft.data.repository.TestMode
@@ -18,7 +22,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.db.Transactions
-import com.liquidcode7.hearthcraft.data.model.Camp
 import com.liquidcode7.hearthcraft.data.model.Cooking
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.countsFrom
@@ -47,7 +50,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
-data class CampDetail(val hasSecondFire: Boolean, val hasKitchen: Boolean, val gold: Int)
+/** The places they can cook, by number. */
+data class CampDetail(val places: List<Int>, val gold: Int)
 
 /** Which dish is open, and how the player means to cook it. */
 data class PotChoice(
@@ -70,21 +74,18 @@ class KitchenViewModel @Inject constructor(
 
     val rules: Cooking = gameData.cooking
 
-    val session0: StateFlow<CookingSession?> = sessions.observeCookingSlot(0).keep(null)
-    val session1: StateFlow<CookingSession?> = sessions.observeCookingSlot(1).keep(null)
+    val cooking: StateFlow<List<CookingSession>> = sessions.observeCooking().keep(emptyList())
 
     /** Pots that are done and haven't been seen yet. */
     val donePots: StateFlow<List<DonePot>> = player.observe().map { it?.donePots.orEmpty() }.keep(emptyList())
     fun potsSeen(count: Int) { viewModelScope.launch { transactions.run { player.potsSeen(count) } } }
 
-    /** What the camp has, and the gold to add to it. */
-    val camp: StateFlow<CampDetail> = player.observe()
-        .map { CampDetail(it?.hasSecondFire == true, it?.hasKitchen == true, it?.money ?: 0) }
-        .keep(CampDetail(hasSecondFire = false, hasKitchen = false, gold = 0))
-    val campPrices: Camp = gameData.camp
+    private fun PlayerState.cookingPlaces(): List<Int> = cookingPlaces(hasSecondFire, STONE_OVEN in home.built)
 
-    fun buildSecondFire() { viewModelScope.launch { transactions.run { player.buildSecondFire(campPrices.secondFire) } } }
-    fun buildKitchen() { viewModelScope.launch { transactions.run { player.buildKitchen(campPrices.kitchen) } } }
+    /** Where they can cook, and the gold for another barrel. */
+    val camp: StateFlow<CampDetail> = player.observe()
+        .map { CampDetail(it?.cookingPlaces() ?: listOf(0), it?.money ?: 0) }
+        .keep(CampDetail(places = listOf(0), gold = 0))
 
     private val choice = MutableStateFlow(PotChoice())
 
@@ -140,8 +141,7 @@ class KitchenViewModel @Inject constructor(
     // Takes the ingredients, fills the slot and starts the timer as one save.
     private suspend fun cook(dish: Recipe, withCare: Boolean, pipe: Pipe?) {
         val state = player.get() ?: return
-        val fires = if (state.hasSecondFire) listOf(0, 1) else listOf(0)
-        val slot = fires.firstOrNull { sessions.activeCookingSlot(it) == null } ?: return
+        val slot = state.cookingPlaces().firstOrNull { sessions.activeCookingSlot(it) == null } ?: return
         val lines = potLines(dish.ingredients, inventory.allIngredients())
         if (!lines.all { it.isEnough }) return
         val xp = state.cookingXp

@@ -33,6 +33,8 @@ internal fun TestModeButton(
     saves: List<SaveSlot>,
     onSetFast: (Boolean) -> Unit,
     onFinishWaiting: () -> Unit,
+    onStockUp: () -> Unit,
+    onTrain: () -> Unit,
     onOpenSave: (Int) -> Unit,
     onClearSave: (Int) -> Unit
 ) {
@@ -56,9 +58,12 @@ internal fun TestModeButton(
                 )
                 Button(onClick = onFinishWaiting, modifier = Modifier.fillMaxWidth()) { Text("Finish the waiting") }
                 Text(
-                    "Whatever you're waiting for is done: cooking, days out, fights, rests, the garden, pipe-weed and ale.",
+                    "Whatever you're waiting for is done: cooking, days out, fights, rests, the garden, the house, the Pony's supper and next guest, pipe-weed and ale.",
                     style = MaterialTheme.typography.bodySmall
                 )
+                Button(onClick = onStockUp, modifier = Modifier.fillMaxWidth()) { Text("Fill the purse and the pantry") }
+                Text("200 gold, ingredients, meals and a few of each add-in.", style = MaterialTheme.typography.bodySmall)
+                Button(onClick = onTrain, modifier = Modifier.fillMaxWidth()) { Text("Give the company a level") }
                 Saves(saves, onOpenSave, onClearSave)
             }
         },

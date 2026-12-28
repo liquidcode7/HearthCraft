@@ -144,7 +144,8 @@ class BalanceTest {
             // The first fight is the gentlest, and about 9% there is fine (Wes, 26 December 2026).
             assertTrue("$id won ${hungry.winPct}% with no food", hungry.winPct < if (id == "neekerbreekers") 11f else 5f)
             val fed = runMany(prepare(realData, FightSetup(fight.id, fight.recLevel, dishFor.mapValues { Meal(it.value) }, warmForAll)), FIGHTS, seed = 0)
-            assertTrue("$id was answered in ${fed.answeredPct}%", fed.answeredPct in 20f..70f)
+            // The Wolf-Master is 17%. It was over 20% while Cael's lightning counted, and that's gone.
+            assertTrue("$id was answered in ${fed.answeredPct}%", fed.answeredPct in 15f..70f)
         }
     }
 

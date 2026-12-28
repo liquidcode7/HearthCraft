@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft
 
+import com.liquidcode7.hearthcraft.data.repository.xpToNextLevelFrom
+import com.liquidcode7.hearthcraft.data.model.levelForCombatXp
 import com.liquidcode7.hearthcraft.worker.Promised
 import com.liquidcode7.hearthcraft.data.db.GardenBed
 import com.liquidcode7.hearthcraft.data.db.LeafBed
@@ -67,5 +69,14 @@ class TestModeTest {
         assertEquals("an hour was left, so now it's a minute", NOW + 60_000L, halfway + 2 * HOUR_MS)
         val overdue = startedAtFor(startedAt = NOW - 3 * HOUR_MS, durationMs = HOUR_MS, now = NOW, newWait = fast)
         assertEquals("one that's done stays done", NOW, overdue + HOUR_MS)
+    }
+
+    @Test
+    fun `training is always exactly one level`() {
+        for (xp in listOf(0, 1, 29, 100, 500)) {
+            val before = levelForCombatXp(xp)
+            assertEquals(before + 1, levelForCombatXp(xp + xpToNextLevelFrom(xp)))
+            assertEquals(before, levelForCombatXp(xp + xpToNextLevelFrom(xp) - 1))
+        }
     }
 }

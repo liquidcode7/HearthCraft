@@ -32,7 +32,8 @@
         "Mushrooms come up where the leaves lie deepest. Leave the small ones."
       ],
       "x": 0.64,
-      "y": 0.27
+      "y": 0.27,
+      "addInId": "dark_honey"
     },
     {
       "id": "hedgerows",
@@ -49,7 +50,8 @@
         "Sage grows along the lane, grey and soft. Rub a leaf to be sure of it."
       ],
       "x": 0.45,
-      "y": 0.715
+      "y": 0.715,
+      "addInId": "rosehips"
     },
     {
       "id": "streams",
@@ -67,7 +69,8 @@
         "Taters have gone wild in the old field above the water."
       ],
       "x": 0.655,
-      "y": 0.86
+      "y": 0.86,
+      "addInId": "hot_mustard"
     },
     {
       "id": "south_slope",
@@ -84,7 +87,8 @@
         "Caraway and rosemary grow between the stones."
       ],
       "x": 0.19,
-      "y": 0.18
+      "y": 0.18,
+      "addInId": "marrow_bone"
     },
     {
       "id": "old_camps",
@@ -102,6 +106,63 @@
       ],
       "x": 0.91,
       "y": 0.59
+    },
+    {
+      "id": "marsh",
+      "name": "The marsh edge",
+      "note": "Black pools and tall reeds, and quiet at last.",
+      "opensWith": "greycloaks_neekerbreekers",
+      "ingredientIds": [
+        "trout",
+        "wild_leek",
+        "mushrooms"
+      ],
+      "addInId": "rosehips",
+      "lines": [
+        "The neekerbreekers have moved off, and you can stand here without going mad.",
+        "Trout lie in the deeper pools, where the stream comes in.",
+        "Wild leek grows thick on the dry side. Mushrooms like the other one."
+      ],
+      "x": 0.8,
+      "y": 0.09
+    },
+    {
+      "id": "deep_chetwood",
+      "name": "Deep in the Chetwood",
+      "note": "Old trees, and no paths but the ones boar make.",
+      "opensWith": "greycloaks_wolf_master",
+      "ingredientIds": [
+        "boar",
+        "mushrooms",
+        "apples"
+      ],
+      "addInId": "dark_honey",
+      "lines": [
+        "Nobody has cut wood this far in for years.",
+        "The boar are fat here, and not used to people.",
+        "There's a crab-apple tree in every clearing, and bees in most of them."
+      ],
+      "x": 0.86,
+      "y": 0.32
+    },
+    {
+      "id": "hidden_dell",
+      "name": "The hidden dell",
+      "note": "A fold in the hills you'd walk past ten times. Somebody keeps it tidy.",
+      "opensWith": "ranger",
+      "ingredientIds": [
+        "mutton",
+        "rosemary",
+        "athelas"
+      ],
+      "addInId": "marrow_bone",
+      "lines": [
+        "There's a ring of stones here, and the ashes are only a day old.",
+        "Sheep come down to drink at dusk.",
+        "Athelas grows by the spring. Someone planted it."
+      ],
+      "x": 0.42,
+      "y": 0.33
     }
   ],
   "directions": [
@@ -187,5 +248,6 @@
       "x": 0.13,
       "y": 0.73
     }
-  ]
+  ],
+  "addInChance": 25
 }

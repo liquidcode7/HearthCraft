@@ -39,7 +39,7 @@ import com.liquidcode7.hearthcraft.data.db.dao.SeedStockDao
         LeafBed::class,
         LeafJar::class,
     ],
-    version = 47,
+    version = 48,
     exportSchema = true
 )
 abstract class HearthCraftDatabase : RoomDatabase() {

@@ -101,3 +101,10 @@ val ADD_ALE_COMPETITION = object : Migration(46, 47) {
         db.execSQL("UPDATE `player_state` SET `aleProgress` = `aleProgress` - 1 WHERE `aleProgress` >= 3")
     }
 }
+
+/** A house of their own, and people who need things. */
+val ADD_HOUSEHOLD = object : Migration(47, 48) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `player_state` ADD COLUMN `household` TEXT NOT NULL DEFAULT ''")
+    }
+}

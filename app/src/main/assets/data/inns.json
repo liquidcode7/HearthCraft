@@ -19,6 +19,56 @@
       "A messenger off the Greenway",
       "A Ranger who won't give a name",
       "A pedlar with a lame pony"
+    ],
+    "arrives": {
+      "A hobbit from Staddle": "greycloaks_neekerbreekers",
+      "A messenger off the Greenway": "greycloaks_neekerbreekers",
+      "A dwarf bound for the Blue Mountains": "greycloaks_wolves",
+      "A Ranger who won't give a name": "greycloaks_wolves"
+    },
+    "visitsToTrust": 3,
+    "supper": {
+      "servings": 6,
+      "minutes": 120,
+      "changePercent": 50
+    },
+    "news": [
+      {
+        "text": "They say you can't hear yourself think out by the marsh, for the noise.",
+        "until": "greycloaks_neekerbreekers"
+      },
+      {
+        "text": "The marsh has gone quiet. Folk are picking leeks out there again.",
+        "after": "greycloaks_neekerbreekers",
+        "until": "greycloaks_wolves"
+      },
+      {
+        "text": "Sheep are going missing near Andrath.",
+        "after": "greycloaks_neekerbreekers",
+        "until": "greycloaks_wolves"
+      },
+      {
+        "text": "There's an old house standing empty on the edge of Bree.",
+        "until": "house"
+      },
+      {
+        "text": "The road past Andrath is safe again.",
+        "after": "greycloaks_wolves",
+        "until": "greycloaks_wolf_master"
+      },
+      {
+        "text": "Howling in the Chetwood, and it sounds like an answer to something.",
+        "after": "greycloaks_wolves",
+        "until": "greycloaks_wolf_master"
+      },
+      {
+        "text": "Woodcutters are going deeper into the Chetwood than they have in years.",
+        "after": "greycloaks_wolf_master"
+      },
+      {
+        "text": "Strangers on the Road, more every week, and none of them going home.",
+        "after": "greycloaks_wolf_master"
+      }
     ]
   }
 ]

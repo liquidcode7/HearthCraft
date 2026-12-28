@@ -1,5 +1,9 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.withPony
+import com.liquidcode7.hearthcraft.data.model.home
+import com.liquidcode7.hearthcraft.data.model.MAP_TABLE
+import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.repository.TestMode
 import android.content.Context
 import androidx.lifecycle.ViewModel
@@ -105,7 +109,14 @@ class GatheringViewModel @Inject constructor(
 
     fun clearPart(part: Int) { plan.value = plan.value.mapIndexed { i, now -> now.takeIf { i != part } } }
 
-    fun haul(parts: Int): HaulDetail = haulFor(land, parts)
+    fun haul(parts: Int): HaulDetail = haulFor(home.value?.let { land.withPony(gameData.house, it) } ?: land, parts)
+
+    private val home: StateFlow<Household?> = player.observe().map { it?.home }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** What the map table says is still to find at [spot]. Nothing until there is one. */
+    val stillToFind: StateFlow<(KnownSpot) -> List<String>> = player.observe().map { state ->
+        { spot: KnownSpot -> if (state == null || MAP_TABLE !in state.home.built) emptyList() else stillToFind(spot, state.cuttings, gameData.ingredients, gameData.addIns) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000)) { emptyList() }
 
     fun ingredientName(id: String): String =
         gameData.ingredients.find { it.id == id }?.name ?: id.replace('_', ' ')

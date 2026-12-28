@@ -37,7 +37,7 @@ class DarkHourTest {
 
     @Test
     fun `nobody is inspired before a Dark Hour`() {
-        for (fight in fights().filter { it.inspired.isNotEmpty() && it.inspired.first() != "lightning" }) {
+        for (fight in fights().filter { it.inspired.isNotEmpty() }) {
             assertTrue(fight.snapshots.first { it.darkHour }.tick <= fight.snapshots.first { it.inspired.isNotEmpty() }.tick)
         }
     }
@@ -46,7 +46,7 @@ class DarkHourTest {
     fun `better food makes an answer more likely, and it stays under 80 percent`() {
         assertEquals(0.03f, inspirationChance(listOf(null, null)), 0.001f)
         assertEquals(0.18f, inspirationChance(listOf(Grade.CRUDE, Grade.PRISTINE)), 0.001f)
-        fun answered(grade: Grade?) = fights(band = band(grade), count = 600).count { (it.inspired - "lightning").isNotEmpty() } / 600f
+        fun answered(grade: Grade?) = fights(band = band(grade), count = 600).count { it.inspired.isNotEmpty() } / 600f
         val none = answered(null); val pristine = answered(Grade.PRISTINE)
         assertTrue("$none then $pristine", pristine > none + 0.1f)
         assertTrue("$pristine", pristine < 0.8f)
@@ -79,26 +79,6 @@ class DarkHourTest {
     }
 
     @Test
-    fun `lightning comes once the enemy is nearly beaten, even with nobody in trouble, and never in a Hold`() {
-        val easy = fights(stage(drain = 0f, resolve = 40_000).copy(spike = 0f))
-        val struck = easy.filter { "lightning" in it.inspired }
-        assertEquals("the same chance as a Dark Hour's", 0.24f, struck.size.toFloat() / easy.size, 0.08f)
-        assertTrue(struck.all { it.darkHours == 0 })
-        for (fight in struck) assertEquals(0.25f, fight.snapshots.first { "lightning" in it.inspired }.bossResolve / 40_000, 0.03f)
-        assertTrue(fights(stage(type = FightType.HOLD), lastLight).none { "lightning" in it.inspired })
-    }
-
-    @Test
-    fun `lightning strikes in criticals of different sizes, about four times in five`() {
-        val strikes = fights(stage(drain = 0f, resolve = 40_000).copy(spike = 0f))
-            .flatMap { fight -> fight.snapshots.filter { "lightning" in it.inspired } }
-        val crits = strikes.filter { it.critical > 0f }
-        assertTrue("${strikes.size}", strikes.size > 500)
-        assertEquals(0.8f, crits.size.toFloat() / strikes.size, 0.05f)
-        assertTrue(crits.maxOf { it.critical } > crits.minOf { it.critical } * 2)
-    }
-
-    @Test
     fun `while Borin holds he can't go down, then he gives back what he took`() {
         val holds = fights().filter { "baruk_khazad" in it.inspired }.map { f -> f.snapshots.filter { "baruk_khazad" in it.inspired } to f.snapshots }
         assertTrue(holds.isNotEmpty())
@@ -126,18 +106,10 @@ class DarkHourTest {
             val firstDarkHours = (1L..1_000L).mapNotNull { seed ->
                 EncounterEngine.resolve(stage(), band(grade = null), seed, newStrength = newStrength).snapshots.firstOrNull { it.darkHour }
             }
-            return firstDarkHours.count { (it.inspired - "lightning").isNotEmpty() }.toFloat() / firstDarkHours.size
+            return firstDarkHours.count { it.inspired.isNotEmpty() }.toFloat() / firstDarkHours.size
         }
         assertEquals(0.03f, answered(newStrength = false), 0.03f)
         assertEquals(0.53f, answered(newStrength = true), 0.06f)
     }
 
-    @Test
-    fun `being inspired by beauty counts for lightning too`() {
-        val easy = stage(drain = 0.1f, resolve = 3_000).copy(spike = 1f)
-        fun lightning(newStrength: Boolean) =
-            (1L..1_000L).count { "lightning" in EncounterEngine.resolve(easy, band(grade = null), it, recordTicks = false, newStrength = newStrength).inspired } / 1_000f
-        assertEquals(0.03f, lightning(newStrength = false), 0.03f)
-        assertEquals(0.53f, lightning(newStrength = true), 0.06f)
-    }
 }

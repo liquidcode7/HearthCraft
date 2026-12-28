@@ -137,7 +137,7 @@ const $ = id => document.getElementById(id);
 const FIGHTS = 1000, SEED = 1;
 const ROLES = {warden:'Warden', fighter:'Fighter', keeper:'Keeper', captain:'Captain'};
 const STATS = {mig:'Might', agi:'Agility', vit:'Vitality', wil:'Will'};
-const INSPIRATIONS = {red_dawn:'Red Dawn', baruk_khazad:'Baruk Khazâd!', laurelin:'The Light of Laurelin', lightning:'Wrath of Zirakzigil', black_arrow:"Black Arrow / Five-Iron"};
+const INSPIRATIONS = {red_dawn:'Red Dawn', baruk_khazad:'Baruk Khazâd!', laurelin:'The Light of Laurelin', black_arrow:"Black Arrow / Five-Iron"};
 const ENEMY = [['resolve','Health'],['drain','Drain'],['spike','Hit size'],['spikeIntervalSec','Seconds between hits'],['physMitPct','Armor %'],
   ['growthPctPerMin','Grows % a minute'],['breaksAtPct','Gives up at % health'],['cold','Cold %'],['charge','Charge on everyone'],['chargeAtSec','Charge at second'],['durationSec','Length in seconds']];
 const WHOLE = ['resolve', 'spikeIntervalSec', 'cold', 'chargeAtSec', 'durationSec'];
@@ -301,7 +301,7 @@ function drawTick() {
   $('clock').textContent = `${clock(t.tick)} of ${clock(replay.durationSec)}`;
   $('enemyhp').textContent = replay.type === 'hold' ? "Can't be beaten. Hold out." : `${whole(t.bossResolve)} of ${whole(replay.resolve)}`;
   $('enemybar').style.width = (replay.type === 'hold' ? 100 : 100 * t.bossResolve / replay.resolve) + '%';
-  const now = [t.darkHour && 'Dark Hour', ...(t.inspired ?? []).map(id => INSPIRATIONS[id]), t.critical && `Critical ${whole(t.critical)}`].filter(Boolean);
+  const now = [t.darkHour && 'Dark Hour', ...(t.inspired ?? []).map(id => INSPIRATIONS[id])].filter(Boolean);
   const ending = {VICTORY: 'Won', STALEMATE: 'Ran out of time', DEFEAT: 'Lost'}[replay.outcome];
   $('fightstatus').textContent = over ? `${ending} at ${clock(replay.endedAtSec)}.` : now.join(', ');
   for (const [id, max] of Object.entries(replay.maxHp)) {

@@ -2,6 +2,8 @@ package com.liquidcode7.hearthcraft.data.repository
 
 import com.liquidcode7.hearthcraft.FakePlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.PlayerState
+import com.liquidcode7.hearthcraft.data.model.PROPER_KITCHEN
+import com.liquidcode7.hearthcraft.data.model.SECOND_HEARTH
 import com.liquidcode7.hearthcraft.data.model.Travels
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -16,15 +18,15 @@ class CampTest {
 
     @Test
     fun `an upgrade is paid for once`() = runBlocking {
-        assertTrue(player.buildSecondFire(price = 20))
-        assertFalse(player.buildSecondFire(price = 20))
+        assertTrue(player.buildAtHome(SECOND_HEARTH, price = 20))
+        assertFalse(player.buildAtHome(SECOND_HEARTH, price = 20))
         assertTrue(dao.state!!.hasSecondFire)
         assertEquals(30, dao.state!!.money)
     }
 
     @Test
     fun `without the gold, nothing is built or spent`() = runBlocking {
-        assertFalse(player.buildKitchen(price = 51))
+        assertFalse(player.buildAtHome(PROPER_KITCHEN, price = 51))
         assertFalse(dao.state!!.hasKitchen)
         assertEquals(50, dao.state!!.money)
     }

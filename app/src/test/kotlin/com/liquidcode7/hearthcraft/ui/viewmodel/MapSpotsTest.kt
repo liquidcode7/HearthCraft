@@ -40,7 +40,7 @@ class MapSpotsTest {
     fun `once everything is found there's no mist left`() {
         val spots = spots(everything)
         assertTrue(spots.none { it is MistySpot })
-        assertEquals(land.places.size, spots.filterIsInstance<KnownSpot>().size)
+        assertEquals(land.places.count { it.opensWith.isEmpty() }, spots.filterIsInstance<KnownSpot>().size)
     }
 
     @Test

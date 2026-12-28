@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.LONG_TABLE
 import com.liquidcode7.hearthcraft.data.model.Pipe
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -120,6 +121,8 @@ fun MissionsScreen(
         }
         report != null -> {
             val aleRounds by bandViewModel.aleRounds.collectAsState()
+            val home by bandViewModel.home.collectAsState()
+            val tablePlates by bandViewModel.tablePlates.collectAsState()
             val fought = encounters.find { it.encounterId == report.encounterId }
             val chargeLine = remember(report, fought, ticks?.ticksJson, members) {
                 if (report.outcome != "DEFEAT" || fought == null || fought.stage.charge <= 0f) null
@@ -132,6 +135,7 @@ fun MissionsScreen(
                 type = fought?.stage?.objective ?: FightType.DEFEAT,
                 lines = listOfNotNull(
                     chargeLine,
+                    *bandViewModel.newsFrom(report, home).toTypedArray(),
                     coldReport(report, fought?.stage?.cold ?: 0) { id -> members.find { it.memberId == id }?.name ?: id },
                     darkHourLine(report, bandViewModel::inspirationName)
                 ),
@@ -145,6 +149,10 @@ fun MissionsScreen(
                 aleRounds = aleRounds,
                 roundXp = bandViewModel.roundXp(report),
                 onShareRound = bandViewModel::shareRound,
+                table = if (LONG_TABLE !in home.built) null else LongTable(
+                    meals = bandViewModel.tableMeals, xp = bandViewModel.tableXp, hasMeals = tablePlates != null,
+                    isDone = home.tableSharedFor == report.createdAtMs, onShare = bandViewModel::shareTable
+                ),
                 onWatchAgain = if (ticks != null) ({ replayStartedAtMs = System.currentTimeMillis() }) else null,
                 onDismiss = { bandViewModel.dismissCombatReport() }
             )
@@ -181,7 +189,7 @@ private fun ChooseMission(
                 Text(spot.name, style = MaterialTheme.typography.headlineMedium)
                 Text(
                     when (spot) {
-                        is FightSpot  -> "The company needs to reach level ${spot.fight.recLevel} first."
+                        is FightSpot  -> if (spot.fight.isHidden) "Nobody knows the way there yet. Someone at the Pony might." else "The company needs to reach level ${spot.fight.recLevel} first."
                         is ClosedSpot -> spot.place.note
                     },
                     style = MaterialTheme.typography.bodyMedium
@@ -215,6 +223,7 @@ private fun MissionPanel(
     val hasNewStrength by bandViewModel.hasNewStrength.collectAsState()
     val pipes by bandViewModel.pipes.collectAsState()
     val pipe by bandViewModel.pipe.collectAsState()
+    val home by bandViewModel.home.collectAsState()
     var feedingId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column {
@@ -231,6 +240,7 @@ private fun MissionPanel(
                         onOpen = { feedingId = if (feedingId == id) null else id },
                         onChoose = { bandViewModel.assignFoodToMember(id, it); feedingId = null }
                     )
+                    if (member.isFit && memberFood[id] != null) AddInChoice(firstName(member.name), id, home, bandViewModel.addIns, onPick = { bandViewModel.pickAddIn(id, it) })
                 }
                 val going = members.filter { it.isFit }
                 if (going.isNotEmpty()) pipes.forEach { offered ->

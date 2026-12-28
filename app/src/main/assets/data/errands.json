@@ -1,0 +1,51 @@
+[
+  { "id": "butterbur", "who": "Barliman Butterbur", "comesAfter": ["greycloaks_neekerbreekers"],
+    "story": "Every room at the Pony is taken tonight, and the cook has gone home sick.",
+    "wants": "One of each dish, four in all", "meals": 4, "mustDiffer": true,
+    "reward": "The supper slate. Put a dish on it, and the whole common room eats it while you're away.",
+    "done": "The common room is fed. Butterbur hands you the chalk: from now on, tonight's supper is yours to choose." },
+
+  { "id": "pedlar", "who": "A pedlar with a lame pony", "isGuest": true,
+    "story": "The pony can't go another mile. A poultice of sage would help the leg.",
+    "wants": "4 sage", "ingredientId": "sage", "quantity": 4,
+    "reward": "The spice box. It holds the first add-ins for your meals.",
+    "done": "The leg is healing. The pedlar leaves you the spice box, and the pony too, if you ever have somewhere to keep it.",
+    "addIns": { "dark_honey": 2, "hot_mustard": 2, "marrow_bone": 2, "rosehips": 2 } },
+
+  { "id": "farmer", "who": "A farmer with mud to the knees", "isGuest": true,
+    "story": "Wolves have been taking sheep out by Andrath, two or three a night.",
+    "wants": "The wolves at Andrath beaten", "fightId": "greycloaks_wolves",
+    "reward": "How to smoke meat, the way it's done on the farm.",
+    "done": "The flock slept through the night. The farmer spends an afternoon showing you how to build a smokehouse." },
+
+  { "id": "staddle", "who": "A hobbit from Staddle", "isGuest": true,
+    "story": "There's an argument at home over the best supper in Bree-land, and it's been going on for a week.",
+    "wants": "Three different dishes", "meals": 3, "mustDiffer": true,
+    "reward": "A cutting from a very old apple tree.",
+    "done": "The argument is no closer to being settled, but nobody minds. A cutting comes back with the empty plates." },
+
+  { "id": "messenger", "who": "A messenger off the Greenway", "isGuest": true,
+    "story": "Something in the Chetwood was giving orders to the wolves. Nobody else in the room believes it.",
+    "wants": "One hot meal, Fine or better", "meals": 1, "minGrade": "FINE",
+    "reward": "The way to whoever is leading the wolves.",
+    "opensFight": "greycloaks_wolf_master",
+    "done": "The messenger eats, and marks a place on your map: the Wolf-Master is camped deep in the Chetwood." },
+
+  { "id": "dwarf", "who": "A dwarf bound for the Blue Mountains", "isGuest": true,
+    "story": "It's a long walk to the mountains, and only the best food is worth carrying that far.",
+    "wants": "4 meals, Superb or better", "meals": 4, "minGrade": "SUPERB",
+    "reward": "A stone oven, built by a dwarf.",
+    "done": "The packs are full. Before leaving, the dwarf picks out the stones and shows you where the oven should go." },
+
+  { "id": "ranger", "who": "A Ranger who won't give a name", "isGuest": true,
+    "story": "Leave three meals at the old camps on the East Road. No questions.",
+    "wants": "3 meals", "meals": 3,
+    "reward": "Somewhere new to gather.",
+    "done": "The plates were empty in the morning, and clean. Beside them, a path was scratched in the dirt." },
+
+  { "id": "four_hobbits", "who": "Four hobbits, wet through", "comesAfter": ["greycloaks_wolf_master", "butterbur"],
+    "story": "They came in out of the rain with the door banging behind them. They haven't said where they're going.",
+    "wants": "One of each dish, Superb or better", "meals": 4, "mustDiffer": true, "minGrade": "SUPERB",
+    "reward": "A reason to leave Bree.",
+    "done": "They were gone before breakfast, and so was the Ranger from the corner. It's time the company took the road as well." }
+]

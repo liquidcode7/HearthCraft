@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.engine.with
+import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.db.BandMemberState
 import com.liquidcode7.hearthcraft.data.db.dao.BandMemberStateDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohSessionDao
@@ -90,7 +92,8 @@ class BandRepository @Inject constructor(
         memberFood: Map<String, PreparedFoodDetail?>,  // memberId → food detail (null = no food)
         going: Set<String>,                            // memberIds. Everyone else stays home
         enemyCategory: String?,
-        moreFate: Float = 0f                           // from pipe-weed
+        moreFate: Float = 0f,                          // from pipe-weed
+        addIns: Map<String, AddIn> = emptyMap()        // memberId → what's in their meal
     ): List<MemberInput> {
         val relicBearers = player.get()?.relics.orEmpty()
         return partyOrder(membersOf(bandId)).filter { it.id in going }.map { member ->
@@ -106,7 +109,7 @@ class BandRepository @Inject constructor(
                 relic            = relicCarriedBy(member, gameData.relics, relicBearers),
                 enemyCategory    = enemyCategory,
                 moreFate         = moreFate
-            )
+            ).with(addIns[member.id])
         }
     }
 }

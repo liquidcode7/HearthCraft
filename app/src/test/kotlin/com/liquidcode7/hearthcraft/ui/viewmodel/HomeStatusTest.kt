@@ -113,7 +113,7 @@ class HomeStatusTest {
     }
 
     private val ale = Ale(
-        "barley", quantity = 6, barrelPrices = listOf(1), prize = 1, roundsInACask = 1, roundXpPercent = 10,
+        "barley", quantity = 6, barrelPrices = listOf(1), prize = 1, roundsInACask = 1, orderDays = 3, orderPercent = 50, roundXpPercent = 10,
         ages = listOf(AleAge(Grade.FINE, 1, 5, 25), AleAge(Grade.PRISTINE, 3, 9, 90)),
         yeasts = listOf(Yeast("bakers", "Baker's yeast", Grade.FINE), Yeast("honey", "Honey yeast", Grade.PRISTINE, findChance = 1))
     )

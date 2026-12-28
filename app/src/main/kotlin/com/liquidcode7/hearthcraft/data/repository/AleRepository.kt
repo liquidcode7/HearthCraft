@@ -4,9 +4,12 @@ import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.Ale
 import com.liquidcode7.hearthcraft.data.model.AleAge
+import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import com.liquidcode7.hearthcraft.data.model.AleStep
 import com.liquidcode7.hearthcraft.data.model.Cask
 import com.liquidcode7.hearthcraft.data.model.ageOf
+import com.liquidcode7.hearthcraft.data.model.home
+import com.liquidcode7.hearthcraft.data.model.orderGold
 import com.liquidcode7.hearthcraft.data.model.aleCasks
 import com.liquidcode7.hearthcraft.data.model.aleStep
 import com.liquidcode7.hearthcraft.data.model.nextBarrelPrice
@@ -62,6 +65,15 @@ class AleRepository @Inject constructor(
     suspend fun sell(ale: Ale, cask: Cask, now: Long = System.currentTimeMillis()): Int? = transactions.run {
         val gold = takeCask(ale, cask, AleStep.SELLS_ALE, now)?.gold ?: return@run null
         player.addMoney(gold)
+        gold
+    }
+
+    /** Sells the Pony the cask it's waiting for, for more than usual. It won't want another for a few days. */
+    suspend fun fillOrder(ale: Ale, cask: Cask, now: Long = System.currentTimeMillis()): Int? = transactions.run {
+        if (now < (player.get()?.home?.aleOrderFrom ?: 0)) return@run null
+        val gold = takeCask(ale, cask, AleStep.SELLS_ALE, now)?.let(ale::orderGold) ?: return@run null
+        player.addMoney(gold)
+        player.changeHome { it.copy(aleOrderFrom = now + ale.orderDays * 24 * HOUR_MS) }
         gold
     }
 

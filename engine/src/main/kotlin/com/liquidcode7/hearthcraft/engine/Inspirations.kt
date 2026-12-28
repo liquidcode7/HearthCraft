@@ -2,16 +2,15 @@ package com.liquidcode7.hearthcraft.engine
 
 import com.liquidcode7.hearthcraft.data.model.Grade
 
-/** What someone can do when it matters most. All but lightning answer a Dark Hour. The names and descriptions players see are in inspirations.json. */
+/** What someone can do when it matters most. Each one answers a Dark Hour. The names and descriptions players see are in inspirations.json. */
 enum class Inspiration(val id: String, val seconds: Int) {
     RED_DAWN("red_dawn", 60),
     BARUK_KHAZAD("baruk_khazad", 30),
     LAURELIN("laurelin", 30),
-    LIGHTNING("lightning", 30),
     BLACK_ARROW("black_arrow", DARK_HOUR_SHOWN)      // it lands at once, so this is only how long the screen shows it
 }
 
-// The chance that a Dark Hour is answered, and that lightning comes. Food raises this, and never how strong the answer is.
+// The chance that a Dark Hour is answered. Food raises this, and never how strong the answer is.
 private const val CHANCE_UNFED = 0.03f
 private val CHANCE_BY_GRADE = floatArrayOf(0.12f, 0.15f, 0.18f, 0.21f, 0.24f)
 
@@ -35,10 +34,6 @@ internal const val STRIKE_BACK = 40f     // Borin gives back this many times wha
 
 internal const val LAURELIN_HEALTH = 0.2f // of full health, for everyone he gets up. More than this saves too many bad plans
 
-internal const val NEARLY_BEATEN  = 0.25f // with this much of the fight left, the Keeper may go for the kill
-internal const val CRIT_CHANCE    = 0.8f
-internal const val CRIT_DAMAGE    = 6f
-internal const val CRIT_SPREAD    = 0.5f  // a critical can be this much bigger or smaller, so no two look the same
 
 internal const val ARROW_DAMAGE   = 0.25f // of the enemy's full health
 internal const val ARROW_CLOCK    = 0.15f // of a Hold's length
