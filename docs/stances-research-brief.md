@@ -40,7 +40,16 @@ What matters most to me:
 - He starts healing when someone is below half health. Some of his heals cost him that second's attack.
 - He only pays for health he really gives back, so nothing is wasted by healing early.
 - He can also get fallen friends up, 3 times a fight, for no mana.
-- When the enemy is down to its last quarter, he has one chance at an inspiration: 30 seconds of lightning with huge critical hits.
+
+**Inspirations** are rare moments when someone does something extraordinary. Better food makes them likelier.
+- **The Dark Hour.** When Cael can't get anyone else up and two people are down or close to it, the screen goes dark and one of the four may answer.
+  - Aldric heals everyone still standing and doubles their damage for a while.
+  - Borin takes every hit for the company, then gives it all back.
+  - The Fighter lands one enormous hit.
+  - Cael calls on the Light of Laurelin: everyone gets back up, and his healing costs no mana for 30 seconds.
+- **Lightning.** Cael has a second one, for when things aren't desperate: 30 seconds of lightning with huge critical hits.
+- **How often, today:** each person can answer a Dark Hour once a fight, and the lightning gets a single chance, when the enemy is down to its last quarter.
+- **What I want instead:** any of them can happen more than once in a fight, but rarely. The new numbers aren't worked out.
 
 ## The stances in my test version
 
