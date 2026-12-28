@@ -33,7 +33,7 @@ data class Stage(
     val spike: Float,
     val spikeIntervalSec: Int,
     val physMitPct: Float,
-    val steelLostPct: Float = 0f,      // the dead: how much of a plain weapon's damage does nothing. Light, athelas dishes and relics get through
+    val steelLostPct: Float = 0f,      // the dead: how much of a plain weapon's damage does nothing. Light, athelas and relics get through
     val growthPctPerMin: Float = 0f,   // how much harder it hits with each minute of the fight, as a share of where it started
     val charge: Float = 0f,            // one hit on everyone at the same moment. 0 = it never charges
     val chargeAtSec: Int = 0,          // when that is
@@ -44,9 +44,6 @@ data class Stage(
     val cold: Int = 0,                 // how much it slows the damage and healing of anyone without Warmth, in percent
     val heat: Int = 0,
     val wakefulness: Int = 0,
-    val sleepAtSec: Int = 0,           // it puts someone to sleep at this moment, and again every sleepEverySec. 0 = never
-    val sleepEverySec: Int = 0,
-    val sleepSec: Int = 0,             // how long they sleep
     val siphonDamage: Float = 0f,      // damage dealt to a random member per siphon tick
     val siphonRefill: Float = 0f,      // resolve added back to boss per siphon tick (independent of damage)
     val siphonIntervalSec: Int = 0,    // 0 = siphon disabled

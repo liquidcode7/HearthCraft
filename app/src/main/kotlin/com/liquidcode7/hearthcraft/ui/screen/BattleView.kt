@@ -223,7 +223,6 @@ private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxH
     val state = listOfNotNull(
         "Down".takeIf { isDown },
         "Healing".takeIf { !isDown && member.memberId in snapshot.hotTargets },
-        "Asleep".takeIf { member.memberId in snapshot.asleep },
         "Cold".takeIf { isCold }
     ).joinToString(", ")
 

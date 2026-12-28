@@ -64,8 +64,8 @@ class GoldenFightsTest {
 
     // What's needed for the barrows was added after these were recorded, and none of it touches these fights.
     private fun asRecorded(r: EncounterResult): String =
-        r.copy(healthLeft = emptyMap(), manaLeft = 0f).toString()
-            .replace(", healthLeft={}, manaLeft=0.0)", ")").replace(", asleep=[])", ")")
+        r.copy(healthLeft = emptyMap(), manaLeft = 0f, damageLostToCold = 0f, healingLostToCold = 0f, damageLostToSteel = 0f).toString()
+            .replace(", healthLeft={}, manaLeft=0.0, damageLostToCold=0.0, healingLostToCold=0.0, damageLostToSteel=0.0)", ")")
 
     // A readable summary, then a hash of everything the engine reported, every tick included.
     private fun describe(r: EncounterResult): String {
