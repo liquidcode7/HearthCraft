@@ -47,8 +47,8 @@
     { "id": "stable", "name": "Stable", "price": 60, "room": "OUTSIDE", "needs": ["house", "pedlar"],
       "opensWith": "The pedlar at the Pony", "picture": "house_stable", "x": 238, "y": 112,
       "note": "The pedlar's pony stays with you. Every stop on a day out brings home 1 more of what you went for." },
-    { "id": "wagon", "name": "The wagon", "price": 200, "room": "OUTSIDE", "needs": ["house", "four_hobbits"],
-      "opensWith": "Four hobbits, one wet night", "picture": "house_wagon", "x": 176, "y": 176,
-      "note": "Your kitchen on wheels, for the road to Rivendell." }
+    { "id": "wagon", "name": "Packs for the Road", "price": 200, "room": "OUTSIDE", "needs": ["house", "four_hobbits"],
+      "opensWith": "Four hobbits, one wet night", "picture": "house_packs", "x": 176, "y": 176,
+      "note": "Blankets, good boots and two pots, and no more than they can carry. With these the company can walk east to the Lone-lands, and home again." }
   ]
 }

@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.viewmodel.TravelViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,9 +43,11 @@ private const val GARDEN_ROWS = 78   // down to the turned earth in front of the
 /** [wanted] is an ingredient they came here to find, or null when they're only looking. */
 @Composable
 fun GatheringScreen(
-    tab: Int, onTab: (Int) -> Unit, isBedReady: Boolean, gold: Int, wanted: String?, onSetOut: () -> Unit, onGoTo: (Place) -> Unit, viewModel: GatheringViewModel = hiltViewModel()
+    tab: Int, onTab: (Int) -> Unit, isBedReady: Boolean, gold: Int, wanted: String?, onSetOut: () -> Unit, onGoTo: (Place) -> Unit,
+    viewModel: GatheringViewModel = hiltViewModel(), travel: TravelViewModel = hiltViewModel()
 ) {
     val garden by viewModel.garden.collectAsState()
+    val stay by travel.stay.collectAsState()
     val lastHarvest by viewModel.lastHarvest.collectAsState()
     val gatheringXp by viewModel.gatheringXpProgress.collectAsState()
     val wildReady by viewModel.wildReady.collectAsState()
@@ -61,12 +64,12 @@ fun GatheringScreen(
     TabbedSection(
         section = Section.MAP, tab = tab, onTab = onTab,
         isWaiting = { (it == Place.MAP && wildReady) || (it == Place.GARDEN && isBedReady) },
-        beside = { if (tab == Place.GARDEN.tab) Purse(gold) },   // for buying beds
+        beside = { if (tab == Place.GARDEN.tab && stay.isInBree) Purse(gold) },   // for buying beds
         under = { SkillBar("Gathering", gatheringXp.level, gatheringXp.earned, gatheringXp.needed) },
-        backdrop = gardenPicture
+        backdrop = gardenPicture.takeIf { stay.isInBree }
     ) { place ->
         when (place) {
-            Place.GARDEN -> GardenTab(
+            Place.GARDEN -> if (!stay.isInBree) BackInBree("The garden is back in Bree. Whatever is ripe will wait for you.") else GardenTab(
                 garden = garden,
                 backdrop = gardenPicture,
                 onPlant = { bed, plant -> viewModel.plant(bed, plant) },
@@ -74,7 +77,7 @@ fun GatheringScreen(
                 onBuyBed = { viewModel.buyBed() },
                 onGather = { onGoTo(Place.MAP) }
             )
-            else -> MapTab(viewModel, wanted, onSetOut, onCook = { onGoTo(Place.COOK) })
+            else -> MapTab(viewModel, stay, wanted, onSetOut, onCook = { onGoTo(Place.COOK) })
         }
     }
 }

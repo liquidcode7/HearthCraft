@@ -8,11 +8,13 @@ import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.data.model.usualBest
 import com.liquidcode7.hearthcraft.engine.MemberInput
 
-/** Every dish the player knows, as good as they usually get it when they take care. */
+/** The best dish the player knows for each stat, as good as they usually get it when they take care. */
 fun bestMeals(recipes: List<Recipe>, known: Set<String>, cookingXp: Int, rules: Cooking, hasKitchen: Boolean): List<PreparedFoodDetail> {
     val meals = recipes.filter { it.recipeClass == FOOD_CLASS && it.id in known }
-    val usual = usualBest(rules, cookingXp, hasKitchen).ordinal
-    return preparedMeals(meals.map { PreparedFood(it.id, usual, quantity = 1) }, recipes)
+    // One for each stat, or trying every way to share them out would take far too long.
+    val best = meals.map { it to usualBest(rules, cookingXp, hasKitchen, it.fromLevel).ordinal }
+        .groupBy { (dish, _) -> dish.boosts }.values.map { same -> same.maxBy { (dish, grade) -> dish.points[grade] } }
+    return preparedMeals(best.map { (dish, grade) -> PreparedFood(dish.id, grade, quantity = 1) }, recipes)
 }
 
 /** Who went into the cold with nothing to keep it out. */

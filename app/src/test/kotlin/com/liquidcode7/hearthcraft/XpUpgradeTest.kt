@@ -28,8 +28,8 @@ class XpUpgradeTest {
     }
 
     @Test
-    fun `someone who had mastered every dish is at the top`() =
-        assertEquals(rules.topLevel, levelFrom("trout:1500,roast:1500,supper:1500,boar:1500"))
+    fun `someone who had mastered every dish has nothing left to learn in Bree-land`() =
+        assertTrue(rules.levelsPerLand <= levelFrom("trout:1500,roast:1500,supper:1500,boar:1500"))
 
     @Test
     fun `a save from before the daily lessons goes all the way through`() {

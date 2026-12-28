@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
+import com.liquidcode7.hearthcraft.ui.viewmodel.TravelViewModel
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
@@ -38,7 +40,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.R
 import com.liquidcode7.hearthcraft.data.model.HomeBuild
 import com.liquidcode7.hearthcraft.data.model.Room
-import com.liquidcode7.hearthcraft.data.model.WAGON
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.HouseDetail
@@ -47,7 +48,8 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.WorkingBuild
 
 /** The house: how it looks now, what's going on there, and what could be built next. */
 @Composable
-fun HouseScreen(onBack: () -> Unit, viewModel: HouseViewModel = hiltViewModel()) {
+fun HouseScreen(onBack: () -> Unit, viewModel: HouseViewModel = hiltViewModel(), travel: TravelViewModel = hiltViewModel()) {
+    val stay by travel.stay.collectAsState()
     val detail by viewModel.detail.collectAsState()
     val found by viewModel.found.collectAsState()
     var room by rememberSaveable { mutableStateOf(Room.OUTSIDE) }
@@ -56,16 +58,20 @@ fun HouseScreen(onBack: () -> Unit, viewModel: HouseViewModel = hiltViewModel())
     Column {
         Row(modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = SCREEN_EDGE, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Brass) }
-            Row(Modifier.weight(1f)) { ScreenTitle(Place.HOUSE.label) }
+            Row(Modifier.weight(1f)) { ScreenTitle(if (stay.isInBree) Place.HOUSE.label else CAMP) }
             Purse(detail?.gold ?: 0)
         }
         val house = detail ?: return
+        if (!stay.isInBree) {
+            Camp(stay, travel)
+            return
+        }
         ScrollingColumn {
             if (house.isTheirs) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Room.entries.reversed().forEach { FilterChip(selected = it == room, onClick = { room = it }, label = { Text(it.label) }) }
             }
             HousePicture(if (house.isTheirs) room else Room.OUTSIDE, house.built)
-            if (house.has(WAGON)) TheEnd()
+            RoadTile(travel)
             house.working.filter { it.build.room == room }.forEach { Working(it, onStart = { viewModel.start(it.build) }, onCollect = { viewModel.collect(it.build) }) }
             found?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Brass) }
             if (room == Room.INSIDE) house.keepsakes.forEach { Text("On the mantelpiece: $it", style = MaterialTheme.typography.bodyMedium) }
@@ -74,10 +80,15 @@ fun HouseScreen(onBack: () -> Unit, viewModel: HouseViewModel = hiltViewModel())
     }
 }
 
+/** What came along, and the way back. */
 @Composable
-private fun TheEnd() = Tile(isMarked = true) {
-    Text("The wagon is ready", style = MaterialTheme.typography.titleSmall)
-    Text("Rivendell comes next, and it isn't made yet. You've finished Bree-land.", style = MaterialTheme.typography.bodyMedium)
+private fun Camp(stay: Stay, travel: TravelViewModel) = ScrollingColumn {
+    val journey = stay.journey
+    if (journey != null) OnTheWay(stay.land, journey) else RoadTile(travel)
+    Tile {
+        Text("What came along", style = MaterialTheme.typography.titleSmall)
+        Text("Two good pots, your food, your spices, your draughts and your pipe-weed. If you have a stable, the pony came too.", style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 @Composable
@@ -145,6 +156,6 @@ private fun pictureOf(build: HomeBuild): Int = when (build.picture) {
     "house_orchard"         -> R.drawable.house_orchard
     "house_mushroom_cellar" -> R.drawable.house_mushroom_cellar
     "house_stable"          -> R.drawable.house_stable
-    "house_wagon"           -> R.drawable.house_wagon
+    "house_packs"           -> R.drawable.house_packs
     else -> error("No picture called ${build.picture}")
 }

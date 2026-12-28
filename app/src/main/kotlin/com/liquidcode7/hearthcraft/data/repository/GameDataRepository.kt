@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.landsFrom
+import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.PatchNotes
 import android.content.Context
 import com.liquidcode7.hearthcraft.data.model.Band
@@ -57,7 +59,13 @@ class GameDataRepository @Inject constructor(
     val pipeWeed: PipeWeed by lazy { json.decodeFromString(readData("pipeweed.json")) }
     val ale: Ale by lazy { json.decodeFromString(readData("ale.json")) }
     val oddsGuide: OddsGuide by lazy { json.decodeFromString(readData("odds.json")) }
-    val land: Land by lazy { json.decodeFromString(readData("land.json")) }
+    /** Every land, in the order the Road goes. */
+    val lands: List<Land> by lazy { landsFrom(listOf("land.json", "lone_lands.json").map(::readData)) }
+    val bree: Land get() = lands.first()
+
+    /** Where they are, or where they're going. */
+    fun landOf(home: Household): Land = land(home.landId)
+    fun land(id: String): Land = lands.first { it.id == id }
 
     private val starterInventory: Map<String, List<StarterItem>> by lazy {
         json.decodeFromString(readData("starter_inventory.json"))

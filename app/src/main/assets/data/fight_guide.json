@@ -13,6 +13,8 @@
     "text": "Some enemies rush everyone at the same moment, and do it again every minute. Anyone might still dodge it." },
   { "name": "Growing danger",
     "text": "Some enemies hit harder with every minute that passes. The mission says so before you send anyone." },
+  { "name": "Armor",
+    "text": "Armor takes the edge off steel. It does nothing against Light. The Keeper strikes only with Light, and the Captain with some of each." },
   { "name": "Shielding",
     "text": "When a hit would bring the Keeper down, the Warden takes it instead, as long as he's standing. He can do it three times in a fight." },
   { "name": "Mana",

@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.BREE_LAND
+import com.liquidcode7.hearthcraft.data.model.Land
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,17 +31,18 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.whereabouts
 
 /** Where the player is on their day out, what's next, and how long until they get there. */
 @Composable
-fun DayCard(route: DayRoute?, bree: MapPoint, mist: List<MistySpot>, onOpenMap: () -> Unit) {
+fun DayCard(land: Land, route: DayRoute?, mist: List<MistySpot>, onOpenMap: () -> Unit) {
     val now = rememberNow()
-    val where = route?.takeIf { !it.isBack }?.let { whereabouts(it, bree, now) }
+    val home = land.home
+    val where = route?.takeIf { !it.isBack }?.let { whereabouts(it, home, now) }
     Tile(isMarked = route?.isBack == true, onClick = onOpenMap) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            MapPicture(mist, Modifier.width(124.dp)) { RouteLine(route?.takeIf { where != null }, bree, where?.at ?: bree) }
+            MapPicture(land, mist, Modifier.width(124.dp)) { RouteLine(route?.takeIf { where != null }, home, where?.at ?: home) }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 when {
                     where != null -> OnTheRoad(where, homeIn = route.startedAtMs + route.durationMs - now)
-                    route != null -> Ready("You're home.", "See what you found", onOpenMap)
-                    else          -> Ready("You're at home.", "Plan your day", onOpenMap)
+                    route != null -> Ready(if (land.id == BREE_LAND) "You're home." else "You're back at camp.", "See what you found", onOpenMap)
+                    else          -> Ready(if (land.id == BREE_LAND) "You're at home." else "You're at camp.", "Plan your day", onOpenMap)
                 }
             }
         }
@@ -65,13 +68,13 @@ private fun Ready(words: String, button: String, onOpenMap: () -> Unit) {
     Button(onClick = onOpenMap) { Text(button) }
 }
 
-/** The day's route from Bree and back, with a dot for each stop and a bigger one for the player. */
+/** The day's route from home and back, with a dot for each stop and a bigger one for the player. */
 @Composable
-private fun RouteLine(route: DayRoute?, bree: MapPoint, player: MapPoint) {
+private fun RouteLine(route: DayRoute?, home: MapPoint, player: MapPoint) {
     Canvas(Modifier.fillMaxSize()) {
         val stops = route?.stops.orEmpty().map { it.at }
         val dashes = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))
-        if (stops.isNotEmpty()) (listOf(bree) + stops + bree).zipWithNext().forEach { (from, to) ->
+        if (stops.isNotEmpty()) (listOf(home) + stops + home).zipWithNext().forEach { (from, to) ->
             drawLine(OnBrass, spot(from), spot(to), strokeWidth = 2.dp.toPx(), pathEffect = dashes)
         }
         stops.forEach {

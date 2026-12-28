@@ -8,7 +8,6 @@ import numpy as np
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IN_APP = 'app/src/main/res/drawable-nodpi'
-FOR_LATER = 'design/pictures'      # its zone isn't in the game yet
 W = 206
 B = np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]]) / 16 + 1/32
 def c(h): return np.array([int(h[i:i+2], 16) for i in (0, 2, 4)], float)
@@ -44,17 +43,11 @@ class Art:
         Image.fromarray(s.p.clip(0, 255).astype('uint8')).save(f'{ROOT}/{folder}/{name}.png')
 
 DUSK = ['0E1A24','14232F','1F2C40','35344F','573F58','84495A','B5604F','DB8648','EFB45E']
-COLD = ['10171B','161F24','1E2A30','2A383E','3B4A4E','515F60','6D7873','8C9284']
 
 def sky(a, m, y1, cols, stars=45):
     a.ramp(m, a.y/y1, cols)
     a.speck(m & (a.y < 27), stars//2,     # none behind the tabs, where they look like full stops
             ['5F7180','8FA0A6','DDE5DA'])
-
-def flame(a, x, y, s=1):
-    for w, h, col in ((6,13,'B5452B'), (4.4,10,'E8944A'), (2.6,6,'F7DA7A')):
-        m = (np.abs(a.x-x-np.round(np.sin(a.y*.7))) <= w*s*np.sqrt(np.clip((a.y-(y-h*s))/(h*s), 0, 1))) & (a.y <= y) & (a.y > y-h*s)
-        a.fill(m, col)
 
 def bree_far(a, y, m=True):
     """The hills west of Bree, with a few lit windows."""
@@ -65,18 +58,6 @@ def bree_far(a, y, m=True):
         t = f(x); r = 2+(x*7 % 5)*.6
         a.fill(m & a.disc(x, t, r, r*1.3), '232C36')
     a.speck(m & a.box(10, y+7, W, y+12), 9, ['F2B24E','FBDD86'], (1, 2))
-
-def weathertop(a, x, y, w, h, m=True):
-    """The lone hill with its broken crown."""
-    top = y-h
-    body = m & (a.y >= top + (np.abs(a.x-x)/w)**.8*h + 1.2*np.sin(a.x/3.1)) & (a.y <= y+30) & (np.abs(a.x-x) > -1)
-    a.ramp(body & (a.y >= top), .85-(a.x-x+w*.4)/(1.5*w), ['222C2F','2B373A','374447','46534F'])
-    for dx, hh, ww in ((-13,7,4),(-7,11,3),(-1,5,5),(6,9,3),(11,6,4)):
-        g = top + (abs(dx)/w)**.8*h
-        a.fill(m & a.box(x+dx, g-hh, x+dx+ww, g+3), '303B3E'); a.fill(m & a.box(x+dx, g-hh, x+dx+1, g+3), '58645F')
-
-def moor(a, y, m=True):
-    a.ramp(m & a.under(lambda x: y+3*np.sin(x/27)+1.5*np.sin(x/8)), .9-(a.y-y)/60, ['151F1C','1C2823','27332A','353F31','444A37'])
 
 def limb(a, pts, col):
     """A tapering stroke through (x, y, thickness) points."""
@@ -213,19 +194,4 @@ def top_garden():
     limb(a, [(172,135,.9),(163,125,.8)], '557583'); a.fill(a.box(160,123,165,126), '7A9AA5'); limb(a, [(185,128,.7),(190,130,.7),(189,135,.7),(185,136,.7)], '7A9AA5')
     a.glow(120, 104, 60, 'E8944A', .12); a.fade(146, 172); a.save(IN_APP, 'bree_garden')
 
-def top_lone():
-    a = Art(172); sky(a, a.y >= 0, 118, COLD, 26)
-    for y, x0, L in ((62,20,80),(70,110,70),(78,0,60),(58,150,56)): a.fill(a.box(x0, y, x0+L, y+2) & (a.bay > .4), '5B6867')
-    weathertop(a, 142, 112, 62, 44); moor(a, 108)
-    g = a.under(lambda x: 121+2*np.sin(x/19)); a.ramp(g, .8-(a.y-121)/45, ['141F1B','1C2823','2A3327','3A3D2C'])
-    tufts(a, g & (a.y < 145), 150, ['5A5638','3E4530','6B6442'])
-    # a small tent and the cooking fire
-    t = (np.abs(a.x-180) < (a.y-94)*.72) & (a.y > 94) & (a.y < 127)
-    a.ramp(t, .8-(a.x-160)/45, ['4B4432','6A6046','8C7F5C']); a.fill(t & (np.abs(a.x-176) < (a.y-101)*.27), '1C1812')
-    for sx in (-1, 1): a.fill((np.abs(a.x-(136+sx*(a.y-104)*.42)) < .8) & (a.y > 104) & (a.y < 132), '4A3826')
-    a.fill(a.box(136,104,137,112), '17191A'); a.fill(a.disc(136, 115, 6, 4.5), '1B1E20'); a.fill(a.box(130,112,143,113), '3C4142')
-    flame(a, 136, 131, .85)
-    for dx in (-9,-5,0,5,9): a.fill(a.disc(136+dx, 132, 2.4, 1.6), '4C5250')
-    a.glow(136, 126, 36, 'EE8E40', .42); shade_left(a); a.fade(138, 170); a.save(FOR_LATER, 'lone_lands_camp')
-
-for draw in (top_pony, top_garden, top_lone): draw()
+for draw in (top_pony, top_garden): draw()

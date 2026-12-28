@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.campPlaceName
+import com.liquidcode7.hearthcraft.data.model.cookingPlaceName
+import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
 import androidx.compose.material.icons.filled.Cottage
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -67,7 +70,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.bothHearths
 private val CAULDRON_SIZE = 156.dp
 private val PAIR_SIZE = 148.dp                // two of these fit side by side on a narrow phone
 private const val HEARTH_ROWS = 230           // how tall the pictures are, in their own pixels
-private const val CAULDRON_MIDDLE = 0.56f     // how far down the picture the cauldron is
+internal const val CAMP = "The camp"
 private const val LONG_NAME = 16             // more letters than this and a name needs smaller lettering in the ring
 private val Iron = Color(0xFF17160F)          // the cauldron's own black
 
@@ -76,6 +79,7 @@ private val Iron = Color(0xFF17160F)          // the cauldron's own black
 fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
     val running by viewModel.running.collectAsState()
     val status by viewModel.status.collectAsState()
+    val stay by viewModel.stay.collectAsState()
     val route by viewModel.route.collectAsState()
     val mist by viewModel.mist.collectAsState()
     val isFast by viewModel.isFast.collectAsState()
@@ -83,13 +87,13 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
     val main = running.firstOrNull()
     val isPair = status.hasSecondFire && main?.place != Place.MISSIONS    // a fight takes the big ring for itself
     val title = when (main?.place) {
-        null           -> if (status.doneDishes.isEmpty()) "The hearth is quiet" else "The food is ready"
+        null           -> if (status.doneDishes.isEmpty()) (if (stay.isInBree) "The hearth is quiet" else "The camp is quiet") else "The food is ready"
         Place.MISSIONS -> "The band is away"
-        else           -> "Food is on the hearth"
+        else           -> if (stay.isInBree) "Food is on the hearth" else "Food is on the fire"
     }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Hearth(main, if (isPair) bothHearths(running, status.doneDishes) else null, isLit = running.any { it.place == Place.COOK }, title, status, onGoTo)
+        Hearth(stay, main, if (isPair) bothHearths(running, status.doneDishes) else null, isLit = running.any { it.place == Place.COOK }, title, status, onGoTo)
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = SCREEN_EDGE).padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -101,7 +105,8 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
                     pair.forEach { AlsoRunning(it, Modifier.weight(1f), onClick = { onGoTo(it.place) }) }
                 }
             }
-            DayCard(route, viewModel.bree, mist, onOpenMap = { onGoTo(Place.MAP) })
+            val journey = stay.journey
+            if (journey != null) OnTheWay(stay.land, journey) else DayCard(stay.land, route, mist, onOpenMap = { onGoTo(Place.MAP) })
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 BigButton(Icons.Filled.SportsBar, Place.PONY, status.pony, onGoTo, Modifier.weight(1f))
                 BigButton(Icons.Filled.Yard, Place.GARDEN, status.garden, onGoTo, Modifier.weight(1f))
@@ -110,7 +115,7 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
                 BigButton(Icons.Filled.Inventory2, Place.PANTRY, status.pantry, onGoTo, Modifier.weight(1f))
                 BigButton(Icons.Filled.Healing, Place.HEALING, status.healing, onGoTo, Modifier.weight(1f))
             }
-            BigButton(Icons.Filled.Cottage, Place.HOUSE, status.house, onGoTo, Modifier)
+            BigButton(Icons.Filled.Cottage, Place.HOUSE, status.house, onGoTo, Modifier, name = if (stay.isInBree) Place.HOUSE.label else CAMP)
             WhatsNew(viewModel.patchNotes)
             TestModeButton(isFast, saves, viewModel::setFast, viewModel::finishWaiting, viewModel::stockUp, viewModel::train, viewModel::openSave, viewModel::clearSave)
         }
@@ -130,20 +135,21 @@ private fun WhatsNew(patches: List<PatchNotes>) {
 
 /** The hearth, with the ring on the belly of its cauldron, or a ring for each hearth when there are two to show in [pair]. On a phone held sideways there's only the ring. */
 @Composable
-private fun Hearth(main: Running?, pair: List<HearthOnHome>?, isLit: Boolean, title: String, status: HomeStatus, onGoTo: (Place) -> Unit) {
+private fun Hearth(stay: Stay, main: Running?, pair: List<HearthOnHome>?, isLit: Boolean, title: String, status: HomeStatus, onGoTo: (Place) -> Unit) {
     val doneDishes = status.doneDishes
+    val look = stay.land.look
     val width = LocalConfiguration.current.screenWidthDp
     val height = backdropRoom(width, HEARTH_ROWS).dp
     val ring = @Composable { modifier: Modifier ->
         if (pair != null) Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            pair.forEachIndexed { place, hearth -> HearthRing("Hearth ${place + 1}", hearth, onClick = { onGoTo(Place.COOK) }) }
+            pair.forEachIndexed { place, hearth -> HearthRing(if (stay.isInBree) cookingPlaceName(place) else campPlaceName(place), hearth, onClick = { onGoTo(Place.COOK) }) }
         } else Box(modifier) {
             if (main != null) {
                 TimerRing(main.name, main.kind, main.startedAtMs, main.durationMs, colorOf(main), size = CAULDRON_SIZE, fill = Iron, onClick = { onGoTo(main.place) })
             } else if (doneDishes.isNotEmpty()) {
                 QuietRing(doneDishes.singleOrNull() ?: "${doneDishes.size} dishes", "Ready", onClick = { onGoTo(Place.COOK) })
                 WaitingDot(Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 14.dp))
-            } else QuietRing("The hearth is cold", "Cook something", onClick = { onGoTo(Place.COOK) })
+            } else QuietRing(if (stay.isInBree) "The hearth is cold" else "The fire is out", "Cook something", onClick = { onGoTo(Place.COOK) })
         }
     }
     if (height == 0.dp) {
@@ -155,11 +161,11 @@ private fun Hearth(main: Running?, pair: List<HearthOnHome>?, isLit: Boolean, ti
     }
     Box(modifier = Modifier.fillMaxWidth().height(height)) {
         Image(
-            bitmap = ImageBitmap.imageResource(if (isLit) R.drawable.home_hearth else R.drawable.home_hearth_out), contentDescription = null,
+            bitmap = ImageBitmap.imageResource(if (isLit) look.fire else look.fireOut), contentDescription = null,
             contentScale = ContentScale.FillBounds, filterQuality = FilterQuality.None, modifier = Modifier.fillMaxSize()
         )
         TitleAndGold(title, status.gold, Modifier.padding(horizontal = SCREEN_EDGE, vertical = 12.dp))
-        ring(Modifier.align(Alignment.TopCenter).padding(top = height * CAULDRON_MIDDLE - (if (pair == null) CAULDRON_SIZE else PAIR_SIZE) / 2))
+        ring(Modifier.align(Alignment.TopCenter).padding(top = height * look.cauldronMiddle - (if (pair == null) CAULDRON_SIZE else PAIR_SIZE) / 2))
     }
 }
 
@@ -207,14 +213,14 @@ private fun AlsoRunning(running: Running, modifier: Modifier, onClick: () -> Uni
 
 /** A way into one of the places, and what's going on there. */
 @Composable
-private fun BigButton(icon: ImageVector, place: Place, notice: Notice, onGoTo: (Place) -> Unit, modifier: Modifier) {
+private fun BigButton(icon: ImageVector, place: Place, notice: Notice, onGoTo: (Place) -> Unit, modifier: Modifier, name: String = place.label) {
     Tile(onClick = { onGoTo(place) }, modifier = modifier.heightIn(min = 104.dp)) {
         Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
             Icon(icon, contentDescription = null, tint = Brass, modifier = Modifier.size(32.dp))
             Box(Modifier.weight(1f))
             if (notice.needsYou) WaitingDot()
         }
-        Text(place.label, style = MaterialTheme.typography.titleSmall)
+        Text(name, style = MaterialTheme.typography.titleSmall)
         Text(notice.words, style = MaterialTheme.typography.labelSmall, color = if (notice.needsYou) Brass else Sage)
     }
 }

@@ -12,6 +12,7 @@ import com.liquidcode7.hearthcraft.data.repository.aged
 import com.liquidcode7.hearthcraft.data.repository.hurried
 import com.liquidcode7.hearthcraft.data.repository.ripe
 import com.liquidcode7.hearthcraft.data.model.Household
+import com.liquidcode7.hearthcraft.data.model.Journey
 import com.liquidcode7.hearthcraft.data.model.Supper
 import com.liquidcode7.hearthcraft.data.repository.startedAtFor
 import com.liquidcode7.hearthcraft.data.repository.dayNumber
@@ -65,6 +66,14 @@ class TestModeTest {
 
     @Test
     fun `a batch from before this is left to finish by itself`() = assertNull(CookingWorker.promised(setOf("CookingWorker")))
+
+    @Test
+    fun `turning on fast timers hurries them along the Road, unless they've arrived`() {
+        val fast = { left: Long -> timerMs(left, isFast = true) }
+        val onTheWay = Household(journey = Journey(leftAt = NOW - HOUR_MS, arrivesAt = NOW + HOUR_MS))
+        assertEquals(NOW + 60_000L, onTheWay.hurried(NOW, fast).journey!!.arrivesAt)
+        assertEquals(onTheWay.journey, onTheWay.hurried(NOW + 2 * HOUR_MS, fast).journey)
+    }
 
     @Test
     fun `turning on fast timers shortens what's left of something already going, and only that`() {

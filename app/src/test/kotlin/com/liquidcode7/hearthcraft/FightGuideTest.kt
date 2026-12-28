@@ -27,6 +27,14 @@ class FightGuideTest {
     }
 
     @Test
+    fun `the guide explains armor, now that something wears it`() {
+        val fights: List<Encounter> = json.decodeFromString<List<Encounter>>(read("encounters.json")).filterNot { it.parked }
+        val guide: List<GuideEntry> = json.decodeFromString(read("fight_guide.json"))
+        assertTrue(fights.any { fight -> fight.stages.any { it.physMitPct > 0f } })
+        assertTrue(guide.any { it.name == "Armor" })
+    }
+
+    @Test
     fun `every fight says why they have to go`() {
         val fights: List<Encounter> = json.decodeFromString(read("encounters.json"))
         assertTrue(fights.all { it.flavorIntro.isNotBlank() })

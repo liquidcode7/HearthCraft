@@ -15,6 +15,7 @@ import com.liquidcode7.hearthcraft.data.model.skill
 import com.liquidcode7.hearthcraft.data.model.usualBest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -24,15 +25,38 @@ class CookingTest {
     private val rules: Cooking = Json.decodeFromString(
         javaClass.classLoader!!.getResourceAsStream("data/cooking.json")!!.bufferedReader().readText()
     )
-    private val toTop = (0..100_000).first { isTopLevel(rules, it) }
+    private val toTop = (0..100_000).first { isTopLevel(rules, it) }                                       // as far as Bree-land goes
+    private val toTheEnd = (0..100_000).first { cookingLevel(rules, it).level == rules.topLevel }          // as far as the Lone-lands go
+    private val loneLands = rules.levelsPerLand     // the level its dishes start from
 
     @Test
-    fun `every level takes more XP than the last, up to the top`() {
-        val reachedAt = (1..rules.topLevel).map { level -> (0..toTop).first { cookingLevel(rules, it).level == level } }
+    fun `every level takes more XP than the last, and each land starts again from an easy one`() {
+        val reachedAt = (1..rules.topLevel).map { level -> (0..toTheEnd).first { cookingLevel(rules, it).level == level } }
         val needed = reachedAt.zipWithNext { now, next -> next - now }
-        assertEquals(rules.firstLevelXp, needed.first())
-        assertEquals(needed.sorted().distinct(), needed)
-        assertEquals(rules.topLevel, cookingLevel(rules, toTop * 10).level)
+        val (inBree, inLoneLands) = needed.take(rules.levelsPerLand - 1) to needed.drop(rules.levelsPerLand - 1)
+        for (land in listOf(inBree, inLoneLands)) {
+            assertEquals(rules.firstLevelXp, land.first())
+            assertEquals(land.sorted().distinct(), land)
+        }
+        assertEquals("about as long as Bree-land took", 1f, inLoneLands.sum().toFloat() / inBree.sum(), 0.3f)
+        assertEquals(rules.topLevel, cookingLevel(rules, toTheEnd * 10).level)
+    }
+
+    @Test
+    fun `new food starts hard again, a little harder than Bree food did on the first day`() {
+        val arriving = skill(rules, toTop, withCare = true, hasKitchen = false, fromLevel = loneLands)
+        assertTrue(arriving < skill(rules, 0, withCare = true, hasKitchen = false))
+        assertEquals(100, skill(rules, toTheEnd, withCare = true, hasKitchen = true, fromLevel = loneLands))
+        assertEquals("and Bree food doesn't get any easier", skill(rules, toTop, true, true), skill(rules, toTheEnd, true, true))
+        assertEquals("it takes a new cook's time too", rules.carefulMinutes, cookMinutes(rules, withCare = true, xp = toTop, fromLevel = loneLands))
+        assertEquals(rules.carefulMinutesAtTop, cookMinutes(rules, withCare = true, xp = toTheEnd, fromLevel = loneLands))
+    }
+
+    @Test
+    fun `Bree food has nothing left to teach past level 10, and Lone-lands food does`() {
+        assertTrue(isTopLevel(rules, toTop))
+        assertFalse(isTopLevel(rules, toTop, fromLevel = loneLands))
+        assertTrue(isTopLevel(rules, toTheEnd, fromLevel = loneLands))
     }
 
     @Test
@@ -40,14 +64,14 @@ class CookingTest {
         assertEquals(LevelProgress(1, 0, rules.firstLevelXp), cookingLevel(rules, 0))
         assertEquals(LevelProgress(1, rules.firstLevelXp - 1, rules.firstLevelXp), cookingLevel(rules, rules.firstLevelXp - 1))
         assertEquals(2 to 0, cookingLevel(rules, rules.firstLevelXp).let { it.level to it.earned })
-        assertEquals(1f, cookingLevel(rules, toTop).fraction, 0f)
+        assertEquals(1f, cookingLevel(rules, toTheEnd).fraction, 0f)
     }
 
     @Test
     fun `each level adds the same to every pot`() {
         assertEquals(rules.perLevel, skillFromLevel(rules, xp = 0))
         assertEquals(rules.perLevel * 2, skillFromLevel(rules, rules.firstLevelXp))
-        assertEquals(rules.perLevel * rules.topLevel, skillFromLevel(rules, toTop))
+        assertEquals(rules.perLevel * rules.levelsPerLand, skillFromLevel(rules, toTop))
     }
 
     @Test
@@ -114,7 +138,7 @@ class CookingTest {
 
     @Test
     fun `the top level, care and a proper kitchen make a hundred between them`() {
-        assertEquals(100, rules.perLevel * rules.topLevel + rules.care + rules.kitchen)
+        assertEquals(100, rules.perLevel * rules.levelsPerLand + rules.care + rules.kitchen)
         assertEquals(rules.kitchen, skill(rules, 0, withCare = false, hasKitchen = true) - skill(rules, 0, withCare = false, hasKitchen = false))
     }
 

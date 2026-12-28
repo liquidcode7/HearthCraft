@@ -78,6 +78,8 @@ If this can't be reached by changing the fight's numbers and timing, stop and te
 
 ## 4. The Lone-lands
 
+The first piece, the road there, is built in HearthCraft Full. `design/lone-lands.md` says what it is and wins over this section where they differ.
+
 - **New zone, new danger, new recipes, new camp [Wes].** What you know comes with you, and what you build stays behind. [Rec]
 - **The new recipes are plain too [Wes].** There are four, one for each stat, and they're stronger than the old ones. The Wolf-Master gives you the first, and missions give you the rest. [Rec]
 

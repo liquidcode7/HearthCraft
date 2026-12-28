@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.home
+import com.liquidcode7.hearthcraft.worker.ArrivalWorker
 import com.liquidcode7.hearthcraft.data.model.xpToNextCombatLevel
 import com.liquidcode7.hearthcraft.data.model.levelForCombatXp
 import com.liquidcode7.hearthcraft.data.model.plus
@@ -97,8 +99,9 @@ class TestMode @Inject constructor(
             player.setCasks(player.get()?.aleCasks.orEmpty().map { it.copy(filledAt = minOf(it.filledAt, now - LONG_AGO_MS)) }.saved())
             player.canLookForYeast()
             player.changeHome { home ->
-                home.copy(readyAt = home.readyAt.mapValues { minOf(it.value, now) }, supper = home.supper?.let { it.copy(readyAt = minOf(it.readyAt, now)) }, aleOrderFrom = 0)
+                home.copy(readyAt = home.readyAt.mapValues { minOf(it.value, now) }, supper = home.supper?.let { it.copy(readyAt = minOf(it.readyAt, now)) }, aleOrderFrom = 0, journey = home.journey?.let { it.copy(arrivesAt = minOf(it.arrivesAt, now)) })
             }
+            ArrivalWorker.cancel(context)
             resting.forEach { band.healWound(it) }
             guests.welcomeGuest(gameData.inns.first(), gameData.recipes)
         }
@@ -110,7 +113,8 @@ class TestMode @Inject constructor(
     /** Gold, and plenty of everything to cook with and send. */
     suspend fun stockUp() = transactions.run {
         player.addMoney(STOCK_GOLD)
-        gameData.recipes.filter { it.recipeClass == FOOD_CLASS }.forEach { dish ->
+        val known = player.getDiscoveredRecipeIds()
+        gameData.recipes.filter { it.recipeClass == FOOD_CLASS && it.id in known }.forEach { dish ->
             dish.ingredients.forEach { inventory.addIngredient(it.id, STOCK_OF_EACH) }
             listOf(Grade.FINE, Grade.SUPERB).forEach { grade -> repeat(MEALS_OF_EACH) { inventory.addPreparedFood(dish.id, grade.ordinal) } }
         }
@@ -129,6 +133,7 @@ class TestMode @Inject constructor(
             garden.getAll().forEach { garden.upsert(it.hurried(now, ::timer)) }
             pipeWeed.beds().forEach { pipeWeed.saveBed(it.hurried(now, ::timer)) }
             player.changeHome { it.hurried(now, ::timer) }
+            player.get()?.home?.journey?.takeIf { it.arrivesAt > now }?.let { ArrivalWorker.tellIn(context, it.arrivesAt - now) }
         }
         hurryCooking(now, ::timer)
         hurryDayOut(now, ::timer)
@@ -221,7 +226,8 @@ internal fun GardenBed.hurried(now: Long, newWait: (Long) -> Long): GardenBed = 
 internal fun LeafBed.hurried(now: Long, newWait: (Long) -> Long): LeafBed = copy(readyAt = sooner(readyAt, now, newWait))
 internal fun Household.hurried(now: Long, newWait: (Long) -> Long): Household = copy(
     readyAt = readyAt.mapValues { sooner(it.value, now, newWait) },
-    supper = supper?.let { it.copy(readyAt = sooner(it.readyAt, now, newWait)) }
+    supper = supper?.let { it.copy(readyAt = sooner(it.readyAt, now, newWait)) },
+    journey = journey?.let { it.copy(arrivesAt = sooner(it.arrivesAt, now, newWait)) }
 )
 internal fun GardenBed.ripe(now: Long): GardenBed = if (ingredientId == null) this else copy(readyAt = minOf(readyAt, now))
 internal fun LeafBed.ripe(now: Long): LeafBed = if (leafId == null) this else copy(readyAt = minOf(readyAt, now))

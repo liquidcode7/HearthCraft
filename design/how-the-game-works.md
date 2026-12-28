@@ -4,7 +4,7 @@
 
 **Most of this can be played** in a separate app, HearthCraft Full, on the branch `full-game`. It has its own save, and the real game hasn't changed. It also has everything from Barrow-downs Test (`barrow-draughts.md`), as part of a normal playthrough from level 1. Three things in it are Wes's answers to this page: the stone oven cooks up to four things at once with both hearths, the proper kitchen stays, and any plant can go in any bed.
 
-**Not in that app:** garden sections, the sickroom, and the wagon doing anything. Smoked bacon gives a little more health there instead of helping at campfires. The numbers are first guesses.
+**Not in that app:** garden sections and the sickroom. Smoked bacon gives a little more health there instead of helping at campfires. The numbers are first guesses.
 
 ## The game in one breath
 
@@ -158,9 +158,9 @@ The company has been lodging at the Pony. Early on, they get an old house on the
 | **Cellar [In the game, as barrels]** | Brew ale | Your second hearth |
 | **Pipe-weed beds [In the game]** | Grow and age your own leaf | Finding the leaf |
 | **Stable** | Keep the pony. Each trip out brings home a bit more | The pedlar |
-| **The wagon** | Take your kitchen on the road | Finishing Bree-land |
+| **Packs for the Road** | Walk to the next land, and back | Finishing Bree-land |
 
-**The wagon matters most.** The company leaves Bree for Rivendell, so the house can't go with them. The wagon is the last thing you build there, and it carries what you've learned: the shelf, the still-room, the pony pulling it. The house stays behind you, somewhere worth coming home to.
+**The packs matter most.** The company goes east, and the house can't go with them. They're the last thing you make there. With them the company can walk to the Lone-lands and back, three hours each way (`design/lone-lands.md`), carrying the spices, and the pony if you have it. They travel light, because they need to be quick. The house stays behind you, somewhere worth coming home to.
 
 ---
 

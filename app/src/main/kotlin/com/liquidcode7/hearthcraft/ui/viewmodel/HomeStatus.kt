@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.isOnTheRoad
 import com.liquidcode7.hearthcraft.data.model.OLD_HOUSE
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.House
@@ -19,6 +20,7 @@ import com.liquidcode7.hearthcraft.ui.screen.Section
 // A dot means there's something to do there right now. One that's always lit would soon be ignored.
 
 private const val NOBODY_WAITING = "Nobody waiting"
+internal const val BACK_IN_BREE = "Back in Bree"
 
 /** What's going on somewhere, in a few words. */
 data class Notice(val words: String = "", val needsYou: Boolean = false)
@@ -117,6 +119,8 @@ fun houseNotice(home: Household, house: House, gold: Int, now: Long): Notice {
     if (ready.isNotEmpty()) return Notice("${ready.first().name}: ready", needsYou = true)
     return Notice("${home.built.size} of ${house.builds.size} built")
 }
+
+fun campNotice(home: Household, now: Long): Notice = Notice(if (home.isOnTheRoad(now)) "On the Road" else "Two fires")
 
 fun pantryNotice(plates: List<PreparedFoodDetail>): Notice = when (val meals = plates.sumOf { it.quantity }) {
     0    -> Notice("No meals")

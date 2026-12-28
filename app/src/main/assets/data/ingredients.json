@@ -127,5 +127,17 @@
     "region": "Bree-land",
     "gatheringMode": "staple",
     "notes": "Good for binding a remedy."
-  }
+  },
+  {"id": "hare", "name": "Hare", "kind": "meat", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "Lean and quick. It wants something sweet beside it."},
+  {"id": "bilberries", "name": "Bilberries", "kind": "fruit", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "Small, dark and sharp. They stain everything."},
+  {"id": "wild_garlic", "name": "Wild Garlic", "kind": "herb", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "Broad green leaves. A few go a long way."},
+  {"id": "grouse", "name": "Grouse", "kind": "meat", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "A small dark bird that tastes of the heather it eats."},
+  {"id": "burdock", "name": "Burdock", "kind": "root", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "A long brown root, sweet once it's cooked slowly."},
+  {"id": "heather_tips", "name": "Heather Tips", "kind": "herb", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "Dry and honeyed. They keep their scent in the pot."},
+  {"id": "venison", "name": "Venison", "kind": "meat", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "Deer from the high ground. Cook it hot, and not for long."},
+  {"id": "sloes", "name": "Sloes", "kind": "fruit", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "Too bitter to eat raw. In a sauce they're something else."},
+  {"id": "juniper", "name": "Juniper", "kind": "herb", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "Black berries that smell of cold air and pine."},
+  {"id": "hazelnuts", "name": "Hazelnuts", "kind": "nut", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "Sweet, and good for a long walk."},
+  {"id": "wild_oats", "name": "Wild Oats", "kind": "grain", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "Thin in the ear, but there are plenty of them."},
+  {"id": "nettles", "name": "Nettles", "kind": "green", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "They stop stinging once they're in the pot."}
 ]

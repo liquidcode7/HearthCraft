@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.worker
 
+import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.model.leaf
 import com.liquidcode7.hearthcraft.data.model.leavesFound
 import com.liquidcode7.hearthcraft.data.model.withPony
@@ -57,18 +58,21 @@ class GatheringWorker @AssistedInject constructor(
         val stops = stopsOf(trip)
         val before = Travels(fieldBook.pages(), countsFrom(state.explored), state.cuttings)
         val canClip = gameData.ingredients.filter { it.cultivatable }.map { it.id }.toSet()
-        val day = dayOut(gameData.land.withPony(gameData.house, state.home), stops, before, canClip, state.gatheringLevel)
+        // The land they set out in. Nobody can leave it until this day is over.
+        val land = gameData.landOf(state.home)
+        val day = dayOut(land.withPony(gameData.house, state.home), stops, before, canClip, state.gatheringLevel)
         val today = testMode.today()
-        val yeast = gameData.ale.lookForYeast(state, stops, gameData.land, today)
-        val rare = if (SPICE_SHELF in state.home.built) addInsFound(gameData.land, stops) else emptyList()
-        val leaves = leavesFound(gameData.land, stops, state.home.leaves, state.gatheringLevel)
-        val home = homecoming(gameData.land, gameData.ingredients, day, before.clippings, yeast.found, rare.mapNotNull { id -> gameData.addIns.find { it.id == id } }, leaves.mapNotNull(gameData.pipeWeed::leaf))
+        val yeast = gameData.ale.lookForYeast(state, stops, land, today)
+        val rare = if (SPICE_SHELF in state.home.built) addInsFound(land, stops) else emptyList()
+        val leaves = leavesFound(land, stops, state.home.leaves, state.gatheringLevel)
+        val home = homecoming(land, gameData.ingredients, day, before.clippings, yeast.found, rare.mapNotNull { id -> gameData.addIns.find { it.id == id } }, leaves.mapNotNull(gameData.pipeWeed::leaf), gameData.recipes)
         val paid = sessions.finishForage(id.toString(), Json.encodeToString(home)) {
             fieldBook.write(day.travels.pages.values)
             player.remember(day.travels, sights = home.sightIds.size)
             player.changeHome { rare.fold(it) { now, id -> now.copy(addIns = now.addIns.plus(id, 1)) }.copy(leaves = it.leaves + leaves) }
             if (yeast.didLook) player.lookedForYeast(yeast.found?.id, today)
-            guests.welcomeGuest(gameData.inns.first(), gameData.recipes)
+            player.learnFrom(land, day.discovered)
+            if (land.id == BREE_LAND) guests.welcomeGuest(gameData.inns.first(), gameData.recipes)
             player.addGatheringXp(PlayerRepository.XP_GATHER_STOP * stops.size)
         }
         if (paid) notify("You're home", "Tap to see what you found.", NOTIFICATION_ID)

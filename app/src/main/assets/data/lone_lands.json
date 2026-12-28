@@ -1,0 +1,210 @@
+{
+  "id": "lone_lands",
+  "name": "The Lone-lands",
+  "roadMinutes": 180,
+  "teaches": [
+    "hare_and_bilberries",
+    "grouse_and_burdock"
+  ],
+  "startingPlaces": [
+    "thorn_thickets",
+    "dry_stream",
+    "heather_slope"
+  ],
+  "places": [
+    {
+      "id": "thorn_thickets",
+      "name": "The thorn thickets",
+      "note": "Blackthorn higher than a Man, and the wind going over the top of it.",
+      "ingredientIds": [
+        "hare",
+        "sloes",
+        "nettles"
+      ],
+      "x": 0.16,
+      "y": 0.828,
+      "addInId": "rosehips",
+      "lines": [
+        "Hares lie up under the blackthorn, out of the wind.",
+        "Sloes are best after the first cold night. The birds know it too.",
+        "Nettles grow where there used to be a wall. Pick the tops, and wear gloves."
+      ]
+    },
+    {
+      "id": "dry_stream",
+      "name": "The dry stream",
+      "note": "Nothing but stones for most of the year. It still finds a way to keep things growing.",
+      "ingredientIds": [
+        "burdock",
+        "wild_garlic",
+        "wild_oats"
+      ],
+      "x": 0.389,
+      "y": 0.789,
+      "addInId": "hot_mustard",
+      "lines": [
+        "There's water under the stones, if you dig.",
+        "Burdock goes down as deep as your arm. Loosen the ground all the way round first.",
+        "You'll smell the wild garlic before you see it. The oats stand along the bank."
+      ]
+    },
+    {
+      "id": "heather_slope",
+      "name": "The heather slope",
+      "note": "Purple in the evening, and loud with bees.",
+      "ingredientIds": [
+        "grouse",
+        "bilberries",
+        "heather_tips"
+      ],
+      "x": 0.207,
+      "y": 0.333,
+      "addInId": "dark_honey",
+      "lines": [
+        "Grouse sit tight until you nearly tread on them.",
+        "Bilberries hide low down under the heather. Your fingers will be blue for days.",
+        "Take only the tips of the heather. The rest is all wood."
+      ]
+    },
+    {
+      "id": "hazel_copse",
+      "name": "The hazel copse",
+      "note": "The only trees for miles, and gold from top to bottom.",
+      "ingredientIds": [
+        "hazelnuts",
+        "nettles"
+      ],
+      "x": 0.636,
+      "y": 0.424,
+      "teaches": "hazelnut_dumplings",
+      "lines": [
+        "The best nuts have already dropped. Look under the leaves.",
+        "Someone planted these in rows, a very long time ago."
+      ]
+    },
+    {
+      "id": "fallen_watchtower",
+      "name": "The fallen watchtower",
+      "note": "A stair that goes up to nothing. You can see all the way back to Bree-hill.",
+      "ingredientIds": [
+        "venison",
+        "juniper",
+        "athelas"
+      ],
+      "x": 0.337,
+      "y": 0.115,
+      "addInId": "marrow_bone",
+      "teaches": "venison_with_sloes",
+      "lines": [
+        "Deer come up here to sleep, inside what's left of the walls.",
+        "Juniper has rooted in the cracks. Take the black berries and leave the green.",
+        "Athelas grows by the lowest step. The Men who built this place must have brought it."
+      ]
+    },
+    {
+      "id": "red_marsh",
+      "name": "The edge of the red marsh",
+      "note": "The water is the color of rust, and nothing makes a sound.",
+      "ingredientIds": [
+        "grouse",
+        "burdock",
+        "heather_tips"
+      ],
+      "x": 0.755,
+      "y": 0.763,
+      "addInId": "marrow_bone",
+      "lines": [
+        "Keep to the heather. The red ground won't hold you.",
+        "Everything for a grouse pot grows on this side of the water.",
+        "Don't go in after dark. You'll see lights, and there's nobody carrying them."
+      ]
+    },
+    {
+      "id": "fallen_hall",
+      "name": "The fallen hall",
+      "note": "Arches standing in the grass, and no roof for them to hold up. The goblins had been sleeping here.",
+      "opensWith": "greycloaks_goblins",
+      "ingredientIds": [
+        "venison",
+        "sloes",
+        "juniper"
+      ],
+      "x": 0.639,
+      "y": 0.185,
+      "lines": [
+        "The deer have come back, now that the fires are out.",
+        "Blackthorn and juniper have grown up through the floor.",
+        "There are names cut into the stone. Nobody can read them now."
+      ]
+    }
+  ],
+  "directions": [
+    {
+      "id": "lone_north",
+      "name": "North, into the hills",
+      "note": "Bare brown hills, with something broken on top of every one.",
+      "brings": [
+        "grouse",
+        "bilberries",
+        "hare"
+      ],
+      "finds": [
+        "",
+        "fallen_watchtower"
+      ],
+      "x": 0.337,
+      "y": 0.115
+    },
+    {
+      "id": "lone_east",
+      "name": "East, along the Road",
+      "note": "The Road goes on as far as you can see, and nobody is on it.",
+      "brings": [
+        "hare",
+        "wild_oats",
+        "sloes"
+      ],
+      "finds": [
+        "hazel_copse"
+      ],
+      "x": 0.636,
+      "y": 0.424
+    },
+    {
+      "id": "lone_south",
+      "name": "South, where the ground turns red",
+      "note": "Low country, and mist that never quite lifts.",
+      "brings": [
+        "burdock",
+        "wild_garlic",
+        "heather_tips"
+      ],
+      "finds": [
+        "",
+        "red_marsh"
+      ],
+      "x": 0.755,
+      "y": 0.763
+    }
+  ],
+  "home": {
+    "x": 0.173,
+    "y": 0.599
+  },
+  "closed": [
+    {
+      "id": "forsaken_inn",
+      "name": "The Forsaken Inn",
+      "note": "There's a light in the window, but the door is barred. They've had trouble on the Road.",
+      "x": 0.095,
+      "y": 0.451
+    },
+    {
+      "id": "weathertop",
+      "name": "Weathertop",
+      "note": "The old watchtower of the kings. You can see the Road from up there, and the Road can see you.",
+      "x": 0.483,
+      "y": 0.255
+    }
+  ]
+}

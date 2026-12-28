@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.Errand
 import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
@@ -46,8 +47,9 @@ class InnRepository @Inject constructor(
     suspend fun welcomeGuest(inn: Inn, recipes: List<Recipe>) {
         val state = player.get() ?: return
         if (state.guestName.isNotEmpty()) return
+        // Nobody in Bree has heard of anything from further along the Road.
         val known = player.getDiscoveredRecipeIds()
-        val dishes = recipes.filter { it.id in known && it.recipeClass == FOOD_CLASS }.map { it.id }
+        val dishes = recipes.filter { it.id in known && it.recipeClass == FOOD_CLASS && it.landId == BREE_LAND }.map { it.id }
         nextGuest(inn, state.home, dishes, lastDish = state.guestDishId)?.let { player.seatGuest(it) }
     }
 

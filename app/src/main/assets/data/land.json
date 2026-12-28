@@ -1,4 +1,6 @@
 {
+  "id": "bree_land",
+  "name": "Bree-land",
   "partsOfDay": [
     "Morning",
     "Noon",
@@ -262,7 +264,7 @@
       "picture": "west_view"
     }
   ],
-  "bree": {
+  "home": {
     "x": 0.4,
     "y": 0.57
   },

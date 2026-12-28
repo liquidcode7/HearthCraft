@@ -51,8 +51,8 @@ fun kitchenBook(
 ): List<BookEntry> =
     recipes.filter { it.recipeClass == FOOD_CLASS && it.id in known }.map { dish ->
         BookEntry(
-            dish, potLines(dish.ingredients, pantry), cookingXp, skillFromLevel(rules, cookingXp), isTopLevel(rules, cookingXp),
-            quickMinutes = cookMinutes(rules, withCare = false, cookingXp), carefulMinutes = cookMinutes(rules, withCare = true, cookingXp),
+            dish, potLines(dish.ingredients, pantry), cookingXp, skillFromLevel(rules, cookingXp, dish.fromLevel), isTopLevel(rules, cookingXp, dish.fromLevel),
+            quickMinutes = cookMinutes(rules, withCare = false, cookingXp, dish.fromLevel), carefulMinutes = cookMinutes(rules, withCare = true, cookingXp, dish.fromLevel),
             inStock = servingsByGrade(dish.id, cooked), isNewCook = isNewCook(rules, cookingXp)
         )
     }
@@ -61,7 +61,7 @@ private fun servingsByGrade(dishId: String, cooked: List<PreparedFood>): Map<Int
     cooked.filter { it.recipeId == dishId && it.quantity > 0 }.sortedByDescending { it.grade }.associate { it.grade to it.quantity }
 
 fun potState(entry: BookEntry, withCare: Boolean, hasKitchen: Boolean, rules: Cooking): PotState {
-    val skill = skill(rules, entry.xp, withCare, hasKitchen)
+    val skill = skill(rules, entry.xp, withCare, hasKitchen, entry.dish.fromLevel)
     val odds = chanceOfEach(rules, skill)
     return PotState(entry, withCare, hasKitchen, skill, odds, xpFrom(rules, odds.keys.min(), withCare)..xpFrom(rules, odds.keys.max(), withCare))
 }

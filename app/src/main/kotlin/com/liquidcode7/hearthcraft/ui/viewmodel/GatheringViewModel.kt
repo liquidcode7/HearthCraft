@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import kotlinx.coroutines.flow.distinctUntilChanged
+import com.liquidcode7.hearthcraft.data.model.isOnTheRoad
 import com.liquidcode7.hearthcraft.data.model.leaf
 import com.liquidcode7.hearthcraft.data.model.withPony
 import com.liquidcode7.hearthcraft.data.model.home
@@ -79,7 +81,7 @@ class GatheringViewModel @Inject constructor(
         .map { it?.pendingResultJson != null }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-    private val land = gameData.land
+    private val land = gameData.bree        // for the rules, which are the same everywhere
     private val gardenRules = gameData.garden
 
     // An ingredient the player came looking for, so the map can point to it.
@@ -88,11 +90,16 @@ class GatheringViewModel @Inject constructor(
     fun lookFor(ingredientId: String?) { lookingFor.value = ingredientId }
 
     val spots: StateFlow<List<GatherSpot>> = combine(player.observe(), fieldBook.observe(), lookingFor) { state, pages, wanted ->
-        if (state == null) emptyList() else mapSpots(land, countsFrom(state.explored), pages, wanted, ::ingredientName)
+        if (state == null) emptyList() else mapSpots(gameData.landOf(state.home), countsFrom(state.explored), pages, wanted, ::ingredientName)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // What's planned for each part of the day, or null while it's free.
     private val plan = MutableStateFlow<List<StopPlan?>>(land.partsOfDay.map { null })
+
+    init {
+        // A day planned in one land makes no sense in another.
+        viewModelScope.launch { player.observe().map { it?.home?.landId }.distinctUntilChanged().collect { plan.value = land.partsOfDay.map { null } } }
+    }
 
     val day: StateFlow<List<PartOfDay>> = combine(plan, fieldBook.observe()) { planned, pages ->
         land.partsOfDay.zip(planned) { name, stop ->
@@ -104,7 +111,7 @@ class GatheringViewModel @Inject constructor(
         if (stop.goingFor.isEmpty()) placeName(stop.placeId) else "${ingredientName(stop.goingFor)}, ${placeName(stop.placeId)}"
 
     private fun placeName(id: String): String =
-        land.places.find { it.id == id }?.name ?: land.directions.first { it.id == id }.name
+        gameData.lands.first { it.has(id) }.let { land -> land.places.find { it.id == id }?.name ?: land.directions.first { it.id == id }.name }
 
     fun planStop(stop: StopPlan, parts: Set<Int>) { plan.value = planFor(stop, parts, plan.value) }
 
@@ -130,9 +137,11 @@ class GatheringViewModel @Inject constructor(
         viewModelScope.launch {
             val planned = plan.value
             transactions.run {
-                if (sessions.activeGathering() != null) return@run
+                val home = player.get()?.home ?: return@run
+                if (sessions.activeGathering() != null || home.isOnTheRoad(System.currentTimeMillis())) return@run
+                val here = gameData.landOf(home)
                 val pages = fieldBook.pages()
-                val stops = planned.filterNotNull().map { Stop(it.placeId, it.goingFor, stopMinutes(land, pages[it.placeId])) }
+                val stops = planned.filterNotNull().filter { here.has(it.placeId) }.map { Stop(it.placeId, it.goingFor, stopMinutes(land, pages[it.placeId])) }
                 if (stops.isEmpty()) return@run
                 val duration = testMode.timer(dayLengthMs(stops))
                 val request = GatheringWorker.buildRequest(duration)

@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.stopsOf
+import com.liquidcode7.hearthcraft.data.model.BREE_LAND
+import com.liquidcode7.hearthcraft.data.model.isAt
 import com.liquidcode7.hearthcraft.data.model.cookingPlaceName
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.Household
@@ -17,7 +20,6 @@ import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.db.EncounterSession
-import com.liquidcode7.hearthcraft.data.model.MapPoint
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.model.countsFrom
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
@@ -96,15 +98,20 @@ class HomeViewModel @Inject constructor(
         ))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val bree: MapPoint = gameData.land.bree
+    val stay: StateFlow<Stay> = combine(player.observe(), ticking(1000)) { state, now ->
+        val home = state?.home ?: Household()
+        stayOf(home, gameData.landOf(home), now)
+    }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Stay(gameData.bree))
 
     /** The day out, or null while the player is home. */
-    val route: StateFlow<DayRoute?> = sessions.observeGathering()
-        .map { outing -> outing?.let { dayRoute(gameData.land, it) } }
+    val route: StateFlow<DayRoute?> = combine(sessions.observeGathering(), stay) { outing, stay ->
+        // For a moment after the app opens, it doesn't know which land they're in.
+        outing?.takeIf { day -> stopsOf(day).all { stay.land.has(it.placeId) } }?.let { dayRoute(stay.land, it) }
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val mist: StateFlow<List<MistySpot>> = player.observe()
-        .map { mistySpots(gameData.land, countsFrom(it?.explored.orEmpty()), isLost = false) }
+        .map { mistySpots(gameData.landOf(it?.home ?: Household()), countsFrom(it?.explored.orEmpty()), isLost = false) }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -149,15 +156,18 @@ class HomeViewModel @Inject constructor(
     /** What the house and the people at the Pony say on Home's buttons. */
     private val household: Flow<Pair<Notice, (Notice) -> Notice>> = combine(player.observe(), ticking(1000)) { state, now ->
         val home = state?.home ?: Household()
-        houseNotice(home, gameData.house, state?.money ?: 0, now) to { pony: Notice -> withErrands(pony, home, now) }
+        if (home.isAt(BREE_LAND, now)) houseNotice(home, gameData.house, state?.money ?: 0, now) to { pony: Notice -> withErrands(pony, home, now) }
+        else campNotice(home, now) to { _: Notice -> Notice(BACK_IN_BREE) }
     }
 
     private val outAndBack = combine(sessions.observeGathering(), fight, report, ::Triple)
 
-    val status: StateFlow<HomeStatus> = combine(places, outAndBack, withAle, household) { places, (outing, fight, report), withAle, (house, withErrands) ->
+    val status: StateFlow<HomeStatus> = combine(places, outAndBack, withAle, household, stay) { places, (outing, fight, report), withAle, (house, withErrands), stay ->
         places.copy(
             house = house,
             pony = withErrands(withAle(places.pony)),
+            garden = if (stay.isInBree) places.garden else Notice(BACK_IN_BREE),
+            hasSecondFire = places.hasSecondFire || !stay.isInBree,
             isHaulWaiting = outing?.pendingResultJson != null,
             // The report is saved when they set out, so it only counts once the fight is over.
             isReportWaiting = report != null && fight == null,

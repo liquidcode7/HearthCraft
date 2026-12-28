@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.campPlaceName
+import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
 import com.liquidcode7.hearthcraft.data.model.cookingPlaceName
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -61,7 +63,7 @@ internal const val SHORT_ALPHA = 0.55f   // dim enough to skip past, clear enoug
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CookTab(
-    backdrop: Backdrop, onFind: (Place, String) -> Unit, onOpenPony: () -> Unit,
+    backdrop: Backdrop, stay: Stay, onFind: (Place, String) -> Unit, onOpenPony: () -> Unit,
     viewModel: KitchenViewModel = hiltViewModel(), aleViewModel: AleViewModel = hiltViewModel()
 ) {
     val cooking by viewModel.cooking.collectAsState()
@@ -69,7 +71,7 @@ fun CookTab(
     val camp by viewModel.camp.collectAsState()
     val donePots by viewModel.donePots.collectAsState()
 
-    KitchenBookPage(viewModel, aleViewModel, backdrop, camp, cooking, onOpenPony)
+    KitchenBookPage(viewModel, aleViewModel, backdrop, stay, camp, cooking, onOpenPony)
     // Waits while a dish is open, so it never lands on top of what they're doing.
     if (donePots.isNotEmpty() && pot == null) DonePotsDialog(donePots, viewModel::dishName, onDismiss = { viewModel.potsSeen(donePots.size) })
     pot?.let {
@@ -78,7 +80,7 @@ fun CookTab(
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = DoorRaised
         ) {
-            DishPanel(it, viewModel, onFind = { place, id -> viewModel.close(); onFind(place, id) }, hasFreeFire = camp.places.any { place -> cooking.none { it.id == place } })
+            DishPanel(it, viewModel, onFind = { place, id -> viewModel.close(); onFind(place, id) }, hasFreeFire = camp.canUse.any { place -> cooking.none { it.id == place } })
         }
     }
 }
@@ -108,10 +110,11 @@ private fun DonePotsDialog(pots: List<DonePot>, dishName: (String) -> String, on
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun KitchenBookPage(
-    viewModel: KitchenViewModel, aleViewModel: AleViewModel, backdrop: Backdrop, camp: CampDetail,
+    viewModel: KitchenViewModel, aleViewModel: AleViewModel, backdrop: Backdrop, stay: Stay, camp: CampDetail,
     cooking: List<CookingSession>, onOpenPony: () -> Unit
 ) {
-    val ale by aleViewModel.detail.collectAsState()
+    val brewing by aleViewModel.detail.collectAsState()
+    val ale = brewing.takeIf { stay.isInBree }     // the barrels are in the cellar
     val book by viewModel.book.collectAsState()
     val level by viewModel.level.collectAsState()
     var isAleOpen by rememberSaveable { mutableStateOf(false) }
@@ -125,7 +128,7 @@ private fun KitchenBookPage(
     Column(modifier = Modifier.fillMaxSize().verticalScroll(backdrop.scroll).padding(horizontal = SCREEN_EDGE, vertical = 12.dp)) {
         // One above the other, so they stay clear of the inn on the right.
         Column(modifier = Modifier.fillMaxWidth(FIRES_WIDTH).heightIn(min = backdrop.room), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            hearths.forEach { place -> Fire(cookingPlaceName(place), cooking.find { it.id == place }, viewModel::dishName) }
+            hearths.forEach { place -> Fire(placeName(place, stay), cooking.find { it.id == place }, viewModel::dishName) }
         }
         // Below the picture, where there's room for both side by side.
         if (oven.isNotEmpty()) Row(modifier = Modifier.padding(top = 14.dp)) {
@@ -133,7 +136,7 @@ private fun KitchenBookPage(
         }
 
         Spacer(Modifier.height(20.dp))
-        CookingLevel(level)
+        CookingLevel(level, asFarAs = stay.land.nameInText.takeIf { book.isNotEmpty() && book.all { it.isTopLevel } })
         Spacer(Modifier.height(20.dp))
         SectionTitle("Recipes you know")
         book.forEach { BookRow(it, viewModel::ingredientName, onOpen = { viewModel.open(it.dish) }) }
@@ -147,14 +150,16 @@ private fun KitchenBookPage(
     }
 }
 
-/** How good a cook they are. It counts for every dish. */
+private fun placeName(place: Int, stay: Stay): String = if (stay.isInBree) cookingPlaceName(place) else campPlaceName(place)
+
+/** How good a cook they are. It counts for every dish. [asFarAs] is the land whose food has nothing left to teach, if they know no other. */
 @Composable
-private fun CookingLevel(level: LevelProgress) {
+private fun CookingLevel(level: LevelProgress, asFarAs: String?) {
     SectionTitle("Cooking level ${level.level}")
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Bar(level.fraction, Brass, Modifier.weight(1f))
+        Bar(if (asFarAs != null) 1f else level.fraction, Brass, Modifier.weight(1f))
         Text(
-            if (level.needed == 0) "As far as Bree-land goes" else "XP ${level.earned} / ${level.needed}",
+            if (asFarAs != null) "As far as $asFarAs goes" else "XP ${level.earned} / ${level.needed}",
             style = MaterialTheme.typography.labelSmall, color = Sage
         )
     }
@@ -242,7 +247,10 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
             SectionTitle("What goes in")
             entry.lines.forEach { line ->
                 PotLineRow(line, viewModel.ingredientName(line.id))
-                sources[line.id]?.let { Missing(it.words, it.button, onGet = { onFind(Place.MAP, line.id) }) }
+                sources[line.id]?.let { source ->
+                    if (source.button.isEmpty()) Text(source.words, style = MaterialTheme.typography.bodySmall, color = Sage)
+                    else Missing(source.words, source.button, onGet = { onFind(Place.MAP, line.id) })
+                }
             }
             Spacer(Modifier.height(16.dp))
             SectionTitle("How will you cook it?")
@@ -329,7 +337,7 @@ private fun CookButton(pot: PotState, servings: Int, hasFreeFire: Boolean, onCoo
         Text(
             when {
                 !pot.hasEverything -> "Not enough ingredients"
-                !hasFreeFire -> "No hearth is free"
+                !hasFreeFire -> "No fire is free"
                 else -> "Cook $servings servings"
             }
         )

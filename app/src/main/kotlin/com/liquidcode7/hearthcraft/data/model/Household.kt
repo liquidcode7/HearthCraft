@@ -11,6 +11,8 @@ const val EXPLORED_ALL = "explored_all"
 /** Everything the company has built, who they've helped, and what's going on at home. Saved as one piece of text. */
 @Serializable
 data class Household(
+    val landId: String = BREE_LAND,                         // where they are, or where they're going
+    val journey: Journey? = null,                           // the last time they took the Road
     val built: Set<String> = emptySet(),
     val helped: Set<String> = emptySet(),                   // errands that are finished
     val asked: List<String> = emptyList(),                  // errands that are open, oldest first

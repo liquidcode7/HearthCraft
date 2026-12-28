@@ -12,10 +12,33 @@
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays part 1 of `design/cooking-level-and-barrow-downs.md`, then part 2 is stances, which also retunes the Wolf-Master. The design of the Houses of Healing comes after (27 December). How the company prepares was settled on 28 December in `design/barrow-draughts.md`, for trying in Barrow-downs Test only. Don't start step 4 until they say it's fun.
-**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 40 say what's different here. Stances are gone, and all four have a skill tree. The database here is at version 49.
+**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 41 say what's different here. The first piece of the Lone-lands is built (`design/lone-lands.md`), and Wes plays it before the next. Stances are gone, and all four have a skill tree. The database here is at version 49.
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 41 — 28 December 2026
+**The road east: the Lone-lands, first piece**
+
+**Asked for by Wes:** start the Lone-lands, designing as we go. Being able to go back to earlier places, at a real cost in time that the player chooses to spend. Pictures that take after LOTRO.
+
+**Built, on the branch `full-game` only.** The design is in `design/lone-lands.md`.
+- The company walks to the Lone-lands and back, three hours each way. Everyone has to be back first. They can cook on the way. Wes pointed out that nobody in the book travels by wagon, so it became "Packs for the Road". Saves keep it under its old name, `wagon`.
+- A second map with its own mist, six places to gather and one that opens after a win. The Forsaken Inn and Weathertop are on it, closed.
+- A camp with two fires instead of the house. The garden, the Pony and the barrels say they're back in Bree.
+- Four dishes, learned on the road or by finding places. Cooking levels go on to 20, and new food is hard again at first.
+- The goblins came out of storage as an armored fight on the Road. Skill points at 12, 15 and 18.
+- `lone_lands.json` holds the new land. Anything it leaves out is the same as in `land.json`.
+
+**Measured.** The goblins at level 10, over 20 companies with random skills: 60% on Pristine Bree food, then 71, 88 and 98% on Fine, Superb and Pristine Lone-lands food. Feeding Cael and Aldric for lasting instead of for Light drops that 71% to about 32%.
+
+**Changed from the plan:** Fine, Superb and Pristine Lone-lands meals give 20, 23 and 27, not 18, 21 and 25. At 18, a Fine new meal only tied with the best Bree meal.
+
+**Tests changed.** Tests that said there are four dishes, one land or ten cooking levels now say it for Bree-land, with new ones for the Lone-lands. Nothing was made easier to pass.
+
+**Waiting on Wes:** playing it, and the names, which are Claude's.
 
 ---
 

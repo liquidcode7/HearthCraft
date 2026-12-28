@@ -43,12 +43,12 @@ Wes plays each part before the next one starts.
 - One level for all cooking. Dishes no longer have their own XP **[Wes]**.
 - Nothing is locked behind a level. Each one improves the odds for every dish **[Rec]**.
 - Levels 1 to 10 in Bree-land. Early ones are quick and later ones take longer **[Rec]**.
-- Every dish has a level, and all of Bree-land's are level 1. That isn't in the data yet, because nothing needs it until the Lone-lands. The further the cook is past a dish's level, the better it comes out. Lone-lands dishes start higher, but the rule is the same from the first day **[Rec]**.
+- Every dish has a level, and all of Bree-land's are level 1. The further the cook is past a dish's level, the better it comes out. Lone-lands dishes start ten levels higher, but the rule is the same from the first day **[Rec]**. Built in HearthCraft Full (`design/lone-lands.md`).
 - Each level adds 6 to the number behind a Bree-land pot, so level 10 adds 60, the same as a mastered dish does now. Care still adds 20 and the kitchen 20. The odds table doesn't change **[Rec]**.
 - Cooking gets faster with the level, down to the same 3 and 33 minutes **[Rec]**.
 - A batch gives the same XP it does today **[Rec]**.
 - Level 10 takes about 3,800 XP: 45 for the first level, and each one costs more. Finishing Bree-land then takes about 12 days at five short sittings a day, where today it's about 19 **[Rec]**.
-- It stops at 10 until the Lone-lands exist. There it goes on past 10 **[Rec]**.
+- It stops at 10 in Bree-land. In the Lone-lands it goes on to 20 **[Rec]**.
 
 **Old saves:** the XP from every dish is added together to set the level. Someone who only ever cooked one dish may find that dish's odds a little worse, and their other dishes better.
 
@@ -61,7 +61,7 @@ Flat boosts are **[Wes]**. The numbers are **[Rec]**.
 | | Crude | Common | Fine | Superb | Pristine |
 |---|---|---|---|---|---|
 | Bree-land | +6 | +8 | +10 | +13 | +16 |
-| Lone-lands, for later | | +15 | +18 | +21 | +25 |
+| Lone-lands | +12 | +15 | +20 | +23 | +27 |
 
 - The hidden zone cap goes away. Old food fades because the company's own stats grow.
 - Nothing cooks Crude now. The number is there for old food in the pantry and for the simulator.

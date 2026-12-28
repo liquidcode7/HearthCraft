@@ -9,6 +9,10 @@ import kotlin.random.Random
 /** Everything about going out to gather and explore, from land.json. */
 @Serializable
 data class Land(
+    val id: String,
+    val name: String,
+    val roadMinutes: Int = 0,       // how long the Road takes from the land before this one
+    val teaches: List<String> = emptyList(),    // the dishes they learn on the way here
     val partsOfDay: List<String>,   // the player can make one stop in each
     val minutesPerStop: Int,        // somewhere new
     val quickestStop: Int,          // somewhere they know as well as anyone can
@@ -25,8 +29,13 @@ data class Land(
     val directions: List<Direction>,
     val sights: List<Sight>,
     val closed: List<ClosedPlace>,
-    val bree: MapPoint              // home, where every day out starts and ends
-)
+    val home: MapPoint              // the house or the camp, where every day out starts and ends
+) {
+    /** For the middle of a sentence. */
+    val nameInText: String get() = name.replaceFirst("The ", "the ")
+
+    fun has(stopId: String): Boolean = places.any { it.id == stopId } || directions.any { it.id == stopId }
+}
 
 /** Somewhere on the map, as shares of its width and height. */
 @Serializable
@@ -63,6 +72,7 @@ data class Place(
     val y: Float,
     val addInId: String = "",       // the rare thing that turns up here
     val leafId: String = "",        // the pipe-weed growing wild here
+    val teaches: String = "",       // the dish they learn when they find it
     val opensWith: String = ""      // the win or errand that opens it. Exploring never finds it
 )
 

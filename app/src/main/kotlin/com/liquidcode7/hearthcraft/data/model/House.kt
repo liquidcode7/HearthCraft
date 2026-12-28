@@ -14,7 +14,7 @@ const val MAP_TABLE = "map_table"
 const val MANTELPIECE = "mantelpiece"
 const val STILL_ROOM = "still_room"
 const val STABLE = "stable"
-const val WAGON = "wagon"
+const val PACKS = "wagon"      // what it was called when the first saves were made
 
 /** How many dishes can ever cook at once: two hearths, and two in the stone oven. */
 const val COOKING_PLACES = 4
@@ -73,6 +73,9 @@ fun cookingPlaces(hasSecondHearth: Boolean, hasOven: Boolean): List<Int> =
     listOf(0) + (if (hasSecondHearth) listOf(1) else emptyList()) + (if (hasOven) OVEN_PLACES else emptyList())
 
 fun cookingPlaceName(place: Int): String = if (place in OVEN_PLACES) "Stone oven" else "Hearth ${place + 1}"
+
+/** The oven never leaves Bree, but a pot that was in it when they left is still theirs. */
+fun campPlaceName(place: Int): String = if (place in OVEN_PLACES) "From the oven" else "Fire ${place + 1}"
 
 /** With the pony along, every stop brings home a bit more. */
 fun Land.withPony(house: House, home: Household): Land = if (STABLE in home.built) copy(haul = haul + house.stableHaul) else this

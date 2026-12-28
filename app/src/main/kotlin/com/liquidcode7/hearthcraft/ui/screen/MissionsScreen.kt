@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.BREE_LAND
+import com.liquidcode7.hearthcraft.ui.viewmodel.TravelViewModel
 import com.liquidcode7.hearthcraft.data.model.LONG_TABLE
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -61,6 +63,7 @@ fun MissionsScreen(
     onDarkHour: (Boolean) -> Unit = {},
     onCook: () -> Unit = {},
     bandViewModel: BandViewModel = hiltViewModel(),
+    travel: TravelViewModel = hiltViewModel(),
 ) {
     val encounters by bandViewModel.encounters.collectAsState()
     val session by bandViewModel.activeEncounterSession.collectAsState()
@@ -132,6 +135,7 @@ fun MissionsScreen(
             }
             val recording = remember(ticks?.ticksJson) { recordingOf(ticks) }
             val isAtCampfire = trip != null
+            val isInTheHouse = !isAtCampfire && fought?.landId == BREE_LAND       // where the ale and the long table are
             val keeper = members.find { it.role.lowercase() == "keeper" }?.let { firstName(it.name) }.orEmpty()
             Surroundings(fought?.picture.orEmpty()) { ReportView(
                 report = report,
@@ -156,10 +160,10 @@ fun MissionsScreen(
                 relic = bandViewModel.relic(report.foundRelicId),
                 statsGained = bandViewModel::statsGained,
                 guide = bandViewModel.fightGuide,
-                aleRounds = if (isAtCampfire) 0 else aleRounds,      // the ale and the table are at home
+                aleRounds = if (isInTheHouse) aleRounds else 0,
                 roundXp = bandViewModel.roundXp(report),
                 onShareRound = bandViewModel::shareRound,
-                table = if (LONG_TABLE !in home.built || isAtCampfire) null else LongTable(
+                table = if (LONG_TABLE !in home.built || !isInTheHouse) null else LongTable(
                     meals = bandViewModel.tableMeals, xp = bandViewModel.tableXp, hasMeals = tablePlates != null,
                     isDone = home.tableSharedFor == report.createdAtMs, onShare = bandViewModel::shareTable
                 ),
@@ -168,7 +172,7 @@ fun MissionsScreen(
             ) }
         }
         trip != null && next != null -> CampfireView(trip, next, members, bandViewModel)
-        else -> ChooseMission(members, bandViewModel, onCook)
+        else -> ChooseMission(members, bandViewModel, travel, onCook)
     }
 }
 
@@ -178,8 +182,10 @@ fun MissionsScreen(
 private fun ChooseMission(
     members: List<BandMemberWithState>,
     bandViewModel: BandViewModel,
+    travel: TravelViewModel,
     onCook: () -> Unit
 ) {
+    val stay by travel.stay.collectAsState()
     val selected by bandViewModel.selectedEncounter.collectAsState()
     val spots by bandViewModel.missionSpots.collectAsState()
     var lockedId by rememberSaveable { mutableStateOf<String?>(null) }      // tapped, but nobody can go there yet
@@ -187,8 +193,12 @@ private fun ChooseMission(
     Column(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.padding(start = SCREEN_EDGE, top = 12.dp)) { ScreenTitle("Missions") }
         ScrollingColumn {
+            stay.journey?.let { journey ->
+                OnTheWay(stay.land, journey)
+                return@ScrollingColumn
+            }
             Text("Tap a fight on the map.", style = MaterialTheme.typography.titleSmall)
-            BreeMap(spots, onOpen = { spot ->
+            LandMap(stay.land, spots, onOpen = { spot ->
                 if (spot is FightSpot && !spot.isLocked) bandViewModel.openFight(spot.fight) else lockedId = spot.id
             })
         }

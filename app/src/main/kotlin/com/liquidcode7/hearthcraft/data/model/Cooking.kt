@@ -23,7 +23,8 @@ data class Cooking(
     val firstXp: Int,               // until they have this much XP
     val firstLevelXp: Int,          // from level 1 to 2
     val levelCurve: Double,         // how much more each level after that takes
-    val topLevel: Int,              // as far as Bree-land goes
+    val topLevel: Int,              // as far as the game goes for now
+    val levelsPerLand: Int,         // each land has food for this many levels, and its first level is quick again
     val carefulXp: List<Int>,       // what a careful batch gives, Crude to Pristine
     val quickXp: Int,
     val perLevel: Int,              // what each cooking level adds
@@ -42,7 +43,11 @@ private fun QualityOdds.chanceAt(skill: Int): Int {
     return (chanceThere + (chanceAt100 - chanceThere) * climbed).roundToInt()
 }
 
-private fun xpToNextLevel(rules: Cooking, level: Int): Int = (rules.firstLevelXp * level.toDouble().pow(rules.levelCurve)).roundToInt()
+/** Every land takes about as long as the last, so the climb starts over at each one. */
+private fun xpToNextLevel(rules: Cooking, level: Int): Int {
+    val inThisLand = if (level < rules.levelsPerLand) level else level % rules.levelsPerLand + 1
+    return (rules.firstLevelXp * inThisLand.toDouble().pow(rules.levelCurve)).roundToInt()
+}
 
 /** One level for all their cooking, and how far they are toward the next. */
 fun cookingLevel(rules: Cooking, xp: Int): LevelProgress {
@@ -52,25 +57,29 @@ fun cookingLevel(rules: Cooking, xp: Int): LevelProgress {
     return if (level == rules.topLevel) LevelProgress(level, 0, 0) else LevelProgress(level, left, xpToNextLevel(rules, level))
 }
 
-/** What their level adds to the number behind a pot. */
-fun skillFromLevel(rules: Cooking, xp: Int): Int = cookingLevel(rules, xp).level * rules.perLevel
+/** How many of their levels help with food whose land starts [fromLevel]. */
+private fun levelsThatHelp(rules: Cooking, xp: Int, fromLevel: Int): Int =
+    (cookingLevel(rules, xp).level - fromLevel).coerceIn(0, rules.levelsPerLand)
 
-/** There's nothing more to learn until there's somewhere new to cook. */
-fun isTopLevel(rules: Cooking, xp: Int): Boolean = cookingLevel(rules, xp).level == rules.topLevel
+/** What their level adds to the number behind a pot. */
+fun skillFromLevel(rules: Cooking, xp: Int, fromLevel: Int = 0): Int = levelsThatHelp(rules, xp, fromLevel) * rules.perLevel
+
+/** This food has nothing more to teach. Food from the next land does. */
+fun isTopLevel(rules: Cooking, xp: Int, fromLevel: Int = 0): Boolean = levelsThatHelp(rules, xp, fromLevel) == rules.levelsPerLand
 
 /** The one number behind a pot. */
-fun skill(rules: Cooking, xp: Int, withCare: Boolean, hasKitchen: Boolean): Int =
-    skillFromLevel(rules, xp) + (if (withCare) rules.care else 0) + (if (hasKitchen) rules.kitchen else 0)
+fun skill(rules: Cooking, xp: Int, withCare: Boolean, hasKitchen: Boolean, fromLevel: Int = 0): Int =
+    skillFromLevel(rules, xp, fromLevel) + (if (withCare) rules.care else 0) + (if (hasKitchen) rules.kitchen else 0)
 
 /** Their first careful batches are short. */
 fun isNewCook(rules: Cooking, xp: Int): Boolean = xp < rules.firstXp
 
 /** How long a pot takes. Every level brings it down a little. */
-fun cookMinutes(rules: Cooking, withCare: Boolean, xp: Int): Int {
+fun cookMinutes(rules: Cooking, withCare: Boolean, xp: Int, fromLevel: Int = 0): Int {
     if (withCare && isNewCook(rules, xp)) return rules.firstCarefulMinutes
     val first = if (withCare) rules.carefulMinutes else rules.quickMinutes
     val atTop = if (withCare) rules.carefulMinutesAtTop else rules.quickMinutesAtTop
-    return first - (first - atTop) * (cookingLevel(rules, xp).level - 1) / (rules.topLevel - 1)
+    return first - (first - atTop) * (levelsThatHelp(rules, xp, fromLevel).coerceAtLeast(1) - 1) / (rules.levelsPerLand - 1)
 }
 
 fun servingsFrom(rules: Cooking, withCare: Boolean): Int = if (withCare) rules.carefulServings else rules.quickServings
@@ -90,7 +99,7 @@ fun cookPot(rules: Cooking, skill: Int, random: Random = Random.Default): Grade 
 }
 
 /** The best quality a careful cook gets at least half the time. */
-fun usualBest(rules: Cooking, xp: Int, hasKitchen: Boolean): Grade {
-    val skill = skill(rules, xp, withCare = true, hasKitchen)
+fun usualBest(rules: Cooking, xp: Int, hasKitchen: Boolean, fromLevel: Int = 0): Grade {
+    val skill = skill(rules, xp, withCare = true, hasKitchen, fromLevel)
     return rules.odds.lastOrNull { it.chanceAt(skill) >= SURE / 2 }?.grade ?: Grade.COMMON
 }

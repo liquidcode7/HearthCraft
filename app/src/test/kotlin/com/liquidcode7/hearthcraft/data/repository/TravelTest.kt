@@ -1,0 +1,166 @@
+package com.liquidcode7.hearthcraft.data.repository
+
+import com.liquidcode7.hearthcraft.FakePlayerStateDao
+import com.liquidcode7.hearthcraft.data.db.EncounterSession
+import com.liquidcode7.hearthcraft.data.db.GatheringSession
+import com.liquidcode7.hearthcraft.data.db.PlayerState
+import com.liquidcode7.hearthcraft.data.model.BREE_LAND
+import com.liquidcode7.hearthcraft.data.model.Encounter
+import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
+import com.liquidcode7.hearthcraft.data.model.Household
+import com.liquidcode7.hearthcraft.data.model.Ingredient
+import com.liquidcode7.hearthcraft.data.model.LONE_LANDS
+import com.liquidcode7.hearthcraft.data.model.Recipe
+import com.liquidcode7.hearthcraft.data.model.Trip
+import com.liquidcode7.hearthcraft.data.model.PACKS
+import com.liquidcode7.hearthcraft.data.model.cookingPlacesAt
+import com.liquidcode7.hearthcraft.data.model.countsFrom
+import com.liquidcode7.hearthcraft.data.model.hasKitchenAt
+import com.liquidcode7.hearthcraft.data.model.home
+import com.liquidcode7.hearthcraft.data.model.knownPlaces
+import com.liquidcode7.hearthcraft.data.model.isAt
+import com.liquidcode7.hearthcraft.data.model.isOnTheRoad
+import com.liquidcode7.hearthcraft.data.model.landsFrom
+import com.liquidcode7.hearthcraft.data.model.roadMinutes
+import com.liquidcode7.hearthcraft.data.model.saved
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+private const val WAIT = 1_000L
+private const val BAND = "greycloaks"
+
+/** Going to another land and back, on the game's own data. */
+class TravelTest {
+    private val json = Json { ignoreUnknownKeys = true }
+    private fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
+    private val lands = landsFrom(listOf(read("land"), read("lone_lands")))
+    private val bree = lands.first()
+    private val loneLands = lands.last()
+    private val recipes: List<Recipe> = json.decodeFromString(read("recipes"))
+    private val fights: List<Encounter> = json.decodeFromString<List<Encounter>>(read("encounters")).filter { !it.parked }
+
+    private val store = InMemoryStore()
+    private val dao = FakePlayerStateDao()
+    private val player = PlayerRepository(dao)
+    private val travel = TravelRepository(player, store.sessions, store.transactions)
+    private val home get() = dao.state!!.home
+
+    private fun starting(home: Household = Household(built = setOf(PACKS))) {
+        dao.state = PlayerState(chosenBandId = BAND, household = home.saved())
+    }
+    private suspend fun goEast(now: Long = 0) = travel.setOff(loneLands, WAIT, now)
+
+    @Test
+    fun `they need their packs, and then the road takes as long as it takes`() = runBlocking {
+        starting(Household())
+        assertFalse(goEast())
+        assertEquals(BREE_LAND, home.landId)
+        starting()
+        assertTrue(goEast())
+        assertTrue(home.isOnTheRoad(WAIT - 1))
+        assertFalse(home.isAt(LONE_LANDS, WAIT - 1))
+        assertTrue(home.isAt(LONE_LANDS, WAIT))
+        assertFalse(home.isAt(BREE_LAND, WAIT))
+    }
+
+    @Test
+    fun `nobody turns round halfway, and there's no going where they already are`() = runBlocking {
+        starting()
+        assertFalse(travel.setOff(bree, WAIT, now = 0))
+        goEast()
+        assertFalse(travel.setOff(bree, WAIT, now = WAIT - 1))
+        assertFalse(goEast(now = WAIT))
+        assertTrue(travel.setOff(bree, WAIT, now = WAIT))
+        assertTrue(home.isAt(BREE_LAND, 2 * WAIT))
+    }
+
+    @Test
+    fun `everyone has to be home first`() = runBlocking {
+        starting()
+        store.sessions.startGathering(GatheringSession(stopsJson = "[]", startedAtMs = 0, durationMs = 1, workRequestId = "x"))
+        assertFalse("someone is out gathering", goEast())
+        store.sessions.clearGathering()
+        store.sessions.startEncounter(EncounterSession(bandId = BAND, encounterId = "x", startedAtMs = 0, durationMs = 1, workRequestId = "x"))
+        assertFalse("the company is in a fight", goEast())
+        store.sessions.clearEncounter(BAND)
+        starting(Household(built = setOf(PACKS), trip = Trip("x", emptyMap())))
+        assertFalse("they're at a campfire", goEast())
+        starting()
+        assertTrue(goEast())
+    }
+
+    @Test
+    fun `the road teaches the dishes that can be cooked on the first day there`() = runBlocking {
+        starting()
+        goEast()
+        assertEquals(loneLands.teaches.toSet(), player.getDiscoveredRecipeIds())
+        val growsThere = knownPlaces(loneLands, emptyMap()).flatMap { it.ingredientIds }
+        for (id in loneLands.teaches) assertTrue(id, recipes.first { it.id == id }.ingredients.all { it.id in growsThere })
+    }
+
+    @Test
+    fun `the proper kitchen and the oven stay in Bree, and the camp has two fires`() {
+        val state = PlayerState(hasSecondFire = true, hasKitchen = true, household = Household(built = setOf(PACKS, "stone_oven")).saved())
+        assertEquals(4, cookingPlacesAt(state, now = 0).size)
+        assertTrue(hasKitchenAt(state, now = 0))
+        val away = state.copy(household = state.home.copy(landId = LONE_LANDS).saved())
+        assertEquals(listOf(0, 1), cookingPlacesAt(away, now = 0))
+        assertFalse(hasKitchenAt(away, now = 0))
+    }
+
+    @Test
+    fun `the way there and back takes the same time, a few hours`() {
+        assertEquals(roadMinutes(lands, BREE_LAND, LONE_LANDS), roadMinutes(lands, LONE_LANDS, BREE_LAND))
+        assertTrue(roadMinutes(lands, BREE_LAND, LONE_LANDS) in 120..300)
+    }
+
+    @Test
+    fun `a new land leaves out whatever is the same as Bree-land`() {
+        assertEquals(bree.haul, loneLands.haul)
+        assertEquals(bree.partsOfDay, loneLands.partsOfDay)
+        assertEquals(bree.sights, loneLands.sights)
+    }
+
+    @Test
+    fun `no two lands share a place or a way, because they're saved together`() {
+        val ids = lands.flatMap { land -> land.places.map { it.id } + land.directions.map { it.id } }
+        assertEquals(ids.distinct(), ids)
+    }
+
+    @Test
+    fun `everything in the Lone-lands can be found, cooked and learned there`() {
+        val ingredients = json.decodeFromString<List<Ingredient>>(read("ingredients")).map { it.id }
+        val wild = loneLands.places.filter { it.opensWith.isEmpty() }
+        val found = loneLands.directions.flatMap { it.finds }.filter { it.isNotEmpty() }
+        assertEquals(wild.map { it.id }.toSet(), loneLands.startingPlaces.toSet() + found)
+        assertTrue(loneLands.places.flatMap { it.ingredientIds }.all { it in ingredients })
+        assertTrue(loneLands.directions.flatMap { it.brings }.all { it in ingredients })
+        val dishes = recipes.filter { it.recipeClass == FOOD_CLASS && it.landId == LONE_LANDS }
+        assertEquals(4, dishes.size)
+        assertTrue(dishes.flatMap { it.ingredients }.all { needed -> wild.any { needed.id in it.ingredientIds } })
+        assertEquals(dishes.map { it.id }.toSet(), loneLands.teaches.toSet() + loneLands.places.map { it.teaches }.filter { it.isNotEmpty() })
+        assertTrue(loneLands.places.map { it.opensWith }.filter { it.isNotEmpty() }.all { opener -> fights.any { it.id == opener && it.landId == LONE_LANDS } })
+    }
+
+    @Test
+    fun `finding a place teaches its dish, once`() = runBlocking {
+        starting()
+        player.learnFrom(loneLands, listOf("hazel_copse"))
+        player.learnFrom(loneLands, listOf("hazel_copse", "red_marsh"))
+        assertEquals(setOf("hazelnut_dumplings"), player.getDiscoveredRecipeIds())
+    }
+
+    @Test
+    fun `a win on the road opens a place there and nothing in Bree`() = runBlocking {
+        starting()
+        val fight = fights.first { it.landId == LONE_LANDS }
+        ErrandRepository(store.inventory, player, store.transactions).won(fight.id, emptyList(), loneLands, visitsToTrust = 3)
+        val explored = countsFrom(dao.state!!.explored)
+        assertTrue(knownPlaces(loneLands, explored).any { it.opensWith == fight.id })
+        assertEquals(bree.startingPlaces.toSet(), knownPlaces(bree, explored).map { it.id }.toSet())
+    }
+}

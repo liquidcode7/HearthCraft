@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.worker.SERVINGS_BEFORE
 import com.liquidcode7.hearthcraft.data.model.AleStep
 import com.liquidcode7.hearthcraft.data.model.aleStep
@@ -71,6 +72,10 @@ class PlayerRepository @Inject constructor(
         val state = dao.get() ?: return
         dao.upsert(state.copy(household = change(state.home).saved()))
     }
+
+    /** Learns the dish that goes with each place in [placeIds], if it has one. */
+    suspend fun learnFrom(land: Land, placeIds: List<String>) =
+        discoverRecipes(land.places.filter { it.id in placeIds && it.teaches.isNotEmpty() }.map { it.teaches })
 
     /** Puts [placeIds] on the map. */
     suspend fun openPlaces(placeIds: List<String>) {

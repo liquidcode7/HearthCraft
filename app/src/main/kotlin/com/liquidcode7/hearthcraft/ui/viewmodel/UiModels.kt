@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.model.Sight
 import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.data.model.canBeCarriedBy
@@ -132,6 +133,7 @@ data class EncounterDetail(
     val fights: Int = 1,                // how many there are from here, with a campfire between them
     val isDeeper: Boolean = false,      // only reached from the fight before it, so it isn't on the map
     val region: String = "",
+    val landId: String = BREE_LAND,
     val wonLine: String = "",
     val lostLine: String = "",
     val at: MapPoint

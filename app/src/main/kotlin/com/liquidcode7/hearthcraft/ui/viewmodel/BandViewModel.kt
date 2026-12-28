@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.hasKitchenAt
+import com.liquidcode7.hearthcraft.data.model.isAt
 import com.liquidcode7.hearthcraft.worker.WIN_XP
 import com.liquidcode7.hearthcraft.data.repository.tableXp
 import com.liquidcode7.hearthcraft.data.repository.HouseRepository
@@ -132,7 +134,7 @@ class BandViewModel @Inject constructor(
 
     /** The best the player can usually cook, whatever is in the pantry. */
     private val mealsAtBest: Flow<List<PreparedFoodDetail>> = combine(playerState, player.observeDiscoveredIds()) { state, known ->
-        bestMeals(gameData.recipes, known, state?.cookingXp ?: 0, gameData.cooking, state?.hasKitchen == true)
+        bestMeals(gameData.recipes, known, state?.cookingXp ?: 0, gameData.cooking, state != null && hasKitchenAt(state, System.currentTimeMillis()))
     }
 
     fun inspirationsOf(member: BandMemberWithState): List<InspirationInfo> =
@@ -227,6 +229,7 @@ class BandViewModel @Inject constructor(
                 fights               = generateSequence(enc) { gameData.encounters.find { next -> next.id == it.deeper } }.count(),
                 isDeeper             = gameData.encounters.any { it.deeper == enc.id },
                 region               = enc.region,
+                landId               = enc.landId,
                 wonLine              = enc.wonLine,
                 lostLine             = enc.lostLine,
                 isHidden             = isHidden(enc.id, state),
@@ -240,8 +243,7 @@ class BandViewModel @Inject constructor(
         gameData.errands.any { it.opensFight == fightId && it.id !in state?.home?.helped.orEmpty() }
 
     /** What's on the Missions map. */
-    val missionSpots: StateFlow<List<MissionSpot>> = encounters
-        .map { missionSpots(gameData.land, it) }
+    val missionSpots: StateFlow<List<MissionSpot>> = combine(encounters, playerState) { fights, state -> missionSpots(gameData.landOf(state?.home ?: Household()), fights) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -426,7 +428,7 @@ class BandViewModel @Inject constructor(
             if (name == null || loved == null) null else "$loved is $name's favorite. It does more for $name than for anyone else."
         }
         val isFirstWin = report.outcome == Outcome.VICTORY.name && home.wins[report.encounterId] == 1
-        val places = if (isFirstWin) gameData.land.places.filter { it.opensWith == report.encounterId } else emptyList()
+        val places = if (isFirstWin) gameData.lands.flatMap { it.places }.filter { it.opensWith == report.encounterId } else emptyList()
         val stillRoom = if (report.outcome == Outcome.DEFEAT.name && report.coldIds.isNotEmpty() && STILL_ROOM !in home.built) listOf("You can build a still-room at home now.") else emptyList()
         return favorites + places.map { "There's somewhere new to gather: ${it.name}." } + stillRoom
     }
@@ -441,6 +443,7 @@ class BandViewModel @Inject constructor(
         val enc    = encounterRepo.get(nextFight.value?.encounterId ?: return) ?: return
         val bandId = activeBandId.value ?: return
         if (sessions.activeEncounter(bandId) != null) return
+        if (player.get()?.home?.isAt(enc.landId, System.currentTimeMillis()) != true) return
         val prepared = prepared.value
         val foodMap = memberFood.value.filterKeys { it in prepared.newMeals }
         run {

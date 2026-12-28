@@ -10,6 +10,7 @@ data class RecipeIngredient(
 )
 
 const val FOOD_CLASS = "food"
+const val BREE_LAND = "bree_land"     // where the game starts
 
 
 /** The stats food can raise. Never Fate. */
@@ -27,6 +28,8 @@ data class Recipe(
     val ingredients: List<RecipeIngredient> = emptyList(),
     val staple: String? = null,        // remedies only: something that goes in and never runs out
     val knownAtStart: Boolean = false,
+    val landId: String = BREE_LAND,    // where it's from
+    val fromLevel: Int = 0,            // the cooking level its land starts from. Only levels past this one help with it
     val hohTier: Int = 1,              // which healing book teaches it, and how strong it is
     val hohLevel: Int = 0,             // minimum HoH level to craft (only relevant when recipeClass == "hoh")
     val treatsWoundTypes: List<String> = emptyList(), // wound type ids this recipe treats, e.g. ["physical", "will"]

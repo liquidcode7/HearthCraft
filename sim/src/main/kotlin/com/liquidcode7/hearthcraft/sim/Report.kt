@@ -89,7 +89,7 @@ fun fightText(data: GameData, setup: FightSetup, summary: Summary, seed: Int): S
 }
 
 fun gridText(data: GameData, setup: FightSetup, plans: List<PlanResult>, grade: Grade, top: Int, seed: Int): String {
-    val choices = gridChoices(data, findFight(data, setup.fightId).bandId)
+    val choices = gridChoices(data, setup.fightId)
     val labels = choices.associate { it.dishes.first() to it.label }
     val width = maxOf(8, labels.values.maxOf { it.length }) + 2
     val roles = plans.first().food.keys

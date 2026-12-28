@@ -422,7 +422,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 ### The cooking level and care
 
 - **One number, out of 100:** the cooking level, plus care, plus a proper kitchen.
-- **[PROPOSED]** Levels 1 to 10 in Bree-land. Each adds 6 to the number, so level 10 adds 60. Care adds 20, and the kitchen adds 20. The first level takes 45 XP and each one after takes more, about 3,800 in all. It stops at 10 until the Lone-lands exist.
+- **[PROPOSED]** Levels 1 to 10 in Bree-land. Each adds 6 to the number, so level 10 adds 60. Care adds 20, and the kitchen adds 20. The first level takes 45 XP and each one after takes more, about 3,800 in all. In the Lone-lands it goes on to 20: see `design/lone-lands.md`.
 - Older saves add up the XP from every dish to set the level.
 - **Cooking with care is how you learn.** It gives 15 XP for Common, 22 for Fine, 30 for Superb and 37 for Pristine. Cooking quickly gives 2, so doing it nonstop is never the fastest way to learn.
 - Quick takes 5 minutes and careful takes 45 minutes. **The better the cook, the faster it goes (Wes, 26 December 2026):** 3 and 33 at level 10.
@@ -503,7 +503,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 - Honey, for poultices, never runs out. Heartflame pepper is parked for step 4.
 - Claude picked what grows where.
 
-**[PROPOSED]** 21 ingredients, down from 163. Each has one job.
+**[PROPOSED]** 21 ingredients, down from 163. Each has one job. (The Lone-lands were built with 12 of their own instead. They're in `design/lone-lands.md`.)
 
 | | Bree-land | Lone-lands | Trollshaws |
 |---|---|---|---|
@@ -783,7 +783,7 @@ Wes approved this on 25 December 2026. It's Bag End's round green door at dusk, 
 - **The app's icon is a round green hobbit door, half open, with hearth light spilling out (Wes, 26 December 2026).** Tapping it opens on a stone hearth with a pot on the fire, a gathering basket and a loaf of bread. It shows only while the game starts, and needs Android 12 or newer. Wes looked at rings first, Barahir's and the One Ring, and chose something homely. PixelLab drew both (`design/pictures/icon`), and `tools/icon.py` turns them into what Android needs.
 - **Missions is where the company is fed, and Company is who they are and what they carry (Wes, 26 December 2026).** They used to share the meals, and Missions didn't show what a meal did. Now, on a mission, tapping someone shows their health, damage and stats with the meals left for them. Tapping a meal shows what it changes, and a button gives it to them. The pick is saved. It never says which meal a fight needs. The Pony can't buy a meal someone is taking. Company shows each person's stats, relics, story and inspiration, and has the Healing tab.
 - **A mission explains itself (Wes, 26 December 2026).** It shows why they have to go, then the type of fight, its length, the enemy's health, the level and the reward, and one line on how it's won. A "Battle guide" button explains the types of fight, Dark Hours and the rest.
-- **Cook and Garden have a picture behind the top, and it changes with the zone (Wes, 26 December 2026).** They're pixel art at dusk and scroll away with the list. In Bree-land, Cook has the Prancing Pony and Garden has a kitchen garden, which is only scenery and doesn't show what's planted. In the Lone-lands, Cook will have a camp below Weathertop (`design/pictures/lone_lands_camp.png`). `tools/backgrounds.py` draws them.
+- **Cook and Garden have a picture behind the top, and it changes with the zone (Wes, 26 December 2026).** They're pixel art at dusk and scroll away with the list. In Bree-land, Cook has the Prancing Pony and Garden has a kitchen garden, which is only scenery and doesn't show what's planted. In the Lone-lands, Cook has the Forsaken Inn, and Home has the camp below Weathertop. `tools/backgrounds.py` draws the Bree-land ones. PixelLab made the others, and `tools/finish_backdrop.py` melts their edges into the screen.
 - **The meters are the star of a fight.** The company's damage a second is the biggest number. Under it, one bar for each person, ranked, with their total, damage a second and share. The bars change places as the lead changes. Healing has its own.
 - Each person keeps one color everywhere.
 - Someone's whole tile is their health bar: green, then orange at half, then red at a quarter.

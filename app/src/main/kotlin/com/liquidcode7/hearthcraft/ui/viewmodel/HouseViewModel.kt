@@ -56,7 +56,7 @@ class HouseViewModel @Inject constructor(
     val detail: StateFlow<HouseDetail?> = combine(player.observe(), inventory.observeIngredients()) { state, pantry ->
         if (state == null) return@combine null
         val home = state.home
-        val done = doneSoFar(state, gameData.land)
+        val done = doneSoFar(state, gameData.bree)
         val (built, notYet) = house.builds.partition { it.id in home.built }
         HouseDetail(
             built = built,
@@ -77,7 +77,7 @@ class HouseViewModel @Inject constructor(
 
     private fun waitFor(build: HomeBuild): Long = testMode.timer(build.makes?.ms ?: 0)
 
-    fun build(build: HomeBuild) { viewModelScope.launch { work.build(build, gameData.land, waitFor(build)) } }
+    fun build(build: HomeBuild) { viewModelScope.launch { work.build(build, gameData.bree, waitFor(build)) } }
     fun start(build: HomeBuild) { viewModelScope.launch { work.start(build, waitFor(build)) } }
 
     /** What turned up the last time something was brought in, or null. */

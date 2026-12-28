@@ -63,6 +63,7 @@ data class Encounter(
     val bandId: String,
     val name: String,
     val region: String,
+    val landId: String = BREE_LAND,             // whose map it's on
     val difficulty: String,         // "easy" | "medium" | "hard" | "boss"
     val recLevel: Int,
     val flavorIntro: String,

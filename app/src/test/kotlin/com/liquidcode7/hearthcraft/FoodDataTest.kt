@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft
 
+import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
@@ -27,7 +28,8 @@ class FoodDataTest {
 
     private val ingredients: List<Ingredient> = load("ingredients")
     private val recipes: List<Recipe> = load("recipes")
-    private val meals = recipes.filter { it.recipeClass == FOOD_CLASS }
+    private val allMeals = recipes.filter { it.recipeClass == FOOD_CLASS }
+    private val meals = allMeals.filter { it.landId == BREE_LAND }
 
     @Test
     fun `there's one meal for each stat, and the player knows them all from the start`() {
@@ -37,8 +39,20 @@ class FoodDataTest {
     }
 
     @Test
+    fun `each land has its own meal for each stat, and a Fine one beats anything from the land before`() {
+        val loneLands = allMeals - meals.toSet()
+        assertEquals(meals.map { it.boosts }, loneLands.map { it.boosts })
+        assertTrue("they have to be learned", loneLands.none { it.knownAtStart })
+        for ((old, new) in meals.zip(loneLands)) {
+            assertEquals(new.points.sorted().distinct(), new.points)
+            assertTrue(new.name, new.points[Grade.FINE.ordinal] > old.points[Grade.PRISTINE.ordinal])
+            assertTrue(new.name, new.points[Grade.COMMON.ordinal] < old.points[Grade.PRISTINE.ordinal])
+        }
+    }
+
+    @Test
     fun `no two meals share an ingredient`() {
-        val used = meals.flatMap { meal -> meal.ingredients.map { it.id } }
+        val used = allMeals.flatMap { meal -> meal.ingredients.map { it.id } }
         assertEquals(used.distinct(), used)
     }
 
@@ -64,7 +78,7 @@ class FoodDataTest {
 
     @Test
     fun `Bree-land has one of each type of fight, and then a barrow with one of each`() {
-        val shown = load<Encounter>("encounters").filter { !it.parked }.associate { it.id.removePrefix("greycloaks_") to it.stages.single() }
+        val shown = load<Encounter>("encounters").filter { !it.parked && it.landId == BREE_LAND }.associate { it.id.removePrefix("greycloaks_") to it.stages.single() }
         assertEquals(
             mapOf(
                 "neekerbreekers" to FightType.HOLD, "wolves" to FightType.FEND_OFF,

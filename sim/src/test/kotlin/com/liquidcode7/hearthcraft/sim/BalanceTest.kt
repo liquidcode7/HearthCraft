@@ -13,6 +13,7 @@ import kotlin.random.Random
 // from putting them in the wrong order.
 private const val FIGHTS = 3000
 private const val COMPANIES = 20
+private const val ARRIVING = 10         // about the level they are when they first get to the Lone-lands
 
 /** Better food and better draughts have to help, using the real fights and dishes. */
 class BalanceTest {
@@ -133,10 +134,34 @@ class BalanceTest {
         }
     }
 
-    private fun skilledWinRate(fight: String, vararg dishes: String): Float {
-        val data = findFight(realData, "greycloaks_$fight")
-        val food = dishFor.keys.zip(dishes.toList()).associate { (role, dish) -> role to Meal(dish, Grade.FINE) }
-        return companies(data.recLevel).map { runMany(prepare(realData, FightSetup(data.id, data.recLevel, food, skills = it)), FIGHTS / COMPANIES, seed = 0).winPct }.average().toFloat()
+    private fun skilledWinRate(fight: String, vararg dishes: String): Float = skilledWinRate(fight, Grade.FINE, dishes.toList())
+
+    private fun skilledWinRate(fight: String, grade: Grade, dishes: List<String>, level: Int = findFight(realData, "greycloaks_$fight").recLevel, armor: Float? = null): Float {
+        val food = dishFor.keys.zip(dishes).associate { (role, dish) -> role to Meal(dish, grade) }
+        return companies(level).map { skills ->
+            val setup = FightSetup("greycloaks_$fight", level, food, skills = skills, changes = EnemyChanges(physMitPct = armor))
+            runMany(prepare(realData, setup), FIGHTS / COMPANIES, seed = 0).winPct
+        }.average().toFloat()
+    }
+
+    @Test
+    fun `the goblins on the Road can be beaten on the best of Bree, and Lone-lands food makes it much safer`() {
+        val fromBree = listOf("spiced_mutton_roast", "buttered_trout", "mushroom_supper", "mushroom_supper")
+        val fromHere = listOf("grouse_and_burdock", "hare_and_bilberries", "hazelnut_dumplings", "hazelnut_dumplings")
+        val rates = listOf(Grade.COMMON, Grade.FINE, Grade.SUPERB, Grade.PRISTINE).map { skilledWinRate("goblins", it, fromHere, ARRIVING) }
+        val arriving = skilledWinRate("goblins", Grade.PRISTINE, fromBree, ARRIVING)
+        assertNeverDrops("Better cooking", rates)
+        assertTrue("on arrival it was $arriving", arriving in 30f..70f)
+        assertTrue("Lone-lands food won $rates", rates[1] > arriving + 5f && rates.last() > 85f)
+    }
+
+    @Test
+    fun `against armor, the Keeper and the Captain need feeding for their Light`() {
+        val forLight = listOf("grouse_and_burdock", "hare_and_bilberries", "hazelnut_dumplings", "hazelnut_dumplings")
+        val forLasting = listOf("grouse_and_burdock", "hare_and_bilberries", "grouse_and_burdock", "grouse_and_burdock")
+        val lost = skilledWinRate("goblins", Grade.FINE, forLight, ARRIVING) - skilledWinRate("goblins", Grade.FINE, forLasting, ARRIVING)
+        assertTrue("it only cost them $lost", lost > 20f)
+        assertTrue("the armor is what makes it hard", skilledWinRate("goblins", Grade.FINE, forLight, ARRIVING, armor = 0f) > 95f)
     }
 
     @Test

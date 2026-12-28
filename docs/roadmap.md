@@ -53,7 +53,7 @@ The simulator moved ahead of ingredients. It records how today's fights play bef
 
 **9. Burgling.** Only once Bree-land is fun.
 
-**10. Later zones.** Lone-lands (armor, Potency, dread and Hope), then Trollshaws, then Rivendell.
+**10. Later zones.** The first piece of the Lone-lands is built in HearthCraft Full (`design/lone-lands.md`). Lone-lands (armor, Potency, dread and Hope), then Trollshaws, then Rivendell.
 
 ## Bridges
 

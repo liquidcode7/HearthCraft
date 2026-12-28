@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -60,13 +61,17 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.togglePart
 /** The map. Tap somewhere to see what's there, and to go. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MapTab(viewModel: GatheringViewModel, wanted: String?, onSetOut: () -> Unit, onCook: () -> Unit) {
+fun MapTab(viewModel: GatheringViewModel, stay: Stay, wanted: String?, onSetOut: () -> Unit, onCook: () -> Unit) {
     val spots by viewModel.spots.collectAsState()
     val day by viewModel.day.collectAsState()
     val outing by viewModel.forageSession.collectAsState()
     val showKitchenNudge by viewModel.showPostForageNudge.collectAsState()
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
 
+    stay.journey?.let { journey ->
+        ScrollingColumn { OnTheWay(stay.land, journey) }
+        return
+    }
     ScrollingColumn {
         outing?.let { OutingCard(it, viewModel.routeOf(it), onCollect = viewModel::collectForage) }
         if (showKitchenNudge) KitchenNudge(onCook = { viewModel.dismissPostForageNudge(); onCook() })
@@ -79,7 +84,7 @@ fun MapTab(viewModel: GatheringViewModel, wanted: String?, onSetOut: () -> Unit,
             style = MaterialTheme.typography.titleSmall
         )
         if (outing == null) DayBar(day, onClear = viewModel::clearPart, onSetOut = { viewModel.setOut(); onSetOut() })
-        BreeMap(spots, onOpen = { openId = it.id })
+        LandMap(stay.land, spots, onOpen = { openId = it.id })
     }
 
     val open = spots.find { it.id == openId } ?: return

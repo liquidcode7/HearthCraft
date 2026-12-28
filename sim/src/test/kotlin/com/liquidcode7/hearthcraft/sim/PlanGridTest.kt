@@ -11,7 +11,7 @@ class PlanGridTest {
 
     @Test
     fun `there's one choice for each stat`() {
-        val choices = gridChoices(realData, "greycloaks")
+        val choices = gridChoices(realData, "greycloaks_goblins")
         assertEquals(4, choices.size)   // Might, Agility, Vitality, Will
         assertTrue(choices.all { it.dishes.size == 1 })
     }

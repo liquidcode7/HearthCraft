@@ -82,7 +82,7 @@ class PonyViewModel @Inject constructor(
     fun finish(errand: Errand) { viewModelScope.launch { tryToFinish(errand) } }
 
     private suspend fun tryToFinish(errand: Errand) {
-        if (errands.finish(errand, gameData.errands, gameData.land, inn.visitsToTrust)) _finished.value = errand
+        if (errands.finish(errand, gameData.errands, gameData.bree, inn.visitsToTrust)) _finished.value = errand
     }
 
     fun servingsFor(food: PreparedFoodDetail): Int = food.quantity.coerceAtMost(inn.supper.servings)

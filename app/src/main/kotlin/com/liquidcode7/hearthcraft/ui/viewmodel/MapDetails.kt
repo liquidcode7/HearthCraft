@@ -93,7 +93,7 @@ fun mapSpots(land: Land, explored: Map<String, Int>, pages: Map<String, FieldNot
 }
 
 fun missionSpots(land: Land, fights: List<EncounterDetail>): List<MissionSpot> =
-    fights.filterNot { it.isDeeper }.map(::FightSpot) + land.closed.map(::ClosedSpot)
+    fights.filter { it.landId == land.id && !it.isDeeper }.map(::FightSpot) + land.closed.map(::ClosedSpot)
 
 /** Every way that still has something to find. */
 fun mistySpots(land: Land, explored: Map<String, Int>, isLost: Boolean): List<MistySpot> =

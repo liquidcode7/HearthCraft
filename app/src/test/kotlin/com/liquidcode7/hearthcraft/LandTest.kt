@@ -43,7 +43,7 @@ class LandTest {
 
     @Test
     fun `exploring finds everything wild, in exactly one place each`() {
-        val wild = ingredients.filter { it.gatheringMode == "forage" }.map { it.id } - "heartflame_pepper"
+        val wild = ingredients.filter { it.gatheringMode == "forage" && it.region == land.name }.map { it.id } - "heartflame_pepper"
         assertEquals(wild.sorted(), explorable.flatMap { it.ingredientIds }.sorted())
     }
 

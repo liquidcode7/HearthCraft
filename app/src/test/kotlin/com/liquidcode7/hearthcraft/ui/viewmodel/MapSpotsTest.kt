@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import com.liquidcode7.hearthcraft.data.db.FieldNote
 import com.liquidcode7.hearthcraft.data.model.Land
+import com.liquidcode7.hearthcraft.data.model.landsFrom
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -51,6 +52,27 @@ class MapSpotsTest {
                 assertTrue("${a.id} and ${b.id}", maxOf(kotlin.math.abs(a.x - b.x), kotlin.math.abs(a.y - b.y)) > 0.1f)
             }
         }
+    }
+
+    @Test
+    fun `everything in the Lone-lands is on its map too, clear of everything else`() {
+        fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
+        val loneLands = landsFrom(listOf(read("land"), read("lone_lands"))).last()
+        val found = loneLands.directions.associate { it.id to it.finds.size } + loneLands.places.associate { it.id to 1 }
+        for (explored in listOf(emptyMap(), found)) {
+            val spots = mapSpots(loneLands, explored, emptyMap(), wanted = null) { it }
+            assertTrue(spots.all { it.x in 0.05f..0.95f && it.y in 0.05f..0.95f })
+            for (a in spots) for (b in spots) if (a.id < b.id) assertTrue("${a.id} and ${b.id}", maxOf(kotlin.math.abs(a.x - b.x), kotlin.math.abs(a.y - b.y)) > 0.1f)
+        }
+    }
+
+    @Test
+    fun `an ingredient from another land says which one, with no button to a map it isn't on`() {
+        fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
+        val lands = landsFrom(listOf(read("land"), read("lone_lands")))
+        assertEquals(Source("Only in Bree-land.", ""), sourceOf("boar", lands.last(), emptyMap(), lands))
+        assertEquals(Source("Only in the Lone-lands.", ""), sourceOf("venison", lands.first(), emptyMap(), lands))
+        assertEquals("Gather", sourceOf("hare", lands.last(), emptyMap(), lands).button)
     }
 
     @Test
