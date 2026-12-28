@@ -140,4 +140,17 @@ class DarkHourTest {
         assertEquals(0.03f, lightning(newStrength = false), 0.03f)
         assertEquals(0.53f, lightning(newStrength = true), 0.06f)
     }
+
+    @Test
+    fun `lightning can be made likelier, and fighting first adds half again`() {
+        val easy = stage(drain = 0f, resolve = 40_000).copy(spike = 0f)
+        fun lightning(rules: FightRules, isFightingFirst: Boolean = false): Float {
+            val party = band(Grade.SUPERB).map { if (it.role == "keeper") it.copy(otherStance = isFightingFirst) else it }
+            return (1L..2_000L).count { "lightning" in EncounterEngine.resolve(easy, party, it, recordTicks = false, rules = rules).inspired } / 2_000f
+        }
+        val likelier = FightRules(lightningLikelier = 2f)
+        assertEquals(0.21f, lightning(FightRules()), 0.03f)
+        assertEquals(0.42f, lightning(likelier), 0.03f)
+        assertEquals(0.63f, lightning(likelier, isFightingFirst = true), 0.03f)
+    }
 }

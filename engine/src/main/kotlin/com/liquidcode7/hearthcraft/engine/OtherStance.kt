@@ -10,7 +10,7 @@ internal object OtherStance {
     // The Keeper fights first
     const val KEEPER_HITS = 1.3f
     const val KEEPER_HEALS_BELOW = 0.1f     // of someone's full health
-    const val KEEPER_LIGHTNING = 2f         // times likelier
+    const val KEEPER_LIGHTNING = 1.5f       // times likelier. At 2 it came nearly every time with the best food
     // The Fighter is reckless
     const val FIGHTER_HITS = 1.2f
     const val FIGHTER_HEALTH = 0.5f

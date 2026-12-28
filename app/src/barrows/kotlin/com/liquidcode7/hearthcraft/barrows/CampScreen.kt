@@ -272,6 +272,6 @@ private fun wordsFor(role: String, stance: Stance): String = when {
     stance == Stance.OPENINGS -> "Hits half as hard, and makes openings so everyone else hits 30% harder."
     role == "captain" -> "Takes 30% less damage, and hits 40% softer."
     role == "warden" -> "Hits 75% harder, and stops shielding Cael."
-    role == "keeper" -> "Hits 30% harder, and only heals people who are nearly down."
+    role == "keeper" -> "Hits 30% harder, and only heals people who are nearly down. His lightning comes half again as often."
     else -> "Hits 20% harder, with half the health."
 }

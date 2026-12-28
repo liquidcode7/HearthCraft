@@ -11,6 +11,8 @@ import com.liquidcode7.hearthcraft.engine.atTheFire
 
 private const val WOUND_COST = 0.05f            // how much weaker each wound makes someone
 
+private const val LIGHTNING_LIKELIER = 2f     // the same as for answering a Dark Hour, so it's seen often enough to hope for
+
 /** How someone fights. Only the Fighter can make openings. */
 enum class Stance { USUAL, OTHER, OPENINGS }
 
@@ -36,7 +38,7 @@ data class Trip(
     val going: List<String> get() = conditions.filterValues { !it.isOut }.keys.toList()
     fun stanceOf(id: String): Stance = stances[id] ?: Stance.USUAL
 
-    val rules: FightRules get() = FightRules(woundCost = WOUND_COST, hasSoonerDarkHours = true)
+    val rules: FightRules get() = FightRules(woundCost = WOUND_COST, hasSoonerDarkHours = true, lightningLikelier = LIGHTNING_LIKELIER)
 
     fun feed(id: String, dish: Recipe): Trip = copy(meals = meals + (id to dish))
     fun warm(id: String, isWarm: Boolean): Trip = if (hasLeft) this else copy(warmed = if (isWarm) warmed + id else warmed - id)

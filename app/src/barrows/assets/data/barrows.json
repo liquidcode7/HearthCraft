@@ -36,7 +36,7 @@
     "region": "Barrow-downs",
     "difficulty": "hard",
     "recLevel": 7,
-    "flavorIntro": "The passage goes down into a low room, and the fog is thicker in here than it was outside. The lamp goes out. Scrabbling hands reach for them through the mist.",
+    "flavorIntro": "The passage goes down into a room, and the fog is thicker in here than it was outside. The lamp goes out. Scrabbling hands reach for them through the mist.",
     "flavorLine": "Fog, and hands in the dark. There's nothing to kill. Last until it lifts.",
     "rewardMoneyMin": 0,
     "rewardMoneyMax": 0,
