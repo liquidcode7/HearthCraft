@@ -84,7 +84,7 @@ internal fun CampScreen(
         }
         Column(modifier = Modifier.padding(horizontal = SCREEN_EDGE, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                chance?.let { "The next barrow looks: ${it.name.lowercase()}" } ?: "Weighing it up…",
+                chance?.let { "The next fight looks: ${it.name.lowercase()}" } ?: "Weighing it up…",
                 style = MaterialTheme.typography.labelLarge, color = chance?.let(::colorOf) ?: Sage
             )
             val hungry = members.filter { it.memberId in trip.going && it.memberId !in trip.meals }
@@ -208,7 +208,7 @@ private fun SmokeStep(trip: Trip, members: List<BandMemberWithState>, onOpen: (S
 
 @Composable
 private fun FightStep(trip: Trip, members: List<BandMemberWithState>, onChange: (Trip) -> Unit) {
-    Text("How each of them fights in the next barrow.", style = MaterialTheme.typography.bodyMedium)
+    Text("How each of them fights this one.", style = MaterialTheme.typography.bodyMedium)
     members.forEach { member ->
         val id = member.memberId
         val role = member.role.lowercase()

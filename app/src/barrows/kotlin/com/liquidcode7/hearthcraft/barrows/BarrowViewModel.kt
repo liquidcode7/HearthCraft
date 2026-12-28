@@ -48,7 +48,7 @@ private const val PLAN_SETTLES_MS = 250L    // so tapping through the meals does
 data class Story(val opening: String, val cleared: String, val lost: String)
 
 /** Something to read before going on. */
-data class Reading(val title: String, val words: String)
+data class Reading(val title: String, val words: String, val place: Place)
 
 data class Fought(val result: EncounterResult, val ticks: EncounterTicks, val startedAtMs: Long, val lengthMs: Long) {
     val isWon: Boolean get() = result.outcome == Outcome.VICTORY
@@ -111,8 +111,8 @@ class BarrowViewModel(app: Application) : AndroidViewModel(app) {
 
     fun change(setup: Setup) { _state.value = _state.value.copy(setup = setup) }
 
-    private val opening = Reading("The Barrow-downs", story.opening)
-    private fun pageFor(barrow: Encounter) = Reading(barrow.name, barrow.flavorIntro)
+    private val opening = Reading("The Barrow-downs", story.opening, Place.DOWNS)
+    private fun pageFor(barrow: Encounter) = Reading(barrow.name, barrow.flavorIntro, placeOf(barrows.indexOf(barrow)))
     private var haveRead = emptySet<Reading>()     // so trying again doesn't mean reading it all again
 
     /** Turns the page. If it was in the way of a fight, they go in. */

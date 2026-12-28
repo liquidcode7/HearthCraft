@@ -41,7 +41,7 @@ internal fun ResultScreen(
         if (fought.isWon && !isLast) Button(onClick = onFire, modifier = Modifier.fillMaxWidth()) { Text("To the campfire") }
         else Button(onClick = onHome, modifier = Modifier.fillMaxWidth()) { Text("Home") }
     }) {
-        val (title, color) = if (!fought.isWon) "Lost" to Danger else if (isLast) "All three barrows cleared" to MaterialTheme.colorScheme.primary else "Won" to MaterialTheme.colorScheme.primary
+        val (title, color) = if (!fought.isWon) "Lost" to Danger else if (isLast) "The barrow is cleared" to MaterialTheme.colorScheme.primary else "Won" to MaterialTheme.colorScheme.primary
         Text(title, style = MaterialTheme.typography.displaySmall, color = color)
         Text("${barrow.name}, ${minutesAndSeconds(result.endedAtSec)}", style = MaterialTheme.typography.titleMedium)
         if (!fought.isWon) Text(story.lost, style = MaterialTheme.typography.bodyLarge) else if (isLast) Text(story.cleared, style = MaterialTheme.typography.bodyLarge)

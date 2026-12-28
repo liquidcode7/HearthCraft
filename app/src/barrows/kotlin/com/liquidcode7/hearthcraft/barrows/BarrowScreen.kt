@@ -27,7 +27,7 @@ import com.liquidcode7.hearthcraft.ui.screen.SCREEN_EDGE
 import kotlinx.coroutines.delay
 
 private val LEVELS = 5..10
-private val STORY_TOP = 160.dp      // the words sit low, with the fog above them
+private val STORY_TOP = 24.dp       // the words sit high, so the picture shows below them
 
 @Composable
 internal fun BarrowScreen(barrows: BarrowViewModel, onDarkHour: (Boolean) -> Unit) {
@@ -85,7 +85,7 @@ internal fun Page(buttons: @Composable () -> Unit, content: @Composable () -> Un
 private fun SetupScreen(setup: Setup, onChange: (Setup) -> Unit, onSetOut: () -> Unit) {
     Page(buttons = { Button(onClick = onSetOut, modifier = Modifier.fillMaxWidth()) { Text("Set out") } }) {
         Text("The Barrow-downs", style = MaterialTheme.typography.headlineMedium)
-        Text("Three barrows in a row, with a campfire between them. This is a test, so everything is free.", style = MaterialTheme.typography.bodyMedium)
+        Text("Three fights in one barrow, with a campfire between them. This is a test, so everything is free.", style = MaterialTheme.typography.bodyMedium)
         Choice("Company level", LEVELS.toList(), setup.level, { "$it" }) { onChange(setup.copy(level = it)) }
         Choice("How good the food is", Grade.entries.drop(1), setup.grade, { it.displayName }) { onChange(setup.copy(grade = it)) }
         Choice("Fighter", listOf("ranged", "melee"), setup.fighterBuild, { if (it == "ranged") "Mira, with a bow" else "Melee" }) { onChange(setup.copy(fighterBuild = it)) }

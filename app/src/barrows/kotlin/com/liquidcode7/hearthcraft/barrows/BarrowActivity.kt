@@ -38,7 +38,7 @@ class BarrowActivity : ComponentActivity() {
             val trip = state.trip
             // They're in the barrows from the moment they go in until they're home.
             if (trip == null || (trip.barrow == 0 && state.fought == null && state.reading == null)) HearthCraftTheme { Surface(Modifier.fillMaxSize(), content = screen) }
-            else BarrowTheme(depth = trip.barrow, hasFire = state.fought == null && state.reading == null, isDarkHour = isDarkHour, content = screen)
+            else BarrowTheme(depth = trip.barrow, place = state.reading?.place ?: placeOf(trip.barrow), isStory = state.reading != null, hasFire = state.fought == null && state.reading == null, isDarkHour = isDarkHour, content = screen)
         }
     }
 }

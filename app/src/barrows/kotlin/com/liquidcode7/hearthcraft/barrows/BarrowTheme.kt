@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.barrows
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -8,18 +9,27 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.imageResource
+import com.liquidcode7.hearthcraft.R
 import com.liquidcode7.hearthcraft.ui.theme.DoorColors
 import com.liquidcode7.hearthcraft.ui.theme.HearthCraftTheme
 import com.liquidcode7.hearthcraft.ui.theme.Milk
@@ -45,17 +55,36 @@ private val BarrowColors = DoorColors.copy(
     surfaceContainerHigh = GROUND[0], surfaceVariant = Stone, onSurfaceVariant = Mist, secondary = Mist, outline = StoneEdge, outlineVariant = StoneEdge
 )
 
+/** Where they are, and its picture. Made with PixelLab, which lets us use and share them. */
+enum class Place(@DrawableRes val picture: Int) {
+    DOWNS(R.drawable.barrow_downs), MOUTH(R.drawable.barrow_mouth), ROOM(R.drawable.barrow_room), CHAMBER(R.drawable.barrow_chamber)
+}
+
+/** [barrow] counts from 0. */
+internal fun placeOf(barrow: Int): Place = Place.entries[barrow + 1]
+
+private const val SHADE = 0.78f             // over the picture behind a busy screen, so it can still be read
+private const val STORY_SHADE = 0.88f       // behind the words of a story page, fading out below them
+private const val STORY_SHADE_UNTIL = 0.62f // of the way down
+
 private const val FOG_DRIFTS_MS = 40_000
 private const val EMBER_BREATHES_MS = 2_600
 private const val FROST_SEED = 11           // the same frost every time
 
-/** How the screen looks inside the barrows. [depth] counts from 0. */
+/** How the screen looks inside the barrows. [depth] counts from 0. A story page shows the picture clearly, and the rest darken it. */
 @Composable
-internal fun BarrowTheme(depth: Int, hasFire: Boolean, isDarkHour: Boolean, content: @Composable () -> Unit) {
+internal fun BarrowTheme(depth: Int, place: Place, isStory: Boolean, hasFire: Boolean, isDarkHour: Boolean, content: @Composable () -> Unit) {
     val ground by animateColorAsState(if (isDarkHour) Night else GROUND[depth], tween(600), label = "ground")
     HearthCraftTheme(BarrowColors) {
         Surface(modifier = Modifier.fillMaxSize(), color = ground, contentColor = Milk) {
             Box {
+                Image(
+                    ImageBitmap.imageResource(place.picture), contentDescription = null, modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop, alignment = Alignment.BottomCenter, filterQuality = FilterQuality.None
+                )
+                val shade = if (isStory) Brush.verticalGradient(0f to ground.copy(alpha = STORY_SHADE), 0.35f to ground.copy(alpha = STORY_SHADE * 0.8f), STORY_SHADE_UNTIL to Color.Transparent)
+                else SolidColor(ground.copy(alpha = SHADE))
+                Box(Modifier.fillMaxSize().background(shade))
                 Weather(depth, hasFire)
                 content()
             }
