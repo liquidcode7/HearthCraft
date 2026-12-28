@@ -118,7 +118,7 @@ data class EncounterResult(
  * The rules being tried in Barrow-downs Test. The ordinary fights keep the old ones until they've been balanced for these.
  * [woundCost] is how much weaker each wound makes someone's blows and healing.
  */
-data class FightRules(val woundCost: Float = 0f, val hasSoonerDarkHours: Boolean = false, val lightningLikelier: Float = 1f)
+data class FightRules(val woundCost: Float = 0f, val hasSoonerDarkHours: Boolean = false, val hasLightning: Boolean = true)
 
 /** What someone's stats are worth before a fight, for showing the player. [avoids] and [softens] are shares of 1. */
 data class Strengths(val health: Float, val damage: Float, val avoids: Float, val softens: Float)
@@ -442,11 +442,10 @@ object EncounterEngine {
 
         /** Near the end the Keeper gets one chance to go for the kill, whether or not things are going well. */
         fun checkForLightning() {
-            if (lightningRolled || holding || boss - beatenAt > (stage.resolve - beatenAt) * NEARLY_BEATEN) return
+            if (!rules.hasLightning || lightningRolled || holding || boss - beatenAt > (stage.resolve - beatenAt) * NEARLY_BEATEN) return
             if (keeper == null || !isUp(keeper) || during(Inspiration.LAURELIN)) return
             lightningRolled = true
-            val likelier = if (keeper.input.otherStance) OtherStance.KEEPER_LIGHTNING else 1f
-            if (rng.nextFloat() >= inspirationChance(standing().map { it.input.grade }) * rules.lightningLikelier * likelier * hope() + inspiredBy) return
+            if (rng.nextFloat() >= inspirationChance(standing().map { it.input.grade }) * hope() + inspiredBy) return
             inspired.add(Inspiration.LIGHTNING)
             secondsLeft[Inspiration.LIGHTNING.ordinal] = Inspiration.LIGHTNING.seconds
         }
