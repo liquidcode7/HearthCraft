@@ -6,14 +6,16 @@ A new idea has to fit these rules. If it needs a rule of its own, it stays out.
 
 ## The game
 
+Cooking and combat are the two halves of it, and the two most important parts **[Wes]**.
+
 You're the hobbit who cooks for four people. You never fight. What you feed them decides how they do, and whether they come home well.
 
 ## Every fight
 
-1. They hurt you and you hurt them. Outlast them.
+1. There are two kinds of fight, and they change what you bring **[Wes]**. In one, you beat them before they beat you. In the other, you hold out for a set time.
 2. Anyone who falls takes a wound, and carries it until they've rested at home. Nobody dies.
-3. Enemies differ only in health, armor, how hard they hit and how often.
-4. A boss is the same, but bigger. You have to be strong enough.
+3. Ordinary enemies differ only in health, armor, how hard they hit and how often.
+4. A boss is bigger, and can have a special mechanic of its own. The longest, hardest places can too, like the Barrow-downs **[Wes]**.
 
 ## The four of them
 
@@ -61,7 +63,13 @@ This is what makes some places different. Each one always works the same way, wh
 ## What this page removes
 
 - Stances.
-- The Wolf-Master's charge. He'd need new numbers to still feel like a boss.
 - Steel doing half damage to the dead.
 - Cael's lightning.
-- The idea that every enemy needs its own trick.
+- The idea that every enemy needs its own trick. Only bosses and the longest places have one.
+
+## Still open
+
+- What food can do besides raise a stat, what makes cooking interesting, and what rare ingredients are for.
+- Damage types.
+- What to call the longest places.
+- How Aldric comes through when it matters most.
