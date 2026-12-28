@@ -33,7 +33,7 @@
 
 **Checked on the virtual phone:** the inn before the goblins, taking the still, learning a last skill and swapping sides, Borin at level 11 seeing "Opens at level 12", a lost fight with the skills in its report, and Home and the Kitchen on the road. Not seen: the inn's words after the goblins are beaten.
 
-**Asked by Wes:** why no beautiful places turned up in Bree-land. It works. Each stop has a 1% chance, so after 100 stops about 37 players in 100 still haven't seen one.
+**Asked by Wes:** why no beautiful places turned up in Bree-land. It works. Each stop has a 1% chance, so after 100 stops about 37 players in 100 still haven't seen one. **Wes raised it to 5%.**
 
 **Tests that changed because the rule did:** the two goblin balance tests now compare with and without the draught. The one that said nobody gets more than three skills in a color now says nobody gets both sides. Everyone now has 18 skills, not 15. The recorded fights were recorded again because each second now also stores how many rescues Cael started with. Apart from that, all 512 were identical.
 

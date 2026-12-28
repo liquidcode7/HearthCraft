@@ -167,13 +167,13 @@ class LandTest {
     }
 
     @Test
-    fun `being struck by beauty is very rare, and just as likely wherever they go`() {
-        val days = 4000
+    fun `being struck by beauty is rare, and just as likely wherever they go`() {
+        val days = 10_000   // enough that luck is worth less than half a point
         fun seen(vararg stops: Stop) = 100f * (1..days).count { go(*stops, seed = it).sightId != null } / days
         for (stop in listOf(Stop("chetwood", "boar"), Stop("hedgerows", "sage"), Stop("north"), Stop("west"))) {
             assertEquals("$stop", land.sightChance.toFloat(), seen(stop), 0.6f)
         }
-        assertTrue(seen(Stop("north"), Stop("chetwood", "boar"), Stop("chetwood", "boar")) in 2f..4.5f)
+        assertTrue(seen(Stop("north"), Stop("chetwood", "boar"), Stop("chetwood", "boar")) in 13f..15.5f)      // three chances at 5%
     }
 
     @Test
