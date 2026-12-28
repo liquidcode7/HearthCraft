@@ -94,7 +94,7 @@ Each person smokes their own leaf, and smokes the same one again until it's chan
 - The screen stays dark and the banner stays up for as long as it lasts **[Wes]**. It ends when fewer than two are below half health.
 - One roll when it starts, twice as likely to be answered, because it comes about once a fight now.
 
-**The lightning** (Wrath of Zirakzigil) comes twice as often in the barrow, the same as an answered Dark Hour **[Wes]**. It's still one roll when the enemy is down to its last quarter, and never in a Hold. Cael's Fight first stance adds half again, where it used to double it. Doubled, it wins about 1 to 4 more trips in 100, and with Superb it's seen in about three trips in four when he fights first against the wight-lord.
+**One inspiration each.** Each person has one, and it can come in a Dark Hour. Cael's is Laurelin. The lightning (Wrath of Zirakzigil) is cut, because nobody else had a second one and it needed rules of its own **[Wes, 28 December]**. The main game still has it until everything moves over. Its animation is kept.
 
 ## The barrows
 
@@ -102,7 +102,7 @@ Each person smokes their own leaf, and smokes the same one again until it's chan
 |---|---|---|---|
 | First | Fend off | A lesser wight. Not cold | 52,500 health, gives up at 40%. Hits for 29 about every 10 |
 | Second | Hold | Hands in the dark, in the fog. Nothing to kill **[Wes]**. Cold | 750 seconds. Hits for 10.2 about every 6, and wears everyone down |
-| Last | Defeat | The Barrow-wight. Cold | 85,000 health. Hits for 21.5 about every 18, growing 10% a minute |
+| Last | Defeat | The Barrow-wight. Cold | 81,500 health, down from 85,000 to make up for the lightning. Hits for 21.5 about every 18, growing 10% a minute |
 
 ## The story
 
@@ -118,7 +118,7 @@ The fog on the Downs has been spreading as far as the Road, and people who walk 
 
 ## What the tests showed
 
-All three barrows, level 8, without a relic or a pipe. 1,000 trips each, in the test app's own code.
+All three barrows, level 8, without a relic or a pipe. 1,000 trips each, in the test app's own code. These are from when the lightning was in and the wight had 85,000 health. Now the first row is 38%, 79% and 95%, and the second is 56%, 88% and 98%.
 
 | | Fine | Superb | Pristine |
 |---|---|---|---|
@@ -132,6 +132,6 @@ Wes wants level 8 with Pristine food to be close to certain.
 
 ## Not settled or not tested
 
-- Other levels, and obvious meals, since the wight went down to 85,000.
+- Other levels, and obvious meals, since the wight went down to 81,500.
 - The three ordinary fights with the new leaves, wounds and Dark Hour all together. They need balancing before any of this goes into the game.
 - Whether the company turns back if Aldric is out.

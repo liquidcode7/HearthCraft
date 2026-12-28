@@ -47,9 +47,7 @@ What matters most to me:
   - Borin takes every hit for the company, then gives it all back.
   - The Fighter lands one enormous hit.
   - Cael calls on the Light of Laurelin: everyone gets back up, and his healing costs no mana for 30 seconds.
-- **Lightning.** Cael has a second one, for when things aren't desperate: 30 seconds of lightning with huge critical hits.
-- **How often, today:** each person can answer a Dark Hour once a fight, and the lightning gets a single chance, when the enemy is down to its last quarter.
-- **What I want instead:** any of them can happen more than once in a fight, but rarely. The new numbers aren't worked out.
+- **Each person has exactly one,** and can answer once a fight. I'd like them to be able to happen more than once, but rarely.
 
 ## The stances in my test version
 
@@ -58,7 +56,7 @@ What matters most to me:
 | **Borin** | As above | **All out:** hits 75% harder, stops shielding Cael |
 | **The Fighter** | As above | **Reckless:** hits 20% harder, with half the health |
 | | | **Openings:** hits half as hard, and everyone else hits 30% harder |
-| **Cael** | As above | **Fight first:** hits 30% harder, only heals people who are nearly down, and the lightning is half again as likely |
+| **Cael** | As above | **Fight first:** hits 30% harder, and only heals people who are nearly down |
 | **Aldric** | As above | **Guarded:** takes 30% less damage, hits 40% softer |
 
 ## What's wrong
@@ -70,19 +68,19 @@ What matters most to me:
 
 ## What I tested about Cael
 
-Each number is how often the company wins with the best meals I could find for that stance. Superb food, everyone else in their usual stance, starting each fight at full health. "Heals late only" is Fight first without the extra damage or lightning.
+Each number is how often the company wins with the best meals I could find for that stance. Superb food, everyone else in their usual stance, starting each fight at full health. "Heals late only" is Fight first without the extra damage.
 
 | Fight | Usual | Heals late only | Fight first |
 |---|---|---|---|
-| The Wolf-Master (one big charge, level 5) | **84%** | 55% | 74% |
-| The Wight-lord (hits harder over time, level 8) | 45% | 35% | **80%** |
+| The Wolf-Master (one big charge, level 5) | **83%** | 54% | 71% |
+| The Wight-lord (hits harder over time, level 8) | 53% | 43% | **80%** |
 
 The other four fights were won nearly every time in every stance, so they can't tell us anything at that food quality.
 
 **What that says:**
-- **Healing late isn't an advantage by itself. It's a real cost.** The gain comes from the extra damage and lightning.
+- **Healing late isn't an advantage by itself. It's a real cost.** The gain comes from the extra damage.
 - **It isn't always right.** It's worse against the Wolf-Master.
-- **But against the Wight-lord it's lopsided.** 45% against 80% is hardly a choice.
+- **But against the Wight-lord it's lopsided.** 53% against 80% is hardly a choice.
 - **The player can't see any of this.** The cost is invisible, so it reads as free.
 
 ## The direction I like
