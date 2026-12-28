@@ -63,7 +63,7 @@ This is what makes some places different. Each one always works the same way, wh
 ## What this page removes
 
 - Stances.
-- Steel doing half damage to the dead.
+- ~~Steel doing half damage to the dead.~~ Wes is keeping this one (28 December 2026).
 - Cael's lightning.
 - The idea that every enemy needs its own trick. Only bosses and the longest places have one.
 

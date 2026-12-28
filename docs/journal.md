@@ -30,7 +30,7 @@
 - Choosing a pipe-weed to plant is a list of names that scrolls. Tapping one opens what it does and a button to plant it. Before, the last ones ran off the screen (Wes found it).
 - The guide says everyone gets skill points, not just the Fighter.
 
-**Decided (Wes):** fix both fights. Points don't have to go in one color.
+**Decided (Wes):** fix both fights. Points don't have to go in one color. Steel keeps doing half damage to the dead.
 
 **Known:** well-chosen skills make the barrow much easier than random ones: 98% against 75% with Superb food.
 

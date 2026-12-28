@@ -40,6 +40,8 @@ It replaces these parts of `cooking-level-and-barrow-downs.md`: athelas meals, t
 
 > Steel does half its damage to the dead. Light and Westernesse do all of it.
 
+**[Wes, 28 December 2026]** This stays. Claude suggested taking it out, and Wes said to keep it.
+
 - **Athelas isn't used in fights.** Using it as a weapon doesn't fit Tolkien **[Wes]**. It belongs to the Houses of Healing.
 - The wight's health allows for the half damage, so nobody has to bring anything for it.
 - Relics turn half damage into 1.2 times. The bow is too strong at that number: with it, the best plan clears the trip nearly every time. Not settled.
