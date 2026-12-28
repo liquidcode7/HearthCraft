@@ -65,9 +65,8 @@ data class FightSpot(val fight: EncounterDetail) : MissionSpot {
     override val note get() = "Level ${fight.recLevel}"
 }
 
-/** Somewhere nobody can go yet. */
-data class ClosedSpot(val place: ClosedPlace) : MissionSpot {
-    override val isLocked get() = true
+/** Somewhere to look at, not to fight. It may open later. */
+data class ClosedSpot(val place: ClosedPlace, override val isLocked: Boolean = true) : MissionSpot {
     override val id get() = place.id
     override val name get() = place.name
     override val x get() = place.x
@@ -92,8 +91,8 @@ fun mapSpots(land: Land, explored: Map<String, Int>, pages: Map<String, FieldNot
     return places + mistySpots(land, explored, isLost)
 }
 
-fun missionSpots(land: Land, fights: List<EncounterDetail>): List<MissionSpot> =
-    fights.filter { it.landId == land.id && !it.isDeeper }.map(::FightSpot) + land.closed.map(::ClosedSpot)
+fun missionSpots(land: Land, fights: List<EncounterDetail>, done: Set<String>): List<MissionSpot> =
+    fights.filter { it.landId == land.id && !it.isDeeper }.map(::FightSpot) + land.closed.map { ClosedSpot(it, isLocked = it.opensWith !in done) }
 
 /** Every way that still has something to find. */
 fun mistySpots(land: Land, explored: Map<String, Int>, isLost: Boolean): List<MistySpot> =

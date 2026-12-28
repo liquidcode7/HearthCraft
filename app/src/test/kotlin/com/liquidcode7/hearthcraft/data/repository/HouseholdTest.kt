@@ -128,7 +128,7 @@ class HouseholdTest {
         assertTrue(homeRepo.start(stillRoom, WAIT, now = 0))
         assertTrue(homeRepo.collect(stillRoom, WAIT, now = WAIT))
         assertFalse(homeRepo.collect(stillRoom, WAIT, now = WAIT))
-        assertEquals(stillRoom.makes!!.quantity, home.draughts)
+        assertEquals(mapOf(stillRoom.makes!!.id to stillRoom.makes!!.quantity), home.brewed)
     }
 
     @Test

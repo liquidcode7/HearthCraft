@@ -638,6 +638,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 | Lone-lands | Potency (armor), Hope (dread) |
 | Trollshaws | Alert (fatigue) |
 
+- **Built in HearthCraft Full (28 December 2026):** the sloe draught, against armor. One of them can have it, and armor takes half as much off their steel. See `lone-lands.md`.
 - Each member gets one draught, made in the kitchen and used up by the mission. It protects only that member, for the whole fight. Built for Warmth. Draughts can be handed out before any fight, and the Missions screen never says which fight wants one (Wes, 25 December 2026). In a fight that isn't cold it stays in the pantry, so none is wasted. Harder fights mix two problems to force a split.
 - Hope doesn't exist in the data yet and needs writing.
 

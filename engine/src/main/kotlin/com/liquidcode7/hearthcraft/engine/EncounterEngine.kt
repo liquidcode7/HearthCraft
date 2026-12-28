@@ -147,17 +147,15 @@ object EncounterEngine {
     ): EncounterResult {
         val rng = Random(seed)
         val physMit = stage.physMitPct / 100f
-        // Draught is party-wide (docs/combat-model.md: "one draught choice per encounter, applied to all party members").
-        // Everyone is given the same value, so reading first() is safe.
-        val draughtPotency = members.firstOrNull()?.draughtPotency ?: 0f
-        val effArmor = physMit * (1f - min(1f, draughtPotency / PEN_SCALE))
+        // A draught only helps the steel of whoever drank it.
+        fun armorAgainst(m: MemberInput): Float = physMit * (1f - min(1f, m.draughtPotency / PEN_SCALE))
 
         // Physical/magical output split, per member — static for the whole fight since
-        // effArmor and stats don't change mid-encounter. Complement of this value is the
+        // the armor and stats don't change mid-encounter. Complement of this value is the
         // magical fraction. Consumed by the live-combat-visibility UI to color DPS bars.
         val physFractionByMember: Map<String, Float> = members.associate { m ->
             val physFrac = physicalFraction(m)
-            val physTerm = physFrac * (1f - effArmor) * steelBites(m, stage)
+            val physTerm = physFrac * (1f - armorAgainst(m)) * steelBites(m, stage)
             val magicTerm = 1f - physFrac
             val total = physTerm + magicTerm
             m.id to (if (total > 0f) physTerm / total else 1f)
@@ -570,7 +568,7 @@ object EncounterEngine {
             val dawn = if (during(Inspiration.RED_DAWN)) DAWN_DAMAGE else 1f
             val raw = rawDps(m.input) * every * jitter * lift * dawn * vigor(m) * startTimes(m, now) * lucky * opening * times
             // Armor and the dead only take from steel. A relic lifts the weapon, or the Keeper's light.
-            val steel = raw * physicalFraction(m.input) * m.input.relicBonus * (1f - effArmor)
+            val steel = raw * physicalFraction(m.input) * m.input.relicBonus * (1f - armorAgainst(m.input))
             val light = raw * (1f - physicalFraction(m.input)) * (if (m === keeper) m.input.relicBonus else 1f)
             val done = steel * steelBites(m.input, stage) + light
 
@@ -748,7 +746,7 @@ object EncounterEngine {
             val heldTheLine = secondsLeft[Inspiration.BARUK_KHAZAD.ordinal] == 1
             for (i in secondsLeft.indices) if (secondsLeft[i] > 0) secondsLeft[i]--
             if (heldTheLine && warden != null) {
-                val back = takenByWarden * STRIKE_BACK * (1f - effArmor) * steelBites(warden.input, stage) * max(1f, warden.input.relicBonus)
+                val back = takenByWarden * STRIKE_BACK * (1f - armorAgainst(warden.input)) * steelBites(warden.input, stage) * max(1f, warden.input.relicBonus)
                 hurt(back)
                 warden.damage += back
             }

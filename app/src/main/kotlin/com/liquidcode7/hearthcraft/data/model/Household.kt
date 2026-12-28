@@ -29,8 +29,9 @@ data class Household(
     val lastSupper: String = "",                            // the last dish on the slate
     val aleOrderFrom: Long = 0,                             // when the Pony wants its next cask
     val learned: Set<String> = emptySet(),                  // anything else that opens something, like losing to the cold
-    val draughts: Int = 0,                                  // warming draughts ready to take
-    val drinking: Set<String> = emptySet(),                 // whoever takes one next time they leave
+    val draughts: Int = 0,                                  // only in old saves: warming draughts
+    val brewed: Map<String, Int> = emptyMap(),              // draughts ready to take
+    val drinks: Map<String, String> = emptyMap(),           // the draught each of them takes next time they leave
     val skills: Map<String, Set<String>> = emptyMap(),      // the skills each of them has chosen, until it's changed
     val pipes: Map<String, String> = emptyMap(),            // the leaf each of them smokes before a fight, until it's changed
     val trip: Trip? = null,                                 // somewhere with several fights in it, while they're there
@@ -50,7 +51,7 @@ private val json = Json { ignoreUnknownKeys = true }
 val PlayerState.home: Household get() {
     val saved: Household = if (household.isEmpty()) Household() else json.decodeFromString(household)
     val before = setOfNotNull(SECOND_HEARTH.takeIf { hasSecondFire }, PROPER_KITCHEN.takeIf { hasKitchen })
-    return saved.copy(built = saved.built + before)
+    return saved.withOldDraughts().copy(built = saved.built + before)
 }
 
 fun Household.saved(): String = json.encodeToString(this)

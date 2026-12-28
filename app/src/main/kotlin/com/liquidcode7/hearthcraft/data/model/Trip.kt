@@ -16,7 +16,8 @@ data class Trip(
     val next: String,
     val conditions: Map<String, Condition>,         // everyone who left, by member
     val meals: Map<String, Eaten> = emptyMap(),
-    val warmed: Set<String> = emptySet(),           // whoever had a warming draught before they left
+    val warmed: Set<String> = emptySet(),           // only in old saves: whoever had a warming draught
+    val drunk: Map<String, String> = emptyMap(),    // the draught each of them had before they left
     val skills: Map<String, Set<String>> = emptyMap()   // what each of them had chosen in the last fight
 ) {
     /** Everyone who can still go on. */
@@ -29,13 +30,13 @@ fun Encounter.hasCampfire(): Boolean = deeper.isNotEmpty()
 fun Household.setOut(fight: Encounter, prepared: Preparation): Household {
     val isTrip = trip != null || fight.hasCampfire()
     return eaten(prepared.newAddIns).copy(
-        draughts = draughts - prepared.drinking.size,
-        drinking = emptySet(),
+        brewed = prepared.newDrinks.values.fold(brewed) { shelf, id -> shelf.plus(id, -1) },
+        drinks = emptyMap(),
         trip = if (!isTrip) null else Trip(
             next = fight.id,
             conditions = trip?.conditions.orEmpty() + prepared.conditions,
             meals = trip?.meals.orEmpty() + prepared.meals,
-            warmed = prepared.warmed,
+            drunk = prepared.drunk,
             skills = prepared.skills
         )
     )

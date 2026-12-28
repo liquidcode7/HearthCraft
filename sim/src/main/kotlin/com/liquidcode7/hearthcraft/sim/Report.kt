@@ -49,7 +49,7 @@ private fun header(data: GameData, setup: FightSetup): List<String> {
     val changes = changesForDataFile(setup.changes)
     return listOfNotNull(
         "${fight.name}, level ${setup.level}, ${setup.fighterBuild} Fighter" +
-            (if (setup.potency > 0) ", potency ${number(setup.potency)}" else "") +
+            (if (setup.potency.isNotEmpty()) ", potency for the ${setup.potency.entries.joinToString { "${it.key} (${number(it.value)})" }}" else "") +
             (if (setup.warmth.isNotEmpty()) ", Warmth for the ${setup.warmth.entries.joinToString { "${it.key} (${it.value.displayName})" }}" else "") +
             setup.relics.entries.joinToString("") { (role, relic) -> ", the ${data.relics.first { it.id == relic }.name} for the $role" } +
             (if (setup.missing.isNotEmpty()) ", without the ${setup.missing.joinToString(" and ")}" else ""),

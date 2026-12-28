@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.QuestionMark
 import androidx.compose.material3.Icon
@@ -173,7 +174,7 @@ private fun iconFor(spot: MapSpot): ImageVector = when (spot) {
     is KnownSpot  -> Icons.Filled.Eco
     is MistySpot  -> Icons.Filled.QuestionMark
     is FightSpot  -> if (spot.isLocked) Icons.Filled.Lock else Icons.Filled.Flag
-    is ClosedSpot -> Icons.Filled.Lock
+    is ClosedSpot -> if (spot.isLocked) Icons.Filled.Lock else Icons.Filled.Home
 }
 
 /** A slow pulse round the place that has what they came looking for. */

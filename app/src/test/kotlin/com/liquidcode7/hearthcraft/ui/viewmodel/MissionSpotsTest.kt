@@ -25,7 +25,14 @@ class MissionSpotsTest {
         approach = fight.approach, region = fight.region, isDeeper = fights.any { it.deeper == fight.id }, enemyCategory = null, chargeLine = "", overrunLine = "", isUnlocked = fight.isOpenTo(bandLevel), landId = fight.landId, at = MapPoint(fight.x, fight.y)
     )
     private val onMap = fights.filter { it.landId == BREE_LAND }.map { it.id } - fights.map { it.deeper }.toSet()
-    private fun spots(bandLevel: Int, land: Land = lands.first()) = missionSpots(land, fights.map { detail(it, bandLevel) })
+    private fun spots(bandLevel: Int, land: Land = lands.first(), done: Set<String> = emptySet()) = missionSpots(land, fights.map { detail(it, bandLevel) }, done)
+
+    @Test
+    fun `the Forsaken Inn opens its door once the goblins are beaten, and Weathertop doesn't`() {
+        fun open(done: Set<String>) = spots(bandLevel = 1, land = lands.last(), done = done).filter { it is ClosedSpot && !it.isLocked }.map { it.id }
+        assertEquals(emptyList<String>(), open(emptySet()))
+        assertEquals(listOf("forsaken_inn"), open(setOf("greycloaks_goblins")))
+    }
 
     @Test
     fun `every fight is on the map from the start, and locked until the company is ready`() {

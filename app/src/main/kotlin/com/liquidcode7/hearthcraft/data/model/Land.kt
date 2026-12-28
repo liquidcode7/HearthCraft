@@ -29,6 +29,7 @@ data class Land(
     val directions: List<Direction>,
     val sights: List<Sight>,
     val closed: List<ClosedPlace>,
+    val still: HomeBuild? = null,   // what they brew with at the camp, once someone has lent it to them
     val home: MapPoint              // the house or the camp, where every day out starts and ends
 ) {
     /** For the middle of a sentence. */
@@ -57,9 +58,11 @@ data class Direction(
 @Serializable
 data class Sight(val id: String, val name: String, val line: String, val picture: String)
 
-/** Somewhere drawn on the map that nobody can go yet. */
+/** Somewhere drawn on the map that nobody can go yet. If [opensWith] is a fight, winning it opens the door, and [openNote] takes over. */
 @Serializable
-data class ClosedPlace(val id: String, val name: String, val note: String, val x: Float, val y: Float)
+data class ClosedPlace(
+    val id: String, val name: String, val note: String, val x: Float, val y: Float, val opensWith: String = "", val openNote: String = ""
+)
 
 @Serializable
 data class Place(

@@ -104,7 +104,7 @@ class BandRepository @Inject constructor(
                 else 1.0f,
                 relic            = relicCarriedBy(member, gameData.relics, relicBearers),
                 enemyCategory    = enemyCategory
-            ), gameData.addIns, gameData.skills)
+            ), gameData.addIns, gameData.skills, gameData.draughts)
         }
     }
 

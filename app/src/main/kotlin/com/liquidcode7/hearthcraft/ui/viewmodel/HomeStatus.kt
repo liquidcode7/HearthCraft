@@ -3,6 +3,7 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 import com.liquidcode7.hearthcraft.data.model.isOnTheRoad
 import com.liquidcode7.hearthcraft.data.model.OLD_HOUSE
 import com.liquidcode7.hearthcraft.data.model.Household
+import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.House
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.Ale
@@ -120,7 +121,11 @@ fun houseNotice(home: Household, house: House, gold: Int, now: Long): Notice {
     return Notice("${home.built.size} of ${house.builds.size} built")
 }
 
-fun campNotice(home: Household, now: Long): Notice = Notice(if (home.isOnTheRoad(now)) "On the Road" else "Two fires")
+fun campNotice(home: Household, land: Land, now: Long): Notice {
+    if (home.isOnTheRoad(now)) return Notice("On the Road")
+    val still = land.still?.takeIf { build -> home.readyAt[build.id]?.let { it <= now } == true } ?: return Notice("Two fires")
+    return Notice("${still.name}: ready", needsYou = true)
+}
 
 fun pantryNotice(plates: List<PreparedFoodDetail>): Notice = when (val meals = plates.sumOf { it.quantity }) {
     0    -> Notice("No meals")

@@ -104,7 +104,7 @@ class FightSetupTest {
         assertTrue(problem(wolves.copy(addIns = mapOf("keeper" to "smoked_bacon"))).contains("no meal"))
         assertTrue(problem(wolves.copy(food = mapOf("keeper" to Meal("mushroom_supper")), addIns = mapOf("keeper" to "sugar"))).contains("sugar"))
         assertTrue(problem(wolves.copy(relics = mapOf("captain" to "barrow_blade"), missing = setOf("captain"))).contains("captain"))
-        assertTrue(problem(wolves.copy(potency = -1f)).contains("potency"))
+        assertTrue(problem(wolves.copy(potency = mapOf("fighter" to -1f))).contains("potency"))
         assertTrue(problem(wolves.copy(changes = EnemyChanges(resolve = 0))).contains("health"))
         assertTrue(problem(wolves.copy(changes = EnemyChanges(spikeIntervalSec = 0))).contains("hits"))
         assertTrue(problem(wolves.copy(changes = EnemyChanges(physMitPct = 101f))).contains("armor"))

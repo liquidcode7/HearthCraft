@@ -27,7 +27,7 @@ class CliTest {
             FightSetup(
                 fightId = "greycloaks_goblins", level = 7,
                 food = mapOf("warden" to Meal("spiced_mutton_roast", Grade.PRISTINE), "fighter" to Meal("boar_with_apples", Grade.FINE)),
-                warmth = mapOf("fighter" to Grade.PRISTINE), potency = 65f, missing = setOf("captain", "keeper"), fighterBuild = "melee",
+                warmth = mapOf("fighter" to Grade.PRISTINE), potency = mapOf("warden" to 65f, "fighter" to 65f), missing = setOf("captain", "keeper"), fighterBuild = "melee",
                 changes = EnemyChanges(50000, 9f, 80f, 12, 40f, 10f, 30f, 900, 35, 300f, 40, 90)
             ),
             setup

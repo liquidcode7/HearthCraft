@@ -12,10 +12,27 @@
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays part 1 of `design/cooking-level-and-barrow-downs.md`, then part 2 is stances, which also retunes the Wolf-Master. The design of the Houses of Healing comes after (27 December). How the company prepares was settled on 28 December in `design/barrow-draughts.md`, for trying in Barrow-downs Test only. Don't start step 4 until they say it's fun.
-**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 41 say what's different here. The first piece of the Lone-lands is built (`design/lone-lands.md`), and Wes plays it before the next. Stances are gone, and all four have a skill tree. The database here is at version 49.
+**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 42 say what's different here. The first piece of the Lone-lands is built (`design/lone-lands.md`), and Wes plays it before the next. Stances are gone, and all four have a skill tree. The database here is at version 49.
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 42 — 28 December 2026
+**A draught against armor, from the Forsaken Inn**
+
+**Built, on `full-game` only.**
+- Beating the goblins opens the inn. The innkeeper lends the company a still, which sits at the camp and turns four sloes into three sloe draughts.
+- One of them can have it. Armor takes half as much off their steel until they're home.
+- The old potency rule covered the whole company at once. Now it's per person, like warmth.
+- Draughts live in `draughts.json`. Saves from before keep their warming draughts, even for someone who's out at the time.
+
+**Measured** on one company at level 10 with Fine food, against the goblins: 44% with none, 54% for Borin, 59% for Aldric, 83% for Mira, 44% for Cael. At full strength Mira alone reached 98%, so it's half.
+
+**Checked on the virtual phone:** a save with old draughts, the open inn, brewing, giving it to Mira, and a win that used up one. The line about the inn in the report after a first win was only read in the code.
+
+**Decided by Wes:** the draught comes from the inn. Aldric keeps healing a little all the way through, with no emergency heal. HearthCraft Full becomes the one game, called plain HearthCraft, after the talks about skill trees, stats and the Lone-lands fights. The base rules page is agreed. Food with a second stat comes later, probably late in the Lone-lands.
 
 ---
 

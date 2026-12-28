@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.data.model
 
 import com.liquidcode7.hearthcraft.data.db.LeafJar
+import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.engine.Comfort
 import com.liquidcode7.hearthcraft.engine.Condition
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
@@ -35,6 +36,7 @@ class TripTest {
     private val recipes = read<List<Recipe>>("recipes")
     private val addIns = read<List<AddIn>>("addins")
     private val rules = read<PipeWeed>("pipeweed")
+    private val draughts = read<List<Draught>>("draughts")
     private val trees = read<SkillTrees>("skills")
     private val curves = read<List<GrowthCurve>>("growth_curves")
     private val people = read<List<BandMember>>("band_members")
@@ -44,7 +46,7 @@ class TripTest {
     private val trout = Eaten("buttered_trout", FINE)
     private val everyone = listOf("mira", "cael")
     private fun jarOf(leafId: String, pipefuls: Int) = listOf(LeafJar(0, leafId, pipefuls, 0))
-    private fun Household.ready(plates: Map<String, Eaten> = emptyMap(), jars: List<LeafJar> = emptyList(), fit: List<String> = everyone) = prepare(fit, plates, jars, rules, this@TripTest.addIns, hasFireNext = true)
+    private fun Household.ready(plates: Map<String, Eaten> = emptyMap(), jars: List<LeafJar> = emptyList(), fit: List<String> = everyone) = prepare(fit, plates, jars, rules, this@TripTest.addIns, this@TripTest.draughts, hasFireNext = true)
     private fun Household.gone(plates: Map<String, Eaten> = emptyMap()) = setOut(barrow[0], ready(plates))
     private val asTheyWere = everyone.associateWith { Condition() }
 
@@ -100,12 +102,32 @@ class TripTest {
 
     @Test
     fun `draughts are drunk before they leave, last until they're home, and never outnumber what there is`() {
-        val home = Household(draughts = 1, drinking = everyone.toSet())
-        assertEquals(setOf("mira"), home.ready().drinking)
+        val home = Household(brewed = mapOf(WARMING_DRAUGHT to 1), drinks = everyone.associateWith { WARMING_DRAUGHT })
+        assertEquals(setOf("mira"), home.ready().newDrinks.keys)
         val out = home.gone()
-        assertEquals(0, out.draughts)
-        assertEquals(setOf("mira"), out.ready().warmed)
-        assertTrue(out.copy(draughts = 5, drinking = setOf("cael")).ready().drinking.isEmpty())
+        assertTrue(out.brewed.isEmpty())
+        assertEquals(mapOf("mira" to WARMING_DRAUGHT), out.ready().drunk)
+        assertTrue(out.copy(brewed = mapOf(WARMING_DRAUGHT to 5), drinks = mapOf("cael" to WARMING_DRAUGHT)).ready().newDrinks.isEmpty())
+    }
+
+    @Test
+    fun `the sloe draught is for one of them, and helps only their steel`() {
+        val home = Household(brewed = mapOf("sloe_draught" to 3), drinks = everyone.associateWith { "sloe_draught" })
+        val prepared = home.ready()
+        assertEquals(setOf("mira"), prepared.newDrinks.keys)
+        assertEquals(mapOf("sloe_draught" to 2), home.gone().brewed)
+        val (mira, cael) = everyone.map { id -> prepared.ready(memberInput(people.first { it.id == id }, curves, level = 10, plate = null), addIns, trees, draughts) }
+        assertTrue(mira.draughtPotency > 0f && mira.warmth == 0f)
+        assertEquals(0f, cael.draughtPotency)
+    }
+
+    @Test
+    fun `warming draughts from an old save are still there, even for someone who's out`() {
+        val old = """{"draughts":3,"drinking":["cael"],"trip":{"next":"$FIRST","conditions":{},"warmed":["mira"]}}"""
+        val home = PlayerState(household = old).home
+        assertEquals(mapOf(WARMING_DRAUGHT to 3), home.brewed)
+        assertEquals(mapOf("mira" to WARMING_DRAUGHT), home.trip!!.drunk)
+        assertEquals("only counted once", home, PlayerState(household = home.saved()).home)
     }
 
     @Test
@@ -201,14 +223,15 @@ class TripTest {
         val leaf = rules.leaves.find { it.comfort != null && it.comfort == plan.comfort }
         var home = Household(
             pipes = if (leaf == null) emptyMap() else company.filter { leaf.comfort!!.suits(it.role.lowercase(), hasFireNext = true) }.associate { it.id to leaf.id },
-            skills = if (plan.skills.isEmpty()) emptyMap() else (othersSkills(seed) + ("fighter" to plan.skills)).mapKeys { idOf(it.key) }, draughts = PLENTY, drinking = if (plan.isWarm) company.map { it.id }.toSet() else emptySet()
+            skills = if (plan.skills.isEmpty()) emptyMap() else (othersSkills(seed) + ("fighter" to plan.skills)).mapKeys { idOf(it.key) }, brewed = mapOf(WARMING_DRAUGHT to PLENTY),
+            drinks = if (plan.isWarm) company.associate { it.id to WARMING_DRAUGHT } else emptyMap()
         )
         for ((number, fight) in barrow.withIndex()) {
             val meals = if (number == 0) plan.meals else plan.swaps.getOrNull(number - 1).orEmpty()
-            val prepared = home.prepare(company.map { it.id }, plates(meals), leaf?.let { jarOf(it.id, PLENTY) }.orEmpty(), rules, addIns, hasFireNext = fight.deeper.isNotEmpty())
+            val prepared = home.prepare(company.map { it.id }, plates(meals), leaf?.let { jarOf(it.id, PLENTY) }.orEmpty(), rules, addIns, draughts, hasFireNext = fight.deeper.isNotEmpty())
             val party = company.filter { it.id in prepared.going }.map { member ->
                 val plate = prepared.meals[member.id]?.let { eaten -> recipes.first { it.id == eaten.dishId }.plate(grade) }
-                prepared.ready(memberInput(member, curves, 8, plate, enemyCategory = fight.enemyCategory), addIns, trees)
+                prepared.ready(memberInput(member, curves, 8, plate, enemyCategory = fight.enemyCategory), addIns, trees, draughts)
             }
             home = home.setOut(fight, prepared)
             val result = EncounterEngine.resolve(fight.stages.first(), party, seed * 31 + number, recordTicks = false)

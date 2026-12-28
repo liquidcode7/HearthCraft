@@ -8,6 +8,7 @@ import com.liquidcode7.hearthcraft.data.repository.HouseRepository
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.AddIn
+import com.liquidcode7.hearthcraft.data.model.Draught
 import com.liquidcode7.hearthcraft.data.model.roundXp
 import com.liquidcode7.hearthcraft.data.repository.AleRepository
 import com.liquidcode7.hearthcraft.data.repository.TestMode
@@ -243,7 +244,10 @@ class BandViewModel @Inject constructor(
         gameData.errands.any { it.opensFight == fightId && it.id !in state?.home?.helped.orEmpty() }
 
     /** What's on the Missions map. */
-    val missionSpots: StateFlow<List<MissionSpot>> = combine(encounters, playerState) { fights, state -> missionSpots(gameData.landOf(state?.home ?: Household()), fights) }
+    val missionSpots: StateFlow<List<MissionSpot>> = combine(encounters, playerState) { fights, state -> 
+        val home = state?.home ?: Household()
+        missionSpots(gameData.landOf(home), fights, home.done)
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -336,6 +340,7 @@ class BandViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Household())
 
     val addIns: List<AddIn> = gameData.addIns
+    val draughts: List<Draught> = gameData.draughts
 
     val skills: SkillTrees = gameData.skills
 
@@ -357,7 +362,7 @@ class BandViewModel @Inject constructor(
     private fun preparation(home: Household, food: Map<String, PreparedFoodDetail?>, company: List<BandMemberWithState>, jars: List<LeafJar>, hasFireNext: Boolean) = home.prepare(
         fit = company.filter { it.isFit }.map { it.memberId },
         plates = food.mapNotNull { (id, plate) -> plate?.let { id to Eaten(it.recipeId, it.grade) } }.toMap(),
-        jars = jars, rules = gameData.pipeWeed, addIns = gameData.addIns, hasFireNext = hasFireNext
+        jars = jars, rules = gameData.pipeWeed, addIns = gameData.addIns, draughts = gameData.draughts, hasFireNext = hasFireNext
     )
 
     /** What they've eaten already on this trip, for showing. */
@@ -370,7 +375,7 @@ class BandViewModel @Inject constructor(
         viewModelScope.launch { houseWork.tapSkill(member.memberId, tree, skillId, skills.pointsAt(member.level)) }
     }
     fun pickPipe(memberId: String, leafId: String?) { viewModelScope.launch { houseWork.pickPipe(memberId, leafId) } }
-    fun pickDraught(memberId: String, isDrinking: Boolean) { viewModelScope.launch { houseWork.pickDraught(memberId, isDrinking) } }
+    fun pickDraught(memberId: String, draughtId: String?) { viewModelScope.launch { houseWork.pickDraught(memberId, draughtId) } }
     fun goHome() { viewModelScope.launch { rests.goHome() } }
 
     /** A page of the story, in front of everything else until they go on. */
@@ -429,8 +434,9 @@ class BandViewModel @Inject constructor(
         }
         val isFirstWin = report.outcome == Outcome.VICTORY.name && home.wins[report.encounterId] == 1
         val places = if (isFirstWin) gameData.lands.flatMap { it.places }.filter { it.opensWith == report.encounterId } else emptyList()
+        val doors = if (isFirstWin) gameData.lands.flatMap { it.closed }.filter { it.opensWith == report.encounterId } else emptyList()
         val stillRoom = if (report.outcome == Outcome.DEFEAT.name && report.coldIds.isNotEmpty() && STILL_ROOM !in home.built) listOf("You can build a still-room at home now.") else emptyList()
-        return favorites + places.map { "There's somewhere new to gather: ${it.name}." } + stillRoom
+        return favorites + places.map { "There's somewhere new to gather: ${it.name}." } + doors.map { "${it.name}: ${it.openNote}" } + stillRoom
     }
 
     /** Sends them, or shows the page that comes first. */

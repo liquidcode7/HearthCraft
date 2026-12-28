@@ -35,7 +35,7 @@ internal fun Provisions(members: List<BandMemberWithState>, bandViewModel: BandV
     val actions = remember(bandViewModel) { SlotActions(bandViewModel::pickAddIn, bandViewModel::tapSkill, bandViewModel::pickPipe, bandViewModel::pickDraught) }
 
     fun eatenBy(id: String) = home.trip?.meals?.get(id)?.let(bandViewModel::mealOf)
-    fun slotsOf(member: BandMemberWithState) = slotsFor(member, home, prepared, bandViewModel.addIns, bandViewModel.skills, leaves, actions)
+    fun slotsOf(member: BandMemberWithState) = slotsFor(member, home, prepared, bandViewModel.addIns, bandViewModel.draughts, bandViewModel.skills, leaves, actions)
 
     members.forEach { member ->
         val id = member.memberId

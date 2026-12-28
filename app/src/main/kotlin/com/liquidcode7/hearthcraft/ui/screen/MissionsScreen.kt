@@ -211,7 +211,7 @@ private fun ChooseMission(
                 Text(
                     when (spot) {
                         is FightSpot  -> if (spot.fight.isHidden) "Nobody knows the way there yet. Someone at the Pony might." else "The company needs to reach level ${spot.fight.recLevel} first."
-                        is ClosedSpot -> spot.place.note
+                        is ClosedSpot -> if (spot.isLocked) spot.place.note else spot.place.openNote
                     },
                     style = MaterialTheme.typography.bodyMedium
                 )

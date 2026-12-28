@@ -9,6 +9,7 @@ import com.liquidcode7.hearthcraft.data.model.OLD_HOUSE
 import com.liquidcode7.hearthcraft.data.model.doneSoFar
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.isOpen
+import com.liquidcode7.hearthcraft.data.model.isTheirs
 import com.liquidcode7.hearthcraft.data.repository.AleRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.HouseRepository
@@ -25,8 +26,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-private const val WARMING_DRAUGHT = "warming_draught"      // the only draught there is so far
-
 /** Something that's built and turns things out. [readyAt] is null while it's waiting for something to be put in. */
 data class WorkingBuild(val build: HomeBuild, val makesName: String, val takesName: String, val have: Int, val readyAt: Long?)
 
@@ -36,7 +35,8 @@ data class HouseDetail(
     val later: List<HomeBuild>,
     val working: List<WorkingBuild>,
     val keepsakes: List<String>,
-    val gold: Int
+    val gold: Int,
+    val still: WorkingBuild?        // the one at the camp, if they've been lent it
 ) {
     val isTheirs: Boolean get() = built.any { it.id == OLD_HOUSE }
     fun has(id: String): Boolean = built.any { it.id == id }
@@ -58,22 +58,22 @@ class HouseViewModel @Inject constructor(
         val home = state.home
         val done = doneSoFar(state, gameData.bree)
         val (built, notYet) = house.builds.partition { it.id in home.built }
+        fun atWork(build: HomeBuild): WorkingBuild? = build.makes?.let { makes ->
+            WorkingBuild(build, nameOf(makes.id), nameOf(makes.takes), pantry.find { it.ingredientId == makes.takes }?.quantity ?: 0, home.readyAt[build.id])
+        }
         HouseDetail(
             built = built,
             open = notYet.filter { it.isOpen(done) },
             later = notYet.filter { !it.isOpen(done) },
-            working = built.mapNotNull { build ->
-                build.makes?.let { makes ->
-                    WorkingBuild(build, nameOf(makes.id), nameOf(makes.takes), pantry.find { it.ingredientId == makes.takes }?.quantity ?: 0, home.readyAt[build.id])
-                }
-            },
+            working = built.mapNotNull(::atWork),
+            still = gameData.landOf(home).still?.takeIf { it.isTheirs(home) }?.let(::atWork),
             keepsakes = if (MANTELPIECE in home.built) house.keepsakes.filterKeys { it in home.wins }.values.toList() else emptyList(),
             gold = state.money
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     private fun nameOf(id: String): String =
-        gameData.addIns.find { it.id == id }?.name ?: gameData.ingredients.find { it.id == id }?.name ?: if (id == WARMING_DRAUGHT) "Warming draughts" else id
+        gameData.addIns.find { it.id == id }?.name ?: gameData.ingredients.find { it.id == id }?.name ?: gameData.draughts.find { it.id == id }?.let { "${it.name}s" } ?: id
 
     private fun waitFor(build: HomeBuild): Long = testMode.timer(build.makes?.ms ?: 0)
 

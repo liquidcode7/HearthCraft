@@ -41,7 +41,7 @@ Wes, 28 December 2026: "these are just suggestions and we just need to design as
 
 The map is almost twice as wide as Bree-land's and slides sideways, because the land is much bigger **[Wes]**. The old fortress in the north-east and the bridge in the east are empty for now.
 
-Known from the start: the thorn thickets, the dry stream and the heather slope. To find: a hazel copse, a fallen watchtower and the edge of a red marsh. The fallen hall opens after the goblins are beaten. The Forsaken Inn and Weathertop are on the map, closed.
+Known from the start: the thorn thickets, the dry stream and the heather slope. To find: a hazel copse, a fallen watchtower and the edge of a red marsh. The fallen hall opens after the goblins are beaten. The Forsaken Inn is barred until the goblins are beaten. Weathertop is on the map, closed.
 
 ## Goblins on the Road
 
@@ -56,6 +56,26 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 - With Fine food for lasting instead of for Light, that 71% drops to about 32%.
 - A Fine Lone-lands meal gives +20, not the +18 first planned. At +18 it only tied with a Pristine Bree meal, because Pristine food also inspires people more often.
 - Skill points at levels 12, 15 and 18, on top of the five from Bree-land **[Rec]**.
+
+## The draught against armor
+
+- **Beating the goblins opens the Forsaken Inn, and the innkeeper teaches you to brew it [Wes agreed, 28 December 2026].** They lend you a still, which stays at the camp. Nothing to buy.
+- Four sloes make three draughts in half an hour **[Rec]**. Sloes also go in Venison with Sloes.
+- Armor takes half as much off the steel of whoever drinks it. It lasts until they're home, like the warming draught.
+- **Only one of them can have it [Rec].** With the whole company on it, armor stops mattering: 44% to 95%.
+- You beat the goblins with food and Light first. The draught is for harder fights in armor, which aren't built yet, and for going back.
+
+One company at level 10 on Fine Lone-lands food, against the goblins:
+
+| Nobody | Borin | Aldric | Mira | Cael |
+|---|---|---|---|---|
+| 44% | 54% | 59% | 83% | 44% |
+
+At full strength Mira alone took it to 98%, so it's half.
+
+## Later
+
+- Food that raises a second stat, probably late in the Lone-lands **[Wes]**.
 
 ## Not built
 

@@ -2,6 +2,8 @@ package com.liquidcode7.hearthcraft.engine
 
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Stage
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EncounterEngineTest {
@@ -135,6 +137,17 @@ class EncounterEngineTest {
             if (r.outcome == Outcome.VICTORY) victories++
         }
         assert(victories < 10) { "Expected almost no victories without draught vs armored, got $victories/100" }
+    }
+
+    @Test
+    fun `a draught against armor only helps the steel of whoever drank it`() {
+        val armored = stage(resolve = 500000, drain = 0f, spike = 0f, spikeIv = 20, phys = 50f)
+        fun done(members: List<MemberInput>) = EncounterEngine.resolve(armored, members, seed = 1).damageByMember
+        val without = done(party())
+        val with = done(party().mapIndexed { i, it -> if (i == 0) it.copy(draughtPotency = 40f) else it })
+        val drinker = party().first().id
+        assertTrue(with.getValue(drinker) > without.getValue(drinker))
+        assertEquals(without - drinker, with - drinker)
     }
 
     @Test

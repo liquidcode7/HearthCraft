@@ -66,6 +66,9 @@ data class Makes(
     val ms: Long get() = minutes * 60_000L
 }
 
+/** Something that costs nothing was lent to them, so it's there as soon as it opens. */
+fun HomeBuild.isTheirs(home: Household): Boolean = id in home.built || (price == 0 && isOpen(home.done))
+
 fun HomeBuild.isOpen(done: Set<String>): Boolean = done.containsAll(needs)
 
 /** The places they can cook, by number. The oven's come after the hearths'. */

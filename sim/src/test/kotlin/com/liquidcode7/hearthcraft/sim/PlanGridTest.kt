@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlanGridTest {
-    private val goblins = FightSetup("greycloaks_goblins", level = 5, potency = 65f)
+    private val goblins = FightSetup("greycloaks_goblins", level = 5, potency = mapOf("fighter" to 65f))
     private fun grid(setup: FightSetup, fights: Int = 10) = planGrid(realData, setup, Grade.FINE, fights, seed = 1)
 
     @Test

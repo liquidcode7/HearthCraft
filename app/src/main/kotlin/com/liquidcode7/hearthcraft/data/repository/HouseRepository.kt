@@ -8,6 +8,7 @@ import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.doneSoFar
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.isOpen
+import com.liquidcode7.hearthcraft.data.model.isTheirs
 import com.liquidcode7.hearthcraft.data.model.plus
 import com.liquidcode7.hearthcraft.data.model.Shelf
 import com.liquidcode7.hearthcraft.data.model.SkillTree
@@ -36,7 +37,7 @@ class HouseRepository @Inject constructor(
     suspend fun start(build: HomeBuild, waitMs: Long, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
         val home = player.get()?.home ?: return@run false
         val makes = build.makes ?: return@run false
-        if (build.id !in home.built || build.id in home.readyAt || inventory.ingredientQty(makes.takes) < makes.takesQuantity) return@run false
+        if (!build.isTheirs(home) || build.id in home.readyAt || inventory.ingredientQty(makes.takes) < makes.takesQuantity) return@run false
         inventory.removeIngredient(makes.takes, makes.takesQuantity)
         player.changeHome { it.copy(readyAt = it.readyAt + (build.id to now + waitMs)) }
         true
@@ -52,7 +53,7 @@ class HouseRepository @Inject constructor(
             it.copy(
                 readyAt = if (makes.startsItself) it.readyAt + (build.id to now + nextWaitMs) else it.readyAt - build.id,
                 addIns = if (makes.goesTo == Shelf.SPICE_SHELF) it.addIns.plus(makes.id, makes.quantity) else it.addIns,
-                draughts = if (makes.goesTo == Shelf.DRAUGHTS) it.draughts + makes.quantity else it.draughts
+                brewed = if (makes.goesTo == Shelf.DRAUGHTS) it.brewed.plus(makes.id, makes.quantity) else it.brewed
             )
         }
         true
@@ -85,8 +86,8 @@ class HouseRepository @Inject constructor(
         player.changeHome { it.copy(pipes = if (leafId == null) it.pipes - memberId else it.pipes + (memberId to leafId)) }
     }
 
-    suspend fun pickDraught(memberId: String, isDrinking: Boolean) = transactions.run {
-        player.changeHome { it.copy(drinking = if (isDrinking) it.drinking + memberId else it.drinking - memberId) }
+    suspend fun pickDraught(memberId: String, draughtId: String?) = transactions.run {
+        player.changeHome { it.copy(drinks = if (draughtId == null) it.drinks - memberId else it.drinks + (memberId to draughtId)) }
     }
 
     suspend fun markRead(page: String) = transactions.run { player.changeHome { it.copy(read = it.read + page) } }

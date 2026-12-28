@@ -1,6 +1,6 @@
 # HearthCraft: the base rules
 
-28 December 2026. **A draft for Wes to cross things out of.** Once he agrees, this page wins over every other design page.
+28 December 2026. **Wes agreed to this page**, and it wins over every other design page. Skills, other lands and draughts were added after that, from what was already built.
 
 A new idea has to fit these rules. If it needs a rule of its own, it stays out.
 
@@ -22,7 +22,7 @@ You're the hobbit who cooks for four people. You never fight. What you feed them
 - **Borin** is the toughest, and steps in front of blows meant for Cael.
 - **The Fighter** hits hardest.
 - **Cael** heals until his mana runs out.
-- **Aldric** does a bit of everything, and everyone fights better beside him. If he falls, they lose heart.
+- **Aldric** does a bit of everything, and everyone fights better beside him. He heals a little, all the way through, and never in one big burst **[Wes]**. If he falls, they lose heart.
 
 ## The stats
 
@@ -35,14 +35,25 @@ You're the hobbit who cooks for four people. You never fight. What you feed them
 ## What you bring
 
 - **A meal** raises one stat. Better cooking raises it more.
-- **A drink** protects against a malady.
+- **A draught** helps with one problem, like cold or armor. It lasts until they're home.
 - **A pipe** is a small comfort. Nobody ever needs one.
+
+## Skills
+
+- Each of them has a tree of small skills, and picks which to use. New points come with levels.
+
+## Other lands
+
+- They walk there, and it takes hours. Bree waits for them.
+- A rule learned in Bree never changes. A new land asks for different preparation, not different rules **[Wes]**.
+- Each land has its own food, and new food is hard to cook again at first.
+- **Armor** takes the edge off steel and does nothing to Light.
 
 ## Maladies
 
 This is what makes some places different. Each one always works the same way, wherever you meet it.
 
-- **Cold,** in the barrow: they hit and heal much weaker. A warming drink keeps it off.
+- **Cold,** in the barrow: they hit and heal much weaker. A warming draught keeps it off.
 - **Dread,** around the Black Riders: later. Will and Aldric help against it.
 
 ## Luck
@@ -72,4 +83,4 @@ This is what makes some places different. Each one always works the same way, wh
 - What food can do besides raise a stat, what makes cooking interesting, and what rare ingredients are for.
 - Damage types.
 - What to call the longest places.
-- How Aldric comes through when it matters most.
+- When some food starts to raise a second stat. Probably late in the Lone-lands **[Wes]**.

@@ -31,7 +31,8 @@ val HELP = """
                            Who carries a relic
       --add-in keeper=dark_honey,captain=marrow_bone
                            What's in their meals from the spice shelf
-      --potency 65         The potency draught's strength (the game has 45 and 65)
+      --potency 80         Everyone drank a draught against armor. 80 gets through all of it. For some of them:
+                           --potency fighter=80,warden=80
       --skills fighter=harder_hits+bleeding
                            The skills they've chosen, whatever their level
       --pipe keeper=last_light,fighter=hope
@@ -125,7 +126,7 @@ fun readSetup(data: GameData, options: Options): FightSetup {
         warmth = readWarmth(options.list("warmth"), rolesIn(data, fight.bandId) - missing),
         relics = options.list("relic").associate(::readRelic),
         addIns = options.list("add-in").associate(::readAddIn),
-        potency = options.float("potency") ?: 0f,
+        potency = readPotency(options.list("potency"), rolesIn(data, fight.bandId) - missing),
         pipes = options.list("pipe").associate { readChoice(it, "Pipes look like keeper=last_light", Comfort.entries) },
         skills = options.list("skills").associate(::readSkills),
         missing = missing,
@@ -183,6 +184,14 @@ private fun readWarmth(parts: List<String>, going: List<String>): Map<String, Gr
     val everyone = parts.singleOrNull()?.takeIf { "=" !in it }
     if (everyone != null) return going.associateWith { readGrade(everyone) }
     return parts.associate { it.substringBefore("=") to readGrade(it.substringAfter("=")) }
+}
+
+/** Either one strength for everyone going, or a strength for each person named. */
+private fun readPotency(parts: List<String>, going: List<String>): Map<String, Float> {
+    fun strength(text: String) = text.toFloatOrNull() ?: throw BadSetup("\"$text\" isn't a number.")
+    val everyone = parts.singleOrNull()?.takeIf { "=" !in it }
+    if (everyone != null) return going.associateWith { strength(everyone) }
+    return parts.associate { it.substringBefore("=") to strength(it.substringAfter("=")) }
 }
 
 private fun readGrade(text: String): Grade =

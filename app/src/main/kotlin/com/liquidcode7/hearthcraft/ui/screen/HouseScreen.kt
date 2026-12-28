@@ -63,7 +63,7 @@ fun HouseScreen(onBack: () -> Unit, viewModel: HouseViewModel = hiltViewModel(),
         }
         val house = detail ?: return
         if (!stay.isInBree) {
-            Camp(stay, travel)
+            Camp(stay, travel, house.still, onStart = viewModel::start, onCollect = viewModel::collect)
             return
         }
         ScrollingColumn {
@@ -80,11 +80,14 @@ fun HouseScreen(onBack: () -> Unit, viewModel: HouseViewModel = hiltViewModel(),
     }
 }
 
-/** What came along, and the way back. */
+/** What came along, what they brew with, and the way back. */
 @Composable
-private fun Camp(stay: Stay, travel: TravelViewModel) = ScrollingColumn {
+private fun Camp(stay: Stay, travel: TravelViewModel, still: WorkingBuild?, onStart: (HomeBuild) -> Unit, onCollect: (HomeBuild) -> Unit) = ScrollingColumn {
     val journey = stay.journey
-    if (journey != null) OnTheWay(stay.land, journey) else RoadTile(travel)
+    if (journey != null) OnTheWay(stay.land, journey) else {
+        RoadTile(travel)
+        still?.let { Working(it, onStart = { onStart(it.build) }, onCollect = { onCollect(it.build) }) }
+    }
     Tile {
         Text("What came along", style = MaterialTheme.typography.titleSmall)
         Text("Two good pots, your food, your spices, your draughts and your pipe-weed. If you have a stable, the pony came too.", style = MaterialTheme.typography.bodyMedium)

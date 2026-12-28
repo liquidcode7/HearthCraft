@@ -25,7 +25,7 @@ class BalanceTest {
 
     private fun winRate(fightId: String, level: Int, grade: Grade, potency: Float = 0f, changes: EnemyChanges = EnemyChanges(),
                         dishes: Map<String, String> = dishFor): Float {
-        val setup = FightSetup(fightId, level, dishes.mapValues { Meal(it.value, grade) }, potency = potency, changes = changes)
+        val setup = FightSetup(fightId, level, dishes.mapValues { Meal(it.value, grade) }, potency = dishes.mapValues { potency }, changes = changes)
         return runMany(prepare(realData, setup), FIGHTS, seed = 0).winPct
     }
 

@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
 import com.liquidcode7.hearthcraft.data.model.AddIn
+import com.liquidcode7.hearthcraft.data.model.Draught
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.Leaf
 import com.liquidcode7.hearthcraft.data.model.Preparation
@@ -9,8 +10,8 @@ import com.liquidcode7.hearthcraft.data.model.SkillTrees
 import com.liquidcode7.hearthcraft.data.model.addInsLeftFor
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 
-private const val WARMING_DRAUGHT = "Warming draught"
 private const val ALL_TAKEN = "The others have it all."
+private const val SOMEONE_HAS_IT = "Only one of them can have it, and someone else does."
 
 /** One thing to settle for someone besides their meal. [words] is what's settled now. Skills open as a [tree], and everything else as a list. */
 internal data class Slot(val title: String, val words: String, val isFilled: Boolean, val choices: List<SlotChoice> = emptyList(), val tree: OpenTree? = null)
@@ -21,19 +22,19 @@ internal class SlotActions(
     val onAddIn: (memberId: String, addInId: String?) -> Unit,
     val onSkill: (member: BandMemberWithState, skillId: String) -> Unit,
     val onPipe: (memberId: String, leafId: String?) -> Unit,
-    val onDraught: (memberId: String, isDrinking: Boolean) -> Unit
+    val onDraught: (memberId: String, draughtId: String?) -> Unit
 )
 
 /** Everything someone can take besides a meal. A slot isn't there until they have something to put in it. */
 internal fun slotsFor(
-    member: BandMemberWithState, home: Household, prepared: Preparation, addIns: List<AddIn>, trees: SkillTrees, leaves: Map<Leaf, Int>, actions: SlotActions
+    member: BandMemberWithState, home: Household, prepared: Preparation, addIns: List<AddIn>, draughts: List<Draught>, trees: SkillTrees, leaves: Map<Leaf, Int>, actions: SlotActions
 ): List<Slot> {
     val id = member.memberId
     return listOfNotNull(
         skillSlot(member, home, trees, actions),
         addInSlot(id, home, addIns, prepared, actions),
         pipeSlot(id, member.role.lowercase(), prepared, leaves, actions),
-        draughtSlot(id, home, prepared, actions)
+        draughtSlot(id, home, draughts, prepared, actions)
     )
 }
 
@@ -74,14 +75,20 @@ private fun pipeSlot(id: String, role: String, prepared: Preparation, leaves: Ma
 }
 
 /** Only before they leave home. It lasts until they're back. */
-private fun draughtSlot(id: String, home: Household, prepared: Preparation, actions: SlotActions): Slot? {
-    val left = home.draughts - prepared.drinking.count { it != id }
-    if (home.trip != null || home.draughts <= 0) return null
-    val isDrinking = id in prepared.drinking
-    return Slot("Draught", if (isDrinking) "warming" else "none", isDrinking, listOf(
-        nothing(!isDrinking) { actions.onDraught(id, false) },
-        SlotChoice("$WARMING_DRAUGHT ×$left", if (left > 0) "The cold can't slow them, until they're home." else ALL_TAKEN, isDrinking, isOpen = left > 0) { actions.onDraught(id, true) }
-    ))
+private fun draughtSlot(id: String, home: Household, all: List<Draught>, prepared: Preparation, actions: SlotActions): Slot? {
+    val offered = all.filter { (home.brewed[it.id] ?: 0) > 0 }
+    if (home.trip != null || offered.isEmpty()) return null
+    val picked = offered.find { it.id == prepared.newDrinks[id] }
+    return Slot("Draught", picked?.name ?: "none", isFilled = picked != null, listOf(nothing(picked == null) { actions.onDraught(id, null) }) + offered.map { draught ->
+        val others = prepared.newDrinks.count { (who, theirs) -> who != id && theirs == draught.id }
+        val left = home.brewed.getValue(draught.id) - others
+        val text = when {
+            left <= 0                      -> ALL_TAKEN
+            others >= draught.mostDrinkers -> SOMEONE_HAS_IT
+            else                           -> draught.text
+        }
+        SlotChoice("${draught.name} ×$left", text, isPicked = draught == picked, isOpen = left > 0 && others < draught.mostDrinkers) { actions.onDraught(id, draught.id) }
+    })
 }
 
 private fun nothing(isPicked: Boolean, onPick: () -> Unit) = SlotChoice("Nothing", "", isPicked, onPick = onPick)

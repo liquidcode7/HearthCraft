@@ -9,6 +9,7 @@ import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.Ale
 import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.SkillTrees
+import com.liquidcode7.hearthcraft.data.model.Draught
 import com.liquidcode7.hearthcraft.data.model.Errand
 import com.liquidcode7.hearthcraft.data.model.House
 import com.liquidcode7.hearthcraft.data.model.PipeWeed
@@ -54,6 +55,7 @@ class GameDataRepository @Inject constructor(
     val errands: List<Errand> by lazy { load("errands.json") }
     val skills: SkillTrees by lazy { json.decodeFromString(readData("skills.json")) }
     val addIns: List<AddIn> by lazy { load("addins.json") }
+    val draughts: List<Draught> by lazy { load("draughts.json") }
     val cooking: Cooking by lazy { json.decodeFromString(readData("cooking.json")) }
     val garden: Garden by lazy { json.decodeFromString(readData("garden.json")) }
     val pipeWeed: PipeWeed by lazy { json.decodeFromString(readData("pipeweed.json")) }

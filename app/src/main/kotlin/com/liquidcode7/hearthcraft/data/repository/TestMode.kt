@@ -118,7 +118,7 @@ class TestMode @Inject constructor(
             dish.ingredients.forEach { inventory.addIngredient(it.id, STOCK_OF_EACH) }
             listOf(Grade.FINE, Grade.SUPERB).forEach { grade -> repeat(MEALS_OF_EACH) { inventory.addPreparedFood(dish.id, grade.ordinal) } }
         }
-        player.changeHome { home -> home.copy(addIns = gameData.addIns.fold(home.addIns) { shelf, addIn -> shelf.plus(addIn.id, ADD_INS_OF_EACH) }, draughts = home.draughts + DRAUGHTS_TO_TRY) }
+        player.changeHome { home -> home.copy(addIns = gameData.addIns.fold(home.addIns) { shelf, addIn -> shelf.plus(addIn.id, ADD_INS_OF_EACH) }, brewed = gameData.draughts.fold(home.brewed) { shelf, draught -> shelf.plus(draught.id, DRAUGHTS_TO_TRY) }) }
     }
 
     /** Takes everyone up one level. */

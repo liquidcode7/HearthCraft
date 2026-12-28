@@ -5,6 +5,7 @@ import com.liquidcode7.hearthcraft.data.db.EncounterSession
 import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
+import com.liquidcode7.hearthcraft.data.model.Draught
 import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
 import com.liquidcode7.hearthcraft.data.model.Household
@@ -76,6 +77,26 @@ class TravelTest {
         assertFalse(goEast(now = WAIT))
         assertTrue(travel.setOff(bree, WAIT, now = WAIT))
         assertTrue(home.isAt(BREE_LAND, 2 * WAIT))
+    }
+
+    @Test
+    fun `beating the goblins opens the inn, and the still pays out once`() = runBlocking {
+        val still = loneLands.still!!
+        val makes = still.makes!!
+        val work = HouseRepository(store.inventory, player, store.combat, store.transactions)
+        assertTrue(loneLands.closed.any { still.needs == listOf(it.opensWith) } && still.needs.all { id -> fights.any { it.id == id && it.landId == LONE_LANDS } })
+        assertTrue(json.decodeFromString<List<Draught>>(read("draughts")).any { it.id == makes.id } && loneLands.places.any { makes.takes in it.ingredientIds })
+        store.inventory.addIngredient(makes.takes, 2 * makes.takesQuantity)
+        starting(Household(landId = LONE_LANDS))
+        assertFalse("nobody has lent it to them yet", work.start(still, WAIT, now = 0))
+        starting(Household(landId = LONE_LANDS, wins = still.needs.associateWith { 1 }))
+        assertTrue(work.start(still, WAIT, now = 0))
+        assertFalse("already brewing", work.start(still, WAIT, now = 0))
+        assertFalse(work.collect(still, WAIT, now = WAIT - 1))
+        assertTrue(work.collect(still, WAIT, now = WAIT))
+        assertFalse(work.collect(still, WAIT, now = WAIT))
+        assertEquals(mapOf(makes.id to makes.quantity), home.brewed)
+        assertEquals(makes.takesQuantity, store.inventory.ingredientQty(makes.takes))
     }
 
     @Test

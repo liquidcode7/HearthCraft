@@ -157,7 +157,7 @@ class HomeViewModel @Inject constructor(
     private val household: Flow<Pair<Notice, (Notice) -> Notice>> = combine(player.observe(), ticking(1000)) { state, now ->
         val home = state?.home ?: Household()
         if (home.isAt(BREE_LAND, now)) houseNotice(home, gameData.house, state?.money ?: 0, now) to { pony: Notice -> withErrands(pony, home, now) }
-        else campNotice(home, now) to { _: Notice -> Notice(BACK_IN_BREE) }
+        else campNotice(home, gameData.landOf(home), now) to { _: Notice -> Notice(BACK_IN_BREE) }
     }
 
     private val outAndBack = combine(sessions.observeGathering(), fight, report, ::Triple)
