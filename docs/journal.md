@@ -29,6 +29,8 @@
 
 **Pipe-weed is a small comfort (Wes).** Each person smokes their own leaf, there are seven, and each is worth 1 to 5 wins in 100. The first versions were far too strong. The wight has 85,000 health now, so nobody needs a pipe.
 
+**Meals can be changed at a campfire again (Wes).** It takes the best plan with Superb food from 73% to 85%. The summary after a fight also shows what each stance added or cost.
+
 **The game itself hasn't changed.** The new rules are only in the test app, on the branch `barrow-test`.
 
 ---

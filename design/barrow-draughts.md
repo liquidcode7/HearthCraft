@@ -4,7 +4,7 @@
 
 **[Wes]** is Wes's idea or decision. **[Rec]** is Claude's recommendation. Every number is **[Rec]**, from the simulator.
 
-It replaces these parts of `cooking-level-and-barrow-downs.md`: athelas meals, spare meals, poultices at the fire, falling twice, the three leaves for mana, healing and inspiration, and the wight's sleep.
+It replaces these parts of `cooking-level-and-barrow-downs.md`: athelas meals, the limit on spare meals, poultices at the fire, falling twice, the three leaves for mana, healing and inspiration, and the wight's sleep.
 
 ## The structure
 
@@ -12,7 +12,7 @@ It replaces these parts of `cooking-level-and-barrow-downs.md`: athelas meals, s
 
 | What | Its one job | When |
 |---|---|---|
-| **Meal** | Makes them stronger | Before leaving, lasts the whole trip |
+| **Meal** | Makes them stronger | Before leaving, and at any campfire. Lasts until they eat another |
 | **Draught** | Resists the malady: cold, and later Dread or Black Breath | Before leaving, lasts the whole trip |
 | **Stance and pipe** | How they fight the next one | Before every fight |
 | **Relic** | Hurts the dead properly | Found, and kept for good |
@@ -22,6 +22,8 @@ It replaces these parts of `cooking-level-and-barrow-downs.md`: athelas meals, s
 - Everyone gets a meal **and** a draught. Nobody ever has to choose between strength and the malady **[Wes]**.
 - **If the malady isn't dealt with, they should lose [Wes].**
 - A single fight is: prepare, rest, fight. The Barrow-downs are: prepare, rest, fight, campfire, fight, campfire, fight. A campfire is a rest away from home.
+- At a campfire, anyone can have a new meal in place of the one they had **[Wes]**. The draught can't be changed.
+- After a fight, the summary shows what each person's stance added or cost in damage **[Wes]**.
 - The pantry is the only limit. There are no carrying limits to remember.
 - Nothing tells the player what a fight needs. They hit the wall, and the report shows what the cold and the dead cost them **[Wes]**.
 
@@ -106,7 +108,8 @@ All three barrows, level 8, without a relic or a pipe. 1,000 trips each, in the 
 
 | | Fine | Superb | Pristine |
 |---|---|---|---|
-| Best plan found | 35% | 74% | 94% |
+| Best plan found, same meals all the way | 35% | 74% | 94% |
+| The same plan, with mutton for Borin, Mira and Cael in the second barrow | 47% | 85% | 97% |
 | The same plan, but the Fighter does their own damage | 18% | 41% | 77% |
 | The best plan without warmth | 0% | 0% | 0% |
 | The best plan with the melee Fighter | 32% | 71% | 93% |
