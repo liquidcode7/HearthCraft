@@ -6,6 +6,7 @@ import com.liquidcode7.hearthcraft.data.model.COMBAT_MAX_LEVEL
 import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Grade
+import com.liquidcode7.hearthcraft.data.model.Growth
 import com.liquidcode7.hearthcraft.data.model.GrievousWoundSpec
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.Relic
@@ -60,6 +61,7 @@ data class FightSetup(
     val pipes: Map<String, Comfort> = emptyMap(),  // what's in whose pipe
     val skills: Map<String, Set<String>> = emptyMap(), // what each of them has chosen, however many points that takes
     val missing: Set<String> = emptySet(),
+    val luck: Long? = null,         // one playthrough's rolls for everyone's levels. Without it they're exactly average
     val fighterBuild: String = "ranged",
     val changes: EnemyChanges = EnemyChanges()
 )
@@ -119,7 +121,8 @@ fun prepare(data: GameData, setup: FightSetup): PreparedFight {
                 member, data.curves, setup.level, plate, setup.potency[member.role.lowercase()] ?: 0f,
                 warmth = setup.warmth[member.role.lowercase()]?.let(::coldKeptOut) ?: 0f,
                 relic = setup.relics[member.role.lowercase()]?.let { relicFor(member, data, it) },
-                enemyCategory = fight.enemyCategory
+                enemyCategory = fight.enemyCategory,
+                growth = setup.luck?.let(::Growth)
             ).with(setup.addIns[member.role.lowercase()]?.let { findAddIn(data, it) }).copy(
                 skills = setup.skills[member.role.lowercase()]?.let { treeFor(data, member.role).effectsOf(it) }.orEmpty(),
                 comfort = setup.pipes[member.role.lowercase()]

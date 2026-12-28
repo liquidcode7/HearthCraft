@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.liquidcode7.hearthcraft.data.model.TestStart
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandSelectionViewModel
 
 // page 0 = opening lore, page 1 = choosing the Fighter
@@ -36,6 +37,7 @@ fun BandSelectionScreen(
     viewModel: BandSelectionViewModel = hiltViewModel()
 ) {
     val fighterBuild by viewModel.fighterBuild.collectAsState()
+    val start by viewModel.start.collectAsState()
     var page by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
@@ -47,6 +49,9 @@ fun BandSelectionScreen(
         1 -> WelcomePage(
             fighterBuild = fighterBuild,
             onFighterBuildSelected = { viewModel.selectFighterBuild(it) },
+            starts = viewModel.starts,
+            start = start,
+            onStartAt = viewModel::startAt,
             onEnter = { viewModel.confirmSelection() }
         )
     }
@@ -106,6 +111,9 @@ private fun OpeningPage(onContinue: () -> Unit) {
 private fun WelcomePage(
     fighterBuild: String,
     onFighterBuildSelected: (String) -> Unit,
+    starts: List<TestStart>,
+    start: TestStart?,
+    onStartAt: (TestStart?) -> Unit,
     onEnter: () -> Unit
 ) {
     Column(
@@ -154,7 +162,15 @@ private fun WelcomePage(
                 label = { Text("Melee") }
             )
         }
-        Spacer(modifier = Modifier.height(48.dp))
+        Spacer(modifier = Modifier.height(24.dp))
+        Text("For testing: where to start", style = MaterialTheme.typography.titleSmall)
+        Spacer(modifier = Modifier.height(8.dp))
+        FilterChip(selected = start == null, onClick = { onStartAt(null) }, label = { Text("The beginning") })
+        starts.forEach { place ->
+            FilterChip(selected = start == place, onClick = { onStartAt(place) }, label = { Text(place.name) })
+        }
+        start?.let { Text("${it.note} Their levels are rolled fresh each time.", style = MaterialTheme.typography.bodySmall) }
+        Spacer(modifier = Modifier.height(32.dp))
         Button(onClick = onEnter, modifier = Modifier.fillMaxWidth()) {
             Text("Enter")
         }

@@ -16,16 +16,16 @@ class MemberStatsTest {
 
     @Test
     fun `everyone starts with the stats in their own data`() {
-        val stats = memberStatsAtLevel(member("melee", build = "melee"), curves, level = 1)
+        val stats = grownTo(1, member("melee", build = "melee"), curves).stats
         assertEquals(MemberStats(might = 5, agility = 3, vitality = 3, will = 4, fate = 4), stats)
     }
 
     @Test
     fun `the melee fighter grows in Might and the ranged fighter in Agility`() {
-        val melee = memberStatsAtLevel(member("melee", build = "melee"), curves, level = 2)
+        val melee = grownTo(2, member("melee", build = "melee"), curves).stats
         assertEquals(6, melee.might)
         assertEquals(3, melee.agility)
-        val ranged = memberStatsAtLevel(member("mira", build = "ranged"), curves, level = 2)
+        val ranged = grownTo(2, member("mira", build = "ranged"), curves).stats
         assertEquals(5, ranged.might)
         assertEquals(4, ranged.agility)
     }

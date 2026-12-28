@@ -41,6 +41,10 @@ class PlayerRepository @Inject constructor(
         ))
     }
 
+    suspend fun change(change: (PlayerState) -> PlayerState) {
+        dao.upsert(change(dao.get() ?: return))
+    }
+
     suspend fun seatGuest(guest: HungryGuest) {
         val state = dao.get() ?: return
         dao.upsert(state.copy(guestName = guest.name, guestDishId = guest.dishId))

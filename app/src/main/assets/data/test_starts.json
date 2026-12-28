@@ -1,0 +1,21 @@
+[
+  { "id": "wolf_master", "name": "The Wolf-Master is next", "note": "Level 7. An old house and a second hearth.",
+    "level": 7, "cookingLevel": 6, "gatheringLevel": 5,
+    "wins": ["greycloaks_neekerbreekers", "greycloaks_wolves"],
+    "built": ["house", "second_hearth"], "helped": ["butterbur"],
+    "gardenBeds": 2, "leafBeds": 1, "leaves": ["longbottom_leaf"] },
+  { "id": "barrow_downs", "name": "The Barrow-downs are next", "note": "Level 8. The Wolf-Master is beaten, and the house is half built.",
+    "level": 8, "cookingLevel": 8, "gatheringLevel": 7,
+    "wins": ["greycloaks_neekerbreekers", "greycloaks_wolves", "greycloaks_wolf_master"],
+    "built": ["house", "second_hearth", "spice_shelf", "long_table", "mantelpiece"], "helped": ["butterbur", "pedlar"],
+    "gardenBeds": 2, "leafBeds": 2, "leaves": ["old_toby", "longbottom_leaf", "westmansweed"] },
+  { "id": "bree_done", "name": "Bree-land is finished", "note": "Level 10. Every fight, build and errand is done, and they're ready to leave for the Lone-lands.",
+    "level": 10, "cookingLevel": 10, "gatheringLevel": 10,
+    "wins": ["greycloaks_neekerbreekers", "greycloaks_wolves", "greycloaks_wolf_master", "greycloaks_barrow_mouth", "greycloaks_barrow_room", "greycloaks_barrow_chamber"],
+    "built": ["house", "second_hearth", "spice_shelf", "stone_oven", "still_room", "long_table", "map_table", "mantelpiece", "proper_kitchen", "smokehouse", "orchard", "mushroom_cellar", "stable", "wagon"],
+    "helped": ["butterbur", "pedlar", "farmer", "staddle", "messenger", "dwarf", "ranger", "four_hobbits"],
+    "learned": ["beaten_by_cold"],
+    "gardenBeds": 3, "leafBeds": 2,
+    "leaves": ["old_toby", "longbottom_leaf", "southern_star", "westmansweed", "sweet_galenas", "staddle_brown", "hornblowers_best", "southlinch"],
+    "yeasts": ["orchard", "honey"], "barrels": 3, "sellsAle": true }
+]

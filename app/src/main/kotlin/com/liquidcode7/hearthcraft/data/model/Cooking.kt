@@ -49,6 +49,9 @@ private fun xpToNextLevel(rules: Cooking, level: Int): Int {
     return (rules.firstLevelXp * inThisLand.toDouble().pow(rules.levelCurve)).roundToInt()
 }
 
+/** All the XP it takes to get to [level]. */
+fun cookingXpForLevel(rules: Cooking, level: Int): Int = (1 until level).sumOf { xpToNextLevel(rules, it) }
+
 /** One level for all their cooking, and how far they are toward the next. */
 fun cookingLevel(rules: Cooking, xp: Int): LevelProgress {
     var level = 1

@@ -40,6 +40,9 @@ private val COMBAT_XP_THRESHOLDS: IntArray = IntArray(COMBAT_MAX_LEVEL) { i ->
     var total = 0; for (l in 1..i) total += xpToNextCombatLevel(l); total
 }
 
+/** All the XP it takes to get to [level]. */
+fun combatXpForLevel(level: Int): Int = COMBAT_XP_THRESHOLDS[level - 1]
+
 fun levelForCombatXp(xp: Int): Int {
     var lo = 0; var hi = COMBAT_MAX_LEVEL - 1
     while (lo < hi) {
@@ -64,19 +67,5 @@ fun levelProgress(xp: Int): LevelProgress {
 data class MemberStats(val might: Int, val agility: Int, val vitality: Int, val will: Int, val fate: Int) {
     operator fun minus(before: MemberStats) = MemberStats(
         might - before.might, agility - before.agility, vitality - before.vitality, will - before.will, fate - before.fate
-    )
-}
-
-/** The one place a member's stats are worked out, so the screen and the fight always agree. */
-fun memberStatsAtLevel(member: BandMember, curves: List<GrowthCurve>, level: Int): MemberStats {
-    val curveKey = growthCurveKeyForRole(member.role, member.fighterBuild ?: "ranged")
-    val curve = curves.find { it.role == curveKey }
-    fun grown(starting: Int, perLevel: Float?) = pointsAtLevel(starting, perLevel ?: 0f, level)
-    return MemberStats(
-        might    = grown(member.startingMight, curve?.might),
-        agility  = grown(member.startingAgility, curve?.agility),
-        vitality = grown(member.startingVitality, curve?.vitality),
-        will     = grown(member.startingWill, curve?.will),
-        fate     = grown(member.startingFate, curve?.fate)
     )
 }

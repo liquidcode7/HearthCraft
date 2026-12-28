@@ -117,7 +117,7 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
             }
             BigButton(Icons.Filled.Cottage, Place.HOUSE, status.house, onGoTo, Modifier, name = if (stay.isInBree) Place.HOUSE.label else CAMP)
             WhatsNew(viewModel.patchNotes)
-            TestModeButton(isFast, saves, viewModel::setFast, viewModel::finishWaiting, viewModel::stockUp, viewModel::train, viewModel::openSave, viewModel::clearSave)
+            TestModeButton(isFast, saves, viewModel::setFast, viewModel::finishWaiting, viewModel::stockUp, viewModel::train, viewModel::rollLevelsAgain, viewModel::openSave, viewModel::clearSave)
         }
     }
 }

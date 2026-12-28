@@ -154,6 +154,13 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - Members earn XP from fights: full for a win, a little for a draw, none for a loss.
 - **The report shows it (Wes, 26 December 2026).** Everyone's XP bar fills, one after another. A new level pops, rings a small bell and lists the stats it gave. The bell is the game's first sound, and it keeps quiet when the phone is on silent or vibrate.
 - **Stats go up in whole points (Wes, 26 December 2026).** Everyone gets better at what they're best at. A best stat gains 1 every level, so it's 5 at level 1 and 34 at level 30. Borin's Might gains 1 every 2 levels, Aldric's Might and Will 2 every 3, Cael's Vitality and everyone's Fate 1 every 3, and anything else 1 every 4. The numbers are in `growth_curves.json`.
+- **Levels are rolled (Wes, 28 December 2026, built on `full-game` only).** The rates above are now the odds. Each level, every stat gets its own roll, so one playthrough's Aldric can be far stronger than another's. Aldric's rolls lean to Might and Will, then Vitality (4 in 10), then Agility (1 in 10).
+  - About one level in ten is a **great level**: 3 points in each of their best stats instead of 1, with its own moment in the report.
+  - No level is empty. If every roll misses, they get a point in one of their best.
+  - Bad luck has a floor, about 2 points below the average in any stat. Good luck has no ceiling, so the usual company comes out slightly above the average.
+  - One number, saved once, decides every roll. Closing the game can't roll again.
+  - A save from before keeps the stats it had. Only new levels roll.
+  - The simulator uses the exact average unless it's given `--luck`.
 - **A point gained counts for a fifth of a starting point in a fight.** That keeps the fights about as they were, and keeps a good meal worth more than several levels.
 - The band's cap in code is 50. This version uses 1–30.
 
@@ -544,7 +551,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 
 **[PROPOSED, except where marked]** Wherever they go, there's a small chance they're inspired by the natural beauty around them, and it gives the company new strength to go on (DECIDED, Wes, 26 December 2026).
 - **It's never a place on the map.** It used to be one to find in the west, and then anyone could go there on purpose. Now nobody can go looking for it.
-- Every part of a day out has a 5% chance (Wes, 28 December 2026), gathering or exploring, and one a day at most. That's about once in 20 stops. It was 1%, and Wes got through Bree-land without seeing one.
+- Every part of a day out has a 3% chance (Wes, 28 December 2026), gathering or exploring, and one a day at most. That's about once in 33 stops. At 1%, Wes got through Bree-land without seeing one. Wes then set 5%, and brought it down to 3% the same day.
 - It has its own screen when they get home, before the harvest: a picture, that the beauty of Middle-earth reminded them there are still good things worth fighting for, and what it does. It gives no loot, XP or gold.
 - The west has nothing to find now, so it's off the map.
 - **+50% inspiration chance in their next fight (Wes).** It's added to every inspiration roll, so with Fine food 18% becomes 68%. It's spent on that fight even if no Dark Hour comes. The mission says they have it.

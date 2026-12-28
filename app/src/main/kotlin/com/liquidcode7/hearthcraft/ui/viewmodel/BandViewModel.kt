@@ -60,8 +60,9 @@ import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.model.isOpenTo
 import com.liquidcode7.hearthcraft.data.model.levelForCombatXp
-import com.liquidcode7.hearthcraft.data.model.MemberStats
-import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
+import com.liquidcode7.hearthcraft.data.model.Growth
+import com.liquidcode7.hearthcraft.data.model.Grown
+import com.liquidcode7.hearthcraft.data.model.grownTo
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import com.liquidcode7.hearthcraft.data.repository.CombatRepository
 import com.liquidcode7.hearthcraft.data.repository.EncounterRepository
@@ -175,7 +176,7 @@ class BandViewModel @Inject constructor(
             .map { member ->
                 val state = states.find { it.memberId == member.id }
                 val level = levelForCombatXp(state?.combatXp ?: 0)
-                val stats = memberStatsAtLevel(member, gameData.growthCurves, level)
+                val stats = grownTo(level, member, gameData.growthCurves, pState?.home?.growth).stats
                 BandMemberWithState(
                     memberId = member.id,
                     name = member.name,
@@ -308,15 +309,18 @@ class BandViewModel @Inject constructor(
         mealsHeld(packed, preparedMeals(stock, gameData.recipes))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
-    /** What going from one level to another did for someone's stats. */
-    fun statsGained(memberId: String, fromLevel: Int, toLevel: Int): MemberStats {
+    private val growth: Growth? get() = playerState.value?.home?.growth
+
+    /** What going from one level to another gave someone, and which of those levels were great ones. */
+    fun gained(memberId: String, fromLevel: Int, toLevel: Int): Grown {
         val member = gameData.bandMembers.first { it.id == memberId }
-        return memberStatsAtLevel(member, gameData.growthCurves, toLevel) - memberStatsAtLevel(member, gameData.growthCurves, fromLevel)
+        val (before, after) = listOf(fromLevel, toLevel).map { grownTo(it, member, gameData.growthCurves, growth) }
+        return Grown(after.stats - before.stats, after.greatLevels - before.greatLevels.toSet())
     }
 
     /** Someone's stats and strengths if they ate this. Null means going hungry. */
     fun asFed(member: BandMemberWithState, plate: Plate?): MemberInput =
-        memberInput(gameData.bandMembers.first { it.id == member.memberId }, gameData.growthCurves, member.level, plate)
+        memberInput(gameData.bandMembers.first { it.id == member.memberId }, gameData.growthCurves, member.level, plate, growth = growth)
 
     private val _selectedEncounter = MutableStateFlow<EncounterDetail?>(null)
     val selectedEncounter: StateFlow<EncounterDetail?> = _selectedEncounter.asStateFlow()

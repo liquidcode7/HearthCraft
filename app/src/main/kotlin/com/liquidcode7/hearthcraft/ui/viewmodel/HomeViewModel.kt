@@ -78,6 +78,7 @@ class HomeViewModel @Inject constructor(
     }
     fun stockUp() { viewModelScope.launch { testMode.stockUp() } }
     fun train() { viewModelScope.launch { testMode.train() } }
+    fun rollLevelsAgain() { viewModelScope.launch { testMode.rollLevelsAgain() } }
     fun finishWaiting() { viewModelScope.launch { testMode.finishWaiting() } }
 
     private val bandId: Flow<String> = player.observe().map { it?.chosenBandId.orEmpty() }.distinctUntilChanged()

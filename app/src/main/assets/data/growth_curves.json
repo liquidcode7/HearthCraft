@@ -2,6 +2,7 @@
   { "role": "warden",         "might": 0.5,  "agility": 0.25, "vitality": 1,    "will": 0.25, "fate": 0.33 },
   { "role": "keeper",         "might": 0.25, "agility": 0.25, "vitality": 0.33, "will": 1,    "fate": 0.33 },
   { "role": "captain",        "might": 0.67, "agility": 0.25, "vitality": 0.25, "will": 0.67, "fate": 0.33 },
+  { "role": "captain_rolled", "might": 0.67, "agility": 0.1,  "vitality": 0.4,  "will": 0.67, "fate": 0.33 },
   { "role": "fighter_ranged", "might": 0.25, "agility": 1,    "vitality": 0.25, "will": 0.25, "fate": 0.33 },
   { "role": "fighter_melee",  "might": 1,    "agility": 0.25, "vitality": 0.25, "will": 0.25, "fate": 0.33 }
 ]

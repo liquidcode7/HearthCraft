@@ -1,0 +1,74 @@
+package com.liquidcode7.hearthcraft.data.model
+
+import com.liquidcode7.hearthcraft.data.db.PlayerState
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TestStartTest {
+    private val json = Json { ignoreUnknownKeys = true }
+    private fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
+    private val starts: List<TestStart> = json.decodeFromString(read("test_starts"))
+    private val house: House = json.decodeFromString(read("house"))
+    private val pipeWeed: PipeWeed = json.decodeFromString(read("pipeweed"))
+    private val garden: Garden = json.decodeFromString(read("garden"))
+    private val ale: Ale = json.decodeFromString(read("ale"))
+    private val cooking: Cooking = json.decodeFromString(read("cooking"))
+    private val people = chosenMembers(json.decodeFromString(read("band_members")), "greycloaks", "ranged")
+    private val world = TestWorld(
+        landsFrom(listOf(read("land"), read("lone_lands"))).first(), cooking, json.decodeFromString(read("encounters")), json.decodeFromString(read("relics")),
+        json.decodeFromString(read("ingredients")), json.decodeFromString(read("errands")), visitsToTrust = 3, company = people
+    )
+    private fun begun(start: TestStart) = start.from(PlayerState(chosenBandId = "greycloaks"), world)
+
+    @Test
+    fun `every name in the starts is something in the game`() {
+        for (start in starts) {
+            assertEquals(start.id, emptySet<String>(), start.wins.toSet() - world.fights.filter { !it.parked }.map { it.id }.toSet())
+            assertEquals(start.id, emptySet<String>(), start.built - house.builds.map { it.id }.toSet())
+            assertEquals(start.id, emptySet<String>(), start.helped - world.errands.map { it.id }.toSet())
+            assertEquals(start.id, emptySet<String>(), start.leaves - pipeWeed.leaves.map { it.id }.toSet())
+            assertEquals(start.id, emptySet<String>(), start.yeasts.toSet() - ale.yeasts.map { it.id }.toSet())
+            assertTrue(start.id, start.gardenBeds <= garden.bedPrices.size + 1 && start.leafBeds <= pipeWeed.bedPrices.size + 1)
+        }
+    }
+
+    @Test
+    fun `nothing is built that couldn't have been`() {
+        for (start in starts) {
+            val done = doneSoFar(begun(start), world.land)
+            for (build in house.builds.filter { it.id in start.built }) assertTrue("${start.id}: ${build.id}", build.isOpen(done))
+        }
+    }
+
+    @Test
+    fun `they can cook as well as the start says`() {
+        for (start in starts) assertEquals(start.cookingLevel, cookingLevel(cooking, begun(start).cookingXp).level)
+    }
+
+    @Test
+    fun `with Bree-land finished, there's nothing left to find or build and the road is open`() {
+        val state = begun(starts.first { it.id == "bree_done" })
+        assertEquals(house.builds.map { it.id }.toSet(), state.home.built)
+        assertTrue(PACKS in state.home.built)
+        assertEquals(world.land.places.map { it.id }.toSet(), knownPlaces(world.land, countsFrom(state.explored)).map { it.id }.toSet())
+        assertEquals(world.relics.map { it.id }.toSet(), state.relics.keys)
+        assertEquals(emptyList<String>(), state.home.asked)
+        assertEquals(AleStep.SELLS_ALE, state.aleStep)
+        assertEquals(BREE_LAND, state.home.landId)
+    }
+
+    @Test
+    fun `levels start rolling once, and only the ones after today's`() {
+        val old = Household()
+        assertNull(old.growth)
+        val rolling = old.startRolling(mapOf("aldric" to 10, "cael" to 1)) { 5L }
+        assertEquals(Growth(5, mapOf("aldric" to 10)), rolling.growth)
+        assertEquals("it can't be rolled again", rolling, rolling.startRolling(mapOf("aldric" to 12)) { 6L })
+        assertEquals("it's still there after the save is opened again", rolling, PlayerState(household = rolling.saved()).home)
+        assertFalse(rolling == old)
+    }
+}

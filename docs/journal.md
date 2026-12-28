@@ -12,10 +12,38 @@
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays part 1 of `design/cooking-level-and-barrow-downs.md`, then part 2 is stances, which also retunes the Wolf-Master. The design of the Houses of Healing comes after (27 December). How the company prepares was settled on 28 December in `design/barrow-draughts.md`, for trying in Barrow-downs Test only. Don't start step 4 until they say it's fun.
-**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 43 say what's different here. The first piece of the Lone-lands is built (`design/lone-lands.md`), and Wes plays it before the next. Stances are gone, and all four have a skill tree. The database here is at version 49.
+**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 44 say what's different here. The first piece of the Lone-lands is built (`design/lone-lands.md`), and Wes plays it before the next. Stances are gone, and all four have a skill tree. The database here is at version 49.
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 44 — 28 December 2026
+**Rolled levels, great levels, and new games that start further on**
+
+**Built, on `full-game` only.**
+- Every level is a roll for every stat, leaning toward what that person is good at. The rules are under Growing in `design/master-design.md`.
+- A great level says so in the report, in big letters, with the 3 points it gave.
+- A new game can start before the Wolf-Master, before the Barrow-downs, or with Bree-land finished. It's on the page where you pick the Fighter. The starts are in `test_starts.json`.
+- Test mode has "Roll everyone's levels again", which swaps the stats they have for a new playthrough's luck.
+- Tapping someone on the Company page has a Skills tab, with their whole tree, what they've learned in words, and a "?" that explains how it works. The list of people says who has points to spend.
+- Beautiful places are 3% a stop, down from 5% (Wes).
+- The simulator takes `--luck 7` for one playthrough's rolls.
+
+**Measured** over 30 playthroughs, by wins in 100:
+
+| Fight | Exactly average | Rolled, usual | Unlucky 1 in 10 | Lucky 1 in 10 |
+|---|---|---|---|---|
+| Wolf-Master, level 7, Fine | 73 | 74 | 57 | 91 |
+| Goblins, level 10, Superb and the draught | 63 | 67 | 49 | 87 |
+| Goblins, level 14, Fine, no draught | 26 | 30 | 22 | 50 |
+
+No fight's numbers changed. The barrow with rolled levels wasn't measured properly.
+
+**Checked on the virtual phone:** a new game with Bree-land finished, learning a skill on the Company page, the "?", a great level for Mira in a report, rolling again, and the same stats after a restart. An old level 18 save kept Aldric's exact stats. Not tried: the other two starts, and setting out for the Lone-lands from the third.
+
+**Decided by Wes:** great levels, no empty levels, a floor for bad luck, rolls saved at once, and old saves keep their stats. They asked for a way to pick where a test game starts.
 
 ---
 

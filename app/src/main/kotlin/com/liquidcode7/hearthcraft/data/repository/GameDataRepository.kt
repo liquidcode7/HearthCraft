@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.TestStart
 import com.liquidcode7.hearthcraft.data.model.landsFrom
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.PatchNotes
@@ -60,6 +61,7 @@ class GameDataRepository @Inject constructor(
     val garden: Garden by lazy { json.decodeFromString(readData("garden.json")) }
     val pipeWeed: PipeWeed by lazy { json.decodeFromString(readData("pipeweed.json")) }
     val ale: Ale by lazy { json.decodeFromString(readData("ale.json")) }
+    val testStarts: List<TestStart> by lazy { load("test_starts.json") }
     val oddsGuide: OddsGuide by lazy { json.decodeFromString(readData("odds.json")) }
     /** Every land, in the order the Road goes. */
     val lands: List<Land> by lazy { landsFrom(listOf("land.json", "lone_lands.json").map(::readData)) }

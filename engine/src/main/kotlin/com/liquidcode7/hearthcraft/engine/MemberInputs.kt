@@ -4,13 +4,14 @@ import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.AddInEffect
 import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.Grade
+import com.liquidcode7.hearthcraft.data.model.Growth
 import com.liquidcode7.hearthcraft.data.model.GrowthCurve
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.data.model.POINT_WORTH
 import com.liquidcode7.hearthcraft.data.model.against
 import com.liquidcode7.hearthcraft.data.model.fightValue
-import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
+import com.liquidcode7.hearthcraft.data.model.grownTo
 
 private const val SECOND_STAT_SHARE = 0.5f   // a dish that raises two stats gives the second one half
 
@@ -46,9 +47,10 @@ fun memberInput(
     recoveryBuffMult: Float = 1f,
     warmth: Float = 0f,
     relic: Relic? = null,
-    enemyCategory: String? = null
+    enemyCategory: String? = null,
+    growth: Growth? = null
 ): MemberInput {
-    val stats = memberStatsAtLevel(member, curves, level)
+    val stats = grownTo(level, member, curves, growth).stats
     fun fed(stat: String, starting: Int, points: Int) = fightValue(starting, points) + (plate?.boostFor(stat) ?: 0f)
     return MemberInput(
         id               = member.id,

@@ -34,12 +34,17 @@ data class Household(
     val drinks: Map<String, String> = emptyMap(),           // the draught each of them takes next time they leave
     val skills: Map<String, Set<String>> = emptyMap(),      // the skills each of them has chosen, until it's changed
     val pipes: Map<String, String> = emptyMap(),            // the leaf each of them smokes before a fight, until it's changed
+    val growth: Growth? = null,                             // how their luck with levels turns out. Null until the first XP after 0.42
     val trip: Trip? = null,                                 // somewhere with several fights in it, while they're there
     val read: Set<String> = emptySet(),                     // the story pages they've seen
     val tableSharedFor: Long = 0                            // the win they last sat down after, by when it was fought
 ) {
     val done: Set<String> get() = built + helped + wins.keys + learned
 }
+
+/** From here on, levels roll. Everyone keeps what they had at [levels], from before levels rolled. Once it's set, it never changes. */
+fun Household.startRolling(levels: Map<String, Int>, newSeed: () -> Long): Household =
+    if (growth != null) this else copy(growth = Growth(newSeed(), rollsAfter = levels.filterValues { it > 1 }))
 
 /** Tonight's supper. The [gold] is settled when it goes on the slate. */
 @Serializable

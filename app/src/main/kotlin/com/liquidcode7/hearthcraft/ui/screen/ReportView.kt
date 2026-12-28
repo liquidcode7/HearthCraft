@@ -24,7 +24,7 @@ import com.liquidcode7.hearthcraft.data.db.detail
 import com.liquidcode7.hearthcraft.data.model.SkillTrees
 import com.liquidcode7.hearthcraft.data.model.FIND_SIZE
 import com.liquidcode7.hearthcraft.data.model.FightType
-import com.liquidcode7.hearthcraft.data.model.MemberStats
+import com.liquidcode7.hearthcraft.data.model.Grown
 import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.engine.watchingMs
 import com.liquidcode7.hearthcraft.ui.theme.Brass
@@ -54,7 +54,7 @@ internal fun ReportView(
     ingredientName: (String) -> String,
     grimoireName: (String) -> String,
     relic: Relic?,              // what they won, if anything
-    statsGained: (memberId: String, fromLevel: Int, toLevel: Int) -> MemberStats,
+    gained: (memberId: String, fromLevel: Int, toLevel: Int) -> Grown,
     guide: List<GuideEntry>,    // how fights work, behind the "?"
     aleRounds: Int,             // how many rounds they could share
     roundXp: Int,               // what one adds for each of them
@@ -90,7 +90,7 @@ internal fun ReportView(
             lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Risky) }
 
             Rewards(report, ingredientName, grimoireName, relic, members)
-            if (report.xpGranted > 0) XpGained(report.createdAtMs, report.xpGranted, members.filter { it.isAlive }, statsGained, skills)
+            if (report.xpGranted > 0) XpGained(report.createdAtMs, report.xpGranted, members.filter { it.isAlive }, gained, skills)
             Round(report, aleRounds, roundXp, onShareRound)
             table?.let { SitDown(report, it) }
 

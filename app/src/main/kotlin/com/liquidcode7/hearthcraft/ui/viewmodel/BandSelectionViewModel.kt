@@ -10,6 +10,8 @@ import com.liquidcode7.hearthcraft.data.repository.InnRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PipeWeedRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
+import com.liquidcode7.hearthcraft.data.repository.TestStarts
+import com.liquidcode7.hearthcraft.data.model.TestStart
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +32,7 @@ class BandSelectionViewModel @Inject constructor(
     private val guests: InnRepository,
     private val pipeWeed: PipeWeedRepository,
     private val garden: GardenRepository,
+    private val testStarts: TestStarts,
     private val transactions: Transactions
 ) : ViewModel() {
 
@@ -38,6 +41,12 @@ class BandSelectionViewModel @Inject constructor(
 
     private val _navigateToMain = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val navigateToMain: SharedFlow<Unit> = _navigateToMain.asSharedFlow()
+
+    /** Where a new game can start. Null is the beginning. */
+    val starts: List<TestStart> = testStarts.all
+    private val _start = MutableStateFlow<TestStart?>(null)
+    val start: StateFlow<TestStart?> = _start.asStateFlow()
+    fun startAt(start: TestStart?) { _start.value = start }
 
     fun selectFighterBuild(build: String) { _fighterBuild.value = build }
 
@@ -53,6 +62,7 @@ class BandSelectionViewModel @Inject constructor(
                 garden.digFirstBed()
                 pipeWeed.digFirstBed()
                 guests.welcomeGuest(gameData.inns.first(), gameData.recipes)
+                _start.value?.let { testStarts.moveOnTo(it, company) }
             }
             _navigateToMain.emit(Unit)
         }

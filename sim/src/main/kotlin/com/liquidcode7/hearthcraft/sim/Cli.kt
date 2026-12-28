@@ -10,7 +10,7 @@ private const val DEFAULT_GRID_FIGHTS = 200   // about 7 points either way, enou
 private const val DEFAULT_TOP = 15
 
 private val SETUP_OPTIONS = setOf(
-    "level", "food", "warmth", "relic", "add-in", "potency", "pipe", "skills", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "charge", "charge-at", "charge-every", "seconds", "fights", "seed"
+    "level", "luck", "food", "warmth", "relic", "add-in", "potency", "pipe", "skills", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "charge", "charge-at", "charge-every", "seconds", "fights", "seed"
 )
 private val GRID_OPTIONS = SETUP_OPTIONS - "food" + setOf("grade", "top")
 
@@ -24,6 +24,8 @@ val HELP = """
 
     For fight and grid:
       --level 5            The band's level (normally the fight's own level)
+      --luck 7             Their levels rolled the way one playthrough's might be. Another number is another
+                           playthrough. Normally they're exactly average
       --fighter melee      The melee Fighter (normally ranged)
       --warmth fine        Everyone has Warmth of this quality. For some of them:
                            --warmth keeper=fine,captain=pristine
@@ -122,6 +124,7 @@ fun readSetup(data: GameData, options: Options): FightSetup {
     return FightSetup(
         fightId = fight.id,
         level = options.int("level") ?: fight.recLevel,
+        luck = options.int("luck")?.toLong(),
         food = meals.toMap(),
         warmth = readWarmth(options.list("warmth"), rolesIn(data, fight.bandId) - missing),
         relics = options.list("relic").associate(::readRelic),

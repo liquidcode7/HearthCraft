@@ -9,9 +9,11 @@ import com.liquidcode7.hearthcraft.data.db.BandMemberState
 import com.liquidcode7.hearthcraft.data.db.dao.BandMemberStateDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohSessionDao
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
+import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.levelForCombatXp
 import com.liquidcode7.hearthcraft.data.model.relicCarriedBy
 import com.liquidcode7.hearthcraft.data.model.relics
+import com.liquidcode7.hearthcraft.data.model.startRolling
 import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.MemberInput
@@ -20,6 +22,7 @@ import com.liquidcode7.hearthcraft.engine.partyOrder
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.random.Random
 
 @Singleton
 class BandRepository @Inject constructor(
@@ -78,7 +81,10 @@ class BandRepository @Inject constructor(
             .filter { dao.get(it.id)?.isAlive != false }
             .map { it.id }
 
+    /** Call it inside a transaction, so the luck is saved with the first XP it counts for. */
     suspend fun grantCombatXp(bandId: String, xp: Int) {
+        val levels = membersOf(bandId).associate { it.id to levelOf(dao.get(it.id)) }
+        player.changeHome { it.startRolling(levels, Random::nextLong) }
         aliveMemberIds(bandId).forEach { id ->
             dao.addCombatXp(memberId = id, xp = xp)
         }
@@ -91,7 +97,9 @@ class BandRepository @Inject constructor(
 
     /** Everyone who's going, as they are when they go in. */
     suspend fun memberInputsForBand(bandId: String, prepared: Preparation, enemyCategory: String?): List<MemberInput> {
-        val relicBearers = player.get()?.relics.orEmpty()
+        val state = player.get()
+        val relicBearers = state?.relics.orEmpty()
+        val growth = state?.home?.growth
         return partyOrder(membersOf(bandId)).filter { it.id in prepared.going }.map { member ->
             val state = dao.get(member.id)
             prepared.ready(memberInput(
@@ -103,7 +111,8 @@ class BandRepository @Inject constructor(
                     EncounterEngine.recoveryBuffMultiplier(state.recoveryBuffGrade, state.recoveryBuffTier)
                 else 1.0f,
                 relic            = relicCarriedBy(member, gameData.relics, relicBearers),
-                enemyCategory    = enemyCategory
+                enemyCategory    = enemyCategory,
+                growth           = growth
             ), gameData.addIns, gameData.skills, gameData.draughts)
         }
     }

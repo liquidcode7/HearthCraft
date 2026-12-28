@@ -158,7 +158,7 @@ fun MissionsScreen(
                 ingredientName = bandViewModel::ingredientName,
                 grimoireName = bandViewModel::grimoireName,
                 relic = bandViewModel.relic(report.foundRelicId),
-                statsGained = bandViewModel::statsGained,
+                gained = bandViewModel::gained,
                 guide = bandViewModel.fightGuide,
                 aleRounds = if (isInTheHouse) aleRounds else 0,
                 roundXp = bandViewModel.roundXp(report),

@@ -32,6 +32,7 @@ import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.db.dao.GardenBedDao
 import com.liquidcode7.hearthcraft.data.db.dao.PipeWeedDao
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
+import com.liquidcode7.hearthcraft.data.model.Growth
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.worker.recoveryWorkName
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -41,6 +42,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.random.Random
 
 private const val TIMES_FASTER = 60             // an hour takes a minute
 private const val STOCK_GOLD = 200
@@ -127,6 +129,9 @@ class TestMode @Inject constructor(
         val xp = band.observeMemberStates().first().maxOfOrNull { it.combatXp } ?: 0
         band.grantCombatXp(company, xpToNextLevelFrom(xp))
     }
+
+    /** A different playthrough's luck for everyone, from level 1, even levels from before they rolled. */
+    suspend fun rollLevelsAgain() = transactions.run { player.changeHome { it.copy(growth = Growth(Random.nextLong())) } }
 
     private suspend fun speedUp(now: Long) {
         transactions.run {
