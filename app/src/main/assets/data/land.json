@@ -14,7 +14,7 @@
   "clippingChance": 8,
   "clippingChancePerLevel": 2,
   "clippingMostChance": 40,
-  "sightChance": 5,
+  "sightChance": 3,
   "startingPlaces": [
     "chetwood",
     "hedgerows"

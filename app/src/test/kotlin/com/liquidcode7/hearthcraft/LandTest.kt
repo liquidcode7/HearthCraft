@@ -173,7 +173,7 @@ class LandTest {
         for (stop in listOf(Stop("chetwood", "boar"), Stop("hedgerows", "sage"), Stop("north"), Stop("west"))) {
             assertEquals("$stop", land.sightChance.toFloat(), seen(stop), 0.6f)
         }
-        assertTrue(seen(Stop("north"), Stop("chetwood", "boar"), Stop("chetwood", "boar")) in 13f..15.5f)      // three chances at 5%
+        assertTrue(seen(Stop("north"), Stop("chetwood", "boar"), Stop("chetwood", "boar")) in 7.7f..9.8f)      // three chances at 3%
     }
 
     @Test
