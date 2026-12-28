@@ -27,6 +27,7 @@ import com.liquidcode7.hearthcraft.ui.screen.SCREEN_EDGE
 import kotlinx.coroutines.delay
 
 private val LEVELS = 5..10
+private val STORY_TOP = 160.dp      // the words sit low, with the fog above them
 
 @Composable
 internal fun BarrowScreen(barrows: BarrowViewModel, onDarkHour: (Boolean) -> Unit) {
@@ -34,12 +35,14 @@ internal fun BarrowScreen(barrows: BarrowViewModel, onDarkHour: (Boolean) -> Uni
     val trip = state.trip
     val fought = state.fought
     val members = barrows.members(state.setup)
+    val reading = state.reading
     when {
+        reading != null -> StoryPage(reading, barrows::readOn)
         trip == null -> SetupScreen(state.setup, barrows::change, barrows::setOut)
         fought == null -> {
             val chance by barrows.chance.collectAsState()
             // Each fire opens at its first step.
-            key(trip.barrow) { CampScreen(state, trip, barrows.barrows, barrows.dishes, members, chance, barrows::change, barrows::goIn, barrows::goHome) }
+            key(trip.barrow) { CampScreen(state, trip, barrows.barrows, barrows.dishes, members, chance, barrows.readAgain(trip)?.let { page -> { barrows.read(page) } }, barrows::change, barrows::goIn, barrows::goHome) }
         }
         state.isWatching -> {
             LaunchedEffect(fought.startedAtMs) {
@@ -53,7 +56,16 @@ internal fun BarrowScreen(barrows: BarrowViewModel, onDarkHour: (Boolean) -> Uni
                 onDarkHour = onDarkHour, onStopWatching = barrows::stopWatching, stopLabel = "Skip to the end"
             )
         }
-        else -> ResultScreen(barrows.barrows[trip.barrow], fought, trip, members, isLast = trip.barrow == barrows.barrows.lastIndex, barrows::watchAgain, barrows::toTheFire, barrows::goHome)
+        else -> ResultScreen(barrows.barrows[trip.barrow], fought, trip, members, isLast = trip.barrow == barrows.barrows.lastIndex, barrows.story, barrows::watchAgain, barrows::toTheFire, barrows::goHome)
+    }
+}
+
+/** A few words on their own, before going on. */
+@Composable
+private fun StoryPage(page: Reading, onReadOn: () -> Unit) {
+    Page(buttons = { Button(onClick = onReadOn, modifier = Modifier.fillMaxWidth()) { Text("Go on") } }) {
+        Text(page.title, style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(top = STORY_TOP))
+        Text(page.words, style = MaterialTheme.typography.titleLarge)
     }
 }
 

@@ -37,10 +37,18 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 private const val PLAN_SETTLES_MS = 250L    // so tapping through the meals doesn't work out the chance of each one
+
+/** The words for the whole trip. Each barrow has its own in barrows.json. */
+@Serializable
+data class Story(val opening: String, val cleared: String, val lost: String)
+
+/** Something to read before going on. */
+data class Reading(val title: String, val words: String)
 
 data class Fought(val result: EncounterResult, val ticks: EncounterTicks, val startedAtMs: Long, val lengthMs: Long) {
     val isWon: Boolean get() = result.outcome == Outcome.VICTORY
@@ -51,7 +59,8 @@ data class BarrowState(
     val trip: Trip? = null,             // null on the first screen
     val fought: Fought? = null,         // the fight in the barrow they're at
     val isWatching: Boolean = false,
-    val isGoingIn: Boolean = false      // the fight is being worked out
+    val isGoingIn: Boolean = false,     // the fight is being worked out
+    val reading: Reading? = null           // in front of everything else until they go on
 )
 
 /** Everything is in memory. This app has no save, and closing it ends the trip. */
@@ -60,6 +69,7 @@ class BarrowViewModel(app: Application) : AndroidViewModel(app) {
     private val gameData = GameDataRepository(app)
 
     val barrows: List<Encounter> = Json.decodeFromString(app.assets.open("data/barrows.json").bufferedReader().use { it.readText() })
+    val story: Story = Json.decodeFromString(app.assets.open("data/barrow_story.json").bufferedReader().use { it.readText() })
     val dishes: List<Recipe> = dishesFrom(gameData.recipes)
 
     private val _state = MutableStateFlow(BarrowState())
@@ -101,6 +111,23 @@ class BarrowViewModel(app: Application) : AndroidViewModel(app) {
 
     fun change(setup: Setup) { _state.value = _state.value.copy(setup = setup) }
 
+    private val opening = Reading("The Barrow-downs", story.opening)
+    private fun pageFor(barrow: Encounter) = Reading(barrow.name, barrow.flavorIntro)
+    private var haveRead = emptySet<Reading>()     // so trying again doesn't mean reading it all again
+
+    /** Turns the page. If it was in the way of a fight, they go in. */
+    fun readOn() {
+        val page = _state.value.reading ?: return
+        val isFirstTime = page !in haveRead
+        haveRead = haveRead + page
+        _state.value = _state.value.copy(reading = null)
+        if (isFirstTime && page != opening) goIn()
+    }
+
+    /** The page for the barrow they're at, once it's been read. */
+    fun readAgain(trip: Trip): Reading? = pageFor(barrows[trip.barrow]).takeIf { it in haveRead }
+    fun read(page: Reading) { _state.value = _state.value.copy(reading = page) }
+
     private var lastTrip: Trip? = null      // so trying again doesn't mean picking everything again
 
     fun setOut() {
@@ -113,7 +140,7 @@ class BarrowViewModel(app: Application) : AndroidViewModel(app) {
             warmed = last?.warmed.orEmpty().filter { it in ids }.toSet(),
             stances = last?.stances.orEmpty().filterKeys { it in ids },
             leaves = last?.leaves.orEmpty().filterKeys { it in ids }
-        ))
+        ), reading = opening.takeIf { it !in haveRead })
     }
 
     fun change(trip: Trip) {
@@ -126,6 +153,11 @@ class BarrowViewModel(app: Application) : AndroidViewModel(app) {
         val now = _state.value
         val trip = now.trip ?: return
         if (now.isGoingIn || now.fought != null || trip.going.isEmpty()) return
+        val page = pageFor(barrows[trip.barrow])
+        if (page !in haveRead) {
+            read(page)
+            return
+        }
         _state.value = now.copy(isGoingIn = true)
         viewModelScope.launch {
             val stage = barrows[trip.barrow].stages.first()

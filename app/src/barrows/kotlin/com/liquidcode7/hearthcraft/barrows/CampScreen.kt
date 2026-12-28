@@ -53,7 +53,7 @@ private enum class Step(val title: String) { EAT("Meal"), DRINK("Draught"), REST
 /** Before the first barrow, and at each campfire after that. One thing to decide at a time, with the next barrow always in view. */
 @Composable
 internal fun CampScreen(
-    state: BarrowState, trip: Trip, barrows: List<Encounter>, dishes: List<Recipe>, members: List<BandMemberWithState>, chance: Chance?,
+    state: BarrowState, trip: Trip, barrows: List<Encounter>, dishes: List<Recipe>, members: List<BandMemberWithState>, chance: Chance?, onReadAgain: (() -> Unit)?,
     onChange: (Trip) -> Unit, onGoIn: () -> Unit, onGoHome: () -> Unit
 ) {
     val steps = if (trip.hasLeft) listOf(Step.REST, Step.EAT, Step.SMOKE, Step.FIGHT) else listOf(Step.EAT, Step.DRINK, Step.SMOKE, Step.FIGHT)
@@ -67,7 +67,7 @@ internal fun CampScreen(
                 Text(if (trip.hasLeft) "At the campfire" else "Before you leave", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
                 TextButton(onClick = onGoHome, enabled = !state.isGoingIn) { Text(if (trip.hasLeft) "Go home" else "Back") }
             }
-            NextBarrow(trip.barrow, barrows)
+            NextBarrow(trip.barrow, barrows, onReadAgain)
             StepTabs(steps, at) { at = it }
         }
         Column(
@@ -105,10 +105,10 @@ internal fun CampScreen(
     }
 }
 
-/** Where they are on the way down, and what's waiting. */
+/** Where they are on the way down, and what's waiting. Tapping it opens the barrow's words again, once they've been read. */
 @Composable
-private fun NextBarrow(barrow: Int, barrows: List<Encounter>) {
-    Tile {
+private fun NextBarrow(barrow: Int, barrows: List<Encounter>, onReadAgain: (() -> Unit)?) {
+    Tile(onClick = onReadAgain) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 6.dp)) {
             barrows.indices.forEach { number ->
                 Bar(if (number < barrow) 1f else 0f, MaterialTheme.colorScheme.primary, Modifier.weight(1f))
@@ -117,6 +117,7 @@ private fun NextBarrow(barrow: Int, barrows: List<Encounter>) {
         val next = barrows[barrow]
         Text("Next: ${next.name.replaceFirstChar(Char::lowercase)}", style = MaterialTheme.typography.titleSmall)
         Text(next.flavorLine, style = MaterialTheme.typography.bodySmall)
+        if (onReadAgain != null) Text("Read it again", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
     }
 }
 

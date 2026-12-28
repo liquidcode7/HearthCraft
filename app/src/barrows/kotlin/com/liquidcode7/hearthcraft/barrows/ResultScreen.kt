@@ -30,7 +30,7 @@ import kotlin.math.roundToInt
 /** How a barrow went, and where to go from here. */
 @Composable
 internal fun ResultScreen(
-    barrow: Encounter, fought: Fought, trip: Trip, members: List<BandMemberWithState>, isLast: Boolean,
+    barrow: Encounter, fought: Fought, trip: Trip, members: List<BandMemberWithState>, isLast: Boolean, story: Story,
     onWatchAgain: () -> Unit, onFire: () -> Unit, onHome: () -> Unit
 ) {
     val result = fought.result
@@ -44,6 +44,7 @@ internal fun ResultScreen(
         val (title, color) = if (!fought.isWon) "Lost" to Danger else if (isLast) "All three barrows cleared" to MaterialTheme.colorScheme.primary else "Won" to MaterialTheme.colorScheme.primary
         Text(title, style = MaterialTheme.typography.displaySmall, color = color)
         Text("${barrow.name}, ${minutesAndSeconds(result.endedAtSec)}", style = MaterialTheme.typography.titleMedium)
+        if (!fought.isWon) Text(story.lost, style = MaterialTheme.typography.bodyLarge) else if (isLast) Text(story.cleared, style = MaterialTheme.typography.bodyLarge)
         reportLines(barrow, fought, cael(members), nameOf).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Risky) }
 
         val seconds = (watchingMs(result.endedAtSec) / 1000f).coerceAtLeast(1f)
