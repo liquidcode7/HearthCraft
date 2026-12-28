@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.db.LeafJar
 import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.Eaten
 import com.liquidcode7.hearthcraft.data.model.Household
@@ -28,7 +29,7 @@ class SlotsTest {
 
     /** What Borin is offered, when everyone in [eating] has a meal. */
     private fun extraFor(home: Household, eating: List<String>): Slot? {
-        val prepared = home.prepare(listOf("mira", "cael", borin.memberId), eating.associateWith { Eaten("mushroom_supper", 2) }, emptyList(), leaves, addIns)
+        val prepared = home.prepare(listOf("mira", "cael", borin.memberId), eating.associateWith { Eaten("mushroom_supper", 2) }, emptyList(), leaves, addIns, hasFireNext = false)
         return slotsFor(borin, home, prepared, addIns, SkillTrees(emptyList(), emptyList()), emptyMap(), actions).find { it.title == "Extra" }
     }
     private fun shelf(count: Int, vararg packed: String) = Household(built = setOf(SPICE_SHELF), addIns = mapOf("dark_honey" to count), packed = packed.associateWith { "dark_honey" })
@@ -50,7 +51,7 @@ class SlotsTest {
     @Test
     fun `the last draught says who has it too`() {
         val home = Household(draughts = 1, drinking = setOf("mira"))
-        val prepared = home.prepare(listOf("mira", borin.memberId), emptyMap(), emptyList(), leaves, addIns)
+        val prepared = home.prepare(listOf("mira", borin.memberId), emptyMap(), emptyList(), leaves, addIns, hasFireNext = false)
         val draught = slotsFor(borin, home, prepared, addIns, SkillTrees(emptyList(), emptyList()), emptyMap(), actions).single { it.title == "Draught" }.choices.last()
         assertFalse(draught.isOpen)
         assertEquals("The others have it all.", draught.text)
@@ -60,5 +61,18 @@ class SlotsTest {
     fun `there's nothing to offer without a meal, or with an empty shelf`() {
         assertNull(extraFor(shelf(1), eating = emptyList()))
         assertNull(extraFor(shelf(0), eating = listOf(borin.memberId)))
+    }
+
+    @Test
+    fun `the leaf for a good rest is only for a fight with a campfire after it, and isn't wasted`() {
+        val galenas = leaves.leaves.single { it.id == "sweet_galenas" }
+        val home = Household(pipes = mapOf(borin.memberId to galenas.id))
+        fun pipe(hasFireNext: Boolean): Pair<Slot?, Boolean> {
+            val prepared = home.prepare(listOf(borin.memberId), emptyMap(), listOf(LeafJar(1, galenas.id, 8, 0)), leaves, addIns, hasFireNext)
+            val slots = slotsFor(borin, home, prepared, addIns, SkillTrees(emptyList(), emptyList()), mapOf(galenas to 8), actions)
+            return slots.find { it.title == "Pipe" } to prepared.pipes.isNotEmpty()
+        }
+        assertEquals("Sweet Galenas" to true, pipe(hasFireNext = true).let { (slot, isSmoked) -> slot?.words to isSmoked })
+        assertEquals(null to false, pipe(hasFireNext = false))
     }
 }

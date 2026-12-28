@@ -52,10 +52,10 @@ class BlowsAndSkillsTest {
     }
 
     @Test
-    fun `a pipe can make the first blow a lucky one`() {
+    fun `a pipe can make the first three blows lucky ones`() {
         val fight = fight(stage(), person("fighter").copy(comfort = Comfort.LUCKY_START))
-        assertEquals(1, fight.fateHits)
-        assertEquals(fight.blowsOf("fighter").first(), fight.snapshots.first { it.fateHits.isNotEmpty() }.tick)
+        assertEquals(3, fight.fateHits)
+        assertEquals(fight.blowsOf("fighter").take(3), fight.snapshots.filter { it.fateHits.isNotEmpty() }.map { it.tick })
     }
 
     @Test
@@ -76,8 +76,8 @@ class BlowsAndSkillsTest {
     fun `a lucky hit is followed by another, and that one by nothing`() {
         val lucky = person("fighter", SkillEffect.LUCK_FOLLOWS to 1f).copy(comfort = Comfort.LUCKY_START)
         val fight = fight(stage(), lucky)
-        assertEquals(2, fight.fateHits)
-        assertEquals(fight.blowsOf("fighter").take(2), fight.snapshots.filter { it.fateHits.isNotEmpty() }.map { it.tick })
+        assertEquals("three from the pipe, and one more", 4, fight.fateHits)
+        assertEquals(fight.blowsOf("fighter").take(4), fight.snapshots.filter { it.fateHits.isNotEmpty() }.map { it.tick })
         assertTrue(fight.did(SkillEffect.LUCK_FOLLOWS) > 0f)
     }
 
@@ -153,8 +153,11 @@ class BlowsAndSkillsTest {
     @Test
     fun `a lucky hit leaves an opening for the next friend, or for all of them`() {
         fun added(vararg skills: Pair<SkillEffect, Float>): Float {
-            val fight = fight(stage(), person("warden"), person("fighter", *skills).copy(comfort = Comfort.LUCKY_START), person("captain"))
-            val plain = fight(stage(), person("warden"), person("fighter").copy(comfort = Comfort.LUCKY_START), person("captain"))
+            fun one(seed: Long, vararg skills: Pair<SkillEffect, Float>) = fight(stage(), person("warden"), person("fighter", *skills).copy(fate = 5f), person("captain"), seed = seed)
+            // A fight with a single lucky blow in it, early enough for both of the others to follow.
+            val seed = (1L..5000L).first { seed -> one(seed).let { it.fateHits == 1 && it.snapshots.first { now -> now.fateHits.isNotEmpty() }.tick < 30 } }
+            val fight = one(seed, *skills)
+            val plain = one(seed)
             val more = listOf("warden", "captain").map { fight.damageOf(it) - plain.damageOf(it) }
             assertEquals(more.sum(), fight.did(SkillEffect.OPENING), 1f)
             return more.count { it > 1f }.toFloat()

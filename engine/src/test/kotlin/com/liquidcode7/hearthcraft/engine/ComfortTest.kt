@@ -25,18 +25,20 @@ class ComfortTest {
         val most = plain.memberMaxHp.getValue("warden")
         val more = winded.snapshots.zip(plain.snapshots).map { (a, b) -> (a.memberHp.getValue("warden") - b.memberHp.getValue("warden")) / most }
         assertEquals("nothing until then", 0f, more.first(), 0.001f)
-        assertEquals("a little, and only once", 0.04f, more.last(), 0.001f)
+        assertEquals("a little, and only once", 0.02f, more.last(), 0.001f)
     }
 
     @Test
-    fun `courage holds for a moment after the Captain falls`() {
-        val captain = person("captain").copy(startHealth = 0f)
-        val plain = fight(stage(), person("warden"), captain).damageByMember.getValue("warden")
-        val brave = fight(stage(), person("warden").copy(comfort = Comfort.COURAGE), captain).damageByMember.getValue("warden")
-        // At full strength, where they'd hit 0.7 times as hard.
-        assertEquals(1f / 0.7f, brave / plain, 0.02f)
-        val alone = fight(stage(), person("warden")).damageByMember.getValue("warden")
-        assertEquals("nothing if he never came", alone, fight(stage(), person("warden").copy(comfort = Comfort.COURAGE)).damageByMember.getValue("warden"), 0f)
+    fun `courage comes the first time anyone falls, and passes`() {
+        // The Captain goes in nearly down and falls at once. The Warden hardly feels it.
+        val falling = person("captain").copy(startHealth = 0.01f, vitality = 0.1f)
+        val sturdy = person("warden").copy(vitality = 500f)
+        fun damage(comfort: Comfort?, seconds: Int, vararg others: MemberInput) = fight(stage(drain = 4f, seconds = seconds), sturdy.copy(comfort = comfort), *others).damageByMember.getValue("warden")
+        assertEquals(1.1f, damage(Comfort.COURAGE, 80, falling) / damage(null, 80, falling), 0.02f)
+        val lasted = damage(Comfort.COURAGE, 80, falling) - damage(null, 80, falling)
+        val later = damage(Comfort.COURAGE, 300, falling) - damage(null, 300, falling)
+        assertEquals("30 seconds as the player sees it, and no more", lasted * 90 / 80, later, lasted * 0.15f)
+        assertEquals("nothing if nobody falls", damage(null, 80), damage(Comfort.COURAGE, 80), 0f)
     }
 
     @Test
@@ -50,15 +52,16 @@ class ComfortTest {
     }
 
     @Test
-    fun `wounds can be shrugged off for a fight`() {
+    fun `wounds can be half shrugged off for a fight`() {
         val hurt = person("warden").copy(startWounds = 2)
         fun damage(comfort: Comfort?) = fight(stage(), hurt.copy(comfort = comfort)).damageByMember.getValue("warden")
-        assertEquals(damage(null) / 0.9f, damage(Comfort.SHRUG_IT_OFF), 1f)
+        assertEquals("two wounds cost 10%, and now 5%", damage(null) / 0.9f * 0.95f, damage(Comfort.SHRUG_IT_OFF), 1f)
     }
 
     @Test
     fun `nobody is offered a leaf that can't help them`() {
-        assertFalse(Comfort.COURAGE.suits("captain"))
-        assertEquals(listOf("keeper"), listOf("warden", "fighter", "keeper", "captain").filter(Comfort.LAST_LIGHT::suits))
+        assertEquals(listOf("keeper"), listOf("warden", "fighter", "keeper", "captain").filter { Comfort.LAST_LIGHT.suits(it, hasFireNext = true) })
+        assertTrue(Comfort.GOOD_REST.suits("warden", hasFireNext = true))
+        assertFalse("there's no campfire to rest at", Comfort.GOOD_REST.suits("warden", hasFireNext = false))
     }
 }

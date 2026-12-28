@@ -42,7 +42,7 @@
 - Meals can be filtered by stat and by quality, when handing them out and in the Pantry.
 - The button that gives a meal is inside the meal that was tapped, so there's no scrolling back up to it.
 
-**Pipe-weed, measured in ordinary fights but not changed yet.** Everyone smoking the same leaf, 10,000 fights each. Points of win rate over no pipe:
+**Pipe-weed, as it was in ordinary fights.** Everyone smoking the same leaf, 10,000 fights each. Points of win rate over no pipe:
 
 | Leaf | Neekerbreekers | Wolves | Wolf-Master |
 |---|---|---|---|
@@ -54,7 +54,12 @@
 | Southern Star | 0 | +1 | +2 |
 | Sweet Galenas | 0 | 0 | 0 |
 
-Sweet Galenas only works at a campfire, but it's offered before every fight. Two ideas tried in a throwaway copy: Hornblower's Best with three lucky blows gives 0, +6 and +3. Southern Star as "the first time anyone falls, they hit and heal 10% harder for 30 seconds" gives 0, +1 and +3. Wes decides.
+**Pipe-weed, changed with Wes's OK.** Every leaf is now worth 0 to 6 wins in 100, in every fight. The table is in `design/barrow-draughts.md`.
+- Sweet Galenas is only offered when there's a campfire after the fight, and is never used up before another.
+- Hornblower's Best: three lucky blows, not one. Southern Star: the first time anyone falls, they hit and heal 10% harder for 30 seconds.
+- Longbottom gives back 2%, not 4. Staddle Brown halves what wounds cost instead of taking it all away.
+
+**Fixed after Wes couldn't find any yeast:** they only look once a day, and fast timers didn't speed that day up. Now a day is 24 minutes with them on. Apples from their own orchard never counted as picking apples, and now they do. The ale recipe says where to look for the next yeast.
 
 **Changed in the tests:** the stance tests are gone with stances. The barrow's bar for Pristine went from 93% to 75%, until everyone has a tree. The Wolf-Master's gap to a lazy plan went from 15 to 13 points. The recorded fights were recorded again, because every blow is different.
 

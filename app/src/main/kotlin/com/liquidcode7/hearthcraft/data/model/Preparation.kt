@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.data.model
 
 import com.liquidcode7.hearthcraft.data.db.LeafJar
+import com.liquidcode7.hearthcraft.engine.Comfort
 import com.liquidcode7.hearthcraft.engine.Condition
 import com.liquidcode7.hearthcraft.engine.MemberInput
 import com.liquidcode7.hearthcraft.engine.with
@@ -12,6 +13,7 @@ data class Preparation(
     val newMeals: Set<String> = emptySet(),             // whose meal comes out of the pantry now
     val newAddIns: Map<String, AddIn> = emptyMap(),     // what comes off the spice shelf now
     val pipes: Map<String, Leaf> = emptyMap(),
+    val hasFireNext: Boolean = false,                   // whether there's a campfire after the fight
     val drinking: Set<String> = emptySet(),             // whoever takes a draught now
     val warmed: Set<String> = emptySet(),               // whoever has had one, now or before they left
     val skills: Map<String, Set<String>> = emptyMap(),  // the ids of what they've chosen
@@ -35,12 +37,13 @@ data class Preparation(
  * Works out what they really take. [fit] is everyone at home who could go, in the order they're served, and [plates] is
  * the new meal picked for each of them. On a trip, whoever is still standing goes on, with what they had before.
  */
-fun Household.prepare(fit: List<String>, plates: Map<String, Eaten>, jars: List<LeafJar>, rules: PipeWeed, addIns: List<AddIn>): Preparation {
+fun Household.prepare(fit: List<String>, plates: Map<String, Eaten>, jars: List<LeafJar>, rules: PipeWeed, addIns: List<AddIn>, hasFireNext: Boolean): Preparation {
     val going = fit.filter { trip == null || it in trip.going }
     val fresh = plates.filterKeys { it in going }
     val extras = addInsFor(going.filter { it in fresh }, addIns)
     val drinking = if (trip != null) emptySet() else going.filter { it in drinking }.take(draughts).toSet()
-    val smokers = going.mapNotNull { id -> pipes[id]?.let(rules::leaf)?.let { id to it } }
+    // They keep the leaf for a rest at the fire until there's a fire to come, so it's never wasted.
+    val smokers = going.mapNotNull { id -> pipes[id]?.let(rules::leaf)?.takeIf { it.comfort != Comfort.GOOD_REST || hasFireNext }?.let { id to it } }
     // Something new is free, but giving anything up at a campfire takes their time there.
     val unrested = trip?.skills.orEmpty().filter { (id, worn) -> id in going && !skills[id].orEmpty().containsAll(worn) }.keys
     return Preparation(
@@ -49,6 +52,7 @@ fun Household.prepare(fit: List<String>, plates: Map<String, Eaten>, jars: List<
         newMeals = fresh.keys,
         newAddIns = extras,
         pipes = smokers.groupBy { it.second }.flatMap { (leaf, who) -> who.take(pipefulsOf(leaf.id, jars)) }.toMap(),
+        hasFireNext = hasFireNext,
         drinking = drinking,
         warmed = trip?.warmed ?: drinking,
         skills = skills.filterKeys { it in going },

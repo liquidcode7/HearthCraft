@@ -7,11 +7,13 @@ import com.liquidcode7.hearthcraft.data.model.AleAge
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import com.liquidcode7.hearthcraft.data.model.AleStep
 import com.liquidcode7.hearthcraft.data.model.Cask
+import com.liquidcode7.hearthcraft.data.model.Yeast
 import com.liquidcode7.hearthcraft.data.model.ageOf
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.orderGold
 import com.liquidcode7.hearthcraft.data.model.aleCasks
 import com.liquidcode7.hearthcraft.data.model.aleStep
+import com.liquidcode7.hearthcraft.data.model.lookAtHome
 import com.liquidcode7.hearthcraft.data.model.nextBarrelPrice
 import com.liquidcode7.hearthcraft.data.model.roundXp
 import com.liquidcode7.hearthcraft.data.model.saved
@@ -37,6 +39,13 @@ class AleRepository @Inject constructor(
         if (player.get()?.aleStep != AleStep.COMPETITION) return@run false
         player.setAleStep(AleStep.ENTERED)
         true
+    }
+
+    /** Looks for yeast on what was just picked at home. Returns it if there was some. */
+    suspend fun lookAtHome(ale: Ale, pickedId: String, today: Long, random: Random = Random.Default): Yeast? = transactions.run {
+        val search = ale.lookAtHome(player.get() ?: return@run null, pickedId, today, random)
+        if (search.didLook) player.lookedForYeast(search.found?.id, today)
+        search.found
     }
 
     /** Fills an empty barrel, with the best yeast they have. Does nothing without a barrel or the barley. */

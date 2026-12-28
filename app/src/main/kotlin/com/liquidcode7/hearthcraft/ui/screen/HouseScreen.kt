@@ -49,6 +49,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.WorkingBuild
 @Composable
 fun HouseScreen(onBack: () -> Unit, viewModel: HouseViewModel = hiltViewModel()) {
     val detail by viewModel.detail.collectAsState()
+    val found by viewModel.found.collectAsState()
     var room by rememberSaveable { mutableStateOf(Room.OUTSIDE) }
     BackHandler(onBack = onBack)
 
@@ -66,6 +67,7 @@ fun HouseScreen(onBack: () -> Unit, viewModel: HouseViewModel = hiltViewModel())
             HousePicture(if (house.isTheirs) room else Room.OUTSIDE, house.built)
             if (house.has(WAGON)) TheEnd()
             house.working.filter { it.build.room == room }.forEach { Working(it, onStart = { viewModel.start(it.build) }, onCollect = { viewModel.collect(it.build) }) }
+            found?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Brass) }
             if (room == Room.INSIDE) house.keepsakes.forEach { Text("On the mantelpiece: $it", style = MaterialTheme.typography.bodyMedium) }
             Builds(house, viewModel::build)
         }

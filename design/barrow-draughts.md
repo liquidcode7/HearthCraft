@@ -73,19 +73,23 @@ At 40% instead of 30%, openings were also best against the Wolves and the Wolf-M
 
 **[Wes, 28 December]** Pipe-weed is fun to find and use, and almost flavor. A leaf might be clutch now and then, but it never makes a big difference. The first leaves were far too strong: 20% more damage took Superb from 33% to 88%.
 
-Each person smokes their own leaf, and smokes the same one again until it's changed **[Rec]**. Nobody is offered a leaf that can't help them.
+Each person smokes their own leaf, and smokes the same one again until it's changed **[Rec]**. Nobody is offered a leaf that can't help them. Sweet Galenas is only offered when there's a campfire after the fight, and isn't used up before any other.
 
-| Leaf | What it does | Superb, against 73% with no pipe |
-|---|---|---|
-| Longbottom Leaf | The first time they drop below a quarter health, they get 4% back | 78% |
-| Southern Star | When Aldric falls, they don't lose heart for the first 30 seconds. Not for Aldric | 74% |
-| Westmansweed | The first time Cael runs out of mana, he gets 3% back. Only for him | 78% |
-| Sweet Galenas | The next campfire gives back 55% of the health they've lost, not half | 77% |
-| Staddle Brown | Wounds don't make them weaker in this fight | 75% |
-| Hornblower's Best | Their first blow is a lucky one. It used to make stances cost less, which is what was tested here | 76% |
-| Southlinch | Inspirations are 5% likelier, for each of them who smokes it | 77% |
+**[Wes, 28 December]** Pipes can be smoked before any fight now, so the leaves have to be worth something outside the barrow too. A leaf can still be best for the barrow. Wes agreed to these.
 
-- Tested with everyone it suits smoking the same leaf on the whole trip, 4,000 trips each. Differences under about 2 points could be luck. Mixing leaves wasn't tested.
+How many more fights in 100 are won when everyone it suits smokes it:
+
+| Leaf | What it does | Neekerbreekers | Wolves | Wolf-Master | Barrow, Superb |
+|---|---|---|---|---|---|
+| Longbottom Leaf | The first time they drop below a quarter health, they get 2% back | +5 | +3 | +1 | +3 |
+| Southern Star | The first time anyone falls, they hit and heal 10% harder for 30 seconds | +1 | +5 | +2 | +3 |
+| Westmansweed | The first time Cael runs out of mana, he gets 3% back. Only for him | +6 | +5 | +2 | +4 |
+| Sweet Galenas | The next campfire gives back 55% of the health they've lost, not half | not offered | not offered | not offered | +5 |
+| Staddle Brown | Wounds only weaken them half as much in this fight | 0 | +1 | +5 | +2 |
+| Hornblower's Best | Their first three blows are lucky ones | 0 | +6 | +3 | +6 |
+| Southlinch | Inspirations are 5% likelier, for each of them who smokes it | +2 | +3 | +2 | +6 |
+
+- 10,000 fights each, and 4,000 trips for the barrow. Differences under about 1 point in a fight and 2 in the barrow could be luck. Mixing leaves wasn't tested.
 - The first four names and Southlinch are Tolkien's. Staddle Brown and Hornblower's Best are made up, for Wes to check.
 - Old Toby stays the cook's.
 

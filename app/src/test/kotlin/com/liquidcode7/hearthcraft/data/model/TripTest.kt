@@ -43,7 +43,7 @@ class TripTest {
     private val trout = Eaten("buttered_trout", FINE)
     private val everyone = listOf("mira", "cael")
     private fun jarOf(leafId: String, pipefuls: Int) = listOf(LeafJar(0, leafId, pipefuls, 0))
-    private fun Household.ready(plates: Map<String, Eaten> = emptyMap(), jars: List<LeafJar> = emptyList(), fit: List<String> = everyone) = prepare(fit, plates, jars, rules, this@TripTest.addIns)
+    private fun Household.ready(plates: Map<String, Eaten> = emptyMap(), jars: List<LeafJar> = emptyList(), fit: List<String> = everyone) = prepare(fit, plates, jars, rules, this@TripTest.addIns, hasFireNext = true)
     private fun Household.gone(plates: Map<String, Eaten> = emptyMap()) = setOut(barrow[0], ready(plates))
     private val asTheyWere = everyone.associateWith { Condition() }
 
@@ -185,12 +185,12 @@ class TripTest {
         fun plates(meals: Map<String, String>) = meals.entries.associate { (role, stat) -> idOf(role) to Eaten(recipes.first { it.points.isNotEmpty() && it.boosts == listOf(stat) }.id, grade.ordinal) }
         val leaf = rules.leaves.find { it.comfort != null && it.comfort == plan.comfort }
         var home = Household(
-            pipes = if (leaf == null) emptyMap() else company.filter { leaf.comfort!!.suits(it.role.lowercase()) }.associate { it.id to leaf.id },
+            pipes = if (leaf == null) emptyMap() else company.filter { leaf.comfort!!.suits(it.role.lowercase(), hasFireNext = true) }.associate { it.id to leaf.id },
             skills = mapOf(idOf("fighter") to plan.skills), draughts = PLENTY, drinking = if (plan.isWarm) company.map { it.id }.toSet() else emptySet()
         )
         for ((number, fight) in barrow.withIndex()) {
             val meals = if (number == 0) plan.meals else plan.swaps.getOrNull(number - 1).orEmpty()
-            val prepared = home.prepare(company.map { it.id }, plates(meals), leaf?.let { jarOf(it.id, PLENTY) }.orEmpty(), rules, addIns)
+            val prepared = home.prepare(company.map { it.id }, plates(meals), leaf?.let { jarOf(it.id, PLENTY) }.orEmpty(), rules, addIns, hasFireNext = fight.deeper.isNotEmpty())
             val party = company.filter { it.id in prepared.going }.map { member ->
                 val plate = prepared.meals[member.id]?.let { eaten -> recipes.first { it.id == eaten.dishId }.plate(grade) }
                 prepared.ready(memberInput(member, curves, 8, plate, enemyCategory = fight.enemyCategory), addIns, trees)

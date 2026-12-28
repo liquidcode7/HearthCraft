@@ -32,7 +32,7 @@ data class AleDetail(
 ) {
     val hasRecipe: Boolean get() = step >= AleStep.ENTERED
     val hasEmptyBarrel: Boolean get() = casks.size < barrels
-    val isMissingYeast: Boolean get() = yeasts.size < ale.yeasts.size
+    val yeastHint: String? get() = (ale.yeasts - yeasts.toSet()).firstOrNull()?.hint
 }
 
 /** The recipe and barrels in the Kitchen, and the ale side of the Pony. */

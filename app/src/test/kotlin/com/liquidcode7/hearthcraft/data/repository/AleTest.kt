@@ -12,6 +12,7 @@ import com.liquidcode7.hearthcraft.data.model.Stop
 import com.liquidcode7.hearthcraft.data.model.ageOf
 import com.liquidcode7.hearthcraft.data.model.aleCasks
 import com.liquidcode7.hearthcraft.data.model.aleStep
+import com.liquidcode7.hearthcraft.data.model.lookAtHome
 import com.liquidcode7.hearthcraft.data.model.lookForYeast
 import com.liquidcode7.hearthcraft.data.model.saved
 import com.liquidcode7.hearthcraft.data.model.yeastsOf
@@ -228,11 +229,29 @@ class AleTest {
     }
 
     @Test
+    fun `apples from their own orchard can have yeast on them too, once a day`() = runBlocking {
+        fun found(pickedId: String, yeasts: String = "") = (1..5000).count {
+            begin(AleStep.ENTERED, yeasts = yeasts)
+            ale.lookAtHome(state, pickedId, TODAY, Random(it)).found != null
+        }
+        assertEquals(30f, found("apples") / 50f, 3f)
+        assertEquals("not in the mushroom cellar", 0, found("mushrooms"))
+        assertEquals("honey is only in the Chetwood", 0, found("apples", yeasts = "orchard"))
+
+        begin(AleStep.ENTERED)
+        val (lucky, unlucky) = listOf(true, false).map { isFound -> (1..100).first { (ale.lookAtHome(state, "apples", TODAY, Random(it)).found != null) == isFound } }
+        assertNull(brewery.lookAtHome(ale, "apples", TODAY, Random(unlucky)))
+        assertNull("they've looked today", brewery.lookAtHome(ale, "apples", TODAY, Random(lucky)))
+        assertEquals("orchard", brewery.lookAtHome(ale, "apples", TODAY + 1, Random(lucky))?.id)
+        assertEquals(listOf("bakers", "orchard"), ale.yeastsOf(state).map { it.id })
+    }
+
+    @Test
     fun `every place and ingredient the yeasts name is real`() {
         for (yeast in ale.yeasts.filter { it.findChance > 0 }) {
             assertTrue(yeast.placeId.isEmpty() || land.places.any { it.id == yeast.placeId })
             assertTrue(yeast.pickingId.isEmpty() || land.places.any { yeast.pickingId in it.ingredientIds })
-            assertTrue(yeast.found.isNotEmpty())
+            assertTrue(yeast.found.isNotEmpty() && yeast.hint.isNotEmpty())
         }
         assertNotNull(ale.yeasts.find { it.findChance == 0 })
     }

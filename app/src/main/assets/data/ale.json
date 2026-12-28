@@ -17,11 +17,13 @@
     {
       "id": "orchard", "name": "Orchard yeast", "best": "SUPERB",
       "findChance": 30, "pickingId": "apples",
+      "hint": "Better yeast grows on the skins of apples. You might find some when you pick them.",
       "found": "You found orchard yeast on the skins of the apples. It makes better ale."
     },
     {
       "id": "honey", "name": "Honey yeast", "best": "PRISTINE",
       "findChance": 20, "placeId": "chetwood",
+      "hint": "The best yeast comes from wild honey. There are bees in the Chetwood.",
       "found": "You found a wild bees' nest in the Chetwood, with honey yeast in the comb. It makes the best ale there is."
     }
   ]

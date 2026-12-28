@@ -14,6 +14,7 @@ import com.liquidcode7.hearthcraft.data.repository.ripe
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.Supper
 import com.liquidcode7.hearthcraft.data.repository.startedAtFor
+import com.liquidcode7.hearthcraft.data.repository.dayNumber
 import com.liquidcode7.hearthcraft.data.repository.timerMs
 import com.liquidcode7.hearthcraft.worker.CookingWorker
 import org.junit.Assert.assertEquals
@@ -96,5 +97,13 @@ class TestModeTest {
             assertEquals(before + 1, levelForCombatXp(xp + xpToNextLevelFrom(xp)))
             assertEquals(before, levelForCombatXp(xp + xpToNextLevelFrom(xp) - 1))
         }
+    }
+
+    @Test
+    fun `with fast timers a day is 24 minutes, so they can look for yeast again`() {
+        val now = 1_800_000_000_000L
+        val fastDay = 24 * 60_000L
+        assertEquals(dayNumber(now, isFast = true) + 1, dayNumber(now + fastDay, isFast = true))
+        assertEquals(dayNumber(now, isFast = false) + 1, dayNumber(now + 24 * HOUR_MS, isFast = false))
     }
 }

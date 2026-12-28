@@ -51,7 +51,7 @@ Lucky blows, bleeding and openings need blows, so everyone strikes real ones now
 
 ## Stances are gone
 
-Skills do their job. The "Openings" stance lives on in the Fighter's yellow. The pipe-weed Hornblower's Best was about stances, so now it makes someone's first blow a lucky one **[Rec]**.
+Skills do their job. The "Openings" stance lives on in the Fighter's yellow. The pipe-weed Hornblower's Best was about stances, so now it makes someone's first three blows lucky ones.
 
 ## What the simulator showed
 

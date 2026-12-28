@@ -9,14 +9,17 @@ import com.liquidcode7.hearthcraft.data.model.OLD_HOUSE
 import com.liquidcode7.hearthcraft.data.model.doneSoFar
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.isOpen
+import com.liquidcode7.hearthcraft.data.repository.AleRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.HouseRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.TestMode
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -43,6 +46,7 @@ data class HouseDetail(
 class HouseViewModel @Inject constructor(
     private val gameData: GameDataRepository,
     private val work: HouseRepository,
+    private val brewery: AleRepository,
     private val testMode: TestMode,
     player: PlayerRepository,
     inventory: InventoryRepository
@@ -75,5 +79,15 @@ class HouseViewModel @Inject constructor(
 
     fun build(build: HomeBuild) { viewModelScope.launch { work.build(build, gameData.land, waitFor(build)) } }
     fun start(build: HomeBuild) { viewModelScope.launch { work.start(build, waitFor(build)) } }
-    fun collect(build: HomeBuild) { viewModelScope.launch { work.collect(build, waitFor(build)) } }
+
+    /** What turned up the last time something was brought in, or null. */
+    private val _found = MutableStateFlow<String?>(null)
+    val found: StateFlow<String?> = _found.asStateFlow()
+
+    fun collect(build: HomeBuild) {
+        viewModelScope.launch {
+            if (!work.collect(build, waitFor(build))) return@launch
+            _found.value = build.makes?.let { brewery.lookAtHome(gameData.ale, it.id, testMode.today())?.found }
+        }
+    }
 }

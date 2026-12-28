@@ -348,14 +348,14 @@ class BandViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /** What each of them really takes into the next fight. */
-    val prepared: StateFlow<Preparation> = combine(home, memberFood, members, pipeWeed.observeJars()) { home, food, company, jars ->
-        preparation(home, food, company, jars)
+    val prepared: StateFlow<Preparation> = combine(home, memberFood, members, pipeWeed.observeJars(), nextFight) { home, food, company, jars, fight ->
+        preparation(home, food, company, jars, hasFireNext = (fight?.fights ?: 1) > 1)
     }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Preparation())
 
-    private fun preparation(home: Household, food: Map<String, PreparedFoodDetail?>, company: List<BandMemberWithState>, jars: List<LeafJar>) = home.prepare(
+    private fun preparation(home: Household, food: Map<String, PreparedFoodDetail?>, company: List<BandMemberWithState>, jars: List<LeafJar>, hasFireNext: Boolean) = home.prepare(
         fit = company.filter { it.isFit }.map { it.memberId },
         plates = food.mapNotNull { (id, plate) -> plate?.let { id to Eaten(it.recipeId, it.grade) } }.toMap(),
-        jars = jars, rules = gameData.pipeWeed, addIns = gameData.addIns
+        jars = jars, rules = gameData.pipeWeed, addIns = gameData.addIns, hasFireNext = hasFireNext
     )
 
     /** What they've eaten already on this trip, for showing. */
@@ -507,7 +507,7 @@ class BandViewModel @Inject constructor(
                 if (sessions.activeEncounter(bandId) != null) return@run false
                 val now = player.get()?.home ?: return@run false
                 // Anything picked or used up since would make this fight a different one.
-                if (preparation(now, memberFood.value, this@BandViewModel.members.value, pipeWeed.jars()) != prepared) return@run false
+                if (preparation(now, memberFood.value, this@BandViewModel.members.value, pipeWeed.jars(), hasFireNext = enc.deeper.isNotEmpty()) != prepared) return@run false
                 if (!inventory.takeServings(plates) || !pipeWeed.smokeEach(prepared.pipes.values)) return@run false
                 inventory.unpack(prepared.newMeals)
                 player.changeHome { it.setOut(enc, prepared) }

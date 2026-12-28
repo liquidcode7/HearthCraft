@@ -25,12 +25,12 @@ data class AleAge(val grade: Grade, val hours: Int, val gold: Int, val winChance
 
 /**
  * [findChance] is out of 100, once a day, for picking [pickingId] or going to [placeId].
- * It's 0 for the yeast everyone has.
+ * It's 0 for the yeast everyone has. [hint] says where to look, once it's the next one to find.
  */
 @Serializable
 data class Yeast(
     val id: String, val name: String, val best: Grade,
-    val findChance: Int = 0, val pickingId: String = "", val placeId: String = "", val found: String = ""
+    val findChance: Int = 0, val pickingId: String = "", val placeId: String = "", val found: String = "", val hint: String = ""
 )
 
 data class Cask(val yeastId: String, val filledAt: Long)
@@ -78,9 +78,19 @@ fun Ale.roundXp(xpFromWin: Int): Int = (xpFromWin * roundXpPercent + 99) / 100
 data class YeastSearch(val found: Yeast?, val didLook: Boolean)
 
 /** They only look once they brew, only for the next yeast, and only once a day. That way going out more never makes it a chore. */
-fun Ale.lookForYeast(state: PlayerState, stops: List<Stop>, land: Land, today: Long, random: Random = Random.Default): YeastSearch {
-    val next = (yeasts - yeastsOf(state).toSet()).firstOrNull()
-    if (next == null || state.aleStep < AleStep.ENTERED || state.yeastLookedOn == today || stops.none { next.couldBeAt(it, land) }) {
+fun Ale.lookForYeast(state: PlayerState, stops: List<Stop>, land: Land, today: Long, random: Random = Random.Default): YeastSearch =
+    look(state, today, random) { yeast -> stops.any { yeast.couldBeAt(it, land) } }
+
+/** The same, for picking [pickedId] at home. Apples from their own orchard are still apples. */
+fun Ale.lookAtHome(state: PlayerState, pickedId: String, today: Long, random: Random = Random.Default): YeastSearch =
+    look(state, today, random) { it.placeId.isEmpty() && it.pickingId == pickedId }
+
+/** The next yeast to find, or null when they have them all. */
+fun Ale.nextYeast(state: PlayerState): Yeast? = (yeasts - yeastsOf(state).toSet()).firstOrNull()
+
+private fun Ale.look(state: PlayerState, today: Long, random: Random, couldBeHere: (Yeast) -> Boolean): YeastSearch {
+    val next = nextYeast(state)
+    if (next == null || state.aleStep < AleStep.ENTERED || state.yeastLookedOn == today || !couldBeHere(next)) {
         return YeastSearch(null, didLook = false)
     }
     return YeastSearch(next.takeIf { random.nextInt(100) < it.findChance }, didLook = true)

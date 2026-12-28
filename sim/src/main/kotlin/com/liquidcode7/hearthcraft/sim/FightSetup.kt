@@ -138,7 +138,7 @@ private fun checkParty(roles: List<String>, setup: FightSetup) {
     check(absentEater == null) { "The $absentEater is missing, so they can't eat." }
     val absentDrinker = setup.warmth.keys.firstOrNull { it in setup.missing }
     check(absentDrinker == null) { "The $absentDrinker is missing, so they can't drink." }
-    val wrongPipe = setup.pipes.entries.firstOrNull { (role, comfort) -> !comfort.suits(role) }
+    val wrongPipe = setup.pipes.entries.firstOrNull { (role, comfort) -> !comfort.suits(role, hasFireNext = true) }
     check(wrongPipe == null) { "${wrongPipe?.value?.name?.lowercase()} does nothing for the ${wrongPipe?.key}." }
     val unfed = setup.addIns.keys.firstOrNull { it !in setup.food }
     check(unfed == null) { "The $unfed has no meal to put it in." }

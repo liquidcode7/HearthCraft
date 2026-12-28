@@ -83,7 +83,7 @@ private fun addInSlot(id: String, home: Household, all: List<AddIn>, prepared: P
 }
 
 private fun pipeSlot(id: String, role: String, prepared: Preparation, leaves: Map<Leaf, Int>, actions: SlotActions): Slot? {
-    val offered = leaves.filterKeys { it.comfort?.suits(role) == true }
+    val offered = leaves.filterKeys { it.comfort?.suits(role, prepared.hasFireNext) == true }
         .mapValues { (leaf, pipefuls) -> pipefuls - prepared.pipes.count { (who, theirs) -> who != id && theirs == leaf } }
     if (offered.isEmpty()) return null
     val picked = prepared.pipes[id]

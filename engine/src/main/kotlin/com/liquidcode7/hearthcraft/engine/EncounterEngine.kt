@@ -173,7 +173,8 @@ object EncounterEngine {
             var isUntouched: Boolean = true,    // no blow has landed on them yet
             var damage: Float = 0f,         // done so far
             var nextBlowIn: Int = RHYTHMS[input.role]?.first ?: 1,
-            var luckWaits: Boolean = input.comfort == Comfort.LUCKY_START,  // for their next blow
+            var luckWaits: Boolean = false,     // for their next blow
+            var luckyLeft: Int = if (input.comfort == Comfort.LUCKY_START) ComfortEffect.LUCKY_BLOWS else 0,
             var luckFollows: Boolean = false,   // the blow after a lucky one, with the skill for it
             var hasDodged: Boolean = false,     // and not struck since
             var hasRisen: Boolean = false,      // on their own, which they can do once
@@ -264,10 +265,8 @@ object EncounterEngine {
         // never had it if he stayed home.
         var now = 0
         fun captainStands() = captain != null && isUp(captain)
-        var captainDownFor = 0      // since he last fell
         fun presence(m: MS): Float = when {
             captainStands() -> 1f + presenceBonus(captain!!.input)
-            captain != null && m.input.comfort == Comfort.COURAGE && captainDownFor <= ComfortEffect.COURAGE_SEC -> 1f
             else -> LOST_HEART_DAMAGE
         }
         fun hurtMore(): Float = if (captainStands()) 1f else LOST_HEART_HURT
@@ -279,8 +278,13 @@ object EncounterEngine {
 
         // Cold slows whatever someone does, whether that's fighting or healing. So does each wound.
         fun warmEnough(m: MS): Float = 1f - stage.cold / 100f * (1f - m.input.warmth)
-        fun woundsFelt(m: MS): Int = if (m.input.comfort == Comfort.SHRUG_IT_OFF) 0 else m.wounds
-        fun vigor(m: MS): Float = warmEnough(m) * (1f - WOUND_COST * min(woundsFelt(m), GRIEVOUS_WOUNDS - 1))
+        fun woundCost(m: MS): Float = WOUND_COST * (if (m.input.comfort == Comfort.SHRUG_IT_OFF) ComfortEffect.WOUNDS_FELT else 1f)
+        var firstFallAt: Int? = null
+        fun courage(m: MS): Float {
+            val since = firstFallAt ?: return 1f
+            return if (m.input.comfort == Comfort.COURAGE && now - since < ComfortEffect.COURAGE_SEC) ComfortEffect.COURAGE_GIVES else 1f
+        }
+        fun vigor(m: MS): Float = warmEnough(m) * (1f - woundCost(m) * min(m.wounds, GRIEVOUS_WOUNDS - 1)) * courage(m)
         var damageLostToCold = 0f
         var healingLostToCold = 0f
         var damageLostToSteel = 0f
@@ -448,11 +452,13 @@ object EncounterEngine {
             val every = RHYTHMS[m.input.role]?.every ?: 1
             m.nextBlowIn = every
 
-            val isLucky = m.luckWaits || m.luckFollows
+            val isSure = m.luckWaits || m.luckyLeft > 0
+            val isLucky = isSure || m.luckFollows
             val lucky = if (isLucky) 1f + LUCKY_BLOW_SECONDS / every else 1f
-            val isFollowing = m.luckFollows && !m.luckWaits
-            m.luckFollows = m.luckWaits && m.input.skill(SkillEffect.LUCK_FOLLOWS) > 0f
+            val isFollowing = m.luckFollows && !isSure
+            m.luckFollows = isSure && m.input.skill(SkillEffect.LUCK_FOLLOWS) > 0f
             m.luckWaits = false
+            if (m.luckyLeft > 0) m.luckyLeft--
 
             val opening = takeOpening(m)
             val answer = if (m.hasDodged) 1f + m.input.skill(SkillEffect.ANSWERS_DODGE) else 1f
@@ -687,10 +693,8 @@ object EncounterEngine {
 
             // ── Blows. The Keeper's come after his healing, further down ──────────
             jitter = 1f + rng.nextFloat() * 2 * JITTER - JITTER
-            if (captain != null && !isUp(captain)) {
-                captainDownSec++
-                captainDownFor++
-            } else captainDownFor = 0
+            if (captain != null && !isUp(captain)) captainDownSec++
+            if (firstFallAt == null && party.any { it.wounds > it.input.startWounds }) firstFallAt = t
             party.forEach(::getUp)
             bleedOn()
             for (m in standing()) {

@@ -7,7 +7,6 @@ import com.liquidcode7.hearthcraft.data.model.plus
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.addInsFound
 import com.liquidcode7.hearthcraft.data.model.SPICE_SHELF
-import java.time.LocalDate
 import java.util.UUID
 import android.app.PendingIntent
 import android.content.Context
@@ -32,6 +31,7 @@ import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.InnRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
+import com.liquidcode7.hearthcraft.data.repository.TestMode
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import androidx.hilt.work.HiltWorker
@@ -47,7 +47,8 @@ class GatheringWorker @AssistedInject constructor(
     private val player: PlayerRepository,
     private val sessions: SessionRepository,
     private val fieldBook: FieldBookRepository,
-    private val guests: InnRepository
+    private val guests: InnRepository,
+    private val testMode: TestMode
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -57,7 +58,7 @@ class GatheringWorker @AssistedInject constructor(
         val before = Travels(fieldBook.pages(), countsFrom(state.explored), state.cuttings)
         val canClip = gameData.ingredients.filter { it.cultivatable }.map { it.id }.toSet()
         val day = dayOut(gameData.land.withPony(gameData.house, state.home), stops, before, canClip, state.gatheringLevel)
-        val today = LocalDate.now().toEpochDay()
+        val today = testMode.today()
         val yeast = gameData.ale.lookForYeast(state, stops, gameData.land, today)
         val rare = if (SPICE_SHELF in state.home.built) addInsFound(gameData.land, stops) else emptyList()
         val leaves = leavesFound(gameData.land, stops, state.home.leaves, state.gatheringLevel)

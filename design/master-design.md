@@ -607,6 +607,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 | Orchard | 30%, the first time they pick apples each day | Superb | 2 days | 60% | 45 |
 | Honey | 20%, the first time they gather in the Chetwood each day, once they have orchard | Pristine | 3 days | 90% | 75 |
 
+- **In HearthCraft Full, apples from their own orchard count as picking apples too.** Otherwise building the orchard made the yeast harder to find. The recipe says where to look for the next yeast.
 - **One chance a day, not one a trip.** With a chance on every trip, someone playing 3 times a day waited weeks for what a half-hour player found in 2 days. This way going out more never becomes a chore.
 - **A round shared after a win adds 10% to its XP, which is 3 for each of them.** Rounds come from casks they entered, or a cask they keep instead of selling. Once for each fight.
 - Ale never heals and never shortens a rest. That belongs to the Houses of Healing.

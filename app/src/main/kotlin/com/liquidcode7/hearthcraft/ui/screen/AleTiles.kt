@@ -147,7 +147,7 @@ internal fun AlePanel(detail: AleDetail, ingredientName: String, onBrew: () -> U
                 GradeBadge(yeast.best.ordinal)
             }
         }
-        if (detail.isMissingYeast) Note("There's better yeast growing wild. You might come home with some.")
+        detail.yeastHint?.let { Note(it) }
         Button(onClick = onBrew, enabled = detail.hasEmptyBarrel && detail.barley >= detail.ale.quantity, modifier = BUTTON) {
             Text(
                 when {

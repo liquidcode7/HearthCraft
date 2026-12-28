@@ -17,6 +17,8 @@ import kotlinx.coroutines.withContext
 import com.liquidcode7.hearthcraft.worker.EncounterWorker
 import com.liquidcode7.hearthcraft.worker.GatheringWorker
 import com.liquidcode7.hearthcraft.worker.CookingWorker
+import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 import android.content.Context
 import androidx.work.WorkManager
@@ -77,6 +79,9 @@ class TestMode @Inject constructor(
 
     /** How long a timer starting now should run. */
     fun timer(normalMs: Long): Long = timerMs(normalMs, isFast.value)
+
+    /** A number that changes once a day, for what can only happen once a day. With fast timers a day is 24 minutes. */
+    fun today(now: Long = System.currentTimeMillis()): Long = dayNumber(now, isFast.value)
 
     /**
      * Ends every wait: batches, the day out, the fight, beds, jars, casks, rests, and the day's wait to look for yeast.
@@ -196,6 +201,9 @@ private fun noTime(@Suppress("UNUSED_PARAMETER") left: Long): Long = 0
 /** Moves a timer's start back, so what's left of it becomes [newWait] of what was left. Its length stays the same. */
 internal fun startedAtFor(startedAt: Long, durationMs: Long, now: Long, newWait: (Long) -> Long): Long =
     now + newWait((startedAt + durationMs - now).coerceAtLeast(0)) - durationMs
+
+internal fun dayNumber(now: Long, isFast: Boolean): Long =
+    if (isFast) now / timerMs(24 * HOUR_MS, isFast = true) else Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
 
 internal fun timerMs(normalMs: Long, isFast: Boolean): Long =
     if (isFast) (normalMs / TIMES_FASTER).coerceIn(minOf(SHORTEST_MS, normalMs), normalMs) else normalMs
