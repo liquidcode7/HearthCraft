@@ -44,7 +44,7 @@ The idea of helping the others through fellowship is **[Wes]**. The rest is **[R
 | Neekerbreekers | 97% | 97% |
 | Wolves | 83% | 69% |
 | Wolf-Master | 85% | 79% |
-| Barrow-downs, Superb, no relic | 60% | 87% |
+| Barrow-downs, Superb, no relic, against a wight of 100,000 | 60% | 87% |
 | Barrow-downs, Superb, with the bow, against a wight of 150,000 | 22% | 16% |
 
 At 40% instead of 30%, openings were also best against the Wolves and the Wolf-Master. A rule for single enemies was turned down: every fight has one health bar, so the game doesn't know how many there are.
@@ -56,16 +56,25 @@ At 40% instead of 30%, openings were also best against the Wolves and the Wolf-M
 
 ## The pipe
 
-One leaf before each fight, for the whole company, and it lasts for that fight. All four smoke **[Wes]**. The names are Tolkien's **[Wes]**, and the effects are **[Rec]** unless marked.
+> A small comfort before a fight. Nobody ever needs it to win.
 
-| Leaf | What it does |
-|---|---|
-| Longbottom Leaf | A little health back all through the fight: 1% every 10 seconds **[Wes]** |
-| Southern Star | Everyone hits 20% harder |
-| Southlinch | Inspirations are twice as likely. This replaces Fate, which never mattered |
+**[Wes, 28 December]** Pipe-weed is fun to find and use, and almost flavor. A leaf might be clutch now and then, but it never makes a big difference. The first leaves were far too strong: 20% more damage took Superb from 33% to 88%.
 
+Each person smokes their own leaf, and smokes the same one again until it's changed **[Rec]**. Nobody is offered a leaf that can't help them.
+
+| Leaf | What it does | Superb, against 73% with no pipe |
+|---|---|---|
+| Longbottom Leaf | The first time they drop below a quarter health, they get 4% back | 78% |
+| Southern Star | When Aldric falls, they don't lose heart for the first 30 seconds. Not for Aldric | 74% |
+| Westmansweed | The first time Cael runs out of mana, he gets 3% back. Only for him | 78% |
+| Sweet Galenas | The next campfire gives back 55% of the health they've lost, not half | 77% |
+| Staddle Brown | Wounds don't make them weaker in this fight | 75% |
+| Hornblower's Best | What their stance costs them is a little smaller. Not for Borin | 76% |
+| Southlinch | Inspirations are 5% likelier, for each of them who smokes it | 77% |
+
+- Tested with everyone it suits smoking the same leaf on the whole trip, 4,000 trips each. Differences under about 2 points could be luck. Mixing leaves wasn't tested.
+- The first four names and Southlinch are Tolkien's. Staddle Brown and Hornblower's Best are made up, for Wes to check.
 - Old Toby stays the cook's.
-- No leaf gives mana. In the tests it beat everything else, because Cael is the only one who uses it.
 
 ## Campfires and wounds
 
@@ -89,24 +98,23 @@ One leaf before each fight, for the whole company, and it lasts for that fight. 
 |---|---|---|---|
 | First | Fend off | A lesser wight. Not cold | 52,500 health, gives up at 40%. Hits for 29 about every 10 |
 | Second | Hold | Hands in the dark, in the fog. Nothing to kill **[Wes]**. Cold | 750 seconds. Hits for 10.2 about every 6, and wears everyone down |
-| Last | Defeat | The Barrow-wight. Cold | 100,000 health. Hits for 21.5 about every 18, growing 10% a minute |
+| Last | Defeat | The Barrow-wight. Cold | 85,000 health. Hits for 21.5 about every 18, growing 10% a minute |
 
 ## What the tests showed
 
-All three barrows, level 8, without a relic. Between 500 and 1,500 trips each.
+All three barrows, level 8, without a relic or a pipe. 1,000 trips each, in the test app's own code.
 
 | | Fine | Superb | Pristine |
 |---|---|---|---|
-| Best plan found | 57% | 87% | 97% |
-| Best plan if the Fighter only does their own damage | 25% | 60% | 85% |
-| The best plan without warmth | 0% | 0% | 1% |
-| Obvious meals, usual stances, warm | 5% | 13% | 25% |
+| Best plan found | 35% | 74% | 94% |
+| The same plan, but the Fighter does their own damage | 18% | 41% | 77% |
+| The best plan without warmth | 0% | 0% | 0% |
+| The best plan with the melee Fighter | 32% | 71% | 93% |
 
-At level 5 the best plan clears 20, 40 and 77%. At level 10 it clears 82, 97 and 99%. Wes wants level 8 with Pristine food to be close to certain.
+Wes wants level 8 with Pristine food to be close to certain.
 
 ## Not settled or not tested
 
-- Fine may be too generous at 57%.
-- Openings weren't tested with the melee Fighter.
+- Other levels, and obvious meals, since the wight went down to 85,000.
 - The three ordinary fights with the new leaves, wounds and Dark Hour all together. They need balancing before any of this goes into the game.
 - Whether the company turns back if Aldric is out.

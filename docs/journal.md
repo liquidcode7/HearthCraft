@@ -27,6 +27,8 @@
 
 **The Fighter's third stance, from Wes's idea about fellowship:** they make openings, so they hit half as hard and the others hit 30% harder. In the simulator it's the best choice against the wight without a relic, and never better than the Fighter's own damage in the three ordinary fights.
 
+**Pipe-weed is a small comfort (Wes).** Each person smokes their own leaf, there are seven, and each is worth 1 to 5 wins in 100. The first versions were far too strong. The wight has 85,000 health now, so nobody needs a pipe.
+
 **The game itself hasn't changed.** The new rules are only in the test app, on the branch `barrow-test`.
 
 ---
