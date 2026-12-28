@@ -1,93 +1,89 @@
-# HearthCraft: draughts for the barrows
+# HearthCraft: how the company prepares
 
-27 December 2026. **A proposal. Wes asked for it to be written up and tested. Nothing here is built or decided unless it's marked [Wes].**
+27 December 2026. **A proposal, second version. Nothing here is built or decided unless it's marked [Wes].** The first version, with 3 of each draught in a pack, was dropped: Wes found it too complicated.
 
-If Wes says yes, it replaces these parts of `cooking-level-and-barrow-downs.md`: athelas meals, spare meals at the fire, and the wight's sleep. It also brings back draughts, which Wes cut on 25 December.
+If Wes says yes, it replaces these parts of `cooking-level-and-barrow-downs.md`: athelas meals, spare meals, poultices at the fire, falling twice, the mana leaf, one pipe for the company, and the wight's sleep.
 
-## Why
+## The pattern
 
-- Meals had too many jobs, and the mechanics felt half wired together **[Wes]**.
-- A meal picked before a fight feels different from one picked during the trip **[Wes]**.
-- The wight should bring cold **[Wes]**. The sleep was Claude's idea. It's random and the player can't prepare for it.
+> At the table, a meal and a draught. At a rest, a pipe and a stance.
 
-## One job each [Rec]
+| When | What | Its one job | How long |
+|---|---|---|---|
+| **The table,** before they leave | A meal each | Makes them stronger | Until they're home |
+| | A draught each | Protects against what's out there | Until they're home |
+| **A rest,** before every fight | A pipe each | Changes how the next fight goes for whoever smokes it | One fight |
+| | A stance each | How they fight | Until it's changed |
 
-| Thing | Its one job | When |
+- A single fight is: table, rest, fight.
+- The Barrow-downs are: table, rest, fight, campfire, fight, campfire, fight. A campfire is a rest away from home.
+- Everything comes from the pantry, with no limits to remember. What the player has made is the limit.
+
+## Health, mana and wounds
+
+> A campfire heals hurts. It can't heal wounds.
+
+- **Hurts** are lost health and spent mana. A campfire gives back half the missing health and all of Cael's mana, for everyone who's still fit.
+- **A wound** is a fall. Cael can still get them up to finish that fight, but they can't go on to the next barrow. That follows Wes: a wound means they can't fight again until they've recovered.
+- **Poultices stay home,** in the Houses of Healing. They shorten a wounded person's recovery **[Wes on what they're for]**.
+- If Aldric is wounded, the company turns back. The tests assumed this, and Wes hasn't decided it.
+
+## Draughts
+
+- **Athelas:** their steel hurts the dead in full. Without it, a third.
+- **Warmth:** the cold can't slow them. Without it, they hit and heal 45% less in the cold.
+- The player finds out by hitting a wall. The report shows what the cold and the dead cost them, in damage and healing **[Wes]**.
+
+## Leaves
+
+Everyone can smoke, and each leaf does something different **[Wes]**. The names are Tolkien's **[Wes]**. The effects are Claude's, because the books don't give any.
+
+| Leaf | What it does for whoever smokes it | Tested at |
 |---|---|---|
-| Meal | Makes them stronger | Once, before they set out |
-| Draught | Deals with what's in there | One each, before every barrow |
-| Poultice | Heals one person completely | At the fire |
-| Pipe | One boost for the next barrow | At the fire |
+| Longbottom Leaf | A little health back all through the fight **[Wes's tick]** | 1% every 10 seconds |
+| Southern Star | They hit harder | 10% |
+| Southlinch | More Fate, as today | 50% more |
+| Sweet galenas | Inspirations are likelier | 30% for each smoker |
 
-## The rules [Rec]
-
-- **Athelas draught:** their steel hurts the dead in full. Without it, steel does a third of its damage.
-- **Warmth draught:** the cold can't slow them. Without it, they hit and heal 45% less in the cold.
-- Each person drinks one before a barrow, and it lasts for that barrow. Never both.
-- **The pack holds 3 of each draught and 3 poultices, for the whole trip.** What isn't used comes home.
-- A draught works or it doesn't. It has no quality.
-- They're made in the Houses of Healing, along with poultices. Athelas for one, Heartflame pepper for the other. Where the pepper is found before the Lone-lands isn't settled.
-- A relic hurts the dead at 1.2 times without athelas, so whoever carries one is free to drink warmth.
-- Stances and the three leaves stay as they are.
-- The Lone-lands would use the same warmth draught, in place of warm dishes. Cold there was going to grow through the fight. It should work the same way in both places.
+- Old Toby stays the cook's.
+- **No leaf gives mana.** The campfire does. See the tests for why.
+- Nobody else gets mana. It would be a second thing to watch for three people, only to make one leaf fair.
 
 ## The barrows
 
-1. **A lesser wight.** It gives up at 40% health. Not cold.
-2. **Hands in the dark [Wes].** The fog follows them in, the light goes, and hands come out of the dark. Nothing to kill, only last. Cold. It hits 15% softer than in the test app.
-3. **The Barrow-wight.** He has to be killed, and he hits harder the longer it takes. Cold. 86,000 health. No sleep.
-
-## The look
-
-- **An opening screen** with a misty tomb and a few lines **[Wes]**. A short intro before each barrow **[Wes]**, in full the first time and a tap to reread after that **[Rec]**.
-- **A small picture of the enemy** by its health bar **[Wes]**.
-- **What's wrong with someone, by their health bar,** for both sides **[Wes]**. A small icon with a word, and only for things that are really happening **[Rec]**.
-- Try one tomb and one wight from PixelLab on the real screens first **[Rec]**. Check its terms against the game's license.
+1. A lesser wight. Steel does little. Not cold.
+2. Hands in the dark, in the fog. Nothing to kill, only last. Cold.
+3. The Barrow-wight. Steel does little, it's cold, and he hits harder the longer it takes. 84,000 health in the tests. No sleep.
 
 ## What the tests showed
 
-Trips through all three barrows at level 8, 2,000 each, in the simulator only.
+Level 8, in the simulator only, 900 to 1,500 trips each.
 
 | | Fine | Superb | Pristine |
 |---|---|---|---|
-| Best plan found | 26% | 66% | 93% |
-| A first try with good meals | 7% | 21% | 40% |
-| A first try with the obvious meals | 1% | 5% | 10% |
+| Best plan found | 26% | 69% | 94% |
+| The same plan, usual stances | 7% | 31% | 78% |
+| The same plan, nobody smokes | 6% | 25% | 63% |
+| Obvious meals, usual stances, right draughts | 1% | 4% | 7% |
+| Obvious meals, wrong or no draughts | 0% | 0% | 0 to 1% |
 
-Both first tries use the usual stances, save all but one draught for the wight, and smoke mana twice. The obvious meals are mutton for Borin, trout for Mira, mushrooms for Cael and boar for Aldric. The good ones swap Cael to mutton and Aldric to mushrooms.
+**Mana was what kept breaking the pipe.** With a leaf that gave 1% of health and mana every 10 seconds, Cael smoking it took a trip from about 33% to 97%. Nothing else he could smoke came close. Once the campfire refills his mana, the leaves even out. What each person's leaf is worth against a tougher wight, at 92,000 (Superb):
 
-**The rest was measured with the wight at 82,000,** where the best plan clears 41, 80 and 98%:
+| | Longbottom | Southern Star | Southlinch | Galenas | Nothing |
+|---|---|---|---|---|---|
+| Borin | 44% | 33% | 36% | 42% | 36% |
+| Mira | 40% | 41% | 39% | 44% | 35% |
+| Cael | 45% | 39% | 39% | 39% | 33% |
+| Aldric | 45% | 44% | 44% | 51% | 42% |
 
-| Change | Fine | Superb | Pristine |
-|---|---|---|---|
-| Mana leaf at both fires | 29% | 67% | 89% |
-| Inspiration leaf at both fires | 37% | 72% | 93% |
-| No pipe | 16% | 43% | 75% |
-| No poultices | 10% | 33% | 71% |
-| Usual stances | 20% | 39% | 68% |
-| Level 5 | 11% | 35% | 70% |
-| Level 10 | 73% | 96% | 99% |
-| Melee Fighter | 37% | 77% | 96% |
-| The Barrow bow, with Mira free to drink warmth | 80% | 97% | 100% |
-| The sleep put back | 18% | 46% | 75% |
+Differences under about 5 points could be luck.
 
-**What each person drinks before the wight** (Superb):
+**Drinking before every barrow added nothing.** The best drinks came out the same as drinking once at the table.
 
-| | Nothing | Athelas | Warmth |
-|---|---|---|---|
-| Borin | 70% | 80% | 72% |
-| Mira | 25% | 80% | 42% |
-| Cael | 17% | 17% | 80% |
-| Aldric | 20% | 28% | 80% |
+## What isn't solved
 
-- **Who drinks what isn't a hard choice.** Athelas for the fighters and warmth for Cael and Aldric is right nearly every time. Claude had said the Fighter would be the hard one, and that was wrong.
-- **The limit is what makes a choice.** With no limit, everyone drinks the right one every time. With 3 of each, spending one early costs the wight fight, and the ways of spending them differ by a few points or by 40.
-- **The second barrow was the wall.** With its old hits, a first try with the obvious meals got through it 7% of the time, and one with good meals 45%. At 15% softer that's about 25% and 90%, and the best plan hardly changed.
-- **Going without draughts never worked,** even with Pristine food.
-- Cold that hurts people, instead of slowing them, gave the same drinks and nothing new, so it was dropped.
-
-## Not tested
-
-- Any of this in the app, or with a player who doesn't know the rules.
-- Better plans may exist. Fresh searches kept finding slightly better ones, so the wight may need another small change.
-- Cold that grows through a fight.
+- **A first try with the obvious meals still nearly always loses,** even with the right draughts. About half of those die in the second barrow.
+- Longbottom Leaf for all four is the best single leaf for the company: 72%, against 35 to 47% for the others.
+- **The three ordinary fights.** Everyone could smoke there too, and these leaves are much stronger than today's Southlinch. Those fights would need balancing again. Not tested.
+- Who drinks what still has a right answer. The skill is finding out you need it, and making it.
+- Where Heartflame pepper and the new leaves come from in Bree-land.
