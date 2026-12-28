@@ -22,7 +22,7 @@
   { "name": "Blows",
     "text": "The Fighter strikes about every second, and the others a little slower but harder." },
   { "name": "Skills",
-    "text": "The Fighter gets a point at levels 2, 4, 6, 7 and 8. Red is damage, green is staying alive and yellow helps the others. After the first skill in a color, it goes left or right, and taking one side closes the other. You can change them freely at home. At a campfire, giving up a skill means that person gets no rest there." },
+    "text": "Everyone gets a point at levels 2, 4, 6, 7 and 8. Red is damage, green is staying alive and yellow helps the others. After the first skill in a color, it goes left or right, and taking one side closes the other. You can change them freely at home. At a campfire, giving up a skill means that person gets no rest there." },
   { "name": "Pipes",
     "text": "A pipe before a fight is a small comfort. Each of them can smoke a different leaf, once you've found it and grown some." },
   { "name": "Campfires",

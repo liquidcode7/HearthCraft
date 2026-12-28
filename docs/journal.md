@@ -27,6 +27,8 @@
 - New numbers for the Wolf-Master and all three barrow fights, in `design/skill-trees.md`.
 - The skill tree grows up from its roots. A learned skill fills with a brighter color, and its branch lights up.
 - Turning to someone else on the person page starts at their meal. Wes asked for that.
+- Choosing a pipe-weed to plant is a list of names that scrolls. Tapping one opens what it does and a button to plant it. Before, the last ones ran off the screen (Wes found it).
+- The guide says everyone gets skill points, not just the Fighter.
 
 **Decided (Wes):** fix both fights. Points don't have to go in one color.
 

@@ -1,13 +1,19 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
-import com.liquidcode7.hearthcraft.data.model.Leaf
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -17,6 +23,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,8 +32,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.db.LeafBed
 import com.liquidcode7.hearthcraft.data.db.LeafJar
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
-import com.liquidcode7.hearthcraft.data.model.PipeWeed
+import com.liquidcode7.hearthcraft.data.model.Leaf
 import com.liquidcode7.hearthcraft.data.model.LeafAge
+import com.liquidcode7.hearthcraft.data.model.PipeWeed
 import com.liquidcode7.hearthcraft.data.model.Smoker
 import com.liquidcode7.hearthcraft.data.model.ageOf
 import com.liquidcode7.hearthcraft.data.model.hasEmptyJar
@@ -120,22 +128,37 @@ private fun JarCard(jar: LeafJar, rules: PipeWeed, onEmpty: () -> Unit) {
     }
 }
 
+/** The leaves they can plant, by name. Tapping one opens it to say what it does, with a button to plant it. */
 @Composable
 private fun LeafDialog(leaves: List<Leaf>, onChoose: (String) -> Unit, onDismiss: () -> Unit) {
+    var open by rememberSaveable { mutableStateOf<String?>(null) }      // one at a time, so the list stays short
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Which leaf?") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 leaves.forEach { leaf ->
-                    OutlinedButton(onClick = { onChoose(leaf.id) }, modifier = Modifier.fillMaxWidth()) { Text(leaf.name) }
-                    Text("${leaf.note} ${leafPurpose(leaf)}", style = MaterialTheme.typography.bodySmall, color = Sage)
+                    LeafRow(leaf, isOpen = leaf.id == open, onTap = { open = if (open == leaf.id) null else leaf.id }, onPlant = { onChoose(leaf.id) })
                 }
             }
         },
         confirmButton = {},
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
+}
+
+@Composable
+private fun LeafRow(leaf: Leaf, isOpen: Boolean, onTap: () -> Unit, onPlant: () -> Unit) {
+    Tile(modifier = Modifier.animateContentSize(), isMarked = isOpen, onClick = onTap) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(leaf.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Icon(if (isOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = if (isOpen) "Close" else "Open", tint = Sage)
+        }
+        if (!isOpen) return@Tile
+        Text(leafPurpose(leaf), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
+        Text(leaf.note, style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(top = 4.dp))
+        Button(onClick = onPlant, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) { Text("Plant it") }
+    }
 }
 
 internal fun pipefuls(count: Int): String = if (count == 1) "1 pipeful" else "$count pipefuls"
