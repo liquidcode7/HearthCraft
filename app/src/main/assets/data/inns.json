@@ -2,6 +2,7 @@
   {
     "id": "prancing_pony",
     "name": "The Prancing Pony",
+    "short": "The Pony",
     "region": "Bree-land",
     "note": "Whatever the company doesn't eat, the common room will.",
     "gold": [
@@ -78,6 +79,31 @@
         "text": "Strangers on the Road, more every week, and none of them going home.",
         "after": "greycloaks_wolf_master"
       }
+    ]
+  },
+  {
+    "id": "forsaken_inn",
+    "landId": "lone_lands",
+    "name": "The Forsaken Inn",
+    "short": "The Inn",
+    "region": "The Lone-lands",
+    "note": "It's the last roof on the Road, so nobody here is fussy. Whatever the company doesn't eat, they will.",
+    "gold": [1, 2, 3, 5, 8],
+    "guestGoldTimes": 3,
+    "guests": [
+      "A carter with an empty cart",
+      "A trapper from the Weather Hills",
+      "A dwarf heading east",
+      "A Ranger with a torn cloak",
+      "A farmer who won't go home yet"
+    ],
+    "arrives": {},
+    "visitsToTrust": 0,
+    "supper": { "servings": 6, "minutes": 120, "changePercent": 50 },
+    "news": [
+      { "text": "The first carts in weeks came through this morning, both ways.", "after": "greycloaks_goblins" },
+      { "text": "The goblins were living in an old hall off the Road. Deer have been seen there since they left.", "after": "greycloaks_goblins" },
+      { "text": "There was a light on Weathertop last night. Nobody wants to say whose.", "after": "greycloaks_goblins" }
     ]
   }
 ]

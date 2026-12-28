@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.Inn
+import com.liquidcode7.hearthcraft.data.model.at
 import com.liquidcode7.hearthcraft.data.model.stopsOf
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.model.isAt
@@ -104,6 +106,10 @@ class HomeViewModel @Inject constructor(
         stayOf(home, gameData.landOf(home), now)
     }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Stay(gameData.bree))
 
+    /** The one in the land they're in, or walking to. */
+    val inn: StateFlow<Inn> = player.observe().map { gameData.innOf(it?.home ?: Household()) }.distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), gameData.inns.first())
+
     /** The day out, or null while the player is home. */
     val route: StateFlow<DayRoute?> = combine(sessions.observeGathering(), stay) { outing, stay ->
         // For a moment after the app opens, it doesn't know which land they're in.
@@ -143,7 +149,7 @@ class HomeViewModel @Inject constructor(
             .flatMap { row -> gameData.recipes.find { it.id == row.recipeId }?.treatsWoundTypes.orEmpty() }
             .toSet()
         HomeStatus(
-            pony = ponyNotice(state.guestDishId.takeIf { state.guestName.isNotEmpty() }, plates),
+            pony = ponyNotice(state.at(gameData.innOf(state.home)).guest?.dishId, plates),
             garden = gardenNotice,
             pantry = pantryNotice(plates),
             healing = healingNotice(members.filter { it.memberId in company }, treatable, treated),
@@ -158,7 +164,7 @@ class HomeViewModel @Inject constructor(
     private val household: Flow<Pair<Notice, (Notice) -> Notice>> = combine(player.observe(), ticking(1000)) { state, now ->
         val home = state?.home ?: Household()
         if (home.isAt(BREE_LAND, now)) houseNotice(home, gameData.house, state?.money ?: 0, now) to { pony: Notice -> withErrands(pony, home, now) }
-        else campNotice(home, gameData.landOf(home), now) to { _: Notice -> Notice(BACK_IN_BREE) }
+        else campNotice(home, gameData.landOf(home), now) to { guest: Notice -> state?.let { innNotice(guest, it, gameData.innOf(home), gameData.landOf(home), now) } ?: guest }
     }
 
     private val outAndBack = combine(sessions.observeGathering(), fight, report, ::Triple)
@@ -166,7 +172,7 @@ class HomeViewModel @Inject constructor(
     val status: StateFlow<HomeStatus> = combine(places, outAndBack, withAle, household, stay) { places, (outing, fight, report), withAle, (house, withErrands), stay ->
         places.copy(
             house = house,
-            pony = withErrands(withAle(places.pony)),
+            pony = withErrands(if (stay.isInBree) withAle(places.pony) else places.pony),
             garden = if (stay.isInBree) places.garden else Notice(BACK_IN_BREE),
             hasSecondFire = places.hasSecondFire || !stay.isInBree,
             isHaulWaiting = outing?.pendingResultJson != null,

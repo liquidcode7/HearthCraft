@@ -77,7 +77,7 @@ fun GatheringScreen(
                 onBuyBed = { viewModel.buyBed() },
                 onGather = { onGoTo(Place.MAP) }
             )
-            else -> MapTab(viewModel, stay, wanted, onSetOut, onCook = { onGoTo(Place.COOK) })
+            else -> MapTab(viewModel, stay, wanted, onSetOut, onCook = { onGoTo(Place.COOK) }, onOpenInn = { onGoTo(Place.PONY) })
         }
     }
 }

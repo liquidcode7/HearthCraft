@@ -90,7 +90,9 @@ class GatheringViewModel @Inject constructor(
     fun lookFor(ingredientId: String?) { lookingFor.value = ingredientId }
 
     val spots: StateFlow<List<GatherSpot>> = combine(player.observe(), fieldBook.observe(), lookingFor) { state, pages, wanted ->
-        if (state == null) emptyList() else mapSpots(gameData.landOf(state.home), countsFrom(state.explored), pages, wanted, ::ingredientName)
+        if (state == null) return@combine emptyList()
+        val land = gameData.landOf(state.home)
+        mapSpots(land, countsFrom(state.explored), pages, wanted, ::ingredientName) + listOfNotNull(innSpot(land, gameData.innIn(land), state.home.done))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // What's planned for each part of the day, or null while it's free.

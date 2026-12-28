@@ -26,7 +26,7 @@ class ServeGuestsTest {
     )
     private val pony: Inn = Json.decodeFromString<List<Inn>>(
         javaClass.classLoader!!.getResourceAsStream("data/inns.json")!!.bufferedReader().readText()
-    ).single()
+    ).first()
 
     @Test
     fun `guests pay for every plate`() = runBlocking {

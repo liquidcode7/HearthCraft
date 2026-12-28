@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.doorOf
+import com.liquidcode7.hearthcraft.data.model.Inn
 import com.liquidcode7.hearthcraft.data.model.Leaf
 import com.liquidcode7.hearthcraft.data.model.Ingredient
 import com.liquidcode7.hearthcraft.data.model.AddIn
@@ -65,9 +67,9 @@ data class FightSpot(val fight: EncounterDetail) : MissionSpot {
     override val note get() = "Level ${fight.recLevel}"
 }
 
-/** Somewhere to look at, not to fight. It may open later, and [hasGift] says there's something to take at the door. */
-data class ClosedSpot(val place: ClosedPlace, val isOpen: Boolean = false, val hasGift: Boolean = false) : MissionSpot {
-    override val isLocked get() = !isOpen && !hasGift
+/** Somewhere to look at, not to fight. An inn has a page of its own, so both maps lead there. It may open later, and [hasGift] says there's something to take at the door. */
+data class ClosedSpot(val place: ClosedPlace, val isOpen: Boolean = false, val hasGift: Boolean = false, val isInn: Boolean = false) : MissionSpot, GatherSpot {
+    override val isLocked get() = !isInn && !isOpen && !hasGift
     override val id get() = place.id
     override val name get() = place.name
     override val x get() = place.x
@@ -92,8 +94,14 @@ fun mapSpots(land: Land, explored: Map<String, Int>, pages: Map<String, FieldNot
     return places + mistySpots(land, explored, isLost)
 }
 
-fun missionSpots(land: Land, fights: List<EncounterDetail>, done: Set<String>): List<MissionSpot> =
-    fights.filter { it.landId == land.id && !it.isDeeper }.map(::FightSpot) + land.closed.map { ClosedSpot(it, isOpen = it.opensWith in done, hasGift = it.gives.isNotEmpty() && it.gives !in done) }
+fun missionSpots(land: Land, fights: List<EncounterDetail>, done: Set<String>, inn: Inn? = null): List<MissionSpot> =
+    fights.filter { it.landId == land.id && !it.isDeeper }.map(::FightSpot) + land.closed.map { it.spot(done, inn) }
+
+/** The inn, for the map they gather on. The Pony is in Bree itself, so it has no mark. */
+fun innSpot(land: Land, inn: Inn, done: Set<String>): ClosedSpot? = inn.doorOf(land)?.spot(done, inn)
+
+private fun ClosedPlace.spot(done: Set<String>, inn: Inn?) =
+    ClosedSpot(this, isOpen = opensWith in done, hasGift = gives.isNotEmpty() && gives !in done, isInn = id == inn?.id)
 
 /** Every way that still has something to find. */
 fun mistySpots(land: Land, explored: Map<String, Int>, isLost: Boolean): List<MistySpot> =

@@ -13,6 +13,7 @@ data class TestStart(
     val level: Int,
     val cookingLevel: Int,
     val gatheringLevel: Int,
+    val landId: String = BREE_LAND,
     val wins: List<String>,
     val built: Set<String>,
     val helped: Set<String>,
@@ -27,18 +28,21 @@ data class TestStart(
 
 /** What a [TestStart] needs to know about the game. */
 class TestWorld(
-    val land: Land, val cooking: Cooking, val fights: List<Encounter>, val relics: List<Relic>, val ingredients: List<Ingredient>,
-    val errands: List<Errand>, val visitsToTrust: Int, val company: List<BandMember>
+    val lands: List<Land>, val cooking: Cooking, val fights: List<Encounter>, val relics: List<Relic>, val ingredients: List<Ingredient>,
+    val errands: List<Errand>, val house: House, val visitsToTrust: Int, val company: List<BandMember>
 )
 
-/** A new game, moved on to this point. The whole land has been explored, and what they'd have won or picked up is theirs. */
+/** A new game, moved on to this point. All of Bree-land has been explored, and what they'd have won or picked up is theirs. */
 fun TestStart.from(newGame: PlayerState, world: TestWorld): PlayerState {
     val done = wins + built + helped
-    val explored = world.land.directions.associate { it.id to it.finds.size } +
-        world.land.places.filter { it.opensWith in done }.associate { it.id to 1 }
-    val found = knownPlaces(world.land, explored).flatMap { it.ingredientIds }.toSet()
+    val explored = world.lands.first().directions.associate { it.id to it.finds.size } +
+        world.lands.flatMap { it.places }.filter { it.opensWith in done }.associate { it.id to 1 }
+    val beenTo = world.lands.takeWhile { it.id != landId } + world.lands.first { it.id == landId }
+    val found = beenTo.flatMap { knownPlaces(it, explored) }.flatMap { it.ingredientIds }.toSet()
     val relics = world.relics.filter { it.foundIn in wins }
-    val home = newGame.home.copy(built = built, helped = helped, learned = learned, wins = wins.associateWith { 1 }, leaves = leaves)
+    // The orchard and the cellar grow by themselves, so there's a harvest waiting.
+    val growing = world.house.builds.filter { it.id in built && it.makes?.startsItself == true }.associate { it.id to 0L }
+    val home = newGame.home.copy(readyAt = growing, landId = landId, built = built, helped = helped, learned = learned, wins = wins.associateWith { 1 }, leaves = leaves)
     return newGame.copy(
         gatheringLevel = gatheringLevel,
         gatheringXp = PlayerRepository.totalXpForLevel(gatheringLevel, PlayerRepository.Track.GATHERING),

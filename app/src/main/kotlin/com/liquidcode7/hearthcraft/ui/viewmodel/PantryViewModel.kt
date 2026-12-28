@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.Household
+import com.liquidcode7.hearthcraft.data.model.home
+import com.liquidcode7.hearthcraft.data.model.at
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.model.HungryGuest
@@ -36,20 +39,22 @@ class PantryViewModel @Inject constructor(
     private val guests: InnRepository
 ) : ViewModel() {
 
-    val inn: Inn = gameData.inns.first()    // Bree-land's. The company can't be anywhere else yet
+    /** The one in the land they're in. */
+    val inn: StateFlow<Inn> = player.observe().map { gameData.innOf(it?.home ?: Household()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), gameData.inns.first())
 
     val guest: StateFlow<HungryGuest?> = player.observe()
-        .map { state -> state?.takeIf { it.guestName.isNotEmpty() }?.let { HungryGuest(it.guestName, it.guestDishId) } }
+        .map { state -> state?.at(gameData.innOf(state.home))?.guest }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun dishName(id: String): String = gameData.recipes.find { it.id == id }?.name ?: id
 
     fun serveGuest(food: PreparedFoodDetail) {
-        viewModelScope.launch { guests.serveGuest(inn, gameData.errands, Serving(food.recipeId, food.grade)) }
+        viewModelScope.launch { guests.serveGuest(inn.value, gameData.errands, Serving(food.recipeId, food.grade)) }
     }
 
     fun serve(food: PreparedFoodDetail, count: Int) {
-        viewModelScope.launch { guests.serve(inn, Serving(food.recipeId, food.grade), count) }
+        viewModelScope.launch { guests.serve(inn.value, Serving(food.recipeId, food.grade), count) }
     }
 
     val preparedFood: StateFlow<List<PreparedFoodDetail>> = inventory.observePreparedFood()

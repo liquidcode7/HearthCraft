@@ -29,6 +29,8 @@
 - Test mode has "Roll everyone's levels again", which swaps the stats they have for a new playthrough's luck.
 - Tapping someone on the Company page has a Skills tab, with their whole tree, what they've learned in words, and a "?" that explains how it works. The list of people says who has points to spend.
 - Beautiful places are 3% a stop, down from 5% (Wes).
+- In the Lone-lands, the Pony's tab and Home button become the Forsaken Inn, with its own guests, news, supper and meal sales. It's on the Map tab as well as Missions now. Full-12 only had it as a pin on the Missions map.
+- A fourth start: in the Lone-lands, with the goblins beaten.
 - The simulator takes `--luck 7` for one playthrough's rolls.
 
 **Measured** over 30 playthroughs, by wins in 100:
@@ -41,7 +43,7 @@
 
 No fight's numbers changed. The barrow with rolled levels wasn't measured properly.
 
-**Checked on the virtual phone:** a new game with Bree-land finished, learning a skill on the Company page, the "?", a great level for Mira in a report, rolling again, and the same stats after a restart. An old level 18 save kept Aldric's exact stats. Not tried: the other two starts, and setting out for the Lone-lands from the third.
+**Checked on the virtual phone:** a new game with Bree-land finished, learning a skill on the Company page, the "?", a great level for Mira in a report, rolling again, and the same stats after a restart. An old level 18 save kept Aldric's exact stats. The walk to the Lone-lands and back: the Pony, the barred inn, taking the still, then the Pony again. The open inn, from Home and from the Map. Not tried: the Wolf-Master and Barrow-downs starts, and serving someone at the inn by hand, which the tests cover.
 
 **Decided by Wes:** great levels, no empty levels, a floor for bad luck, rolls saved at once, and old saves keep their stats. They asked for a way to pick where a test game starts.
 

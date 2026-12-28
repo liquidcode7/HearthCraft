@@ -26,7 +26,7 @@ class HouseholdTest {
     private val errands: List<Errand> = json.decodeFromString(read("errands"))
     private val addIns: List<AddIn> = json.decodeFromString(read("addins"))
     private val land: Land = json.decodeFromString(read("land"))
-    private val pony: Inn = json.decodeFromString<List<Inn>>(read("inns")).single()
+    private val pony: Inn = json.decodeFromString<List<Inn>>(read("inns")).first()
     private val fightIds = json.decodeFromString<List<Encounter>>(read("encounters")).filter { !it.parked }.map { it.id }
 
     private val store = InMemoryStore()
@@ -190,11 +190,11 @@ class HouseholdTest {
         repeat(12) { store.inventory.addPreparedFood(STEW, FINE) }
         assertTrue(inn.startSupper(pony, Serving(STEW, FINE), 6, WAIT, now = 0))
         assertFalse("one a night", inn.startSupper(pony, Serving(STEW, FINE), 6, WAIT, now = 0))
-        assertNull(inn.collectSupper(now = WAIT - 1))
-        assertEquals(27, inn.collectSupper(now = WAIT))
-        assertNull(inn.collectSupper(now = WAIT))
+        assertNull(inn.collectSupper(pony, now = WAIT - 1))
+        assertEquals(27, inn.collectSupper(pony, now = WAIT))
+        assertNull(inn.collectSupper(pony, now = WAIT))
         assertTrue(inn.startSupper(pony, Serving(STEW, FINE), 6, WAIT, now = WAIT))
-        assertEquals(18, inn.collectSupper(now = 2 * WAIT))
+        assertEquals(18, inn.collectSupper(pony, now = 2 * WAIT))
         assertEquals(45, dao.state!!.money)
         assertFalse("nothing left", inn.startSupper(pony, Serving(STEW, FINE), 1, WAIT))
     }

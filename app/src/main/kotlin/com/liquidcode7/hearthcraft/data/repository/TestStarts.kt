@@ -18,6 +18,7 @@ class TestStarts @Inject constructor(
     private val band: BandRepository,
     private val garden: GardenBedDao,
     private val pipeWeed: PipeWeedDao,
+    private val guests: InnRepository,
     private val testMode: TestMode,
     private val transactions: Transactions
 ) {
@@ -25,10 +26,13 @@ class TestStarts @Inject constructor(
 
     suspend fun moveOnTo(start: TestStart, bandId: String) = transactions.run {
         val world = TestWorld(
-            gameData.bree, gameData.cooking, gameData.encounters, gameData.relics, gameData.ingredients,
-            gameData.errands, gameData.inns.first().visitsToTrust, band.membersOf(bandId)
+            gameData.lands, gameData.cooking, gameData.encounters, gameData.relics, gameData.ingredients,
+            gameData.errands, gameData.house, gameData.inns.first().visitsToTrust, band.membersOf(bandId)
         )
         player.change { start.from(it, world) }
+        val land = gameData.land(start.landId)
+        player.discoverRecipes(land.teaches)
+        guests.welcomeGuest(gameData.innIn(land), gameData.recipes)
         repeat(start.gardenBeds) { garden.upsert(GardenBed(id = it)) }
         repeat(start.leafBeds) { pipeWeed.saveBed(LeafBed(id = it)) }
         testMode.stockUp()

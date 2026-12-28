@@ -25,7 +25,8 @@ data class Household(
     val favorites: Set<String> = emptySet(),                // the people whose favorite has been found
     val justFound: Set<String> = emptySet(),                // the ones found in the last fight
     val readyAt: Map<String, Long> = emptyMap(),            // when the smokehouse, orchard and cellar are done
-    val supper: Supper? = null,
+    val supper: Supper? = null,                             // the Pony's
+    val inns: Map<String, InnState> = emptyMap(),           // every inn but the Pony
     val lastSupper: String = "",                            // the last dish on the slate
     val aleOrderFrom: Long = 0,                             // when the Pony wants its next cask
     val learned: Set<String> = emptySet(),                  // anything else that opens something, like losing to the cold

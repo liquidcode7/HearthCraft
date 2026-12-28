@@ -62,6 +62,7 @@ private const val NOBODY_FED = "Nobody has a meal. They'll go hungry."
 fun MissionsScreen(
     onDarkHour: (Boolean) -> Unit = {},
     onCook: () -> Unit = {},
+    onOpenInn: () -> Unit = {},
     bandViewModel: BandViewModel = hiltViewModel(),
     travel: TravelViewModel = hiltViewModel(),
 ) {
@@ -172,7 +173,7 @@ fun MissionsScreen(
             ) }
         }
         trip != null && next != null -> CampfireView(trip, next, members, bandViewModel)
-        else -> ChooseMission(members, bandViewModel, travel, onCook)
+        else -> ChooseMission(members, bandViewModel, travel, onCook, onOpenInn)
     }
 }
 
@@ -183,7 +184,8 @@ private fun ChooseMission(
     members: List<BandMemberWithState>,
     bandViewModel: BandViewModel,
     travel: TravelViewModel,
-    onCook: () -> Unit
+    onCook: () -> Unit,
+    onOpenInn: () -> Unit
 ) {
     val stay by travel.stay.collectAsState()
     val selected by bandViewModel.selectedEncounter.collectAsState()
@@ -199,7 +201,7 @@ private fun ChooseMission(
             }
             Text("Tap a fight on the map.", style = MaterialTheme.typography.titleSmall)
             LandMap(stay.land, spots, onOpen = { spot ->
-                if (spot is FightSpot && !spot.isLocked) bandViewModel.openFight(spot.fight) else lockedId = spot.id
+                if (spot is FightSpot && !spot.isLocked) bandViewModel.openFight(spot.fight) else if (spot is ClosedSpot && spot.isInn) onOpenInn() else lockedId = spot.id
             })
         }
     }
@@ -215,7 +217,6 @@ private fun ChooseMission(
                     },
                     style = MaterialTheme.typography.bodyMedium
                 )
-                if (spot is ClosedSpot && spot.hasGift) Button(onClick = { bandViewModel.takeFrom(spot.place); lockedId = null }, modifier = Modifier.fillMaxWidth()) { Text(spot.place.giveButton) }
             }
         }
     }

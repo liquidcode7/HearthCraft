@@ -17,5 +17,17 @@
     "learned": ["beaten_by_cold"],
     "gardenBeds": 3, "leafBeds": 2,
     "leaves": ["old_toby", "longbottom_leaf", "southern_star", "westmansweed", "sweet_galenas", "staddle_brown", "hornblowers_best", "southlinch"],
-    "yeasts": ["orchard", "honey"], "barrels": 3, "sellsAle": true }
+    "yeasts": ["orchard", "honey"], "barrels": 3, "sellsAle": true },
+  { "id": "lone_lands", "name": "In the Lone-lands", "note": "Level 11. Bree-land is finished, the goblins are beaten and the Forsaken Inn is open.",
+    "landId": "lone_lands", "level": 11, "cookingLevel": 12, "gatheringLevel": 11,
+    "wins": ["greycloaks_neekerbreekers", "greycloaks_wolves", "greycloaks_wolf_master", "greycloaks_barrow_mouth", "greycloaks_barrow_room", "greycloaks_barrow_chamber", "greycloaks_goblins"],
+    "built": ["house", "second_hearth", "spice_shelf", "stone_oven", "still_room", "long_table", "map_table", "mantelpiece", "proper_kitchen", "smokehouse", "orchard", "mushroom_cellar", "stable", "wagon"],
+    "helped": ["butterbur", "pedlar", "farmer", "staddle", "messenger", "dwarf", "ranger", "four_hobbits"],
+    "learned": ["beaten_by_cold", "inn_still_lent"],
+    "gardenBeds": 3,
+    "leafBeds": 2,
+    "leaves": ["old_toby", "longbottom_leaf", "southern_star", "westmansweed", "sweet_galenas", "staddle_brown", "hornblowers_best", "southlinch"],
+    "yeasts": ["orchard", "honey"],
+    "barrels": 3,
+    "sellsAle": true }
 ]

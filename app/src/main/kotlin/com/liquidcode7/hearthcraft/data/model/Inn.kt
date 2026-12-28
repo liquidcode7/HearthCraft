@@ -1,13 +1,15 @@
 package com.liquidcode7.hearthcraft.data.model
 
+import com.liquidcode7.hearthcraft.data.db.PlayerState
 import kotlinx.serialization.Serializable
 import kotlin.random.Random
 
-/** Where spare meals go. Each zone will have its own. */
+/** Where spare meals go. Each land has its own, and the menus change to it when the company gets there. */
 @Serializable
 data class Inn(
     val id: String,
     val name: String,
+    val short: String,          // what the tab says, where there's little room
     val region: String,
     val note: String,
     val gold: List<Int>,        // what a plate pays, from Crude to Pristine
@@ -16,7 +18,8 @@ data class Inn(
     val arrives: Map<String, String>,   // guests who only come once something is done. The rest come from the start
     val visitsToTrust: Int,     // how many times to feed someone before they ask for help
     val supper: SupperRules,
-    val news: List<News>
+    val news: List<News>,
+    val landId: String = BREE_LAND
 )
 
 /** Tonight's supper: one dish for the common room, while the player is away. */
@@ -35,6 +38,26 @@ fun Inn.supperGold(dishId: String, grade: Int, servings: Int, lastDish: String):
     val usual = gold[grade] * servings
     return if (dishId == lastDish) usual else usual * (100 + supper.changePercent) / 100
 }
+
+/** What's going on at one inn: who's hungry, and what's on the slate. A guest's dish is remembered after they've gone. */
+@Serializable
+data class InnState(val guestName: String = "", val guestDishId: String = "", val supper: Supper? = null, val lastSupper: String = "") {
+    val guest: HungryGuest? get() = if (guestName.isEmpty()) null else HungryGuest(guestName, guestDishId)
+}
+
+/** The Pony's is in the places it's always been saved. Every other inn has its own. */
+fun PlayerState.at(inn: Inn): InnState =
+    if (inn.landId == BREE_LAND) InnState(guestName, guestDishId, home.supper, home.lastSupper) else home.inns[inn.id] ?: InnState()
+
+fun PlayerState.with(inn: Inn, now: InnState): PlayerState =
+    if (inn.landId == BREE_LAND) copy(guestName = now.guestName, guestDishId = now.guestDishId, household = home.copy(supper = now.supper, lastSupper = now.lastSupper).saved())
+    else copy(household = home.copy(inns = home.inns + (inn.id to now)).saved())
+
+/** An inn that's a closed place on the map opens when that does. The Pony was never shut. */
+fun Inn.isOpen(land: Land, done: Set<String>): Boolean = doorOf(land)?.let { it.opensWith in done } ?: true
+
+/** The place on the map this inn is, while it can be shut. */
+fun Inn.doorOf(land: Land): ClosedPlace? = land.closed.find { it.id == id }
 
 /** Someone at the inn who wants one dish. They wait until they get it. */
 data class HungryGuest(val name: String, val dishId: String)

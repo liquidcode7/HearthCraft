@@ -5,7 +5,6 @@ import com.liquidcode7.hearthcraft.worker.SERVINGS_BEFORE
 import com.liquidcode7.hearthcraft.data.model.AleStep
 import com.liquidcode7.hearthcraft.data.model.aleStep
 import com.liquidcode7.hearthcraft.data.model.Household
-import com.liquidcode7.hearthcraft.data.model.HungryGuest
 import com.liquidcode7.hearthcraft.data.model.PROPER_KITCHEN
 import com.liquidcode7.hearthcraft.data.model.SECOND_HEARTH
 import com.liquidcode7.hearthcraft.data.model.home
@@ -43,17 +42,6 @@ class PlayerRepository @Inject constructor(
 
     suspend fun change(change: (PlayerState) -> PlayerState) {
         dao.upsert(change(dao.get() ?: return))
-    }
-
-    suspend fun seatGuest(guest: HungryGuest) {
-        val state = dao.get() ?: return
-        dao.upsert(state.copy(guestName = guest.name, guestDishId = guest.dishId))
-    }
-
-    /** Empties the chair, but remembers the dish so the next guest wants something else. */
-    suspend fun guestLeaves() {
-        val state = dao.get() ?: return
-        dao.upsert(state.copy(guestName = ""))
     }
 
     /** Everything a day out taught them. Each new [sights] will help in one fight. */

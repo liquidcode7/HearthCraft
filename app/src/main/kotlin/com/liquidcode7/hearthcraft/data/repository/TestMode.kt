@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.Supper
+import com.liquidcode7.hearthcraft.data.model.isOpen
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.worker.ArrivalWorker
 import com.liquidcode7.hearthcraft.data.model.xpToNextCombatLevel
@@ -101,11 +103,13 @@ class TestMode @Inject constructor(
             player.setCasks(player.get()?.aleCasks.orEmpty().map { it.copy(filledAt = minOf(it.filledAt, now - LONG_AGO_MS)) }.saved())
             player.canLookForYeast()
             player.changeHome { home ->
-                home.copy(readyAt = home.readyAt.mapValues { minOf(it.value, now) }, supper = home.supper?.let { it.copy(readyAt = minOf(it.readyAt, now)) }, aleOrderFrom = 0, journey = home.journey?.let { it.copy(arrivesAt = minOf(it.arrivesAt, now)) })
+                home.copy(readyAt = home.readyAt.mapValues { minOf(it.value, now) }, supper = home.supper?.over(now), inns = home.inns.mapValues { (_, inn) -> inn.copy(supper = inn.supper?.over(now)) }, aleOrderFrom = 0, journey = home.journey?.let { it.copy(arrivesAt = minOf(it.arrivesAt, now)) })
             }
             ArrivalWorker.cancel(context)
             resting.forEach { band.healWound(it) }
-            guests.welcomeGuest(gameData.inns.first(), gameData.recipes)
+            val home = player.get()?.home ?: Household()
+            val inn = gameData.innOf(home)
+            if (inn.isOpen(gameData.landOf(home), home.done)) guests.welcomeGuest(inn, gameData.recipes)
         }
         hurryCooking(now, ::noTime)
         hurryDayOut(now, ::noTime)
@@ -132,6 +136,8 @@ class TestMode @Inject constructor(
 
     /** A different playthrough's luck for everyone, from level 1, even levels from before they rolled. */
     suspend fun rollLevelsAgain() = transactions.run { player.changeHome { it.copy(growth = Growth(Random.nextLong())) } }
+
+    private fun Supper.over(now: Long) = copy(readyAt = minOf(readyAt, now))
 
     private suspend fun speedUp(now: Long) {
         transactions.run {

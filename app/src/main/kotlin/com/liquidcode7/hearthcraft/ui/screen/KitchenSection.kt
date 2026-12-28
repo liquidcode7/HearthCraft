@@ -21,21 +21,23 @@ fun KitchenSection(
     pantryViewModel: PantryViewModel = hiltViewModel(), travel: TravelViewModel = hiltViewModel()
 ) {
     val stay by travel.stay.collectAsState()
-    val inn = Backdrop(Place.COOK, stay.land.look.cook, INN_ROWS, rememberScrollState())
+    val inn by pantryViewModel.inn.collectAsState()
+    val picture = Backdrop(Place.COOK, stay.land.look.cook, INN_ROWS, rememberScrollState())
     TabbedSection(
         section = Section.KITCHEN, tab = tab, onTab = onTab,
         isWaiting = { (it == Place.PONY && isGuestServable) || (it == Place.COOK && isPotDone) },
+        nameOf = { if (it == Place.PONY) inn.short else it.label },
         beside = {
             // Guests pay for the camp, so gold shows where they're served and where it's spent. The "?" is about food.
-            if (tab != Place.PANTRY.tab && stay.isInBree) Purse(gold)
+            if (tab == Place.PONY.tab || (tab == Place.COOK.tab && stay.isInBree)) Purse(gold)
             if (tab != Place.PONY.tab) HelpButton("Food", FOOD_GUIDE, Modifier.padding(start = 12.dp))
         },
-        backdrop = inn
+        backdrop = picture
     ) { place ->
         when (place) {
             Place.PANTRY -> PantryTab(pantryViewModel)
-            Place.PONY   -> if (!stay.isInBree) BackInBree("The Pony is back in Bree. Butterbur has a good memory for who's waiting.") else PonyTab(pantryViewModel, onOpenKitchen = { onTab(Place.COOK.tab) })
-            else         -> CookTab(inn, stay, onFind, onOpenPony = { onTab(Place.PONY.tab) })
+            Place.PONY   -> if (stay.journey != null) BackInBree("There's no inn on this stretch of the Road.") else PonyTab(pantryViewModel, onOpenKitchen = { onTab(Place.COOK.tab) })
+            else         -> CookTab(picture, stay, onFind, onOpenPony = { onTab(Place.PONY.tab) })
         }
     }
 }

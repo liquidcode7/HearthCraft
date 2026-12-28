@@ -1,6 +1,6 @@
 package com.liquidcode7.hearthcraft.worker
 
-import com.liquidcode7.hearthcraft.data.model.BREE_LAND
+import com.liquidcode7.hearthcraft.data.model.isOpen
 import com.liquidcode7.hearthcraft.data.model.leaf
 import com.liquidcode7.hearthcraft.data.model.leavesFound
 import com.liquidcode7.hearthcraft.data.model.withPony
@@ -72,7 +72,8 @@ class GatheringWorker @AssistedInject constructor(
             player.changeHome { rare.fold(it) { now, id -> now.copy(addIns = now.addIns.plus(id, 1)) }.copy(leaves = it.leaves + leaves) }
             if (yeast.didLook) player.lookedForYeast(yeast.found?.id, today)
             player.learnFrom(land, day.discovered)
-            if (land.id == BREE_LAND) guests.welcomeGuest(gameData.inns.first(), gameData.recipes)
+            val inn = gameData.innIn(land)
+            if (inn.isOpen(land, state.home.done)) guests.welcomeGuest(inn, gameData.recipes)
             player.addGatheringXp(PlayerRepository.XP_GATHER_STOP * stops.size)
         }
         if (paid) notify("You're home", "Tap to see what you found.", NOTIFICATION_ID)

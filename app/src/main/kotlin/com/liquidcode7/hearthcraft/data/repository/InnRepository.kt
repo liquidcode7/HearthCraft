@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.with
+import com.liquidcode7.hearthcraft.data.model.at
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.Errand
@@ -35,38 +37,44 @@ class InnRepository @Inject constructor(
      */
     suspend fun serveGuest(inn: Inn, errands: List<Errand>, plate: Serving): Boolean = transactions.run {
         val state = player.get() ?: return@run false
-        if (state.guestName.isEmpty() || state.guestDishId != plate.recipeId) return@run false
+        val here = state.at(inn)
+        val guest = here.guest?.takeIf { it.dishId == plate.recipeId } ?: return@run false
         if (!inventory.takeServings(listOf(plate))) return@run false
-        player.guestLeaves()
+        player.change { it.with(inn, here.copy(guestName = "")) }     // the dish stays, so the next one wants something else
         player.addMoney(inn.gold[plate.grade] * inn.guestGoldTimes)
-        player.changeHome { it.copy(visits = it.visits.plusOne(state.guestName)).askedNow(errands, inn.visitsToTrust) }
+        player.changeHome { it.copy(visits = it.visits.plusOne(guest.name)).let { home -> if (inn.landId == BREE_LAND) home.askedNow(errands, inn.visitsToTrust) else home } }
         true
     }
 
     /** Fills the chair if it's empty. Whoever is already waiting stays. */
     suspend fun welcomeGuest(inn: Inn, recipes: List<Recipe>) {
         val state = player.get() ?: return
-        if (state.guestName.isNotEmpty()) return
-        // Nobody in Bree has heard of anything from further along the Road.
+        val here = state.at(inn)
+        if (here.guest != null) return
+        // People ask for what's cooked where they are. Nobody in Bree has heard of anything from further along the Road.
         val known = player.getDiscoveredRecipeIds()
-        val dishes = recipes.filter { it.id in known && it.recipeClass == FOOD_CLASS && it.landId == BREE_LAND }.map { it.id }
-        nextGuest(inn, state.home, dishes, lastDish = state.guestDishId)?.let { player.seatGuest(it) }
+        val dishes = recipes.filter { it.id in known && it.recipeClass == FOOD_CLASS && it.landId == inn.landId }.map { it.id }
+        nextGuest(inn, state.home, dishes, lastDish = here.guestDishId)?.let { guest ->
+            player.change { it.with(inn, here.copy(guestName = guest.name, guestDishId = guest.dishId)) }
+        }
     }
 
     /** Puts one dish on the slate for the common room. The plates go now, and the gold is there when they've eaten. */
     suspend fun startSupper(inn: Inn, plate: Serving, count: Int, durationMs: Long, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
-        val home = player.get()?.home ?: return@run false
-        if (home.supper != null || SUPPER_SLATE !in home.helped || count !in 1..inn.supper.servings) return@run false
+        val state = player.get() ?: return@run false
+        val here = state.at(inn)
+        if (here.supper != null || SUPPER_SLATE !in state.home.helped || count !in 1..inn.supper.servings) return@run false
         if (!inventory.takeServings(List(count) { plate })) return@run false
-        val gold = inn.supperGold(plate.recipeId, plate.grade, count, home.lastSupper)
-        player.changeHome { it.copy(supper = Supper(plate.recipeId, count, gold, now + durationMs), lastSupper = plate.recipeId) }
+        val gold = inn.supperGold(plate.recipeId, plate.grade, count, here.lastSupper)
+        player.change { it.with(inn, here.copy(supper = Supper(plate.recipeId, count, gold, now + durationMs), lastSupper = plate.recipeId)) }
         true
     }
 
     /** Takes the gold from a supper that's over, once. */
-    suspend fun collectSupper(now: Long = System.currentTimeMillis()): Int? = transactions.run {
-        val supper = player.get()?.home?.supper?.takeIf { it.readyAt <= now } ?: return@run null
-        player.changeHome { it.copy(supper = null) }
+    suspend fun collectSupper(inn: Inn, now: Long = System.currentTimeMillis()): Int? = transactions.run {
+        val here = player.get()?.at(inn) ?: return@run null
+        val supper = here.supper?.takeIf { it.readyAt <= now } ?: return@run null
+        player.change { it.with(inn, here.copy(supper = null)) }
         player.addMoney(supper.gold)
         supper.gold
     }

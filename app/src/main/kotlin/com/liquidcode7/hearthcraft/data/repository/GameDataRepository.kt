@@ -69,6 +69,8 @@ class GameDataRepository @Inject constructor(
 
     /** Where they are, or where they're going. */
     fun landOf(home: Household): Land = land(home.landId)
+    fun innOf(home: Household): Inn = innIn(landOf(home))
+    fun innIn(land: Land): Inn = inns.first { it.landId == land.id }
     fun land(id: String): Land = lands.first { it.id == id }
 
     private val starterInventory: Map<String, List<StarterItem>> by lazy {

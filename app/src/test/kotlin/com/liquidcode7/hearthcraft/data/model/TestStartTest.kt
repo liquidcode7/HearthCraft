@@ -19,9 +19,10 @@ class TestStartTest {
     private val cooking: Cooking = json.decodeFromString(read("cooking"))
     private val people = chosenMembers(json.decodeFromString(read("band_members")), "greycloaks", "ranged")
     private val world = TestWorld(
-        landsFrom(listOf(read("land"), read("lone_lands"))).first(), cooking, json.decodeFromString(read("encounters")), json.decodeFromString(read("relics")),
-        json.decodeFromString(read("ingredients")), json.decodeFromString(read("errands")), visitsToTrust = 3, company = people
+        landsFrom(listOf(read("land"), read("lone_lands"))), cooking, json.decodeFromString(read("encounters")), json.decodeFromString(read("relics")),
+        json.decodeFromString(read("ingredients")), json.decodeFromString(read("errands")), json.decodeFromString(read("house")), visitsToTrust = 3, company = people
     )
+    private val bree = world.lands.first()
     private fun begun(start: TestStart) = start.from(PlayerState(chosenBandId = "greycloaks"), world)
 
     @Test
@@ -39,7 +40,7 @@ class TestStartTest {
     @Test
     fun `nothing is built that couldn't have been`() {
         for (start in starts) {
-            val done = doneSoFar(begun(start), world.land)
+            val done = doneSoFar(begun(start), bree)
             for (build in house.builds.filter { it.id in start.built }) assertTrue("${start.id}: ${build.id}", build.isOpen(done))
         }
     }
@@ -54,10 +55,11 @@ class TestStartTest {
         val state = begun(starts.first { it.id == "bree_done" })
         assertEquals(house.builds.map { it.id }.toSet(), state.home.built)
         assertTrue(PACKS in state.home.built)
-        assertEquals(world.land.places.map { it.id }.toSet(), knownPlaces(world.land, countsFrom(state.explored)).map { it.id }.toSet())
+        assertEquals(bree.places.map { it.id }.toSet(), knownPlaces(bree, countsFrom(state.explored)).map { it.id }.toSet())
         assertEquals(world.relics.map { it.id }.toSet(), state.relics.keys)
         assertEquals(emptyList<String>(), state.home.asked)
         assertEquals(AleStep.SELLS_ALE, state.aleStep)
+        assertEquals("both are growing", setOf("orchard", "mushroom_cellar"), state.home.readyAt.keys)
         assertEquals(BREE_LAND, state.home.landId)
     }
 

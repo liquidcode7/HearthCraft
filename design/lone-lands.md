@@ -57,10 +57,17 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 - A Fine Lone-lands meal gives +20, not the +18 first planned. At +18 it only tied with a Pristine Bree meal, because Pristine food also inspires people more often.
 - Skill points at levels 12, 15 and 18, on top of the five from Bree-land **[Rec]**.
 
+## The Forsaken Inn takes over from the Pony
+
+- **The menus change when you travel [Wes, 28 December 2026].** In the Lone-lands, the Pony's tab and its button on Home are the Forsaken Inn. Back in Bree they're the Pony again.
+- It's on both maps, and tapping it opens its page. Until the goblins are beaten that page is the barred door, with the still.
+- Then it has a hungry guest, news, a supper slate and a common room that buys spare meals. Its guests only want Lone-lands food **[Rec]**, and it pays what the Pony pays **[Rec]**.
+- Each inn keeps its own guest and supper while you're away. Errands and ale stay at the Pony **[Rec]**.
+
 ## The draught against armor
 
 - **The inn comes first [Wes, 28 December 2026].** The door is barred, and stays barred until the goblins are off the Road. The innkeeper tells you about the draught through the shutter, gives you the recipe and lends you a still. You still have to find the sloes.
-- The still stays at the camp. Nothing to buy. After the goblins the door is open, but there's nothing to do inside yet.
+- The still stays at the camp. Nothing to buy. After the goblins the door is open, and the inn does what the Pony does in Bree.
 - Four sloes make three draughts in half an hour **[Rec]**. Sloes also go in Venison with Sloes.
 - Armor takes half as much off the steel of whoever drinks it. It lasts until they're home, like the warming draught.
 - **Only one of them can have it [Rec].** With the whole company on it, armor stops mattering: 44% to 95%.
@@ -69,9 +76,9 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 ## Later
 
 - Food that raises a second stat, probably late in the Lone-lands **[Wes]**.
-- The Forsaken Inn as the hub, in place of the Prancing Pony, once the goblins are beaten and the innkeeper approves. That opens a proper camp with garden fields for Lone-lands plants **[Wes]**. How it works isn't designed.
+- A proper camp with garden fields for Lone-lands plants, once the innkeeper approves **[Wes]**. How it works isn't designed.
 - Hidden places and secret ingredients for people who stay long enough, as in Bree-land **[Wes]**.
 
 ## Not built
 
-The Forsaken Inn as a place to serve, a camp kitchen, cold and dread, the Rhudaur Men and Weathertop. **Weathertop will never need the Barrow-blade [Rec]**: the barrow is hard to find, and a fight that needs it would be a locked door.
+A camp kitchen, cold and dread, the Rhudaur Men and Weathertop. **Weathertop will never need the Barrow-blade [Rec]**: the barrow is hard to find, and a fight that needs it would be a locked door.

@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.viewmodel.ClosedSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
@@ -61,7 +62,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.togglePart
 /** The map. Tap somewhere to see what's there, and to go. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MapTab(viewModel: GatheringViewModel, stay: Stay, wanted: String?, onSetOut: () -> Unit, onCook: () -> Unit) {
+fun MapTab(viewModel: GatheringViewModel, stay: Stay, wanted: String?, onSetOut: () -> Unit, onCook: () -> Unit, onOpenInn: () -> Unit) {
     val spots by viewModel.spots.collectAsState()
     val day by viewModel.day.collectAsState()
     val outing by viewModel.forageSession.collectAsState()
@@ -84,7 +85,7 @@ fun MapTab(viewModel: GatheringViewModel, stay: Stay, wanted: String?, onSetOut:
             style = MaterialTheme.typography.titleSmall
         )
         if (outing == null) DayBar(day, onClear = viewModel::clearPart, onSetOut = { viewModel.setOut(); onSetOut() })
-        LandMap(stay.land, spots, onOpen = { openId = it.id })
+        LandMap(stay.land, spots, onOpen = { if (it is ClosedSpot) onOpenInn() else openId = it.id })
     }
 
     val open = spots.find { it.id == openId } ?: return
@@ -101,6 +102,7 @@ fun MapTab(viewModel: GatheringViewModel, stay: Stay, wanted: String?, onSetOut:
         }
         when (open) {
             is KnownSpot  -> KnownPanel(open, viewModel, day, wanted, blocker = blocker, onPlan = ::plan)
+            is ClosedSpot -> Unit   // the only one here is the inn, and it has its own page
             is MistySpot  -> MistyPanel(open, day, blocker = blocker, onPlan = ::plan)
         }
     }

@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.model.campPlaceName
 import com.liquidcode7.hearthcraft.data.model.cookingPlaceName
 import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
@@ -106,9 +107,10 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
                 }
             }
             val journey = stay.journey
+            val inn by viewModel.inn.collectAsState()
             if (journey != null) OnTheWay(stay.land, journey) else DayCard(stay.land, route, mist, onOpenMap = { onGoTo(Place.MAP) })
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BigButton(Icons.Filled.SportsBar, Place.PONY, status.pony, onGoTo, Modifier.weight(1f))
+                BigButton(Icons.Filled.SportsBar, Place.PONY, status.pony, onGoTo, Modifier.weight(1f), name = if (stay.land.id == BREE_LAND) Place.PONY.label else inn.name)
                 BigButton(Icons.Filled.Yard, Place.GARDEN, status.garden, onGoTo, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

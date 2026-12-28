@@ -1,5 +1,10 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.home
+import com.liquidcode7.hearthcraft.data.model.Inn
+import com.liquidcode7.hearthcraft.data.model.isOpen
+import com.liquidcode7.hearthcraft.data.model.doorOf
+import com.liquidcode7.hearthcraft.data.model.at
 import com.liquidcode7.hearthcraft.data.model.isOnTheRoad
 import com.liquidcode7.hearthcraft.data.model.OLD_HOUSE
 import com.liquidcode7.hearthcraft.data.model.Household
@@ -111,6 +116,19 @@ fun withErrands(pony: Notice, home: Household, now: Long): Notice = when {
     home.supper != null && home.supper.readyAt <= now -> Notice("Supper is over", needsYou = true)
     home.asked.isNotEmpty() && pony.words == NOBODY_WAITING -> Notice(if (home.asked.size == 1) "1 errand" else "${home.asked.size} errands")
     else -> pony
+}
+
+/** An inn away from Bree. While it's shut, only something to take at the door is worth a dot. */
+fun innNotice(guest: Notice, state: PlayerState, inn: Inn, land: Land, now: Long): Notice {
+    val done = state.home.done
+    val supper = state.at(inn).supper
+    return when {
+        state.home.isOnTheRoad(now) -> Notice("On the Road")
+        !inn.isOpen(land, done) -> Notice("The door is barred", needsYou = inn.doorOf(land)?.let { it.gives.isNotEmpty() && it.gives !in done } == true)
+        guest.needsYou -> guest
+        supper != null && supper.readyAt <= now -> Notice("Supper is over", needsYou = true)
+        else -> guest
+    }
 }
 
 /** Something ready to bring in is worth a dot, and so is having the gold for the house itself. */
