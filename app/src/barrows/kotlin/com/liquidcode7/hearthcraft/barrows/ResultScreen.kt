@@ -14,7 +14,9 @@ import com.liquidcode7.hearthcraft.ui.screen.Meter
 import com.liquidcode7.hearthcraft.ui.screen.firstName
 import com.liquidcode7.hearthcraft.ui.screen.meterLines
 import com.liquidcode7.hearthcraft.ui.screen.minutesAndSeconds
+import com.liquidcode7.hearthcraft.ui.screen.readable
 import com.liquidcode7.hearthcraft.ui.screen.roleColor
+import com.liquidcode7.hearthcraft.ui.screen.woundsWords
 import com.liquidcode7.hearthcraft.ui.theme.Danger
 import com.liquidcode7.hearthcraft.ui.theme.Risky
 import com.liquidcode7.hearthcraft.ui.theme.Sage
@@ -32,7 +34,7 @@ internal fun ResultScreen(
     val colorOf = { id: String -> roleColor(members.find { it.memberId == id }?.role.orEmpty()) }
     Page(buttons = {
         OutlinedButton(onClick = onWatchAgain, modifier = Modifier.fillMaxWidth()) { Text("Watch again") }
-        if (fought.isWon && !isLast) Button(onClick = onFire, modifier = Modifier.fillMaxWidth()) { Text("To the fire") }
+        if (fought.isWon && !isLast) Button(onClick = onFire, modifier = Modifier.fillMaxWidth()) { Text("To the campfire") }
         else Button(onClick = onHome, modifier = Modifier.fillMaxWidth()) { Text("Home") }
     }) {
         val (title, color) = if (!fought.isWon) "Lost" to Danger else if (isLast) "All three barrows cleared" to MaterialTheme.colorScheme.primary else "Won" to MaterialTheme.colorScheme.primary
@@ -51,15 +53,22 @@ internal fun ResultScreen(
 internal fun reportLines(barrow: Encounter, fought: Fought, caelId: String, nameOf: (String) -> String): List<String> {
     val result = fought.result
     val stage = barrow.stages.first()
-    val falls = result.woundsByMember.filterValues { it > 0 }.map { (id, count) -> "${nameOf(id)} fell ${if (count == 1) "once" else "$count times"}." }
+    val isHold = stage.objective == FightType.HOLD    // nothing to kill, so damage is worth nothing
+    val falls = result.woundsByMember.filterValues { it > 0 }.map { (id, count) -> "${nameOf(id)}: ${woundsWords(count)} on this trip." }
     val left = when {
         fought.isWon -> null
-        stage.objective == FightType.HOLD -> "There were ${minutesAndSeconds(stage.durationSec - result.endedAtSec)} left to hold."
+        isHold -> "There were ${minutesAndSeconds(stage.durationSec - result.endedAtSec)} left to hold."
         else -> "The enemy had ${(result.resolveRemainingFraction * 100).roundToInt()}% of its health left."
     }
-    val dry = if (caelId in result.memberMaxHp) result.snapshots.find { it.light <= 0f } else null     // he may have stayed at the fire
+    val dry = if (caelId in result.memberMaxHp) result.snapshots.find { it.light <= 0f } else null     // he may have been out
     val outOfMana = dry?.let { "Cael ran out of mana ${minutesAndSeconds(it.tick)} into the fight." }
-    return listOfNotNull(left) + falls + listOfNotNull(outOfMana)
+    val steel = result.damageLostToSteel.takeIf { it >= 1f && !isHold }?.let { "Steel does little to the dead. It cost them ${readable(it)} damage." }
+    val lostToCold = listOfNotNull(
+        result.damageLostToCold.takeIf { it >= 1f && !isHold }?.let { "${readable(it)} damage" },
+        result.healingLostToCold.takeIf { it >= 1f }?.let { "${readable(it)} healing" }
+    )
+    val cold = if (lostToCold.isEmpty()) null else "The cold cost them ${lostToCold.joinToString(" and ")}."
+    return listOfNotNull(left, cold, steel) + falls + listOfNotNull(outOfMana)
 }
 
 private fun cael(members: List<BandMemberWithState>): String = members.first { it.role.lowercase() == "keeper" }.memberId

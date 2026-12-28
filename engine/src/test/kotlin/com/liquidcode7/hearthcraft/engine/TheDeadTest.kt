@@ -21,11 +21,9 @@ class TheDeadTest {
     private fun damage(stage: Stage, who: MemberInput) = fight(stage, who).damageByMember.getValue(who.id)
 
     @Test
-    fun `steel does a third to the dead, and athelas brings it all back`() {
+    fun `steel does half to the dead`() {
         val warden = person("warden")
-        val usual = damage(stage(), warden)
-        assertEquals(usual / 3, damage(stage(steelLost = 200f / 3), warden), usual / 100)
-        assertEquals(usual, damage(stage(steelLost = 200f / 3), warden.copy(bites = true)), usual / 100)
+        assertEquals(damage(stage(), warden) / 2, damage(stage(steelLost = 50f), warden), 1f)
     }
 
     @Test
@@ -42,6 +40,25 @@ class TheDeadTest {
         val cold = fight(stage(cold = 50), warden)
         assertEquals(cold.damageByMember.getValue("warden"), cold.damageLostToCold, 1f)
         assertEquals("a warm one loses nothing", 0f, fight(stage(cold = 50), warden.copy(warmth = 1f)).damageLostToCold, 0f)
+    }
+
+    @Test
+    fun `a Fighter making openings hits half as hard, and the others hit harder`() {
+        val fighter = person("fighter")
+        val opening = fighter.copy(makesOpenings = true)
+        fun together(who: MemberInput) = fight(stage(), who, person("warden"), person("keeper")).damageByMember
+        val usual = together(fighter)
+        val lifted = together(opening)
+        assertEquals(usual.getValue("fighter") / 2, lifted.getValue("fighter"), 1f)
+        for (id in listOf("warden", "keeper")) assertEquals(id, usual.getValue(id) * 1.3f, lifted.getValue(id), usual.getValue(id) / 100)
+    }
+
+    @Test
+    fun `nobody gets openings from a Fighter who's down`() {
+        val warden = person("warden")
+        val down = person("fighter").copy(makesOpenings = true, startHealth = 0f)
+        val alone = damage(stage(), warden)
+        assertEquals(alone, fight(stage(), warden, down).damageByMember.getValue("warden"), alone / 50)     // the luck isn't the same with two of them
     }
 
     @Test

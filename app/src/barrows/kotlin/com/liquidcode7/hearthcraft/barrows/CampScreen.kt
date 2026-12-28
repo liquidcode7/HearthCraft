@@ -14,7 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.data.model.Chance
 import com.liquidcode7.hearthcraft.data.model.Encounter
+import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.engine.Condition
 import com.liquidcode7.hearthcraft.ui.screen.Bar
 import com.liquidcode7.hearthcraft.ui.screen.Face
@@ -37,35 +37,34 @@ import com.liquidcode7.hearthcraft.ui.screen.SCREEN_EDGE
 import com.liquidcode7.hearthcraft.ui.screen.Tile
 import com.liquidcode7.hearthcraft.ui.screen.colorOf
 import com.liquidcode7.hearthcraft.ui.screen.firstName
+import com.liquidcode7.hearthcraft.ui.screen.woundsWords
 import com.liquidcode7.hearthcraft.ui.theme.Danger
 import com.liquidcode7.hearthcraft.ui.theme.HealthBad
 import com.liquidcode7.hearthcraft.ui.theme.HealthGood
 import com.liquidcode7.hearthcraft.ui.theme.HealthLow
-import com.liquidcode7.hearthcraft.ui.theme.ManaBlue
 import com.liquidcode7.hearthcraft.ui.theme.Risky
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import kotlin.math.roundToInt
 
-/** What there is to do before a barrow, in order. The first two need a fire. */
-private enum class Step(val title: String) { MEND("Mend"), SMOKE("Smoke"), EAT("Eat"), FIGHT("Fight") }
+/** What there is to do before a barrow, in order. Meals and draughts are only for home, and the campfire only for later. */
+private enum class Step(val title: String) { EAT("Meal"), DRINK("Draught"), REST("Rest"), SMOKE("Pipe"), FIGHT("Fight") }
 
-/** Before the first barrow, and at each fire after that. One thing to decide at a time, with the next barrow always in view. */
+/** Before the first barrow, and at each campfire after that. One thing to decide at a time, with the next barrow always in view. */
 @Composable
 internal fun CampScreen(
-    state: BarrowState, trip: Trip, barrows: List<Encounter>, members: List<BandMemberWithState>, chance: Chance?,
+    state: BarrowState, trip: Trip, barrows: List<Encounter>, dishes: List<Recipe>, members: List<BandMemberWithState>, chance: Chance?,
     onChange: (Trip) -> Unit, onGoIn: () -> Unit, onGoHome: () -> Unit
 ) {
-    val isFire = trip.barrow > 0
-    val steps = if (isFire) Step.entries else listOf(Step.EAT, Step.FIGHT)
+    val steps = if (trip.hasLeft) listOf(Step.REST, Step.SMOKE, Step.FIGHT) else listOf(Step.EAT, Step.DRINK, Step.SMOKE, Step.FIGHT)
     var at by rememberSaveable { mutableIntStateOf(0) }
     var feedingId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column {
         Column(modifier = Modifier.padding(horizontal = SCREEN_EDGE, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (isFire) "At the fire" else "Before you set out", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-                TextButton(onClick = onGoHome, enabled = !state.isGoingIn) { Text(if (isFire) "Go home" else "Repack") }
+                Text(if (trip.hasLeft) "At the campfire" else "Before you leave", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                TextButton(onClick = onGoHome, enabled = !state.isGoingIn) { Text(if (trip.hasLeft) "Go home" else "Back") }
             }
             NextBarrow(trip.barrow, barrows)
             StepTabs(steps, at) { at = it }
@@ -75,9 +74,10 @@ internal fun CampScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             when (steps[at]) {
-                Step.MEND -> MendStep(trip, members, onChange)
-                Step.SMOKE -> SmokeStep(trip, onChange)
                 Step.EAT -> EatStep(state, trip, members) { feedingId = it }
+                Step.DRINK -> DrinkStep(trip, members, onChange)
+                Step.REST -> RestStep(trip, members)
+                Step.SMOKE -> SmokeStep(trip, onChange)
                 Step.FIGHT -> FightStep(trip, members, onChange)
             }
         }
@@ -86,16 +86,17 @@ internal fun CampScreen(
                 chance?.let { "The next barrow looks: ${it.name.lowercase()}" } ?: "Weighing it up…",
                 style = MaterialTheme.typography.labelLarge, color = chance?.let(::colorOf) ?: Sage
             )
-            val hungry = members.filter { it.memberId in trip.going && trip.mealOf(it.memberId) == null }
-            if (hungry.isNotEmpty()) Text("No meal yet: ${hungry.joinToString(", ") { firstName(it.name) }}", style = MaterialTheme.typography.bodySmall, color = Danger)
+            val hungry = members.filter { it.memberId in trip.going && it.memberId !in trip.meals }
+            if (hungry.isNotEmpty()) Text("No meal: ${hungry.joinToString(", ") { firstName(it.name) }}", style = MaterialTheme.typography.bodySmall, color = Danger)
             val following = steps.getOrNull(at + 1)
             if (following != null) Button(onClick = { at++ }, modifier = Modifier.fillMaxWidth()) { Text("Next: ${following.title.lowercase()}") }
-            else Button(onClick = onGoIn, enabled = trip.going.isNotEmpty() && !state.isGoingIn, modifier = Modifier.fillMaxWidth()) { Text(if (isFire) "Go deeper" else "Go in") }
+            else Button(onClick = onGoIn, enabled = trip.going.isNotEmpty() && !state.isGoingIn, modifier = Modifier.fillMaxWidth()) { Text(if (trip.hasLeft) "Go deeper" else "Go in") }
         }
     }
 
     members.find { it.memberId == feedingId }?.let { member ->
-        PackSheet(member, state.setup.grade, trip, onPick = { onChange(trip.give(member.memberId, it)); feedingId = null }, onClose = { feedingId = null })
+        val id = member.memberId
+        MealSheet(member, state.setup.grade, dishes, trip.meals[id], onPick = { onChange(trip.feed(id, it)); feedingId = null }, onClose = { feedingId = null })
     }
 }
 
@@ -137,34 +138,56 @@ private fun Option(words: String, isPicked: Boolean, modifier: Modifier, onClick
     }
 }
 
+/** A slot for each person. Tapping one opens the dishes. */
 @Composable
-private fun MendStep(trip: Trip, members: List<BandMemberWithState>, onChange: (Trip) -> Unit) {
-    Text("Poultices left: ${trip.poulticesLeft}. Each one heals one person completely.", style = MaterialTheme.typography.bodyMedium)
+private fun EatStep(state: BarrowState, trip: Trip, members: List<BandMemberWithState>, onOpen: (String) -> Unit) {
+    Text("A meal makes them stronger, until they're home. Tap someone to feed them.", style = MaterialTheme.typography.bodyMedium)
     members.forEach { member ->
-        val id = member.memberId
-        val isMended = id in trip.mending
-        Tile {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { Person(member) { Health(trip.conditionOf(id), trip.conditions.getValue(id).falls) } }
-                if (isMended) OutlinedButton(onClick = { onChange(trip.mend(id)) }) { Text("Undo") }
-                else if (trip.conditions.getValue(id) != Condition() && trip.poulticesLeft > 0) Button(onClick = { onChange(trip.mend(id)) }) { Text("Poultice") }
+        val meal = trip.meals[member.memberId]
+        Tile(isMarked = meal != null, onClick = { onOpen(member.memberId) }) {
+            Person(member) {
+                if (meal == null) Text("Choose a meal", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                else {
+                    Text(meal.name, style = MaterialTheme.typography.labelLarge)
+                    Text(effectOf(meal, state.setup.grade), style = MaterialTheme.typography.bodySmall, color = Sage)
+                }
             }
         }
     }
-    Text("The fire has already helped anyone who didn't fall. It can't heal anyone who did.", style = MaterialTheme.typography.bodySmall, color = Sage)
+}
+
+@Composable
+private fun DrinkStep(trip: Trip, members: List<BandMemberWithState>, onChange: (Trip) -> Unit) {
+    Text("A draught protects them from what's out there, until they're home. There's one so far. Warming draught: the cold can't slow them.", style = MaterialTheme.typography.bodyMedium)
+    members.forEach { member ->
+        val id = member.memberId
+        val isWarm = id in trip.warmed
+        Tile {
+            Person(member) {}
+            Row(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Option("Nothing", isPicked = !isWarm, Modifier.weight(1f)) { onChange(trip.warm(id, false)) }
+                Option("Warming draught", isPicked = isWarm, Modifier.weight(1f)) { onChange(trip.warm(id, true)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RestStep(trip: Trip, members: List<BandMemberWithState>) {
+    Text("The campfire gave back half the health they'd lost, and all of Cael's mana.", style = MaterialTheme.typography.bodyMedium)
+    members.forEach { member -> Tile { Person(member) { Health(trip.conditions.getValue(member.memberId)) } } }
+    Text("Each wound makes them hit and heal 5% weaker until they've rested at home. At five they're out.", style = MaterialTheme.typography.bodySmall, color = Sage)
 }
 
 @Composable
 private fun SmokeStep(trip: Trip, onChange: (Trip) -> Unit) {
-    Text("One pipe at each fire. It lasts for the next barrow.", style = MaterialTheme.typography.bodyMedium)
-    Text("Cael's mana: ${percent(trip.mana)}", style = MaterialTheme.typography.labelLarge)
-    Bar(trip.mana, ManaBlue, Modifier.fillMaxWidth(), height = 10.dp)
+    Text("One leaf for the whole company. It lasts for the next fight.", style = MaterialTheme.typography.bodyMedium)
     Leaf.entries.forEach { leaf ->
         val isPicked = trip.leaf == leaf
         val (name, effect) = when (leaf) {
-            Leaf.MANA -> "Mana leaf" to "Cael's mana goes from ${percent(trip.manaBeforePipe)} to ${percent(trip.manaWith(Leaf.MANA))}"
-            Leaf.HEALING -> "Healing leaf" to "All healing is 20% stronger, for the same mana"
-            Leaf.INSPIRATION -> "Inspiration leaf" to "Inspirations are twice as likely, for everyone"
+            Leaf.LONGBOTTOM -> "Longbottom Leaf" to "They get 1% of their health back every 10 seconds"
+            Leaf.SOUTHERN_STAR -> "Southern Star" to "They hit 20% harder"
+            Leaf.SOUTHLINCH -> "Southlinch" to "Inspirations are twice as likely"
         }
         Tile(isMarked = isPicked, onClick = { onChange(trip.smoke(leaf)) }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -178,59 +201,30 @@ private fun SmokeStep(trip: Trip, onChange: (Trip) -> Unit) {
     }
 }
 
-/** A slot for each person. Tapping one opens the pack. */
-@Composable
-private fun EatStep(state: BarrowState, trip: Trip, members: List<BandMemberWithState>, onOpen: (String) -> Unit) {
-    Text(
-        if (trip.barrow > 0) "They keep the meal they've had unless you give them a new one." else "Tap someone to feed them. The meal lasts until they eat another.",
-        style = MaterialTheme.typography.bodyMedium
-    )
-    members.forEach { member ->
-        val id = member.memberId
-        val meal = trip.mealOf(id)
-        val isOut = trip.conditionOf(id).isOut
-        Tile(isMarked = id in trip.giving, onClick = if (isOut) null else ({ onOpen(id) })) {
-            Person(member) {
-                when {
-                    isOut -> Text(OUT, style = MaterialTheme.typography.bodySmall, color = Danger)
-                    meal == null -> Text("Choose a meal", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    else -> {
-                        Text(meal.name + if (trip.barrow > 0 && id in trip.giving) ", new" else "", style = MaterialTheme.typography.labelLarge)
-                        Text(effectOf(meal, state.setup.grade), style = MaterialTheme.typography.bodySmall, color = Sage)
-                    }
-                }
-            }
-        }
-    }
-    val left = trip.packLeft.filterValues { it > 0 }
-    Text(
-        if (left.isEmpty()) "The pack has no meals left." else "Left in the pack: " + left.entries.joinToString(", ") { "${it.value} ${it.key.name}" },
-        style = MaterialTheme.typography.bodySmall, color = Sage
-    )
-    Text("Steel does a third of its damage to the dead. Light and athelas meals do all of it.", style = MaterialTheme.typography.bodySmall, color = Sage)
-}
-
 @Composable
 private fun FightStep(trip: Trip, members: List<BandMemberWithState>, onChange: (Trip) -> Unit) {
     Text("How each of them fights in the next barrow.", style = MaterialTheme.typography.bodyMedium)
     members.forEach { member ->
         val id = member.memberId
-        val isOther = id in trip.otherWay
         val role = member.role.lowercase()
+        val isOut = trip.conditions.getValue(id).isOut
         Tile {
             Person(member) {
-                if (trip.conditionOf(id).isOut) Text(OUT, style = MaterialTheme.typography.bodySmall, color = Danger)
-                else Text("${otherName(role)}: ${otherWay(role)}", style = MaterialTheme.typography.bodySmall, color = Sage)
+                Text(
+                    if (isOut) OUT else wordsFor(role, trip.stanceOf(id)),
+                    style = MaterialTheme.typography.bodySmall, color = if (isOut) Danger else Sage
+                )
             }
-            if (!trip.conditionOf(id).isOut) Row(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Option("Usual", isPicked = !isOther, Modifier.weight(1f)) { if (isOther) onChange(trip.changeStance(id)) }
-                Option(otherName(role), isPicked = isOther, Modifier.weight(1f)) { if (!isOther) onChange(trip.changeStance(id)) }
+            if (!isOut) Row(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                stancesOf(role).forEach { stance ->
+                    Option(nameOf(role, stance), isPicked = stance == trip.stanceOf(id), Modifier.weight(1f)) { onChange(trip.fight(id, stance)) }
+                }
             }
         }
     }
 }
 
-private const val OUT = "Out. Only a poultice can get them up."
+private const val OUT = "Out until they've been home."
 
 @Composable
 private fun Person(member: BandMemberWithState, content: @Composable () -> Unit) {
@@ -244,12 +238,12 @@ private fun Person(member: BandMemberWithState, content: @Composable () -> Unit)
 }
 
 @Composable
-private fun Health(now: Condition, falls: Int) {
+private fun Health(now: Condition) {
     val color = when { now.health > 0.5f -> HealthGood; now.health > 0.25f -> HealthLow; else -> HealthBad }
-    val fell = when (falls) { 0 -> ""; 1 -> ", fell once"; else -> ", fell $falls times" }
+    val wounds = if (now.wounds == 0) "" else ", ${woundsWords(now.wounds)}"
     Text(
-        if (now.isOut) "Fell $falls times. $OUT" else "Health ${percent(now.health)}$fell",
-        style = MaterialTheme.typography.bodySmall, color = if (now.isOut) Danger else if (falls > 0) Risky else Sage
+        if (now.isOut) "${woundsWords(now.wounds)}. $OUT" else "Health ${percent(now.health)}$wounds",
+        style = MaterialTheme.typography.bodySmall, color = if (now.isOut) Danger else if (now.wounds > 0) Risky else Sage
     )
     Bar(if (now.isOut) 0f else now.health, color, Modifier.fillMaxWidth().padding(vertical = 3.dp))
 }
@@ -257,16 +251,22 @@ private fun Health(now: Condition, falls: Int) {
 private fun percent(share: Float): String = "${(share * 100).roundToInt()}%"
 
 // Working names and words. Wes names the stances.
-private fun otherName(role: String): String = when (role) {
-    "captain" -> "Guarded"
-    "warden" -> "All out"
-    "keeper" -> "Fight first"
+private fun stancesOf(role: String): List<Stance> = if (role == "fighter") Stance.entries else listOf(Stance.USUAL, Stance.OTHER)
+
+private fun nameOf(role: String, stance: Stance): String = when {
+    stance == Stance.USUAL -> "Usual"
+    stance == Stance.OPENINGS -> "Openings"
+    role == "captain" -> "Guarded"
+    role == "warden" -> "All out"
+    role == "keeper" -> "Fight first"
     else -> "Reckless"
 }
 
-private fun otherWay(role: String): String = when (role) {
-    "captain" -> "takes 30% less damage, and hits 40% softer."
-    "warden" -> "hits 75% harder, and stops shielding Cael."
-    "keeper" -> "hits 30% harder, and only heals people who are nearly down."
-    else -> "hits 20% harder, with half the health."
+private fun wordsFor(role: String, stance: Stance): String = when {
+    stance == Stance.USUAL -> "The way they always fight."
+    stance == Stance.OPENINGS -> "Hits half as hard, and makes openings so everyone else hits 30% harder."
+    role == "captain" -> "Takes 30% less damage, and hits 40% softer."
+    role == "warden" -> "Hits 75% harder, and stops shielding Cael."
+    role == "keeper" -> "Hits 30% harder, and only heals people who are nearly down."
+    else -> "Hits 20% harder, with half the health."
 }

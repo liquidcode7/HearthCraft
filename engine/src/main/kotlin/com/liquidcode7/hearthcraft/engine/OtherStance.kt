@@ -14,4 +14,7 @@ internal object OtherStance {
     // The Fighter is reckless
     const val FIGHTER_HITS = 1.2f
     const val FIGHTER_HEALTH = 0.5f
+    // or makes openings for the others. At 1.4 this was the best way to fight almost anything
+    const val OPENINGS_HITS = 0.5f
+    const val OPENINGS_LIFT = 1.3f
 }

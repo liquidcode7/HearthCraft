@@ -33,7 +33,7 @@ data class Stage(
     val spike: Float,
     val spikeIntervalSec: Int,
     val physMitPct: Float,
-    val steelLostPct: Float = 0f,      // the dead: how much of a plain weapon's damage does nothing. Light, athelas and relics get through
+    val steelLostPct: Float = 0f,      // the dead: how much of a plain weapon's damage does nothing. Light and relics get through
     val growthPctPerMin: Float = 0f,   // how much harder it hits with each minute of the fight, as a share of where it started
     val charge: Float = 0f,            // one hit on everyone at the same moment. 0 = it never charges
     val chargeAtSec: Int = 0,          // when that is

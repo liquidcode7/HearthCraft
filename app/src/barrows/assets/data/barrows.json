@@ -19,12 +19,12 @@
         "type": "attrition",
         "objective": "fend_off",
         "durationSec": 870,
-        "resolve": 70000,
+        "resolve": 52500,
         "drain": 0.15,
         "spike": 29,
         "spikeIntervalSec": 10,
         "physMitPct": 0,
-        "steelLostPct": 67,
+        "steelLostPct": 50,
         "breaksAtPct": 40
       }
     ]
@@ -37,7 +37,7 @@
     "difficulty": "hard",
     "recLevel": 7,
     "flavorIntro": "",
-    "flavorLine": "Fog, and hands in the dark. Last until the fog lifts.",
+    "flavorLine": "Fog, and hands in the dark. There's nothing to kill. Last until it lifts.",
     "rewardMoneyMin": 0,
     "rewardMoneyMax": 0,
     "rewardMultiplier": 1,
@@ -50,11 +50,12 @@
         "objective": "hold",
         "durationSec": 750,
         "resolve": 0,
-        "drain": 1.0,
-        "spike": 12,
+        "drain": 0.85,
+        "spike": 10.2,
         "spikeIntervalSec": 6,
         "physMitPct": 0,
-        "steelLostPct": 67
+        "steelLostPct": 50,
+        "cold": 45
       }
     ]
   },
@@ -66,7 +67,7 @@
     "difficulty": "hard",
     "recLevel": 8,
     "flavorIntro": "",
-    "flavorLine": "The Barrow-wight. He puts someone to sleep partway through, and does it again until he falls.",
+    "flavorLine": "The Barrow-wight. The longer it takes, the harder he hits.",
     "rewardMoneyMin": 0,
     "rewardMoneyMax": 0,
     "rewardMultiplier": 1,
@@ -78,16 +79,14 @@
         "type": "attrition",
         "objective": "kill",
         "durationSec": 1500,
-        "resolve": 77000,
+        "resolve": 100000,
         "drain": 0.2,
         "spike": 21.5,
         "spikeIntervalSec": 18,
         "physMitPct": 0,
-        "steelLostPct": 67,
+        "steelLostPct": 50,
         "growthPctPerMin": 10,
-        "sleepAtSec": 60,
-        "sleepEverySec": 120,
-        "sleepSec": 30
+        "cold": 45
       }
     ]
   }

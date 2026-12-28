@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.db.EncounterTicks
 import com.liquidcode7.hearthcraft.data.model.Chance
 import com.liquidcode7.hearthcraft.data.model.Encounter
+import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.model.inspirationName
 import com.liquidcode7.hearthcraft.data.model.memberStatsAtLevel
@@ -15,6 +16,7 @@ import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.EncounterResult
 import com.liquidcode7.hearthcraft.engine.MemberInput
 import com.liquidcode7.hearthcraft.engine.Outcome
+import com.liquidcode7.hearthcraft.engine.Plate
 import com.liquidcode7.hearthcraft.engine.memberInput
 import com.liquidcode7.hearthcraft.engine.partyOrder
 import com.liquidcode7.hearthcraft.engine.watchingMs
@@ -46,7 +48,7 @@ data class Fought(val result: EncounterResult, val ticks: EncounterTicks, val st
 
 data class BarrowState(
     val setup: Setup = Setup(),
-    val trip: Trip? = null,             // null while choosing what to bring
+    val trip: Trip? = null,             // null on the first screen
     val fought: Fought? = null,         // the fight in the barrow they're at
     val isWatching: Boolean = false,
     val isGoingIn: Boolean = false      // the fight is being worked out
@@ -58,20 +60,20 @@ class BarrowViewModel(app: Application) : AndroidViewModel(app) {
     private val gameData = GameDataRepository(app)
 
     val barrows: List<Encounter> = Json.decodeFromString(app.assets.open("data/barrows.json").bufferedReader().use { it.readText() })
-    val meals: List<Meal> = mealsFrom(gameData.recipes)
+    val dishes: List<Recipe> = dishesFrom(gameData.recipes)
 
-    private val _state = MutableStateFlow(BarrowState(Setup(pack = meals.associateWith { MOST_OF_EACH_MEAL })))
+    private val _state = MutableStateFlow(BarrowState())
     val state: StateFlow<BarrowState> = _state.asStateFlow()
 
     /** How the next barrow looks. Null while it's being worked out. */
     val chance: StateFlow<Chance?> = _state
-        .map { if (it.trip == null || it.fought != null) null else Triple(barrows[it.trip.barrow], party(it.setup, it.trip), it.trip.inspiration) }
+        .map { if (it.trip == null || it.fought != null) null else Triple(barrows[it.trip.barrow], party(it.setup, it.trip), it.trip.rules) }
         .distinctUntilChanged()
         .transformLatest { query ->
             emit(null)
             if (query == null) return@transformLatest
             delay(PLAN_SETTLES_MS)
-            emit(gameData.oddsGuide.chance(winChance(query.first.stages.first(), query.second, inspirationTimes = query.third)))
+            emit(gameData.oddsGuide.chance(winChance(query.first.stages.first(), query.second, rules = query.third)))
         }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -90,32 +92,33 @@ class BarrowViewModel(app: Application) : AndroidViewModel(app) {
     fun inspirationName(id: String): String = inspirationName(gameData.inspirations, id, _state.value.setup.fighterBuild)
 
     private fun party(setup: Setup, trip: Trip): List<MemberInput> = company(setup).filter { it.id in trip.going }.map { member ->
-        memberInput(
-            member, gameData.growthCurves, setup.level, trip.mealOf(member.id)?.plate(setup.grade), enemyCategory = barrows[trip.barrow].enemyCategory
-        ).copy(
-            otherStance = member.id in trip.otherWay,
-            startHealth = trip.conditionOf(member.id).health,
-            startMana = trip.mana,
-            recoveryBuffMult = trip.healing
-        )
+        val plate = trip.meals[member.id]?.let { Plate(it.boosts, it.points, setup.grade) }
+        trip.ready(memberInput(member, gameData.growthCurves, setup.level, plate, enemyCategory = barrows[trip.barrow].enemyCategory))
     }
+
+    /** Whoever the cold is slowing in the barrow they're at. */
+    fun coldIds(trip: Trip): Set<String> = if (barrows[trip.barrow].stages.first().cold > 0) trip.going.toSet() - trip.warmed else emptySet()
 
     fun change(setup: Setup) { _state.value = _state.value.copy(setup = setup) }
 
-    private var lastMeals = emptyMap<String, Meal>()        // so trying again doesn't mean picking them all again
-    private var lastStances = emptySet<String>()
+    private var lastTrip: Trip? = null      // so trying again doesn't mean picking everything again
 
     fun setOut() {
         val setup = _state.value.setup
         val ids = company(setup).map { it.id }
-        val packed = Trip(ids.associateWith { Condition() }, otherWay = lastStances, poultices = setup.poultices, pack = setup.pack)
-        // Only what's in the pack this time.
-        _state.value = BarrowState(setup, lastMeals.filterKeys { it in ids }.entries.fold(packed) { trip, (id, meal) -> trip.give(id, meal) })
+        val last = lastTrip
+        _state.value = BarrowState(setup, Trip(
+            conditions = ids.associateWith { Condition() },
+            meals = last?.meals.orEmpty().filterKeys { it in ids },
+            warmed = last?.warmed.orEmpty().filter { it in ids }.toSet(),
+            stances = last?.stances.orEmpty().filterKeys { it in ids },
+            leaf = last?.leaf
+        ))
     }
 
     fun change(trip: Trip) {
         if (_state.value.isGoingIn) return
-        if (trip.barrow == 0) { lastMeals = trip.giving; lastStances = trip.otherWay }
+        if (!trip.hasLeft) lastTrip = trip
         _state.value = _state.value.copy(trip = trip)
     }
 
@@ -127,7 +130,7 @@ class BarrowViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val stage = barrows[trip.barrow].stages.first()
             val fought = withContext(Dispatchers.Default) {
-                val result = EncounterEngine.resolve(stage, party(now.setup, trip), inspirationTimes = trip.inspiration)
+                val result = EncounterEngine.resolve(stage, party(now.setup, trip), rules = trip.rules)
                 val watched = withLastLook(result.snapshots)
                 Fought(result, EncounterTicks(
                     bandId = "", ticksJson = Json.encodeToString(watched), totalTicks = watched.size, bossMaxResolve = stage.resolve.toFloat(),
@@ -152,6 +155,6 @@ class BarrowViewModel(app: Application) : AndroidViewModel(app) {
         _state.value = BarrowState(now.setup, trip.after(fought.result))
     }
 
-    /** Back to choosing what to bring. The setup is kept. */
+    /** Back to the first screen. The setup is kept, and so is what they had. */
     fun goHome() { _state.value = BarrowState(_state.value.setup) }
 }

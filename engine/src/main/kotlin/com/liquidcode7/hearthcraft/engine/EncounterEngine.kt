@@ -74,8 +74,8 @@ data class MemberInput(
     val unfedVitality: Float = vitality, // before food. Most of the Keeper's light comes from this
     val grade: Grade? = null,           // how good their meal was. Null = hungry
     val warmth: Float = 0f,             // how much of the cold they keep out. 0 = none, 1 = all
-    val bites: Boolean = false,         // treated with athelas, against the dead: steel does its full damage
     val otherStance: Boolean = false,   // fighting their other way
+    val makesOpenings: Boolean = false, // the Fighter's third way: they hit softer, and everyone else hits harder
     val startHealth: Float = 1f,        // share of full health they go in with. Less than 1 after an earlier fight on the same trip
     val startMana: Float = 1f,          // the same for the Keeper's mana
     val startWounds: Int = 0,           // wounds from earlier in the trip
@@ -240,6 +240,9 @@ object EncounterEngine {
         fun captainStands() = captain != null && isUp(captain)
         fun presence(): Float = if (captainStands()) 1f + presenceBonus(captain!!.input) else LOST_HEART_DAMAGE
         fun hurtMore(): Float = if (captainStands()) 1f else LOST_HEART_HURT
+
+        /** How much harder the others hit while the Fighter is on their feet making openings. */
+        fun openings(): Float = if (standing().any { it.input.makesOpenings }) OtherStance.OPENINGS_LIFT else 1f
 
         // Cold slows whatever someone does, whether that's fighting or healing. So does each wound.
         fun warmEnough(m: MS): Float = 1f - stage.cold / 100f * (1f - m.input.warmth)
@@ -569,11 +572,12 @@ object EncounterEngine {
             val dawnDpsMult = if (during(Inspiration.RED_DAWN)) DAWN_DAMAGE else 1f
             val presenceNow = presence()
             if (captain != null && !isUp(captain)) captainDownSec++
+            val lifted = openings()
             var nonKeeperDps = 0f
             for (m in standing()) {
                 if (m === keeper) continue
                 val lift = if (m === captain) 1f else presenceNow
-                val mult = fateOf(m) * dawnDpsMult * lift * vigor(m)
+                val mult = fateOf(m) * dawnDpsMult * lift * vigor(m) * if (m.input.makesOpenings) 1f else lifted
                 val raw = rawDps(m.input).toFloat() * mult * jMul
                 val physFrac = physicalFraction(m.input)
                 val steel = raw * physFrac * m.input.relicBonus * (1f - effArmor)
@@ -718,7 +722,7 @@ object EncounterEngine {
                     val lift = presence()
                     val isCritical = during(Inspiration.LIGHTNING) && rng.nextFloat() < CRIT_CHANCE
                     val strike = if (isCritical) CRIT_DAMAGE * rng.nextFloat(1f - CRIT_SPREAD, 1f + CRIT_SPREAD) else 1f
-                    val keeperDmg = rawDps(keeper.input) * healMult * fateOf(keeper) * dawnDpsMult * jMul * lift * strike * keeper.input.relicBonus
+                    val keeperDmg = rawDps(keeper.input) * healMult * fateOf(keeper) * dawnDpsMult * jMul * lift * strike * keeper.input.relicBonus * openings()
                     if (lift > 1f) presenceDamage += keeperDmg - keeperDmg / lift
                     if (isCritical) critical = keeperDmg
                     hurt(keeperDmg)
@@ -792,7 +796,7 @@ object EncounterEngine {
     }
 
     /** How much of this person's weapon damage counts against the dead. Armor is separate, and still takes its share. */
-    private fun steelBites(m: MemberInput, stage: Stage): Float = if (m.bites || m.relicBonus > 1f) 1f else 1f - stage.steelLostPct / 100f
+    private fun steelBites(m: MemberInput, stage: Stage): Float = if (m.relicBonus > 1f) 1f else 1f - stage.steelLostPct / 100f
     private fun presenceBonus(captain: MemberInput): Float = share(captain.might, PRESENCE_SCALE)
 
     // Damage per point of the stat each role hits with. Aims for these totals over a fight,
@@ -802,7 +806,7 @@ object EncounterEngine {
     private const val KEEPER_COEF  = 2.84f
     private const val CAPTAIN_COEF = 2.0f   // counted for both Might and Will, so his damage is half and half
 
-    internal fun rawDps(m: MemberInput): Float = usualDps(m) * m.hitsTimes * if (!m.otherStance) 1f else when (m.role) {
+    internal fun rawDps(m: MemberInput): Float = usualDps(m) * m.hitsTimes * (if (m.makesOpenings) OtherStance.OPENINGS_HITS else 1f) * if (!m.otherStance) 1f else when (m.role) {
         "warden" -> OtherStance.WARDEN_HITS
         "fighter" -> OtherStance.FIGHTER_HITS
         "keeper" -> OtherStance.KEEPER_HITS
