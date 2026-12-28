@@ -40,14 +40,18 @@ internal fun slotsFor(
 
 /** Not there until they have a point to spend. */
 private fun skillSlot(member: BandMemberWithState, home: Household, trees: SkillTrees, actions: SlotActions): Slot? {
+    val open = openTree(member, home, trees, actions.onSkill)?.takeIf { it.points > 0 } ?: return null
+    return Slot("Skills", if (open.unspent > 0) "${open.unspent} to choose" else "${open.chosen.size} of ${open.points}", isFilled = open.chosen.isNotEmpty(), tree = open)
+}
+
+/** Someone's tree, even before they have a point for it. The same one opens from Missions and from the Company page. */
+internal fun openTree(member: BandMemberWithState, home: Household, trees: SkillTrees, onSkill: (BandMemberWithState, String) -> Unit): OpenTree? {
     val tree = trees.of(member.role) ?: return null
-    val points = trees.pointsAt(member.level)
-    if (points == 0) return null
-    val chosen = home.skills[member.memberId].orEmpty()
-    return Slot(
-        "Skills", if (chosen.size < points) "${points - chosen.size} to choose" else "${chosen.size} of $points", isFilled = chosen.isNotEmpty(),
-        tree = OpenTree(tree, chosen, points, lastFromLevel = trees.lastFromLevel.takeUnless { trees.isLastOpenAt(member.level) }, isAtCampfire = home.trip != null) { actions.onSkill(member, it) }
-    )
+    return OpenTree(
+        tree, home.skills[member.memberId].orEmpty(), points = trees.pointsAt(member.level),
+        lastFromLevel = trees.lastFromLevel.takeUnless { trees.isLastOpenAt(member.level) }, isAtCampfire = home.trip != null,
+        nextPointAt = trees.nextPointAfter(member.level)
+    ) { onSkill(member, it) }
 }
 
 /** Goes in a new meal, so there has to be one. */

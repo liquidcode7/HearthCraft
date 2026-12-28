@@ -12,6 +12,9 @@ data class SkillTrees(val pointLevels: List<Int>, val trees: List<SkillTree>, va
 
     fun pointsAt(level: Int): Int = pointLevels.count { it <= level }
 
+    /** The level their next point comes at, or null once they have them all. */
+    fun nextPointAfter(level: Int): Int? = pointLevels.firstOrNull { it > level }
+
     /** The skill at the end of each color waits until they've come this far. */
     fun isLastOpenAt(level: Int): Boolean = level >= lastFromLevel
 }

@@ -96,7 +96,11 @@ private val Bark = Color(0xFF5B4A36)
 private val BarkLight = Color(0xFF75614A)
 
 /** Someone's skills, what they've chosen, and what to do when one is learned or given up. [lastFromLevel] is null once the last skills are open. */
-internal data class OpenTree(val tree: SkillTree, val chosen: Set<String>, val points: Int, val lastFromLevel: Int?, val isAtCampfire: Boolean, val onTap: (skillId: String) -> Unit)
+internal data class OpenTree(
+    val tree: SkillTree, val chosen: Set<String>, val points: Int, val lastFromLevel: Int?, val isAtCampfire: Boolean, val nextPointAt: Int? = null, val onTap: (skillId: String) -> Unit
+) {
+    val unspent: Int get() = (points - chosen.size).coerceAtLeast(0)
+}
 
 internal val SkillHue.shown: Color get() = when (this) {
     SkillHue.RED -> Danger
@@ -133,6 +137,8 @@ internal fun SkillTreeView(open: OpenTree) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Points", style = MaterialTheme.typography.titleSmall)
             PointDots(open)
+            Text(open.nextPointAt?.let { "Next at level $it" }.orEmpty(), style = MaterialTheme.typography.labelMedium, color = Sage, modifier = Modifier.weight(1f))
+            HelpButton("Skills", SKILLS_GUIDE)
         }
         FixedTextSize {
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -140,6 +146,22 @@ internal fun SkillTreeView(open: OpenTree) {
             }
         }
         AboutSkill(skill, open)
+    }
+}
+
+/** Everything they've learned, in words. */
+@Composable
+internal fun LearnedSkills(open: OpenTree) {
+    val learned = open.tree.skills.filter { it.id in open.chosen }
+    if (learned.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("What they've learned", style = MaterialTheme.typography.titleSmall)
+        learned.forEach { skill ->
+            Column {
+                Text(skill.name, style = MaterialTheme.typography.labelLarge, color = skillColor(open.tree, skill))
+                Text(skill.words, style = MaterialTheme.typography.bodySmall)
+            }
+        }
     }
 }
 

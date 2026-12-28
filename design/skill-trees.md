@@ -25,6 +25,7 @@
 - Swapping is free at home **[Wes]**. At a campfire it costs something **[Wes]**: whoever gives up a skill gets no rest at that fire **[Rec]**. Spending a new point there is free.
 - Everyone keeps their inspiration at today's chance. Only yellow makes it likelier **[Wes]**.
 - If two people weaken the enemy the same way, only the stronger one counts **[Rec]**.
+- Everyone's tree is on the Company page too, on a Skills tab, with what each skill does and a "?" that explains the rules **[Wes, 28 December 2026]**. It can be read there before the first point comes.
 - Nothing in the game says which skills are best for a fight.
 
 ## The last skills

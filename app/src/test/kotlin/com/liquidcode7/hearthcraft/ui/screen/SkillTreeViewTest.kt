@@ -28,6 +28,15 @@ class SkillTreeViewTest {
     }
 
     @Test
+    fun `it says how many points are left and when the next one comes`() {
+        fun left(points: Int, vararg chosen: Int) = OpenTree(fighter, chosen.map { red.skills[it].id }.toSet(), points, lastFromLevel = 12, isAtCampfire = false) {}.unspent
+        assertEquals(3, left(5, 0, 1))
+        assertEquals(0, left(1, 0))
+        assertEquals(0, left(0))
+        assertEquals(listOf(2, 4, 12, 18, null), listOf(1, 2, 8, 17, 18).map(trees::nextPointAfter))
+    }
+
+    @Test
     fun `nobody gets both sides of a color, however they tap`() {
         for (color in fighter.colors) for (a in color.skills) for (b in color.skills) for (c in color.skills) {
             val chosen = listOf(a, b, c).fold(emptySet<String>()) { had, tapped -> fighter.tapped(tapped.id, had, 5) }
