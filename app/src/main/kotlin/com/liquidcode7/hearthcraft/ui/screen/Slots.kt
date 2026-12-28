@@ -108,13 +108,13 @@ private fun nothing(isPicked: Boolean, onPick: () -> Unit) = SlotChoice("Nothing
 /** A small button for each slot, in line with the meal above. Tapping one opens its choices underneath. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun Slots(memberId: String, slots: List<Slot>) {
+internal fun Slots(memberId: String, slots: List<Slot>, onOpen: () -> Unit) {
     var openTitle by rememberSaveable(memberId) { mutableStateOf<String?>(null) }
     Column(modifier = Modifier.padding(start = UNDER_THE_PLATE)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             slots.forEach { slot ->
                 FilterChip(
-                    selected = slot.isFilled, onClick = { openTitle = if (openTitle == slot.title) null else slot.title },
+                    selected = slot.isFilled, onClick = { if (openTitle == slot.title) openTitle = null else { openTitle = slot.title; onOpen() } },
                     label = { Text("${slot.title}: ${slot.words.lowercase()}") }
                 )
             }

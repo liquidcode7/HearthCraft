@@ -11,10 +11,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.ui.theme.Sage
+import com.liquidcode7.hearthcraft.ui.viewmodel.MealFilter
 import com.liquidcode7.hearthcraft.ui.viewmodel.PantrySortMode
 import com.liquidcode7.hearthcraft.ui.viewmodel.PantryViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
@@ -25,11 +29,13 @@ fun PantryTab(viewModel: PantryViewModel) {
     val ingredients by viewModel.displayedIngredients.collectAsState()
     val plates by viewModel.preparedFood.collectAsState()
     val sortMode by viewModel.sortMode.collectAsState()
+    var filter by remember { mutableStateOf(MealFilter()) }
 
     ScrollingColumn {
         Text("Prepared Food", style = MaterialTheme.typography.titleSmall)
         if (plates.isEmpty()) Text("Nothing cooked yet.", style = MaterialTheme.typography.bodySmall, color = Sage)
-        plates.forEach { Tile { PlateLine(it) } }
+        MealFilters(plates, filter, onChange = { filter = it })
+        filter.of(plates).forEach { Tile { PlateLine(it) } }
 
         Text("Ingredients", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
         if (ingredients.isEmpty()) {

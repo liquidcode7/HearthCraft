@@ -36,6 +36,26 @@
 
 **Fixed after Wes found it:** Borin often couldn't be given an extra. Extras picked for someone with no meal, or who wasn't going, still counted as used. He's last in line, so his button disappeared. Now only extras that really go in a meal count, and when the others have the last one, the button stays and says so. Pipes and draughts do the same.
 
+**Made easier after Wes played it:**
+- A button on the bottom bar always opens that section's first page, from the top. It used to go back to wherever they'd left it. Meals already handed out are kept.
+- Choosing a meal, a skill or a pipe brings that person's name to the top of the screen.
+- Meals can be filtered by stat and by quality, when handing them out and in the Pantry.
+- The button that gives a meal is inside the meal that was tapped, so there's no scrolling back up to it.
+
+**Pipe-weed, measured in ordinary fights but not changed yet.** Everyone smoking the same leaf, 10,000 fights each. Points of win rate over no pipe:
+
+| Leaf | Neekerbreekers | Wolves | Wolf-Master |
+|---|---|---|---|
+| Longbottom Leaf | +9 | +6 | +1 |
+| Westmansweed | +6 | +5 | +2 |
+| Staddle Brown | 0 | +3 | +9 |
+| Southlinch | +2 | +3 | +2 |
+| Hornblower's Best | 0 | +2 | +1 |
+| Southern Star | 0 | +1 | +2 |
+| Sweet Galenas | 0 | 0 | 0 |
+
+Sweet Galenas only works at a campfire, but it's offered before every fight. Two ideas tried in a throwaway copy: Hornblower's Best with three lucky blows gives 0, +6 and +3. Southern Star as "the first time anyone falls, they hit and heal 10% harder for 30 seconds" gives 0, +1 and +3. Wes decides.
+
 **Changed in the tests:** the stance tests are gone with stances. The barrow's bar for Pristine went from 93% to 75%, until everyone has a tree. The Wolf-Master's gap to a lazy plan went from 15 to 13 points. The recorded fights were recorded again, because every blow is different.
 
 **Left out:** remembering the last skills used for each fight.

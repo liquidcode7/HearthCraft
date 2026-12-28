@@ -35,8 +35,8 @@ fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel()) {
     var kitchenTab by rememberSaveable { mutableIntStateOf(0) }
     var companyTab by rememberSaveable { mutableIntStateOf(0) }
     var isInHouse by rememberSaveable { mutableStateOf(false) }     // the house is a page behind Home
-    // Goes up when the open section is tapped again, which builds it afresh from the top.
-    var restarts by rememberSaveable { mutableIntStateOf(0) }
+    // One for each section. Goes up when its button is tapped, which builds it afresh from the top.
+    val restarts = Section.entries.map { rememberSaveable { mutableIntStateOf(0) } }
 
     fun showTab(section: Section, tab: Int) {
         when (section) {
@@ -72,15 +72,10 @@ fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel()) {
         containerColor = ground,
         bottomBar = {
             BottomBar(open = openSection, isWaiting = status::isWaiting, ground = ground, onTap = { tapped ->
-                if (tapped == openSection) {
-                    wanted = null
-                    showTab(tapped, 0)
-                    restarts++
-                } else {
-                    wanted = null
-                    isInHouse = false
-                    open(tapped)
-                }
+                wanted = null
+                showTab(tapped, 0)
+                restarts[tapped.ordinal].intValue++
+                if (tapped != openSection) open(tapped)
             })
         }
     ) { innerPadding ->
@@ -90,16 +85,16 @@ fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel()) {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Section.HOME.route) {
-                key(restarts) { if (isInHouse) HouseScreen(onBack = { isInHouse = false }) else HomeScreen(homeViewModel, onGoTo = { goTo(it) }) }
+                key(restarts[Section.HOME.ordinal].intValue) { if (isInHouse) HouseScreen(onBack = { isInHouse = false }) else HomeScreen(homeViewModel, onGoTo = { goTo(it) }) }
             }
-            composable(Section.MAP.route) { key(restarts) { GatheringScreen(mapTab, onTab = { mapTab = it }, isBedReady = status.garden.needsYou, gold = status.gold, wanted = wanted, onSetOut = { wanted = null }, onGoTo = { goTo(it) }) } }
+            composable(Section.MAP.route) { key(restarts[Section.MAP.ordinal].intValue) { GatheringScreen(mapTab, onTab = { mapTab = it }, isBedReady = status.garden.needsYou, gold = status.gold, wanted = wanted, onSetOut = { wanted = null }, onGoTo = { goTo(it) }) } }
             composable(Section.KITCHEN.route) {
-                key(restarts) { KitchenSection(kitchenTab, onTab = { kitchenTab = it }, isGuestServable = status.pony.needsYou, isPotDone = status.doneDishes.isNotEmpty(), gold = status.gold, onFind = { place, id -> goTo(place, id) }) }
+                key(restarts[Section.KITCHEN.ordinal].intValue) { KitchenSection(kitchenTab, onTab = { kitchenTab = it }, isGuestServable = status.pony.needsYou, isPotDone = status.doneDishes.isNotEmpty(), gold = status.gold, onFind = { place, id -> goTo(place, id) }) }
             }
             composable(Section.COMPANY.route) {
-                key(restarts) { CompanyScreen(companyTab, onTab = { companyTab = it }, canTreat = status.healing.needsYou) }
+                key(restarts[Section.COMPANY.ordinal].intValue) { CompanyScreen(companyTab, onTab = { companyTab = it }, canTreat = status.healing.needsYou) }
             }
-            composable(Section.MISSIONS.route) { key(restarts) { MissionsScreen(onDarkHour = { isDarkHour = it }, onCook = { goTo(Place.COOK) }) } }
+            composable(Section.MISSIONS.route) { key(restarts[Section.MISSIONS.ordinal].intValue) { MissionsScreen(onDarkHour = { isDarkHour = it }, onCook = { goTo(Place.COOK) }) } }
         }
     }
 }

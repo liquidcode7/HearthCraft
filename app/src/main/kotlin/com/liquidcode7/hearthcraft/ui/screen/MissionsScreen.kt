@@ -233,11 +233,12 @@ private fun MissionPanel(
     val readiness by bandViewModel.readiness.collectAsState()
     val hasNewStrength by bandViewModel.hasNewStrength.collectAsState()
 
+    val scroll = rememberScrollState()
     Column {
-        Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+        Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(scroll)) {
             OpenFight(fight, chance, hasNewStrength, bandViewModel.fightGuide, onReadAgain = bandViewModel.readAgain(fight))
             Column(modifier = Modifier.padding(horizontal = SCREEN_EDGE, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Provisions(members.filter { it.isAlive }, bandViewModel)
+                Provisions(members.filter { it.isAlive }, bandViewModel, scroll)
             }
         }
         val going = members.count { it.isFit }

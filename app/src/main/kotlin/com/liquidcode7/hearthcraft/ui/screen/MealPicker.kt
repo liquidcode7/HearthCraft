@@ -26,12 +26,13 @@ import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
+import com.liquidcode7.hearthcraft.ui.viewmodel.MealFilter
 import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.isSamePlateAs
 import java.util.Locale
 import kotlin.math.roundToInt
 
-/** Someone's stats and the meals left for them. Tapping a meal shows what it would do, and the button gives it to them. */
+/** Someone's stats and the meals left for them. Tapping a meal shows what it would do, and its button gives it to them. */
 @Composable
 internal fun MealPicker(
     member: BandMemberWithState,
@@ -41,28 +42,22 @@ internal fun MealPicker(
     onPick: (PreparedFoodDetail?) -> Unit   // null puts back what they have
 ) {
     var looking by remember(member.memberId, held) { mutableStateOf(held) }
+    var filter by remember(member.memberId) { mutableStateOf(MealFilter()) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // Above the meals, so the numbers are in view while they're tapped.
         val unfed = remember(member) { asFed(null) }
         MealEffect(member, now = unfed, fed = remember(member, looking) { asFed(looking?.plate) })
-        PickButton(firstName(member.name), looking, held, onPick)
-        meals.forEach { meal ->
+        if (held != null) OutlinedButton(onClick = { onPick(null) }, modifier = Modifier.fillMaxWidth()) { Text("Take back the ${held.name}") }
+        MealFilters(meals, filter, onChange = { filter = it })
+        filter.of(meals).forEach { meal ->
             val isPicked = looking?.isSamePlateAs(meal) == true
-            Tile(isMarked = isPicked, onClick = { looking = if (isPicked) null else meal }) { PlateLine(meal, mealWords(meal.plate, unfed, asFed(meal.plate))) }
+            Tile(isMarked = isPicked, onClick = { looking = if (isPicked) null else meal }) {
+                PlateLine(meal, mealWords(meal.plate, unfed, asFed(meal.plate)))
+                // Inside the meal itself, so there's no scrolling back up to find it.
+                if (isPicked && held?.isSamePlateAs(meal) != true) Button(onClick = { onPick(meal) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Give to ${firstName(member.name)}") }
+            }
         }
         if (meals.isEmpty()) Text("There's none left to give out. Make more in the Kitchen.", style = MaterialTheme.typography.bodyMedium)
-    }
-}
-
-/** Always there, so the meals underneath don't jump when one is tapped. */
-@Composable
-private fun PickButton(name: String, looking: PreparedFoodDetail?, held: PreparedFoodDetail?, onPick: (PreparedFoodDetail?) -> Unit) {
-    val isHeld = looking != null && held?.isSamePlateAs(looking) == true
-    val modifier = Modifier.fillMaxWidth()
-    when {
-        looking != null && !isHeld -> Button(onClick = { onPick(looking) }, modifier = modifier) { Text("Give $name the ${looking.name}") }
-        held != null               -> OutlinedButton(onClick = { onPick(null) }, modifier = modifier) { Text("Take back the ${held.name}") }
-        else                       -> Button(onClick = {}, enabled = false, modifier = modifier) { Text("Tap a meal to see what it does") }
     }
 }
 
