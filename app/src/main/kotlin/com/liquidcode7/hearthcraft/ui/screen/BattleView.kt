@@ -122,7 +122,7 @@ internal fun BattleView(
             snapshot, inspirationName, scene,
             sceneStartedAtMs = startedAtMs + (scene?.startsAt ?: 0) * durationMs / ticks.totalTicks,
             isBlowOnItsWay = damageTick != tick,
-            chargeLine = chargeLine.takeIf { isCharging(tick, stage?.chargeAtSec ?: 0) },
+            chargeLine = chargeLine.takeIf { stage != null && isCharging(tick, stage) },
             fateCall = fate?.let { fateCall(it, nameOf(it.memberId)) }
         )
 

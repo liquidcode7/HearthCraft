@@ -1,15 +1,18 @@
 package com.liquidcode7.hearthcraft.sim
 
 import com.liquidcode7.hearthcraft.data.model.Grade
+import com.liquidcode7.hearthcraft.data.model.SkillColor
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.Outcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.random.Random
 
 // Neighboring qualities can be a point apart near 100%. This many fights keeps luck
 // from putting them in the wrong order.
 private const val FIGHTS = 3000
+private const val COMPANIES = 20
 
 /** Better food and better draughts have to help, using the real fights and dishes. */
 class BalanceTest {
@@ -116,21 +119,43 @@ class BalanceTest {
         check("wolves", stewForAll, 0f..29f)    // about 28% is fine (Wes, 26 December 2026)
     }
 
+    /** A spread of ways to spend the points they have at [level]: two or three in one color, and the rest in another. */
+    private fun companies(level: Int): List<Map<String, Set<String>>> {
+        val points = realData.skills.pointsAt(level)
+        val random = Random(1)
+        return List(COMPANIES) { i ->
+            dishFor.keys.associateWith { role ->
+                val (most, next) = realData.skills.of(role)!!.colors.shuffled(random)
+                fun side(color: SkillColor) = listOf(color.first) + if (random.nextBoolean()) color.left else color.right
+                val inFirst = 2 + i % 2
+                (side(most).take(inFirst) + side(next).take(points - inFirst)).map { it.id }.toSet()
+            }
+        }
+    }
+
+    private fun skilledWinRate(fight: String, vararg dishes: String): Float {
+        val data = findFight(realData, "greycloaks_$fight")
+        val food = dishFor.keys.zip(dishes.toList()).associate { (role, dish) -> role to Meal(dish, Grade.FINE) }
+        return companies(data.recLevel).map { runMany(prepare(realData, FightSetup(data.id, data.recLevel, food, skills = it)), FIGHTS / COMPANIES, seed = 0).winPct }.average().toFloat()
+    }
+
     @Test
-    fun `the wolf-master wants a sturdy Warden, and leaves the others a choice`() {
-        // Wes, 25 December 2026: these are guides. A lazy plan can win up to about 50%.
+    fun `the wolf-master leaves room for more than one good meal plan, but not for a lazy one`() {
+        // For a company with its skills, which he's made for (Wes, 28 December 2026). These are guides. A lazy plan can win up to about 50%.
         val stew = "spiced_mutton_roast"
         val might = "boar_with_apples"
         val agility = "buttered_trout"
         val will = "mushroom_supper"
-        val captainOnWill = winRate("wolf_master", stew, agility, will, will)
-        val captainOnMight = winRate("wolf_master", stew, agility, will, might)
-        val keeperOnStew = winRate("wolf_master", stew, agility, stew, will)
-        for (rate in listOf(captainOnWill, captainOnMight, keeperOnStew)) assertTrue("a good mix won $rate", rate in 58f..89f)   // 88.7% is fine (Wes, 27 December 2026). One mix is at 59% since wounds make people weaker, in HearthCraft Full only
-        for (lazy in listOf(fightsHard, arrayOf(stew, stew, stew, will), stewForAll)) {
-            val rate = winRate("wolf_master", *lazy)
-            assertTrue("${lazy.toList()} won $rate", rate < 57f && rate < captainOnWill - 13f)   // 55.6% is fine until part 2 retunes this fight (Wes, 27 December 2026). The gap was 20 before wounds and 15 before real blows, both in HearthCraft Full only
+        val best = skilledWinRate("wolf_master", stew, agility, will, will)
+        val mixes = listOf(best, skilledWinRate("wolf_master", stew, agility, will, might), skilledWinRate("wolf_master", stew, agility, stew, will))
+        for (rate in mixes) assertTrue("good mixes won $mixes", rate in 58f..89f)
+        for (lazy in listOf(stewForAll, arrayOf(stew, stew, stew, will))) {
+            val rate = skilledWinRate("wolf_master", *lazy)
+            assertTrue("${lazy.toList()} won $rate against $best", rate < 57f && rate < best - 13f)
         }
+        // A Warden on Might gets by now, about 66%. He used to need stew.
+        val warden = skilledWinRate("wolf_master", *fightsHard)
+        assertTrue("a Warden without stew won $warden against $best", warden < best - 5f)
     }
 
     @Test

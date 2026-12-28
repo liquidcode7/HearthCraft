@@ -15,6 +15,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.random.Random
 import java.util.stream.IntStream
 
 private const val FIRST = "greycloaks_barrow_mouth"
@@ -174,7 +175,17 @@ class TripTest {
         assertEquals("at least the health they had", 0.5f, home.ready().conditions.getValue("mira").health, 0f)
     }
 
-    /** One whole trip. Everyone is picked by role. */
+    /** Five points each for the other three, different every trip: three in one color and two in another. The barrow is made for a company with skills. */
+    private fun othersSkills(seed: Long): Map<String, Set<String>> {
+        val random = Random(seed)
+        return listOf("warden", "keeper", "captain").associateWith { role ->
+            val (most, next) = trees.of(role)!!.colors.shuffled(random)
+            fun side(color: SkillColor) = listOf(color.first) + if (random.nextBoolean()) color.left else color.right
+            (side(most) + side(next).take(2)).map { it.id }.toSet()
+        }
+    }
+
+    /** One whole trip. Everyone is picked by role. [skills] are the Fighter's, and with none nobody has any. */
     private data class Plan(val meals: Map<String, String>, val skills: Set<String> = emptySet(), val comfort: Comfort? = null, val isWarm: Boolean = true, val swaps: List<Map<String, String>> = emptyList())
 
     private val best = Plan(
@@ -189,7 +200,7 @@ class TripTest {
         val leaf = rules.leaves.find { it.comfort != null && it.comfort == plan.comfort }
         var home = Household(
             pipes = if (leaf == null) emptyMap() else company.filter { leaf.comfort!!.suits(it.role.lowercase(), hasFireNext = true) }.associate { it.id to leaf.id },
-            skills = mapOf(idOf("fighter") to plan.skills), draughts = PLENTY, drinking = if (plan.isWarm) company.map { it.id }.toSet() else emptySet()
+            skills = if (plan.skills.isEmpty()) emptyMap() else (othersSkills(seed) + ("fighter" to plan.skills)).mapKeys { idOf(it.key) }, draughts = PLENTY, drinking = if (plan.isWarm) company.map { it.id }.toSet() else emptySet()
         )
         for ((number, fight) in barrow.withIndex()) {
             val meals = if (number == 0) plan.meals else plan.swaps.getOrNull(number - 1).orEmpty()
@@ -215,7 +226,8 @@ class TripTest {
         val plans = mapOf("best" to cleared(best), "bleeding" to cleared(bleeding), "no skills" to cleared(best.copy(skills = emptySet())), "cold" to cleared(best.copy(isWarm = false)), "melee" to cleared(best.copy(meals = best.meals + ("fighter" to "mig")), "melee"))
         println("Cleared, Fine Superb Pristine: $plans")
         val (fine, superb, pristine) = plans.getValue("best")
-        assertTrue("$plans", pristine in 75f..95f && superb >= fine + 15 && pristine >= superb + 15)
+        // Pristine is meant to be close to certain (Wes, 28 December 2026), so there isn't much room above Superb.
+        assertTrue("$plans", pristine in 90f..99.5f && superb >= fine + 15 && pristine >= superb + 5)
         assertTrue("$plans", plans.getValue("cold").all { it <= 5 })
         assertTrue("$plans", plans.getValue("bleeding")[1] <= superb - 8)
     }

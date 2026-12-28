@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Casino
@@ -31,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,7 +44,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -54,7 +68,6 @@ import com.liquidcode7.hearthcraft.data.model.SkillHue
 import com.liquidcode7.hearthcraft.data.model.SkillTree
 import com.liquidcode7.hearthcraft.ui.theme.Danger
 import com.liquidcode7.hearthcraft.ui.theme.Door
-import com.liquidcode7.hearthcraft.ui.theme.DoorLine
 import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
 import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.ui.theme.Milk
@@ -62,10 +75,23 @@ import com.liquidcode7.hearthcraft.ui.theme.Possible
 import com.liquidcode7.hearthcraft.ui.theme.Risky
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 
-private val ROWS = listOf(30.dp, 132.dp, 240.dp)    // how far down the middle of each circle is
-private val TREE_HEIGHT = 304.dp                    // room for two lines of name under the last ones
-private val CIRCLE = 44.dp
-private val LAST_CIRCLE = 52.dp                     // the strongest skill on a side is the biggest
+// It grows from the bottom up: the first skill low on the trunk, and the strongest in the crown.
+private val TREE_HEIGHT = 372.dp
+private val ROWS = listOf(306.dp, 176.dp, 40.dp)    // how far down the middle of each circle is
+private val CIRCLE = 46.dp
+private val LAST_CIRCLE = 56.dp
+private val TRUNK = 13.dp                           // as wide as it is at the ground. Branches get thinner
+private val BRANCH = 8.dp
+private val TWIG = 5.dp
+private const val GROW_MS = 450                     // how long a skill takes to fill, and its branch to light up
+private const val LEAF_TINT = 0.12f                 // faint, because the circles and words sit on top
+private const val LEAF_TINT_LEARNED = 0.12f         // and this much more once a side is learned to the end
+private val LEAVES = listOf(
+    Triple(0.26f, 0f, 0.26f), Triple(0.5f, -0.02f, 0.28f), Triple(0.74f, 0f, 0.26f),
+    Triple(0.23f, 0.38f, 0.23f), Triple(0.5f, 0.42f, 0.28f), Triple(0.77f, 0.38f, 0.23f)
+)                                                   // clumps: across, down from the top skills, and how big, in widths of the tree. None reach past its edge, or they'd cover the next tree's words
+private val Bark = Color(0xFF5B4A36)
+private val BarkLight = Color(0xFF75614A)
 
 /** Someone's skills, what they've chosen, and what to do when one is learned or given up. */
 internal data class OpenTree(val tree: SkillTree, val chosen: Set<String>, val points: Int, val isAtCampfire: Boolean, val onTap: (skillId: String) -> Unit)
@@ -121,29 +147,63 @@ internal fun PointDots(open: OpenTree) {
     }
 }
 
-/** One color: a first skill, and a line down each side to the two after it. */
+/** One color, drawn as a tree. Its branches light up in that color as far as they've learned. */
 @Composable
 private fun ColorTree(color: SkillColor, chosen: Set<String>, lookingAt: String, onLook: (skillId: String) -> Unit, modifier: Modifier) {
     val shown = color.color.shown
+    val trunk = grown(color.first, chosen)
+    val branches = listOf(color.left, color.right).map { side -> side.map { grown(it, chosen) } }
+    val leaves = shown.copy(alpha = LEAF_TINT + LEAF_TINT_LEARNED * branches.maxOf { it.last().value }).compositeOver(DoorRaised)
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(color.name, style = MaterialTheme.typography.labelMedium, color = shown, textAlign = TextAlign.Center)
         BoxWithConstraints(Modifier.fillMaxWidth().height(TREE_HEIGHT).drawBehind {
-            fun line(from: Offset, to: Offset, isTaken: Boolean) = drawLine(if (isTaken) shown else DoorLine, from, to, strokeWidth = (if (isTaken) 3.dp else 2.dp).toPx())
-            listOf(color.left to size.width / 4, color.right to size.width * 3 / 4).forEach { (side, x) ->
-                line(Offset(size.width / 2, ROWS[0].toPx()), Offset(x, ROWS[1].toPx()), side[0].id in chosen)
-                line(Offset(x, ROWS[1].toPx()), Offset(x, ROWS[2].toPx()), side[1].id in chosen)
+            val middle = size.width / 2
+            val (low, fork, crown) = ROWS.map { it.toPx() }
+            val ground = size.height
+            // One shape, so the leaves don't show through each other.
+            val treetop = LEAVES.fold(Path()) { top, (x, y, reach) ->
+                val clump = Path().apply { addOval(Rect(Offset(x * size.width, crown + y * size.width), reach * size.width)) }
+                Path.combine(PathOperation.Union, top, clump)
+            }
+            drawPath(treetop, leaves)
+            // Roots, then the trunk up to the first skill.
+            for (side in listOf(-1f, 1f)) wood(Path().apply { moveTo(middle, ground - 26.dp.toPx()); quadraticTo(middle + side * 3.dp.toPx(), ground - 6.dp.toPx(), middle + side * 20.dp.toPx(), ground - 2.dp.toPx()) }, BRANCH, shown, trunk.value)
+            wood(Path().apply { moveTo(middle, ground - 6.dp.toPx()); lineTo(middle, low) }, TRUNK, shown, trunk.value)
+            branches.forEachIndexed { i, skills ->
+                val x = size.width * (if (i == 0) 0.25f else 0.75f)
+                val out = if (i == 0) -1f else 1f
+                wood(Path().apply { moveTo(middle, low); cubicTo(middle, low - (low - fork) * 0.55f, x, fork + (low - fork) * 0.5f, x, fork) }, BRANCH, shown, skills[0].value)
+                val bend = out * 9.dp.toPx()
+                wood(Path().apply { moveTo(x, fork); cubicTo(x + bend, fork - (fork - crown) * 0.35f, x - bend, crown + (fork - crown) * 0.35f, x, crown) }, TWIG, shown, skills[1].value)
             }
         }) {
             val icons = iconsOf(color.color)
             val half = maxWidth / 2
-            Circle(color.first, icons[0], shown, chosen, lookingAt, onLook, width = maxWidth, left = 0.dp, middle = ROWS[0], size = CIRCLE)
+            Circle(color.first, icons[0], shown, trunk.value, lookingAt, onLook, behind = DoorRaised, width = maxWidth, left = 0.dp, middle = ROWS[0], size = CIRCLE)
             listOf(color.left, color.right).forEachIndexed { side, skills ->
                 skills.forEachIndexed { row, skill ->
-                    Circle(skill, icons[side + 1], shown, chosen, lookingAt, onLook, width = half, left = half * side, middle = ROWS[row + 1], size = if (row == 1) LAST_CIRCLE else CIRCLE)
+                    Circle(skill, icons[side + 1], shown, branches[side][row].value, lookingAt, onLook, behind = if (row == 1) leaves else DoorRaised, width = half, left = half * side, middle = ROWS[row + 1], size = if (row == 1) LAST_CIRCLE else CIRCLE)
                 }
             }
         }
+        Text(color.name, style = MaterialTheme.typography.labelMedium, color = shown, textAlign = TextAlign.Center)
     }
+}
+
+/** How far a skill has filled in: 1 once it's learned. */
+@Composable
+private fun grown(skill: Skill, chosen: Set<String>): State<Float> =
+    animateFloatAsState(if (skill.id in chosen) 1f else 0f, tween(GROW_MS), label = skill.id)
+
+/** A piece of the tree, with the color climbing it as far as [lit]. */
+private fun DrawScope.wood(path: Path, width: Dp, color: Color, lit: Float) {
+    fun stroke(share: Float) = Stroke(width.toPx() * share, cap = StrokeCap.Round)
+    drawPath(path, Bark, style = stroke(1f))
+    drawPath(path, BarkLight, style = stroke(0.35f))
+    if (lit <= 0f) return
+    val measure = PathMeasure().apply { setPath(path, false) }
+    val climbed = Path().also { measure.getSegment(0f, measure.length * lit, it, true) }
+    drawPath(climbed, color.copy(alpha = 0.25f), style = stroke(2.2f))
+    drawPath(climbed, color, style = stroke(0.6f))
 }
 
 /** Each side means the same for everyone, so it has the same picture for everyone. */
@@ -153,22 +213,30 @@ private fun iconsOf(color: SkillHue): List<ImageVector> = when (color) {
     SkillHue.YELLOW -> listOf(Icons.Default.Groups, Icons.Default.WbSunny, Icons.Default.SouthEast)
 }
 
+/** A skill. Learning it fills the circle from the middle and gives it a glow. */
 @Composable
 private fun Circle(
-    skill: Skill, icon: ImageVector, color: Color, chosen: Set<String>, lookingAt: String, onLook: (skillId: String) -> Unit,
-    width: Dp, left: Dp, middle: Dp, size: Dp
+    skill: Skill, icon: ImageVector, color: Color, filled: Float, lookingAt: String, onLook: (skillId: String) -> Unit,
+    behind: Color, width: Dp, left: Dp, middle: Dp, size: Dp
 ) {
-    val isTaken = skill.id in chosen
     val isOpen = skill.id == lookingAt
+    val isTaken = filled > 0.5f
+    val bright = lerp(color, Color.White, 0.25f)
     Column(Modifier.offset(x = left, y = middle - size / 2).width(width), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(size).clip(CircleShape).background(if (isTaken) color else Door)
-                .border(if (isOpen) 3.dp else 1.dp, if (isOpen) Milk else if (isTaken) color else DoorLine, CircleShape)
-                .clickable { onLook(skill.id) }.semantics { selected = isTaken; contentDescription = skill.name }
-        ) { Icon(icon, contentDescription = null, tint = if (isTaken) Door else Sage, modifier = Modifier.size(size / 2)) }
-        Text(skill.name, style = MaterialTheme.typography.labelSmall, color = if (isTaken || isOpen) Milk else Sage, textAlign = TextAlign.Center, maxLines = 2,
-            modifier = Modifier.padding(top = 3.dp).background(DoorRaised))    // so the lines don't run through the words
+            modifier = Modifier.size(size).drawBehind {
+                val radius = this.size.minDimension / 2
+                if (filled > 0f) drawCircle(Brush.radialGradient(0.6f to color.copy(alpha = 0.55f * filled), 1f to Color.Transparent, radius = radius * 1.5f), radius * 1.5f)
+                drawCircle(Door)
+                if (filled > 0f) drawCircle(Brush.radialGradient(0f to bright, 1f to color, radius = radius), radius * filled)
+                drawCircle(if (isOpen) Milk else lerp(color.copy(alpha = 0.5f), bright, filled), radius - 1.dp.toPx(), style = Stroke((if (isOpen) 3.dp else 2.dp).toPx()))
+            }.clip(CircleShape).clickable { onLook(skill.id) }.semantics { selected = isTaken; contentDescription = skill.name }
+        ) { Icon(icon, contentDescription = null, tint = if (isTaken) Door else color.copy(alpha = 0.8f), modifier = Modifier.size(size / 2)) }
+        Text(
+            skill.name, style = MaterialTheme.typography.labelSmall, color = if (isTaken || isOpen) Milk else Sage, textAlign = TextAlign.Center, maxLines = 2,
+            modifier = Modifier.padding(top = 4.dp).background(behind, RoundedCornerShape(4.dp)).padding(horizontal = 2.dp)    // so the wood doesn't run through the words
+        )
     }
 }
 

@@ -43,7 +43,8 @@ data class EnemyChanges(
     val durationSec: Int? = null,
     val cold: Int? = null,
     val charge: Float? = null,
-    val chargeAtSec: Int? = null
+    val chargeAtSec: Int? = null,
+    val chargeEverySec: Int? = null
 )
 
 /** Everything needed to run a fight. People are named by role: "warden", "captain" and so on. */
@@ -158,7 +159,8 @@ private fun changed(stage: Stage, changes: EnemyChanges): Stage {
         durationSec = changes.durationSec ?: stage.durationSec,
         cold = changes.cold ?: stage.cold,
         charge = changes.charge ?: stage.charge,
-        chargeAtSec = changes.chargeAtSec ?: stage.chargeAtSec
+        chargeAtSec = changes.chargeAtSec ?: stage.chargeAtSec,
+        chargeEverySec = changes.chargeEverySec ?: stage.chargeEverySec
     )
     check(result.resolve > 0 || result.objective == FightType.HOLD) { "The enemy's health has to be above 0." }
     check(result.drain.isFinite() && result.drain >= 0f) { "The drain can't be below 0." }
@@ -169,6 +171,7 @@ private fun changed(stage: Stage, changes: EnemyChanges): Stage {
     check(result.breaksAtPct in 0f..99f) { "The health it gives up at has to be 0 to 99." }
     check(result.charge.isFinite() && result.charge >= 0f) { "The charge can't be below 0." }
     check(result.charge == 0f || result.chargeAtSec in 1..result.durationSec) { "The charge has to come during the fight." }
+    check(result.chargeEverySec >= 0) { "The time between charges can't be below 0." }
     check(result.cold in 0..100) { "The cold has to be 0 to 100." }
     check(result.durationSec in 1..MAX_SECONDS) { "The length has to be 1 to $MAX_SECONDS seconds." }
     return result

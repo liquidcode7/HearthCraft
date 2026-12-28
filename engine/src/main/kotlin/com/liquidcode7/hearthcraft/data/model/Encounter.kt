@@ -36,7 +36,8 @@ data class Stage(
     val steelLostPct: Float = 0f,      // the dead: how much of a plain weapon's damage does nothing. Light and relics get through
     val growthPctPerMin: Float = 0f,   // how much harder it hits with each minute of the fight, as a share of where it started
     val charge: Float = 0f,            // one hit on everyone at the same moment. 0 = it never charges
-    val chargeAtSec: Int = 0,          // when that is
+    val chargeAtSec: Int = 0,          // when the first one comes
+    val chargeEverySec: Int = 0,       // and how long until each one after it. 0 = there's only one
     val breaksAtPct: Float = 0f,       // Fend off only: it gives up at this share of its health
     val dread: Int = 0,
     val shadow: Int = 0,
@@ -48,7 +49,13 @@ data class Stage(
     val siphonRefill: Float = 0f,      // resolve added back to boss per siphon tick (independent of damage)
     val siphonIntervalSec: Int = 0,    // 0 = siphon disabled
     val stageFlavor: String = ""
-)
+) {
+    /** Whether it charges at this second of the fight. */
+    fun chargesAt(second: Int): Boolean {
+        val since = second - chargeAtSec
+        return charge > 0f && (since == 0 || (chargeEverySec > 0 && since > 0 && since % chargeEverySec == 0))
+    }
+}
 
 @Serializable
 data class Encounter(

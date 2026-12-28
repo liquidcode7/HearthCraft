@@ -55,4 +55,13 @@ class ChargeTest {
         assertEquals(0, result.wardGuardsUsed)
         assertTrue(result.snapshots[CHARGE_AT - 1].memberHp.getValue("keeper") < result.memberMaxHp.getValue("keeper"))
     }
+
+    @Test
+    fun `it can come back, just as hard`() {
+        val again = EncounterEngine.resolve(stage(60f).copy(chargeEverySec = 20), listOf(person("warden", 60f), person("captain", 60f)), 1L)
+        val warden = again.snapshots.map { it.memberHp.getValue("warden") }
+        val hits = warden.zipWithNext().withIndex().filter { (_, hp) -> hp.second < hp.first }.map { (i, hp) -> i + 2 to hp.first - hp.second }
+        assertEquals(listOf(CHARGE_AT, CHARGE_AT + 20, CHARGE_AT + 40), hits.map { it.first }.take(3))
+        assertTrue("$hits", hits.all { it.second in 45f..75f })
+    }
 }

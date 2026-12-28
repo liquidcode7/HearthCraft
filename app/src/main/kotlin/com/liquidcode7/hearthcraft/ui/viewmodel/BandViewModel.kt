@@ -452,7 +452,7 @@ class BandViewModel @Inject constructor(
             val newStrength = (saved?.newStrength ?: 0) > 0
             val result = EncounterEngine.resolve(stage, members, newStrength = newStrength, grievousWoundSpecs = enc.grievousWoundSpecs)
 
-            val watched = withChargeSeen(withLastLook(result.snapshots), stage.chargeAtSec)
+            val watched = withChargeSeen(withLastLook(result.snapshots), stage)
             val actualDelayMs = testMode.timer(watchingMs(watched.size))
 
             // Store combat report so EncounterWorker can apply results and UI can show them.

@@ -271,6 +271,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 | Wolf-Master: stew for the Warden, damage from the Fighter, Will for the Keeper and Captain | about 80% | about 34% | 4 minutes |
 | Barrow-wight: damage, everyone with Fine Warmth | about 63% | not measured again | 4 to 5 minutes |
 
+- **In HearthCraft Full he charges every minute, for less (Wes, 28 December 2026).** The numbers are in `skill-trees.md`. What follows is the game on main.
 - **The Wolf-Master's charge (Wes, 25 December 2026).** Nine seconds in, as the player watches it, the pack hits everyone at the same moment. If it would knock the Keeper down, the Warden takes that hit too, the same way he covers him from any other. After that the pack gets 28% stronger every minute.
   - The fight screen says "The pack charges" when it lands. The "?" on a mission explains charges and the other fight rules in a line or two each, and never says what to bring.
   - The Warden needs stew here, which Wes is fine with. Without it they win about 1 time in 4.

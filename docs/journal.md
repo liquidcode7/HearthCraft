@@ -12,10 +12,27 @@
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays part 1 of `design/cooking-level-and-barrow-downs.md`, then part 2 is stances, which also retunes the Wolf-Master. The design of the Houses of Healing comes after (27 December). How the company prepares was settled on 28 December in `design/barrow-draughts.md`, for trying in Barrow-downs Test only. Don't start step 4 until they say it's fun.
-**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 38 say what's different here. Stances are gone, and all four have a skill tree. The database here is at version 49.
+**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 40 say what's different here. Stances are gone, and all four have a skill tree. The database here is at version 49.
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 40 — 28 December 2026
+**The Wolf-Master charges every minute, a harder barrow, and skill trees that look like trees**
+
+**Built, on the branch `full-game` only.**
+- A charge can come back (`chargeEverySec`). The fight says so each time, and the report says how many there were and who they brought down.
+- New numbers for the Wolf-Master and all three barrow fights, in `design/skill-trees.md`.
+- The skill tree grows up from its roots. A learned skill fills with a brighter color, and its branch lights up.
+- Turning to someone else on the person page starts at their meal. Wes asked for that.
+
+**Decided (Wes):** fix both fights. Points don't have to go in one color.
+
+**Known:** well-chosen skills make the barrow much easier than random ones: 98% against 75% with Superb food.
+
+**Tests changed.** The barrow's trip test gives everyone skills, and lets Pristine go up to 99.5% instead of 95%. The Wolf-Master's balance test now uses companies with skills, because he's made for them. Mutton for three and mushrooms for Aldric still has to do clearly worse. It no longer says Borin must have mutton, because that isn't true now.
 
 ---
 

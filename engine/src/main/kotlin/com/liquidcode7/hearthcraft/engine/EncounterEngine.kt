@@ -860,7 +860,7 @@ object EncounterEngine {
             }
 
             // ── Charge ────────────────────────────────────────────────────────
-            if (stage.charge > 0f && t == stage.chargeAtSec) {
+            if (stage.chargesAt(t)) {
                 val chargeRoll = stage.charge * hurtMore() * rng.nextFloat(1f - CHARGE_SPREAD, 1f + CHARGE_SPREAD)
                 standing().forEach { strike(it, chargeRoll) }
             }

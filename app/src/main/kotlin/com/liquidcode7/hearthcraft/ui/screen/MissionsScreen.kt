@@ -128,7 +128,7 @@ fun MissionsScreen(
             val fought = encounters.find { it.encounterId == report.encounterId }
             val chargeLine = remember(report, fought, ticks?.ticksJson, members) {
                 if (report.outcome != "DEFEAT" || fought == null || fought.stage.charge <= 0f) null
-                else chargeReport(recordingOf(ticks), fought.stage.chargeAtSec, members, fought.overrunLine)
+                else chargeReport(recordingOf(ticks), fought.stage, members, fought.overrunLine)
             }
             val recording = remember(ticks?.ticksJson) { recordingOf(ticks) }
             val isAtCampfire = trip != null

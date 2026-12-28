@@ -62,7 +62,7 @@ internal fun PersonPage(
     onClose: () -> Unit,
     condition: @Composable () -> Unit
 ) {
-    var wanted by rememberSaveable { mutableStateOf(MEAL) }     // kept when turning to someone else
+    var wanted by rememberSaveable(member.memberId) { mutableStateOf(MEAL) }    // everyone starts at their meal
     val titles = listOf(MEAL) + slots.map { it.title }
     val tab = if (wanted in titles) wanted else MEAL
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = DoorRaised) {

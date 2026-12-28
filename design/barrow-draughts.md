@@ -133,7 +133,7 @@ The fog on the Downs has been spreading as far as the Road, and people who walk 
 
 ## What the tests showed
 
-All three barrows, level 8, without a relic or a pipe. 1,000 trips each, in the test app's own code. These are from when the lightning was in and the wight had 85,000 health. Without the lightning the first row was 38%, 79% and 95%, and the second 56%, 88% and 98%. With skill trees in place of stances, see `skill-trees.md`.
+All three barrows, level 8, without a relic or a pipe. 1,000 trips each, in the test app's own code. These are from when the lightning was in and the wight had 85,000 health. Without the lightning the first row was 38%, 79% and 95%, and the second 56%, 88% and 98%. With skill trees in place of stances the enemies have new numbers too. See `skill-trees.md`.
 
 | | Fine | Superb | Pristine |
 |---|---|---|---|

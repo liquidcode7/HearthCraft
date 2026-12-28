@@ -127,7 +127,25 @@ The whole barrow at level 8, best skills found, with Fine, Superb and Pristine f
 | The Fighter's five points | 24% | 47% | 84% |
 | The same, changing meals at the campfires | 30% | 69% | 95% |
 
+## The fights, made for skills
+
+**[Wes, 28 December 2026]** With all four trees the fights were too easy, and the Wolf-Master's charge was one hit that decided everything. Wes said to fix both. These are for people who chose their skills at random, not the best ones.
+
+- **The Wolf-Master** charges every minute as it's watched, for 120 each time instead of once for 282. In between, the pack snaps for 7 about every 15 seconds of the fight. It grows 20% a minute, and he has 70,000 health. Two suited meals and mushrooms for the others win 68 to 82% with Fine food, and mutton for everyone 31%.
+- He's made for a company with skills. Without any they win only about 1 time in 5.
+- Borin doesn't need mutton there any more. With boar they win about 66%, against 77%.
+- **The barrow**, warm with Pristine draughts, the same meals all the way:
+
+| | Fine | Superb | Pristine | Superb, mutton for everyone |
+|---|---|---|---|---|
+| Before | 87% | 98% | nearly always | 41% |
+| Now | 41 to 44% | about 75% | 94% | about 20% |
+
+The first wight hits 30% harder and has 55,000 health, the fog hits 20% harder, and the last wight has 90,000 health. How well the skills fit matters: with Superb food the worst of 24 companies won 40% and the best 98%.
+
+With the Fighter's best skills and everyone else's at random it's 61, 88 and 98%, and changing meals at the campfires makes that 77, 97 and nearly 100%. A company with well-chosen skills, mostly protective ones, wins 81, 98 and nearly 100% without changing meals. Without skills it's 1, 7 and 15%, and without warmth almost never.
+
 ## Not settled
 
-- **The fights are too easy now that all four have skills.** With random skills and Fine food, the Wolf-Master is won 98% of the time and the barrow 88%. Both need new numbers.
+
 - Remembering the last skills used for each fight. It was an idea on Wes's page, and it isn't built.
