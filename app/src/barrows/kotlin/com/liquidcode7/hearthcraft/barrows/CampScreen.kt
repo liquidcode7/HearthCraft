@@ -218,7 +218,7 @@ private fun FightStep(trip: Trip, members: List<BandMemberWithState>, onChange: 
             }
             if (!isOut) Row(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 stancesOf(role).forEach { stance ->
-                    Option(nameOf(role, stance), isPicked = stance == trip.stanceOf(id), Modifier.weight(1f)) { onChange(trip.fight(id, stance)) }
+                    Option(stanceName(role, stance), isPicked = stance == trip.stanceOf(id), Modifier.weight(1f)) { onChange(trip.fight(id, stance)) }
                 }
             }
         }
@@ -254,7 +254,7 @@ private fun percent(share: Float): String = "${(share * 100).roundToInt()}%"
 // Working names and words. Wes names the stances.
 private fun stancesOf(role: String): List<Stance> = if (role == "fighter") Stance.entries else listOf(Stance.USUAL, Stance.OTHER)
 
-private fun nameOf(role: String, stance: Stance): String = when {
+internal fun stanceName(role: String, stance: Stance): String = when {
     stance == Stance.USUAL -> "Usual"
     stance == Stance.OPENINGS -> "Openings"
     role == "captain" -> "Guarded"

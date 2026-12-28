@@ -109,7 +109,9 @@ data class EncounterResult(
     val manaLeft: Float = 0f,       // share of full mana the Keeper ended with
     val damageLostToCold: Float = 0f,
     val healingLostToCold: Float = 0f,
-    val damageLostToSteel: Float = 0f   // what plain weapons would have done to the living
+    val damageLostToSteel: Float = 0f,  // what plain weapons would have done to the living
+    val damageFromStance: Map<String, Float> = emptyMap(), // how much more each of them hit for than in their usual stance. Less than 0 when it cost them
+    val damageFromOpenings: Float = 0f  // how much the others did because of the Fighter's openings
 )
 
 /**
@@ -162,6 +164,7 @@ object EncounterEngine {
             var wounds: Int = input.startWounds,
             var grievous: Boolean = false,
             var damage: Float = 0f,         // done so far
+            var fromStance: Float = 0f,     // how much of it their stance added, or took away
             var healing: Float = 0f,
             var luckyFor: Int = 0,          // seconds that another strike of Fate is likelier
             var inARow: Int = 0,
@@ -259,6 +262,8 @@ object EncounterEngine {
         var damageLostToCold = 0f
         var healingLostToCold = 0f
         var damageLostToSteel = 0f
+        var damageFromOpenings = 0f
+        fun countStance(m: MS, done: Float) { m.fromStance += done - done / stanceHits(m.input) }
         fun lostToCold(m: MS, done: Float): Float = done / warmEnough(m) - done
 
         fun hope(): Float = 1f + LeafEffect.HOPE_EACH * standing().count { it.input.leaf == Leaf.HOPE }
@@ -529,6 +534,7 @@ object EncounterEngine {
             fateHits = fateHits,
             fateBestRun = fateBestRun,
             damageLostToCold = damageLostToCold, healingLostToCold = healingLostToCold, damageLostToSteel = damageLostToSteel,
+            damageFromStance = party.associate { it.input.id to it.fromStance }, damageFromOpenings = damageFromOpenings,
             healthLeft = party.associate { it.input.id to if (it.grievous) 0f else max(0f, it.hp / it.maxHp) },
             manaLeft = if (lightAtStart > 0f) max(0f, light / lightAtStart) else 0f
         )
@@ -608,6 +614,8 @@ object EncounterEngine {
                 damageLostToSteel += steel * (1f - steelBites(m.input, stage))
                 damageLostToCold += lostToCold(m, dmg)
                 nonKeeperDps += dmg
+                countStance(m, dmg)
+                if (!m.input.makesOpenings) damageFromOpenings += dmg - dmg / lifted
                 if (lift > 1f) presenceDamage += dmg - dmg / lift
                 m.damage += dmg
                 countFate(m, damage = dmg)
@@ -747,6 +755,8 @@ object EncounterEngine {
                     if (isCritical) critical = keeperDmg
                     hurt(keeperDmg)
                     keeper.damage += keeperDmg
+                    countStance(keeper, keeperDmg)
+                    damageFromOpenings += keeperDmg - keeperDmg / openings()
                     countFate(keeper, damage = keeperDmg)
                     damageLostToCold += lostToCold(keeper, keeperDmg)
                     keeperDpsTicksCount++
@@ -829,10 +839,15 @@ object EncounterEngine {
     private const val KEEPER_COEF  = 2.84f
     private const val CAPTAIN_COEF = 2.0f   // counted for both Might and Will, so his damage is half and half
 
-    internal fun rawDps(m: MemberInput): Float = usualDps(m) * (if (m.makesOpenings) steadied(m, OtherStance.OPENINGS_HITS, LeafEffect.OPENINGS_HITS) else 1f) * if (!m.otherStance) 1f else when (m.role) {
-        "warden" -> OtherStance.WARDEN_HITS
-        "fighter" -> OtherStance.FIGHTER_HITS
-        "keeper" -> OtherStance.KEEPER_HITS
+    internal fun rawDps(m: MemberInput): Float = usualDps(m) * stanceHits(m)
+
+    /** How many times as hard their stance makes them hit. */
+    private fun stanceHits(m: MemberInput): Float = when {
+        m.makesOpenings -> steadied(m, OtherStance.OPENINGS_HITS, LeafEffect.OPENINGS_HITS)
+        !m.otherStance -> 1f
+        m.role == "warden" -> OtherStance.WARDEN_HITS
+        m.role == "fighter" -> OtherStance.FIGHTER_HITS
+        m.role == "keeper" -> OtherStance.KEEPER_HITS
         else -> steadied(m, OtherStance.CAPTAIN_HITS, LeafEffect.CAPTAIN_HITS)
     }
 

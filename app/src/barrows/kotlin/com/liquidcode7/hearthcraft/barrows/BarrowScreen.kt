@@ -53,7 +53,7 @@ internal fun BarrowScreen(barrows: BarrowViewModel, onDarkHour: (Boolean) -> Uni
                 onDarkHour = onDarkHour, onStopWatching = barrows::stopWatching, stopLabel = "Skip to the end"
             )
         }
-        else -> ResultScreen(barrows.barrows[trip.barrow], fought, members, isLast = trip.barrow == barrows.barrows.lastIndex, barrows::watchAgain, barrows::toTheFire, barrows::goHome)
+        else -> ResultScreen(barrows.barrows[trip.barrow], fought, trip, members, isLast = trip.barrow == barrows.barrows.lastIndex, barrows::watchAgain, barrows::toTheFire, barrows::goHome)
     }
 }
 

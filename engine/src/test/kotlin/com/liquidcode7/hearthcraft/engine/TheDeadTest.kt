@@ -54,6 +54,22 @@ class TheDeadTest {
     }
 
     @Test
+    fun `the report knows what each stance added or cost`() {
+        val fight = fight(
+            stage(), person("captain").copy(otherStance = true), person("warden").copy(otherStance = true),
+            person("fighter").copy(makesOpenings = true), person("keeper")
+        )
+        val done = fight.damageByMember
+        val stance = fight.damageFromStance
+        assertEquals("nothing for fighting the usual way", 0f, stance.getValue("keeper"), 0f)
+        assertEquals(done.getValue("warden") * (1 - 1 / 1.75f), stance.getValue("warden"), 1f)
+        assertEquals("guarding himself costs some", done.getValue("captain") * (1 - 1 / 0.6f), stance.getValue("captain"), 1f)
+        assertEquals("the Fighter gave up as much as they did", -done.getValue("fighter"), stance.getValue("fighter"), 1f)
+        val others = done.filterKeys { it != "fighter" }.values.sum()
+        assertEquals(others * (1 - 1 / 1.3f), fight.damageFromOpenings, 1f)
+    }
+
+    @Test
     fun `nobody gets openings from a Fighter who's down`() {
         val warden = person("warden")
         val down = person("fighter").copy(makesOpenings = true, startHealth = 0f)
