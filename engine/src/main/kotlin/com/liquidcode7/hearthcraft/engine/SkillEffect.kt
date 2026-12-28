@@ -20,6 +20,10 @@ enum class SkillEffect {
     HEALS_AND_FIGHTS,   // healing doesn't cost the Keeper his blow
     HARDER_ONCE_FALLEN, // from the first time anyone falls
     HARDER_AFTER_HEAL,  // their next blow after healing someone
+    HARDER_NEAR_END,    // while the enemy is nearly beaten
+    HARDER_EACH_HIT,    // for each blow that has landed on them, up to a limit
+    BLOWS_GIVE_MANA,    // each of the Keeper's blows gives back this share of what he started with
+    LUCK_PASSES,        // after a lucky blow, this many friends to strike next are lucky too
 
     // Green
     TAKES_LESS,
@@ -39,6 +43,10 @@ enum class SkillEffect {
     HEALS_WITHOUT_MANA, // the Captain's heals are this much stronger once the Keeper has run out
     HEALS_TWO,          // the second gets this share
     WEARS_LESS,         // what wears everyone down does this much less while they stand
+    BLOWS_HEAL,         // each blow they strike gives them back this share of their health
+    MENDS,              // this share of their health, again and again
+    MORE_RESCUES,       // this many more friends the Keeper can get up
+    HEALS_OFTEN,        // the Captain's heals come this much more often
 
     // Yellow
     OPENING,            // after a lucky blow, the next friend to strike does it this much harder
@@ -57,7 +65,11 @@ enum class SkillEffect {
     LIFTS,              // the others hit this much harder while they stand
     FALL_RALLIES,       // when someone falls, the rest hit this much harder for a while
     INSPIRES_ALL,       // everyone's inspiration is this much likelier while they stand
-    STRIKES_LESS        // the enemy waits this much longer between blows while they stand
+    STRIKES_LESS,       // the enemy waits this much longer between blows while they stand
+    LUCK_HEALS_ALL,     // a lucky blow gives everyone back this share of their health
+    DRAWS_BLOWS,        // this share of the blows meant for someone else come to them, if it wouldn't bring them down
+    HEALS_SHARED,       // everyone else gets this share of the Keeper's heals
+    LIFTS_GROW          // everyone hits harder the longer they stay on their feet, up to this much
 }
 
 internal object SkillRules {
@@ -69,4 +81,8 @@ internal object SkillRules {
     const val RISEN_SAFE_FOR = 30       // ten seconds to the player
     const val NEARLY_DOWN = 0.25f       // of their health
     const val FRIENDS_GUARDED = 2       // times in a fight
+    const val NEAR_END = 0.25f          // of what there is to take off the enemy
+    const val HITS_COUNTED = 10         // more than this and long fights would run away with it
+    const val MEND_EVERY = 30           // ten seconds to the player
+    const val LIFT_FULL_AFTER = 240     // seconds on their feet, the same as the worst of the bleeding
 }

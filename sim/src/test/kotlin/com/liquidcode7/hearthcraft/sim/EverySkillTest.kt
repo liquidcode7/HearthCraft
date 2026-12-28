@@ -16,7 +16,7 @@ class EverySkillTest {
     @Test
     fun `every skill does something`() {
         val idle = data.skills.trees.flatMap { tree ->
-            tree.colors.flatMap { color -> listOf(color.left, color.right).map { listOf(color.first) + it } }.flatMap { side ->
+            tree.colors.flatMap { color -> listOf(color.left, color.right).map { listOf(color.first) + it + listOfNotNull(color.last) } }.flatMap { side ->
                 val fights = listOf("wolves" to 3, "wolf_master" to 7, "barrow_chamber" to 8).map { (name, level) ->
                     prepare(data, FightSetup("greycloaks_$name", level, food, skills = mapOf(tree.role to side.map { it.id }.toSet())))
                 }

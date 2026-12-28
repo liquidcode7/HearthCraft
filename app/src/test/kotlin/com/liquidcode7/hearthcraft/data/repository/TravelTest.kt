@@ -80,16 +80,18 @@ class TravelTest {
     }
 
     @Test
-    fun `beating the goblins opens the inn, and the still pays out once`() = runBlocking {
+    fun `the innkeeper lends them the still before the goblins are beaten, and it pays out once`() = runBlocking {
         val still = loneLands.still!!
         val makes = still.makes!!
         val work = HouseRepository(store.inventory, player, store.combat, store.transactions)
-        assertTrue(loneLands.closed.any { still.needs == listOf(it.opensWith) } && still.needs.all { id -> fights.any { it.id == id && it.landId == LONE_LANDS } })
+        val inn = loneLands.closed.single { it.gives.isNotEmpty() }
+        assertEquals(listOf(inn.gives), still.needs)
+        assertTrue(fights.any { it.id == inn.opensWith && it.landId == LONE_LANDS })
         assertTrue(json.decodeFromString<List<Draught>>(read("draughts")).any { it.id == makes.id } && loneLands.places.any { makes.takes in it.ingredientIds })
         store.inventory.addIngredient(makes.takes, 2 * makes.takesQuantity)
         starting(Household(landId = LONE_LANDS))
         assertFalse("nobody has lent it to them yet", work.start(still, WAIT, now = 0))
-        starting(Household(landId = LONE_LANDS, wins = still.needs.associateWith { 1 }))
+        work.learn(inn.gives)
         assertTrue(work.start(still, WAIT, now = 0))
         assertFalse("already brewing", work.start(still, WAIT, now = 0))
         assertFalse(work.collect(still, WAIT, now = WAIT - 1))
@@ -131,6 +133,17 @@ class TravelTest {
         val away = state.copy(household = state.home.copy(landId = LONE_LANDS).saved())
         assertEquals(listOf(0, 1), cookingPlacesAt(away, now = 0))
         assertFalse(hasKitchenAt(away, now = 0))
+    }
+
+    @Test
+    fun `nobody cooks on the road, in either direction`() = runBlocking {
+        starting(Household(built = setOf(PACKS)))
+        goEast()
+        assertEquals(emptyList<Int>(), cookingPlacesAt(player.get()!!, now = WAIT - 1))
+        assertEquals(listOf(0, 1), cookingPlacesAt(player.get()!!, now = WAIT))
+        travel.setOff(bree, WAIT, now = WAIT)
+        assertEquals(emptyList<Int>(), cookingPlacesAt(player.get()!!, now = 2 * WAIT - 1))
+        assertEquals(listOf(0), cookingPlacesAt(player.get()!!, now = 2 * WAIT))
     }
 
     @Test

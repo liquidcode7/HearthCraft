@@ -146,12 +146,12 @@ class TripTest {
     }
 
     @Test
-    fun `everyone has five skills in each color, two to a side, and no two of theirs share an id`() {
+    fun `everyone has six skills in each color, two to a side and one after both, and no two of theirs share an id`() {
         assertEquals(listOf("warden", "fighter", "keeper", "captain"), trees.trees.map { it.role })
         for (tree in trees.trees) {
             assertEquals(SkillHue.entries, tree.colors.map { it.color })
-            assertTrue(tree.role, tree.colors.all { it.left.size == 2 && it.right.size == 2 })
-            assertEquals(tree.role, 15, tree.skills.map { it.id }.toSet().size)
+            assertTrue(tree.role, tree.colors.all { it.left.size == 2 && it.right.size == 2 && it.last != null })
+            assertEquals(tree.role, 18, tree.skills.map { it.id }.toSet().size)
         }
         val all = trees.trees.flatMap { it.skills }
         assertEquals("everything a skill can do has a skill", SkillEffect.entries.toSet(), all.map { it.effect }.toSet())

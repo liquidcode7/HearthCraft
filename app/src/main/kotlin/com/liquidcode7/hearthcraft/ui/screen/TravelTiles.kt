@@ -43,7 +43,7 @@ internal fun OnTheWay(to: Land, journey: Journey) {
         Text("On the way to ${to.nameInText}", style = MaterialTheme.typography.titleSmall)
         Text(clock(left), style = MaterialTheme.typography.displaySmall, color = Brass)
         Bar(1f - left.toFloat() / (journey.arrivesAt - journey.leftAt).coerceAtLeast(1), Brass, Modifier.fillMaxWidth())
-        Text("You can cook whenever they stop to rest.", style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(top = 8.dp))
+        Text("You can cook once they arrive.", style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(top = 8.dp))
     }
 }
 
@@ -72,7 +72,7 @@ internal fun RoadTile(viewModel: TravelViewModel) {
             title = { Text("Set off for ${road.to.nameInText}?") },
             text = {
                 Text(
-                    "It takes ${roadTime(road.minutes)}, and just as long to come back. You can't gather or fight on the way, but you can cook.\n\n" +
+                    "It takes ${roadTime(road.minutes)}, and just as long to come back. You can't gather, fight or cook on the way.\n\n" +
                         "Your food comes with you. The house, the garden and the barrels stay in Bree, and wait for you.",
                     style = MaterialTheme.typography.bodyMedium
                 )

@@ -124,7 +124,7 @@
         "spike": 36,
         "spikeIntervalSec": 12,
         "growthPctPerMin": 10,
-        "physMitPct": 50,
+        "physMitPct": 70,
         "dread": 0,
         "shadow": 0,
         "disease": 0,

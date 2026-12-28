@@ -195,11 +195,13 @@
     {
       "id": "forsaken_inn",
       "name": "The Forsaken Inn",
-      "note": "There's a light in the window, but the door is barred. They've had trouble on the Road.",
+      "note": "The door is barred, and it stays that way until the goblins are off the Road. The innkeeper talks to you through the shutter. The goblins wear good iron, and steel does little to it. A draught brewed from sloes would help one of you find the gaps. The innkeeper will lend you an old still, with the recipe pinned to it.",
       "x": 0.095,
       "y": 0.451,
       "opensWith": "greycloaks_goblins",
-      "openNote": "The door is open and the fire's lit. The innkeeper showed you how to make a draught from sloes, and lent you a still. It's at your camp."
+      "openNote": "The door is open and the fire's lit. People are using the Road again.",
+      "gives": "inn_still_lent",
+      "giveButton": "Take the still and the recipe"
     },
     {
       "id": "weathertop",
@@ -215,7 +217,7 @@
     "price": 0,
     "room": "INSIDE",
     "needs": [
-      "greycloaks_goblins"
+      "inn_still_lent"
     ],
     "note": "Lent to you by the innkeeper at the Forsaken Inn.",
     "makes": {

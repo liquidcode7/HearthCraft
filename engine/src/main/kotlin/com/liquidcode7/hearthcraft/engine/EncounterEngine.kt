@@ -184,6 +184,7 @@ object EncounterEngine {
             var inARow: Int = 0,
             var hadSecondWind: Boolean = false,
             var wasHit: Boolean = false,        // and hasn't struck since
+            var hitsTaken: Int = 0,             // blows that landed on them
             var hasHealed: Boolean = false,     // the same
             var healedUntil: Int = 0,           // while a heal makes them hit harder
             var safeUntil: Int = 0,             // while nothing can hurt them
@@ -243,10 +244,10 @@ object EncounterEngine {
         // What can't be beaten doesn't lose health. The damage still counts on the meters.
         fun hurt(damage: Float) { if (!holding) boss -= damage }
         fun beaten() = !holding && boss <= beatenAt
+        fun isNearlyBeaten() = !holding && boss - beatenAt < SkillRules.NEAR_END * (stage.resolve - beatenAt)
         fun healthLeft(): Float = if (holding) 1f else max(0f, boss / stage.resolve)
 
         var rescues = 0
-        var rescuesLeft = RESCUES
         var wardGuards = 0
         var takenByWarden = 0f      // while he holds the line for everyone
         var presenceDamage = 0f
@@ -286,6 +287,11 @@ object EncounterEngine {
         var willBeBlunted = false   // the one after this second's
         var hasStruck = false       // the enemy, this second
         var fallsSoFar = members.sumOf { it.startWounds }
+
+        val rescuesAtStart = RESCUES + (keeper?.input?.skill(SkillEffect.MORE_RESCUES) ?: 0f).roundToInt()
+        var rescuesLeft = rescuesAtStart
+        var passedBy: MS? = null    // whose luck is waiting for the next friends to strike
+        var passesLeft = 0          // and for how many of them
 
         fun startTimes(m: MS, second: Int): Float = if (second <= START_SECONDS) m.input.startDamage else 1f
 
@@ -334,6 +340,8 @@ object EncounterEngine {
             if (from.input.skill(SkillEffect.HEALED_HIT_HARDER) > 0f)
                 to.healedUntil = now + (SkillRules.A_WHILE * (1f + from.input.skill(SkillEffect.HEALED_FOR_LONGER))).roundToInt()
             if (from === keeper) healingShinesUntil = now + SkillRules.A_WHILE
+            val shared = from.input.skill(SkillEffect.HEALS_SHARED)
+            if (shared > 0f) countSkill(from, SkillEffect.HEALS_SHARED, standing().filter { it !== to }.map { applyHeal(it, healed * shared) }.sum())
         }
 
         /** The Keeper heals someone, and it takes that much of his light. Someone well rested gets more from the same light, and so does a lucky heal. */
@@ -374,6 +382,7 @@ object EncounterEngine {
             target.shieldedBy = null
             applyDamage(target, hit)
             target.wasHit = true
+            target.hitsTaken++
             if (target.input.skill(SkillEffect.BLUNTS) > 0f) willBeBlunted = true
             if (target.input.skill(SkillEffect.RALLIES) > 0f) ralliedUntil = now + SkillRules.A_WHILE
         }
@@ -424,6 +433,14 @@ object EncounterEngine {
             land(target, hit, softer)
         }
 
+        /** Who a blow meant for [target] really goes to. */
+        fun drawnTo(target: MS, roll: Float): MS {
+            val draw = warden?.input?.skill(SkillEffect.DRAWS_BLOWS) ?: 0f
+            if (draw <= 0f || roll <= 0f || target === warden || !isUp(warden!!) || wouldDown(warden, softened(roll, warden.input)) || rng.nextFloat() >= draw) return target
+            countSkill(warden, SkillEffect.DRAWS_BLOWS, 1f)
+            return warden
+        }
+
         // Keeper HoT state — two independent slots
         data class HoT(val targetId: String, var ticksLeft: Int, val healPerTick: Float)
         var hot1: HoT? = null
@@ -436,7 +453,8 @@ object EncounterEngine {
         // already being independent of each other). captainHealFlashTargetId/Ticks are
         // purely cosmetic — they keep the last burst's target visible in hotTargets for
         // a few ticks after an instant cast.
-        var captainHealCooldown = CAPTAIN_HEAL_INTERVAL
+        val captainHealsEvery = (CAPTAIN_HEAL_INTERVAL / (1f + (captain?.input?.skill(SkillEffect.HEALS_OFTEN) ?: 0f))).roundToInt()
+        var captainHealCooldown = captainHealsEvery
         var captainHealFlashTargetId: String? = null
         var captainHealFlashTicks = 0
 
@@ -525,9 +543,10 @@ object EncounterEngine {
         }
 
         /** What makes a blow harder besides luck and openings, and whose skill it is. */
-        class Harder(val from: MS, val effect: SkillEffect)
+        class Harder(val from: MS, val effect: SkillEffect, val amount: Float)
         fun hardening(m: MS): List<Harder> = buildList {
-            fun add(from: MS?, effect: SkillEffect) { if (from != null && from.input.skill(effect) > 0f) add(Harder(from, effect)) }
+            /** [share] is for a skill that builds up: how much of it they have so far. */
+            fun add(from: MS?, effect: SkillEffect, share: Float = 1f) { if (from != null && from.input.skill(effect) * share > 0f) add(Harder(from, effect, from.input.skill(effect) * share)) }
             add(m, SkillEffect.HITS_HARDER)
             if (m.hp > m.maxHp / 2) add(m, SkillEffect.HARDER_WHILE_WELL)
             if (m.wasHit) add(m, SkillEffect.ANSWERS_HIT)
@@ -535,12 +554,31 @@ object EncounterEngine {
             if (light > lightAtStart / 2) add(m, SkillEffect.HARDER_WITH_MANA)
             if (firstFallAt != null) add(m, SkillEffect.HARDER_ONCE_FALLEN)
             if (m.hasHealed) add(m, SkillEffect.HARDER_AFTER_HEAL)
+            if (isNearlyBeaten()) add(m, SkillEffect.HARDER_NEAR_END)
+            add(m, SkillEffect.HARDER_EACH_HIT, min(m.hitsTaken, SkillRules.HITS_COUNTED).toFloat())
             if (now <= ralliedUntil) add(warden, SkillEffect.RALLIES)
             if (now <= m.healedUntil) add(keeper, SkillEffect.HEALED_HIT_HARDER)
             if (now <= fallRalliedUntil) add(captain, SkillEffect.FALL_RALLIES)
             strongest(SkillEffect.LIFTS)?.let { if (it !== m) add(it, SkillEffect.LIFTS) }
+            strongest(SkillEffect.LIFTS_GROW)?.let { add(it, SkillEffect.LIFTS_GROW, min(1f, it.upFor.toFloat() / SkillRules.LIFT_FULL_AFTER)) }
             add(strongest(SkillEffect.ENEMY_TAKES_MORE), SkillEffect.ENEMY_TAKES_MORE)
             if (now <= healingShinesUntil) add(strongest(SkillEffect.HEALING_WEAKENS), SkillEffect.HEALING_WEAKENS)
+        }
+
+        /** What a blow gives back to them, or to the others. Luck that was passed to them doesn't count as theirs. */
+        fun afterBlow(m: MS, isLucky: Boolean) {
+            if (m.input.skills.isEmpty()) return
+            countSkill(m, SkillEffect.BLOWS_HEAL, applyHeal(m, m.maxHp * m.input.skill(SkillEffect.BLOWS_HEAL)))
+            if (m === keeper) {
+                val given = min(lightAtStart - light, lightAtStart * m.input.skill(SkillEffect.BLOWS_GIVE_MANA))
+                light += given
+                countSkill(m, SkillEffect.BLOWS_GIVE_MANA, given)
+            }
+            if (!isLucky) return
+            val passes = m.input.skill(SkillEffect.LUCK_PASSES)
+            if (passes > 0f) { passedBy = m; passesLeft = passes.roundToInt() }
+            val forAll = m.input.skill(SkillEffect.LUCK_HEALS_ALL)
+            if (forAll > 0f) countSkill(m, SkillEffect.LUCK_HEALS_ALL, standing().map { applyHeal(it, it.maxHp * forAll) }.sum())
         }
 
         /** One more second for someone who's fighting. Strikes if it's time to. */
@@ -550,7 +588,10 @@ object EncounterEngine {
             m.nextBlowIn = every
 
             val isSure = m.luckWaits || m.luckyLeft > 0
-            val isLucky = isSure || m.luckFollows
+            val passer = passedBy?.takeIf { it !== m && passesLeft > 0 }
+            if (passer != null) passesLeft--
+            val isLucky = isSure || m.luckFollows || passer != null
+            val isPassed = passer != null && !isSure && !m.luckFollows
             val lucky = if (isLucky) 1f + LUCKY_BLOW_SECONDS / every else 1f
             val isFollowing = m.luckFollows && !isSure
             m.luckFollows = isSure && m.input.skill(SkillEffect.LUCK_FOLLOWS) > 0f
@@ -559,7 +600,7 @@ object EncounterEngine {
 
             val opening = takeOpening(m)
             val harder = hardening(m)
-            val times = harder.fold(1f) { all, it -> all * (1f + it.from.input.skill(it.effect)) }
+            val times = harder.fold(1f) { all, it -> all * (1f + it.amount) }
             m.hasDodged = false
             m.wasHit = false
             m.hasHealed = false
@@ -581,12 +622,14 @@ object EncounterEngine {
             damageLostToSteel += steel * (1f - steelBites(m.input, stage))
             damageLostToCold += lostToCold(m, done)
             if (lift > 1f) presenceDamage += done - done / lift
-            for (it in harder) countSkill(it.from, it.effect, done - done / (1f + it.from.input.skill(it.effect)))
+            for (it in harder) countSkill(it.from, it.effect, done - done / (1f + it.amount))
             if (isFollowing) countSkill(m, SkillEffect.LUCK_FOLLOWS, done - done / lucky)
+            if (isPassed) countSkill(passer!!, SkillEffect.LUCK_PASSES, done - done / lucky)
             if (opening > 1f) countSkill(fighter!!, SkillEffect.OPENING, done - done / opening)
 
             leaveBleeding(m, done)
             if (isLucky && m.input.skill(SkillEffect.OPENING) > 0f) opened = party.filter { it !== m }.map { it.input.id }.toSet()
+            afterBlow(m, isLucky = isLucky && !isPassed)
         }
 
         /** Getting up without the Keeper, once and after a moment on the ground. */
@@ -698,6 +741,7 @@ object EncounterEngine {
             darkHour = isDark || darkHourShown > 0,
             inspired = Inspiration.entries.filter(::during).map { it.id }.toSet(),
             rescuesLeft = rescuesLeft,
+            rescues = rescuesAtStart,
             shieldsLeft = guards - wardGuards,
             shields = guards,
             isBleeding = bleeds.isNotEmpty(),
@@ -786,12 +830,14 @@ object EncounterEngine {
                         countLuckyHeal(captain, delivered)
                         healingLostToCold += lostToCold(captain, delivered)
                         captain.healing += delivered
+                        val often = captain.input.skill(SkillEffect.HEALS_OFTEN)
+                        countSkill(captain, SkillEffect.HEALS_OFTEN, delivered * often / (1f + often))      // the share that would have come later
                     }
                     if (worstOff.isNotEmpty()) {
                         captainHealFlashTargetId = worstOff.first().input.id
                         captainHealFlashTicks = CAPTAIN_HEAL_FLASH_TICKS
                     }
-                    captainHealCooldown = CAPTAIN_HEAL_INTERVAL
+                    captainHealCooldown = captainHealsEvery
                 }
             }
 
@@ -804,6 +850,7 @@ object EncounterEngine {
             fallsSoFar = falls      // it can go down too, when Red Dawn takes wounds away
             if (hasStruck) { isBlunted = willBeBlunted; willBeBlunted = false; hasStruck = false }
             party.forEach(::getUp)
+            if (t % SkillRules.MEND_EVERY == 0) standing().forEach { countSkill(it, SkillEffect.MENDS, applyHeal(it, it.maxHp * it.input.skill(SkillEffect.MENDS))) }
             bleedOn()
             for (m in standing()) {
                 if (m === keeper) continue
@@ -867,7 +914,7 @@ object EncounterEngine {
             if (t >= nextSpike) {
                 val spikeRoll = stage.spike * growth * hurtMore() * rng.nextFloat(0.7f, 1.3f)
                 val target = if (during(Inspiration.BARUK_KHAZAD)) warden else standing().randomOrNull(rng)
-                if (target != null) strike(target, spikeRoll)
+                if (target != null) strike(drawnTo(target, spikeRoll), spikeRoll)
                 val delayer = strongest(SkillEffect.STRIKES_LESS)
                 val wait = 1f + (delayer?.input?.skill(SkillEffect.STRIKES_LESS) ?: 0f)
                 nextSpike = t + (stage.spikeIntervalSec * rng.nextDouble(0.5, 1.5)).toFloat() * wait
@@ -881,7 +928,10 @@ object EncounterEngine {
                     val rescued = downed.find { it === captain } ?: downed.first()   // everyone is lost without him
                     rescued.hp = min(lightAtStart * RESCUE_HEALTH, 40f + keeper.input.will * 4f) * rescued.recoveryBuffMult
                     if (keeper.input.skill(SkillEffect.RISEN_ARE_SAFE) > 0f) rescued.safeUntil = t + SkillRules.RISEN_SAFE_FOR
-                    if (!during(Inspiration.LAURELIN)) rescuesLeft--
+                    if (!during(Inspiration.LAURELIN)) {
+                        if (rescuesLeft <= rescuesAtStart - RESCUES) countSkill(keeper, SkillEffect.MORE_RESCUES, 1f)
+                        rescuesLeft--
+                    }
                     rescues++
                 }
             }

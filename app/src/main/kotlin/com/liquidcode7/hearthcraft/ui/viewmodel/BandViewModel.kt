@@ -8,6 +8,7 @@ import com.liquidcode7.hearthcraft.data.repository.HouseRepository
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.AddIn
+import com.liquidcode7.hearthcraft.data.model.ClosedPlace
 import com.liquidcode7.hearthcraft.data.model.Draught
 import com.liquidcode7.hearthcraft.data.model.roundXp
 import com.liquidcode7.hearthcraft.data.repository.AleRepository
@@ -372,9 +373,10 @@ class BandViewModel @Inject constructor(
     fun pickAddIn(memberId: String, addInId: String?) { viewModelScope.launch { houseWork.pickAddIn(memberId, addInId) } }
     fun tapSkill(member: BandMemberWithState, skillId: String) {
         val tree = skills.of(member.role) ?: return
-        viewModelScope.launch { houseWork.tapSkill(member.memberId, tree, skillId, skills.pointsAt(member.level)) }
+        viewModelScope.launch { houseWork.tapSkill(member.memberId, tree, skillId, skills.pointsAt(member.level), skills.isLastOpenAt(member.level)) }
     }
     fun pickPipe(memberId: String, leafId: String?) { viewModelScope.launch { houseWork.pickPipe(memberId, leafId) } }
+    fun takeFrom(place: ClosedPlace) { viewModelScope.launch { houseWork.learn(place.gives) } }
     fun pickDraught(memberId: String, draughtId: String?) { viewModelScope.launch { houseWork.pickDraught(memberId, draughtId) } }
     fun goHome() { viewModelScope.launch { rests.goHome() } }
 

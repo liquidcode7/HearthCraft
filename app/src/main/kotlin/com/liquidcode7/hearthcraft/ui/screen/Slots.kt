@@ -46,7 +46,7 @@ private fun skillSlot(member: BandMemberWithState, home: Household, trees: Skill
     val chosen = home.skills[member.memberId].orEmpty()
     return Slot(
         "Skills", if (chosen.size < points) "${points - chosen.size} to choose" else "${chosen.size} of $points", isFilled = chosen.isNotEmpty(),
-        tree = OpenTree(tree, chosen, points, isAtCampfire = home.trip != null) { actions.onSkill(member, it) }
+        tree = OpenTree(tree, chosen, points, lastFromLevel = trees.lastFromLevel.takeUnless { trees.isLastOpenAt(member.level) }, isAtCampfire = home.trip != null) { actions.onSkill(member, it) }
     )
 }
 

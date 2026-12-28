@@ -12,10 +12,32 @@
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays part 1 of `design/cooking-level-and-barrow-downs.md`, then part 2 is stances, which also retunes the Wolf-Master. The design of the Houses of Healing comes after (27 December). How the company prepares was settled on 28 December in `design/barrow-draughts.md`, for trying in Barrow-downs Test only. Don't start step 4 until they say it's fun.
-**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 42 say what's different here. The first piece of the Lone-lands is built (`design/lone-lands.md`), and Wes plays it before the next. Stances are gone, and all four have a skill tree. The database here is at version 49.
+**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 43 say what's different here. The first piece of the Lone-lands is built (`design/lone-lands.md`), and Wes plays it before the next. Stances are gone, and all four have a skill tree. The database here is at version 49.
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 43 — 28 December 2026
+**The inn first, harder goblins, and a last skill for every color**
+
+**Built, on `full-game` only.**
+- The Forsaken Inn can be tapped from the start. The innkeeper explains through the shutter, and gives the recipe and lends the still. The door opens once the goblins are beaten. Session 42 had this the wrong way round.
+- The goblins' armor takes 70% off steel. It was 50%.
+- Twelve new skills, one at the end of each color, from level 12. Either side leads to it.
+- Nobody can cook while they're walking between lands. It was allowed until Wes tried it.
+- Cael's rescue count on the fight screen shows four when he has One more.
+
+**Measured** against the goblins at level 10: with Fine food, 28% without the draught and 69% with it. With Pristine, 68% and 98%.
+
+**Checked on the virtual phone:** the inn before the goblins, taking the still, learning a last skill and swapping sides, Borin at level 11 seeing "Opens at level 12", a lost fight with the skills in its report, and Home and the Kitchen on the road. Not seen: the inn's words after the goblins are beaten.
+
+**Asked by Wes:** why no beautiful places turned up in Bree-land. It works. Each stop has a 1% chance, so after 100 stops about 37 players in 100 still haven't seen one.
+
+**Tests that changed because the rule did:** the two goblin balance tests now compare with and without the draught. The one that said nobody gets more than three skills in a color now says nobody gets both sides. Everyone now has 18 skills, not 15. The recorded fights were recorded again because each second now also stores how many rescues Cael started with. Apart from that, all 512 were identical.
+
+**Decided by Wes:** the inn comes before the goblins. The goblins are hard without the draught. The last skills are fine as listed. Eight ideas for later fights are in `future/eight-fights.md`, and nothing in there is decided.
 
 ---
 

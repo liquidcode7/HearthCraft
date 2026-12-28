@@ -6,11 +6,14 @@ import kotlin.math.roundToInt
 
 /** Everyone's skills, from skills.json. [pointLevels] are the levels that give a point. */
 @Serializable
-data class SkillTrees(val pointLevels: List<Int>, val trees: List<SkillTree>) {
+data class SkillTrees(val pointLevels: List<Int>, val trees: List<SkillTree>, val lastFromLevel: Int = 1) {
     /** Null for whoever hasn't got one yet. */
     fun of(role: String): SkillTree? = trees.find { it.role == role.lowercase() }
 
     fun pointsAt(level: Int): Int = pointLevels.count { it <= level }
+
+    /** The skill at the end of each color waits until they've come this far. */
+    fun isLastOpenAt(level: Int): Boolean = level >= lastFromLevel
 }
 
 @Serializable
@@ -22,25 +25,31 @@ data class SkillTree(val role: String, val colors: List<SkillColor>) {
 
     /**
      * What's chosen after tapping a skill. Tapping one they don't have fills the way to it as far as [points] go, and lets go
-     * of the other side of that color. Tapping one they have gives it up, with whatever comes after it.
+     * of the other side of that color. Tapping one they have gives it up, with whatever comes after it. The last skill of a
+     * color comes after either side, once [isLastOpen].
      */
-    fun tapped(id: String, chosen: Set<String>, points: Int): Set<String> {
+    fun tapped(id: String, chosen: Set<String>, points: Int, isLastOpen: Boolean = true): Set<String> {
         val color = colors.first { color -> color.skills.any { it.id == id } }
-        val side = if (color.right.any { it.id == id }) color.right else color.left
-        val wayTo = (listOf(color.first) + side).map { it.id }
+        val isLast = id == color.last?.id
+        val isRight = color.right.any { it.id == id || (isLast && it.id in chosen) }
+        val side = if (isRight) color.right else color.left
+        val wayTo = (listOf(color.first) + side + listOfNotNull(color.last)).map { it.id }
         if (id in chosen) return chosen - (if (id == color.first.id) color.skills.map { it.id } else wayTo.dropWhile { it != id }).toSet()
 
-        val otherSide = (if (side === color.right) color.left else color.right).map { it.id }.toSet()
+        if (isLast && !isLastOpen) return chosen
+
+        // Leaving a side leaves the last skill too, because it stood on that side.
+        val otherSide = ((if (isRight) color.left else color.right) + listOfNotNull(color.last)).map { it.id }.toSet()
         val kept = if (id == color.first.id) chosen else chosen - otherSide
         val wanted = wayTo.take(wayTo.indexOf(id) + 1).filter { it !in kept }.take(points - kept.size)
         return if (wanted.isEmpty()) chosen else kept + wanted
     }
 }
 
-/** One color: a first skill, then two more on the left or on the right, never both. */
+/** One color: a first skill, then two more on the left or on the right, never both, then a last one that either side leads to. */
 @Serializable
-data class SkillColor(val color: SkillHue, val name: String, val first: Skill, val left: List<Skill>, val right: List<Skill>) {
-    val skills: List<Skill> get() = listOf(first) + left + right
+data class SkillColor(val color: SkillHue, val name: String, val first: Skill, val left: List<Skill>, val right: List<Skill>, val last: Skill? = null) {
+    val skills: List<Skill> get() = listOf(first) + left + right + listOfNotNull(last)
 }
 
 @Serializable

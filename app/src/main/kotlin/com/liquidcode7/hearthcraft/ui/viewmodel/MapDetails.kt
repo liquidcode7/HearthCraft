@@ -65,8 +65,9 @@ data class FightSpot(val fight: EncounterDetail) : MissionSpot {
     override val note get() = "Level ${fight.recLevel}"
 }
 
-/** Somewhere to look at, not to fight. It may open later. */
-data class ClosedSpot(val place: ClosedPlace, override val isLocked: Boolean = true) : MissionSpot {
+/** Somewhere to look at, not to fight. It may open later, and [hasGift] says there's something to take at the door. */
+data class ClosedSpot(val place: ClosedPlace, val isOpen: Boolean = false, val hasGift: Boolean = false) : MissionSpot {
+    override val isLocked get() = !isOpen && !hasGift
     override val id get() = place.id
     override val name get() = place.name
     override val x get() = place.x
@@ -92,7 +93,7 @@ fun mapSpots(land: Land, explored: Map<String, Int>, pages: Map<String, FieldNot
 }
 
 fun missionSpots(land: Land, fights: List<EncounterDetail>, done: Set<String>): List<MissionSpot> =
-    fights.filter { it.landId == land.id && !it.isDeeper }.map(::FightSpot) + land.closed.map { ClosedSpot(it, isLocked = it.opensWith !in done) }
+    fights.filter { it.landId == land.id && !it.isDeeper }.map(::FightSpot) + land.closed.map { ClosedSpot(it, isOpen = it.opensWith in done, hasGift = it.gives.isNotEmpty() && it.gives !in done) }
 
 /** Every way that still has something to find. */
 fun mistySpots(land: Land, explored: Map<String, Int>, isLost: Boolean): List<MistySpot> =

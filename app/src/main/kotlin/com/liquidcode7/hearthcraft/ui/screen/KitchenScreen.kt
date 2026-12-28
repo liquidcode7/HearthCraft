@@ -80,7 +80,7 @@ fun CookTab(
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = DoorRaised
         ) {
-            DishPanel(it, viewModel, onFind = { place, id -> viewModel.close(); onFind(place, id) }, hasFreeFire = camp.canUse.any { place -> cooking.none { it.id == place } })
+            DishPanel(it, viewModel, onFind = { place, id -> viewModel.close(); onFind(place, id) }, isWalking = stay.journey != null, hasFreeFire = camp.canUse.any { place -> cooking.none { it.id == place } })
         }
     }
 }
@@ -129,6 +129,7 @@ private fun KitchenBookPage(
         // One above the other, so they stay clear of the inn on the right.
         Column(modifier = Modifier.fillMaxWidth(FIRES_WIDTH).heightIn(min = backdrop.room), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             hearths.forEach { place -> Fire(placeName(place, stay), cooking.find { it.id == place }, viewModel::dishName) }
+            stay.journey?.let { OnTheWay(stay.land, it) }
         }
         // Below the picture, where there's room for both side by side.
         if (oven.isNotEmpty()) Row(modifier = Modifier.padding(top = 14.dp)) {
@@ -231,7 +232,7 @@ private fun InStock(servings: Map<Int, Int>) {
 
 /** One dish: what goes in, how to cook it, how it's likely to come out, then the button. */
 @Composable
-private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place, String) -> Unit, hasFreeFire: Boolean) {
+private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place, String) -> Unit, isWalking: Boolean, hasFreeFire: Boolean) {
     val sources by viewModel.sources.collectAsState()
     val pipes by viewModel.pipes.collectAsState()
     val pipe by viewModel.pickedPipe.collectAsState()
@@ -270,7 +271,7 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
             SkillMeter(pot, care = rules.care, kitchen = rules.kitchen)
             Spacer(Modifier.height(8.dp))
         }
-        CookButton(pot, servingsFrom(rules, pot.withCare), hasFreeFire, onCook = { viewModel.startCooking() })
+        CookButton(pot, servingsFrom(rules, pot.withCare), isWalking, hasFreeFire, onCook = { viewModel.startCooking() })
     }
 }
 
@@ -328,7 +329,7 @@ private fun SkillMeter(pot: PotState, care: Int, kitchen: Int) {
 
 /** It stays put while the rest scrolls. */
 @Composable
-private fun CookButton(pot: PotState, servings: Int, hasFreeFire: Boolean, onCook: () -> Unit) {
+private fun CookButton(pot: PotState, servings: Int, isWalking: Boolean, hasFreeFire: Boolean, onCook: () -> Unit) {
     Button(
         onClick = onCook,
         enabled = pot.hasEverything && hasFreeFire,
@@ -337,6 +338,7 @@ private fun CookButton(pot: PotState, servings: Int, hasFreeFire: Boolean, onCoo
         Text(
             when {
                 !pot.hasEverything -> "Not enough ingredients"
+                isWalking -> "Not while they're walking"
                 !hasFreeFire -> "No fire is free"
                 else -> "Cook $servings servings"
             }

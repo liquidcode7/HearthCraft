@@ -12,8 +12,8 @@ class SkillTreeViewTest {
     private val trees = Json.decodeFromString<SkillTrees>(javaClass.classLoader!!.getResourceAsStream("data/skills.json")!!.bufferedReader().readText())
     private val fighter = trees.of("fighter")!!
     private val red = fighter.colors.first()
-    private fun words(skill: Int, points: Int, vararg chosen: Int): String? =
-        learnWords(OpenTree(fighter, chosen.map { red.skills[it].id }.toSet(), points, isAtCampfire = false) {}, red.skills[skill])
+    private fun words(skill: Int, points: Int, vararg chosen: Int, lastFromLevel: Int? = null): String? =
+        learnWords(OpenTree(fighter, chosen.map { red.skills[it].id }.toSet(), points, lastFromLevel, isAtCampfire = false) {}, red.skills[skill])
 
     @Test
     fun `it says what will happen before it does`() {
@@ -22,13 +22,17 @@ class SkillTreeViewTest {
         assertEquals("Swap to this side", words(skill = 3, points = 3, 0, 1))
         assertEquals("Give it up", words(skill = 1, points = 3, 0, 1))
         assertNull("not enough points", words(skill = 2, points = 2))
+        assertEquals("Learn it", words(5, 4, 0, 3, 4))
+        assertNull("the last one isn't open", words(5, 4, 0, 3, 4, lastFromLevel = 12))
+        assertEquals("Opens at level 12", closedWords(OpenTree(fighter, emptySet(), 5, lastFromLevel = 12, isAtCampfire = false) {}, red.last!!))
     }
 
     @Test
-    fun `nobody gets more than three skills of one color, however they tap`() {
+    fun `nobody gets both sides of a color, however they tap`() {
         for (color in fighter.colors) for (a in color.skills) for (b in color.skills) for (c in color.skills) {
             val chosen = listOf(a, b, c).fold(emptySet<String>()) { had, tapped -> fighter.tapped(tapped.id, had, 5) }
-            assertTrue("$chosen", chosen.size <= 3)
+            assertTrue("$chosen", color.left.none { it.id in chosen } || color.right.none { it.id in chosen })
+            assertTrue("$chosen", chosen.size <= 4 && (color.last!!.id !in chosen || chosen.size == 4))
         }
     }
 }

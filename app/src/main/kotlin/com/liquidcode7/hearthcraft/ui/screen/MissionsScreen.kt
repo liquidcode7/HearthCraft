@@ -211,10 +211,11 @@ private fun ChooseMission(
                 Text(
                     when (spot) {
                         is FightSpot  -> if (spot.fight.isHidden) "Nobody knows the way there yet. Someone at the Pony might." else "The company needs to reach level ${spot.fight.recLevel} first."
-                        is ClosedSpot -> if (spot.isLocked) spot.place.note else spot.place.openNote
+                        is ClosedSpot -> if (spot.isOpen) spot.place.openNote else spot.place.note
                     },
                     style = MaterialTheme.typography.bodyMedium
                 )
+                if (spot is ClosedSpot && spot.hasGift) Button(onClick = { bandViewModel.takeFrom(spot.place); lockedId = null }, modifier = Modifier.fillMaxWidth()) { Text(spot.place.giveButton) }
             }
         }
     }

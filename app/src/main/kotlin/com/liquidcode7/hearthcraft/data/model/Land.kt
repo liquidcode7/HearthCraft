@@ -58,10 +58,14 @@ data class Direction(
 @Serializable
 data class Sight(val id: String, val name: String, val line: String, val picture: String)
 
-/** Somewhere drawn on the map that nobody can go yet. If [opensWith] is a fight, winning it opens the door, and [openNote] takes over. */
+/**
+ * Somewhere drawn on the map that nobody can go in yet. If [opensWith] is a fight, winning it opens the door, and [openNote]
+ * takes over. They can be given something at the door before that: [gives] is what they've learned once they take it.
+ */
 @Serializable
 data class ClosedPlace(
-    val id: String, val name: String, val note: String, val x: Float, val y: Float, val opensWith: String = "", val openNote: String = ""
+    val id: String, val name: String, val note: String, val x: Float, val y: Float, val opensWith: String = "", val openNote: String = "",
+    val gives: String = "", val giveButton: String = ""
 )
 
 @Serializable

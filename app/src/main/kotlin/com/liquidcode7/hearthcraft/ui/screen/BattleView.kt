@@ -1,7 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
 import com.liquidcode7.hearthcraft.ui.theme.Risky
-import com.liquidcode7.hearthcraft.engine.RESCUES
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.Color
@@ -253,7 +252,7 @@ private fun UnderTile(role: String, snapshot: TickSnapshot, wounds: Int) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         when (role) {
-            "keeper" -> snapshot.rescuesLeft?.let { Charges("Rescues", it, RESCUES) }
+            "keeper" -> snapshot.rescuesLeft?.let { Charges("Rescues", it, snapshot.rescues) }
             "warden" -> snapshot.shieldsLeft?.let { Charges("Shields", it, snapshot.shields) }
         }
         Spacer(Modifier.weight(1f))

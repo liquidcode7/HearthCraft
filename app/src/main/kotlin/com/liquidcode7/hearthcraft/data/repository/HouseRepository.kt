@@ -77,8 +77,8 @@ class HouseRepository @Inject constructor(
     }
 
     /** Takes a skill or gives it up. [points] is how many they have to spend at their level. */
-    suspend fun tapSkill(memberId: String, tree: SkillTree, skillId: String, points: Int) = transactions.run {
-        player.changeHome { it.copy(skills = it.skills + (memberId to tree.tapped(skillId, it.skills[memberId].orEmpty(), points))) }
+    suspend fun tapSkill(memberId: String, tree: SkillTree, skillId: String, points: Int, isLastOpen: Boolean) = transactions.run {
+        player.changeHome { it.copy(skills = it.skills + (memberId to tree.tapped(skillId, it.skills[memberId].orEmpty(), points, isLastOpen))) }
     }
 
     /** Null puts the pipe away. */
@@ -89,6 +89,9 @@ class HouseRepository @Inject constructor(
     suspend fun pickDraught(memberId: String, draughtId: String?) = transactions.run {
         player.changeHome { it.copy(drinks = if (draughtId == null) it.drinks - memberId else it.drinks + (memberId to draughtId)) }
     }
+
+    /** Takes what they're given at a door. Once they have it, it opens things like winning a fight does. */
+    suspend fun learn(what: String) = transactions.run { player.changeHome { it.copy(learned = it.learned + what) } }
 
     suspend fun markRead(page: String) = transactions.run { player.changeHome { it.copy(read = it.read + page) } }
 }

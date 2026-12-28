@@ -87,7 +87,7 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
     val main = running.firstOrNull()
     val isPair = status.hasSecondFire && main?.place != Place.MISSIONS    // a fight takes the big ring for itself
     val title = when (main?.place) {
-        null           -> if (status.doneDishes.isEmpty()) (if (stay.isInBree) "The hearth is quiet" else "The camp is quiet") else "The food is ready"
+        null           -> if (status.doneDishes.isEmpty()) (if (stay.journey != null) "On the road" else if (stay.isInBree) "The hearth is quiet" else "The camp is quiet") else "The food is ready"
         Place.MISSIONS -> "The band is away"
         else           -> if (stay.isInBree) "Food is on the hearth" else "Food is on the fire"
     }
@@ -137,19 +137,22 @@ private fun WhatsNew(patches: List<PatchNotes>) {
 @Composable
 private fun Hearth(stay: Stay, main: Running?, pair: List<HearthOnHome>?, isLit: Boolean, title: String, status: HomeStatus, onGoTo: (Place) -> Unit) {
     val doneDishes = status.doneDishes
+    val canCook = stay.journey == null     // a cold fire is no use to someone who's walking
     val look = stay.land.look
     val width = LocalConfiguration.current.screenWidthDp
     val height = backdropRoom(width, HEARTH_ROWS).dp
     val ring = @Composable { modifier: Modifier ->
         if (pair != null) Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            pair.forEachIndexed { place, hearth -> HearthRing(if (stay.isInBree) cookingPlaceName(place) else campPlaceName(place), hearth, onClick = { onGoTo(Place.COOK) }) }
+            pair.forEachIndexed { place, hearth ->
+                if (canCook || hearth != HearthOnHome()) HearthRing(if (stay.isInBree) cookingPlaceName(place) else campPlaceName(place), hearth, onClick = { onGoTo(Place.COOK) })
+            }
         } else Box(modifier) {
             if (main != null) {
                 TimerRing(main.name, main.kind, main.startedAtMs, main.durationMs, colorOf(main), size = CAULDRON_SIZE, fill = Iron, onClick = { onGoTo(main.place) })
             } else if (doneDishes.isNotEmpty()) {
                 QuietRing(doneDishes.singleOrNull() ?: "${doneDishes.size} dishes", "Ready", onClick = { onGoTo(Place.COOK) })
                 WaitingDot(Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 14.dp))
-            } else QuietRing(if (stay.isInBree) "The hearth is cold" else "The fire is out", "Cook something", onClick = { onGoTo(Place.COOK) })
+            } else if (canCook) QuietRing(if (stay.isInBree) "The hearth is cold" else "The fire is out", "Cook something", onClick = { onGoTo(Place.COOK) })
         }
     }
     if (height == 0.dp) {

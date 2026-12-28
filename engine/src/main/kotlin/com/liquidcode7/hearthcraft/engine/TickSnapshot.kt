@@ -21,6 +21,7 @@ data class TickSnapshot(
     val darkHour: Boolean = false,                    // true while the screen should be dark
     val inspired: Set<String> = emptySet(),           // ids of the inspirations under way
     val rescuesLeft: Int? = null,             // how many more times the Keeper can get someone up. Null in fights recorded before this
+    val rescues: Int = RESCUES,               // and how many he had to begin with
     val shieldsLeft: Int? = null,             // and how many more hits the Warden can take for him
     val shields: Int = WARD_CAP,              // and how many he started with
     val isBleeding: Boolean = false,          // the enemy, from the Fighter's blows

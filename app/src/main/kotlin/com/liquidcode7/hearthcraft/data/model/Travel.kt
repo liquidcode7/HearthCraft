@@ -36,7 +36,10 @@ fun Household.isAt(id: String, now: Long): Boolean = landId == id && !isOnTheRoa
 /** The proper kitchen stays in Bree. */
 fun hasKitchenAt(state: PlayerState, now: Long): Boolean = state.hasKitchen && state.home.isAt(BREE_LAND, now)
 
-/** The places they can cook, wherever they are. Away from Bree that's the camp's fires, on the road as well. */
+/** The places they can cook, wherever they are. Away from Bree that's the camp's fires, and there are none while they're walking. */
 fun cookingPlacesAt(state: PlayerState, now: Long): List<Int> =
-    if (state.home.isAt(BREE_LAND, now)) cookingPlaces(state.hasSecondFire, STONE_OVEN in state.home.built)
-    else List(CAMP_FIRES) { it }
+    when {
+        state.home.isOnTheRoad(now) -> emptyList()
+        state.home.landId == BREE_LAND -> cookingPlaces(state.hasSecondFire, STONE_OVEN in state.home.built)
+        else -> List(CAMP_FIRES) { it }
+    }

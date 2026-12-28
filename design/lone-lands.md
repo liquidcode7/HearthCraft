@@ -9,7 +9,7 @@ Wes, 28 December 2026: "these are just suggestions and we just need to design as
 - **You can go back to places you've been, but it takes real time, and you choose to spend it [Wes].** Three hours each way **[Rec]**.
 - **They go on foot, with packs and no more than they can carry [Wes].** In the book nobody left Bree with a wagon. "Packs for the Road" takes the place of the wagon in the house, at the same price.
 - Everyone has to be back and unpacked first.
-- On the way you can cook, when they stop to rest, but not gather or fight **[Rec]**.
+- On the way you can't gather, fight **[Rec]** or cook **[Wes, 28 December 2026]**. A pot that was on when they left still finishes.
 - You're in one land at a time. Its map, its fights, its fires.
 - **Comes along:** food, gold, spices, draughts, pipe-weed that's been picked, and the pony.
 - **Stays in Bree and waits:** the garden, the barrels, the still-room, the oven, the proper kitchen, the long table and the Pony. Whatever is ripe stays ripe.
@@ -41,41 +41,36 @@ Wes, 28 December 2026: "these are just suggestions and we just need to design as
 
 The map is almost twice as wide as Bree-land's and slides sideways, because the land is much bigger **[Wes]**. The old fortress in the north-east and the bridge in the east are empty for now.
 
-Known from the start: the thorn thickets, the dry stream and the heather slope. To find: a hazel copse, a fallen watchtower and the edge of a red marsh. The fallen hall opens after the goblins are beaten. The Forsaken Inn is barred until the goblins are beaten. Weathertop is on the map, closed.
+Known from the start: the thorn thickets, the dry stream and the heather slope. To find: a hazel copse, a fallen watchtower and the edge of a red marsh. The fallen hall opens after the goblins are beaten. The Forsaken Inn is barred until the goblins are beaten, but the innkeeper talks to you from the start. Weathertop is on the map, closed.
 
 ## Goblins on the Road
 
-- They wear armor. It takes half off steel and nothing off Light, so Cael and Aldric matter more. Armor is half because 90% made steel pointless.
-- There's no lesson in the game about it before the fight. The guide says what armor does, the same as every other rule.
-- Win rates at level 10, averaged over 20 companies with random skills:
+- They wear armor. It takes 70% off steel and nothing off Light, so Cael and Aldric matter more. It was 50%, until Wes said the fight should be **pretty hard without the draught [Wes, 28 December 2026]**. 90% made steel pointless.
+- The innkeeper tells you about the armor and the draught. That's the one place the game hints at what a fight needs **[Wes]**.
+- Win rates at level 10, averaged over 12 companies with random skills:
 
-| Best of Bree (Pristine) | Fine | Superb | Pristine |
-|---|---|---|---|
-| 60% | 71% | 88% | 98% |
+| | Best of Bree (Pristine) | Fine | Superb | Pristine |
+|---|---|---|---|---|
+| No draught | 29% | 28% | 42% | 68% |
+| Mira has the sloe draught | 54% | 69% | 88% | 98% |
 
-- With Fine food for lasting instead of for Light, that 71% drops to about 32%.
 - A Fine Lone-lands meal gives +20, not the +18 first planned. At +18 it only tied with a Pristine Bree meal, because Pristine food also inspires people more often.
 - Skill points at levels 12, 15 and 18, on top of the five from Bree-land **[Rec]**.
 
 ## The draught against armor
 
-- **Beating the goblins opens the Forsaken Inn, and the innkeeper teaches you to brew it [Wes agreed, 28 December 2026].** They lend you a still, which stays at the camp. Nothing to buy.
+- **The inn comes first [Wes, 28 December 2026].** The door is barred, and stays barred until the goblins are off the Road. The innkeeper tells you about the draught through the shutter, gives you the recipe and lends you a still. You still have to find the sloes.
+- The still stays at the camp. Nothing to buy. After the goblins the door is open, but there's nothing to do inside yet.
 - Four sloes make three draughts in half an hour **[Rec]**. Sloes also go in Venison with Sloes.
 - Armor takes half as much off the steel of whoever drinks it. It lasts until they're home, like the warming draught.
 - **Only one of them can have it [Rec].** With the whole company on it, armor stops mattering: 44% to 95%.
-- You beat the goblins with food and Light first. The draught is for harder fights in armor, which aren't built yet, and for going back.
-
-One company at level 10 on Fine Lone-lands food, against the goblins:
-
-| Nobody | Borin | Aldric | Mira | Cael |
-|---|---|---|---|---|
-| 44% | 54% | 59% | 83% | 44% |
-
-At full strength Mira alone took it to 98%, so it's half.
+- Mira gains the most from it, because all her damage is steel. Cael gains nothing. The goblins can still be beaten without it, on Pristine food about two times in three.
 
 ## Later
 
 - Food that raises a second stat, probably late in the Lone-lands **[Wes]**.
+- The Forsaken Inn as the hub, in place of the Prancing Pony, once the goblins are beaten and the innkeeper approves. That opens a proper camp with garden fields for Lone-lands plants **[Wes]**. How it works isn't designed.
+- Hidden places and secret ingredients for people who stay long enough, as in Bree-land **[Wes]**.
 
 ## Not built
 

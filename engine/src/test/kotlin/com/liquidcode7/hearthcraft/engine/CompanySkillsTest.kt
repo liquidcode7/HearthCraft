@@ -42,6 +42,50 @@ class CompanySkillsTest {
     }
 
     @Test
+    fun `the last skills of the Warden build up, mend him, and draw blows to him`() {
+        val angry = person("warden", SkillEffect.HARDER_EACH_HIT to 0.1f)
+        assertTrue(fight(stage(spike = 10f), angry).did("warden", SkillEffect.HARDER_EACH_HIT) > 0f)
+        assertEquals("nothing lands", 0f, fight(stage(), angry).did("warden", SkillEffect.HARDER_EACH_HIT), 0f)
+        val stone = person("warden", SkillEffect.MENDS to 0.05f).copy(startHealth = hurt)
+        assertTrue(fight(stage(), stone).did("warden", SkillEffect.MENDS) > 0f)
+        assertTrue(fight(stage(spike = 10f), person("warden", SkillEffect.DRAWS_BLOWS to 1f)).did("warden", SkillEffect.DRAWS_BLOWS) > 5f)
+        assertEquals("never to his death", 0f, fight(stage(spike = 5_000f), person("warden", SkillEffect.DRAWS_BLOWS to 1f)).did("warden", SkillEffect.DRAWS_BLOWS), 0f)
+    }
+
+    @Test
+    fun `the last skills of the Fighter come from blows, luck and the end of a fight`() {
+        val fit = person("fighter", SkillEffect.BLOWS_HEAL to 0.01f).copy(startHealth = hurt)
+        assertTrue(fight(stage(), fit).did("fighter", SkillEffect.BLOWS_HEAL) > 0f)
+        val lucky = person("fighter", SkillEffect.LUCK_HEALS_ALL to 0.05f).copy(startHealth = hurt)
+        assertEquals("no luck", 0f, fight(stage(), lucky).did("fighter", SkillEffect.LUCK_HEALS_ALL), 0f)
+        assertTrue(fight(stage(), lucky.copy(fate = 50f)).did("fighter", SkillEffect.LUCK_HEALS_ALL) > 0f)
+        val finisher = person("fighter", SkillEffect.HARDER_NEAR_END to 0.5f)
+        assertEquals("far from the end", 0f, fight(stage(), finisher).did("fighter", SkillEffect.HARDER_NEAR_END), 0f)
+        val short = stage().copy(resolve = (fight(stage()).damage() * 0.8f).toInt())
+        assertTrue(fight(short, finisher).did("fighter", SkillEffect.HARDER_NEAR_END) > 0f)
+    }
+
+    @Test
+    fun `the last skills of the Keeper give back mana, share his heals, and get one more up`() {
+        val low = person("fighter").copy(startHealth = hurt)
+        assertTrue(fight(stage(), low, person("keeper", SkillEffect.BLOWS_GIVE_MANA to 0.02f)).manaLeft > fight(stage(), low).manaLeft)
+        assertTrue(fight(stage(), low, person("captain").copy(startHealth = hurt), person("keeper", SkillEffect.HEALS_SHARED to 0.5f)).did("keeper", SkillEffect.HEALS_SHARED) > 0f)
+        assertEquals(RESCUES + 1, fight(stage(seconds = 8), person("keeper", SkillEffect.MORE_RESCUES to 1f)).snapshots.first().rescuesLeft)
+    }
+
+    @Test
+    fun `the last skills of the Captain pass on his luck, heal more often, and lift everyone the longer he stands`() {
+        val leader = person("captain", SkillEffect.LUCK_PASSES to 1f)
+        assertEquals("no luck to pass on", 0f, fight(stage(), leader).did("captain", SkillEffect.LUCK_PASSES), 0f)
+        assertTrue(fight(stage(), leader.copy(fate = 50f)).did("captain", SkillEffect.LUCK_PASSES) > 0f)
+        val low = person("fighter").copy(startHealth = 0.1f)
+        fun healed(vararg skills: Pair<SkillEffect, Float>) = fight(stage(seconds = 60), low, person("captain", *skills)).healingByMember.getValue("captain")
+        assertTrue(healed(SkillEffect.HEALS_OFTEN to 0.5f) > healed())
+        fun lifted(seconds: Int) = fight(stage(seconds = seconds), person("captain", SkillEffect.LIFTS_GROW to 0.1f)).let { it.did("captain", SkillEffect.LIFTS_GROW) / it.damage() }
+        assertTrue(lifted(240) > lifted(60) * 1.5f)
+    }
+
+    @Test
     fun `the Warden can guard anyone, more often, and it gives him health back`() {
         // Whoever else a blow lands on would fall to it.
         fun guarded(vararg skills: Pair<SkillEffect, Float>) =

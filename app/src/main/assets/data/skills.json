@@ -1,5 +1,6 @@
 {
   "pointLevels": [2, 4, 6, 7, 8, 12, 15, 18],
+  "lastFromLevel": 12,
   "trees": [
     { "role": "warden", "colors": [
       { "color": "RED", "name": "Damage",
@@ -11,7 +12,8 @@
         "right": [
           { "id": "fresh", "name": "Fresh", "effect": "HARDER_WHILE_WELL", "amount": 0.25, "text": "Hits {} harder while he's above half his health." },
           { "id": "payback", "name": "Payback", "effect": "ANSWERS_HIT", "amount": 1, "text": "After a blow lands on him, his next one is twice as hard." }
-        ] },
+        ],
+        "last": {"id": "grows_angry", "name": "Grows angry", "effect": "HARDER_EACH_HIT", "amount": 0.06, "text": "Every blow that lands on him makes him hit {} harder, up to ten of them."} },
       { "color": "GREEN", "name": "Staying alive",
         "first": { "id": "hardy", "name": "Hardy", "effect": "MORE_HEALTH", "amount": 0.06, "text": "Has {} more health." },
         "left": [
@@ -21,7 +23,8 @@
         "right": [
           { "id": "braced", "name": "Braced", "effect": "BLOWS_HURT_LESS", "amount": 0.12, "text": "Blows hurt him {} less." },
           { "id": "unmoved", "name": "Unmoved", "effect": "GUARDING_HEALS", "amount": 0.3, "text": "Gets back {} of his health each time he takes a blow for someone." }
-        ] },
+        ],
+        "last": {"id": "like_stone", "name": "Like stone", "effect": "MENDS", "amount": 0.01, "text": "Gets back {} of his health every ten seconds."} },
       { "color": "YELLOW", "name": "Helping the others",
         "first": { "id": "rally", "name": "Rally", "effect": "RALLIES", "amount": 0.05, "text": "When a blow lands on him, everyone hits {} harder for four seconds." },
         "left": [
@@ -31,7 +34,8 @@
         "right": [
           { "id": "wary", "name": "Wary enemy", "effect": "ENEMY_HITS_SOFTER", "amount": 0.05, "text": "While he stands, the enemy's blows land {} softer." },
           { "id": "blunted", "name": "Blunted", "effect": "BLUNTS", "amount": 0.18, "text": "After a blow lands on him, the enemy's next one lands {} softer." }
-        ] }
+        ],
+        "last": {"id": "over_here", "name": "Over here", "effect": "DRAWS_BLOWS", "amount": 0.3, "text": "{} of the blows meant for the others come to him instead, if he can stand it."} }
     ] },
     { "role": "fighter", "colors": [
       { "color": "RED", "name": "Damage",
@@ -43,7 +47,8 @@
         "right": [
           { "id": "bleeding", "name": "Bleeding", "effect": "BLEEDING", "amount": 0.08, "text": "Every blow leaves the enemy bleeding, for {} more damage." },
           { "id": "deep_wounds", "name": "Deep wounds", "effect": "BLEEDING_GROWS", "amount": 0.15, "text": "The longer they stay on their feet, the worse it bleeds. Up to {} more." }
-        ] },
+        ],
+        "last": {"id": "finish_it", "name": "Finish it", "effect": "HARDER_NEAR_END", "amount": 0.6, "text": "Hits {} harder once the enemy is nearly beaten."} },
       { "color": "GREEN", "name": "Staying alive",
         "first": { "id": "tougher", "name": "Tougher", "effect": "TAKES_LESS", "amount": 0.05, "text": "Takes {} less damage." },
         "left": [
@@ -53,7 +58,8 @@
         "right": [
           { "id": "quick", "name": "Quick", "effect": "DODGES", "amount": 0.09, "text": "Dodges {} more of the enemy's blows." },
           { "id": "strike_back", "name": "Strike back", "effect": "ANSWERS_DODGE", "amount": 1, "text": "After a dodge, their next blow lands twice as hard." }
-        ] },
+        ],
+        "last": {"id": "fighting_fit", "name": "Fighting fit", "effect": "BLOWS_HEAL", "amount": 0.004, "text": "Every blow they strike gives them back a little of their health."} },
       { "color": "YELLOW", "name": "Helping the others",
         "first": { "id": "opening", "name": "Opening", "effect": "OPENING", "amount": 0.6, "text": "A lucky blow leaves an opening, and the next friend to strike hits {} harder." },
         "left": [
@@ -63,7 +69,8 @@
         "right": [
           { "id": "slowed", "name": "Slowed", "effect": "GROWS_SLOWER", "amount": 0.12, "text": "While they stand, the enemy's blows grow {} more slowly." },
           { "id": "worn_down", "name": "Worn down", "effect": "ENEMY_TAKES_MORE", "amount": 0.04, "text": "While they stand, the enemy takes {} more damage from everyone." }
-        ] }
+        ],
+        "last": {"id": "take_heart", "name": "Take heart", "effect": "LUCK_HEALS_ALL", "amount": 0.02, "text": "When they land a lucky blow, everyone gets back {} of their health."} }
     ] },
     { "role": "keeper", "colors": [
       { "color": "RED", "name": "Damage",
@@ -75,7 +82,8 @@
         "right": [
           { "id": "bright", "name": "Bright", "effect": "HARDER_WITH_MANA", "amount": 0.12, "text": "Hits {} harder while more than half his mana is left." },
           { "id": "both_hands", "name": "Both hands", "effect": "HEALS_AND_FIGHTS", "amount": 1, "text": "Healing never costs him a blow." }
-        ] },
+        ],
+        "last": {"id": "rekindled", "name": "Rekindled", "effect": "BLOWS_GIVE_MANA", "amount": 0.002, "text": "His blows give back a little of his mana."} },
       { "color": "GREEN", "name": "Staying alive",
         "first": { "id": "better_heals", "name": "Better heals", "effect": "HEALS_STRONGER", "amount": 0.05, "text": "His heals are {} stronger, for the same mana." },
         "left": [
@@ -85,7 +93,8 @@
         "right": [
           { "id": "shielded", "name": "Shielded", "effect": "HEALED_ARE_SHIELDED", "amount": 0.1, "text": "Whoever he heals takes {} less from the next blow." },
           { "id": "safe", "name": "Safe", "effect": "RISEN_ARE_SAFE", "amount": 1, "text": "Nothing can hurt whoever he gets up, for ten seconds." }
-        ] },
+        ],
+        "last": {"id": "one_more", "name": "One more", "effect": "MORE_RESCUES", "amount": 1, "text": "He can get a friend back up one more time."} },
       { "color": "YELLOW", "name": "Helping the others",
         "first": { "id": "heartened", "name": "Heartened", "effect": "HEALED_HIT_HARDER", "amount": 0.1, "text": "Whoever he heals hits {} harder for four seconds." },
         "left": [
@@ -95,7 +104,8 @@
         "right": [
           { "id": "dazzled", "name": "Dazzled", "effect": "HEALING_DAZZLES", "amount": 0.12, "text": "When he heals, the enemy's blows land {} softer for four seconds." },
           { "id": "laid_bare", "name": "Laid bare", "effect": "HEALING_WEAKENS", "amount": 0.08, "text": "When he heals, the enemy takes {} more damage for four seconds." }
-        ] }
+        ],
+        "last": {"id": "light_for_all", "name": "Light for all", "effect": "HEALS_SHARED", "amount": 0.06, "text": "When he heals someone, everyone else gets {} of it too."} }
     ] },
     { "role": "captain", "colors": [
       { "color": "RED", "name": "Damage",
@@ -107,7 +117,8 @@
         "right": [
           { "id": "grim", "name": "Grim", "effect": "HARDER_ONCE_FALLEN", "amount": 0.12, "text": "Hits {} harder once anyone has fallen." },
           { "id": "in_step", "name": "In step", "effect": "HARDER_AFTER_HEAL", "amount": 0.3, "text": "His next blow after a heal is {} harder." }
-        ] },
+        ],
+        "last": {"id": "passes_it_on", "name": "Leads the way", "effect": "LUCK_PASSES", "amount": 2, "text": "After he lands a lucky blow, the next two blows his friends land are lucky too."} },
       { "color": "GREEN", "name": "Staying alive",
         "first": { "id": "better_heals", "name": "Better heals", "effect": "HEALS_STRONGER", "amount": 0.1, "text": "His heals are {} stronger." },
         "left": [
@@ -117,7 +128,8 @@
         "right": [
           { "id": "shielded", "name": "Shielded", "effect": "HEALED_ARE_SHIELDED", "amount": 0.1, "text": "Whoever he heals takes {} less from the next blow." },
           { "id": "steady", "name": "Steady", "effect": "WEARS_LESS", "amount": 0.06, "text": "While he stands, everyone takes {} less of the damage that wears them down." }
-        ] },
+        ],
+        "last": {"id": "calm", "name": "Calm in the fray", "effect": "HEALS_OFTEN", "amount": 0.2, "text": "His heals come {} more often."} },
       { "color": "YELLOW", "name": "Helping the others",
         "first": { "id": "lifted", "name": "Lifted", "effect": "LIFTS", "amount": 0.02, "text": "While he stands, the others hit {} harder." },
         "left": [
@@ -127,7 +139,8 @@
         "right": [
           { "id": "hesitant", "name": "Hesitant", "effect": "STRIKES_LESS", "amount": 0.04, "text": "While he stands, the enemy waits {} longer between blows." },
           { "id": "cowed", "name": "Cowed", "effect": "ENEMY_HITS_SOFTER", "amount": 0.06, "text": "While he stands, the enemy's blows land {} softer." }
-        ] }
+        ],
+        "last": {"id": "unbroken", "name": "Unbroken", "effect": "LIFTS_GROW", "amount": 0.05, "text": "The longer he stays on his feet, the harder everyone hits. Up to {}."} }
     ] }
   ]
 }

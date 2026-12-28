@@ -44,14 +44,19 @@ internal fun skillWords(effect: SkillEffect, amount: Float, isEnemyDead: Boolean
     SkillEffect.HITS_HARDER, SkillEffect.LUCK_FOLLOWS, SkillEffect.ANSWERS_DODGE, SkillEffect.OPENING, SkillEffect.ENEMY_TAKES_MORE,
     SkillEffect.HARDER_WHILE_WELL, SkillEffect.ANSWERS_HIT, SkillEffect.HARDER_WITH_MANA, SkillEffect.HEALS_AND_FIGHTS,
     SkillEffect.HARDER_ONCE_FALLEN, SkillEffect.HARDER_AFTER_HEAL, SkillEffect.RALLIES, SkillEffect.HEALED_HIT_HARDER,
-    SkillEffect.HEALING_WEAKENS, SkillEffect.LIFTS, SkillEffect.FALL_RALLIES -> "+${readable(amount)} damage"
-    SkillEffect.GUARDING_HEALS, SkillEffect.HEALS_STRONGER, SkillEffect.HEALS_THE_WORST, SkillEffect.HEALS_WITHOUT_MANA, SkillEffect.HEALS_TWO -> "+${readable(amount)} healing"
+    SkillEffect.HEALING_WEAKENS, SkillEffect.LIFTS, SkillEffect.FALL_RALLIES,
+    SkillEffect.HARDER_NEAR_END, SkillEffect.HARDER_EACH_HIT, SkillEffect.LUCK_PASSES, SkillEffect.LIFTS_GROW -> "+${readable(amount)} damage"
+    SkillEffect.GUARDING_HEALS, SkillEffect.HEALS_STRONGER, SkillEffect.HEALS_THE_WORST, SkillEffect.HEALS_WITHOUT_MANA, SkillEffect.HEALS_TWO,
+    SkillEffect.BLOWS_HEAL, SkillEffect.MENDS, SkillEffect.HEALS_OFTEN, SkillEffect.LUCK_HEALS_ALL, SkillEffect.HEALS_SHARED -> "+${readable(amount)} healing"
     SkillEffect.TAKES_LESS, SkillEffect.GROWS_SLOWER, SkillEffect.BLOWS_HURT_LESS, SkillEffect.HEALED_ARE_SHIELDED, SkillEffect.WEARS_LESS,
     SkillEffect.SHELTERS, SkillEffect.ENEMY_HITS_SOFTER, SkillEffect.BLUNTS, SkillEffect.HEALING_DAZZLES -> "${readable(amount)} damage kept off"
     SkillEffect.LUCKIER -> counted(amount, "lucky blow")
     SkillEffect.DODGES -> counted(amount, "dodge")
     SkillEffect.GUARDS_ANYONE -> counted(amount, "friend") + " saved"
     SkillEffect.MORE_GUARDS -> counted(amount, "more time")
+    SkillEffect.BLOWS_GIVE_MANA -> "+${readable(amount)} mana"
+    SkillEffect.MORE_RESCUES -> if (amount > 0f) "got up one more" else "not needed"
+    SkillEffect.DRAWS_BLOWS -> counted(amount, "blow") + " drawn"
     SkillEffect.RISEN_ARE_SAFE -> counted(amount, "blow") + " stopped"
     SkillEffect.STRIKES_LESS -> counted(amount, "blow") + " fewer"
     SkillEffect.GETS_UP -> if (amount > 0f) "got up" else "not needed"

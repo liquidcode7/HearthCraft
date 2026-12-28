@@ -29,9 +29,13 @@ class MissionSpotsTest {
 
     @Test
     fun `the Forsaken Inn opens its door once the goblins are beaten, and Weathertop doesn't`() {
-        fun open(done: Set<String>) = spots(bandLevel = 1, land = lands.last(), done = done).filter { it is ClosedSpot && !it.isLocked }.map { it.id }
-        assertEquals(emptyList<String>(), open(emptySet()))
-        assertEquals(listOf("forsaken_inn"), open(setOf("greycloaks_goblins")))
+        fun closed(vararg done: String) = spots(bandLevel = 1, land = lands.last(), done = done.toSet()).filterIsInstance<ClosedSpot>()
+        fun open(vararg done: String) = closed(*done).filter { it.isOpen }.map { it.id }
+        fun gifts(vararg done: String) = closed(*done).filter { it.hasGift }.map { it.id }
+        assertEquals(emptyList<String>(), open())
+        assertEquals("there's something at the door first", listOf("forsaken_inn"), gifts())
+        assertEquals(emptyList<String>(), gifts("inn_still_lent"))
+        assertEquals(listOf("forsaken_inn"), open("greycloaks_goblins"))
     }
 
     @Test
@@ -45,7 +49,7 @@ class MissionSpotsTest {
     @Test
     fun `a map only shows the fights in its own land`() {
         val east = spots(bandLevel = 10, lands.last())
-        assertEquals(listOf("greycloaks_goblins"), east.filterNot { it.isLocked }.map { it.id })
+        assertEquals(listOf("greycloaks_goblins"), east.filter { it is FightSpot && !it.isLocked }.map { it.id })
         assertTrue(east.none { it.id in onMap })
     }
 

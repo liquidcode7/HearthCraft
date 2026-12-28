@@ -638,7 +638,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 | Lone-lands | Potency (armor), Hope (dread) |
 | Trollshaws | Alert (fatigue) |
 
-- **Built in HearthCraft Full (28 December 2026):** the sloe draught, against armor. One of them can have it, and armor takes half as much off their steel. See `lone-lands.md`.
+- **Built in HearthCraft Full (28 December 2026):** the sloe draught, against armor. One of them can have it, and armor takes half as much off their steel. The Forsaken Inn gives the recipe before the goblins. See `lone-lands.md`.
 - Each member gets one draught, made in the kitchen and used up by the mission. It protects only that member, for the whole fight. Built for Warmth. Draughts can be handed out before any fight, and the Missions screen never says which fight wants one (Wes, 25 December 2026). In a fight that isn't cold it stays in the pantry, so none is wasted. Harder fights mix two problems to force a split.
 - Hope doesn't exist in the data yet and needs writing.
 
@@ -654,7 +654,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 
 **[PROPOSED, except where marked]**
 - Two answers to armor: brew Potency so weapons get through, or feed Will to the Captain and Keeper and lean on Light. Check in the simulator that both can win an armored fight and neither always wins.
-- The goblins' 90% armor is too high for that (DECIDED). Start around 50% and tune it.
+- The goblins' 90% armor is too high for that (DECIDED). Start around 50% and tune it. It's 70% since 28 December 2026, because Wes wants that fight hard without the draught.
 - Shadow creatures being weak to Light is left off until a zone has some.
 
 ### Relics

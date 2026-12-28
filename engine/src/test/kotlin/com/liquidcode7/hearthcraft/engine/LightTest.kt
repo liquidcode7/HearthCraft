@@ -76,6 +76,7 @@ class LightTest {
         assertEquals(RESCUES, fights.maxOf { it.rescuesUsed })
         val fight = fights.first { it.rescuesUsed == RESCUES }
         assertEquals(RESCUES, fight.snapshots.first().rescuesLeft)
+        assertTrue("nobody has a skill to thank", fights.all { it.fromSkills.isEmpty() })
         assertEquals(0, fight.snapshots.last().rescuesLeft)
         fight.snapshots.zipWithNext().filter { (before, after) -> after.rescuesLeft!! < before.rescuesLeft!! }.also { assertEquals(RESCUES, it.size) }
             .forEach { (before, after) -> assertTrue("a rescue took light", before.light - after.light < 0.05f) }

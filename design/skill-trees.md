@@ -10,7 +10,8 @@
 
 - Three colors: **red** is damage, **green** is healing and shielding, **yellow** helps friends and weakens the enemy **[Wes]**.
 - Each color has a first skill, then two more on the left or on the right. Taking one side closes the other until you swap **[Wes]**.
-- Five skills in a color, fifteen for each person, and no more than that for now **[Wes]**.
+- After either side comes one last skill **[Wes agreed, 28 December 2026]**. So there are six in a color and eighteen for each person. It was five and fifteen.
+- The last skills open at level 12 **[Rec]**, so nothing changes in Bree-land or the barrow. Giving up anything under one gives it up too.
 - Every skill is a gain with no drawback. The cost is what you didn't pick **[Wes]**.
 - The sides mean the same for everyone **[Wes]**:
 
@@ -20,11 +21,27 @@
 | **Green** | Healing and saving | Taking less damage |
 | **Yellow** | Lifts friends | Weakens the enemy |
 
-- A point at levels 2, 4, 6, 7 and 8 **[Rec]**. That's five by the barrow: one full side, and two points for something else.
+- A point at levels 2, 4, 6, 7 and 8 **[Rec]**. That's five by the barrow: one full side, and two points for something else. Then 12, 15 and 18. Eight points fill two colors.
 - Swapping is free at home **[Wes]**. At a campfire it costs something **[Wes]**: whoever gives up a skill gets no rest at that fire **[Rec]**. Spending a new point there is free.
 - Everyone keeps their inspiration at today's chance. Only yellow makes it likelier **[Wes]**.
 - If two people weaken the enemy the same way, only the stronger one counts **[Rec]**.
 - Nothing in the game says which skills are best for a fight.
+
+## The last skills
+
+The names and numbers are Claude's **[Rec]**.
+
+| | Red | Green | Yellow |
+|---|---|---|---|
+| **Borin** | **Grows angry.** Every blow that lands on him makes him hit 6% harder, up to ten of them. | **Like stone.** Gets back 1% of his health every ten seconds. | **Over here.** 30% of the blows meant for the others come to him instead, if he can stand it. |
+| **The Fighter** | **Finish it.** Hits 60% harder once the enemy is nearly beaten. | **Fighting fit.** Every blow they strike gives them back a little of their health. | **Take heart.** When they land a lucky blow, everyone gets back 2% of their health. |
+| **Cael** | **Rekindled.** His blows give back a little of his mana. | **One more.** He can get a friend back up one more time. | **Light for all.** When he heals someone, everyone else gets 6% of it too. |
+| **Aldric** | **Leads the way.** After he lands a lucky blow, the next two blows his friends land are lucky too. | **Calm in the fray.** His heals come 20% more often. | **Unbroken.** The longer he stays on his feet, the harder everyone hits. Up to 5%. |
+
+- "A little" is 0.2% of his mana for Cael, and 0.4% of their health for the Fighter.
+- Borin won't take a blow meant for someone else if it would bring him down.
+- Luck that Aldric passes on doesn't set off the other person's own lucky skills.
+- Added on top of a full side, each one is worth between 0 and about 19 more wins in a hundred, depending on the fight. That was measured in the Bree-land fights and against the goblins, 1,000 fights each. At first Rekindled was worth up to 46, so the strong ones came down.
 
 ## The Fighter
 

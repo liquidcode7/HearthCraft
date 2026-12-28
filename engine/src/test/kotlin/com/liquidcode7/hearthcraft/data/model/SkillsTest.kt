@@ -37,6 +37,20 @@ class SkillsTest {
     }
 
     @Test
+    fun `the last skill comes after either side, and leaves with it`() {
+        val whole = SkillTree("fighter", listOf(color(SkillHue.RED, "r").copy(last = skill("rEnd"))))
+        val right = setOf("r1", "rR1", "rR2")
+        assertEquals(right + "rEnd", whole.tapped("rEnd", right, points = 4))
+        assertEquals("the left, if they've picked neither", setOf("r1", "rL1", "rL2", "rEnd"), whole.tapped("rEnd", emptySet(), points = 4))
+        assertEquals("not enough points", right, whole.tapped("rEnd", right, points = 3))
+        assertEquals("not open yet", right, whole.tapped("rEnd", right, points = 4, isLastOpen = false))
+        assertEquals(right, whole.tapped("rEnd", right + "rEnd", points = 4))
+        assertEquals("it stood on that side", setOf("r1", "rR1"), whole.tapped("rR2", right + "rEnd", points = 4))
+        assertEquals("a new side starts without it", setOf("r1", "rL1", "rL2"), whole.tapped("rL2", right + "rEnd", points = 4))
+        assertEquals(emptySet<String>(), whole.tapped("r1", right + "rEnd", points = 4))
+    }
+
+    @Test
     fun `the better version of a skill replaces the first`() {
         val up = SkillTree("fighter", listOf(SkillColor(SkillHue.GREEN, "g", skill("a"), listOf(skill("b", SkillEffect.GETS_UP, 0.25f), skill("c", SkillEffect.GETS_UP, 0.7f)), emptyList())))
         assertEquals(0.7f, up.effectsOf(setOf("a", "b", "c")).getValue(SkillEffect.GETS_UP), 0f)

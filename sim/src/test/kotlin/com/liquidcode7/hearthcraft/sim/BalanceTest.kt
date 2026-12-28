@@ -14,6 +14,7 @@ import kotlin.random.Random
 private const val FIGHTS = 3000
 private const val COMPANIES = 20
 private const val ARRIVING = 10         // about the level they are when they first get to the Lone-lands
+private const val SLOE_DRAUGHT = 40f      // the same as in draughts.json
 
 /** Better food and better draughts have to help, using the real fights and dishes. */
 class BalanceTest {
@@ -136,32 +137,41 @@ class BalanceTest {
 
     private fun skilledWinRate(fight: String, vararg dishes: String): Float = skilledWinRate(fight, Grade.FINE, dishes.toList())
 
-    private fun skilledWinRate(fight: String, grade: Grade, dishes: List<String>, level: Int = findFight(realData, "greycloaks_$fight").recLevel, armor: Float? = null): Float {
+    private fun skilledWinRate(fight: String, grade: Grade, dishes: List<String>, level: Int = findFight(realData, "greycloaks_$fight").recLevel, armor: Float? = null, potency: Map<String, Float> = emptyMap()): Float {
         val food = dishFor.keys.zip(dishes).associate { (role, dish) -> role to Meal(dish, grade) }
         return companies(level).map { skills ->
-            val setup = FightSetup("greycloaks_$fight", level, food, skills = skills, changes = EnemyChanges(physMitPct = armor))
+            val setup = FightSetup("greycloaks_$fight", level, food, skills = skills, potency = potency, changes = EnemyChanges(physMitPct = armor))
             runMany(prepare(realData, setup), FIGHTS / COMPANIES, seed = 0).winPct
         }.average().toFloat()
     }
 
+    private val forLight = listOf("grouse_and_burdock", "hare_and_bilberries", "hazelnut_dumplings", "hazelnut_dumplings")
+
+    /** Against the goblins, with the sloe draught for the Fighter or for nobody. */
+    private fun goblins(grade: Grade, dishes: List<String>, hasDraught: Boolean, armor: Float? = null): Float =
+        skilledWinRate("goblins", grade, dishes, ARRIVING, armor, if (hasDraught) mapOf("fighter" to SLOE_DRAUGHT) else emptyMap())
+
     @Test
-    fun `the goblins on the Road can be beaten on the best of Bree, and Lone-lands food makes it much safer`() {
+    fun `the goblins on the Road are hard without the draught, and good food with it usually wins`() {
+        // Wes, 28 December 2026: "pretty hard without armor pen". These are guides.
         val fromBree = listOf("spiced_mutton_roast", "buttered_trout", "mushroom_supper", "mushroom_supper")
-        val fromHere = listOf("grouse_and_burdock", "hare_and_bilberries", "hazelnut_dumplings", "hazelnut_dumplings")
-        val rates = listOf(Grade.COMMON, Grade.FINE, Grade.SUPERB, Grade.PRISTINE).map { skilledWinRate("goblins", it, fromHere, ARRIVING) }
-        val arriving = skilledWinRate("goblins", Grade.PRISTINE, fromBree, ARRIVING)
-        assertNeverDrops("Better cooking", rates)
-        assertTrue("on arrival it was $arriving", arriving in 30f..70f)
-        assertTrue("Lone-lands food won $rates", rates[1] > arriving + 5f && rates.last() > 85f)
+        val grades = listOf(Grade.COMMON, Grade.FINE, Grade.SUPERB, Grade.PRISTINE)
+        val without = grades.map { goblins(it, forLight, hasDraught = false) }
+        val with = grades.map { goblins(it, forLight, hasDraught = true) }
+        assertNeverDrops("Better cooking", without)
+        assertNeverDrops("Better cooking with the draught", with)
+        assertTrue("without it $without", without[1] < 45f && without.last() in 50f..85f)
+        assertTrue("with it $with, without $without", with[1] > without[1] + 25f && with[1] in 55f..85f && with.last() > 90f)
+        val arriving = goblins(Grade.PRISTINE, fromBree, hasDraught = true)
+        assertTrue("with the best of Bree $arriving", arriving in 35f..70f)
     }
 
     @Test
     fun `against armor, the Keeper and the Captain need feeding for their Light`() {
-        val forLight = listOf("grouse_and_burdock", "hare_and_bilberries", "hazelnut_dumplings", "hazelnut_dumplings")
         val forLasting = listOf("grouse_and_burdock", "hare_and_bilberries", "grouse_and_burdock", "grouse_and_burdock")
-        val lost = skilledWinRate("goblins", Grade.FINE, forLight, ARRIVING) - skilledWinRate("goblins", Grade.FINE, forLasting, ARRIVING)
+        val lost = goblins(Grade.FINE, forLight, hasDraught = true) - goblins(Grade.FINE, forLasting, hasDraught = true)
         assertTrue("it only cost them $lost", lost > 20f)
-        assertTrue("the armor is what makes it hard", skilledWinRate("goblins", Grade.FINE, forLight, ARRIVING, armor = 0f) > 95f)
+        assertTrue("the armor is what makes it hard", goblins(Grade.FINE, forLight, hasDraught = false, armor = 0f) > 95f)
     }
 
     @Test
