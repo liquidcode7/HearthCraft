@@ -2,6 +2,8 @@
 
 27 December 2026. **Wes said to build part 1 on 27 December. It's built, in version 0.42. The rest isn't.**
 
+**A change to parts 3 and 4 is waiting for Wes:** draughts in place of athelas meals, and cold in place of the sleep. It's in `barrow-draughts.md`.
+
 **[Wes]** is his idea or something he agreed to. **[Rec]** is Claude's recommendation, for Wes to approve or change. The numbers here were tested on 27 December on the branch `barrow-lab`. The results are at the end.
 
 ## Why
