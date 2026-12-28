@@ -94,6 +94,8 @@ Each person smokes their own leaf, and smokes the same one again until it's chan
 - The screen stays dark and the banner stays up for as long as it lasts **[Wes]**. It ends when fewer than two are below half health.
 - One roll when it starts, twice as likely to be answered, because it comes about once a fight now.
 
+**The lightning** (Wrath of Zirakzigil) comes twice as often in the barrow, the same as an answered Dark Hour **[Wes]**. It's still one roll when the enemy is down to its last quarter, and never in a Hold. Cael's Fight first stance adds half again, where it used to double it. Doubled, it wins about 1 to 4 more trips in 100, and with Superb it's seen in about three trips in four when he fights first against the wight-lord.
+
 ## The barrows
 
 | | Type | What's there | Numbers, in the engine's seconds |
