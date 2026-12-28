@@ -63,18 +63,19 @@ class FoodDataTest {
     }
 
     @Test
-    fun `Bree-land has one hold, one to fend off, and one to defeat`() {
+    fun `Bree-land has one of each type of fight, and then a barrow with one of each`() {
         val shown = load<Encounter>("encounters").filter { !it.parked }.associate { it.id.removePrefix("greycloaks_") to it.stages.single() }
         assertEquals(
             mapOf(
                 "neekerbreekers" to FightType.HOLD, "wolves" to FightType.FEND_OFF,
-                "wolf_master" to FightType.DEFEAT
+                "wolf_master" to FightType.DEFEAT,
+                "barrow_mouth" to FightType.FEND_OFF, "barrow_room" to FightType.HOLD, "barrow_chamber" to FightType.DEFEAT
             ),
             shown.mapValues { it.value.objective }
         )
         assertTrue(shown.getValue("wolves").breaksAtPct in 1f..99f)
         assertTrue(shown.values.filter { it.objective == FightType.DEFEAT }.all { it.growthPctPerMin > 0f })
-        assertTrue("nobody can answer the cold in Bree-land yet", shown.values.all { it.cold == 0 })
+        assertEquals("only deep in the barrow, where a draught can answer it", setOf("barrow_room", "barrow_chamber"), shown.filterValues { it.cold > 0 }.keys)
         assertTrue("nobody can answer armor in Bree-land yet", shown.values.all { it.physMitPct == 0f })
     }
 }

@@ -276,5 +276,135 @@
         "stageFlavor": "Cold seeps through cloak and mail, and into the hands."
       }
     ]
+  },
+  {
+    "id": "greycloaks_barrow_mouth",
+    "x": 0.13,
+    "y": 0.73,
+    "bandId": "greycloaks",
+    "name": "The Mouth of the Barrow",
+    "region": "The Barrow-downs",
+    "difficulty": "hard",
+    "recLevel": 8,
+    "picture": "barrow_mouth",
+    "approach": "The Barrow-downs have always been dangerous, and so has the fog that lies on them. Lately it has been spreading. Some nights it reaches the Road, and people who walk into it aren't seen again.\n\nNobody in Bree has asked the company to go. They're going because somebody should.",
+    "deeper": "greycloaks_barrow_room",
+    "flavorIntro": "Every barrow they've passed has been sealed, all except this yawning chasm. Not long after they enter, it's clear they were expected. The barrow-wights are stirring.",
+    "flavorLine": "A lesser wight. Hurt it enough and it goes back to its stones.",
+    "lostLine": "They get out alive. That night, the fog reaches the Road again.",
+    "rewardMoneyMin": 10,
+    "rewardMoneyMax": 15,
+    "rewardMultiplier": 1,
+    "finds": ["athelas"],
+    "cuttings": ["thyme", "athelas"],
+    "findOneIn": 3,
+    "enemyCategory": "wraith",
+    "grievousWoundSpecs": [
+      {
+        "woundType": "physical",
+        "guaranteed": true
+      }
+    ],
+    "stages": [
+      {
+        "stageId": "main",
+        "label": "Lesser wight",
+        "type": "attrition",
+        "objective": "fend_off",
+        "durationSec": 870,
+        "resolve": 52500,
+        "drain": 0.15,
+        "spike": 29,
+        "spikeIntervalSec": 10,
+        "physMitPct": 0,
+        "steelLostPct": 50,
+        "breaksAtPct": 40
+      }
+    ]
+  },
+  {
+    "id": "greycloaks_barrow_room",
+    "bandId": "greycloaks",
+    "name": "The Burial Room",
+    "region": "The Barrow-downs",
+    "difficulty": "hard",
+    "recLevel": 8,
+    "picture": "barrow_room",
+    "deeper": "greycloaks_barrow_chamber",
+    "flavorIntro": "The passage goes down into a room, and the fog is thicker in here than it was outside. The lamp goes out. Scrabbling hands reach for them through the mist.",
+    "flavorLine": "Fog, and hands in the dark. There's nothing to kill. Last until it lifts.",
+    "lostLine": "They get out alive. That night, the fog reaches the Road again.",
+    "rewardMoneyMin": 10,
+    "rewardMoneyMax": 15,
+    "rewardMultiplier": 1,
+    "finds": ["athelas"],
+    "cuttings": ["thyme", "athelas"],
+    "findOneIn": 3,
+    "enemyCategory": "wraith",
+    "grievousWoundSpecs": [
+      {
+        "woundType": "physical",
+        "guaranteed": true
+      }
+    ],
+    "stages": [
+      {
+        "stageId": "main",
+        "label": "Fog",
+        "type": "attrition",
+        "objective": "hold",
+        "durationSec": 750,
+        "resolve": 0,
+        "drain": 0.85,
+        "spike": 10.2,
+        "spikeIntervalSec": 6,
+        "physMitPct": 0,
+        "steelLostPct": 50,
+        "cold": 45
+      }
+    ]
+  },
+  {
+    "id": "greycloaks_barrow_chamber",
+    "bandId": "greycloaks",
+    "name": "The Great Chamber",
+    "region": "The Barrow-downs",
+    "difficulty": "hard",
+    "recLevel": 8,
+    "picture": "barrow_chamber",
+    "flavorIntro": "This chamber is grander than anything they've passed. The walls are carved, and the roof is lost in the dark. This is the heart of the fog.",
+    "flavorLine": "The longer this one takes, the harder they'll be hit.",
+    "wonLine": "The wight-lord is gone, and by morning the fog has drawn back from the Road. The Downs still aren't safe, but people can get past them again.",
+    "lostLine": "They get out alive. That night, the fog reaches the Road again.",
+    "rewardMoneyMin": 30,
+    "rewardMoneyMax": 40,
+    "rewardMultiplier": 1,
+    "finds": ["athelas", "heartflame_pepper"],
+    "cuttings": ["thyme", "athelas"],
+    "findOneIn": 3,
+    "enemyCategory": "wraith",
+    "grievousWoundSpecs": [
+      {
+        "woundType": "physical",
+        "guaranteed": true
+      }
+    ],
+    "stages": [
+      {
+        "stageId": "main",
+        "label": "Barrow-wight",
+        "type": "attrition",
+        "objective": "kill",
+        "durationSec": 1500,
+        "resolve": 81500,
+        "drain": 0.2,
+        "spike": 21.5,
+        "spikeIntervalSec": 18,
+        "physMitPct": 0,
+        "steelLostPct": 50,
+        "growthPctPerMin": 10,
+        "cold": 45
+      }
+    ]
   }
 ]

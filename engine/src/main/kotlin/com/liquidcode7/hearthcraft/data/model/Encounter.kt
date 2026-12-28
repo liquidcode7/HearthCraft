@@ -33,6 +33,7 @@ data class Stage(
     val spike: Float,
     val spikeIntervalSec: Int,
     val physMitPct: Float,
+    val steelLostPct: Float = 0f,      // the dead: how much of a plain weapon's damage does nothing. Light and relics get through
     val growthPctPerMin: Float = 0f,   // how much harder it hits with each minute of the fight, as a share of where it started
     val charge: Float = 0f,            // one hit on everyone at the same moment. 0 = it never charges
     val chargeAtSec: Int = 0,          // when that is
@@ -72,6 +73,11 @@ data class Encounter(
     val grievousWoundSpecs: List<GrievousWoundSpec> = emptyList(), // wound infliction config
     val x: Float = 0f,                          // where it is on the map, from 0 at the left to 1 at the right
     val y: Float = 0f,                          // and from 0 at the top to 1 at the bottom
+    val approach: String = "",                  // read before they set out, for somewhere with several fights in it
+    val deeper: String = "",                    // the fight after this one, with a campfire in between
+    val picture: String = "",                   // where it is, for somewhere with a look of its own
+    val wonLine: String = "",                   // what winning changed, in place of the usual words
+    val lostLine: String = "",
     val parked: Boolean = false,                // kept for a later zone, and hidden from the player
     val stages: List<Stage>
 )

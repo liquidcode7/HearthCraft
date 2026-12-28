@@ -46,8 +46,7 @@ fun memberInput(
     recoveryBuffMult: Float = 1f,
     warmth: Float = 0f,
     relic: Relic? = null,
-    enemyCategory: String? = null,
-    moreFate: Float = 0f            // from pipe-weed, as a share of their own: 0.2 means 20% more
+    enemyCategory: String? = null
 ): MemberInput {
     val stats = memberStatsAtLevel(member, curves, level)
     fun fed(stat: String, starting: Int, points: Int) = fightValue(starting, points) + (plate?.boostFor(stat) ?: 0f)
@@ -58,7 +57,7 @@ fun memberInput(
         agility          = fed("agi", member.startingAgility, stats.agility),
         vitality         = fed("vit", member.startingVitality, stats.vitality),
         will             = fed("wil", member.startingWill, stats.will),
-        fate             = fightValue(member.startingFate, stats.fate) * (1f + moreFate),
+        fate             = fightValue(member.startingFate, stats.fate),
         baseHealth       = member.baseHealth.toFloat(),
         draughtPotency   = draughtPotency,
         recoveryBuffMult = recoveryBuffMult,

@@ -57,11 +57,13 @@ private fun PeopleTab(viewModel: BandViewModel) {
     val hasAliveMembers by viewModel.hasAliveMembers.collectAsState()
     val relics by viewModel.relics.collectAsState()
     val fight by viewModel.activeEncounterSession.collectAsState()
+    val home by viewModel.home.collectAsState()
+    val isOut = fight != null || home.trip != null
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
 
     ScrollingColumn {
         members.forEach { member ->
-            MemberTile(member, relics.find { it.id == member.relicId }, isAway = fight != null && member.isFit, onClick = { openId = member.memberId })
+            MemberTile(member, relics.find { it.id == member.relicId }, isAway = isOut && member.isFit, onClick = { openId = member.memberId })
         }
         if (!hasAliveMembers) {
             Text("The band has fallen.", style = MaterialTheme.typography.titleSmall, color = Danger)
@@ -77,7 +79,7 @@ private fun PeopleTab(viewModel: BandViewModel) {
     ) {
         MemberPanel(
             member = open,
-            isAway = fight != null && open.isFit,
+            isAway = isOut && open.isFit,
             unfed = remember(open) { viewModel.asFed(open, null) },
             inspirations = viewModel.inspirationsOf(open),
             relics = relics.filter { open in bearersOf(it, members) },

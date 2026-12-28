@@ -18,7 +18,7 @@ data class TickSnapshot(
     val fateDamage: Float = 0f,                       // and all the damage it has done so far
     val hotTargets: Set<String> = emptySet(),         // member ids currently receiving a Keeper heal-over-time, and/or briefly flashing after Captain's instant burst heal
     val keeperHealing: Boolean = false,               // true if the Keeper's last-resolved action this tick was healing, not DPS
-    val darkHour: Boolean = false,                    // true for a moment as each Dark Hour comes
+    val darkHour: Boolean = false,                    // true while the screen should be dark
     val inspired: Set<String> = emptySet(),           // ids of the inspirations under way
     val rescuesLeft: Int? = null,             // how many more times the Keeper can get someone up. Null in fights recorded before this
     val shieldsLeft: Int? = null              // and how many more hits the Warden can take for him

@@ -10,7 +10,7 @@ class HomeScreenTest {
     fun `whoever is out fighting is not called ready, and the wounded stay wounded`() {
         val mira = BandMemberWithState("mira", "Mira", "", "", "", "fighter", isAlive = true)
         assertEquals("Ready", conditionOf(mira, isAway = false).first)
-        assertEquals("Fighting", conditionOf(mira, isAway = true).first)
+        assertEquals("Away", conditionOf(mira, isAway = true).first)
         assertEquals("Wounded", conditionOf(mira.copy(woundStatus = "wounded"), isAway = false).first)
         assertEquals("Grievous", conditionOf(mira.copy(woundStatus = "grievously_wounded"), isAway = false).first)
         assertEquals("Fallen", conditionOf(mira.copy(isAlive = false), isAway = false).first)

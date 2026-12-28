@@ -9,6 +9,8 @@ import com.liquidcode7.hearthcraft.data.model.doneSoFar
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.isOpen
 import com.liquidcode7.hearthcraft.data.model.plus
+import com.liquidcode7.hearthcraft.data.model.Shelf
+import com.liquidcode7.hearthcraft.engine.Stance
 import com.liquidcode7.hearthcraft.engine.Outcome
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -25,6 +27,7 @@ class HouseRepository @Inject constructor(
     suspend fun build(build: HomeBuild, land: Land, firstWaitMs: Long, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
         val state = player.get() ?: return@run false
         if (!build.isOpen(doneSoFar(state, land)) || !player.buildAtHome(build.id, build.price)) return@run false
+        player.openPlaces(land.places.filter { it.opensWith == build.id }.map { it.id })
         if (build.makes?.startsItself == true) player.changeHome { it.copy(readyAt = it.readyAt + (build.id to now + firstWaitMs)) }
         true
     }
@@ -44,11 +47,12 @@ class HouseRepository @Inject constructor(
         val makes = build.makes ?: return@run false
         val readyAt = player.get()?.home?.readyAt?.get(build.id) ?: return@run false
         if (now < readyAt) return@run false
-        if (!makes.isAddIn) inventory.addIngredient(makes.id, makes.quantity)
+        if (makes.goesTo == Shelf.PANTRY) inventory.addIngredient(makes.id, makes.quantity)
         player.changeHome {
             it.copy(
                 readyAt = if (makes.startsItself) it.readyAt + (build.id to now + nextWaitMs) else it.readyAt - build.id,
-                addIns = if (makes.isAddIn) it.addIns.plus(makes.id, makes.quantity) else it.addIns
+                addIns = if (makes.goesTo == Shelf.SPICE_SHELF) it.addIns.plus(makes.id, makes.quantity) else it.addIns,
+                draughts = if (makes.goesTo == Shelf.DRAUGHTS) it.draughts + makes.quantity else it.draughts
             )
         }
         true
@@ -70,6 +74,21 @@ class HouseRepository @Inject constructor(
     suspend fun pickAddIn(memberId: String, addInId: String?) = transactions.run {
         player.changeHome { it.copy(packed = if (addInId == null) it.packed - memberId else it.packed + (memberId to addInId)) }
     }
+
+    suspend fun pickStance(memberId: String, stance: Stance) = transactions.run {
+        player.changeHome { it.copy(stances = it.stances + (memberId to stance)) }
+    }
+
+    /** Null puts the pipe away. */
+    suspend fun pickPipe(memberId: String, leafId: String?) = transactions.run {
+        player.changeHome { it.copy(pipes = if (leafId == null) it.pipes - memberId else it.pipes + (memberId to leafId)) }
+    }
+
+    suspend fun pickDraught(memberId: String, isDrinking: Boolean) = transactions.run {
+        player.changeHome { it.copy(drinking = if (isDrinking) it.drinking + memberId else it.drinking - memberId) }
+    }
+
+    suspend fun markRead(page: String) = transactions.run { player.changeHome { it.copy(read = it.read + page) } }
 }
 
 fun House.tableXp(winXp: Int): Int = winXp * tableXpPercent / 100

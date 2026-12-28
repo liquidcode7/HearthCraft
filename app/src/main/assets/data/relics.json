@@ -1,8 +1,8 @@
 [
-  { "id": "barrow_blade", "name": "Barrow-blade", "carriedBy": ["captain", "warden", "fighter_melee"], "foundIn": "greycloaks_barrow_wight", "oneIn": 4, "bane": "wraith", "baneDamage": 1.05,
-    "text": "A blade of Westernesse, out of the barrow. It hits wights and wraiths 5% harder." },
-  { "id": "barrow_bow", "name": "Barrow bow", "carriedBy": ["fighter_ranged"], "foundIn": "greycloaks_barrow_wight", "oneIn": 4, "bane": "wraith", "baneDamage": 1.05,
-    "text": "A bow out of the barrow. Its arrows hit wights and wraiths 5% harder." },
-  { "id": "barrow_runes", "name": "Barrow runes", "carriedBy": ["keeper"], "foundIn": "greycloaks_barrow_wight", "oneIn": 4, "bane": "wraith", "baneDamage": 1.05,
-    "text": "Runes out of the barrow. The Keeper's light hits wights and wraiths 5% harder. His healing is the same." }
+  { "id": "barrow_blade", "name": "Barrow-blade", "carriedBy": ["captain", "warden", "fighter_melee"], "foundIn": "greycloaks_barrow_chamber", "oneIn": 4, "bane": "wraith", "baneDamage": 1.2,
+    "text": "A blade of Westernesse, out of the barrow. Steel does half its damage to the dead. This hits them 20% harder than the living." },
+  { "id": "barrow_bow", "name": "Barrow bow", "carriedBy": ["fighter_ranged"], "foundIn": "greycloaks_barrow_chamber", "oneIn": 4, "bane": "wraith", "baneDamage": 1.2,
+    "text": "A bow out of the barrow. Other arrows do half their damage to the dead. These hit them 20% harder than the living." },
+  { "id": "barrow_runes", "name": "Barrow runes", "carriedBy": ["keeper"], "foundIn": "greycloaks_barrow_chamber", "oneIn": 4, "bane": "wraith", "baneDamage": 1.2,
+    "text": "Runes out of the barrow. The Keeper's light hits wights and wraiths 20% harder. His healing is the same." }
 ]

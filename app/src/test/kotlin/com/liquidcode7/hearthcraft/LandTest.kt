@@ -43,15 +43,16 @@ class LandTest {
 
     @Test
     fun `exploring finds everything wild, in exactly one place each`() {
-        val wild = ingredients.filter { it.gatheringMode == "forage" }.map { it.id }
+        val wild = ingredients.filter { it.gatheringMode == "forage" }.map { it.id } - "heartflame_pepper"
         assertEquals(wild.sorted(), explorable.flatMap { it.ingredientIds }.sorted())
     }
 
     @Test
     fun `places opened by a win or an errand only have things that grow elsewhere too`() {
         val opened = land.places - explorable.toSet()
-        assertEquals(3, opened.size)
-        assertTrue(explorable.flatMap { it.ingredientIds }.containsAll(opened.flatMap { it.ingredientIds }))
+        assertEquals(4, opened.size)
+        // The pepper only makes draughts, so it stays out of the way until they can be made.
+        assertEquals(setOf("heartflame_pepper"), opened.flatMap { it.ingredientIds }.toSet() - explorable.flatMap { it.ingredientIds }.toSet())
         for (place in opened) {
             assertFalse(place in knownPlaces(land, everything))
             assertTrue(place in knownPlaces(land, mapOf(place.id to 1)))
@@ -63,15 +64,15 @@ class LandTest {
         val stops = List(500) { Stop("south_slope") }
         assertEquals(setOf("southlinch"), leavesFound(land, stops, emptySet(), 1, Random(1)))
         assertEquals(emptySet<String>(), leavesFound(land, stops, setOf("southlinch"), 1, Random(1)))
-        assertEquals(emptySet<String>(), leavesFound(land, List(500) { Stop("chetwood") }, emptySet(), 1, Random(1)))
+        assertEquals(emptySet<String>(), leavesFound(land, List(500) { Stop("north") }, emptySet(), 1, Random(1)))
         val days = (1..2000).count { leavesFound(land, stops.take(1), emptySet(), 1, Random(it)).isNotEmpty() }
         assertEquals(land.clippingChance / 100f, days / 2000f, 0.02f)
     }
 
     @Test
-    fun `every leaf grows in exactly one place, and exploring finds it`() {
+    fun `every leaf grows in exactly one place`() {
         val leaves = Json { ignoreUnknownKeys = true }.decodeFromString<PipeWeed>(javaClass.classLoader!!.getResourceAsStream("data/pipeweed.json")!!.bufferedReader().readText()).leaves
-        assertEquals(leaves.map { it.id }.sorted(), explorable.map { it.leafId }.filter { it.isNotEmpty() }.sorted())
+        assertEquals(leaves.map { it.id }.sorted(), land.places.map { it.leafId }.filter { it.isNotEmpty() }.sorted())
     }
 
     @Test

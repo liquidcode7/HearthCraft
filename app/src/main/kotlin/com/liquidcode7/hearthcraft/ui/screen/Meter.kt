@@ -27,7 +27,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.FateRed
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import java.util.Locale
@@ -79,7 +78,7 @@ internal fun Meter(
             )
             Text(
                 readable(lines.sumOf { it.perSecond.toDouble() }.toFloat()),
-                style = MaterialTheme.typography.headlineMedium, color = Brass, modifier = Modifier.alignByBaseline()
+                style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.alignByBaseline()
             )
             Text(" a second", style = MaterialTheme.typography.labelSmall, color = Sage, modifier = Modifier.alignByBaseline())
         }

@@ -1,27 +1,23 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
 import com.liquidcode7.hearthcraft.data.model.LONG_TABLE
-import com.liquidcode7.hearthcraft.data.model.Pipe
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,8 +35,6 @@ import com.liquidcode7.hearthcraft.data.model.Chance
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.GuideEntry
 import com.liquidcode7.hearthcraft.engine.watchingMs
-import com.liquidcode7.hearthcraft.engine.MemberInput
-import com.liquidcode7.hearthcraft.engine.Plate
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
 import com.liquidcode7.hearthcraft.ui.theme.DoorLine
@@ -56,8 +50,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.ClosedSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.EncounterDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.FightSpot
-import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
-import com.liquidcode7.hearthcraft.ui.viewmodel.platesLeftFor
+import com.liquidcode7.hearthcraft.ui.viewmodel.page
 import kotlinx.coroutines.delay
 
 private const val NOBODY_FED = "Nobody has a meal. They'll go hungry."
@@ -75,6 +68,12 @@ fun MissionsScreen(
     val ticks by bandViewModel.encounterTicks.collectAsState()
     val members by bandViewModel.members.collectAsState()
 
+    val home by bandViewModel.home.collectAsState()
+    val nextFight by bandViewModel.nextFight.collectAsState()
+    val page by bandViewModel.page.collectAsState()
+    var isDarkHour by remember { mutableStateOf(false) }
+    val showDarkHour = { isDark: Boolean -> isDarkHour = isDark; onDarkHour(isDark) }
+
     // Set while the player watches the last fight again.
     var replayStartedAtMs by rememberSaveable { mutableStateOf<Long?>(null) }
 
@@ -82,10 +81,14 @@ fun MissionsScreen(
     val underWay = session
     val report = combatReport
     val watchingSince = replayStartedAtMs
+    val trip = home.trip
+    val next = nextFight
+    val reading = page
     when {
+        reading != null -> StoryPageView(reading, bandViewModel::readOn, bandViewModel::closePage)
         underWay != null -> {
             val encounter = encounters.find { it.encounterId == underWay.encounterId }
-            BattleView(
+            Surroundings(encounter?.picture.orEmpty(), isDarkHour = isDarkHour) { BattleView(
                 missionName = encounter?.name ?: underWay.encounterId,
                 stage = encounter?.stage,
                 startedAtMs = underWay.startedAtMs,
@@ -95,8 +98,8 @@ fun MissionsScreen(
                 coldIds = coldIds,
                 inspirationName = bandViewModel::inspirationName,
                 chargeLine = encounter?.chargeLine.orEmpty(),
-                onDarkHour = onDarkHour
-            )
+                onDarkHour = showDarkHour
+            ) }
         }
         report != null && watchingSince != null -> {
             val encounter = encounters.find { it.encounterId == report.encounterId }
@@ -105,7 +108,7 @@ fun MissionsScreen(
                 delay(watchingSince + lengthMs - System.currentTimeMillis())
                 replayStartedAtMs = null
             }
-            BattleView(
+            Surroundings(encounter?.picture.orEmpty(), isDarkHour = isDarkHour) { BattleView(
                 missionName = report.encounterName,
                 stage = encounter?.stage,
                 startedAtMs = watchingSince,
@@ -115,13 +118,12 @@ fun MissionsScreen(
                 coldIds = coldIds,
                 inspirationName = bandViewModel::inspirationName,
                 chargeLine = encounter?.chargeLine.orEmpty(),
-                onDarkHour = onDarkHour,
+                onDarkHour = showDarkHour,
                 onStopWatching = { replayStartedAtMs = null }
-            )
+            ) }
         }
         report != null -> {
             val aleRounds by bandViewModel.aleRounds.collectAsState()
-            val home by bandViewModel.home.collectAsState()
             val tablePlates by bandViewModel.tablePlates.collectAsState()
             val fought = encounters.find { it.encounterId == report.encounterId }
             val chargeLine = remember(report, fought, ticks?.ticksJson, members) {
@@ -129,14 +131,21 @@ fun MissionsScreen(
                 else chargeReport(recordingOf(ticks), fought.stage.chargeAtSec, members, fought.overrunLine)
             }
             val recording = remember(ticks?.ticksJson) { recordingOf(ticks) }
-            ReportView(
+            val isAtCampfire = trip != null
+            val keeper = members.find { it.role.lowercase() == "keeper" }?.let { firstName(it.name) }.orEmpty()
+            Surroundings(fought?.picture.orEmpty()) { ReportView(
                 report = report,
+                story = if (report.outcome == "VICTORY") fought?.wonLine.orEmpty() else fought?.lostLine.orEmpty(),
+                stances = bandViewModel.stances,
+                keeper = keeper,
+                isAtCampfire = isAtCampfire,
                 members = members,
                 type = fought?.stage?.objective ?: FightType.DEFEAT,
                 lines = listOfNotNull(
                     chargeLine,
                     *bandViewModel.newsFrom(report, home).toTypedArray(),
                     coldReport(report, fought?.stage?.cold ?: 0) { id -> members.find { it.memberId == id }?.name ?: id },
+                    *costLines(report, fought?.stage?.objective).toTypedArray(),
                     darkHourLine(report, bandViewModel::inspirationName)
                 ),
                 fateDamage = fateShares(recording, isHealing = false),
@@ -146,17 +155,18 @@ fun MissionsScreen(
                 relic = bandViewModel.relic(report.foundRelicId),
                 statsGained = bandViewModel::statsGained,
                 guide = bandViewModel.fightGuide,
-                aleRounds = aleRounds,
+                aleRounds = if (isAtCampfire) 0 else aleRounds,      // the ale and the table are at home
                 roundXp = bandViewModel.roundXp(report),
                 onShareRound = bandViewModel::shareRound,
-                table = if (LONG_TABLE !in home.built) null else LongTable(
+                table = if (LONG_TABLE !in home.built || isAtCampfire) null else LongTable(
                     meals = bandViewModel.tableMeals, xp = bandViewModel.tableXp, hasMeals = tablePlates != null,
                     isDone = home.tableSharedFor == report.createdAtMs, onShare = bandViewModel::shareTable
                 ),
                 onWatchAgain = if (ticks != null) ({ replayStartedAtMs = System.currentTimeMillis() }) else null,
                 onDismiss = { bandViewModel.dismissCombatReport() }
-            )
+            ) }
         }
+        trip != null && next != null -> CampfireView(trip, next, members, bandViewModel)
         else -> ChooseMission(members, bandViewModel, onCook)
     }
 }
@@ -178,7 +188,7 @@ private fun ChooseMission(
         ScrollingColumn {
             Text("Tap a fight on the map.", style = MaterialTheme.typography.titleSmall)
             BreeMap(spots, onOpen = { spot ->
-                if (spot is FightSpot && !spot.isLocked) bandViewModel.selectEncounter(spot.fight) else lockedId = spot.id
+                if (spot is FightSpot && !spot.isLocked) bandViewModel.openFight(spot.fight) else lockedId = spot.id
             })
         }
     }
@@ -216,114 +226,52 @@ private fun ChooseMission(
 private fun MissionPanel(
     fight: EncounterDetail, members: List<BandMemberWithState>, bandViewModel: BandViewModel, onCook: () -> Unit
 ) {
-    val memberFood by bandViewModel.memberFood.collectAsState()
+    val prepared by bandViewModel.prepared.collectAsState()
     val pantry by bandViewModel.pantry.collectAsState()
     val chance by bandViewModel.chance.collectAsState()
     val readiness by bandViewModel.readiness.collectAsState()
     val hasNewStrength by bandViewModel.hasNewStrength.collectAsState()
-    val pipes by bandViewModel.pipes.collectAsState()
-    val pipe by bandViewModel.pipe.collectAsState()
-    val home by bandViewModel.home.collectAsState()
-    var feedingId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column {
         Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-            OpenFight(fight, chance, hasNewStrength, bandViewModel.fightGuide)
+            OpenFight(fight, chance, hasNewStrength, bandViewModel.fightGuide, onReadAgain = bandViewModel.readAgain(fight))
             Column(modifier = Modifier.padding(horizontal = SCREEN_EDGE, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                members.filter { it.isAlive }.forEach { member ->
-                    val id = member.memberId
-                    PlateFor(
-                        member = member,
-                        plate = memberFood[id],
-                        choices = if (feedingId == id) platesLeftFor(id, pantry, memberFood) else null,
-                        asFed = { bandViewModel.asFed(member, it) },
-                        onOpen = { feedingId = if (feedingId == id) null else id },
-                        onChoose = { bandViewModel.assignFoodToMember(id, it); feedingId = null }
-                    )
-                    if (member.isFit && memberFood[id] != null) AddInChoice(firstName(member.name), id, home, bandViewModel.addIns, onPick = { bandViewModel.pickAddIn(id, it) })
-                }
-                val going = members.filter { it.isFit }
-                if (going.isNotEmpty()) pipes.forEach { offered ->
-                    PipeToPassRound(
-                        offered, smokers = going.size, isPicked = offered == pipe,
-                        onPick = { bandViewModel.passRound(if (offered == pipe) null else offered.jarId) }
-                    )
-                }
+                Provisions(members.filter { it.isAlive }, bandViewModel)
             }
         }
+        val going = members.count { it.isFit }
         SendBar(
-            members, isAnyoneFed = memberFood.values.any { it != null }, chance, readiness,
+            readiness, chance, canSend = going > 0,
+            buttonText = if (going < members.count { it.isAlive }) "Send them short-handed" else "Send them out",
+            warning = shortHandedWarning(members),
             onCook = if (pantry.none { it.quantity > 0 }) onCook else null,
-            onSend = { bandViewModel.sendOnEncounter() }
+            isAnyoneFed = prepared.meals.isNotEmpty(),
+            onSend = bandViewModel::sendOnEncounter
         )
     }
 }
 
-/** Someone and what they're eating. Tapping it opens the meals right underneath, with what each would do for them. */
+/** How it looks, and the button. Without a [warning] or anyone hungry there's nothing else to say. */
 @Composable
-private fun PlateFor(
-    member: BandMemberWithState,
-    plate: PreparedFoodDetail?,
-    choices: List<PreparedFoodDetail>?,     // null while it's closed
-    asFed: (Plate?) -> MemberInput,
-    onOpen: () -> Unit,
-    onChoose: (PreparedFoodDetail?) -> Unit // null puts back what they have
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Face(member.name, member.role)
-        Column(modifier = Modifier.weight(1f)) {
-            Text("${firstName(member.name)}, ${member.role.lowercase()}", style = MaterialTheme.typography.labelSmall, color = Sage)
-            if (!member.isFit) {
-                Text("Wounded, and staying home", style = MaterialTheme.typography.bodyMedium, color = Risky)
-                return@Column
-            }
-            val effect = remember(member, plate) { mealWords(plate?.plate, asFed(null), asFed(plate?.plate)) }
-            Provision(plate, effect, prompt = "Choose a meal", promptColor = Brass, onClick = onOpen)
-        }
-    }
-    // The full width of the panel, so the numbers have room.
-    if (choices != null && member.isFit) MealPicker(member, plate, choices, asFed, onChoose)
-}
-
-/** One button for all of them. Nobody wants to hand out pipes one at a time. */
-@Composable
-private fun PipeToPassRound(pipe: Pipe, smokers: Int, isPicked: Boolean, onPick: () -> Unit) {
-    val isEnough = pipe.pipefuls >= smokers
-    Tile(isMarked = isPicked) {
-        Text(pipe.name, style = MaterialTheme.typography.titleSmall)
-        Text(leafEffect(pipe.leaf.smokedBy, pipe.age), style = MaterialTheme.typography.labelMedium, color = Good)
-        Text("Takes $smokers of ${pipefuls(pipe.pipefuls)}.", style = MaterialTheme.typography.bodySmall, color = Sage)
-        val modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-        when {
-            !isEnough -> Text("Not enough to go round.", style = MaterialTheme.typography.bodySmall, color = Risky)
-            isPicked  -> OutlinedButton(onClick = onPick, modifier = modifier) { Text("Put it away") }
-            else      -> Button(onClick = onPick, modifier = modifier) { Text("Pass it round") }
-        }
-    }
-}
-
-@Composable
-private fun SendBar(
-    members: List<BandMemberWithState>, isAnyoneFed: Boolean, chance: Chance?, readiness: String?,
-    onCook: (() -> Unit)?,      // null while there are meals to hand out
+internal fun SendBar(
+    readiness: String?, chance: Chance?, canSend: Boolean, buttonText: String,
+    warning: String? = null,
+    onCook: (() -> Unit)? = null,       // null while there are meals to hand out
+    isAnyoneFed: Boolean = true,
     onSend: () -> Unit
 ) {
-    val going = members.count { it.isFit }
     Column(modifier = Modifier.padding(horizontal = SCREEN_EDGE, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(readiness ?: "Weighing it up…", style = MaterialTheme.typography.labelLarge, color = chance?.let(::colorOf) ?: Milk)
-        val warning = shortHandedWarning(members)
         if (warning != null) Text(warning, style = MaterialTheme.typography.bodySmall, color = Danger)
         if (!isAnyoneFed) {
             if (onCook != null) Missing(NOBODY_FED, "Cook", onCook)
             else if (warning == null) Text(NOBODY_FED, style = MaterialTheme.typography.bodySmall, color = Danger)
         }
-        Button(onClick = onSend, enabled = going > 0, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            Text(if (going < members.count { it.isAlive }) "Send them short-handed" else "Send them out")
-        }
+        Button(onClick = onSend, enabled = canSend, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(buttonText) }
     }
 }
 
-private fun colorOf(chance: Chance): Color = when (chance) {
+internal fun colorOf(chance: Chance): Color = when (chance) {
     Chance.DANGER   -> Danger
     Chance.RISKY    -> Risky
     Chance.POSSIBLE -> Possible
@@ -333,14 +281,15 @@ private fun colorOf(chance: Chance): Color = when (chance) {
 
 /** The chosen fight, in the color of their chances. */
 @Composable
-private fun OpenFight(fight: EncounterDetail, chance: Chance?, hasNewStrength: Boolean, guide: List<GuideEntry>) {
+private fun OpenFight(fight: EncounterDetail, chance: Chance?, hasNewStrength: Boolean, guide: List<GuideEntry>, onReadAgain: (() -> Unit)?) {
     val color = chance?.let(::colorOf) ?: DoorLine
     Column(
         modifier = Modifier.fillMaxWidth().background(color.copy(alpha = 0.22f)).padding(horizontal = SCREEN_EDGE, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
+        if (fight.approach.isNotEmpty()) Text(fight.region, style = MaterialTheme.typography.labelMedium, color = Sage)
         Text(fight.name, style = MaterialTheme.typography.headlineSmall)
-        Text(fight.story, style = MaterialTheme.typography.bodyMedium)
+        if (fight.page() == null) Text(fight.story, style = MaterialTheme.typography.bodyMedium)     // the rest have it on a page of its own
         Text(fight.flavorLine, style = MaterialTheme.typography.bodyMedium)
         Column(modifier = Modifier.padding(vertical = 6.dp)) {
             fightFacts(fight).forEach { (name, value) ->
@@ -351,32 +300,12 @@ private fun OpenFight(fight: EncounterDetail, chance: Chance?, hasNewStrength: B
             }
         }
         Text(goalLine(fight.stage), style = MaterialTheme.typography.bodyMedium)
+        if (fight.fights > 1) Text("${fight.fights} fights, with a campfire between them. A meal lasts until they eat another.", style = MaterialTheme.typography.bodyMedium)
+        if (onReadAgain != null) TextButton(onClick = onReadAgain) { Text("Read it again") }
         if (hasNewStrength) Text("The beauty of Middle-earth is still with them.\n$NEW_STRENGTH", style = MaterialTheme.typography.bodySmall, color = Brass)
         fight.findLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         fight.relicLine?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         BattleGuideButton(guide)
-    }
-}
-
-/** A button for one thing someone is taking. It says what to do until something is chosen, then shows it. */
-@Composable
-private fun Provision(item: PreparedFoodDetail?, effect: String, prompt: String, promptColor: Color, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-        shape = RoundedCornerShape(10.dp),
-        border = BorderStroke(1.dp, if (item == null) promptColor else DoorLine),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-    ) {
-        if (item == null) {
-            Text(prompt, color = promptColor)
-            return@OutlinedButton
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(item.name, style = MaterialTheme.typography.labelLarge, color = Milk)
-            Text(effect, style = MaterialTheme.typography.bodySmall, color = Sage)
-        }
-        GradeBadge(item.grade)
     }
 }
 

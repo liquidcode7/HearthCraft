@@ -48,7 +48,6 @@ import com.liquidcode7.hearthcraft.engine.TickSnapshot
 import com.liquidcode7.hearthcraft.engine.perSecond
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
-import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
 import com.liquidcode7.hearthcraft.ui.theme.FateRed
 import com.liquidcode7.hearthcraft.ui.theme.HealthBad
 import com.liquidcode7.hearthcraft.ui.theme.HealthGood
@@ -83,7 +82,8 @@ internal fun BattleView(
     inspirationName: (String) -> String,
     chargeLine: String,                      // empty when the enemy never charges
     onDarkHour: (Boolean) -> Unit,          // so the rest of the screen can go dark too
-    onStopWatching: (() -> Unit)? = null    // only when it's a replay
+    onStopWatching: (() -> Unit)? = null,   // only when it's a replay
+    stopLabel: String = "Back to the report"
 ) {
     val now = rememberNow(everyMs = 1000L / FIGHT_SPEED)    // once for each second of the fight
 
@@ -165,7 +165,7 @@ internal fun BattleView(
             fate = fateShares(snapshots, isHealing = true, tick)
         )
         if (onStopWatching != null) {
-            OutlinedButton(onClick = onStopWatching, modifier = Modifier.fillMaxWidth()) { Text("Back to the report") }
+            OutlinedButton(onClick = onStopWatching, modifier = Modifier.fillMaxWidth()) { Text(stopLabel) }
         }
     }
 }
@@ -225,7 +225,7 @@ private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxH
         "Cold".takeIf { isCold }
     ).joinToString(", ")
 
-    Box(modifier = modifier.height(62.dp).clip(RoundedCornerShape(8.dp)).background(if (snapshot.darkHour) NightRaised else DoorRaised)) {
+    Box(modifier = modifier.height(62.dp).clip(RoundedCornerShape(8.dp)).background(if (snapshot.darkHour) NightRaised else MaterialTheme.colorScheme.surfaceVariant)) {
         Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(color))
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Row {
@@ -280,9 +280,9 @@ private fun HoldClock(secondsLeft: Int, outOf: Int) {
     Column {
         Row(modifier = Modifier.padding(bottom = 4.dp)) {
             Text("Hold for ", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.alignByBaseline())
-            Text(minutesAndSeconds(secondsLeft), style = MaterialTheme.typography.displaySmall, color = Brass, modifier = Modifier.alignByBaseline())
+            Text(minutesAndSeconds(secondsLeft), style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.alignByBaseline())
         }
-        Bar(secondsLeft.toFloat() / outOf, Brass, Modifier.fillMaxWidth(), height = 10.dp)
+        Bar(secondsLeft.toFloat() / outOf, MaterialTheme.colorScheme.primary, Modifier.fillMaxWidth(), height = 10.dp)
     }
 }
 

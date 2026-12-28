@@ -42,6 +42,7 @@ private const val STOCK_GOLD = 200
 private const val STOCK_OF_EACH = 10
 private const val MEALS_OF_EACH = 4
 private const val ADD_INS_OF_EACH = 2
+private const val DRAUGHTS_TO_TRY = 4
 private const val SHORTEST_MS = 1_000L
 private const val LONG_AGO_MS = 30 * 24 * HOUR_MS   // older than anything in the game ages for
 
@@ -107,7 +108,7 @@ class TestMode @Inject constructor(
             dish.ingredients.forEach { inventory.addIngredient(it.id, STOCK_OF_EACH) }
             listOf(Grade.FINE, Grade.SUPERB).forEach { grade -> repeat(MEALS_OF_EACH) { inventory.addPreparedFood(dish.id, grade.ordinal) } }
         }
-        player.changeHome { home -> home.copy(addIns = gameData.addIns.fold(home.addIns) { shelf, addIn -> shelf.plus(addIn.id, ADD_INS_OF_EACH) }) }
+        player.changeHome { home -> home.copy(addIns = gameData.addIns.fold(home.addIns) { shelf, addIn -> shelf.plus(addIn.id, ADD_INS_OF_EACH) }, draughts = home.draughts + DRAUGHTS_TO_TRY) }
     }
 
     /** Takes everyone up one level. */

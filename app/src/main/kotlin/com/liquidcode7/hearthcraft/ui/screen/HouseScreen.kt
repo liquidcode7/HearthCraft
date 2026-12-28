@@ -110,7 +110,7 @@ private fun Working(work: WorkingBuild, onStart: () -> Unit, onCollect: () -> Un
             isReady -> Button(onClick = onCollect, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Take ${makes.quantity} ${work.makesName.lowercase()}") }
             work.readyAt != null -> Text("${makes.quantity} ${work.makesName.lowercase()} in ${clock(work.readyAt - now)}", style = MaterialTheme.typography.bodyMedium, color = Sage)
             else -> Button(onClick = onStart, enabled = work.have >= makes.takesQuantity, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                Text("Smoke ${makes.takesQuantity} ${work.takesName.lowercase()} (you have ${work.have})")
+                Text("${makes.verb} ${makes.takesQuantity} ${work.takesName.lowercase()} (you have ${work.have})")
             }
         }
     }

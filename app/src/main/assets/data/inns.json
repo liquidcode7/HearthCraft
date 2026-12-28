@@ -66,6 +66,15 @@
         "after": "greycloaks_wolf_master"
       },
       {
+        "text": "The fog on the Downs came as far as the Road last night.",
+        "after": "greycloaks_wolf_master",
+        "until": "greycloaks_barrow_chamber"
+      },
+      {
+        "text": "The fog has drawn back from the Road. Nobody at the bar knows why.",
+        "after": "greycloaks_barrow_chamber"
+      },
+      {
         "text": "Strangers on the Road, more every week, and none of them going home.",
         "after": "greycloaks_wolf_master"
       }

@@ -9,7 +9,10 @@ import com.liquidcode7.hearthcraft.data.model.PipeWeed
 import com.liquidcode7.hearthcraft.data.model.Smoker
 import com.liquidcode7.hearthcraft.data.model.ageOf
 import com.liquidcode7.hearthcraft.data.model.nextAge
-import com.liquidcode7.hearthcraft.data.model.pipesFor
+import com.liquidcode7.hearthcraft.data.model.pipesForTheCook
+import com.liquidcode7.hearthcraft.data.model.leaf
+import com.liquidcode7.hearthcraft.data.model.pipefulsOf
+import com.liquidcode7.hearthcraft.engine.Comfort
 import com.liquidcode7.hearthcraft.data.model.saved
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -83,7 +86,6 @@ class PipeWeedTest {
         assertFalse(weed.smoke(0, rules.harvest + 1))
         assertTrue(weed.smoke(0, rules.harvest - 1))
         assertEquals(1, jars().single().pipefuls)
-        assertFalse(weed.holds(0, 2))
         assertTrue(weed.smoke(0, 1))
         assertTrue(jars().isEmpty())
         assertFalse(weed.smoke(0, 1))
@@ -92,7 +94,7 @@ class PipeWeedTest {
     @Test
     fun `the longer it's in the jar, the stronger it is, up to a point`() {
         rules.ages.zipWithNext().forEach { (younger, older) ->
-            assertTrue(older.hours > younger.hours && older.extraXp > younger.extraXp && older.fatePercent > younger.fatePercent)
+            assertTrue(older.hours > younger.hours && older.extraXp > younger.extraXp)
             assertEquals(younger, rules.ageOf(0, older.hours * HOUR_MS - 1))
             assertEquals(older, rules.nextAge(0, older.hours * HOUR_MS - 1))
             assertEquals(older, rules.ageOf(0, older.hours * HOUR_MS))
@@ -107,10 +109,27 @@ class PipeWeedTest {
     }
 
     @Test
-    fun `the cook and the company each have their own leaf`() {
+    fun `the cook has a leaf of their own, and the company one for every comfort`() {
         val jars = listOf(LeafJar(0, TOBY, 3, 0), LeafJar(1, SOUTHLINCH, 8, 0))
-        assertEquals(listOf(0), rules.pipesFor(Smoker.COOK, jars, now = 0).map { it.jarId })
-        assertEquals(listOf(1), rules.pipesFor(Smoker.COMPANY, jars, now = 0).map { it.jarId })
+        assertEquals(listOf(0), rules.pipesForTheCook(jars, now = 0).map { it.jarId })
+        val (cook, company) = rules.leaves.partition { it.smokedBy == Smoker.COOK }
+        assertEquals(listOf(TOBY), cook.map { it.id })
+        assertEquals(Comfort.entries.toSet(), company.map { it.comfort }.toSet())
+        assertTrue(company.all { it.text.isNotEmpty() } && company.size == Comfort.entries.size)
+    }
+
+    @Test
+    fun `a pipe each takes a pipeful each, from the oldest jar first, or nothing at all`() = runBlocking {
+        weed.digFirstBed()
+        growAndPick(SOUTHLINCH, now = 0)
+        growAndPick(SOUTHLINCH, now = ripe)
+        val leaf = rules.leaf(SOUTHLINCH)!!
+        assertFalse(weed.smokeEach(List(rules.harvest * 2 + 1) { leaf }))
+        assertFalse(weed.smokeEach(listOf(rules.leaf(TOBY)!!)))
+        assertEquals(rules.harvest * 2, pipefulsOf(SOUTHLINCH, jars()))
+        assertTrue(weed.smokeEach(List(rules.harvest + 1) { leaf }))
+        assertEquals(listOf(1 to rules.harvest - 1), jars().map { it.id to it.pipefuls })
+        assertTrue(weed.smokeEach(emptyList()))
     }
 
     @Test

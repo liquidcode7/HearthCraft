@@ -47,7 +47,7 @@ class FightSetupTest {
     fun `a relic counts only for its bearer, and only in the barrow`() {
         val carried = mapOf("fighter" to "barrow_bow")
         fun bonuses(fight: String) = party(FightSetup(fight, level = 8, relics = carried)).map { it.relicBonus }
-        assertEquals(listOf(1f, 1.05f, 1f, 1f), bonuses("greycloaks_barrow_wight"))
+        assertEquals(listOf(1f, 1.2f, 1f, 1f), bonuses("greycloaks_barrow_wight"))
         assertEquals(listOf(1f, 1f, 1f, 1f), bonuses("greycloaks_wolves"))
     }
 

@@ -12,10 +12,33 @@
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays part 1 of `design/cooking-level-and-barrow-downs.md`, then part 2 is stances, which also retunes the Wolf-Master. The design of the Houses of Healing comes after (27 December). How the company prepares was settled on 28 December in `design/barrow-draughts.md`, for trying in Barrow-downs Test only. Don't start step 4 until they say it's fun.
-**Also waiting on Wes:** HearthCraft Home, a separate app on the branch `whole-game`, to see what they like of `design/how-the-game-works.md` (Session 36). None of it is on main.
+**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md`. The paragraph above describes main; Sessions 36 and 37 say what's different here. The database here is at version 49.
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 37 — 28 December 2026
+**HearthCraft Full: everything so far in one game**
+
+**Asked for by Wes:** put HearthCraft Home and all the Barrow-downs work together in one separate app, to play from level 1 and see how the levels, the gathering and the rest feel. Not on main. Then push the branch to GitHub, so a Claude session can read it and help plan the Lone-lands and the places after it. Wes doesn't want each new place to be the same game over again.
+
+**Built, on the branch `full-game` only:**
+- The Barrow-downs are on the Missions map at level 8: three fights with a campfire after the first two. Health and wounds carry over. At a campfire you can change meals, stances and pipes, go deeper, or go home. The trip is saved, so the app can be closed partway.
+- Stances for everyone, in every fight.
+- Eight pipe-weeds. Each does one small thing for whoever smokes it, and each fight uses a pipeful. They're found at the places on the map. None are there at the start.
+- Losing to the cold opens the still-room at home. It turns heartflame pepper into warming draughts, and the pepper grows on a ledge that opens with it.
+- The Dark Hour, wounds, and "steel does little to the dead" work the same in every fight.
+- The report says what each stance did, what the cold and the wounds cost, and how much mana was left.
+- The fight that's shown is the one that was saved. It isn't worked out a second time.
+- The simulator takes `--stance`, and `--pipe` now takes a leaf for each person.
+
+**Choices Claude made that Wes hasn't approved** are listed in `design/barrow-draughts.md`.
+
+**Measured.** The whole barrow with the best plan wins 38, 79 and 95% with Fine, Superb and Pristine food, the same as Barrow-downs Test. Changing meals at the campfires makes that 56, 88 and 98%. Without draughts it's under 1%. The other fights with a good plan of Fine food, main and then this branch: Neekerbreekers 91 and 90%, Wolves 79 and 72%, Wolf-Master 80 and 68%. The drop comes from wounds making people weaker. Nothing was tuned to make up for it. Stances and leaves aren't in those last numbers.
+
+**Changed in the tests:** the parked Barrow-wight's win rates are gone from the simulator's tests, because nobody can reach him and `TripTest` checks the new barrow. The Wolf-Master's lowest rate for a good mix went from 60 to 58%, and the gap to a lazy plan from 20 to 15 points.
 
 ---
 

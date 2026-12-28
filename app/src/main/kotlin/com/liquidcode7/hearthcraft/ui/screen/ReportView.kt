@@ -20,6 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.data.db.CombatReport
+import com.liquidcode7.hearthcraft.data.db.detail
+import com.liquidcode7.hearthcraft.data.model.StanceInfo
 import com.liquidcode7.hearthcraft.data.model.FIND_SIZE
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.MemberStats
@@ -41,7 +43,11 @@ internal fun ReportView(
     report: CombatReport,
     members: List<BandMemberWithState>,
     type: FightType,
+    story: String,              // what the fight itself says about how it ended, if it does
     lines: List<String>,        // the cold, and any Dark Hour
+    stances: List<StanceInfo>,
+    keeper: String,             // his first name
+    isAtCampfire: Boolean,      // between two fights, so nobody rests yet
     fateDamage: Map<String, FateShare>,
     fateHealing: Map<String, FateShare>,
     ingredientName: (String) -> String,
@@ -79,7 +85,7 @@ internal fun ReportView(
                 Text(report.encounterName, style = MaterialTheme.typography.titleMedium)
                 Text("Fought for ${minutesAndSeconds(report.endedAtSec)}", style = MaterialTheme.typography.bodySmall, color = Sage)
             }
-            Text(buildCombatNarrative(report, wounds.values.sum(), type), style = MaterialTheme.typography.bodyMedium)
+            Text(story.ifEmpty { buildCombatNarrative(report, wounds.values.sum(), type) }, style = MaterialTheme.typography.bodyMedium)
             lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Risky) }
 
             Rewards(report, ingredientName, grimoireName, relic, members)
@@ -92,9 +98,11 @@ internal fun ReportView(
             Meter("Damage", meterLines(damage) { damage.getValue(it) / seconds }, nameOf, colorOf, fate = fateDamage)
             fateLine(report.fateHits, report.fateBestRun)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
             Meter("Healing", meterLines(healing) { healing.getValue(it) / seconds }, nameOf, colorOf, fate = fateHealing)
+            StanceReport(report.detail, members, stances)
+            manaLine(report.detail, keeper)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
             presenceLine(report)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
 
-            val after = afterTheFight(report, members)
+            val after = afterTheFight(report, members, isAtCampfire)
             if (after.isNotEmpty()) Column {
                 Text("After the fight", style = MaterialTheme.typography.titleSmall)
                 after.forEach { (id, words) ->
@@ -110,7 +118,7 @@ internal fun ReportView(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (onWatchAgain != null) OutlinedButton(onClick = onWatchAgain, modifier = Modifier.weight(1f)) { Text("Watch again") }
-            Button(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("Done") }
+            Button(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text(if (isAtCampfire) "To the campfire" else "Done") }
         }
     }
 }
@@ -161,7 +169,7 @@ private fun bearerNote(bearers: List<BandMemberWithState>): String =
  * What each person did for the others, their wounds and whether they have to rest, most wounds first.
  * Anyone with nothing to tell is left off.
  */
-internal fun afterTheFight(report: CombatReport, members: List<BandMemberWithState>): List<Pair<String, String>> {
+internal fun afterTheFight(report: CombatReport, members: List<BandMemberWithState>, isAtCampfire: Boolean = false): List<Pair<String, String>> {
     val keeperName = members.find { it.role.lowercase() == "keeper" }?.let { firstName(it.name) } ?: "the Keeper"
     return numbersById(report.woundsJson).toList().sortedByDescending { it.second }.mapNotNull { (id, count) ->
         val wounds = count.toInt()
@@ -170,7 +178,7 @@ internal fun afterTheFight(report: CombatReport, members: List<BandMemberWithSta
             "keeper" -> "${report.rescuesUsed} ${if (report.rescuesUsed == 1) "rescue" else "rescues"}".takeIf { report.rescuesUsed > 0 }
             else -> null
         }
-        val words = listOfNotNull(deed, woundsWords(wounds).takeIf { wounds > 0 }, restWords(report.outcome, wounds))
+        val words = listOfNotNull(deed, woundsWords(wounds).takeIf { wounds > 0 }, restWords(report.outcome, wounds).takeIf { !isAtCampfire })
         if (words.isEmpty()) null else id to words.joinToString(", ").replaceFirstChar(Char::uppercase)
     }
 }

@@ -13,7 +13,9 @@ import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.data.model.canBeCarriedBy
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.model.coldKeptOut
+import com.liquidcode7.hearthcraft.engine.Comfort
 import com.liquidcode7.hearthcraft.engine.MemberInput
+import com.liquidcode7.hearthcraft.engine.Stance
 import com.liquidcode7.hearthcraft.engine.plate
 import com.liquidcode7.hearthcraft.engine.memberInput
 import com.liquidcode7.hearthcraft.engine.partyOrder
@@ -54,7 +56,8 @@ data class FightSetup(
     val relics: Map<String, String> = emptyMap(),  // who carries which relic
     val addIns: Map<String, String> = emptyMap(),  // what's in whose meal from the spice shelf
     val potency: Float = 0f,
-    val pipe: Int = 0,                             // how much more Fate everyone has from pipe-weed, in percent
+    val pipes: Map<String, Comfort> = emptyMap(),  // what's in whose pipe
+    val stances: Map<String, Stance> = emptyMap(), // whoever doesn't fight the usual way
     val missing: Set<String> = emptySet(),
     val fighterBuild: String = "ranged",
     val changes: EnemyChanges = EnemyChanges()
@@ -103,9 +106,11 @@ fun prepare(data: GameData, setup: FightSetup): PreparedFight {
                 member, data.curves, setup.level, plate, setup.potency,
                 warmth = setup.warmth[member.role.lowercase()]?.let(::coldKeptOut) ?: 0f,
                 relic = setup.relics[member.role.lowercase()]?.let { relicFor(member, data, it) },
-                enemyCategory = fight.enemyCategory,
-                moreFate = setup.pipe / 100f
-            ).with(setup.addIns[member.role.lowercase()]?.let { findAddIn(data, it) })
+                enemyCategory = fight.enemyCategory
+            ).with(setup.addIns[member.role.lowercase()]?.let { findAddIn(data, it) }).copy(
+                stance = setup.stances[member.role.lowercase()] ?: Stance.USUAL,
+                comfort = setup.pipes[member.role.lowercase()]
+            )
         }
     return PreparedFight(changed(fight.stages.first(), setup.changes), party, fight.grievousWoundSpecs)
 }
@@ -113,15 +118,17 @@ fun prepare(data: GameData, setup: FightSetup): PreparedFight {
 private fun checkParty(roles: List<String>, setup: FightSetup) {
     check(setup.level in 1..COMBAT_MAX_LEVEL) { "The level has to be 1 to $COMBAT_MAX_LEVEL." }
     check(setup.fighterBuild in listOf("ranged", "melee")) { "The fighter is ranged or melee, not \"${setup.fighterBuild}\"." }
-    check(setup.pipe >= 0) { "Pipe-weed can't take Fate away." }
     check(setup.potency.isFinite() && setup.potency >= 0f) { "The draught's potency can't be below 0." }
-    val unknown = (setup.food.keys + setup.warmth.keys + setup.relics.keys + setup.addIns.keys + setup.missing).firstOrNull { it !in roles }
+    val unknown = (setup.food.keys + setup.warmth.keys + setup.relics.keys + setup.addIns.keys + setup.pipes.keys + setup.stances.keys + setup.missing).firstOrNull { it !in roles }
     check(unknown == null) { "There's no \"$unknown\" in this band. It has: ${roles.joinToString()}." }
     check(!setup.missing.containsAll(roles)) { "Then nobody is fighting." }
     val absentEater = setup.food.keys.firstOrNull { it in setup.missing }
     check(absentEater == null) { "The $absentEater is missing, so they can't eat." }
     val absentDrinker = setup.warmth.keys.firstOrNull { it in setup.missing }
     check(absentDrinker == null) { "The $absentDrinker is missing, so they can't drink." }
+    val wrongPipe = setup.pipes.entries.firstOrNull { (role, comfort) -> !comfort.suits(role) }
+    check(wrongPipe == null) { "${wrongPipe?.value?.name?.lowercase()} does nothing for the ${wrongPipe?.key}." }
+    check(setup.stances.none { (role, stance) -> stance == Stance.OPENINGS && role != "fighter" }) { "Only the fighter makes openings." }
     val unfed = setup.addIns.keys.firstOrNull { it !in setup.food }
     check(unfed == null) { "The $unfed has no meal to put it in." }
     val absentBearer = setup.relics.keys.firstOrNull { it in setup.missing }

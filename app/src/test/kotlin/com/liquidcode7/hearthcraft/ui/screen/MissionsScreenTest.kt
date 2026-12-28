@@ -1,6 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
 import com.liquidcode7.hearthcraft.data.db.CombatReport
+import com.liquidcode7.hearthcraft.data.db.FightDetail
+import com.liquidcode7.hearthcraft.data.db.saved
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.data.model.MapPoint
@@ -92,6 +94,21 @@ class MissionsScreenTest {
         assertEquals("The cold got into Borin, Mira and Cael. It slowed everything they did by 25%.", coldReport(cold, 25, named))
         assertEquals("The cold got into Borin. It slowed everything they did by 25%.", coldReport(cold.copy(coldIds = "borin"), 25, named))
         assertEquals(null, coldReport(cold.copy(coldIds = ""), 25, named))
+    }
+
+    @Test
+    fun `the report only counts lost damage when there's something to kill`() {
+        val detail = FightDetail(damageLostToCold = 5_000f, healingLostToCold = 700f, damageLostToSteel = 3_000f)
+        val won = report("VICTORY", endedAtSec = 500).copy(detailJson = detail.saved())
+        assertEquals(listOf("The cold cost them 700 healing."), costLines(won, FightType.HOLD))
+        assertEquals(listOf("The cold cost them 5,000 damage and 700 healing.", "Steel does little to the dead. It cost them 3,000 damage."), costLines(won, FightType.DEFEAT))
+        assertEquals(emptyList<String>(), costLines(won.copy(detailJson = ""), FightType.DEFEAT))
+    }
+
+    @Test
+    fun `nobody rests at a campfire`() {
+        val won = report(outcome = "VICTORY", endedAtSec = 100, durationSec = 1000).copy(woundsJson = "mira:2")
+        assertEquals(listOf("mira" to "2 wounds"), afterTheFight(won, emptyList(), isAtCampfire = true))
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.model
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 // The builds the code has to know by name. The rest of what they are is in house.json.
@@ -11,6 +12,7 @@ const val SPICE_SHELF = "spice_shelf"
 const val LONG_TABLE = "long_table"
 const val MAP_TABLE = "map_table"
 const val MANTELPIECE = "mantelpiece"
+const val STILL_ROOM = "still_room"
 const val STABLE = "stable"
 const val WAGON = "wagon"
 
@@ -46,10 +48,19 @@ data class HomeBuild(
     val makes: Makes? = null
 )
 
+/** Where something made at home is kept. */
+@Serializable
+enum class Shelf {
+    @SerialName("pantry") PANTRY,
+    @SerialName("spice_shelf") SPICE_SHELF,
+    @SerialName("draughts") DRAUGHTS
+}
+
 /** Something a build turns out at home. With nothing to put in, it starts again by itself. */
 @Serializable
 data class Makes(
-    val id: String, val quantity: Int, val minutes: Int, val isAddIn: Boolean = false, val takes: String = "", val takesQuantity: Int = 0
+    val id: String, val quantity: Int, val minutes: Int, val goesTo: Shelf = Shelf.PANTRY, val takes: String = "", val takesQuantity: Int = 0,
+    val verb: String = ""       // what the button says: "Smoke", "Brew"
 ) {
     val startsItself: Boolean get() = takes.isEmpty()
     val ms: Long get() = minutes * 60_000L

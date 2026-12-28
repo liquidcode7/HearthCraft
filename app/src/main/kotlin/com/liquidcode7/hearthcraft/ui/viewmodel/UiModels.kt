@@ -127,6 +127,13 @@ data class EncounterDetail(
     val overrunLine: String,
     val isUnlocked: Boolean,
     val isHidden: Boolean = false,      // nobody knows the way there yet
+    val picture: String = "",           // where it is, for somewhere with a look of its own
+    val approach: String = "",          // read before setting out, for somewhere with several fights in it
+    val fights: Int = 1,                // how many there are from here, with a campfire between them
+    val isDeeper: Boolean = false,      // only reached from the fight before it, so it isn't on the map
+    val region: String = "",
+    val wonLine: String = "",
+    val lostLine: String = "",
     val at: MapPoint
 )
 

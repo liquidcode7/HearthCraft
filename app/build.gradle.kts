@@ -55,11 +55,11 @@ android {
             applicationIdSuffix = ".playtest"
             matchingFallbacks += "debug"
         }
-        // The whole-game draft as its own app, "HearthCraft Home", with its own save. It installs beside the others.
-        create("home") {
+        // The whole game as we've built it so far, as its own app, "HearthCraft Full", with its own save. It installs beside the others.
+        create("full") {
             initWith(getByName("debug"))
-            applicationIdSuffix = ".home"
-            versionNameSuffix = "-home"
+            applicationIdSuffix = ".full"
+            versionNameSuffix = "-full"
             matchingFallbacks += "debug"
         }
     }

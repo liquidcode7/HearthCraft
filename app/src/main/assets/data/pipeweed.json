@@ -2,14 +2,27 @@
   "bedPrices": [80],
   "hoursToGrow": 8,
   "harvest": 8,
-  "jars": 2,
+  "jars": 8,
   "leaves": [
     { "id": "old_toby", "name": "Old Toby", "smokedBy": "cook", "note": "From the Shire. For the cook." },
-    { "id": "southlinch", "name": "Southlinch", "smokedBy": "company", "note": "Bree's own leaf. For the company." }
+    { "id": "longbottom_leaf", "name": "Longbottom Leaf", "smokedBy": "company", "comfort": "SECOND_WIND", "note": "The first kind anyone grew.",
+      "text": "The first time they drop below a quarter health, they get 4% back." },
+    { "id": "southern_star", "name": "Southern Star", "smokedBy": "company", "comfort": "COURAGE", "note": "A long way from home.",
+      "text": "When Aldric falls, they don't lose heart for the first 30 seconds." },
+    { "id": "westmansweed", "name": "Westmansweed", "smokedBy": "company", "comfort": "LAST_LIGHT", "note": "What the Men of the West called it.",
+      "text": "The first time he runs out of mana, he gets 3% back." },
+    { "id": "sweet_galenas", "name": "Sweet Galenas", "smokedBy": "company", "comfort": "GOOD_REST", "note": "Gondor grows it for the flowers.",
+      "text": "The next campfire gives back 55% of the health they've lost, not half." },
+    { "id": "staddle_brown", "name": "Staddle Brown", "smokedBy": "company", "comfort": "SHRUG_IT_OFF", "note": "Plain, strong, and grown just down the road.",
+      "text": "Wounds don't make them weaker in this fight." },
+    { "id": "hornblowers_best", "name": "Hornblower's Best", "smokedBy": "company", "comfort": "STEADY_HANDS", "note": "From an old Shire family.",
+      "text": "What their stance costs them is a little smaller." },
+    { "id": "southlinch", "name": "Southlinch", "smokedBy": "company", "comfort": "HOPE", "note": "Bree's own leaf.",
+      "text": "Inspirations are 5% likelier, for each of them who smokes it." }
   ],
   "ages": [
-    { "name": "Fresh", "hours": 0, "extraXp": 10, "fatePercent": 1 },
-    { "name": "Cured", "hours": 24, "extraXp": 20, "fatePercent": 3 },
-    { "name": "Aged", "hours": 72, "extraXp": 30, "fatePercent": 5 }
+    { "name": "Fresh", "hours": 0, "extraXp": 10 },
+    { "name": "Cured", "hours": 24, "extraXp": 20 },
+    { "name": "Aged", "hours": 72, "extraXp": 30 }
   ]
 }

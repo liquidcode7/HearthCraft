@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+private const val WARMING_DRAUGHT = "warming_draught"      // the only draught there is so far
+
 /** Something that's built and turns things out. [readyAt] is null while it's waiting for something to be put in. */
 data class WorkingBuild(val build: HomeBuild, val makesName: String, val takesName: String, val have: Int, val readyAt: Long?)
 
@@ -67,7 +69,7 @@ class HouseViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     private fun nameOf(id: String): String =
-        gameData.addIns.find { it.id == id }?.name ?: gameData.ingredients.find { it.id == id }?.name ?: id
+        gameData.addIns.find { it.id == id }?.name ?: gameData.ingredients.find { it.id == id }?.name ?: if (id == WARMING_DRAUGHT) "Warming draughts" else id
 
     private fun waitFor(build: HomeBuild): Long = testMode.timer(build.makes?.ms ?: 0)
 

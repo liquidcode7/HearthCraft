@@ -2,7 +2,12 @@ package com.liquidcode7.hearthcraft.worker
 
 import com.liquidcode7.hearthcraft.data.repository.ErrandRepository
 import java.util.UUID
-import com.liquidcode7.hearthcraft.data.repository.TestMode
+import com.liquidcode7.hearthcraft.data.repository.RestRepository
+import com.liquidcode7.hearthcraft.data.db.CombatReport
+import com.liquidcode7.hearthcraft.data.db.detail
+import com.liquidcode7.hearthcraft.data.model.cameThrough
+import com.liquidcode7.hearthcraft.data.model.hasCampfire
+import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.engine.Outcome
 import com.liquidcode7.hearthcraft.engine.GRIEVOUS_WOUNDS
 import android.app.PendingIntent
@@ -12,12 +17,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
-import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import androidx.work.await
 import androidx.work.workDataOf
 import com.liquidcode7.hearthcraft.HearthCraftApp
 import com.liquidcode7.hearthcraft.MainActivity
@@ -32,11 +34,9 @@ import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
 import com.liquidcode7.hearthcraft.data.repository.isHealingKnown
-import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit
-import kotlin.random.Random
 
 @HiltWorker
 class EncounterWorker @AssistedInject constructor(
@@ -50,7 +50,7 @@ class EncounterWorker @AssistedInject constructor(
     private val combatRepo: CombatRepository,
     private val errands: ErrandRepository,
     private val gameData: GameDataRepository,
-    private val testMode: TestMode
+    private val rests: RestRepository
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -58,52 +58,29 @@ class EncounterWorker @AssistedInject constructor(
         val bandId      = inputData.getString(KEY_BAND_ID) ?: return Result.failure()
         val encounter   = encounters.get(encounterId) ?: return Result.failure()
 
-        val result = fightResult(bandId, encounter) ?: return Result.failure()
+        val report = combatRepo.get(bandId) ?: return Result.failure()      // saved when they set out
 
         // Told to the player only after everything is saved.
         var news: Pair<String, String>? = null
         sessions.finishEncounter(bandId, id.toString()) {
-            news = applyOutcome(bandId, encounter, result)
+            news = applyOutcome(bandId, encounter, report)
             // Recovery buffs fire once, on the first mission after treatment, whatever the outcome.
-            band.consumeRecoveryBuffs(result.wounds.keys)
+            band.consumeRecoveryBuffs(parseWounds(report.woundsJson).keys)
         }
         news?.let { (title, text) -> notify(title, text) }
         return Result.success()
     }
 
-    private data class FightResult(
-        val outcome: String,
-        val wounds: Map<String, Int>,
-        val grievousWoundTypes: Map<String, List<String>>
-    )
-
-    private suspend fun fightResult(bandId: String, encounter: Encounter): FightResult? {
-        val report = combatRepo.get(bandId)
-        if (report != null && encounter.grievousWoundSpecs.isEmpty()) {
-            return FightResult(report.outcome, parseWounds(report.woundsJson), emptyMap())
-        }
-        // Either there's no report (work queued by an old version), or it's missing the grievous
-        // wound types, which aren't saved. Both mean running the fight again. With a report,
-        // the seed is fixed so a repeat gives the same wound types, and the report still
-        // decides the outcome.
-        val stage = encounter.stages.firstOrNull()
-        // The report lists everyone who went. Someone at home may have recovered since.
-        val went = report?.let { parseWounds(it.woundsJson).keys } ?: band.aliveMemberIds(bandId).toSet()
-        val members = band.memberInputsForBand(bandId, emptyMap(), went, encounter.enemyCategory)
-        val rerun = if (stage == null || members.isEmpty()) null else EncounterEngine.resolve(
-            stage, members,
-            seed = report?.encounterId?.hashCode()?.toLong() ?: Random.nextLong(),
-            grievousWoundSpecs = encounter.grievousWoundSpecs
-        )
-        if (report != null) {
-            return FightResult(report.outcome, parseWounds(report.woundsJson), rerun?.grievousWoundTypes ?: emptyMap())
-        }
-        return rerun?.let { FightResult(it.outcome.name, it.woundsByMember, it.grievousWoundTypes) }
-    }
-
     /** Pays or wounds the band, and returns the notification to show. */
-    private suspend fun applyOutcome(bandId: String, encounter: Encounter, result: FightResult): Pair<String, String> =
-        when (result.outcome) {
+    private suspend fun applyOutcome(bandId: String, encounter: Encounter, report: CombatReport): Pair<String, String> {
+        // Anyone too badly hurt to go on sat this fight out at the campfire, but they're coming home too.
+        val stayedBehind = player.get()?.home?.trip?.conditions.orEmpty().mapValues { it.value.wounds }
+        val wounds = stayedBehind + parseWounds(report.woundsJson)
+        val isWon = report.outcome == Outcome.VICTORY.name
+        player.changeHome { it.cameThrough(encounter, isWon, report.detail.afterRest, wereCold = report.coldIds.isNotEmpty()) }
+        suspend fun sendToRest(hohAvailable: Boolean) = rests.sendToRest(report.outcome, wounds, report.detail.woundTypes, hohAvailable)
+
+        return when (report.outcome) {
             "VICTORY" -> {
                 val multiplier = encounter.rewardMultiplier
                 val money = (encounter.rewardMoneyMin..encounter.rewardMoneyMax).random() * multiplier
@@ -116,19 +93,20 @@ class EncounterWorker @AssistedInject constructor(
                 }
                 band.grantCombatXp(bandId, xp = WIN_XP)
                 recordRewards(bandId, money = money, grimoires = grimoires, xp = WIN_XP)
-                sendToRest(result, hohAvailable = false)
+                if (encounter.hasCampfire()) return "They won" to "${encounter.name}. They've stopped at a campfire."
+                sendToRest(hohAvailable = false)
                 "Mission Complete" to "${encounter.name} — your band has returned."
             }
             "STALEMATE" -> {
                 band.grantCombatXp(bandId, xp = 15)
                 recordRewards(bandId, money = 0, grimoires = emptyList(), xp = 15)
-                sendToRest(result, hohAvailable = false)
+                sendToRest(hohAvailable = false)
                 "No Result" to "${encounter.name} — the band held but couldn't finish it."
             }
             else -> { // DEFEAT
                 val foundGrimoires = player.getFoundGrimoireIds()
                 val hohAvailable = gameData.recipes.any { isHealingKnown(it, foundGrimoires) }
-                val safetyNetTriggered = sendToRest(result, hohAvailable)
+                val safetyNetTriggered = sendToRest(hohAvailable)
                 "Mission Failed" to if (safetyNetTriggered) {
                     "${encounter.name} — the band was nearly overwhelmed. Without a healer's " +
                         "true craft, they pulled back to recover. It will be a long recovery."
@@ -137,6 +115,7 @@ class EncounterWorker @AssistedInject constructor(
                 }
             }
         }
+    }
 
     private suspend fun bringHomeFind(bandId: String) {
         val report = combatRepo.get(bandId) ?: return
@@ -169,44 +148,6 @@ class EncounterWorker @AssistedInject constructor(
             val parts = entry.split(":")
             if (parts.size == 2) parts[0] to (parts[1].toIntOrNull() ?: 0) else null
         }.toMap()
-
-    // Returns true if the HoH-availability safety net downgraded any member's wound this call.
-    private suspend fun sendToRest(result: FightResult, hohAvailable: Boolean): Boolean {
-        var safetyNetTriggered = false
-        result.wounds.forEach { (memberId, wounds) ->
-            val outcome = restAfter(result.outcome, wounds, hohAvailable) ?: return@forEach
-            val woundTypes = if (outcome.grievous) result.grievousWoundTypes[memberId] ?: emptyList() else emptyList()
-            val restMs = testMode.timer(outcome.durationMs)
-            band.woundMember(memberId, outcome.grievous, restMs, woundTypes)
-            if (!outcome.grievous) {
-                scheduleRecovery(memberId, restMs)
-                if (outcome.durationMs == SAFETY_NET_WOUND_MS) safetyNetTriggered = true
-            } else {
-                // A genuinely grievous wound requires HoH treatment, not a timer. If this
-                // member already had a recovery worker pending from an earlier lighter
-                // wound, it must be cancelled here — otherwise that stale timer would still
-                // fire on its original schedule and silently auto-heal a grievously wounded
-                // member with no HoH treatment ever having happened.
-                cancelRecovery(memberId)
-            }
-        }
-        return safetyNetTriggered
-    }
-
-    // Both of these wait until Android has stored the change. They run inside the payout's
-    // transaction, so the fight can't be marked as paid while a recovery timer is still
-    // unsaved. Otherwise the app dying in between would leave someone wounded for good.
-    private suspend fun scheduleRecovery(memberId: String, durationMs: Long) {
-        WorkManager.getInstance(applicationContext).enqueueUniqueWork(
-            recoveryWorkName(memberId),
-            ExistingWorkPolicy.REPLACE,
-            WoundRecoveryWorker.buildRequest(memberId, durationMs)
-        ).await()
-    }
-
-    private suspend fun cancelRecovery(memberId: String) {
-        WorkManager.getInstance(applicationContext).cancelUniqueWork(recoveryWorkName(memberId)).await()
-    }
 
     private fun notify(title: String, text: String) {
         val intent = Intent(applicationContext, MainActivity::class.java).apply {
@@ -254,7 +195,7 @@ internal const val WIN_XP             = 30          // keeps the Wolf-Master a f
 private const val WOUND_REST_MS       = 600_000L    // 10 minutes
 private const val LOST_REST_MS        = 1_800_000L  // 30 minutes
 // Deliberately harsh. Until the player has a remedy, it's the only price for someone falling this often.
-private const val SAFETY_NET_WOUND_MS = 7_200_000L  // 2 hours
+internal const val SAFETY_NET_WOUND_MS = 7_200_000L  // 2 hours
 
 data class WoundOutcome(val grievous: Boolean, val durationMs: Long)
 

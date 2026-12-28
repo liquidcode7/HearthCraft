@@ -101,5 +101,5 @@ class RelicsTest {
         assertNull(relicCarriedBy(people.single { it.id == "mira" }, all, mapOf("barrow_blade" to "mira")))
     }
 
-    private companion object { const val WIGHT = "greycloaks_barrow_wight" }
+    private companion object { const val WIGHT = "greycloaks_barrow_chamber" }
 }

@@ -141,6 +141,7 @@ class HomeViewModel @Inject constructor(
             healing = healingNotice(members.filter { it.memberId in company }, treatable, treated),
             doneDishes = state.donePots.map { dishName(it.recipeId) },
             hasSecondFire = state.hasSecondFire,
+            isAtCampfire = state.home.trip != null,
             gold = state.money
         )
     }
@@ -159,7 +160,8 @@ class HomeViewModel @Inject constructor(
             pony = withErrands(withAle(places.pony)),
             isHaulWaiting = outing?.pendingResultJson != null,
             // The report is saved when they set out, so it only counts once the fight is over.
-            isReportWaiting = report != null && fight == null
+            isReportWaiting = report != null && fight == null,
+            isAtCampfire = places.isAtCampfire && fight == null
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeStatus())
 }

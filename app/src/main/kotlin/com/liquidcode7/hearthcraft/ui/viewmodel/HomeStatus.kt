@@ -31,6 +31,7 @@ data class HomeStatus(
     val healing: Notice = Notice(),
     val isHaulWaiting: Boolean = false,     // home from a day out, and not unpacked
     val isReportWaiting: Boolean = false,   // a fight is over, and the report hasn't been closed
+    val isAtCampfire: Boolean = false,      // between two fights, waiting to be told what to do
     val doneDishes: List<String> = emptyList(),   // what came off the fire and hasn't been seen yet
     val hasSecondFire: Boolean = false,
     val gold: Int = 0
@@ -41,7 +42,7 @@ data class HomeStatus(
         Section.KITCHEN  -> pony.needsYou || doneDishes.isNotEmpty()
         Section.HOME     -> false
         Section.COMPANY  -> healing.needsYou
-        Section.MISSIONS -> isReportWaiting
+        Section.MISSIONS -> isReportWaiting || isAtCampfire
     }
 }
 

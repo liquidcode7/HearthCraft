@@ -1,10 +1,11 @@
 package com.liquidcode7.hearthcraft.ui.theme
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 
-private val DoorColors = darkColorScheme(
+internal val DoorColors = darkColorScheme(
     primary = Brass,
     onPrimary = OnBrass,
     primaryContainer = DoorRaised,
@@ -32,8 +33,8 @@ private val DoorColors = darkColorScheme(
     onError = Night
 )
 
-/** The game has one look, whatever the phone is set to. */
+/** The game has one look, whatever the phone is set to. Only the barrows change the [colors]. */
 @Composable
-fun HearthCraftTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = DoorColors, typography = Typography, content = content)
+fun HearthCraftTheme(colors: ColorScheme = DoorColors, content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = colors, typography = Typography, content = content)
 }

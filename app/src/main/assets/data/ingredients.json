@@ -107,7 +107,7 @@
     "name": "Heartflame Pepper",
     "kind": "remedy",
     "region": "Bree-land",
-    "gatheringMode": "parked",
+    "gatheringMode": "forage",
     "cultivatable": true,
     "notes": "Intense, slow heat. Used carefully."
   },

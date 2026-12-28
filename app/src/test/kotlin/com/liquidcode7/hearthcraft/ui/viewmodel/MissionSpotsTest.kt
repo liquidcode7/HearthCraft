@@ -20,16 +20,17 @@ class MissionSpotsTest {
     private fun detail(fight: Encounter, bandLevel: Int) = EncounterDetail(
         encounterId = fight.id, name = fight.name, difficulty = fight.difficulty, recLevel = fight.recLevel, story = "", flavorLine = fight.flavorLine,
         rewardMoneyMin = 0, rewardMoneyMax = 0, rewardMultiplier = 1, findLine = null, relicLine = null, stage = fight.stages.first(),
-        enemyCategory = null, chargeLine = "", overrunLine = "", isUnlocked = fight.isOpenTo(bandLevel), at = MapPoint(fight.x, fight.y)
+        approach = fight.approach, region = fight.region, isDeeper = fights.any { it.deeper == fight.id }, enemyCategory = null, chargeLine = "", overrunLine = "", isUnlocked = fight.isOpenTo(bandLevel), at = MapPoint(fight.x, fight.y)
     )
+    private val onMap = fights.map { it.id } - fights.map { it.deeper }.toSet()
     private fun spots(bandLevel: Int) = missionSpots(land, fights.map { detail(it, bandLevel) })
 
     @Test
     fun `every fight is on the map from the start, and locked until the company is ready`() {
         fun open(bandLevel: Int) = spots(bandLevel).filterNot { it.isLocked }.map { it.id }
-        assertEquals(fights.map { it.id } + "barrow_downs", spots(bandLevel = 1).map { it.id })
+        assertEquals(onMap, spots(bandLevel = 1).map { it.id })
         assertEquals(listOf("greycloaks_neekerbreekers"), open(bandLevel = 1))
-        assertEquals(fights.map { it.id }, open(bandLevel = 10))
+        assertEquals(onMap, open(bandLevel = 10))
     }
 
     @Test

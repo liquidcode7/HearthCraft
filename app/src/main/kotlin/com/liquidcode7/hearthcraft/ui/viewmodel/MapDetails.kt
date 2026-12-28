@@ -58,7 +58,7 @@ data class MistySpot(val way: Direction, val tripsLeft: Int, val isPartway: Bool
 /** A fight. It's locked until the company reaches its level. */
 data class FightSpot(val fight: EncounterDetail) : MissionSpot {
     override val id get() = fight.encounterId
-    override val name get() = fight.name
+    override val name get() = if (fight.approach.isEmpty()) fight.name else fight.region
     override val x get() = fight.at.x
     override val y get() = fight.at.y
     override val isLocked get() = !fight.isUnlocked
@@ -93,7 +93,7 @@ fun mapSpots(land: Land, explored: Map<String, Int>, pages: Map<String, FieldNot
 }
 
 fun missionSpots(land: Land, fights: List<EncounterDetail>): List<MissionSpot> =
-    fights.map(::FightSpot) + land.closed.map(::ClosedSpot)
+    fights.filterNot { it.isDeeper }.map(::FightSpot) + land.closed.map(::ClosedSpot)
 
 /** Every way that still has something to find. */
 fun mistySpots(land: Land, explored: Map<String, Int>, isLost: Boolean): List<MistySpot> =

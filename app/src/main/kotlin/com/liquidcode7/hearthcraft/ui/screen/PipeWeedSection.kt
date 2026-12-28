@@ -60,9 +60,11 @@ internal fun PipeWeedSection(gold: Int, viewModel: PipeWeedViewModel = hiltViewM
         Button(onClick = viewModel::buyBed, enabled = gold >= price, modifier = Modifier.fillMaxWidth()) { Text("New pipe-weed bed: $price gold") }
     }
     Text("Jars", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-    repeat(rules.jars) { id -> JarCard(jars.find { it.id == id }, rules, onEmpty = { viewModel.emptyJar(id) }) }
+    jars.forEach { jar -> JarCard(jar, rules, onEmpty = { viewModel.emptyJar(jar.id) }) }
+    val empty = rules.jars - jars.size
+    if (empty > 0) Text(if (empty == 1) "1 jar is empty." else "$empty jars are empty.", style = MaterialTheme.typography.bodyMedium, color = Sage)
     Text(
-        "A bed takes ${rules.hoursToGrow} hours and fills one jar with ${rules.harvest} pipefuls. The longer it's in the jar, the stronger it gets.",
+        "A bed takes ${rules.hoursToGrow} hours and fills one jar with ${rules.harvest} pipefuls. Old Toby gets better in the jar. The others are as good fresh.",
         style = MaterialTheme.typography.bodySmall, color = Sage
     )
 }
@@ -94,27 +96,24 @@ private fun LeafBedCard(bed: LeafBed, rules: PipeWeed, hasRoom: Boolean, canPlan
 }
 
 @Composable
-private fun JarCard(jar: LeafJar?, rules: PipeWeed, onEmpty: () -> Unit) {
-    val leaf = jar?.let { rules.leaf(it.leafId) }
-    var isAsking by remember(jar?.filledAt) { mutableStateOf(false) }
+private fun JarCard(jar: LeafJar, rules: PipeWeed, onEmpty: () -> Unit) {
+    val leaf = rules.leaf(jar.leafId) ?: return
+    var isAsking by remember(jar.filledAt) { mutableStateOf(false) }
     // It can take three days to fill one again, so one slip of the thumb shouldn't lose it.
-    if (isAsking && jar != null) AlertDialog(
+    if (isAsking) AlertDialog(
         onDismissRequest = { isAsking = false },
         title = { Text("Throw out ${pipefuls(jar.pipefuls)}?") },
         confirmButton = { TextButton(onClick = { isAsking = false; onEmpty() }) { Text("Throw it out") } },
         dismissButton = { TextButton(onClick = { isAsking = false }) { Text("Keep it") } }
     )
     Tile {
-        if (jar == null || leaf == null) {
-            Text("An empty jar", style = MaterialTheme.typography.bodyMedium, color = Sage)
-            return@Tile
-        }
         val now = rememberNow()
         val age = rules.ageOf(jar.filledAt, now)
-        Text("${age.name} ${leaf.name}", style = MaterialTheme.typography.titleSmall)
+        val isForTheCook = leaf.smokedBy == Smoker.COOK
+        Text(if (isForTheCook) "${age.name} ${leaf.name}" else leaf.name, style = MaterialTheme.typography.titleSmall)
         Text("${pipefuls(jar.pipefuls)} left", style = MaterialTheme.typography.bodySmall, color = Sage)
-        Text(leafEffect(leaf.smokedBy, age), style = MaterialTheme.typography.labelMedium, color = Brass)
-        rules.nextAge(jar.filledAt, now)?.let { next ->
+        Text(if (isForTheCook) practiceWords(age) else leaf.text, style = MaterialTheme.typography.labelMedium, color = Brass)
+        if (isForTheCook) rules.nextAge(jar.filledAt, now)?.let { next ->
             Text("${next.name} in ${clock(jar.filledAt + next.hours * HOUR_MS - now)}", style = MaterialTheme.typography.bodySmall, color = Sage)
         }
         OutlinedButton(onClick = { isAsking = true }, modifier = Modifier.padding(top = 8.dp)) { Text("Throw it out") }
@@ -130,7 +129,7 @@ private fun LeafDialog(leaves: List<Leaf>, onChoose: (String) -> Unit, onDismiss
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 leaves.forEach { leaf ->
                     OutlinedButton(onClick = { onChoose(leaf.id) }, modifier = Modifier.fillMaxWidth()) { Text(leaf.name) }
-                    Text("${leaf.note} ${leafPurpose(leaf.smokedBy)}", style = MaterialTheme.typography.bodySmall, color = Sage)
+                    Text("${leaf.note} ${leafPurpose(leaf)}", style = MaterialTheme.typography.bodySmall, color = Sage)
                 }
             }
         },
@@ -141,15 +140,7 @@ private fun LeafDialog(leaves: List<Leaf>, onChoose: (String) -> Unit, onDismiss
 
 internal fun pipefuls(count: Int): String = if (count == 1) "1 pipeful" else "$count pipefuls"
 
-private fun leafPurpose(smoker: Smoker): String = when (smoker) {
-    Smoker.COOK    -> "A pipe while you cook with care gives more XP."
-    Smoker.COMPANY -> "A pipe before a fight gives everyone more Fate."
-}
-
-internal fun leafEffect(smoker: Smoker, age: LeafAge): String = when (smoker) {
-    Smoker.COOK    -> practiceWords(age)
-    Smoker.COMPANY -> "+${age.fatePercent}% Fate for everyone"
-}
+private fun leafPurpose(leaf: Leaf): String = if (leaf.smokedBy == Smoker.COOK) "A pipe while you cook with care gives more XP." else leaf.text
 
 /** What a pipe does for the cook. */
 internal fun practiceWords(age: LeafAge): String = "+${age.extraXp} XP when you cook with care"

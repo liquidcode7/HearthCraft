@@ -13,8 +13,7 @@ import com.liquidcode7.hearthcraft.data.model.cookingLevel
 import com.liquidcode7.hearthcraft.data.model.cookingXp
 import com.liquidcode7.hearthcraft.data.model.isTopLevel
 import com.liquidcode7.hearthcraft.data.repository.PipeWeedRepository
-import com.liquidcode7.hearthcraft.data.model.pipesFor
-import com.liquidcode7.hearthcraft.data.model.Smoker
+import com.liquidcode7.hearthcraft.data.model.pipesForTheCook
 import com.liquidcode7.hearthcraft.data.model.Pipe
 import android.content.Context
 import androidx.lifecycle.ViewModel
@@ -111,7 +110,7 @@ class KitchenViewModel @Inject constructor(
 
     /** What the cook could smoke with the open dish. Only with care, and not at the top level, when there's no more XP to get. */
     val pipes: StateFlow<List<Pipe>> = combine(pot, pipeWeed.observeJars(), ticking(A_MINUTE_MS)) { open, jars, now ->
-        if (open == null || !open.withCare || open.entry.isTopLevel) emptyList() else gameData.pipeWeed.pipesFor(Smoker.COOK, jars, now)
+        if (open == null || !open.withCare || open.entry.isTopLevel) emptyList() else gameData.pipeWeed.pipesForTheCook(jars, now)
     }.keep(emptyList())
 
     val pickedPipe: StateFlow<Pipe?> = combine(pipes, choice) { offered, picked -> offered.find { it.jarId == picked.jarId } }.keep(null)

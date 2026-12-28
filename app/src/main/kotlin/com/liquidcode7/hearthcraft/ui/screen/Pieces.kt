@@ -105,7 +105,7 @@ fun Face(name: String, role: String, size: Dp = 44.dp) {
 
 @Composable
 fun Bar(fraction: Float, color: Color, modifier: Modifier = Modifier, height: Dp = 6.dp) {
-    Box(modifier = modifier.height(height).clip(CircleShape).background(DoorLine)) {
+    Box(modifier = modifier.height(height).clip(CircleShape).background(MaterialTheme.colorScheme.outline)) {
         Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().clip(CircleShape).background(color))
     }
 }
@@ -116,7 +116,8 @@ fun Tile(modifier: Modifier = Modifier, isMarked: Boolean = false, onClick: (() 
     val shape = RoundedCornerShape(16.dp)
     val tappable = if (onClick == null) Modifier else Modifier.clickable(onClick = onClick)
     Column(
-        modifier = modifier.fillMaxWidth().clip(shape).background(DoorRaised).border(1.dp, if (isMarked) Brass else DoorLine, shape)
+        modifier = modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, if (isMarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, shape)
             .then(tappable).padding(horizontal = 16.dp, vertical = 14.dp),
         content = content
     )
@@ -130,7 +131,7 @@ internal fun FixedTextSize(content: @Composable () -> Unit) =
 /** How someone is, in a word or two, and its color. */
 internal fun conditionOf(member: BandMemberWithState, isAway: Boolean): Pair<String, Color> = when {
     !member.isAlive -> "Fallen" to Danger
-    isAway -> "Fighting" to Sage
+    isAway -> "Away" to Sage
     member.woundStatus == "grievously_wounded" -> "Grievous" to Danger
     member.woundStatus == "wounded" -> "Wounded" to Risky
     else -> "Ready" to Sage

@@ -108,8 +108,8 @@ class DarkHourTest {
             }
             return firstDarkHours.count { it.inspired.isNotEmpty() }.toFloat() / firstDarkHours.size
         }
-        assertEquals(0.03f, answered(newStrength = false), 0.03f)
-        assertEquals(0.53f, answered(newStrength = true), 0.06f)
+        assertEquals(0.06f, answered(newStrength = false), 0.03f)
+        assertEquals(0.56f, answered(newStrength = true), 0.06f)
     }
 
 }

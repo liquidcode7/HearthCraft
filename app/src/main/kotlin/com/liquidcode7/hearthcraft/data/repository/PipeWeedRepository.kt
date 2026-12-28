@@ -9,6 +9,8 @@ import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import com.liquidcode7.hearthcraft.data.model.PipeWeed
 import com.liquidcode7.hearthcraft.data.model.hasEmptyJar
 import com.liquidcode7.hearthcraft.data.model.leaf
+import com.liquidcode7.hearthcraft.data.model.Leaf
+import com.liquidcode7.hearthcraft.data.model.pipefulsOf
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -23,6 +25,7 @@ class PipeWeedRepository @Inject constructor(
     fun observeBeds(): Flow<List<LeafBed>> = dao.observeBeds()
     fun observeJars(): Flow<List<LeafJar>> = dao.observeJars()
 
+    suspend fun jars(): List<LeafJar> = dao.jars()
     suspend fun digFirstBed() = dao.saveBed(LeafBed(id = 0))
 
     /** Plants a bare bed with a leaf they've found. Does nothing to one that's already growing. */
@@ -53,7 +56,21 @@ class PipeWeedRepository @Inject constructor(
         true
     }
 
-    suspend fun holds(jarId: Int, pipefuls: Int): Boolean = dao.jars().any { it.id == jarId && it.pipefuls >= pipefuls }
+    /** Takes a pipeful for each of [leaves], oldest jar first. Changes nothing if there aren't enough. */
+    suspend fun smokeEach(leaves: Collection<Leaf>): Boolean = transactions.run {
+        val wanted = leaves.groupingBy { it.id }.eachCount()
+        val jars = dao.jars()
+        if (wanted.any { (id, count) -> pipefulsOf(id, jars) < count }) return@run false
+        wanted.forEach { (id, count) ->
+            var left = count
+            for (jar in jars.filter { it.leafId == id }.sortedBy { it.filledAt }) {
+                val taken = minOf(left, jar.pipefuls)
+                if (taken > 0) smoke(jar.id, taken)
+                left -= taken
+            }
+        }
+        true
+    }
 
     /** Takes [pipefuls] out of a jar. Does nothing if there aren't that many. The last one leaves the jar empty. */
     suspend fun smoke(jarId: Int, pipefuls: Int): Boolean = transactions.run {

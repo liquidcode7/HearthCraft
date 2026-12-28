@@ -51,7 +51,7 @@ class HouseholdTest {
 
     @Test
     fun `everything that opens something else is real`() {
-        val ids = house.builds.map { it.id } + errands.map { it.id } + fightIds
+        val ids = house.builds.map { it.id } + errands.map { it.id } + fightIds + BEATEN_BY_COLD
         assertEquals(ids.distinct(), ids)
         assertTrue(house.builds.flatMap { it.needs }.all { it in ids + EXPLORED_ALL })
         assertTrue(errands.flatMap { it.comesAfter + listOf(it.opensFight, it.fightId).filter(String::isNotEmpty) }.all { it in ids })
@@ -59,12 +59,12 @@ class HouseholdTest {
         assertTrue((pony.news.flatMap { listOf(it.after, it.until) }.filter { it.isNotEmpty() } + pony.arrives.values + house.keepsakes.keys).all { it in ids })
         assertTrue(errands.filter { it.isGuest }.all { it.who in pony.guests } && pony.arrives.keys.all { it in pony.guests })
         val shelf = addIns.map { it.id }
-        assertTrue((errands.flatMap { it.addIns.keys } + land.places.map { it.addInId }.filter { it.isNotEmpty() } + house.builds.mapNotNull { it.makes }.filter { it.isAddIn }.map { it.id }).all { it in shelf })
+        assertTrue((errands.flatMap { it.addIns.keys } + land.places.map { it.addInId }.filter { it.isNotEmpty() } + house.builds.mapNotNull { it.makes }.filter { it.goesTo == Shelf.SPICE_SHELF }.map { it.id }).all { it in shelf })
     }
 
     @Test
     fun `everything in Bree can be built, and every errand finished, starting from nothing`() {
-        var done = setOf(EXPLORED_ALL) + fightIds
+        var done = setOf(EXPLORED_ALL, BEATEN_BY_COLD) + fightIds
         repeat(20) {
             done = done + house.builds.filter { it.isOpen(done) }.map { it.id } + errands.filter { done.containsAll(it.comesAfter) }.map { it.id }
         }
@@ -113,6 +113,22 @@ class HouseholdTest {
         assertFalse(homeRepo.collect(smokehouse, WAIT, now = 9 * WAIT))
         assertEquals(mapOf("smoked_bacon" to smokehouse.makes!!.quantity), home.addIns)
         assertEquals(1, store.inventory.ingredientQty("boar"))
+    }
+
+    @Test
+    fun `losing to the cold opens the still-room, and the still-room opens the way to the pepper`() = runBlocking {
+        val stillRoom = build(STILL_ROOM)
+        starting(Household(built = setOf(OLD_HOUSE)))
+        assertFalse(stillRoom.isOpen(home.done))
+        starting(Household(built = setOf(OLD_HOUSE), learned = setOf(BEATEN_BY_COLD)))
+        assertTrue(homeRepo.build(stillRoom, land, WAIT))
+        val pepper = stillRoom.makes!!.takes
+        assertTrue(knownPlaces(land, countsFrom(dao.state!!.explored)).any { pepper in it.ingredientIds })
+        store.inventory.addIngredient(pepper, stillRoom.makes!!.takesQuantity)
+        assertTrue(homeRepo.start(stillRoom, WAIT, now = 0))
+        assertTrue(homeRepo.collect(stillRoom, WAIT, now = WAIT))
+        assertFalse(homeRepo.collect(stillRoom, WAIT, now = WAIT))
+        assertEquals(stillRoom.makes!!.quantity, home.draughts)
     }
 
     @Test

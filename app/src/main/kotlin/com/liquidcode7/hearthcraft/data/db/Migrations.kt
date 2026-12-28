@@ -108,3 +108,10 @@ val ADD_HOUSEHOLD = object : Migration(47, 48) {
         db.execSQL("ALTER TABLE `player_state` ADD COLUMN `household` TEXT NOT NULL DEFAULT ''")
     }
 }
+
+/** Stances, the cold and trips with campfires, in the fight report. */
+val ADD_FIGHT_DETAIL = object : Migration(48, 49) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `combat_reports` ADD COLUMN `detailJson` TEXT NOT NULL DEFAULT ''")
+    }
+}

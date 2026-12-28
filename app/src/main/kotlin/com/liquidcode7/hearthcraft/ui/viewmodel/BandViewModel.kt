@@ -3,8 +3,6 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 import com.liquidcode7.hearthcraft.worker.WIN_XP
 import com.liquidcode7.hearthcraft.data.repository.tableXp
 import com.liquidcode7.hearthcraft.data.repository.HouseRepository
-import com.liquidcode7.hearthcraft.data.model.eaten
-import com.liquidcode7.hearthcraft.data.model.addInsFor
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.AddIn
@@ -12,10 +10,25 @@ import com.liquidcode7.hearthcraft.data.model.roundXp
 import com.liquidcode7.hearthcraft.data.repository.AleRepository
 import com.liquidcode7.hearthcraft.data.repository.TestMode
 import com.liquidcode7.hearthcraft.data.repository.PipeWeedRepository
-import com.liquidcode7.hearthcraft.data.model.pipesFor
-import com.liquidcode7.hearthcraft.data.model.Smoker
-import com.liquidcode7.hearthcraft.data.model.Pipe
+import com.liquidcode7.hearthcraft.data.db.FightDetail
+import com.liquidcode7.hearthcraft.data.db.LeafJar
+import com.liquidcode7.hearthcraft.data.db.PreparedFood
+import com.liquidcode7.hearthcraft.data.db.saved
+import com.liquidcode7.hearthcraft.data.model.Eaten
+import com.liquidcode7.hearthcraft.data.model.Leaf
+import com.liquidcode7.hearthcraft.data.model.Preparation
+import com.liquidcode7.hearthcraft.data.model.STILL_ROOM
+import com.liquidcode7.hearthcraft.data.model.StanceInfo
+import com.liquidcode7.hearthcraft.data.model.Trip
+import com.liquidcode7.hearthcraft.data.model.pipefulsOf
+import com.liquidcode7.hearthcraft.data.model.prepare
+import com.liquidcode7.hearthcraft.data.model.setOut
+import com.liquidcode7.hearthcraft.data.repository.RestRepository
+import com.liquidcode7.hearthcraft.engine.EncounterResult
+import com.liquidcode7.hearthcraft.engine.Stance
+import com.liquidcode7.hearthcraft.engine.atTheFire
 import android.content.Context
+import kotlinx.coroutines.delay
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
@@ -90,6 +103,8 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
+private const val PLAN_SETTLES_MS = 250L    // so tapping through the choices doesn't work out the chance of each one
+
 @HiltViewModel
 class BandViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -104,22 +119,14 @@ class BandViewModel @Inject constructor(
     private val transactions: Transactions,
     private val testMode: TestMode,
     private val brewery: AleRepository,
-    private val houseWork: HouseRepository
+    private val houseWork: HouseRepository,
+    private val rests: RestRepository
 ) : ViewModel() {
 
     /** What the best preparation depends on. Changing the food doesn't, so it isn't worked out again for that. */
-    private data class BestQuery(val encounter: EncounterDetail?, val going: List<BandMemberWithState>, val bandId: String?, val meals: List<PreparedFoodDetail>, val newStrength: Boolean)
+    private data class BestQuery(val fight: EncounterDetail?, val prepared: Preparation, val members: List<BandMemberWithState>, val meals: List<PreparedFoodDetail>, val newStrength: Boolean)
 
-    private data class NowQuery(
-        val encounter: EncounterDetail?,
-        val foodMap: Map<String, PreparedFoodDetail?>,
-        val going: List<BandMemberWithState>,
-        val bandId: String?,
-        val extras: Extras
-    )
-
-    /** What helps them besides food. */
-    private data class Extras(val newStrength: Boolean, val moreFate: Float, val addIns: Map<String, AddIn>)
+    private data class NowQuery(val fight: EncounterDetail?, val prepared: Preparation, val members: List<BandMemberWithState>, val newStrength: Boolean)
 
     private val playerState = player.observe()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -216,6 +223,13 @@ class BandViewModel @Inject constructor(
                 chargeLine           = enc.chargeLine,
                 overrunLine          = enc.overrunLine,
                 isUnlocked           = enc.isOpenTo(bandLevel) && !isHidden(enc.id, state),
+                picture              = enc.picture,
+                approach             = enc.approach,
+                fights               = generateSequence(enc) { gameData.encounters.find { next -> next.id == it.deeper } }.count(),
+                isDeeper             = gameData.encounters.any { it.deeper == enc.id },
+                region               = enc.region,
+                wonLine              = enc.wonLine,
+                lostLine             = enc.lostLine,
                 isHidden             = isHidden(enc.id, state),
                 at                   = MapPoint(enc.x, enc.y)
             )
@@ -288,13 +302,13 @@ class BandViewModel @Inject constructor(
         mealsHeld(packed, preparedMeals(stock, gameData.recipes))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
-    /** Someone's stats and strengths if they ate this. Null means going hungry. */
     /** What going from one level to another did for someone's stats. */
     fun statsGained(memberId: String, fromLevel: Int, toLevel: Int): MemberStats {
         val member = gameData.bandMembers.first { it.id == memberId }
         return memberStatsAtLevel(member, gameData.growthCurves, toLevel) - memberStatsAtLevel(member, gameData.growthCurves, fromLevel)
     }
 
+    /** Someone's stats and strengths if they ate this. Null means going hungry. */
     fun asFed(member: BandMemberWithState, plate: Plate?): MemberInput =
         memberInput(gameData.bandMembers.first { it.id == member.memberId }, gameData.growthCurves, member.level, plate)
 
@@ -317,29 +331,75 @@ class BandViewModel @Inject constructor(
         .map { (it?.newStrength ?: 0) > 0 }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-    /** Every jar the company could smoke from. */
-    val pipes: StateFlow<List<Pipe>> = combine(pipeWeed.observeJars(), ticking(A_MINUTE_MS)) { jars, now ->
-        gameData.pipeWeed.pipesFor(Smoker.COMPANY, jars, now)
-    }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    private val pickedJar = MutableStateFlow<Int?>(null)
-
-    /** What they'll smoke before the next fight. Null when it's nothing, or there isn't enough to go round. */
-    val pipe: StateFlow<Pipe?> = combine(pipes, pickedJar, members) { offered, jarId, company ->
-        offered.find { it.jarId == jarId && it.pipefuls >= company.count { member -> member.isFit } }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
     val home: StateFlow<Household> = playerState.map { it?.home ?: Household() }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Household())
 
     val addIns: List<AddIn> = gameData.addIns
 
-    /** What really goes in each person's meal, by who's eating it. */
-    private val addInsNow: StateFlow<Map<String, AddIn>> = combine(home, memberFood, members) { home, food, company ->
-        home.addInsFor(company.filter { it.isFit && food[it.memberId] != null }.map { it.memberId }, gameData.addIns)
-    }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+    val stances: List<StanceInfo> = gameData.stances
+
+    /** The company's leaves, and how many pipefuls there are of each. */
+    val leaves: StateFlow<Map<Leaf, Int>> = pipeWeed.observeJars().map { jars ->
+        gameData.pipeWeed.leaves.filter { it.comfort != null }.associateWith { pipefulsOf(it.id, jars) }.filterValues { it > 0 }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+
+    /** The fight after the campfire while they're out, or the one that's open on the map. */
+    val nextFight: StateFlow<EncounterDetail?> = combine(home, encounters, _selectedEncounter) { home, fights, selected ->
+        if (home.trip == null) selected else fights.find { it.encounterId == home.trip.next }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    /** What each of them really takes into the next fight. */
+    val prepared: StateFlow<Preparation> = combine(home, memberFood, members, pipeWeed.observeJars()) { home, food, company, jars ->
+        preparation(home, food, company, jars)
+    }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Preparation())
+
+    private fun preparation(home: Household, food: Map<String, PreparedFoodDetail?>, company: List<BandMemberWithState>, jars: List<LeafJar>) = home.prepare(
+        fit = company.filter { it.isFit }.map { it.memberId },
+        plates = food.mapNotNull { (id, plate) -> plate?.let { id to Eaten(it.recipeId, it.grade) } }.toMap(),
+        jars = jars, rules = gameData.pipeWeed, addIns = gameData.addIns
+    )
+
+    /** What they've eaten already on this trip, for showing. */
+    fun mealOf(eaten: Eaten): PreparedFoodDetail? =
+        preparedMeals(listOf(PreparedFood(eaten.dishId, grade = eaten.grade, quantity = 1)), gameData.recipes).singleOrNull()
 
     fun pickAddIn(memberId: String, addInId: String?) { viewModelScope.launch { houseWork.pickAddIn(memberId, addInId) } }
+    fun pickStance(memberId: String, stance: Stance) { viewModelScope.launch { houseWork.pickStance(memberId, stance) } }
+    fun pickPipe(memberId: String, leafId: String?) { viewModelScope.launch { houseWork.pickPipe(memberId, leafId) } }
+    fun pickDraught(memberId: String, isDrinking: Boolean) { viewModelScope.launch { houseWork.pickDraught(memberId, isDrinking) } }
+    fun goHome() { viewModelScope.launch { rests.goHome() } }
+
+    /** A page of the story, in front of everything else until they go on. */
+    private val _page = MutableStateFlow<StoryPage?>(null)
+    val page: StateFlow<StoryPage?> = _page.asStateFlow()
+
+    private fun hasRead(page: StoryPage) = page.id in home.value.read
+
+    /** The page for a fight, once it's been read. */
+    fun readAgain(fight: EncounterDetail): (() -> Unit)? {
+        val page = fight.page()?.takeIf(::hasRead) ?: return null
+        return { _page.value = page.copy(isSeenBefore = true) }
+    }
+
+    /** Puts the page away and goes nowhere. */
+    fun closePage() { _page.value = null }
+
+    /** Turns the page, and goes on with whatever it was in the way of. */
+    fun readOn() {
+        val page = _page.value ?: return
+        _page.value = null
+        if (page.isSeenBefore) return
+        viewModelScope.launch {
+            houseWork.markRead(page.id)
+            if (page.isBeforeAFight) send()
+        }
+    }
+
+    /** Opens a fight on the map, with its page first if it has one they haven't read. */
+    fun openFight(fight: EncounterDetail) {
+        selectEncounter(fight)
+        fight.approachPage()?.takeIf { !hasRead(it) }?.let { _page.value = it }
+    }
 
     /** The plainest meals nobody is taking, enough for the long table. Null when there aren't enough. */
     val tablePlates: StateFlow<List<Serving>?> = combine(pantry, memberFood) { stock, held ->
@@ -365,35 +425,30 @@ class BandViewModel @Inject constructor(
         }
         val isFirstWin = report.outcome == Outcome.VICTORY.name && home.wins[report.encounterId] == 1
         val places = if (isFirstWin) gameData.land.places.filter { it.opensWith == report.encounterId } else emptyList()
-        return favorites + places.map { "There's somewhere new to gather: ${it.name}." }
+        val stillRoom = if (report.outcome == Outcome.DEFEAT.name && report.coldIds.isNotEmpty() && STILL_ROOM !in home.built) listOf("You can build a still-room at home now.") else emptyList()
+        return favorites + places.map { "There's somewhere new to gather: ${it.name}." } + stillRoom
     }
 
-    fun passRound(jarId: Int?) { pickedJar.value = jarId }
-
+    /** Sends them, or shows the page that comes first. */
     fun sendOnEncounter() {
-        val encounter = _selectedEncounter.value ?: return
-        val bandId    = activeBandId.value ?: return
-        val enc       = encounterRepo.get(encounter.encounterId) ?: return
-        val going     = members.value.filter { it.isFit }.map { it.memberId }.toSet()
-        val foodMap   = memberFood.value.filterKeys { it in going }
-        val pipe      = pipe.value
-        val addIns    = addInsNow.value.filterKeys { foodMap[it] != null }
-        viewModelScope.launch {
-            if (sessions.activeEncounter(bandId) != null) return@launch
+        val page = nextFight.value?.page()?.takeIf { !hasRead(it) }
+        if (page != null) _page.value = page else viewModelScope.launch { send() }
+    }
+
+    private suspend fun send() {
+        val enc    = encounterRepo.get(nextFight.value?.encounterId ?: return) ?: return
+        val bandId = activeBandId.value ?: return
+        if (sessions.activeEncounter(bandId) != null) return
+        val prepared = prepared.value
+        val foodMap = memberFood.value.filterKeys { it in prepared.newMeals }
+        run {
             // Pre-compute fight to find actual end time — band may die early.
-            val stage = enc.stages.firstOrNull() ?: return@launch
-            val members = band.memberInputsForBand(
-                bandId         = bandId,
-                memberFood     = foodMap,
-                going          = going,
-                enemyCategory  = enc.enemyCategory,
-                moreFate       = pipe.moreFate,
-                addIns         = addIns
-            )
-            if (members.isEmpty()) return@launch
+            val stage = enc.stages.firstOrNull() ?: return
+            val members = band.memberInputsForBand(bandId, prepared, enc.enemyCategory)
+            if (members.isEmpty()) return
             val saved = player.get()
             val newStrength = (saved?.newStrength ?: 0) > 0
-            val result = EncounterEngine.resolve(stage, members, newStrength = newStrength)
+            val result = EncounterEngine.resolve(stage, members, newStrength = newStrength, grievousWoundSpecs = enc.grievousWoundSpecs)
 
             val watched = withChargeSeen(withLastLook(result.snapshots), stage.chargeAtSec)
             val actualDelayMs = testMode.timer(watchingMs(watched.size))
@@ -425,7 +480,8 @@ class BandViewModel @Inject constructor(
                 inspired                 = result.inspired.joinToString(","),
                 foundId                  = find?.ingredientId.orEmpty(),
                 foundCutting             = find?.isCutting == true,
-                foundRelicId             = relic?.id.orEmpty()
+                foundRelicId             = relic?.id.orEmpty(),
+                detailJson               = detailOf(result, prepared, saved?.home?.trip).saved()
             )
 
             // Persist tick snapshots for in-progress health bar replay.
@@ -439,7 +495,7 @@ class BandViewModel @Inject constructor(
             )
 
             val request = EncounterWorker.buildRequest(
-                encounterId    = encounter.encounterId,
+                encounterId    = enc.id,
                 bandId         = bandId,
                 durationMs     = actualDelayMs
             )
@@ -447,20 +503,19 @@ class BandViewModel @Inject constructor(
             val sent = transactions.run {
                 // Checked again here because a double tap can get this far twice.
                 if (sessions.activeEncounter(bandId) != null) return@run false
-                val shelf = player.get()?.home?.addIns.orEmpty()
-                if (addIns.values.groupingBy { it.id }.eachCount().any { (id, count) -> (shelf[id] ?: 0) < count }) return@run false
-                if (pipe != null && !pipeWeed.holds(pipe.jarId, going.size)) return@run false
-                if (!inventory.takeServings(plates)) return@run false
-                if (pipe != null) pipeWeed.smoke(pipe.jarId, going.size)
-                inventory.unpack(going)
-                player.changeHome { it.eaten(addIns) }
+                val now = player.get()?.home ?: return@run false
+                // Anything picked or used up since would make this fight a different one.
+                if (preparation(now, memberFood.value, this@BandViewModel.members.value, pipeWeed.jars()) != prepared) return@run false
+                if (!inventory.takeServings(plates) || !pipeWeed.smokeEach(prepared.pipes.values)) return@run false
+                inventory.unpack(prepared.newMeals)
+                player.changeHome { it.setOut(enc, prepared) }
                 if (newStrength) player.spendStrength()
                 combatRepo.save(report)
                 sessions.saveTicks(ticks)
                 sessions.startEncounter(
                     EncounterSession(
                         bandId         = bandId,
-                        encounterId    = encounter.encounterId,
+                        encounterId    = enc.id,
                         startedAtMs    = System.currentTimeMillis(),
                         durationMs     = actualDelayMs,
                         workRequestId  = request.id.toString()
@@ -469,45 +524,52 @@ class BandViewModel @Inject constructor(
                 WorkManager.getInstance(context).enqueueAndWait(request)
                 true
             }
-            if (!sent) return@launch
-            pickedJar.value = null
-            _selectedEncounter.value = null
+            if (sent) _selectedEncounter.value = null
         }
     }
 
-    private val Pipe?.moreFate: Float get() = (this?.age?.fatePercent ?: 0) / 100f
-    private val extras: Flow<Extras> = combine(hasNewStrength, pipe, addInsNow) { newStrength, pipe, addIns -> Extras(newStrength, pipe.moreFate, addIns) }
-
-    private val going: Flow<List<BandMemberWithState>> = members.map { list -> list.filter { it.isFit } }
+    /** What the report needs that has no column of its own. */
+    private fun detailOf(result: EncounterResult, prepared: Preparation, trip: Trip?) = FightDetail(
+        stances = result.memberMaxHp.keys.associateWith(prepared::stanceOf),
+        damageFromStance = result.damageFromStance,
+        damageFromOpenings = result.damageFromOpenings,
+        damageLostToCold = result.damageLostToCold,
+        healingLostToCold = result.healingLostToCold,
+        damageLostToSteel = result.damageLostToSteel,
+        manaLeft = result.manaLeft.takeIf { members.value.any { it.role.lowercase() == "keeper" && it.memberId in result.memberMaxHp } },
+        woundTypes = result.grievousWoundTypes,
+        afterRest = atTheFire(trip?.conditions.orEmpty() + prepared.conditions, result, prepared.pipes.mapNotNull { (id, leaf) -> leaf.comfort?.let { id to it } }.toMap())
+    )
 
     /** The chance of winning with what they've been given. Null while it's being worked out. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val chanceNow: StateFlow<Float?> = combine(_selectedEncounter, memberFood, going, activeBandId, extras, ::NowQuery)
+    private val chanceNow: StateFlow<Float?> = combine(nextFight, prepared, members, hasNewStrength, ::NowQuery)
         .distinctUntilChanged()
         .transformLatest { query ->
             emit(null)
-            val stage = query.encounter?.stage ?: return@transformLatest
-            val bandId = query.bandId ?: return@transformLatest
-            val ids = query.going.map { it.memberId }.toSet()
-            emit(winChance(stage, band.memberInputsForBand(bandId, query.foodMap, ids, query.encounter.enemyCategory, query.extras.moreFate, query.extras.addIns), newStrength = query.extras.newStrength))
+            val fight = query.fight ?: return@transformLatest
+            val bandId = activeBandId.value ?: return@transformLatest
+            delay(PLAN_SETTLES_MS)
+            emit(winChance(fight.stage, band.memberInputsForBand(bandId, query.prepared, fight.enemyCategory), newStrength = query.newStrength))
         }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)    // shared, so the color and the line under it don't each work it out
 
-    /** The chance if everyone had the best the player can usually cook. */
+    /** The chance if everyone had the best the player can usually cook, and nothing else changed. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val chanceAtBest: Flow<Float?> = combine(_selectedEncounter, going, activeBandId, mealsAtBest, hasNewStrength, ::BestQuery)
+    private val chanceAtBest: Flow<Float?> = combine(nextFight, prepared.map { it.copy(meals = emptyMap(), newMeals = emptySet(), newAddIns = emptyMap()) }.distinctUntilChanged(), members, mealsAtBest, hasNewStrength, ::BestQuery)
         .distinctUntilChanged()
         .transformLatest { query ->
             emit(null)
-            val stage = query.encounter?.stage ?: return@transformLatest
-            val bandId = query.bandId ?: return@transformLatest
-            val ids = query.going.map { it.memberId }.toSet()
-            if (query.meals.isEmpty()) return@transformLatest
+            val fight = query.fight ?: return@transformLatest
+            val bandId = activeBandId.value ?: return@transformLatest
+            val ids = query.prepared.going
+            if (query.meals.isEmpty() || ids.isEmpty()) return@transformLatest
+            delay(PLAN_SETTLES_MS)
             val everyoneEats = query.meals.map { meal ->
-                band.memberInputsForBand(bandId, ids.associateWith { meal }, ids, query.encounter.enemyCategory)
+                band.memberInputsForBand(bandId, query.prepared.copy(meals = ids.associateWith { Eaten(meal.recipeId, meal.grade) }), fight.enemyCategory)
             }
-            emit(bestWinChance(stage, ids.indices.map { person -> everyoneEats.map { it[person] } }, query.newStrength))
+            emit(bestWinChance(fight.stage, everyoneEats.first().indices.map { person -> everyoneEats.map { it[person] } }, query.newStrength))
         }
 
     /** How the chosen fight looks for them as they are. Null when no fight is chosen or it isn't worked out yet. */

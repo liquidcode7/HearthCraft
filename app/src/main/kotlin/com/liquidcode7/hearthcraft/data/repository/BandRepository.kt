@@ -1,7 +1,10 @@
 package com.liquidcode7.hearthcraft.data.repository
 
-import com.liquidcode7.hearthcraft.engine.with
-import com.liquidcode7.hearthcraft.data.model.AddIn
+import com.liquidcode7.hearthcraft.data.model.Eaten
+import com.liquidcode7.hearthcraft.data.model.Grade
+import com.liquidcode7.hearthcraft.data.model.Preparation
+import com.liquidcode7.hearthcraft.engine.Plate
+import com.liquidcode7.hearthcraft.engine.plate
 import com.liquidcode7.hearthcraft.data.db.BandMemberState
 import com.liquidcode7.hearthcraft.data.db.dao.BandMemberStateDao
 import com.liquidcode7.hearthcraft.data.db.dao.HohSessionDao
@@ -14,7 +17,6 @@ import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.MemberInput
 import com.liquidcode7.hearthcraft.engine.memberInput
 import com.liquidcode7.hearthcraft.engine.partyOrder
-import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -87,29 +89,24 @@ class BandRepository @Inject constructor(
 
     private fun levelOf(state: BandMemberState?): Int = levelForCombatXp(state?.combatXp ?: 0)
 
-    suspend fun memberInputsForBand(
-        bandId: String,
-        memberFood: Map<String, PreparedFoodDetail?>,  // memberId → food detail (null = no food)
-        going: Set<String>,                            // memberIds. Everyone else stays home
-        enemyCategory: String?,
-        moreFate: Float = 0f,                          // from pipe-weed
-        addIns: Map<String, AddIn> = emptyMap()        // memberId → what's in their meal
-    ): List<MemberInput> {
+    /** Everyone who's going, as they are when they go in. */
+    suspend fun memberInputsForBand(bandId: String, prepared: Preparation, enemyCategory: String?): List<MemberInput> {
         val relicBearers = player.get()?.relics.orEmpty()
-        return partyOrder(membersOf(bandId)).filter { it.id in going }.map { member ->
+        return partyOrder(membersOf(bandId)).filter { it.id in prepared.going }.map { member ->
             val state = dao.get(member.id)
-            memberInput(
+            prepared.ready(memberInput(
                 member           = member,
                 curves           = gameData.growthCurves,
                 level            = levelOf(state),
-                plate            = memberFood[member.id]?.plate,
+                plate            = prepared.meals[member.id]?.let(::plateOf),
                 recoveryBuffMult = if (state?.recoveryBuffPending == true)
                     EncounterEngine.recoveryBuffMultiplier(state.recoveryBuffGrade, state.recoveryBuffTier)
                 else 1.0f,
                 relic            = relicCarriedBy(member, gameData.relics, relicBearers),
-                enemyCategory    = enemyCategory,
-                moreFate         = moreFate
-            ).with(addIns[member.id])
+                enemyCategory    = enemyCategory
+            ), gameData.addIns)
         }
     }
+
+    private fun plateOf(meal: Eaten): Plate? = gameData.recipes.find { it.id == meal.dishId }?.plate(Grade.fromOrdinal(meal.grade))
 }

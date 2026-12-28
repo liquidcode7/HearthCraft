@@ -39,12 +39,12 @@ internal val STATS_GUIDE = listOf(
 internal val FOOD_GUIDE = listOf(
     GuideEntry("Meals", "A meal adds points to one stat. It adds the same whoever eats it."),
     GuideEntry("Quality", "Better cooking adds more points. A Common meal adds 8, a Fine one 10, a Superb one 13 and a Pristine one 16."),
-    GuideEntry("Pipe-weed", "You have to find a leaf growing wild before you can plant it. Old Toby is for the cook: a pipe while you cook with care gives more XP. Southlinch is for the company: a pipe before a fight gives everyone more Fate. Both get stronger in the jar."),
+    GuideEntry("Pipe-weed", "You have to find a leaf growing wild before you can plant it. Old Toby is for the cook: a pipe while you cook with care gives more XP. The others are for the company, and each does one small thing in a fight. Old Toby gets better in the jar. The others are as good fresh."),
     GuideEntry("Ale", "Win the competition at the Pony, and they'll sell your ale. The yeast sets how good it can get, and time in the barrel gets it there. A round shared after a win gives a little more XP."),
     GuideEntry("Cooking level", "Every dish you cook raises it. A higher level means better food, and quicker cooking."),
     GuideEntry("Cooking with care", "This is how you learn. It takes longer, gives better food, and better food gives more XP. Your first few batches are short ones."),
     GuideEntry("Cooking quickly", "It puts food on the table soon, and gives very little XP."),
-    GuideEntry("Dark Hours", "When someone can't get back up and a second person is close to it, one of the company may do something extraordinary. The better they ate, the likelier it is.")
+    GuideEntry("Dark Hours", "It's a Dark Hour when the Keeper can't get anyone else up and two of them are down or close to it. One of the company may do something extraordinary. The better they ate, the likelier it is.")
 )
 
 /** A round "?" that opens a short explanation. */

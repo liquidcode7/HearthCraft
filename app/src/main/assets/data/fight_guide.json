@@ -6,7 +6,7 @@
   { "name": "Fend off",
     "text": "The enemy gives up once it's been hurt enough. It hits very hard until then, and you have to do it before the time is up." },
   { "name": "Dark Hours and inspiration",
-    "text": "When someone can't get back up and a second person is close to it, one of the company may be inspired to do something extraordinary. The better they ate, the likelier it is." },
+    "text": "It's a Dark Hour when the Keeper can't get anyone else up and two of them are down or close to it. One of the company may be inspired to do something extraordinary. The better they ate, the likelier it is." },
   { "name": "Fate",
     "text": "Now and then, someone's hit or heal is five times as strong. For a while after, another is much likelier, up to five in a row. Then their luck starts over." },
   { "name": "Charges",
@@ -18,7 +18,13 @@
   { "name": "Mana",
     "text": "The Keeper heals once someone is below half health. Healing takes mana, and it doesn't come back until the fight is over. When it runs out, he can only fight." },
   { "name": "Going down",
-    "text": "The Keeper has three rescues in a fight. Each one gets someone back up. Each fall is a wound, and someone with five is out for the rest of it." },
+    "text": "The Keeper has three rescues in a fight. Each one gets someone back up. Each fall is a wound. A wound makes someone hit and heal 5% weaker until they've rested at home, and someone with five is out." },
+  { "name": "Stances",
+    "text": "Everyone has another way to fight, and the Fighter has two. Each one is better at something and worse at something else. They keep fighting that way until you change it." },
+  { "name": "Pipes",
+    "text": "A pipe before a fight is a small comfort. Each of them can smoke a different leaf, once you've found it and grown some." },
+  { "name": "Campfires",
+    "text": "Some places have several fights in them, with a campfire between. A campfire gives back half the health they've lost and all of the Keeper's mana, but it can't heal wounds. They can have a new meal there. A meal lasts until they eat another." },
   { "name": "Resting",
     "text": "Anyone wounded rests for 10 minutes after a fight, even if you win. Lose, and everyone rests for 30." }
 ]

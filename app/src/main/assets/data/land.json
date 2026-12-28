@@ -33,7 +33,8 @@
       ],
       "x": 0.64,
       "y": 0.27,
-      "addInId": "dark_honey"
+      "addInId": "dark_honey",
+      "leafId": "westmansweed"
     },
     {
       "id": "hedgerows",
@@ -51,7 +52,8 @@
       ],
       "x": 0.45,
       "y": 0.715,
-      "addInId": "rosehips"
+      "addInId": "rosehips",
+      "leafId": "longbottom_leaf"
     },
     {
       "id": "streams",
@@ -70,7 +72,8 @@
       ],
       "x": 0.655,
       "y": 0.86,
-      "addInId": "hot_mustard"
+      "addInId": "hot_mustard",
+      "leafId": "staddle_brown"
     },
     {
       "id": "south_slope",
@@ -126,7 +129,8 @@
         "Wild leek grows thick on the dry side. Mushrooms like the other one."
       ],
       "x": 0.8,
-      "y": 0.09
+      "y": 0.09,
+      "leafId": "sweet_galenas"
     },
     {
       "id": "deep_chetwood",
@@ -145,7 +149,8 @@
         "There's a crab-apple tree in every clearing, and bees in most of them."
       ],
       "x": 0.86,
-      "y": 0.32
+      "y": 0.32,
+      "leafId": "southern_star"
     },
     {
       "id": "hidden_dell",
@@ -164,7 +169,26 @@
         "Athelas grows by the spring. Someone planted it."
       ],
       "x": 0.42,
-      "y": 0.33
+      "y": 0.33,
+      "leafId": "hornblowers_best"
+    },
+    {
+      "id": "warm_ledge",
+      "name": "A ledge above the south slope",
+      "note": "Bare rock, and the sun on it all day.",
+      "opensWith": "still_room",
+      "ingredientIds": [
+        "heartflame_pepper",
+        "rosemary",
+        "caraway"
+      ],
+      "lines": [
+        "Heartflame pepper grows in the cracks, where the rock stays warm after dark.",
+        "Pick the red ones, and don't touch your eyes.",
+        "Rosemary and caraway come up from the slope below."
+      ],
+      "x": 0.42,
+      "y": 0.09
     }
   ],
   "directions": [
@@ -242,14 +266,6 @@
     "x": 0.4,
     "y": 0.57
   },
-  "closed": [
-    {
-      "id": "barrow_downs",
-      "name": "The Barrow-downs",
-      "note": "Green mounds and standing stones. Bree-folk don't go there, and you can't go there yet.",
-      "x": 0.13,
-      "y": 0.73
-    }
-  ],
+  "closed": [],
   "addInChance": 25
 }

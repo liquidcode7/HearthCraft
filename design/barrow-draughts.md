@@ -2,6 +2,15 @@
 
 28 December 2026. **Wes approved writing this down and trying it in Barrow-downs Test.** The game itself doesn't change until Wes has played it and says so.
 
+**In HearthCraft Full** (branch `full-game`), all of this is part of the whole game, joined to the house and the garden. These parts of the join are **[Rec]**, for Wes to change:
+
+- The Barrow-downs open at level 8. All three fights are one trip, and each win pays when it's won. Losing or going home ends the trip, and the next one starts from the first fight.
+- Losing to the cold is what lets them build the still-room (80 gold). It turns 3 heartflame peppers into 8 warming draughts in 30 minutes. The pepper grows on a ledge above the south slope, which goes on the map when the still-room is built.
+- Each leaf has to be found growing wild, and each grows in its own place. A pipe uses one pipeful a fight. The company's leaves don't get stronger in the jar. Only Old Toby does.
+- Stances are there from the first fight, and everyone starts on their usual one.
+- Wounds, the new Dark Hour and steel against the dead work in every fight, not only the barrow.
+- Relics come from the last fight in the barrow, and hit the dead 20% harder.
+
 **[Wes]** is Wes's idea or decision. **[Rec]** is Claude's recommendation. Every number is **[Rec]**, from the simulator.
 
 It replaces these parts of `cooking-level-and-barrow-downs.md`: athelas meals, the limit on spare meals, poultices at the fire, falling twice, the three leaves for mana, healing and inspiration, and the wight's sleep.
@@ -54,7 +63,7 @@ At 40% instead of 30%, openings were also best against the Wolves and the Wolf-M
 ## The malady: cold
 
 - The second and last barrows are cold. Without a warming draught, someone hits and heals 45% less there.
-- The draught is made from Heartflame pepper. Where that comes from in Bree-land isn't settled, and neither is where draughts are made.
+- The draught is made from Heartflame pepper. Where that comes from and where draughts are made aren't settled for the real game. HearthCraft Full tries a still-room.
 
 ## The pipe
 

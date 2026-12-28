@@ -22,6 +22,8 @@ internal fun inspirationChance(meals: List<Grade?>): Float =
 const val BEAUTY_CHANCE = 0.50f
 
 internal const val SECOND_IN_TROUBLE = 0.35f    // a Dark Hour needs a second person below this much health
+internal const val DARK_UNTIL        = 0.5f     // it lasts until fewer than two are below this
+internal const val DARK_HOUR_ANSWERS = 2f       // how many times likelier an answer is than the chance their food gives. It comes about once a fight
 internal const val KINDLED_SECONDS   = 30       // one inspiration gives someone else a chance this much later
 internal const val KINDLED_CHANCE    = 0.25f
 internal const val DARK_HOUR_SHOWN   = 12       // four seconds of watching

@@ -43,7 +43,7 @@
     "reward": "Somewhere new to gather.",
     "done": "The plates were empty in the morning, and clean. Beside them, a path was scratched in the dirt." },
 
-  { "id": "four_hobbits", "who": "Four hobbits, wet through", "comesAfter": ["greycloaks_wolf_master", "butterbur"],
+  { "id": "four_hobbits", "who": "Four hobbits, wet through", "comesAfter": ["greycloaks_barrow_chamber", "butterbur"],
     "story": "They came in out of the rain with the door banging behind them. They haven't said where they're going.",
     "wants": "One of each dish, Superb or better", "meals": 4, "mustDiffer": true, "minGrade": "SUPERB",
     "reward": "A reason to leave Bree.",
