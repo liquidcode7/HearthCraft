@@ -106,10 +106,13 @@ Each person smokes their own leaf, and smokes the same one again until it's chan
 
 The fog on the Downs has been spreading as far as the Road, and people who walk into it aren't seen again. Nobody in Bree asks the company to go. They go because somebody should **[Wes]**.
 
-- A short page opens the trip, and another comes before each barrow. They show the first time only, and can be read again **[Rec]**.
-- The last barrow is grander, with one large room, the heart of the fog. The text never says what's in there. The player should just know they've found the boss **[Wes]**.
-- Winning and losing each have a line or two. The words are in `barrows.json` and `barrow_story.json` on the branch `barrow-test`.
-- Still to make: a picture of a misty tomb for the opening, small pictures of the enemies by their health bars, and icons for effects like Cold.
+- It's one barrow, and they go deeper into it. Every other barrow is sealed **[Wes]**. The three fights are the Mouth of the Barrow, the Burial Room and the Great Chamber **[Rec]**.
+- A short page opens the trip, and another comes before each fight. They show the first time only, and can be read again **[Rec]**.
+- The Great Chamber is the heart of the fog. The text never says what's in there. The player should just know they've found the boss **[Wes]**.
+- Winning and losing each have a line or two.
+- Each page has a picture of where they are **[Wes]**, and the same picture sits dimmed behind the camp and the fight **[Rec]**. They're made with PixelLab, whose terms (read 28 December 2026) leave us owning them, free to share, but not to train other models on.
+- The words and pictures are on the branch `barrow-test`.
+- Still to make: small pictures of the enemies by their health bars, and icons for effects like Cold.
 
 ## What the tests showed
 
