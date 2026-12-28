@@ -323,6 +323,8 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 - Each new Dark Hour needs someone new to go down and stay down. Someone who was brought back counts as new if they fall again.
 - The screen darkens for a few seconds, so the player knows what this is. Slowing the fight down as well isn't built.
 
+**Being tried in Barrow-downs Test (28 December 2026):** a Dark Hour that comes sooner and lasts until it passes. See `barrow-draughts.md`. The game still uses the rule above.
+
 ### The roll
 
 **[PROPOSED, built]** One per Dark Hour for the whole band, set by the average food quality of whoever is still standing. If it pops, pick at random from those standing who haven't had theirs yet. Each person's inspiration can pop once per fight.
@@ -683,6 +685,8 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 The Captain falls in most wins, so he'll often need the 10 minutes. Someone who falls 5 times is out for the rest of the fight. Only the Light of Laurelin or Red Dawn brings them back.
 
 Ale never heals anyone or shortens a rest. That belongs to the Houses (Wes, 26 December 2026).
+
+**Being tried in Barrow-downs Test (28 December 2026):** each wound makes someone hit and heal 5% weaker until they've rested. See `barrow-draughts.md`.
 
 ### Houses of Healing
 

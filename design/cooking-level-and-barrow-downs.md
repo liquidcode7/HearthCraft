@@ -2,7 +2,7 @@
 
 27 December 2026. **Wes said to build part 1 on 27 December. It's built, in version 0.42. The rest isn't.**
 
-**A change to parts 3 and 4 is waiting for Wes:** a meal and a draught before leaving, a pipe and a stance at every rest, and cold in place of the sleep. It's in `barrow-draughts.md`.
+**Out of date in parts 3 and 4 (28 December):** athelas meals, spare meals, poultices at the fire, falling twice, the three leaves and the wight's sleep. `barrow-draughts.md` replaces them, and wins wherever the two disagree. Wes is trying it in Barrow-downs Test.
 
 **[Wes]** is his idea or something he agreed to. **[Rec]** is Claude's recommendation, for Wes to approve or change. The numbers here were tested on 27 December on the branch `barrow-lab`. The results are at the end.
 
@@ -102,6 +102,8 @@ The idea is **[Wes]**. The details are **[Rec]**.
 ---
 
 ## Part 3: The dead, athelas and the wight
+
+**Mostly replaced by `barrow-draughts.md`.** Only the part on relics still stands, apart from steel now doing half its damage.
 
 ### The rule
 
@@ -205,6 +207,8 @@ Wes wants it to be really difficult and take a decent amount of preparation, wit
 - After a loss, the report says what went wrong: steel that didn't bite, Cael out of mana, or who fell twice.
 
 ### The fire between barrows
+
+**Replaced by `barrow-draughts.md`.**
 
 > They rest at the fire and get some of their strength back. What you packed does the rest.
 
