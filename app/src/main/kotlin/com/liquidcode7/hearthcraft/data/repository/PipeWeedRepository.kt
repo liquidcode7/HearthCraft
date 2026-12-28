@@ -28,11 +28,11 @@ class PipeWeedRepository @Inject constructor(
     suspend fun jars(): List<LeafJar> = dao.jars()
     suspend fun digFirstBed() = dao.saveBed(LeafBed(id = 0))
 
-    /** Plants a bare bed with a leaf they've found. Does nothing to one that's already growing. */
-    suspend fun plant(rules: PipeWeed, bedId: Int, leafId: String, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
+    /** Plants a bare bed with a leaf they've found. Does nothing to one that's already growing. [timer] is how long a wait really runs, for Test mode. */
+    suspend fun plant(rules: PipeWeed, bedId: Int, leafId: String, now: Long = System.currentTimeMillis(), timer: (Long) -> Long = { it }): Boolean = transactions.run {
         val bed = dao.beds().find { it.id == bedId } ?: return@run false
         if (bed.leafId != null || rules.leaf(leafId) == null || leafId !in player.get()?.home?.leaves.orEmpty()) return@run false
-        dao.saveBed(bed.copy(leafId = leafId, readyAt = now + rules.hoursToGrow * HOUR_MS))
+        dao.saveBed(bed.copy(leafId = leafId, readyAt = now + timer(rules.hoursToGrow * HOUR_MS)))
         true
     }
 

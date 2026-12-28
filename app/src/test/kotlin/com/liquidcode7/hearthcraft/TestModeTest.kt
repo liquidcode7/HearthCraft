@@ -9,7 +9,10 @@ import com.liquidcode7.hearthcraft.data.db.LeafJar
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import com.liquidcode7.hearthcraft.data.repository.aged
+import com.liquidcode7.hearthcraft.data.repository.hurried
 import com.liquidcode7.hearthcraft.data.repository.ripe
+import com.liquidcode7.hearthcraft.data.model.Household
+import com.liquidcode7.hearthcraft.data.model.Supper
 import com.liquidcode7.hearthcraft.data.repository.startedAtFor
 import com.liquidcode7.hearthcraft.data.repository.timerMs
 import com.liquidcode7.hearthcraft.worker.CookingWorker
@@ -69,6 +72,21 @@ class TestModeTest {
         assertEquals("an hour was left, so now it's a minute", NOW + 60_000L, halfway + 2 * HOUR_MS)
         val overdue = startedAtFor(startedAt = NOW - 3 * HOUR_MS, durationMs = HOUR_MS, now = NOW, newWait = fast)
         assertEquals("one that's done stays done", NOW, overdue + HOUR_MS)
+    }
+
+    @Test
+    fun `turning on fast timers hurries what's growing, what the house is making, and supper`() {
+        val fast = { left: Long -> timerMs(left, isFast = true) }
+        val inAnHour = NOW + HOUR_MS
+        val inAMinute = NOW + 60_000L
+        assertEquals(inAMinute, GardenBed(0, "sage", readyAt = inAnHour).hurried(NOW, fast).readyAt)
+        assertEquals("already ripe", NOW - 5, GardenBed(0, "sage", readyAt = NOW - 5).hurried(NOW, fast).readyAt)
+        assertEquals(GardenBed(1), GardenBed(1).hurried(NOW, fast))
+        assertEquals(inAMinute, LeafBed(0, "old_toby", readyAt = inAnHour).hurried(NOW, fast).readyAt)
+        assertEquals(LeafBed(1), LeafBed(1).hurried(NOW, fast))
+        val home = Household(readyAt = mapOf("orchard" to inAnHour), supper = Supper("mushroom_supper", 3, 10, readyAt = inAnHour)).hurried(NOW, fast)
+        assertEquals(mapOf("orchard" to inAMinute), home.readyAt)
+        assertEquals(inAMinute, home.supper?.readyAt)
     }
 
     @Test

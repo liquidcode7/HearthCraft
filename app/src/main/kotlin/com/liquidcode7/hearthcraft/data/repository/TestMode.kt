@@ -28,6 +28,7 @@ import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.db.dao.GardenBedDao
 import com.liquidcode7.hearthcraft.data.db.dao.PipeWeedDao
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
+import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.worker.recoveryWorkName
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -119,6 +120,11 @@ class TestMode @Inject constructor(
     }
 
     private suspend fun speedUp(now: Long) {
+        transactions.run {
+            garden.getAll().forEach { garden.upsert(it.hurried(now, ::timer)) }
+            pipeWeed.beds().forEach { pipeWeed.saveBed(it.hurried(now, ::timer)) }
+            player.changeHome { it.hurried(now, ::timer) }
+        }
         hurryCooking(now, ::timer)
         hurryDayOut(now, ::timer)
         hurryFight(now, ::timer)
@@ -200,6 +206,15 @@ internal fun xpToNextLevelFrom(xp: Int): Int {
     return (1..level).sumOf { xpToNextCombatLevel(it) } - xp
 }
 
+/** Shortens what's left until [readyAt]. One that's already ready stays as it was. */
+private fun sooner(readyAt: Long, now: Long, newWait: (Long) -> Long): Long = if (readyAt <= now) readyAt else now + newWait(readyAt - now)
+
+internal fun GardenBed.hurried(now: Long, newWait: (Long) -> Long): GardenBed = copy(readyAt = sooner(readyAt, now, newWait))
+internal fun LeafBed.hurried(now: Long, newWait: (Long) -> Long): LeafBed = copy(readyAt = sooner(readyAt, now, newWait))
+internal fun Household.hurried(now: Long, newWait: (Long) -> Long): Household = copy(
+    readyAt = readyAt.mapValues { sooner(it.value, now, newWait) },
+    supper = supper?.let { it.copy(readyAt = sooner(it.readyAt, now, newWait)) }
+)
 internal fun GardenBed.ripe(now: Long): GardenBed = if (ingredientId == null) this else copy(readyAt = minOf(readyAt, now))
 internal fun LeafBed.ripe(now: Long): LeafBed = if (leafId == null) this else copy(readyAt = minOf(readyAt, now))
 internal fun LeafJar.aged(now: Long): LeafJar = copy(filledAt = minOf(filledAt, now - LONG_AGO_MS))

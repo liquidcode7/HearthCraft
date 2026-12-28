@@ -49,6 +49,14 @@ class GardenTest {
     }
 
     @Test
+    fun `a bed planted with fast timers on is ready sooner`() = runBlocking {
+        bareBedAndTaters()
+        assertTrue(garden.plant(rules, 0, TATERS, now = 0) { timerMs(it, isFast = true) })
+        assertNull(garden.harvest(rules, 0, now = fullTime / 60 - 1))
+        assertEquals(TATERS, garden.harvest(rules, 0, now = fullTime / 60))
+    }
+
+    @Test
     fun `a bed is ready when its time is up, and not before`() = runBlocking {
         bareBedAndTaters()
         assertTrue(garden.plant(rules, 0, TATERS, now = 1000))

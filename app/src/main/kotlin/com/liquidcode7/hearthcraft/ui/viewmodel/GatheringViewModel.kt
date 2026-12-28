@@ -195,7 +195,7 @@ class GatheringViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000)) { Growing.NEVER }
 
     fun plant(bedId: Int, ingredientId: String) {
-        viewModelScope.launch { beds.plant(gardenRules, bedId, ingredientId) }
+        viewModelScope.launch { beds.plant(gardenRules, bedId, ingredientId, timer = testMode::timer) }
     }
 
     fun buyBed() {

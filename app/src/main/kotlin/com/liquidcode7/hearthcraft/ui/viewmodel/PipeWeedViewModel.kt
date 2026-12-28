@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
+import com.liquidcode7.hearthcraft.data.repository.TestMode
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.Leaf
 import androidx.lifecycle.ViewModel
@@ -20,7 +21,7 @@ import javax.inject.Inject
 
 /** The pipe-weed beds and jars in the Garden. */
 @HiltViewModel
-class PipeWeedViewModel @Inject constructor(private val pipeWeed: PipeWeedRepository, player: PlayerRepository, gameData: GameDataRepository) : ViewModel() {
+class PipeWeedViewModel @Inject constructor(private val pipeWeed: PipeWeedRepository, private val testMode: TestMode, player: PlayerRepository, gameData: GameDataRepository) : ViewModel() {
     val rules: PipeWeed = gameData.pipeWeed
 
     val beds: StateFlow<List<LeafBed>> = pipeWeed.observeBeds().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -30,7 +31,7 @@ class PipeWeedViewModel @Inject constructor(private val pipeWeed: PipeWeedReposi
     val found: StateFlow<List<Leaf>> = player.observe().map { state -> rules.leaves.filter { it.id in state?.home?.leaves.orEmpty() } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun plant(bedId: Int, leafId: String) { viewModelScope.launch { pipeWeed.plant(rules, bedId, leafId) } }
+    fun plant(bedId: Int, leafId: String) { viewModelScope.launch { pipeWeed.plant(rules, bedId, leafId, timer = testMode::timer) } }
     fun harvest(bedId: Int) { viewModelScope.launch { pipeWeed.harvest(rules, bedId) } }
     fun buyBed() { viewModelScope.launch { pipeWeed.buyBed(rules) } }
     fun emptyJar(jarId: Int) { viewModelScope.launch { pipeWeed.emptyJar(jarId) } }

@@ -50,6 +50,14 @@ class PipeWeedTest {
     }
 
     @Test
+    fun `a leaf planted with fast timers on is ready sooner`() = runBlocking {
+        weed.digFirstBed()
+        assertTrue(weed.plant(rules, 0, TOBY, now = 0) { timerMs(it, isFast = true) })
+        assertFalse(weed.harvest(rules, 0, now = ripe / 60 - 1))
+        assertTrue(weed.harvest(rules, 0, now = ripe / 60))
+    }
+
+    @Test
     fun `a ripe bed fills one jar, once, and leaves the bed bare`() = runBlocking {
         weed.digFirstBed()
         weed.plant(rules, 0, TOBY, now = 0)

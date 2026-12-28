@@ -38,6 +38,8 @@
 
 **Measured.** The whole barrow with the best plan wins 38, 79 and 95% with Fine, Superb and Pristine food, the same as Barrow-downs Test. Changing meals at the campfires makes that 56, 88 and 98%. Without draughts it's under 1%. The other fights with a good plan of Fine food, main and then this branch: Neekerbreekers 91 and 90%, Wolves 79 and 72%, Wolf-Master 80 and 68%. The drop comes from wounds making people weaker. Nothing was tuned to make up for it. Stances and leaves aren't in those last numbers.
 
+**Fixed after Wes played it:** Test mode's fast timers now work on the garden and pipe-weed beds. Turning them on also speeds up beds already growing, what the house is making, and supper at the Pony. Leaf and ale still age in their jars and casks at the normal speed.
+
 **Changed in the tests:** the parked Barrow-wight's win rates are gone from the simulator's tests, because nobody can reach him and `TripTest` checks the new barrow. The Wolf-Master's lowest rate for a good mix went from 60 to 58%, and the gap to a lazy plan from 20 to 15 points.
 
 ---

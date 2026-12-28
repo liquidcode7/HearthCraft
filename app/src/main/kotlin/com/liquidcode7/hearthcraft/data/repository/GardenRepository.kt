@@ -25,13 +25,13 @@ class GardenRepository @Inject constructor(
         dao.upsert(GardenBed(id = 0))
     }
 
-    /** Puts a crop in a bed, in place of whatever was there. Does nothing without a clipping of it. */
-    suspend fun plant(garden: Garden, bedId: Int, ingredientId: String, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
+    /** Puts a crop in a bed, in place of whatever was there. Does nothing without a clipping of it. [timer] is how long a wait really runs, for Test mode. */
+    suspend fun plant(garden: Garden, bedId: Int, ingredientId: String, now: Long = System.currentTimeMillis(), timer: (Long) -> Long = { it }): Boolean = transactions.run {
         val state = player.get() ?: return@run false
         val bed = dao.get(bedId) ?: return@run false
         if (ingredientId !in state.cuttings || bed.ingredientId == ingredientId) return@run false
         val growingMs = growingMinutes(garden, ingredientId, bed.lastCropId) * 60_000L
-        dao.upsert(bed.copy(ingredientId = ingredientId, readyAt = now + growingMs))
+        dao.upsert(bed.copy(ingredientId = ingredientId, readyAt = now + timer(growingMs)))
         true
     }
 

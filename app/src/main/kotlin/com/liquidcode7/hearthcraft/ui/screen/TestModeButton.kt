@@ -53,7 +53,7 @@ internal fun TestModeButton(
                     Switch(checked = isFast, onCheckedChange = onSetFast)
                 }
                 Text(
-                    "An hour takes a minute, for cooking, days out, fights and rests. Anything already going speeds up too.",
+                    "An hour takes a minute, for cooking, days out, fights, rests, the garden, pipe-weed, the house and the Pony's supper. Anything already going speeds up too.",
                     style = MaterialTheme.typography.bodySmall
                 )
                 Button(onClick = onFinishWaiting, modifier = Modifier.fillMaxWidth()) { Text("Finish the waiting") }
