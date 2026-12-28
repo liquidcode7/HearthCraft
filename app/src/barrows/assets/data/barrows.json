@@ -79,7 +79,7 @@
         "type": "attrition",
         "objective": "kill",
         "durationSec": 1500,
-        "resolve": 100000,
+        "resolve": 85000,
         "drain": 0.2,
         "spike": 21.5,
         "spikeIntervalSec": 18,

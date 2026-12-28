@@ -79,8 +79,7 @@ data class MemberInput(
     val startHealth: Float = 1f,        // share of full health they go in with. Less than 1 after an earlier fight on the same trip
     val startMana: Float = 1f,          // the same for the Keeper's mana
     val startWounds: Int = 0,           // wounds from earlier in the trip
-    val mendsPerSec: Float = 0f,        // Longbottom Leaf: the share of full health that comes back each second
-    val hitsTimes: Float = 1f,          // Southern Star: how many times as hard they hit
+    val leaf: Leaf? = null,             // what they smoked before the fight
     val relicBonus: Float = 1f          // how many times harder a relic makes their weapon hit this enemy, or the Keeper's light
 )
 
@@ -117,7 +116,7 @@ data class EncounterResult(
  * The rules being tried in Barrow-downs Test. The ordinary fights keep the old ones until they've been balanced for these.
  * [woundCost] is how much weaker each wound makes someone's blows and healing.
  */
-data class FightRules(val woundCost: Float = 0f, val hasSoonerDarkHours: Boolean = false, val inspirationTimes: Float = 1f)
+data class FightRules(val woundCost: Float = 0f, val hasSoonerDarkHours: Boolean = false)
 
 /** What someone's stats are worth before a fight, for showing the player. [avoids] and [softens] are shares of 1. */
 data class Strengths(val health: Float, val damage: Float, val avoids: Float, val softens: Float)
@@ -166,6 +165,7 @@ object EncounterEngine {
             var healing: Float = 0f,
             var luckyFor: Int = 0,          // seconds that another strike of Fate is likelier
             var inARow: Int = 0,
+            var hadSecondWind: Boolean = false,
             val recoveryBuffMult: Float = input.recoveryBuffMult
         )
 
@@ -183,6 +183,9 @@ object EncounterEngine {
                     if (m.wounds >= GRIEVOUS_WOUNDS && !m.grievous) {
                         m.grievous = true
                     }
+                } else if (m.input.leaf == Leaf.SECOND_WIND && !m.hadSecondWind && m.hp < LeafEffect.WIND_BELOW * m.maxHp) {
+                    m.hadSecondWind = true
+                    m.hp += LeafEffect.WIND_GIVES * m.maxHp
                 }
             }
         }
@@ -238,7 +241,12 @@ object EncounterEngine {
         // never had it if he stayed home.
         var now = 0
         fun captainStands() = captain != null && isUp(captain)
-        fun presence(): Float = if (captainStands()) 1f + presenceBonus(captain!!.input) else LOST_HEART_DAMAGE
+        var captainDownFor = 0      // since he last fell
+        fun presence(m: MS): Float = when {
+            captainStands() -> 1f + presenceBonus(captain!!.input)
+            captain != null && m.input.leaf == Leaf.COURAGE && captainDownFor <= LeafEffect.COURAGE_SEC -> 1f
+            else -> LOST_HEART_DAMAGE
+        }
         fun hurtMore(): Float = if (captainStands()) 1f else LOST_HEART_HURT
 
         /** How much harder the others hit while the Fighter is on their feet making openings. */
@@ -246,11 +254,14 @@ object EncounterEngine {
 
         // Cold slows whatever someone does, whether that's fighting or healing. So does each wound.
         fun warmEnough(m: MS): Float = 1f - stage.cold / 100f * (1f - m.input.warmth)
-        fun vigor(m: MS): Float = warmEnough(m) * (1f - rules.woundCost * min(m.wounds, GRIEVOUS_WOUNDS - 1))
+        fun woundsFelt(m: MS): Int = if (m.input.leaf == Leaf.SHRUG_IT_OFF) 0 else m.wounds
+        fun vigor(m: MS): Float = warmEnough(m) * (1f - rules.woundCost * min(woundsFelt(m), GRIEVOUS_WOUNDS - 1))
         var damageLostToCold = 0f
         var healingLostToCold = 0f
         var damageLostToSteel = 0f
         fun lostToCold(m: MS, done: Float): Float = done / warmEnough(m) - done
+
+        fun hope(): Float = 1f + LeafEffect.HOPE_EACH * standing().count { it.input.leaf == Leaf.HOPE }
 
         val secondsLeft = IntArray(Inspiration.entries.size)     // of each inspiration under way
         fun during(what: Inspiration) = secondsLeft[what.ordinal] > 0
@@ -258,9 +269,15 @@ object EncounterEngine {
         val lightAtStart = keeper?.input?.let {
             LIGHT_PER_VITALITY * (it.unfedVitality + LIGHT_FROM_FOOD * (it.vitality - it.unfedVitality))
         } ?: 0f
+        var hadLastLight = false
         var light = lightAtStart * (keeper?.input?.startMana ?: 1f)
 
-        fun needsHealing(m: MS): Boolean = m.hp < (if (keeper != null && keeper.input.otherStance) OtherStance.KEEPER_HEALS_BELOW else HURT_ENOUGH) * m.maxHp
+        val healsBelow = when {
+            keeper == null || !keeper.input.otherStance -> HURT_ENOUGH
+            keeper.input.leaf == Leaf.STEADY_HANDS -> LeafEffect.KEEPER_HEALS_BELOW
+            else -> OtherStance.KEEPER_HEALS_BELOW
+        }
+        fun needsHealing(m: MS): Boolean = m.hp < healsBelow * m.maxHp
 
         /** The Keeper heals someone, and it takes that much of his light. Someone well rested gets more from the same light, and so does a lucky heal. */
         fun giveLight(m: MS, amount: Float, fate: Float): Float {
@@ -268,6 +285,10 @@ object EncounterEngine {
             val more = m.recoveryBuffMult * fate
             val healed = applyHeal(m, (if (free) amount else min(amount, light)) * more)
             if (!free) light -= healed / more
+            if (light <= 0f && keeper!!.input.leaf == Leaf.LAST_LIGHT && !hadLastLight) {
+                hadLastLight = true
+                light = lightAtStart * LeafEffect.LIGHT_GIVES
+            }
             healingLostToCold += lostToCold(keeper!!, healed)
             return healed
         }
@@ -420,7 +441,7 @@ object EncounterEngine {
             if (keeper == null || !isUp(keeper) || during(Inspiration.LAURELIN)) return
             lightningRolled = true
             val likelier = if (keeper.input.otherStance) OtherStance.KEEPER_LIGHTNING else 1f
-            if (rng.nextFloat() >= inspirationChance(standing().map { it.input.grade }) * likelier * rules.inspirationTimes + inspiredBy) return
+            if (rng.nextFloat() >= inspirationChance(standing().map { it.input.grade }) * likelier * hope() + inspiredBy) return
             inspired.add(Inspiration.LIGHTNING)
             secondsLeft[Inspiration.LIGHTNING.ordinal] = Inspiration.LIGHTNING.seconds
         }
@@ -436,7 +457,7 @@ object EncounterEngine {
                 isDark = true
                 darkHours++
                 darkHourShown = DARK_HOUR_SHOWN
-                rollFor(inspirationChance(standing().map { it.input.grade }) * SOONER_ANSWERS * rules.inspirationTimes)
+                rollFor(inspirationChance(standing().map { it.input.grade }) * SOONER_ANSWERS * hope())
             }
         }
 
@@ -457,7 +478,7 @@ object EncounterEngine {
             stuckBefore = stuck
             darkHours++
             darkHourShown = DARK_HOUR_SHOWN
-            rollFor(inspirationChance(standing().map { it.input.grade }) * rules.inspirationTimes)
+            rollFor(inspirationChance(standing().map { it.input.grade }) * hope())
         }
 
         // Builds a TickSnapshot from current mutable state — used at every snapshot site
@@ -570,13 +591,15 @@ object EncounterEngine {
             // ── DPS against boss (non-keeper) ────────────────────────────────────
             val jMul = 1f + rng.nextFloat() * 2 * JITTER - JITTER
             val dawnDpsMult = if (during(Inspiration.RED_DAWN)) DAWN_DAMAGE else 1f
-            val presenceNow = presence()
-            if (captain != null && !isUp(captain)) captainDownSec++
+            if (captain != null && !isUp(captain)) {
+                captainDownSec++
+                captainDownFor++
+            } else captainDownFor = 0
             val lifted = openings()
             var nonKeeperDps = 0f
             for (m in standing()) {
                 if (m === keeper) continue
-                val lift = if (m === captain) 1f else presenceNow
+                val lift = if (m === captain) 1f else presence(m)
                 val mult = fateOf(m) * dawnDpsMult * lift * vigor(m) * if (m.input.makesOpenings) 1f else lifted
                 val raw = rawDps(m.input).toFloat() * mult * jMul
                 val physFrac = physicalFraction(m.input)
@@ -604,9 +627,6 @@ object EncounterEngine {
                 applyDamage(m, drainPerMember, invulnerable = (during(Inspiration.BARUK_KHAZAD) && m === warden))
             }
             // TODO(v2): shadow drain tick — apply SHADOW_RATE drain to Will/Fate toward SHADOW_FLOOR per stage.shadow severity
-
-            // ── A leaf that mends ─────────────────────────────────────────────
-            for (m in standing()) if (m.input.mendsPerSec > 0f) applyHeal(m, m.maxHp * m.input.mendsPerSec)
 
             // ── Siphon ────────────────────────────────────────────────────────
             // Blood-speaker drains a random member (siphonDamage) and independently
@@ -719,7 +739,7 @@ object EncounterEngine {
                 // written directly rather than routed through physicalFraction since the
                 // role is fixed here.
                 if (!actionTaken) {
-                    val lift = presence()
+                    val lift = presence(keeper)
                     val isCritical = during(Inspiration.LIGHTNING) && rng.nextFloat() < CRIT_CHANCE
                     val strike = if (isCritical) CRIT_DAMAGE * rng.nextFloat(1f - CRIT_SPREAD, 1f + CRIT_SPREAD) else 1f
                     val keeperDmg = rawDps(keeper.input) * healMult * fateOf(keeper) * dawnDpsMult * jMul * lift * strike * keeper.input.relicBonus * openings()
@@ -782,7 +802,10 @@ object EncounterEngine {
 
     // ── Top-level helpers (no MS dependency) ─────────────────────────────────
 
-    private fun morale(m: MemberInput): Float = ((m.baseHealth + m.vitality * HEALTH_PER_VITALITY) * (if (m.otherStance && m.role == "fighter") OtherStance.FIGHTER_HEALTH else 1f)).roundToInt().toFloat()
+    private fun morale(m: MemberInput): Float = ((m.baseHealth + m.vitality * HEALTH_PER_VITALITY) * (if (m.otherStance && m.role == "fighter") steadied(m, OtherStance.FIGHTER_HEALTH, LeafEffect.FIGHTER_HEALTH) else 1f)).roundToInt().toFloat()
+
+    /** What a stance costs, or the smaller cost for someone with steady hands. */
+    private fun steadied(m: MemberInput, usual: Float, steady: Float) = if (m.leaf == Leaf.STEADY_HANDS) steady else usual
 
     private fun share(stat: Float, scale: Float) = stat / (stat + scale)
 
@@ -806,11 +829,11 @@ object EncounterEngine {
     private const val KEEPER_COEF  = 2.84f
     private const val CAPTAIN_COEF = 2.0f   // counted for both Might and Will, so his damage is half and half
 
-    internal fun rawDps(m: MemberInput): Float = usualDps(m) * m.hitsTimes * (if (m.makesOpenings) OtherStance.OPENINGS_HITS else 1f) * if (!m.otherStance) 1f else when (m.role) {
+    internal fun rawDps(m: MemberInput): Float = usualDps(m) * (if (m.makesOpenings) steadied(m, OtherStance.OPENINGS_HITS, LeafEffect.OPENINGS_HITS) else 1f) * if (!m.otherStance) 1f else when (m.role) {
         "warden" -> OtherStance.WARDEN_HITS
         "fighter" -> OtherStance.FIGHTER_HITS
         "keeper" -> OtherStance.KEEPER_HITS
-        else -> OtherStance.CAPTAIN_HITS
+        else -> steadied(m, OtherStance.CAPTAIN_HITS, LeafEffect.CAPTAIN_HITS)
     }
 
     private fun usualDps(m: MemberInput): Float = when (m.role) {

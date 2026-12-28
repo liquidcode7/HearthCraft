@@ -112,7 +112,7 @@ class BarrowViewModel(app: Application) : AndroidViewModel(app) {
             meals = last?.meals.orEmpty().filterKeys { it in ids },
             warmed = last?.warmed.orEmpty().filter { it in ids }.toSet(),
             stances = last?.stances.orEmpty().filterKeys { it in ids },
-            leaf = last?.leaf
+            leaves = last?.leaves.orEmpty().filterKeys { it in ids }
         ))
     }
 

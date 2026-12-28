@@ -22,6 +22,12 @@ class TripTest {
     }
 
     @Test
+    fun `a good rest gives them a little more`() {
+        val rested = atTheFire(mapOf("borin" to Condition()), result(mapOf("borin" to 0), mapOf("borin" to 0.4f)), mapOf("borin" to Leaf.GOOD_REST))
+        assertEquals(0.73f, rested.getValue("borin").health, 0.001f)
+    }
+
+    @Test
     fun `the fire heals no wounds, and the fifth puts someone out`() {
         assertEquals(4, fire(wounds = 4, health = 1f).wounds)
         assertFalse(fire(wounds = 4, health = 1f).isOut)

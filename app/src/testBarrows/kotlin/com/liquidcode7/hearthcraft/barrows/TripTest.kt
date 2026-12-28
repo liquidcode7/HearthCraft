@@ -10,18 +10,20 @@ import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.engine.Condition
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.EncounterResult
+import com.liquidcode7.hearthcraft.engine.Leaf
 import com.liquidcode7.hearthcraft.engine.Outcome
 import com.liquidcode7.hearthcraft.engine.Plate
 import com.liquidcode7.hearthcraft.engine.memberInput
 import com.liquidcode7.hearthcraft.engine.partyOrder
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.util.stream.IntStream
 
 private const val TRIES = 1_000
+private const val LEAF_TRIES = 4_000      // enough to see a difference of about 2 in 100
 
 /** A whole trip through the barrows. */
 class TripTest {
@@ -48,13 +50,16 @@ class TripTest {
     }
 
     @Test
-    fun `the pipe is for one fight, and stances stay until they're changed`() {
-        val smoking = home.smoke(Leaf.LONGBOTTOM).fight("mira", Stance.OPENINGS)
-        assertNull("the same again puts it away", smoking.smoke(Leaf.LONGBOTTOM).leaf)
-        assertEquals(Leaf.SOUTHERN_STAR, smoking.smoke(Leaf.SOUTHERN_STAR).leaf)
-        val next = smoking.after(won(0, 1f))
-        assertNull(next.leaf)
+    fun `leaves and stances stay until they're changed`() {
+        val next = home.smoke("mira", Leaf.HOPE).fight("mira", Stance.OPENINGS).after(won(0, 1f))
+        assertEquals(mapOf("mira" to Leaf.HOPE), next.leaves)
         assertEquals(Stance.OPENINGS, next.stanceOf("mira"))
+        assertEquals(emptyMap<String, Leaf>(), next.smoke("mira", null).leaves)
+    }
+
+    @Test
+    fun `a good rest helps at the next campfire`() {
+        assertEquals(0.55f, home.smoke("borin", Leaf.GOOD_REST).after(won(0, 0f)).conditions.getValue("borin").health, 0.001f)
     }
 
     @Test
@@ -77,7 +82,7 @@ class TripTest {
     }
 
     /** One whole trip. Everyone is picked by role. */
-    private data class Plan(val meals: Map<String, String>, val stances: List<Map<String, Stance>>, val leaves: List<Leaf>, val isWarm: Boolean = true)
+    private data class Plan(val meals: Map<String, String>, val stances: List<Map<String, Stance>>, val leaf: Leaf? = null, val isWarm: Boolean = true)
 
     private val best = Plan(
         meals = mapOf("warden" to "mig", "fighter" to "agi", "keeper" to "wil", "captain" to "wil"),
@@ -85,8 +90,7 @@ class TripTest {
             mapOf("fighter" to Stance.OPENINGS, "warden" to Stance.OTHER, "captain" to Stance.OTHER),
             mapOf("captain" to Stance.OTHER),
             mapOf("fighter" to Stance.OPENINGS, "keeper" to Stance.OTHER)
-        ),
-        leaves = listOf(Leaf.SOUTHLINCH, Leaf.LONGBOTTOM, Leaf.SOUTHERN_STAR)
+        )
     )
 
     private fun isCleared(plan: Plan, grade: Grade, build: String, seed: Long): Boolean {
@@ -94,9 +98,11 @@ class TripTest {
         fun idOf(role: String) = company.first { it.role.lowercase() == role }.id
         var trip = Trip(company.associate { it.id to Condition() })
         for ((role, stat) in plan.meals) trip = trip.feed(idOf(role), dish(stat))
+        // The same leaf for everyone it suits, all the way.
+        if (plan.leaf != null) for (member in company) if (plan.leaf.suits(member.role.lowercase())) trip = trip.smoke(member.id, plan.leaf)
         if (plan.isWarm) for (member in company) trip = trip.warm(member.id, true)
         for ((number, barrow) in barrows.withIndex()) {
-            trip = trip.copy(stances = plan.stances[number].mapKeys { idOf(it.key) }).smoke(plan.leaves[number])
+            trip = trip.copy(stances = plan.stances[number].mapKeys { idOf(it.key) })
             val party = company.filter { it.id in trip.going }.map { member ->
                 val plate = trip.meals[member.id]?.let { Plate(it.boosts, it.points, grade) }
                 trip.ready(memberInput(member, curves, 8, plate, enemyCategory = barrow.enemyCategory))
@@ -108,8 +114,8 @@ class TripTest {
         return true
     }
 
-    private fun cleared(plan: Plan, build: String = "ranged") =
-        listOf(Grade.FINE, Grade.SUPERB, Grade.PRISTINE).map { grade -> (1..TRIES).count { isCleared(plan, grade, build, it.toLong()) } * 100 / TRIES }
+    private fun cleared(plan: Plan, build: String = "ranged", tries: Int = TRIES) =
+        listOf(Grade.FINE, Grade.SUPERB, Grade.PRISTINE).map { grade -> IntStream.rangeClosed(1, tries).parallel().filter { isCleared(plan, grade, build, it.toLong()) }.count().toInt() * 100f / tries }
 
     @Test
     fun `good food and warmth decide it, and level 8 with Pristine is close to certain`() {
@@ -120,5 +126,13 @@ class TripTest {
         assertTrue("$plans", pristine >= 93 && superb >= fine + 15 && pristine > superb)
         assertTrue("$plans", plans.getValue("cold").all { it <= 5 })
         assertTrue("$plans", plans.getValue("own damage")[1] <= superb - 10)
+    }
+
+    @Test
+    fun `a leaf is a small comfort, and never needed`() {
+        val none = cleared(best, tries = LEAF_TRIES)
+        val won = Leaf.entries.associateWith { cleared(best.copy(leaf = it), tries = LEAF_TRIES) }
+        println("Leaves, Fine Superb Pristine: none $none, $won")
+        for ((leaf, wins) in won) assertTrue("$leaf $wins against $none", wins[1] - none[1] in -1.5f..7f)
     }
 }

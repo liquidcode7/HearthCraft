@@ -7,7 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The barrows: steel that doesn't bite, the cold, wounds, leaves, Dark Hours and fighting another way. */
+/** The barrows: steel that doesn't bite, the cold, wounds, Dark Hours and fighting another way. */
 class TheDeadTest {
     // Nothing hurts anyone unless a test asks for it.
     private fun stage(steelLost: Float = 0f, drain: Float = 0f, cold: Int = 0) = Stage(
@@ -71,13 +71,6 @@ class TheDeadTest {
     }
 
     @Test
-    fun `one leaf mends them and another makes them hit harder`() {
-        val warden = person("warden").copy(startHealth = 0.5f)
-        assertEquals(0.8f, fight(stage(), warden.copy(mendsPerSec = 0.005f)).healthLeft.getValue("warden"), 0.01f)
-        assertEquals(damage(stage(), warden) * 1.2f, damage(stage(), warden.copy(hitsTimes = 1.2f)), 1f)
-    }
-
-    @Test
     fun `the sooner Dark Hour comes before anyone is lost, and stays until it passes`() {
         // Nobody here can get anyone up, and both are in the red.
         val two = listOf(person("warden"), person("fighter")).map { it.copy(startHealth = 0.3f) }
@@ -86,8 +79,10 @@ class TheDeadTest {
         val sooner = dark(FightRules(hasSoonerDarkHours = true))
         assertEquals("one long one", 1, sooner.darkHours)
         assertTrue(sooner.snapshots[50].darkHour)
-        val mending = EncounterEngine.resolve(stage(), two.map { it.copy(mendsPerSec = 0.01f) }, 1L, rules = FightRules(hasSoonerDarkHours = true))
-        assertTrue(mending.snapshots[14].darkHour)
+        // The Captain heals whoever is worst off every 12 seconds, so he gets them both out of it.
+        val healer = person("captain").copy(will = 200f)
+        val mending = EncounterEngine.resolve(stage(), two + healer, 1L, rules = FightRules(hasSoonerDarkHours = true))
+        assertTrue(mending.snapshots[5].darkHour)
         assertFalse("over once they've mended", mending.snapshots[50].darkHour)
     }
 

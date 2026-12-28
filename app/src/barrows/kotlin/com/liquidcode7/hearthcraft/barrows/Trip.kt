@@ -5,16 +5,11 @@ import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.engine.Condition
 import com.liquidcode7.hearthcraft.engine.EncounterResult
 import com.liquidcode7.hearthcraft.engine.FightRules
+import com.liquidcode7.hearthcraft.engine.Leaf
 import com.liquidcode7.hearthcraft.engine.MemberInput
 import com.liquidcode7.hearthcraft.engine.atTheFire
 
 private const val WOUND_COST = 0.05f            // how much weaker each wound makes someone
-private const val MENDS_PER_SEC = 0.01f / 30    // 1% every 10 seconds of watching, which is 30 of the fight
-private const val HITS_HARDER = 1.2f
-private const val INSPIRES = 2f
-
-/** One before each fight, for the whole company. */
-enum class Leaf { LONGBOTTOM, SOUTHERN_STAR, SOUTHLINCH }
 
 /** How someone fights. Only the Fighter can make openings. */
 enum class Stance { USUAL, OTHER, OPENINGS }
@@ -26,7 +21,7 @@ fun dishesFrom(recipes: List<Recipe>): List<Recipe> = recipes.filter { it.points
 
 /**
  * The company before a barrow, which is counted from 0. [meals] and [warmed] are settled before they leave and last the whole trip.
- * [stances] and the [leaf] are for the next fight.
+ * [stances] and [leaves] are for the next fight, and stay the same until they're changed.
  */
 data class Trip(
     val conditions: Map<String, Condition>,
@@ -34,20 +29,20 @@ data class Trip(
     val meals: Map<String, Recipe> = emptyMap(),
     val warmed: Set<String> = emptySet(),       // whoever drank the warming draught
     val stances: Map<String, Stance> = emptyMap(),
-    val leaf: Leaf? = null
+    val leaves: Map<String, Leaf> = emptyMap()
 ) {
     val hasLeft: Boolean get() = barrow > 0
     val going: List<String> get() = conditions.filterValues { !it.isOut }.keys.toList()
     fun stanceOf(id: String): Stance = stances[id] ?: Stance.USUAL
 
-    val rules: FightRules get() = FightRules(woundCost = WOUND_COST, hasSoonerDarkHours = true, inspirationTimes = if (leaf == Leaf.SOUTHLINCH) INSPIRES else 1f)
+    val rules: FightRules get() = FightRules(woundCost = WOUND_COST, hasSoonerDarkHours = true)
 
     fun feed(id: String, dish: Recipe): Trip = if (hasLeft) this else copy(meals = meals + (id to dish))
     fun warm(id: String, isWarm: Boolean): Trip = if (hasLeft) this else copy(warmed = if (isWarm) warmed + id else warmed - id)
     fun fight(id: String, stance: Stance): Trip = copy(stances = stances + (id to stance))
 
-    /** Picking the same one again puts the pipe away. */
-    fun smoke(picked: Leaf): Trip = copy(leaf = picked.takeIf { it != leaf })
+    /** Null puts the pipe away. */
+    fun smoke(id: String, leaf: Leaf?): Trip = copy(leaves = if (leaf == null) leaves - id else leaves + (id to leaf))
 
     /** Someone as they go in. Their meal is already counted. */
     fun ready(member: MemberInput): MemberInput {
@@ -59,11 +54,10 @@ data class Trip(
             startHealth = was.health,
             startWounds = was.wounds,
             warmth = if (member.id in warmed) 1f else 0f,
-            mendsPerSec = if (leaf == Leaf.LONGBOTTOM) MENDS_PER_SEC else 0f,
-            hitsTimes = if (leaf == Leaf.SOUTHERN_STAR) HITS_HARDER else 1f
+            leaf = leaves[member.id]
         )
     }
 
-    /** After a win and a rest at the campfire. They fight the same way until they're told otherwise, but the pipe is empty. */
-    fun after(fight: EncounterResult): Trip = copy(conditions = atTheFire(conditions, fight), barrow = barrow + 1, leaf = null)
+    /** After a win and a rest at the campfire. They fight the same way and smoke the same leaf until they're told otherwise. */
+    fun after(fight: EncounterResult): Trip = copy(conditions = atTheFire(conditions, fight, leaves), barrow = barrow + 1)
 }

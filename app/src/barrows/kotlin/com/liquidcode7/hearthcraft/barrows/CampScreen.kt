@@ -59,6 +59,7 @@ internal fun CampScreen(
     val steps = if (trip.hasLeft) listOf(Step.REST, Step.SMOKE, Step.FIGHT) else listOf(Step.EAT, Step.DRINK, Step.SMOKE, Step.FIGHT)
     var at by rememberSaveable { mutableIntStateOf(0) }
     var feedingId by rememberSaveable { mutableStateOf<String?>(null) }
+    var smokingId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column {
         Column(modifier = Modifier.padding(horizontal = SCREEN_EDGE, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -77,7 +78,7 @@ internal fun CampScreen(
                 Step.EAT -> EatStep(state, trip, members) { feedingId = it }
                 Step.DRINK -> DrinkStep(trip, members, onChange)
                 Step.REST -> RestStep(trip, members)
-                Step.SMOKE -> SmokeStep(trip, onChange)
+                Step.SMOKE -> SmokeStep(trip, members) { smokingId = it }
                 Step.FIGHT -> FightStep(trip, members, onChange)
             }
         }
@@ -97,6 +98,10 @@ internal fun CampScreen(
     members.find { it.memberId == feedingId }?.let { member ->
         val id = member.memberId
         MealSheet(member, state.setup.grade, dishes, trip.meals[id], onPick = { onChange(trip.feed(id, it)); feedingId = null }, onClose = { feedingId = null })
+    }
+    members.find { it.memberId == smokingId }?.let { member ->
+        val id = member.memberId
+        LeafSheet(member, trip.leaves[id], onPick = { onChange(trip.smoke(id, it)); smokingId = null }, onClose = { smokingId = null })
     }
 }
 
@@ -179,23 +184,19 @@ private fun RestStep(trip: Trip, members: List<BandMemberWithState>) {
     Text("Each wound makes them hit and heal 5% weaker until they've rested at home. At five they're out.", style = MaterialTheme.typography.bodySmall, color = Sage)
 }
 
+/** A slot for each person. Tapping one opens the leaves. Nobody has to smoke. */
 @Composable
-private fun SmokeStep(trip: Trip, onChange: (Trip) -> Unit) {
-    Text("One leaf for the whole company. It lasts for the next fight.", style = MaterialTheme.typography.bodyMedium)
-    Leaf.entries.forEach { leaf ->
-        val isPicked = trip.leaf == leaf
-        val (name, effect) = when (leaf) {
-            Leaf.LONGBOTTOM -> "Longbottom Leaf" to "They get 1% of their health back every 10 seconds"
-            Leaf.SOUTHERN_STAR -> "Southern Star" to "They hit 20% harder"
-            Leaf.SOUTHLINCH -> "Southlinch" to "Inspirations are twice as likely"
-        }
-        Tile(isMarked = isPicked, onClick = { onChange(trip.smoke(leaf)) }) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(name, style = MaterialTheme.typography.titleSmall)
-                    Text(effect, style = MaterialTheme.typography.bodyMedium, color = Sage)
+private fun SmokeStep(trip: Trip, members: List<BandMemberWithState>, onOpen: (String) -> Unit) {
+    Text("A pipe is a small comfort before a fight. They smoke the same leaf again until you change it.", style = MaterialTheme.typography.bodyMedium)
+    members.filter { it.memberId in trip.going }.forEach { member ->
+        val leaf = trip.leaves[member.memberId]
+        Tile(isMarked = leaf != null, onClick = { onOpen(member.memberId) }) {
+            Person(member) {
+                if (leaf == null) Text("Not smoking", style = MaterialTheme.typography.labelLarge, color = Sage)
+                else {
+                    Text(nameOf(leaf), style = MaterialTheme.typography.labelLarge)
+                    Text(effectOf(leaf), style = MaterialTheme.typography.bodySmall, color = Sage)
                 }
-                if (isPicked) Text("In the pipe", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             }
         }
     }

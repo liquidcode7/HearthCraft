@@ -10,9 +10,9 @@ data class Condition(val health: Float = 1f, val wounds: Int = 0) {
     val isOut: Boolean get() = wounds >= GRIEVOUS_WOUNDS
 }
 
-/** Everyone after a fight and a rest at the fire. Anyone who sat the fight out is as they were. */
-fun atTheFire(before: Map<String, Condition>, fight: EncounterResult): Map<String, Condition> = before.mapValues { (id, was) ->
+/** Everyone after a fight and a rest at the fire. Anyone who sat the fight out is as they were. [leaves] are what they smoked before the fight. */
+fun atTheFire(before: Map<String, Condition>, fight: EncounterResult, leaves: Map<String, Leaf> = emptyMap()): Map<String, Condition> = before.mapValues { (id, was) ->
     val wounds = fight.woundsByMember[id] ?: return@mapValues was
     val left = fight.healthLeft.getValue(id)
-    Condition(left + (1f - left) * FIRE_HEALS, wounds)
+    Condition(left + (1f - left) * (if (leaves[id] == Leaf.GOOD_REST) LeafEffect.REST_HEALS else FIRE_HEALS), wounds)
 }
