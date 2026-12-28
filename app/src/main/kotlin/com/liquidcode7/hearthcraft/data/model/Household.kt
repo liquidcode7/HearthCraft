@@ -1,7 +1,6 @@
 package com.liquidcode7.hearthcraft.data.model
 
 import com.liquidcode7.hearthcraft.data.db.PlayerState
-import com.liquidcode7.hearthcraft.engine.Stance
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -30,7 +29,7 @@ data class Household(
     val learned: Set<String> = emptySet(),                  // anything else that opens something, like losing to the cold
     val draughts: Int = 0,                                  // warming draughts ready to take
     val drinking: Set<String> = emptySet(),                 // whoever takes one next time they leave
-    val stances: Map<String, Stance> = emptyMap(),          // how each of them fights, until it's changed
+    val skills: Map<String, Set<String>> = emptyMap(),      // the skills each of them has chosen, until it's changed
     val pipes: Map<String, String> = emptyMap(),            // the leaf each of them smokes before a fight, until it's changed
     val trip: Trip? = null,                                 // somewhere with several fights in it, while they're there
     val read: Set<String> = emptySet(),                     // the story pages they've seen

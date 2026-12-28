@@ -7,7 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The barrows: steel that doesn't bite, the cold, wounds, Dark Hours and fighting another way. */
+/** The barrows: steel that doesn't bite, the cold, wounds and Dark Hours. */
 class TheDeadTest {
     // Nothing hurts anyone unless a test asks for it.
     private fun stage(steelLost: Float = 0f, drain: Float = 0f, cold: Int = 0) = Stage(
@@ -43,41 +43,6 @@ class TheDeadTest {
     }
 
     @Test
-    fun `a Fighter making openings hits half as hard, and the others hit harder`() {
-        val fighter = person("fighter")
-        val opening = fighter.copy(stance = Stance.OPENINGS)
-        fun together(who: MemberInput) = fight(stage(), who, person("warden"), person("keeper")).damageByMember
-        val usual = together(fighter)
-        val lifted = together(opening)
-        assertEquals(usual.getValue("fighter") / 2, lifted.getValue("fighter"), 1f)
-        for (id in listOf("warden", "keeper")) assertEquals(id, usual.getValue(id) * 1.3f, lifted.getValue(id), usual.getValue(id) / 100)
-    }
-
-    @Test
-    fun `the report knows what each stance added or cost`() {
-        val fight = fight(
-            stage(), person("captain").copy(stance = Stance.OTHER), person("warden").copy(stance = Stance.OTHER),
-            person("fighter").copy(stance = Stance.OPENINGS), person("keeper")
-        )
-        val done = fight.damageByMember
-        val stance = fight.damageFromStance
-        assertEquals("nothing for fighting the usual way", 0f, stance.getValue("keeper"), 0f)
-        assertEquals(done.getValue("warden") * (1 - 1 / 1.75f), stance.getValue("warden"), 1f)
-        assertEquals("guarding himself costs some", done.getValue("captain") * (1 - 1 / 0.6f), stance.getValue("captain"), 1f)
-        assertEquals("the Fighter gave up as much as they did", -done.getValue("fighter"), stance.getValue("fighter"), 1f)
-        val others = done.filterKeys { it != "fighter" }.values.sum()
-        assertEquals(others * (1 - 1 / 1.3f), fight.damageFromOpenings, 1f)
-    }
-
-    @Test
-    fun `nobody gets openings from a Fighter who's down`() {
-        val warden = person("warden")
-        val down = person("fighter").copy(stance = Stance.OPENINGS, startHealth = 0f)
-        val alone = damage(stage(), warden)
-        assertEquals(alone, fight(stage(), warden, down).damageByMember.getValue("warden"), alone / 50)     // the luck isn't the same with two of them
-    }
-
-    @Test
     fun `each wound makes them weaker`() {
         val usual = damage(stage(), person("warden"))
         assertEquals(usual * 0.9f, damage(stage(), person("warden").copy(startWounds = 2)), usual / 100)
@@ -100,19 +65,5 @@ class TheDeadTest {
     fun `they go in as hurt as they were at the fire`() {
         val result = fight(stage(), person("warden").copy(startHealth = 0.5f))
         assertEquals(0.5f, result.healthLeft.getValue("warden"), 0.01f)
-    }
-
-    @Test
-    fun `the Warden's other way hits harder`() {
-        val warden = person("warden")
-        val usual = damage(stage(), warden)
-        assertEquals(usual * OtherStance.WARDEN_HITS, damage(stage(), warden.copy(stance = Stance.OTHER)), usual / 100)
-    }
-
-    @Test
-    fun `the Fighter's other way halves their health`() {
-        val fighter = person("fighter")
-        fun health(who: MemberInput) = fight(stage(), who).memberMaxHp.getValue("fighter")
-        assertEquals(health(fighter) / 2, health(fighter.copy(stance = Stance.OTHER)), 1f)
     }
 }

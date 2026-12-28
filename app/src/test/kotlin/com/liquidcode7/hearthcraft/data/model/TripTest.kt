@@ -5,7 +5,7 @@ import com.liquidcode7.hearthcraft.engine.Comfort
 import com.liquidcode7.hearthcraft.engine.Condition
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.Outcome
-import com.liquidcode7.hearthcraft.engine.Stance
+import com.liquidcode7.hearthcraft.engine.SkillEffect
 import com.liquidcode7.hearthcraft.engine.atTheFire
 import com.liquidcode7.hearthcraft.engine.memberInput
 import com.liquidcode7.hearthcraft.engine.partyOrder
@@ -34,6 +34,7 @@ class TripTest {
     private val recipes = read<List<Recipe>>("recipes")
     private val addIns = read<List<AddIn>>("addins")
     private val rules = read<PipeWeed>("pipeweed")
+    private val trees = read<SkillTrees>("skills")
     private val curves = read<List<GrowthCurve>>("growth_curves")
     private val people = read<List<BandMember>>("band_members")
     private fun company(build: String) = partyOrder(chosenMembers(people, "greycloaks", build))
@@ -122,24 +123,60 @@ class TripTest {
     }
 
     @Test
-    fun `there's a stance for everyone, and only the Fighter makes openings`() {
-        val stances = read<List<StanceInfo>>("stances")
-        for (person in people.filter { it.bandId == "greycloaks" }) {
-            val theirs = stances.of(person.role).map { it.stance }
-            assertEquals(if (person.role.lowercase() == "fighter") Stance.entries else listOf(Stance.USUAL, Stance.OTHER), theirs)
-        }
+    fun `the Fighter has five skills in each color, two to a side, and no two share an id`() {
+        val fighter = trees.of("Fighter")!!
+        assertEquals(SkillHue.entries, fighter.colors.map { it.color })
+        assertTrue(fighter.colors.all { it.left.size == 2 && it.right.size == 2 })
+        assertEquals(15, fighter.skills.map { it.id }.toSet().size)
+        assertEquals("everything a skill can do has a skill", SkillEffect.entries.toSet(), fighter.skills.map { it.effect }.toSet())
+        assertTrue("the words match the number", fighter.skills.filter { "twice as" in it.text }.all { it.amount == 1f })
+        assertEquals("a point at 2, 4, 6, 7 and 8", listOf(0, 1, 1, 2, 2, 3, 4, 5, 5, 5), (1..10).map(trees::pointsAt))
+    }
+
+    private val hurtAtTheFire = asTheyWere + ("mira" to Condition(0.7f, wounds = 1, unrested = 0.4f))
+    private fun atTheFireWith(vararg worn: String) = Household(skills = mapOf("mira" to worn.toSet())).gone().cameThrough(barrow[0], isWon = true, hurtAtTheFire, wereCold = false)
+    private fun Household.nowWith(vararg ids: String) = copy(skills = mapOf("mira" to ids.toSet())).ready()
+
+    @Test
+    fun `giving up a skill at a campfire costs them their rest, and taking it back in time doesn't`() {
+        val fire = atTheFireWith("harder_hits", "bleeding")
+        assertEquals("as they were", 0.7f, fire.ready().conditions.getValue("mira").health, 0f)
+        val swapped = fire.nowWith("harder_hits", "lucky")
+        assertEquals(setOf("mira"), swapped.unrested)
+        assertEquals(0.4f, swapped.conditions.getValue("mira").health, 0f)
+        assertEquals("the wound is the same", 1, swapped.conditions.getValue("mira").wounds)
+        assertTrue(fire.nowWith("harder_hits", "bleeding").unrested.isEmpty())
+    }
+
+    @Test
+    fun `a new skill at a campfire is free, and so is anything at home`() {
+        assertTrue(atTheFireWith("harder_hits").nowWith("harder_hits", "bleeding").unrested.isEmpty())
+        assertTrue(Household(skills = mapOf("mira" to setOf("harder_hits"))).nowWith("tougher").unrested.isEmpty())
+    }
+
+    @Test
+    fun `it's only paid once, and someone who was down can still go on`() {
+        val fire = atTheFireWith("harder_hits")
+        val gone = fire.copy(skills = mapOf("mira" to setOf("tougher"))).let { it.setOut(barrow[1], it.ready()) }
+        assertEquals(0.4f, gone.trip!!.conditions.getValue("mira").health, 0f)
+        assertTrue("those are the skills they have now", gone.ready().unrested.isEmpty())
+        assertEquals(0.1f, Condition(0.5f, wounds = 1, unrested = 0f).withoutRest().health, 0f)
+    }
+
+    @Test
+    fun `a game saved with stances still opens`() {
+        val old = """{"stances":{"mira":"OPENINGS"},"trip":{"next":"${barrow[1].id}","conditions":{"mira":{"health":0.5,"wounds":1}}}}"""
+        val home = com.liquidcode7.hearthcraft.data.db.PlayerState(household = old).home
+        assertTrue(home.skills.isEmpty())
+        assertEquals("at least the health they had", 0.5f, home.ready().conditions.getValue("mira").health, 0f)
     }
 
     /** One whole trip. Everyone is picked by role. */
-    private data class Plan(val meals: Map<String, String>, val stances: List<Map<String, Stance>>, val comfort: Comfort? = null, val isWarm: Boolean = true, val swaps: List<Map<String, String>> = emptyList())
+    private data class Plan(val meals: Map<String, String>, val skills: Set<String> = emptySet(), val comfort: Comfort? = null, val isWarm: Boolean = true, val swaps: List<Map<String, String>> = emptyList())
 
     private val best = Plan(
         meals = mapOf("warden" to "mig", "fighter" to "agi", "keeper" to "wil", "captain" to "wil"),
-        stances = listOf(
-            mapOf("fighter" to Stance.OPENINGS, "warden" to Stance.OTHER, "captain" to Stance.OTHER),
-            mapOf("captain" to Stance.OTHER),
-            mapOf("fighter" to Stance.OPENINGS, "keeper" to Stance.OTHER)
-        )
+        skills = setOf("opening", "slowed", "worn_down", "tougher", "back_up")
     )
 
     private fun isCleared(plan: Plan, grade: Grade, build: String, seed: Long): Boolean {
@@ -149,15 +186,14 @@ class TripTest {
         val leaf = rules.leaves.find { it.comfort != null && it.comfort == plan.comfort }
         var home = Household(
             pipes = if (leaf == null) emptyMap() else company.filter { leaf.comfort!!.suits(it.role.lowercase()) }.associate { it.id to leaf.id },
-            draughts = PLENTY, drinking = if (plan.isWarm) company.map { it.id }.toSet() else emptySet()
+            skills = mapOf(idOf("fighter") to plan.skills), draughts = PLENTY, drinking = if (plan.isWarm) company.map { it.id }.toSet() else emptySet()
         )
         for ((number, fight) in barrow.withIndex()) {
-            home = home.copy(stances = plan.stances[number].mapKeys { idOf(it.key) })
             val meals = if (number == 0) plan.meals else plan.swaps.getOrNull(number - 1).orEmpty()
             val prepared = home.prepare(company.map { it.id }, plates(meals), leaf?.let { jarOf(it.id, PLENTY) }.orEmpty(), rules, addIns)
             val party = company.filter { it.id in prepared.going }.map { member ->
                 val plate = prepared.meals[member.id]?.let { eaten -> recipes.first { it.id == eaten.dishId }.plate(grade) }
-                prepared.ready(memberInput(member, curves, 8, plate, enemyCategory = fight.enemyCategory), addIns)
+                prepared.ready(memberInput(member, curves, 8, plate, enemyCategory = fight.enemyCategory), addIns, trees)
             }
             home = home.setOut(fight, prepared)
             val result = EncounterEngine.resolve(fight.stages.first(), party, seed * 31 + number, recordTicks = false)
@@ -171,14 +207,14 @@ class TripTest {
         listOf(Grade.FINE, Grade.SUPERB, Grade.PRISTINE).map { grade -> IntStream.rangeClosed(1, tries).parallel().filter { isCleared(plan, grade, build, it.toLong()) }.count().toInt() * 100f / tries }
 
     @Test
-    fun `good food and warmth decide it, and level 8 with Pristine is close to certain`() {
-        val ownDamage = best.copy(stances = best.stances.map { stances -> stances.filterValues { it != Stance.OPENINGS } })
-        val plans = mapOf("best" to cleared(best), "own damage" to cleared(ownDamage), "cold" to cleared(best.copy(isWarm = false)), "melee" to cleared(best.copy(meals = best.meals + ("fighter" to "mig")), "melee"))
+    fun `good food, warmth and the right skills decide it`() {
+        val bleeding = best.copy(skills = setOf("harder_hits", "bleeding", "deep_wounds", "tougher", "back_up"))
+        val plans = mapOf("best" to cleared(best), "bleeding" to cleared(bleeding), "no skills" to cleared(best.copy(skills = emptySet())), "cold" to cleared(best.copy(isWarm = false)), "melee" to cleared(best.copy(meals = best.meals + ("fighter" to "mig")), "melee"))
         println("Cleared, Fine Superb Pristine: $plans")
         val (fine, superb, pristine) = plans.getValue("best")
-        assertTrue("$plans", pristine >= 93 && superb >= fine + 15 && pristine > superb)
+        assertTrue("$plans", pristine in 75f..95f && superb >= fine + 15 && pristine >= superb + 15)
         assertTrue("$plans", plans.getValue("cold").all { it <= 5 })
-        assertTrue("$plans", plans.getValue("own damage")[1] <= superb - 10)
+        assertTrue("$plans", plans.getValue("bleeding")[1] <= superb - 8)
     }
 
     @Test

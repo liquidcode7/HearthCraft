@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.R
 import com.liquidcode7.hearthcraft.data.model.MemberStats
+import com.liquidcode7.hearthcraft.data.model.SkillTrees
 import com.liquidcode7.hearthcraft.data.model.levelProgress
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Good
@@ -44,7 +45,7 @@ private const val POP = 1.5f
 
 /** Everyone's XP bar, filling with what the fight gave them. It only plays once for each fight. */
 @Composable
-internal fun XpGained(foughtAtMs: Long, xp: Int, members: List<BandMemberWithState>, statsGained: (String, Int, Int) -> MemberStats) {
+internal fun XpGained(foughtAtMs: Long, xp: Int, members: List<BandMemberWithState>, statsGained: (String, Int, Int) -> MemberStats, skills: SkillTrees) {
     var hasPlayed by rememberSaveable(foughtAtMs) { mutableStateOf(false) }
     val ding = rememberDing()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -52,7 +53,7 @@ internal fun XpGained(foughtAtMs: Long, xp: Int, members: List<BandMemberWithSta
         members.forEachIndexed { place, member ->
             XpBar(
                 member, before = (member.combatXp - xp).coerceAtLeast(0), waitMs = place * APART_MS, isStill = hasPlayed, onLevelUp = ding,
-                onFull = { if (place == members.lastIndex) hasPlayed = true }, statsGained
+                onFull = { if (place == members.lastIndex) hasPlayed = true }, statsGained, skills
             )
         }
     }
@@ -61,7 +62,7 @@ internal fun XpGained(foughtAtMs: Long, xp: Int, members: List<BandMemberWithSta
 @Composable
 private fun XpBar(
     member: BandMemberWithState, before: Int, waitMs: Int, isStill: Boolean, onLevelUp: () -> Unit, onFull: () -> Unit,
-    statsGained: (String, Int, Int) -> MemberStats
+    statsGained: (String, Int, Int) -> MemberStats, skills: SkillTrees
 ) {
     val filled = remember(member.memberId) { Animatable(if (isStill) 1f else 0f) }
     val pop = remember(member.memberId) { Animatable(1f) }
@@ -95,10 +96,13 @@ private fun XpBar(
         }
         Bar(now.fraction, roleColor(member.role), Modifier.fillMaxWidth(), height = 10.dp)
         AnimatedVisibility(visible = hasRisen) {
-            Text(statWords(statsGained(member.memberId, startLevel, now.level)), style = MaterialTheme.typography.labelMedium, color = Good, modifier = Modifier.padding(top = 4.dp))
+            val points = if (skills.of(member.role) == null) 0 else skills.pointsAt(now.level) - skills.pointsAt(startLevel)
+            Text(listOf(statWords(statsGained(member.memberId, startLevel, now.level)), skillPointWords(points)).filter { it.isNotEmpty() }.joinToString(", "), style = MaterialTheme.typography.labelMedium, color = Good, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
+
+internal fun skillPointWords(points: Int): String = if (points == 0) "" else "+$points skill ${if (points == 1) "point" else "points"}"
 
 /** "+1 Might, +2 Vitality", leaving out whatever didn't change. */
 internal fun statWords(gained: MemberStats): String = listOf(

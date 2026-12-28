@@ -57,19 +57,8 @@ class ComfortTest {
     }
 
     @Test
-    fun `steady hands make a stance cost less, and do nothing without one`() {
-        fun damage(who: MemberInput) = fight(stage(), who).damageByMember.getValue(who.id)
-        val guarded = person("captain").copy(stance = Stance.OTHER)
-        assertEquals(0.62f / 0.6f, damage(guarded.copy(comfort = Comfort.STEADY_HANDS)) / damage(guarded), 0.01f)
-        val opening = person("fighter").copy(stance = Stance.OPENINGS)
-        assertEquals(0.52f / 0.5f, damage(opening.copy(comfort = Comfort.STEADY_HANDS)) / damage(opening), 0.01f)
-        assertEquals(damage(person("fighter")), damage(person("fighter").copy(comfort = Comfort.STEADY_HANDS)), 0f)
-    }
-
-    @Test
     fun `nobody is offered a leaf that can't help them`() {
         assertFalse(Comfort.COURAGE.suits("captain"))
         assertEquals(listOf("keeper"), listOf("warden", "fighter", "keeper", "captain").filter(Comfort.LAST_LIGHT::suits))
-        assertFalse(Comfort.STEADY_HANDS.suits("warden"))
     }
 }

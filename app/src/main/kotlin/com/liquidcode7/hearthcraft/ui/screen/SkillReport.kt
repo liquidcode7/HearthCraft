@@ -1,0 +1,77 @@
+package com.liquidcode7.hearthcraft.ui.screen
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.liquidcode7.hearthcraft.data.db.CombatReport
+import com.liquidcode7.hearthcraft.data.db.FightDetail
+import com.liquidcode7.hearthcraft.data.db.detail
+import com.liquidcode7.hearthcraft.data.model.FightType
+import com.liquidcode7.hearthcraft.data.model.SkillTrees
+import com.liquidcode7.hearthcraft.engine.SkillEffect
+import com.liquidcode7.hearthcraft.ui.theme.Sage
+import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
+import kotlin.math.roundToInt
+
+/** The skills each of them had, and what each one did. Not there when nobody had any. */
+@Composable
+internal fun SkillReport(detail: FightDetail, members: List<BandMemberWithState>, trees: SkillTrees, isEnemyDead: Boolean) {
+    members.forEach { member ->
+        val chosen = detail.skills[member.memberId].orEmpty()
+        val skills = trees.of(member.role)?.skills.orEmpty().filter { it.id in chosen }
+        if (skills.isEmpty()) return@forEach
+        // Two skills can share an effect, and then only the better one did anything.
+        val counted = skills.associate { it.effect to it.id }
+        Column {
+            Text("${firstName(member.name)}'s skills", style = MaterialTheme.typography.titleSmall)
+            skills.forEach { skill ->
+                val did = if (counted[skill.effect] == skill.id) skillWords(skill.effect, detail.fromSkills[member.memberId]?.get(skill.effect) ?: 0f, isEnemyDead) else ""
+                Row {
+                    Text(skill.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text(did, style = MaterialTheme.typography.labelLarge, color = if (did.startsWith("+")) skillColor(trees.of(member.role)!!, skill) else Sage)
+                }
+            }
+        }
+    }
+}
+
+/** What a skill did in a fight. */
+internal fun skillWords(effect: SkillEffect, amount: Float, isEnemyDead: Boolean): String = when (effect) {
+    SkillEffect.BLEEDING, SkillEffect.BLEEDING_GROWS -> if (isEnemyDead) "the dead don't bleed" else "+${readable(amount)} damage"
+    SkillEffect.HITS_HARDER, SkillEffect.LUCK_FOLLOWS, SkillEffect.ANSWERS_DODGE, SkillEffect.OPENING, SkillEffect.ENEMY_TAKES_MORE -> "+${readable(amount)} damage"
+    SkillEffect.TAKES_LESS, SkillEffect.GROWS_SLOWER -> "${readable(amount)} damage kept off"
+    SkillEffect.LUCKIER -> counted(amount, "lucky blow")
+    SkillEffect.DODGES -> counted(amount, "dodge")
+    SkillEffect.GETS_UP -> if (amount > 0f) "got up" else "not needed"
+    SkillEffect.INSPIRED -> if (amount > 0f) "it came" else "it didn't come"
+    SkillEffect.OPENING_FOR_ALL -> "counted in the opening"
+}
+
+/** "3 dodges" */
+private fun counted(amount: Float, what: String): String = amount.roundToInt().let { "$it $what${if (it == 1) "" else "s"}" }
+
+/** What the cold and the dead cost them, and how near they came. [type] is null for a fight that's gone from the game. */
+internal fun costLines(report: CombatReport, type: FightType?): List<String> {
+    val detail = report.detail
+    val isHold = type == FightType.HOLD         // nothing to kill, so damage is worth nothing
+    val left = when {
+        report.outcome != "DEFEAT" || type == null -> null
+        isHold -> "There were ${minutesAndSeconds(report.durationSec - report.endedAtSec)} left to hold."
+        else -> "The enemy had ${percentOf(report.resolveRemainingFraction)} of its health left."
+    }
+    val lost = listOfNotNull(
+        detail.damageLostToCold.takeIf { it >= 1f && !isHold }?.let { "${readable(it)} damage" },
+        detail.healingLostToCold.takeIf { it >= 1f }?.let { "${readable(it)} healing" }
+    )
+    val cold = if (lost.isEmpty()) null else "The cold cost them ${lost.joinToString(" and ")}."
+    val steel = detail.damageLostToSteel.takeIf { it >= 1f && !isHold }?.let { "Steel does little to the dead. It cost them ${readable(it)} damage." }
+    return listOfNotNull(left, cold, steel)
+}
+
+/** Null when the Keeper wasn't there. */
+internal fun manaLine(detail: FightDetail, keeper: String): String? = detail.manaLeft?.let { "$keeper had ${percentOf(it)} of his mana left." }
+
+internal fun percentOf(share: Float): String = "${(share * 100).roundToInt()}%"

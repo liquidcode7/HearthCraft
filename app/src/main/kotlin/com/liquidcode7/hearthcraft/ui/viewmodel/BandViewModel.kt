@@ -18,14 +18,13 @@ import com.liquidcode7.hearthcraft.data.model.Eaten
 import com.liquidcode7.hearthcraft.data.model.Leaf
 import com.liquidcode7.hearthcraft.data.model.Preparation
 import com.liquidcode7.hearthcraft.data.model.STILL_ROOM
-import com.liquidcode7.hearthcraft.data.model.StanceInfo
+import com.liquidcode7.hearthcraft.data.model.SkillTrees
 import com.liquidcode7.hearthcraft.data.model.Trip
 import com.liquidcode7.hearthcraft.data.model.pipefulsOf
 import com.liquidcode7.hearthcraft.data.model.prepare
 import com.liquidcode7.hearthcraft.data.model.setOut
 import com.liquidcode7.hearthcraft.data.repository.RestRepository
 import com.liquidcode7.hearthcraft.engine.EncounterResult
-import com.liquidcode7.hearthcraft.engine.Stance
 import com.liquidcode7.hearthcraft.engine.atTheFire
 import android.content.Context
 import kotlinx.coroutines.delay
@@ -336,7 +335,7 @@ class BandViewModel @Inject constructor(
 
     val addIns: List<AddIn> = gameData.addIns
 
-    val stances: List<StanceInfo> = gameData.stances
+    val skills: SkillTrees = gameData.skills
 
     /** The company's leaves, and how many pipefuls there are of each. */
     val leaves: StateFlow<Map<Leaf, Int>> = pipeWeed.observeJars().map { jars ->
@@ -364,7 +363,10 @@ class BandViewModel @Inject constructor(
         preparedMeals(listOf(PreparedFood(eaten.dishId, grade = eaten.grade, quantity = 1)), gameData.recipes).singleOrNull()
 
     fun pickAddIn(memberId: String, addInId: String?) { viewModelScope.launch { houseWork.pickAddIn(memberId, addInId) } }
-    fun pickStance(memberId: String, stance: Stance) { viewModelScope.launch { houseWork.pickStance(memberId, stance) } }
+    fun tapSkill(member: BandMemberWithState, skillId: String) {
+        val tree = skills.of(member.role) ?: return
+        viewModelScope.launch { houseWork.tapSkill(member.memberId, tree, skillId, skills.pointsAt(member.level)) }
+    }
     fun pickPipe(memberId: String, leafId: String?) { viewModelScope.launch { houseWork.pickPipe(memberId, leafId) } }
     fun pickDraught(memberId: String, isDrinking: Boolean) { viewModelScope.launch { houseWork.pickDraught(memberId, isDrinking) } }
     fun goHome() { viewModelScope.launch { rests.goHome() } }
@@ -530,9 +532,8 @@ class BandViewModel @Inject constructor(
 
     /** What the report needs that has no column of its own. */
     private fun detailOf(result: EncounterResult, prepared: Preparation, trip: Trip?) = FightDetail(
-        stances = result.memberMaxHp.keys.associateWith(prepared::stanceOf),
-        damageFromStance = result.damageFromStance,
-        damageFromOpenings = result.damageFromOpenings,
+        skills = prepared.skills,
+        fromSkills = result.fromSkills,
         damageLostToCold = result.damageLostToCold,
         healingLostToCold = result.healingLostToCold,
         damageLostToSteel = result.damageLostToSteel,

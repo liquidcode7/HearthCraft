@@ -10,14 +10,13 @@ enum class Comfort {
     LAST_LIGHT,         // the Keeper gets a little mana back the first time he runs out
     GOOD_REST,          // the next campfire gives them more
     SHRUG_IT_OFF,       // their wounds don't make them weaker in this fight
-    STEADY_HANDS,       // the cost of their stance is smaller
+    LUCKY_START,        // their first blow is a lucky one
     HOPE;               // inspirations are likelier
 
     /** Whether it can do anything for them. */
     fun suits(role: String): Boolean = when (this) {
         COURAGE -> role != "captain"
         LAST_LIGHT -> role == "keeper"
-        STEADY_HANDS -> role != "warden"    // what his stance costs him can't be made smaller
         else -> true
     }
 }
@@ -30,9 +29,4 @@ internal object ComfortEffect {
     const val LIGHT_GIVES = 0.03f       // of the mana he starts with
     const val REST_HEALS = 0.55f         // of the health they've lost, where the fire usually heals half
     const val HOPE_EACH = 0.05f         // likelier, for each of them who smokes it
-    // What a stance costs with steady hands
-    const val CAPTAIN_HITS = 0.62f
-    const val KEEPER_HEALS_BELOW = 0.12f
-    const val FIGHTER_HEALTH = 0.52f
-    const val OPENINGS_HITS = 0.52f
 }

@@ -21,7 +21,9 @@ data class TickSnapshot(
     val darkHour: Boolean = false,                    // true while the screen should be dark
     val inspired: Set<String> = emptySet(),           // ids of the inspirations under way
     val rescuesLeft: Int? = null,             // how many more times the Keeper can get someone up. Null in fights recorded before this
-    val shieldsLeft: Int? = null              // and how many more hits the Warden can take for him
+    val shieldsLeft: Int? = null,             // and how many more hits the Warden can take for him
+    val isBleeding: Boolean = false,          // the enemy, from the Fighter's blows
+    val openings: Set<String> = emptySet()    // ids of whoever can strike at an opening
 )
 
 /** One moment of luck. [inARow] is how many they've had without their luck running out, this one included. */
@@ -34,8 +36,8 @@ const val FIGHT_SPEED = 3
 /** How long a stretch of the fight takes to watch. */
 fun watchingMs(fightSeconds: Int): Long = fightSeconds * 1000L / FIGHT_SPEED
 
-// Long enough to smooth out single blows, short enough to show a big hit.
-private const val METER_WINDOW_TICKS = 15
+// Everyone lands a whole number of blows in this long, so a meter doesn't jump about between them.
+private const val METER_WINDOW_TICKS = 12
 
 /** What the meter reads at [tick]: how much [total] has grown lately, for each real second. */
 fun perSecond(snapshots: List<TickSnapshot>, tick: Int, total: (TickSnapshot) -> Float): Float {

@@ -7,7 +7,7 @@
 - The Barrow-downs open at level 8. All three fights are one trip, and each win pays when it's won. Losing or going home ends the trip, and the next one starts from the first fight.
 - Losing to the cold is what lets them build the still-room (80 gold). It turns 3 heartflame peppers into 8 warming draughts in 30 minutes. The pepper grows on a ledge above the south slope, which goes on the map when the still-room is built.
 - Each leaf has to be found growing wild, and each grows in its own place. A pipe uses one pipeful a fight. The company's leaves don't get stronger in the jar. Only Old Toby does.
-- Stances are there from the first fight, and everyone starts on their usual one.
+- Stances are gone. Small skill trees take their place, and only the Fighter has one so far: see `skill-trees.md`. Everything about stances below is history.
 - Wounds, the new Dark Hour and steel against the dead work in every fight, not only the barrow.
 - Relics come from the last fight in the barrow, and hit the dead 20% harder.
 
@@ -23,7 +23,7 @@ It replaces these parts of `cooking-level-and-barrow-downs.md`: athelas meals, t
 |---|---|---|
 | **Meal** | Makes them stronger | Before leaving, and at any campfire. Lasts until they eat another |
 | **Draught** | Resists the malady: cold, and later Dread or Black Breath | Before leaving, lasts the whole trip |
-| **Stance and pipe** | How they fight the next one | Before every fight |
+| **Skills and pipe** | How they fight the next one | Before every fight |
 | **Relic** | Hurts the dead properly | Found, and kept for good |
 | **Houses of Healing** | Treats wounds | At home |
 
@@ -32,7 +32,7 @@ It replaces these parts of `cooking-level-and-barrow-downs.md`: athelas meals, t
 - **If the malady isn't dealt with, they should lose [Wes].**
 - A single fight is: prepare, rest, fight. The Barrow-downs are: prepare, rest, fight, campfire, fight, campfire, fight. A campfire is a rest away from home.
 - At a campfire, anyone can have a new meal in place of the one they had **[Wes]**. The draught can't be changed.
-- After a fight, the summary shows what each person's stance added or cost in damage **[Wes]**.
+- After a fight, the summary shows what each person's skills did.
 - The pantry is the only limit. There are no carrying limits to remember.
 - Nothing tells the player what a fight needs. They hit the wall, and the report shows what the cold and the dead cost them **[Wes]**.
 
@@ -45,6 +45,8 @@ It replaces these parts of `cooking-level-and-barrow-downs.md`: athelas meals, t
 - Relics turn half damage into 1.2 times. The bow is too strong at that number: with it, the best plan clears the trip nearly every time. Not settled.
 
 ## The Fighter makes openings
+
+**This was a stance, and it's gone.** Openings are now the Fighter's yellow skills in `skill-trees.md`.
 
 > They hit half as hard, and everyone else hits 30% harder.
 
@@ -80,7 +82,7 @@ Each person smokes their own leaf, and smokes the same one again until it's chan
 | Westmansweed | The first time Cael runs out of mana, he gets 3% back. Only for him | 78% |
 | Sweet Galenas | The next campfire gives back 55% of the health they've lost, not half | 77% |
 | Staddle Brown | Wounds don't make them weaker in this fight | 75% |
-| Hornblower's Best | What their stance costs them is a little smaller. Not for Borin | 76% |
+| Hornblower's Best | Their first blow is a lucky one. It used to make stances cost less, which is what was tested here | 76% |
 | Southlinch | Inspirations are 5% likelier, for each of them who smokes it | 77% |
 
 - Tested with everyone it suits smoking the same leaf on the whole trip, 4,000 trips each. Differences under about 2 points could be luck. Mixing leaves wasn't tested.
@@ -127,7 +129,7 @@ The fog on the Downs has been spreading as far as the Road, and people who walk 
 
 ## What the tests showed
 
-All three barrows, level 8, without a relic or a pipe. 1,000 trips each, in the test app's own code. These are from when the lightning was in and the wight had 85,000 health. Now the first row is 38%, 79% and 95%, and the second is 56%, 88% and 98%.
+All three barrows, level 8, without a relic or a pipe. 1,000 trips each, in the test app's own code. These are from when the lightning was in and the wight had 85,000 health. Without the lightning the first row was 38%, 79% and 95%, and the second 56%, 88% and 98%. With skill trees in place of stances, see `skill-trees.md`.
 
 | | Fine | Superb | Pristine |
 |---|---|---|---|

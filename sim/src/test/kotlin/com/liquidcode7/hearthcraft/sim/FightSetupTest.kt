@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.sim
 
+import com.liquidcode7.hearthcraft.engine.SkillEffect
 import com.liquidcode7.hearthcraft.engine.pointsGained
 import com.liquidcode7.hearthcraft.data.model.Grade
 import org.junit.Assert.assertEquals
@@ -49,6 +50,15 @@ class FightSetupTest {
         fun bonuses(fight: String) = party(FightSetup(fight, level = 8, relics = carried)).map { it.relicBonus }
         assertEquals(listOf(1f, 1.2f, 1f, 1f), bonuses("greycloaks_barrow_wight"))
         assertEquals(listOf(1f, 1f, 1f, 1f), bonuses("greycloaks_wolves"))
+    }
+
+    @Test
+    fun `skills are for whoever has a tree, and each needs the one before it`() {
+        fun fighterWith(vararg ids: String) = party(wolves.copy(skills = mapOf("fighter" to ids.toSet())))[1].skills
+        assertEquals(setOf(SkillEffect.HITS_HARDER, SkillEffect.BLEEDING), fighterWith("harder_hits", "bleeding").keys)
+        assertThrows("the first one is missing", BadSetup::class.java) { fighterWith("bleeding") }
+        assertThrows("both sides", BadSetup::class.java) { fighterWith("harder_hits", "bleeding", "lucky") }
+        assertThrows(BadSetup::class.java) { fighterWith("harder_hits", "flying") }
     }
 
     @Test

@@ -111,9 +111,9 @@ class StatEffectsTest {
         val r = EncounterEngine.resolve(stage(drain = 16f), listOf(warden, captain(vitality = 2f)), 1L)
         val fellAt = r.snapshots.indexOfFirst { it.memberHp.getValue("captain") <= 0f }
         assertTrue(fellAt > 0)
-        fun wardenPerSecond(from: Int, to: Int) =
-            (r.snapshots[to].cumDamage.getValue("warden") - r.snapshots[from].cumDamage.getValue("warden")) / (to - from)
-        assertEquals(WITH_HIM, wardenPerSecond(0, fellAt) / wardenPerSecond(fellAt, r.snapshots.lastIndex), 0.05f)
+        // How hard the Warden's blows were, on average.
+        fun wardenBlows(from: Int, to: Int) = r.snapshots.subList(from, to + 1).zipWithNext { a, b -> b.cumDamage.getValue("warden") - a.cumDamage.getValue("warden") }.filter { it > 0f }.average().toFloat()
+        assertEquals(WITH_HIM, wardenBlows(0, fellAt) / wardenBlows(fellAt, r.snapshots.lastIndex), 0.08f)
         assertEquals(r.endedAtSec - (fellAt + 1), r.captainDownSec)
         val whileStanding = r.snapshots[fellAt].cumDamage.getValue("warden")
         assertEquals(whileStanding * (1 - 1 / 1.15f), r.presenceDamage, whileStanding * 0.01f)

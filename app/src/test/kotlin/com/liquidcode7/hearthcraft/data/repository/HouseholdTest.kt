@@ -211,7 +211,7 @@ class HouseholdTest {
         assertEquals(setOf("mira"), shelf.addInsFor(listOf("mira", "cael", "aldric"), addIns).keys)
         assertEquals(emptySet<String>(), shelf.addInsFor(emptyList(), addIns).keys)
         assertEquals(emptySet<String>(), shelf.copy(built = emptySet()).addInsFor(listOf("mira"), addIns).keys)
-        assertEquals(0, shelf.addInsLeftFor("borin_ironmantle", "rosehips") .coerceAtLeast(0))
+        assertEquals(0, shelf.addInsLeftFor("borin_ironmantle", "rosehips", shelf.addInsFor(listOf("aldric", "mira", "borin_ironmantle"), addIns)).coerceAtLeast(0))
     }
 
     @Test

@@ -15,8 +15,8 @@
       "text": "The next campfire gives back 55% of the health they've lost, not half." },
     { "id": "staddle_brown", "name": "Staddle Brown", "smokedBy": "company", "comfort": "SHRUG_IT_OFF", "note": "Plain, strong, and grown just down the road.",
       "text": "Wounds don't make them weaker in this fight." },
-    { "id": "hornblowers_best", "name": "Hornblower's Best", "smokedBy": "company", "comfort": "STEADY_HANDS", "note": "From an old Shire family.",
-      "text": "What their stance costs them is a little smaller." },
+    { "id": "hornblowers_best", "name": "Hornblower's Best", "smokedBy": "company", "comfort": "LUCKY_START", "note": "From an old Shire family.",
+      "text": "Their first blow is a lucky one." },
     { "id": "southlinch", "name": "Southlinch", "smokedBy": "company", "comfort": "HOPE", "note": "Bree's own leaf.",
       "text": "Inspirations are 5% likelier, for each of them who smokes it." }
   ],

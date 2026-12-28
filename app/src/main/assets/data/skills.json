@@ -1,0 +1,37 @@
+{
+  "pointLevels": [2, 4, 6, 7, 8],
+  "trees": [
+    { "role": "fighter", "colors": [
+      { "color": "RED", "name": "Damage",
+        "first": { "id": "harder_hits", "name": "Harder hits", "effect": "HITS_HARDER", "amount": 0.05, "text": "Hits {} harder." },
+        "left": [
+          { "id": "lucky", "name": "Lucky", "effect": "LUCKIER", "amount": 0.6, "text": "Lucky blows come {} more often." },
+          { "id": "lucky_twice", "name": "Twice lucky", "effect": "LUCK_FOLLOWS", "amount": 1, "text": "A lucky blow is always followed by another." }
+        ],
+        "right": [
+          { "id": "bleeding", "name": "Bleeding", "effect": "BLEEDING", "amount": 0.08, "text": "Every blow leaves the enemy bleeding, for {} more damage." },
+          { "id": "deep_wounds", "name": "Deep wounds", "effect": "BLEEDING_GROWS", "amount": 0.15, "text": "The longer they stay on their feet, the worse it bleeds. Up to {} more." }
+        ] },
+      { "color": "GREEN", "name": "Staying alive",
+        "first": { "id": "tougher", "name": "Tougher", "effect": "TAKES_LESS", "amount": 0.05, "text": "Takes {} less damage." },
+        "left": [
+          { "id": "back_up", "name": "Back up", "effect": "GETS_UP", "amount": 0.25, "text": "The first time they fall, they get up on their own, with {} of their health." },
+          { "id": "back_strong", "name": "Back up strong", "effect": "GETS_UP", "amount": 0.7, "text": "They get up with {} of their health instead." }
+        ],
+        "right": [
+          { "id": "quick", "name": "Quick", "effect": "DODGES", "amount": 0.09, "text": "Dodges {} more of the enemy's blows." },
+          { "id": "strike_back", "name": "Strike back", "effect": "ANSWERS_DODGE", "amount": 1, "text": "After a dodge, their next blow lands twice as hard." }
+        ] },
+      { "color": "YELLOW", "name": "Helping the others",
+        "first": { "id": "opening", "name": "Opening", "effect": "OPENING", "amount": 0.6, "text": "A lucky blow leaves an opening, and the next friend to strike hits {} harder." },
+        "left": [
+          { "id": "wide_open", "name": "Wide open", "effect": "OPENING_FOR_ALL", "amount": 1, "text": "The opening is for everyone's next blow, not just the first." },
+          { "id": "inspired", "name": "Inspired", "effect": "INSPIRED", "amount": 1, "text": "Their inspiration is twice as likely to come." }
+        ],
+        "right": [
+          { "id": "slowed", "name": "Slowed", "effect": "GROWS_SLOWER", "amount": 0.12, "text": "While they stand, the enemy's blows grow {} more slowly." },
+          { "id": "worn_down", "name": "Worn down", "effect": "ENEMY_TAKES_MORE", "amount": 0.04, "text": "While they stand, the enemy takes {} more damage from everyone." }
+        ] }
+    ] }
+  ]
+}

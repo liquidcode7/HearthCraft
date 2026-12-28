@@ -1,8 +1,0 @@
-[
-  { "stance": "USUAL", "roles": ["captain", "warden", "keeper", "fighter"], "name": "Usual", "text": "The way they always fight." },
-  { "stance": "OTHER", "roles": ["captain"], "name": "Guarded", "text": "Takes 30% less damage, and hits 40% softer." },
-  { "stance": "OTHER", "roles": ["warden"], "name": "All out", "text": "Hits 75% harder, and stops shielding Cael." },
-  { "stance": "OTHER", "roles": ["keeper"], "name": "Fight first", "text": "Hits 30% harder, and only heals people who are nearly down." },
-  { "stance": "OTHER", "roles": ["fighter"], "name": "Reckless", "text": "Hits 20% harder, with half the health." },
-  { "stance": "OPENINGS", "roles": ["fighter"], "name": "Openings", "text": "Hits half as hard, and makes openings so everyone else hits 30% harder." }
-]

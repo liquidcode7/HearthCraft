@@ -117,7 +117,7 @@ internal fun BattleView(
             // The planned length, not when this fight really ends, so a loss isn't given away.
             HoldClock((stage.durationSec - snapshot.tick).coerceAtLeast(0), stage.durationSec)
         } else {
-            EnemyBar(snapshots[damageTick].bossResolve, ticks.bossMaxResolve, givesUpAt = stage?.takeIf { it.objective == FightType.FEND_OFF }?.let { it.breaksAtPct / 100f })
+            EnemyBar(isBleeding = snapshot.isBleeding, snapshots[damageTick].bossResolve, ticks.bossMaxResolve, givesUpAt = stage?.takeIf { it.objective == FightType.FEND_OFF }?.let { it.breaksAtPct / 100f })
         }
         Moment(
             snapshot, inspirationName, scene,
@@ -222,6 +222,7 @@ private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxH
     val state = listOfNotNull(
         "Down".takeIf { isDown },
         "Healing".takeIf { !isDown && member.memberId in snapshot.hotTargets },
+        "Opening".takeIf { !isDown && member.memberId in snapshot.openings },
         "Cold".takeIf { isCold }
     ).joinToString(", ")
 
@@ -288,7 +289,7 @@ private fun HoldClock(secondsLeft: Int, outOf: Int) {
 
 /** The enemy's health. [givesUpAt] is how far down the bar has to go to win, when that isn't all the way. */
 @Composable
-private fun EnemyBar(health: Float, maxHealth: Float, givesUpAt: Float?) {
+private fun EnemyBar(isBleeding: Boolean, health: Float, maxHealth: Float, givesUpAt: Float?) {
     val fraction by animateFloatAsState((health / maxHealth).coerceIn(0f, 1f), label = "enemy")
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth().height(34.dp).clip(RoundedCornerShape(8.dp)).background(HealthBad.copy(alpha = 0.3f))) {
@@ -296,6 +297,7 @@ private fun EnemyBar(health: Float, maxHealth: Float, givesUpAt: Float?) {
             if (givesUpAt != null) Box(Modifier.offset(x = maxWidth * givesUpAt).width(3.dp).fillMaxHeight().background(Milk))
             Row(modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(readable(health.coerceAtLeast(0f)), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                if (isBleeding) Text("Bleeding", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(end = 10.dp))
                 Text("${(100 * health / maxHealth).toInt().coerceAtLeast(0)}%", style = MaterialTheme.typography.labelLarge)
             }
         }

@@ -1,16 +1,15 @@
 package com.liquidcode7.hearthcraft.data.db
 
 import com.liquidcode7.hearthcraft.engine.Condition
-import com.liquidcode7.hearthcraft.engine.Stance
+import com.liquidcode7.hearthcraft.engine.SkillEffect
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /** The rest of a fight's report, kept together in one column. Everything by member. */
 @Serializable
 data class FightDetail(
-    val stances: Map<String, Stance> = emptyMap(),
-    val damageFromStance: Map<String, Float> = emptyMap(),
-    val damageFromOpenings: Float = 0f,
+    val skills: Map<String, Set<String>> = emptyMap(),          // the ids of what they'd chosen
+    val fromSkills: Map<String, Map<SkillEffect, Float>> = emptyMap(),
     val damageLostToCold: Float = 0f,
     val healingLostToCold: Float = 0f,
     val damageLostToSteel: Float = 0f,

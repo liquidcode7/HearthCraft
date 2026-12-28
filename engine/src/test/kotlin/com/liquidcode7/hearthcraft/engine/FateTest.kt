@@ -6,7 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Fate: now and then one enormous hit, and for a while after it another is much likelier. */
+/** Fate: now and then a lucky blow or heal, and for a while after it another is much likelier. */
 class FateTest {
     // Long and gentle, so nobody falls and there's plenty of time for luck.
     private val stage = Stage(
@@ -24,13 +24,13 @@ class FateTest {
     private fun fights(fate: Float, howMany: Long = 40L) = (1L..howMany).map { EncounterEngine.resolve(stage, band(fate), it) }
 
     @Test
-    fun `a hit from Fate is five times as hard`() {
+    fun `a lucky blow is twice as hard for the Fighter`() {
         val fight = fights(4f, 1L).single()
-        val usual = 6f * 3.73f
+        val usual = 6f * 3.73f * 4      // four seconds between blows
         val hits = fights(4f).flatMap { it.snapshots }.flatMap { it.fateHits }.filter { it.memberId == "fighter" }
         assertTrue(fight.fateDamage > 0f && hits.size > 50)
         // The Captain standing with them adds a bit to every hit.
-        assertEquals(5f, hits.map { it.amount }.average().toFloat() / usual, 1.2f)
+        assertEquals(2f, hits.map { it.amount }.average().toFloat() / usual, 0.5f)
     }
 
     @Test

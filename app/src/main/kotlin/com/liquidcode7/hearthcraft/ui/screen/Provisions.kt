@@ -41,7 +41,7 @@ internal fun Provisions(members: List<BandMemberWithState>, bandViewModel: BandV
     val prepared by bandViewModel.prepared.collectAsState()
     val leaves by bandViewModel.leaves.collectAsState()
     var feedingId by rememberSaveable { mutableStateOf<String?>(null) }
-    val actions = remember(bandViewModel) { SlotActions(bandViewModel::pickAddIn, bandViewModel::pickStance, bandViewModel::pickPipe, bandViewModel::pickDraught) }
+    val actions = remember(bandViewModel) { SlotActions(bandViewModel::pickAddIn, bandViewModel::tapSkill, bandViewModel::pickPipe, bandViewModel::pickDraught) }
 
     members.forEach { member ->
         val id = member.memberId
@@ -57,7 +57,7 @@ internal fun Provisions(members: List<BandMemberWithState>, bandViewModel: BandV
             onChoose = { bandViewModel.assignFoodToMember(id, it); feedingId = null },
             condition = { condition(member) }
         )
-        if (canGo) Slots(id, slotsFor(member, home, prepared, bandViewModel.addIns, bandViewModel.stances, leaves, actions))
+        if (canGo) Slots(id, slotsFor(member, home, prepared, bandViewModel.addIns, bandViewModel.skills, leaves, actions))
     }
 }
 

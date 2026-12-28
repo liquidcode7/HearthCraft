@@ -16,7 +16,8 @@ data class Trip(
     val next: String,
     val conditions: Map<String, Condition>,         // everyone who left, by member
     val meals: Map<String, Eaten> = emptyMap(),
-    val warmed: Set<String> = emptySet()            // whoever had a warming draught before they left
+    val warmed: Set<String> = emptySet(),           // whoever had a warming draught before they left
+    val skills: Map<String, Set<String>> = emptyMap()   // what each of them had chosen in the last fight
 ) {
     /** Everyone who can still go on. */
     val going: Set<String> get() = conditions.filterValues { !it.isOut }.keys
@@ -34,7 +35,8 @@ fun Household.setOut(fight: Encounter, prepared: Preparation): Household {
             next = fight.id,
             conditions = trip?.conditions.orEmpty() + prepared.conditions,
             meals = trip?.meals.orEmpty() + prepared.meals,
-            warmed = prepared.warmed
+            warmed = prepared.warmed,
+            skills = prepared.skills
         )
     )
 }

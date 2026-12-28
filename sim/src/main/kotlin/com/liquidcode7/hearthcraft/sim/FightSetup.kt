@@ -9,13 +9,13 @@ import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.GrievousWoundSpec
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.Relic
+import com.liquidcode7.hearthcraft.data.model.SkillTree
 import com.liquidcode7.hearthcraft.data.model.Stage
 import com.liquidcode7.hearthcraft.data.model.canBeCarriedBy
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import com.liquidcode7.hearthcraft.data.model.coldKeptOut
 import com.liquidcode7.hearthcraft.engine.Comfort
 import com.liquidcode7.hearthcraft.engine.MemberInput
-import com.liquidcode7.hearthcraft.engine.Stance
 import com.liquidcode7.hearthcraft.engine.plate
 import com.liquidcode7.hearthcraft.engine.memberInput
 import com.liquidcode7.hearthcraft.engine.partyOrder
@@ -57,7 +57,7 @@ data class FightSetup(
     val addIns: Map<String, String> = emptyMap(),  // what's in whose meal from the spice shelf
     val potency: Float = 0f,
     val pipes: Map<String, Comfort> = emptyMap(),  // what's in whose pipe
-    val stances: Map<String, Stance> = emptyMap(), // whoever doesn't fight the usual way
+    val skills: Map<String, Set<String>> = emptyMap(), // what each of them has chosen, however many points that takes
     val missing: Set<String> = emptySet(),
     val fighterBuild: String = "ranged",
     val changes: EnemyChanges = EnemyChanges()
@@ -95,9 +95,21 @@ private fun relicFor(member: BandMember, data: GameData, id: String): Relic {
 private fun findAddIn(data: GameData, id: String): AddIn =
     data.addIns.find { it.id == id } ?: throw BadSetup("There's no add-in called \"$id\". There's: ${data.addIns.joinToString { it.id }}.")
 
+private fun treeFor(data: GameData, role: String): SkillTree =
+    data.skills.of(role) ?: throw BadSetup("The ${role.lowercase()} has no skills yet.")
+
+/** Each one needs the ones before it, and only one side of a color can be open. */
+private fun checkSkills(tree: SkillTree, chosen: Set<String>) {
+    val unknown = chosen.firstOrNull { id -> tree.skills.none { it.id == id } }
+    check(unknown == null) { "There's no skill called \"$unknown\". There's: ${tree.skills.joinToString { it.id }}." }
+    val inOrder = chosen.sortedBy { id -> tree.skills.indexOfFirst { it.id == id } }.fold(emptySet<String>()) { now, id -> tree.tapped(id, now, chosen.size) }
+    check(inOrder == chosen) { "Those skills don't go together. Each needs the ones before it, on one side of its color." }
+}
+
 fun prepare(data: GameData, setup: FightSetup): PreparedFight {
     val fight = findFight(data, setup.fightId)
     checkParty(rolesIn(data, fight.bandId), setup)
+    setup.skills.forEach { (role, chosen) -> checkSkills(treeFor(data, role), chosen) }
     val party = partyOrder(chosenMembers(data.members, fight.bandId, setup.fighterBuild))
         .filter { it.role.lowercase() !in setup.missing }
         .map { member ->
@@ -108,7 +120,7 @@ fun prepare(data: GameData, setup: FightSetup): PreparedFight {
                 relic = setup.relics[member.role.lowercase()]?.let { relicFor(member, data, it) },
                 enemyCategory = fight.enemyCategory
             ).with(setup.addIns[member.role.lowercase()]?.let { findAddIn(data, it) }).copy(
-                stance = setup.stances[member.role.lowercase()] ?: Stance.USUAL,
+                skills = setup.skills[member.role.lowercase()]?.let { treeFor(data, member.role).effectsOf(it) }.orEmpty(),
                 comfort = setup.pipes[member.role.lowercase()]
             )
         }
@@ -119,7 +131,7 @@ private fun checkParty(roles: List<String>, setup: FightSetup) {
     check(setup.level in 1..COMBAT_MAX_LEVEL) { "The level has to be 1 to $COMBAT_MAX_LEVEL." }
     check(setup.fighterBuild in listOf("ranged", "melee")) { "The fighter is ranged or melee, not \"${setup.fighterBuild}\"." }
     check(setup.potency.isFinite() && setup.potency >= 0f) { "The draught's potency can't be below 0." }
-    val unknown = (setup.food.keys + setup.warmth.keys + setup.relics.keys + setup.addIns.keys + setup.pipes.keys + setup.stances.keys + setup.missing).firstOrNull { it !in roles }
+    val unknown = (setup.food.keys + setup.warmth.keys + setup.relics.keys + setup.addIns.keys + setup.pipes.keys + setup.skills.keys + setup.missing).firstOrNull { it !in roles }
     check(unknown == null) { "There's no \"$unknown\" in this band. It has: ${roles.joinToString()}." }
     check(!setup.missing.containsAll(roles)) { "Then nobody is fighting." }
     val absentEater = setup.food.keys.firstOrNull { it in setup.missing }
@@ -128,7 +140,6 @@ private fun checkParty(roles: List<String>, setup: FightSetup) {
     check(absentDrinker == null) { "The $absentDrinker is missing, so they can't drink." }
     val wrongPipe = setup.pipes.entries.firstOrNull { (role, comfort) -> !comfort.suits(role) }
     check(wrongPipe == null) { "${wrongPipe?.value?.name?.lowercase()} does nothing for the ${wrongPipe?.key}." }
-    check(setup.stances.none { (role, stance) -> stance == Stance.OPENINGS && role != "fighter" }) { "Only the fighter makes openings." }
     val unfed = setup.addIns.keys.firstOrNull { it !in setup.food }
     check(unfed == null) { "The $unfed has no meal to put it in." }
     val absentBearer = setup.relics.keys.firstOrNull { it in setup.missing }

@@ -37,6 +37,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.EncounterDetail
 internal fun CampfireView(trip: Trip, next: EncounterDetail, members: List<BandMemberWithState>, bandViewModel: BandViewModel) {
     val chance by bandViewModel.chance.collectAsState()
     val readiness by bandViewModel.readiness.collectAsState()
+    val prepared by bandViewModel.prepared.collectAsState()
     var isLeaving by rememberSaveable { mutableStateOf(false) }
 
     if (isLeaving) AlertDialog(
@@ -59,7 +60,10 @@ internal fun CampfireView(trip: Trip, next: EncounterDetail, members: List<BandM
                 }
                 NextFight(next, bandViewModel.readAgain(next))
                 Text("The fire gave back half the health they'd lost, and all of the Keeper's mana. They keep the meal they've had until they eat another.", style = MaterialTheme.typography.bodySmall, color = Sage)
-                Provisions(members.filter { it.memberId in trip.conditions }, bandViewModel) { member -> trip.conditions[member.memberId]?.let { HealthNow(it) } }
+                Provisions(members.filter { it.memberId in trip.conditions }, bandViewModel) { member ->
+                    val id = member.memberId
+                    (prepared.conditions[id] ?: trip.conditions[id])?.let { HealthNow(it, isUnrested = id in prepared.unrested) }
+                }
             }
             SendBar(readiness, chance, canSend = trip.going.any { id -> members.any { it.memberId == id && it.isFit } }, buttonText = "Go deeper", onSend = bandViewModel::sendOnEncounter)
         }
@@ -79,12 +83,13 @@ private fun NextFight(next: EncounterDetail, onReadAgain: (() -> Unit)?) {
 }
 
 @Composable
-private fun HealthNow(now: Condition) {
+private fun HealthNow(now: Condition, isUnrested: Boolean) {
     val color = when { now.health > 0.5f -> HealthGood; now.health > 0.25f -> HealthLow; else -> HealthBad }
     val wounds = if (now.wounds == 0) "" else ", ${woundsWords(now.wounds)}"
     Text(
         if (now.isOut) "${woundsWords(now.wounds)}. Out until they've been home." else "Health ${percentOf(now.health)}$wounds",
         style = MaterialTheme.typography.bodySmall, color = if (now.isOut) Danger else if (now.wounds > 0) Risky else Sage
     )
+    if (isUnrested) Text("Changing skills took their time at the fire, so they get no rest here.", style = MaterialTheme.typography.bodySmall, color = Risky)
     Bar(if (now.isOut) 0f else now.health, color, Modifier.fillMaxWidth().padding(vertical = 3.dp))
 }

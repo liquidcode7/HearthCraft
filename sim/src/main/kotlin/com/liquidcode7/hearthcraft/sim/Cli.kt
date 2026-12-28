@@ -2,7 +2,6 @@ package com.liquidcode7.hearthcraft.sim
 
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.engine.Comfort
-import com.liquidcode7.hearthcraft.engine.Stance
 
 // The only band the redesign keeps. Its fights can be typed without the band name.
 private const val HOME_BAND = "greycloaks"
@@ -11,7 +10,7 @@ private const val DEFAULT_GRID_FIGHTS = 200   // about 7 points either way, enou
 private const val DEFAULT_TOP = 15
 
 private val SETUP_OPTIONS = setOf(
-    "level", "food", "warmth", "relic", "add-in", "potency", "pipe", "stance", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "charge", "charge-at", "seconds", "fights", "seed"
+    "level", "food", "warmth", "relic", "add-in", "potency", "pipe", "skills", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "charge", "charge-at", "seconds", "fights", "seed"
 )
 private val GRID_OPTIONS = SETUP_OPTIONS - "food" + setOf("grade", "top")
 
@@ -33,8 +32,8 @@ val HELP = """
       --add-in keeper=dark_honey,captain=marrow_bone
                            What's in their meals from the spice shelf
       --potency 65         The potency draught's strength (the game has 45 and 65)
-      --stance warden=other,fighter=openings
-                           Who doesn't fight the usual way. Only the fighter has openings
+      --skills fighter=harder_hits+bleeding
+                           The skills they've chosen, whatever their level
       --pipe keeper=last_light,fighter=hope
                            What's in their pipes: ${Comfort.entries.joinToString { it.name.lowercase() }}
       --missing captain    Who stays home, separated by commas
@@ -127,7 +126,7 @@ fun readSetup(data: GameData, options: Options): FightSetup {
         addIns = options.list("add-in").associate(::readAddIn),
         potency = options.float("potency") ?: 0f,
         pipes = options.list("pipe").associate { readChoice(it, "Pipes look like keeper=last_light", Comfort.entries) },
-        stances = options.list("stance").associate { readChoice(it, "Stances look like warden=other", Stance.entries) },
+        skills = options.list("skills").associate(::readSkills),
         missing = missing,
         fighterBuild = options.text("fighter") ?: "ranged",
         changes = EnemyChanges(
@@ -146,11 +145,18 @@ fun readSetup(data: GameData, options: Options): FightSetup {
     )
 }
 
-/** "warden=other" */
+/** "keeper=last_light" */
 private fun <T : Enum<T>> readChoice(text: String, example: String, choices: List<T>): Pair<String, T> {
     val choice = choices.find { it.name.lowercase() == text.substringAfter("=", missingDelimiterValue = "") }
         ?: throw BadSetup("$example, not \"$text\". There's: ${choices.joinToString { it.name.lowercase() }}.")
     return text.substringBefore("=") to choice
+}
+
+/** "fighter=harder_hits+bleeding" */
+private fun readSkills(text: String): Pair<String, Set<String>> {
+    val chosen = text.substringAfter("=", missingDelimiterValue = "").split("+").filter { it.isNotEmpty() }.toSet()
+    if (chosen.isEmpty()) throw BadSetup("Skills look like fighter=harder_hits+bleeding, not \"$text\".")
+    return text.substringBefore("=") to chosen
 }
 
 private fun readMeal(text: String): Pair<String, Meal> {

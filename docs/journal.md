@@ -12,10 +12,33 @@
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays part 1 of `design/cooking-level-and-barrow-downs.md`, then part 2 is stances, which also retunes the Wolf-Master. The design of the Houses of Healing comes after (27 December). How the company prepares was settled on 28 December in `design/barrow-draughts.md`, for trying in Barrow-downs Test only. Don't start step 4 until they say it's fun.
-**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md`. The paragraph above describes main; Sessions 36 and 37 say what's different here. The database here is at version 49.
+**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 38 say what's different here. Stances are gone, and the Fighter has a skill tree for Wes to try. The database here is at version 49.
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 38 — 28 December 2026
+**The Fighter's skill tree, and real blows**
+
+**Asked for by Wes:** a page of small skill trees, one for each person in three colors, and "if we have to change the entire way that the enemy encounters work we can". Claude tested it in a throwaway copy and recommended starting with the Fighter. Wes said to build it in HearthCraft Full.
+
+**Built, on the branch `full-game` only.** The design and all the numbers are in `design/skill-trees.md`.
+- Everyone strikes real blows, the Fighter faster than the rest. Win rates are the same as before with no stances and no skills.
+- The Fighter has 15 skills, and a point at levels 2, 4, 6, 7 and 8. They're chosen under Skills, next to the meal. Tapping the end of a side fills the way to it.
+- Giving up a skill at a campfire means no rest at that fire. It can be taken back until they go on, and the screen says so.
+- The fight shows when the enemy is bleeding and who has an opening. The report says what each skill did.
+- Stances are gone from the game, the report and the simulator. The simulator takes `--skills`.
+- Hornblower's Best makes the first blow a lucky one, because it was about stances.
+
+**Measured.** Bleeding is best against the Wolves, getting up against the Wolf-Master, and the yellow skills in the barrow. Nothing is best everywhere. The barrow is harder for now: 24, 47 and 84% with Fine, Superb and Pristine, from 38, 79 and 95%. Changing meals at the campfires makes it 30, 69 and 95%. No enemy was changed.
+
+**Fixed after Wes found it:** Borin often couldn't be given an extra. Extras picked for someone with no meal, or who wasn't going, still counted as used. He's last in line, so his button disappeared. Now only extras that really go in a meal count, and when the others have the last one, the button stays and says so. Pipes and draughts do the same.
+
+**Changed in the tests:** the stance tests are gone with stances. The barrow's bar for Pristine went from 93% to 75%, until everyone has a tree. The Wolf-Master's gap to a lazy plan went from 15 to 13 points. The recorded fights were recorded again, because every blow is different.
+
+**Left out:** remembering the last skills used for each fight.
 
 ---
 

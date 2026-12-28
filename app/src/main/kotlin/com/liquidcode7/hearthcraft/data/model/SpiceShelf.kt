@@ -10,9 +10,9 @@ fun Household.addInsFor(fed: List<String>, all: List<AddIn>): Map<String, AddIn>
     return picked.groupBy { it.second }.flatMap { (addIn, eaters) -> eaters.take(addIns[addIn.id] ?: 0) }.toMap()
 }
 
-/** How many of [addInId] are left for [memberId], once the others have theirs. */
-fun Household.addInsLeftFor(memberId: String, addInId: String): Int =
-    (addIns[addInId] ?: 0) - packed.count { it.key != memberId && it.value == addInId }
+/** How many of [addInId] are left for [memberId]. [given] is what really goes in the meals, so a pick for someone who isn't eating doesn't count. */
+fun Household.addInsLeftFor(memberId: String, addInId: String, given: Map<String, AddIn>): Int =
+    (addIns[addInId] ?: 0) - given.count { it.key != memberId && it.value.id == addInId }
 
 /** They've eaten. What went in the meals is gone, and anyone who got their favorite has shown it. */
 fun Household.eaten(meals: Map<String, AddIn>): Household {

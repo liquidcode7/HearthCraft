@@ -10,7 +10,7 @@ import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.isOpen
 import com.liquidcode7.hearthcraft.data.model.plus
 import com.liquidcode7.hearthcraft.data.model.Shelf
-import com.liquidcode7.hearthcraft.engine.Stance
+import com.liquidcode7.hearthcraft.data.model.SkillTree
 import com.liquidcode7.hearthcraft.engine.Outcome
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -75,8 +75,9 @@ class HouseRepository @Inject constructor(
         player.changeHome { it.copy(packed = if (addInId == null) it.packed - memberId else it.packed + (memberId to addInId)) }
     }
 
-    suspend fun pickStance(memberId: String, stance: Stance) = transactions.run {
-        player.changeHome { it.copy(stances = it.stances + (memberId to stance)) }
+    /** Takes a skill or gives it up. [points] is how many they have to spend at their level. */
+    suspend fun tapSkill(memberId: String, tree: SkillTree, skillId: String, points: Int) = transactions.run {
+        player.changeHome { it.copy(skills = it.skills + (memberId to tree.tapped(skillId, it.skills[memberId].orEmpty(), points))) }
     }
 
     /** Null puts the pipe away. */

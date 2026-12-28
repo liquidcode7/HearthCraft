@@ -21,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.detail
-import com.liquidcode7.hearthcraft.data.model.StanceInfo
+import com.liquidcode7.hearthcraft.data.model.SkillTrees
 import com.liquidcode7.hearthcraft.data.model.FIND_SIZE
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.MemberStats
@@ -45,7 +45,8 @@ internal fun ReportView(
     type: FightType,
     story: String,              // what the fight itself says about how it ended, if it does
     lines: List<String>,        // the cold, and any Dark Hour
-    stances: List<StanceInfo>,
+    skills: SkillTrees,
+    isEnemyDead: Boolean,       // the walking kind, who don't bleed
     keeper: String,             // his first name
     isAtCampfire: Boolean,      // between two fights, so nobody rests yet
     fateDamage: Map<String, FateShare>,
@@ -89,7 +90,7 @@ internal fun ReportView(
             lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Risky) }
 
             Rewards(report, ingredientName, grimoireName, relic, members)
-            if (report.xpGranted > 0) XpGained(report.createdAtMs, report.xpGranted, members.filter { it.isAlive }, statsGained)
+            if (report.xpGranted > 0) XpGained(report.createdAtMs, report.xpGranted, members.filter { it.isAlive }, statsGained, skills)
             Round(report, aleRounds, roundXp, onShareRound)
             table?.let { SitDown(report, it) }
 
@@ -98,7 +99,7 @@ internal fun ReportView(
             Meter("Damage", meterLines(damage) { damage.getValue(it) / seconds }, nameOf, colorOf, fate = fateDamage)
             fateLine(report.fateHits, report.fateBestRun)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
             Meter("Healing", meterLines(healing) { healing.getValue(it) / seconds }, nameOf, colorOf, fate = fateHealing)
-            StanceReport(report.detail, members, stances)
+            SkillReport(report.detail, members, skills, isEnemyDead)
             manaLine(report.detail, keeper)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
             presenceLine(report)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
 
