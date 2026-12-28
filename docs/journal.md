@@ -12,10 +12,25 @@
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays part 1 of `design/cooking-level-and-barrow-downs.md`, then part 2 is stances, which also retunes the Wolf-Master. The design of the Houses of Healing comes after (27 December). How the company prepares was settled on 28 December in `design/barrow-draughts.md`, for trying in Barrow-downs Test only. Don't start step 4 until they say it's fun.
-**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 38 say what's different here. Stances are gone, and the Fighter has a skill tree for Wes to try. The database here is at version 49.
+**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 38 say what's different here. Stances are gone, and all four have a skill tree. The database here is at version 49.
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 39 — 28 December 2026
+**A page for each person, everyone's skill tree, and less lag**
+
+**Asked for by Wes:** trees for the other three, a page of its own for each person because provisioning was too busy, a better-looking skill tree, and a fix for laggy menus and tabs.
+
+**Built, on the branch `full-game` only.**
+- Provisioning shows one card for each person. Tapping it opens their page, with tabs for the meal, skills, extra, pipe and draught. The faces along the top turn to someone else.
+- The skill tree is drawn as a tree, all on one screen. Tapping a skill says what it does, and a button learns it, swaps to it or gives it up.
+- Borin, Cael and Aldric have 15 skills each. They're in `design/skill-trees.md`, with what each side is worth. With no skills chosen, every recorded fight plays out exactly as before.
+- HearthCraft Full was built as a debuggable app, and Android runs those without its usual speed-ups. It isn't any more. On the emulator the slowest 1 in 100 frames went from 81 to 34 thousandths of a second.
+
+**Decided:** nothing yet about the Wolf-Master. Wes said his charge either ends the fight at once or is all that matters. The simulator agrees: with Fine food it knocks down two or three of the four in 9 fights out of 10. The fix is waiting for Wes's OK, because it changes his numbers.
 
 ---
 

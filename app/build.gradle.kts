@@ -59,6 +59,7 @@ android {
         create("full") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".full"
+            isDebuggable = false        // Android runs a debuggable app without its usual speed-ups, and the menus lag
             versionNameSuffix = "-full"
             matchingFallbacks += "debug"
         }

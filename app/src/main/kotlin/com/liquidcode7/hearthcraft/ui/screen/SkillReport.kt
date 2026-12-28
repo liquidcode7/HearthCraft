@@ -41,13 +41,25 @@ internal fun SkillReport(detail: FightDetail, members: List<BandMemberWithState>
 /** What a skill did in a fight. */
 internal fun skillWords(effect: SkillEffect, amount: Float, isEnemyDead: Boolean): String = when (effect) {
     SkillEffect.BLEEDING, SkillEffect.BLEEDING_GROWS -> if (isEnemyDead) "the dead don't bleed" else "+${readable(amount)} damage"
-    SkillEffect.HITS_HARDER, SkillEffect.LUCK_FOLLOWS, SkillEffect.ANSWERS_DODGE, SkillEffect.OPENING, SkillEffect.ENEMY_TAKES_MORE -> "+${readable(amount)} damage"
-    SkillEffect.TAKES_LESS, SkillEffect.GROWS_SLOWER -> "${readable(amount)} damage kept off"
+    SkillEffect.HITS_HARDER, SkillEffect.LUCK_FOLLOWS, SkillEffect.ANSWERS_DODGE, SkillEffect.OPENING, SkillEffect.ENEMY_TAKES_MORE,
+    SkillEffect.HARDER_WHILE_WELL, SkillEffect.ANSWERS_HIT, SkillEffect.HARDER_WITH_MANA, SkillEffect.HEALS_AND_FIGHTS,
+    SkillEffect.HARDER_ONCE_FALLEN, SkillEffect.HARDER_AFTER_HEAL, SkillEffect.RALLIES, SkillEffect.HEALED_HIT_HARDER,
+    SkillEffect.HEALING_WEAKENS, SkillEffect.LIFTS, SkillEffect.FALL_RALLIES -> "+${readable(amount)} damage"
+    SkillEffect.GUARDING_HEALS, SkillEffect.HEALS_STRONGER, SkillEffect.HEALS_THE_WORST, SkillEffect.HEALS_WITHOUT_MANA, SkillEffect.HEALS_TWO -> "+${readable(amount)} healing"
+    SkillEffect.TAKES_LESS, SkillEffect.GROWS_SLOWER, SkillEffect.BLOWS_HURT_LESS, SkillEffect.HEALED_ARE_SHIELDED, SkillEffect.WEARS_LESS,
+    SkillEffect.SHELTERS, SkillEffect.ENEMY_HITS_SOFTER, SkillEffect.BLUNTS, SkillEffect.HEALING_DAZZLES -> "${readable(amount)} damage kept off"
     SkillEffect.LUCKIER -> counted(amount, "lucky blow")
     SkillEffect.DODGES -> counted(amount, "dodge")
+    SkillEffect.GUARDS_ANYONE -> counted(amount, "friend") + " saved"
+    SkillEffect.MORE_GUARDS -> counted(amount, "more time")
+    SkillEffect.RISEN_ARE_SAFE -> counted(amount, "blow") + " stopped"
+    SkillEffect.STRIKES_LESS -> counted(amount, "blow") + " fewer"
     SkillEffect.GETS_UP -> if (amount > 0f) "got up" else "not needed"
-    SkillEffect.INSPIRED -> if (amount > 0f) "it came" else "it didn't come"
+    SkillEffect.INSPIRED, SkillEffect.INSPIRES_ALL -> if (amount > 0f) "it came" else "it didn't come"
     SkillEffect.OPENING_FOR_ALL -> "counted in the opening"
+    SkillEffect.HEALED_FOR_LONGER -> "counted in the skill before it"
+    SkillEffect.MORE_HEALTH -> "all fight long"
+    SkillEffect.MORE_MANA -> "from the start"
 }
 
 /** "3 dodges" */

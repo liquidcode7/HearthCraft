@@ -1,6 +1,38 @@
 {
   "pointLevels": [2, 4, 6, 7, 8],
   "trees": [
+    { "role": "warden", "colors": [
+      { "color": "RED", "name": "Damage",
+        "first": { "id": "harder_hits", "name": "Harder hits", "effect": "HITS_HARDER", "amount": 0.15, "text": "Hits {} harder." },
+        "left": [
+          { "id": "lucky", "name": "Lucky", "effect": "LUCKIER", "amount": 0.6, "text": "Lucky blows come {} more often." },
+          { "id": "lucky_twice", "name": "Twice lucky", "effect": "LUCK_FOLLOWS", "amount": 1, "text": "A lucky blow is always followed by another." }
+        ],
+        "right": [
+          { "id": "fresh", "name": "Fresh", "effect": "HARDER_WHILE_WELL", "amount": 0.25, "text": "Hits {} harder while he's above half his health." },
+          { "id": "payback", "name": "Payback", "effect": "ANSWERS_HIT", "amount": 1, "text": "After a blow lands on him, his next one is twice as hard." }
+        ] },
+      { "color": "GREEN", "name": "Staying alive",
+        "first": { "id": "hardy", "name": "Hardy", "effect": "MORE_HEALTH", "amount": 0.06, "text": "Has {} more health." },
+        "left": [
+          { "id": "guard_all", "name": "Guards all", "effect": "GUARDS_ANYONE", "amount": 1, "text": "Twice a fight, he takes a blow for a friend who'd fall, if he can stand it. Cael still has his own shields." },
+          { "id": "more_guards", "name": "Tireless", "effect": "MORE_GUARDS", "amount": 2, "text": "He can do that two more times, and has two more shields for Cael." }
+        ],
+        "right": [
+          { "id": "braced", "name": "Braced", "effect": "BLOWS_HURT_LESS", "amount": 0.12, "text": "Blows hurt him {} less." },
+          { "id": "unmoved", "name": "Unmoved", "effect": "GUARDING_HEALS", "amount": 0.3, "text": "Gets back {} of his health each time he takes a blow for someone." }
+        ] },
+      { "color": "YELLOW", "name": "Helping the others",
+        "first": { "id": "rally", "name": "Rally", "effect": "RALLIES", "amount": 0.05, "text": "When a blow lands on him, everyone hits {} harder for four seconds." },
+        "left": [
+          { "id": "shelter", "name": "Shelter", "effect": "SHELTERS", "amount": 0.05, "text": "While he stands, the others take {} less damage." },
+          { "id": "inspired", "name": "Inspired", "effect": "INSPIRED", "amount": 1, "text": "Their inspiration is twice as likely to come." }
+        ],
+        "right": [
+          { "id": "wary", "name": "Wary enemy", "effect": "ENEMY_HITS_SOFTER", "amount": 0.05, "text": "While he stands, the enemy's blows land {} softer." },
+          { "id": "blunted", "name": "Blunted", "effect": "BLUNTS", "amount": 0.18, "text": "After a blow lands on him, the enemy's next one lands {} softer." }
+        ] }
+    ] },
     { "role": "fighter", "colors": [
       { "color": "RED", "name": "Damage",
         "first": { "id": "harder_hits", "name": "Harder hits", "effect": "HITS_HARDER", "amount": 0.05, "text": "Hits {} harder." },
@@ -31,6 +63,70 @@
         "right": [
           { "id": "slowed", "name": "Slowed", "effect": "GROWS_SLOWER", "amount": 0.12, "text": "While they stand, the enemy's blows grow {} more slowly." },
           { "id": "worn_down", "name": "Worn down", "effect": "ENEMY_TAKES_MORE", "amount": 0.04, "text": "While they stand, the enemy takes {} more damage from everyone." }
+        ] }
+    ] },
+    { "role": "keeper", "colors": [
+      { "color": "RED", "name": "Damage",
+        "first": { "id": "harder_hits", "name": "Harder hits", "effect": "HITS_HARDER", "amount": 0.05, "text": "Hits {} harder." },
+        "left": [
+          { "id": "lucky", "name": "Lucky", "effect": "LUCKIER", "amount": 0.6, "text": "Lucky blows come {} more often." },
+          { "id": "lucky_twice", "name": "Twice lucky", "effect": "LUCK_FOLLOWS", "amount": 1, "text": "A lucky blow is always followed by another." }
+        ],
+        "right": [
+          { "id": "bright", "name": "Bright", "effect": "HARDER_WITH_MANA", "amount": 0.12, "text": "Hits {} harder while more than half his mana is left." },
+          { "id": "both_hands", "name": "Both hands", "effect": "HEALS_AND_FIGHTS", "amount": 1, "text": "Healing never costs him a blow." }
+        ] },
+      { "color": "GREEN", "name": "Staying alive",
+        "first": { "id": "better_heals", "name": "Better heals", "effect": "HEALS_STRONGER", "amount": 0.05, "text": "His heals are {} stronger, for the same mana." },
+        "left": [
+          { "id": "deep_well", "name": "Deep well", "effect": "MORE_MANA", "amount": 0.07, "text": "Has {} more mana." },
+          { "id": "just_in_time", "name": "Just in time", "effect": "HEALS_THE_WORST", "amount": 1, "text": "His heals are twice as strong on anyone nearly down." }
+        ],
+        "right": [
+          { "id": "shielded", "name": "Shielded", "effect": "HEALED_ARE_SHIELDED", "amount": 0.1, "text": "Whoever he heals takes {} less from the next blow." },
+          { "id": "safe", "name": "Safe", "effect": "RISEN_ARE_SAFE", "amount": 1, "text": "Nothing can hurt whoever he gets up, for ten seconds." }
+        ] },
+      { "color": "YELLOW", "name": "Helping the others",
+        "first": { "id": "heartened", "name": "Heartened", "effect": "HEALED_HIT_HARDER", "amount": 0.1, "text": "Whoever he heals hits {} harder for four seconds." },
+        "left": [
+          { "id": "lasting", "name": "Lasting", "effect": "HEALED_FOR_LONGER", "amount": 2, "text": "That lasts three times as long." },
+          { "id": "inspired", "name": "Inspired", "effect": "INSPIRED", "amount": 1, "text": "Their inspiration is twice as likely to come." }
+        ],
+        "right": [
+          { "id": "dazzled", "name": "Dazzled", "effect": "HEALING_DAZZLES", "amount": 0.12, "text": "When he heals, the enemy's blows land {} softer for four seconds." },
+          { "id": "laid_bare", "name": "Laid bare", "effect": "HEALING_WEAKENS", "amount": 0.08, "text": "When he heals, the enemy takes {} more damage for four seconds." }
+        ] }
+    ] },
+    { "role": "captain", "colors": [
+      { "color": "RED", "name": "Damage",
+        "first": { "id": "harder_hits", "name": "Harder hits", "effect": "HITS_HARDER", "amount": 0.05, "text": "Hits {} harder." },
+        "left": [
+          { "id": "lucky", "name": "Lucky", "effect": "LUCKIER", "amount": 0.6, "text": "Lucky blows come {} more often." },
+          { "id": "lucky_twice", "name": "Twice lucky", "effect": "LUCK_FOLLOWS", "amount": 1, "text": "A lucky blow is always followed by another." }
+        ],
+        "right": [
+          { "id": "grim", "name": "Grim", "effect": "HARDER_ONCE_FALLEN", "amount": 0.12, "text": "Hits {} harder once anyone has fallen." },
+          { "id": "in_step", "name": "In step", "effect": "HARDER_AFTER_HEAL", "amount": 0.3, "text": "His next blow after a heal is {} harder." }
+        ] },
+      { "color": "GREEN", "name": "Staying alive",
+        "first": { "id": "better_heals", "name": "Better heals", "effect": "HEALS_STRONGER", "amount": 0.1, "text": "His heals are {} stronger." },
+        "left": [
+          { "id": "steps_up", "name": "Steps up", "effect": "HEALS_WITHOUT_MANA", "amount": 0.25, "text": "His heals are {} stronger once Cael is out of mana." },
+          { "id": "two_at_once", "name": "Two at once", "effect": "HEALS_TWO", "amount": 0.12, "text": "He heals a second person too, {} as much." }
+        ],
+        "right": [
+          { "id": "shielded", "name": "Shielded", "effect": "HEALED_ARE_SHIELDED", "amount": 0.1, "text": "Whoever he heals takes {} less from the next blow." },
+          { "id": "steady", "name": "Steady", "effect": "WEARS_LESS", "amount": 0.06, "text": "While he stands, everyone takes {} less of the damage that wears them down." }
+        ] },
+      { "color": "YELLOW", "name": "Helping the others",
+        "first": { "id": "lifted", "name": "Lifted", "effect": "LIFTS", "amount": 0.02, "text": "While he stands, the others hit {} harder." },
+        "left": [
+          { "id": "avenged", "name": "Avenged", "effect": "FALL_RALLIES", "amount": 0.12, "text": "When someone falls, the rest hit {} harder for ten seconds." },
+          { "id": "inspiring", "name": "Inspiring", "effect": "INSPIRES_ALL", "amount": 0.5, "text": "While he stands, everyone's inspiration is {} likelier to come." }
+        ],
+        "right": [
+          { "id": "hesitant", "name": "Hesitant", "effect": "STRIKES_LESS", "amount": 0.04, "text": "While he stands, the enemy waits {} longer between blows." },
+          { "id": "cowed", "name": "Cowed", "effect": "ENEMY_HITS_SOFTER", "amount": 0.06, "text": "While he stands, the enemy's blows land {} softer." }
         ] }
     ] }
   ]

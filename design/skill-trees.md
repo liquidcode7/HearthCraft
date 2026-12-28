@@ -1,6 +1,6 @@
 # HearthCraft: small skill trees
 
-28 December 2026. **Being tried in HearthCraft Full only** (branch `full-game`). Only the Fighter has a tree so far. Wes plays that before the other three are made.
+28 December 2026. **Being tried in HearthCraft Full only** (branch `full-game`). All four have a tree now. Wes liked the Fighter's and asked for the rest.
 
 **[Wes]** is Wes's idea or decision. **[Rec]** is Claude's. Every number is **[Rec]**, from the simulator. The numbers live in `skills.json`.
 
@@ -39,6 +39,56 @@
 - It works even if everyone else is down, so the fight isn't lost until they fall again.
 - Two of these aren't what Wes's page said. "The enemy strikes less often" was the best skill in every fight, so dodging now sets up a blow. "Lucky hits land harder" is now a second lucky blow, because it's easier to see.
 - The names are Claude's, for Wes to change.
+
+## Borin
+
+| | First | Left | Right |
+|---|---|---|---|
+| **Red** | **Harder hits.** Hits 15% harder. | 1. **Lucky.** Lucky blows come 60% more often. 2. **Twice lucky.** A lucky blow is always followed by another. | 1. **Fresh.** Hits 25% harder while he's above half his health. 2. **Payback.** After a blow lands on him, his next one is twice as hard. |
+| **Green** | **Hardy.** Has 6% more health. | 1. **Guards all.** Twice a fight, he takes a blow for a friend who'd fall, if he can stand it. Cael still has his own shields. 2. **Tireless.** He can do that two more times, and has two more shields for Cael. | 1. **Braced.** Blows hurt him 12% less. 2. **Unmoved.** Gets back 30% of his health each time he takes a blow for someone. |
+| **Yellow** | **Rally.** When a blow lands on him, everyone hits 5% harder for four seconds. | 1. **Shelter.** While he stands, the others take 5% less damage. 2. **Inspired.** Their inspiration is twice as likely to come. | 1. **Wary enemy.** While he stands, the enemy's blows land 5% softer. 2. **Blunted.** After a blow lands on him, the enemy's next one lands 18% softer. |
+
+## Cael
+
+| | First | Left | Right |
+|---|---|---|---|
+| **Red** | **Harder hits.** Hits 5% harder. | 1. **Lucky.** Lucky blows come 60% more often. 2. **Twice lucky.** A lucky blow is always followed by another. | 1. **Bright.** Hits 12% harder while more than half his mana is left. 2. **Both hands.** Healing never costs him a blow. |
+| **Green** | **Better heals.** His heals are 5% stronger, for the same mana. | 1. **Deep well.** Has 7% more mana. 2. **Just in time.** His heals are twice as strong on anyone nearly down. | 1. **Shielded.** Whoever he heals takes 10% less from the next blow. 2. **Safe.** Nothing can hurt whoever he gets up, for ten seconds. |
+| **Yellow** | **Heartened.** Whoever he heals hits 10% harder for four seconds. | 1. **Lasting.** That lasts three times as long. 2. **Inspired.** Their inspiration is twice as likely to come. | 1. **Dazzled.** When he heals, the enemy's blows land 12% softer for four seconds. 2. **Laid bare.** When he heals, the enemy takes 8% more damage for four seconds. |
+
+## Aldric
+
+| | First | Left | Right |
+|---|---|---|---|
+| **Red** | **Harder hits.** Hits 5% harder. | 1. **Lucky.** Lucky blows come 60% more often. 2. **Twice lucky.** A lucky blow is always followed by another. | 1. **Grim.** Hits 12% harder once anyone has fallen. 2. **In step.** His next blow after a heal is 30% harder. |
+| **Green** | **Better heals.** His heals are 10% stronger. | 1. **Steps up.** His heals are 25% stronger once Cael is out of mana. 2. **Two at once.** He heals a second person too, 12% as much. | 1. **Shielded.** Whoever he heals takes 10% less from the next blow. 2. **Steady.** While he stands, everyone takes 6% less of the damage that wears them down. |
+| **Yellow** | **Lifted.** While he stands, the others hit 2% harder. | 1. **Avenged.** When someone falls, the rest hit 12% harder for ten seconds. 2. **Inspiring.** While he stands, everyone's inspiration is 50% likelier to come. | 1. **Hesitant.** While he stands, the enemy waits 4% longer between blows. 2. **Cowed.** While he stands, the enemy's blows land 6% softer. |
+
+Where these differ from Wes's page **[Rec]**:
+
+- Borin's yellow starts when a blow lands on him, not when he steps in front of one. He steps in three times a fight at most, so it would hardly ever have happened.
+- Guarding the others has its own two blocks and never uses up Cael's shields. Borin won't do it if it would bring him down. The first version did both, and lost far more fights than having no skill at all.
+- Aldric's second heal is 12% as strong as the first. At full strength it took the barrow from 32% to 100%.
+
+What three points in one side add, for one person, with the others at none. Without skills the wins are 72, 70, 69 and 32%. 800 fights or 400 trips each, so a few points either way is luck.
+
+| | Neekerbreekers | Wolves | Wolf-Master | Barrow, Superb |
+|---|---|---|---|---|
+| Borin, red | 0 / 0 | +8 / +20 | +3 / +6 | 0 / 0 |
+| Borin, green | +8 / +23 | +9 / +20 | +16 / +10 | 0 / +4 |
+| Borin, yellow | +18 / +23 | +20 / +27 | +9 / +19 | +5 / +12 |
+| Cael, red | +3 / 0 | +10 / +9 | +5 / +5 | +2 / +2 |
+| Cael, green | +18 / +20 | +17 / +25 | +11 / +11 | +3 / +2 |
+| Cael, yellow | +1 / +11 | +15 / +24 | +8 / +5 | +7 / 0 |
+| Aldric, red | +2 / 0 | +11 / +18 | +6 / +13 | +4 / +5 |
+| Aldric, green | +23 / +23 | +22 / +23 | +12 / +17 | +21 / +17 |
+| Aldric, yellow | +5 / +24 | +15 / +28 | +8 / +17 | +18 / +14 |
+
+Each pair is left, then right.
+
+## One color or several
+
+A color only holds three points, so nobody can put all five in one. Random companies did about as well with 3 and 2 as with 3, 1 and 1 or 2, 2 and 1: 88, 83 and 90% in the barrow with Fine food. So both are fair choices, and the rule stays as it is **[Rec]**.
 
 ## Real blows
 
@@ -79,6 +129,5 @@ The whole barrow at level 8, best skills found, with Fine, Superb and Pristine f
 
 ## Not settled
 
-- The trees for Borin, Cael and Aldric.
-- Whether the barrow and the Wolf-Master need new numbers once all four have one. Four trees will make everything easier.
-- Remembering the last skills used for each fight. It was an idea on Wes's page, and it's left out until all four have trees.
+- **The fights are too easy now that all four have skills.** With random skills and Fine food, the Wolf-Master is won 98% of the time and the barrow 88%. Both need new numbers.
+- Remembering the last skills used for each fight. It was an idea on Wes's page, and it isn't built.

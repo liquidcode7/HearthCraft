@@ -186,5 +186,5 @@ private fun RelicEntry(relic: Relic, members: List<BandMemberWithState>, onGive:
     }
 }
 
-private fun roleAndLevel(member: BandMemberWithState): String =
+internal fun roleAndLevel(member: BandMemberWithState): String =
     "${member.role.replaceFirstChar { it.titlecase() }}, level ${member.level}"

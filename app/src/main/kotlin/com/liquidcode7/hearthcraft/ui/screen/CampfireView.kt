@@ -48,11 +48,10 @@ internal fun CampfireView(trip: Trip, next: EncounterDetail, members: List<BandM
         dismissButton = { TextButton(onClick = { isLeaving = false }) { Text("Stay") } }
     )
 
-    val scroll = rememberScrollState()
     Surroundings(next.picture, hasFire = true) {
         Column {
             Column(
-                modifier = Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = SCREEN_EDGE, vertical = 12.dp),
+                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = SCREEN_EDGE, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -61,7 +60,7 @@ internal fun CampfireView(trip: Trip, next: EncounterDetail, members: List<BandM
                 }
                 NextFight(next, bandViewModel.readAgain(next))
                 Text("The fire gave back half the health they'd lost, and all of the Keeper's mana. They keep the meal they've had until they eat another.", style = MaterialTheme.typography.bodySmall, color = Sage)
-                Provisions(members.filter { it.memberId in trip.conditions }, bandViewModel, scroll) { member ->
+                Provisions(members.filter { it.memberId in trip.conditions }, bandViewModel) { member ->
                     val id = member.memberId
                     (prepared.conditions[id] ?: trip.conditions[id])?.let { HealthNow(it, isUnrested = id in prepared.unrested) }
                 }

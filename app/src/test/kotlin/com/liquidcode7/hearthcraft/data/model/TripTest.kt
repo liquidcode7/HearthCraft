@@ -123,13 +123,16 @@ class TripTest {
     }
 
     @Test
-    fun `the Fighter has five skills in each color, two to a side, and no two share an id`() {
-        val fighter = trees.of("Fighter")!!
-        assertEquals(SkillHue.entries, fighter.colors.map { it.color })
-        assertTrue(fighter.colors.all { it.left.size == 2 && it.right.size == 2 })
-        assertEquals(15, fighter.skills.map { it.id }.toSet().size)
-        assertEquals("everything a skill can do has a skill", SkillEffect.entries.toSet(), fighter.skills.map { it.effect }.toSet())
-        assertTrue("the words match the number", fighter.skills.filter { "twice as" in it.text }.all { it.amount == 1f })
+    fun `everyone has five skills in each color, two to a side, and no two of theirs share an id`() {
+        assertEquals(listOf("warden", "fighter", "keeper", "captain"), trees.trees.map { it.role })
+        for (tree in trees.trees) {
+            assertEquals(SkillHue.entries, tree.colors.map { it.color })
+            assertTrue(tree.role, tree.colors.all { it.left.size == 2 && it.right.size == 2 })
+            assertEquals(tree.role, 15, tree.skills.map { it.id }.toSet().size)
+        }
+        val all = trees.trees.flatMap { it.skills }
+        assertEquals("everything a skill can do has a skill", SkillEffect.entries.toSet(), all.map { it.effect }.toSet())
+        assertTrue("the words match the number", all.filter { "twice as" in it.text }.all { it.amount == 1f })
         assertEquals("a point at 2, 4, 6, 7 and 8", listOf(0, 1, 1, 2, 2, 3, 4, 5, 5, 5), (1..10).map(trees::pointsAt))
     }
 
