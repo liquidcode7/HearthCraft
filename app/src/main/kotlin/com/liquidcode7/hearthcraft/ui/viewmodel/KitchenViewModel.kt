@@ -3,7 +3,6 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 import com.liquidcode7.hearthcraft.data.model.hasKitchenAt
 import com.liquidcode7.hearthcraft.data.model.cookingPlacesAt
 import com.liquidcode7.hearthcraft.data.model.Household
-import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.servingsFrom
@@ -95,9 +94,10 @@ class KitchenViewModel @Inject constructor(
     val book: StateFlow<List<BookEntry>> = combine(
         inventory.observeIngredients(), player.observeDiscoveredIds(), player.observe(), inventory.observePreparedFood()
     ) { pantry, known, state, cooked ->
-        val here = state?.home?.landId ?: BREE_LAND
-        kitchenBook(gameData.recipes.sortedByDescending { it.landId == here }, known, pantry, state?.cookingXp ?: 0, rules, cooked)
+        kitchenBook(gameData.recipes, known, pantry, state?.cookingXp ?: 0, rules, cooked)
     }.keep(emptyList())
+
+    val pages: StateFlow<List<LandPage>> = book.map { pagesOf(it, gameData.lands) }.keep(emptyList())
 
     val level: StateFlow<LevelProgress> = player.observe().map { cookingLevel(rules, it?.cookingXp ?: 0) }.keep(cookingLevel(rules, xp = 0))
 

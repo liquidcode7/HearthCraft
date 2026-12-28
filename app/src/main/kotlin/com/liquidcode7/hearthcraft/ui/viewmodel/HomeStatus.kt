@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.HomeBuild
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.Inn
 import com.liquidcode7.hearthcraft.data.model.isOpen
@@ -134,21 +135,23 @@ fun innNotice(guest: Notice, state: PlayerState, inn: Inn, land: Land, now: Long
 /** Something ready to bring in is worth a dot, and so is having the gold for the house itself. */
 fun houseNotice(home: Household, house: House, gold: Int, now: Long): Notice {
     if (OLD_HOUSE !in home.built) return Notice("Standing empty", needsYou = gold >= house.builds.first { it.id == OLD_HOUSE }.price)
-    val ready = house.builds.filter { build -> home.readyAt[build.id]?.let { it <= now } == true }
+    val ready = house.builds.filterNot { it.isStill }.filter { build -> home.readyAt[build.id]?.let { it <= now } == true }
     if (ready.isNotEmpty()) return Notice("${ready.first().name}: ready", needsYou = true)
     return Notice("${home.built.size} of ${house.builds.size} built")
 }
 
-fun campNotice(home: Household, land: Land, now: Long): Notice {
-    if (home.isOnTheRoad(now)) return Notice("On the Road")
-    val still = land.still?.takeIf { build -> home.readyAt[build.id]?.let { it <= now } == true } ?: return Notice("Two fires")
-    return Notice("${still.name}: ready", needsYou = true)
-}
+fun campNotice(home: Household, now: Long): Notice = Notice(if (home.isOnTheRoad(now)) "On the Road" else "Two fires")
 
 fun pantryNotice(plates: List<PreparedFoodDetail>): Notice = when (val meals = plates.sumOf { it.quantity }) {
     0    -> Notice("No meals")
     1    -> Notice("1 meal")
     else -> Notice("$meals meals")
+}
+
+/** The Houses of Healing are where draughts are brewed too. Someone who can be treated comes first. */
+fun withDraughts(healing: Notice, still: HomeBuild?, home: Household, now: Long): Notice {
+    val isReady = still != null && !home.isOnTheRoad(now) && home.readyAt[still.id]?.let { it <= now } == true
+    return if (isReady && !healing.needsYou) Notice("Draughts ready", needsYou = true) else healing
 }
 
 /**

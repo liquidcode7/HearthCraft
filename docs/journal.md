@@ -30,6 +30,8 @@
 - Tapping someone on the Company page has a Skills tab, with their whole tree, what they've learned in words, and a "?" that explains how it works. The list of people says who has points to spend.
 - Beautiful places are 3% a stop, down from 5% (Wes).
 - In the Lone-lands, the Pony's tab and Home button become the Forsaken Inn, with its own guests, news, supper and meal sales. It's on the Map tab as well as Missions now. Full-12 only had it as a pin on the Missions map.
+- Draughts are brewed in the Houses of Healing now, not on the house or camp page, and that tab has its full name back (Wes). A finished batch puts the dot there.
+- The Kitchen has a tab of recipes for each land, once they know food from more than one. It opens on the land they're in (Wes).
 - A fourth start: in the Lone-lands, with the goblins beaten.
 - The simulator takes `--luck 7` for one playthrough's rolls.
 

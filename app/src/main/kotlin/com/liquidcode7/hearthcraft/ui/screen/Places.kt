@@ -26,7 +26,7 @@ enum class Place(val section: Section, val label: String) {
     PANTRY(Section.KITCHEN, "Pantry"),
     PONY(Section.KITCHEN, "The Pony"),
     PEOPLE(Section.COMPANY, "People"),
-    HEALING(Section.COMPANY, "Healing"),
+    HEALING(Section.COMPANY, "Houses of Healing"),
     MISSIONS(Section.MISSIONS, "Missions");
 
     /** Which tab this is, counting from 0. */

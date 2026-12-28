@@ -63,7 +63,7 @@ fun HouseScreen(onBack: () -> Unit, viewModel: HouseViewModel = hiltViewModel(),
         }
         val house = detail ?: return
         if (!stay.isInBree) {
-            Camp(stay, travel, house.still, onStart = viewModel::start, onCollect = viewModel::collect)
+            Camp(stay, travel)
             return
         }
         ScrollingColumn {
@@ -80,14 +80,11 @@ fun HouseScreen(onBack: () -> Unit, viewModel: HouseViewModel = hiltViewModel(),
     }
 }
 
-/** What came along, what they brew with, and the way back. */
+/** What came along, and the way back. */
 @Composable
-private fun Camp(stay: Stay, travel: TravelViewModel, still: WorkingBuild?, onStart: (HomeBuild) -> Unit, onCollect: (HomeBuild) -> Unit) = ScrollingColumn {
+private fun Camp(stay: Stay, travel: TravelViewModel) = ScrollingColumn {
     val journey = stay.journey
-    if (journey != null) OnTheWay(stay.land, journey) else {
-        RoadTile(travel)
-        still?.let { Working(it, onStart = { onStart(it.build) }, onCollect = { onCollect(it.build) }) }
-    }
+    if (journey != null) OnTheWay(stay.land, journey) else RoadTile(travel)
     Tile {
         Text("What came along", style = MaterialTheme.typography.titleSmall)
         Text("Two good pots, your food, your spices, your draughts and your pipe-weed. If you have a stable, the pony came too.", style = MaterialTheme.typography.bodyMedium)
@@ -114,9 +111,9 @@ private fun Builds(house: HouseDetail, onBuild: (HomeBuild) -> Unit) {
 @Composable
 private fun Heading(text: String) = Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 10.dp))
 
-/** The smokehouse, the orchard or the cellar, and what it's doing. */
+/** The smokehouse, the orchard, the cellar or a still, and what it's doing. */
 @Composable
-private fun Working(work: WorkingBuild, onStart: () -> Unit, onCollect: () -> Unit) {
+internal fun Working(work: WorkingBuild, onStart: () -> Unit, onCollect: () -> Unit) {
     val now = rememberNow()
     val makes = work.build.makes ?: return
     val isReady = work.readyAt != null && work.readyAt <= now

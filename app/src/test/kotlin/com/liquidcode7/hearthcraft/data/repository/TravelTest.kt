@@ -1,5 +1,11 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.ui.viewmodel.houseNotice
+import com.liquidcode7.hearthcraft.ui.viewmodel.withDraughts
+import com.liquidcode7.hearthcraft.ui.viewmodel.Notice
+import com.liquidcode7.hearthcraft.data.model.stillAt
+import com.liquidcode7.hearthcraft.data.model.OLD_HOUSE
+import com.liquidcode7.hearthcraft.data.model.House
 import com.liquidcode7.hearthcraft.FakePlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.EncounterSession
 import com.liquidcode7.hearthcraft.data.db.GatheringSession
@@ -99,6 +105,25 @@ class TravelTest {
         assertFalse(work.collect(still, WAIT, now = WAIT))
         assertEquals(mapOf(makes.id to makes.quantity), home.brewed)
         assertEquals(makes.takesQuantity, store.inventory.ingredientQty(makes.takes))
+    }
+
+    @Test
+    fun `draughts are brewed in the Houses of Healing, with whatever still is where they are`() {
+        val house = json.decodeFromString<House>(read("house"))
+        val stillRoom = house.builds.single { it.isStill }
+        val lent = loneLands.still!!
+        val gift = lent.needs.single()
+        assertEquals(null, stillAt(bree, house, Household()))
+        assertEquals(stillRoom, stillAt(bree, house, Household(built = setOf(OLD_HOUSE, stillRoom.id), learned = setOf(gift))))
+        assertEquals("the still-room is back in Bree", null, stillAt(loneLands, house, Household(built = setOf(OLD_HOUSE, stillRoom.id))))
+        assertEquals(lent, stillAt(loneLands, house, Household(learned = setOf(gift))))
+
+        val done = Household(built = setOf(OLD_HOUSE, stillRoom.id), readyAt = mapOf(stillRoom.id to WAIT))
+        val well = Notice("All well")
+        assertEquals(well, withDraughts(well, stillRoom, done, now = WAIT - 1))
+        assertEquals(Notice("Draughts ready", needsYou = true), withDraughts(well, stillRoom, done, now = WAIT))
+        assertEquals("someone hurt comes first", Notice("1 recovering", true), withDraughts(Notice("1 recovering", true), stillRoom, done, now = WAIT))
+        assertFalse("not the house's business", houseNotice(done, house, gold = 0, now = WAIT).needsYou)
     }
 
     @Test

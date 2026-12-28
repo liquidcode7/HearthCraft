@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.stillAt
 import com.liquidcode7.hearthcraft.data.model.Inn
 import com.liquidcode7.hearthcraft.data.model.at
 import com.liquidcode7.hearthcraft.data.model.stopsOf
@@ -164,12 +165,18 @@ class HomeViewModel @Inject constructor(
     private val household: Flow<Pair<Notice, (Notice) -> Notice>> = combine(player.observe(), ticking(1000)) { state, now ->
         val home = state?.home ?: Household()
         if (home.isAt(BREE_LAND, now)) houseNotice(home, gameData.house, state?.money ?: 0, now) to { pony: Notice -> withErrands(pony, home, now) }
-        else campNotice(home, gameData.landOf(home), now) to { guest: Notice -> state?.let { innNotice(guest, it, gameData.innOf(home), gameData.landOf(home), now) } ?: guest }
+        else campNotice(home, now) to { guest: Notice -> state?.let { innNotice(guest, it, gameData.innOf(home), gameData.landOf(home), now) } ?: guest }
+    }
+
+    private val brewing: Flow<(Notice) -> Notice> = combine(player.observe(), ticking(1000)) { state, now ->
+        val home = state?.home ?: Household()
+        val still = stillAt(gameData.landOf(home), gameData.house, home);
+        { healing -> withDraughts(healing, still, home, now) }
     }
 
     private val outAndBack = combine(sessions.observeGathering(), fight, report, ::Triple)
 
-    val status: StateFlow<HomeStatus> = combine(places, outAndBack, withAle, household, stay) { places, (outing, fight, report), withAle, (house, withErrands), stay ->
+    val status: StateFlow<HomeStatus> = combine(combine(places, brewing) { places, withDraughts -> places.copy(healing = withDraughts(places.healing)) }, outAndBack, withAle, household, stay) { places, (outing, fight, report), withAle, (house, withErrands), stay ->
         places.copy(
             house = house,
             pony = withErrands(if (stay.isInBree) withAle(places.pony) else places.pony),

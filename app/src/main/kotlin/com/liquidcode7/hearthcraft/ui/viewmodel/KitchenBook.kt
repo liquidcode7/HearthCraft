@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.xpFrom
 import com.liquidcode7.hearthcraft.data.model.cookMinutes
 import com.liquidcode7.hearthcraft.data.model.isNewCook
@@ -56,6 +57,13 @@ fun kitchenBook(
             inStock = servingsByGrade(dish.id, cooked), isNewCook = isNewCook(rules, cookingXp)
         )
     }
+
+/** The dishes from one land, for its tab in the book. */
+data class LandPage(val land: Land, val dishes: List<BookEntry>)
+
+/** A page for every land they know food from, in the order they lie along the Road. */
+fun pagesOf(book: List<BookEntry>, lands: List<Land>): List<LandPage> =
+    lands.map { land -> LandPage(land, book.filter { it.dish.landId == land.id }) }.filter { it.dishes.isNotEmpty() }
 
 private fun servingsByGrade(dishId: String, cooked: List<PreparedFood>): Map<Int, Int> =
     cooked.filter { it.recipeId == dishId && it.quantity > 0 }.sortedByDescending { it.grade }.associate { it.grade to it.quantity }

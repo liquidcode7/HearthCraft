@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.stillAt
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.model.HomeBuild
@@ -9,7 +10,6 @@ import com.liquidcode7.hearthcraft.data.model.OLD_HOUSE
 import com.liquidcode7.hearthcraft.data.model.doneSoFar
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.isOpen
-import com.liquidcode7.hearthcraft.data.model.isTheirs
 import com.liquidcode7.hearthcraft.data.repository.AleRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.HouseRepository
@@ -36,7 +36,7 @@ data class HouseDetail(
     val working: List<WorkingBuild>,
     val keepsakes: List<String>,
     val gold: Int,
-    val still: WorkingBuild?        // the one at the camp, if they've been lent it
+    val still: WorkingBuild?        // what they brew draughts with where they are, if they have one
 ) {
     val isTheirs: Boolean get() = built.any { it.id == OLD_HOUSE }
     fun has(id: String): Boolean = built.any { it.id == id }
@@ -65,8 +65,8 @@ class HouseViewModel @Inject constructor(
             built = built,
             open = notYet.filter { it.isOpen(done) },
             later = notYet.filter { !it.isOpen(done) },
-            working = built.mapNotNull(::atWork),
-            still = gameData.landOf(home).still?.takeIf { it.isTheirs(home) }?.let(::atWork),
+            working = built.filterNot { it.isStill }.mapNotNull(::atWork),
+            still = stillAt(gameData.landOf(home), house, home)?.let(::atWork),
             keepsakes = if (MANTELPIECE in home.built) house.keepsakes.filterKeys { it in home.wins }.values.toList() else emptyList(),
             gold = state.money
         )

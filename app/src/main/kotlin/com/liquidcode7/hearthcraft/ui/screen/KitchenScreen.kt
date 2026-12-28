@@ -1,5 +1,10 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Tab
+import com.liquidcode7.hearthcraft.data.model.BREE_LAND
+import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.campPlaceName
 import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
 import com.liquidcode7.hearthcraft.data.model.cookingPlaceName
@@ -116,6 +121,9 @@ private fun KitchenBookPage(
     val brewing by aleViewModel.detail.collectAsState()
     val ale = brewing.takeIf { stay.isInBree }     // the barrels are in the cellar
     val book by viewModel.book.collectAsState()
+    val pages by viewModel.pages.collectAsState()
+    // It opens on the land they're in, and goes back to that when they travel.
+    var landId by rememberSaveable(stay.land.id) { mutableStateOf(stay.land.id) }
     val level by viewModel.level.collectAsState()
     var isAleOpen by rememberSaveable { mutableStateOf(false) }
     ale?.takeIf { isAleOpen }?.let {
@@ -140,14 +148,28 @@ private fun KitchenBookPage(
         CookingLevel(level, asFarAs = stay.land.nameInText.takeIf { book.isNotEmpty() && book.all { it.isTopLevel } })
         Spacer(Modifier.height(20.dp))
         SectionTitle("Recipes you know")
-        book.forEach { BookRow(it, viewModel::ingredientName, onOpen = { viewModel.open(it.dish) }) }
+        val page = pages.find { it.land.id == landId } ?: pages.firstOrNull()
+        if (page != null && pages.size > 1) LandTabs(pages.map { it.land }, page.land, onPick = { landId = it.id })
+        page?.dishes?.forEach { BookRow(it, viewModel::ingredientName, onOpen = { viewModel.open(it.dish) }) }
         ale?.takeIf { it.hasRecipe }?.let {
-            AleRow(it, aleViewModel.ingredientName, onOpen = { isAleOpen = true })
+            if (page?.land?.id == BREE_LAND) AleRow(it, aleViewModel.ingredientName, onOpen = { isAleOpen = true })
             Spacer(Modifier.height(20.dp))
             SectionTitle("Your barrels")
             BarrelsTile(it, onOpenPony)
         }
         ale?.takeIf { it.canBuyBarrel }?.let { BarrelUpgrade(it, onBuy = aleViewModel::buyBarrel) }
+    }
+}
+
+/** One tab for each land they know food from. */
+@Composable
+private fun LandTabs(lands: List<Land>, open: Land, onPick: (Land) -> Unit) {
+    TabRow(selectedTabIndex = lands.indexOf(open), containerColor = Color.Transparent) {
+        lands.forEach { land ->
+            Tab(selected = land == open, onClick = { onPick(land) }, unselectedContentColor = Sage, text = {
+                Text(land.name, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            })
+        }
     }
 }
 

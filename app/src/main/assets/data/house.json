@@ -18,7 +18,7 @@
       "note": "Cook two more dishes at once. With both hearths, that's four." },
     { "id": "still_room", "name": "Still-room", "price": 80, "room": "INSIDE", "needs": ["house", "beaten_by_cold"],
       "opensWith": "Losing a fight to the cold",
-      "note": "Make draughts for the company. Heartflame pepper makes one that keeps out the cold, and it grows on a ledge above the south slope. It's on your map once this is built.",
+      "note": "Brew draughts for the company, in the Houses of Healing. Heartflame pepper makes one that keeps out the cold, and it grows on a ledge above the south slope. It's on your map once this is built.",
       "makes": { "id": "warming_draught", "goesTo": "draughts", "verb": "Brew", "quantity": 8, "minutes": 30, "takes": "heartflame_pepper", "takesQuantity": 3 } },
     { "id": "long_table", "name": "Long table", "price": 50, "room": "INSIDE", "needs": ["house", "greycloaks_neekerbreekers"],
       "opensWith": "Your first win", "picture": "house_long_table", "x": 100, "y": 192,

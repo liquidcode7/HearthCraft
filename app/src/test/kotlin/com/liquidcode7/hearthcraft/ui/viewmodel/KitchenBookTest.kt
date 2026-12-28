@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.BREE_LAND
+import com.liquidcode7.hearthcraft.data.model.LONE_LANDS
+import com.liquidcode7.hearthcraft.data.model.landsFrom
 import org.junit.Assert.assertTrue
 import com.liquidcode7.hearthcraft.data.db.InventoryItem
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
@@ -26,6 +29,17 @@ class KitchenBookTest {
     @Test
     fun `the book holds the food the player knows, and nothing else`() {
         assertEquals(listOf("trout"), book(known = setOf("trout", "poultice")).map { it.dish.id })
+    }
+
+    @Test
+    fun `each land has its own page of dishes, and a land they know nothing from has none`() {
+        fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
+        val lands = landsFrom(listOf(read("land"), read("lone_lands")))
+        val hare = Recipe("hare", "Hare", landId = LONE_LANDS)
+        fun pages(vararg known: String) = pagesOf(kitchenBook(listOf(hare, trout, roast), known.toSet(), emptyList(), 0, rules), lands)
+            .map { page -> page.land.id to page.dishes.map { it.dish.id } }
+        assertEquals(listOf(BREE_LAND to listOf("trout", "roast")), pages("trout", "roast"))
+        assertEquals(listOf(BREE_LAND to listOf("trout"), LONE_LANDS to listOf("hare")), pages("trout", "hare"))
     }
 
     @Test

@@ -389,4 +389,3 @@ Nothing here is decided. Wes thinks cooking, discovery and how recipes are handl
 - **Hidden places and secret ingredients in the Lone-lands too (Wes, 28 December 2026)**, for people who've been there long enough, as in Bree-land.
 - **Pipe-weed might only grow in Bree-land (Wes, 28 December 2026)**, so they'd go back there to stock up. Wes worries it could be annoying, and thinks bigger jars would make it fine. Not decided.
 - **Ale needs another look (Wes, 28 December 2026)**: Wes never got it sorted. It was dictated as "the AL thing", so ale is a guess until Wes says so.
-- **Recipes grouped by land in the Kitchen (Wes, 28 December 2026)**: tap Bree-land or the Lone-lands and it opens to show that land's recipes, so there's no scrolling through all of them.

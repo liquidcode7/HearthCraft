@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.viewmodel.TravelViewModel
+import com.liquidcode7.hearthcraft.ui.viewmodel.HouseViewModel
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,7 +38,9 @@ import kotlinx.coroutines.delay
 fun HealingTab(
     bandViewModel: BandViewModel,
     hohViewModel: HohViewModel = hiltViewModel(),
-    inventoryViewModel: InventoryViewModel = hiltViewModel()
+    inventoryViewModel: InventoryViewModel = hiltViewModel(),
+    houseViewModel: HouseViewModel = hiltViewModel(),
+    travel: TravelViewModel = hiltViewModel()
 ) {
     val members by bandViewModel.members.collectAsState()
     val recipes by hohViewModel.visibleHohRecipes.collectAsState()
@@ -45,6 +49,9 @@ fun HealingTab(
     val lines by hohViewModel.lines.collectAsState()
     val selectedRecipe by hohViewModel.selectedRecipe.collectAsState()
     val preparedItems by inventoryViewModel.preparedHohItems.collectAsState()
+
+    val house by houseViewModel.detail.collectAsState()
+    val stay by travel.stay.collectAsState()
 
     val recovering = members.filter { it.isAlive && it.woundStatus != "healthy" }
 
@@ -118,6 +125,14 @@ fun HealingTab(
                 }
                 Spacer(modifier = Modifier.height(8.dp))
             }
+        }
+
+        // ── Draughts ─────────────────────────────────────────────────────
+        house?.still?.takeIf { stay.journey == null }?.let { still ->
+            Spacer(modifier = Modifier.height(20.dp))
+            Text("Draughts", style = MaterialTheme.typography.titleSmall)
+            Spacer(modifier = Modifier.height(8.dp))
+            Working(still, onStart = { houseViewModel.start(still.build) }, onCollect = { houseViewModel.collect(still.build) })
         }
 
         // ── Crafting ───────────────────────────────────────────────────────

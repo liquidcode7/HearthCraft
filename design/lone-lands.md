@@ -67,7 +67,7 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 ## The draught against armor
 
 - **The inn comes first [Wes, 28 December 2026].** The door is barred, and stays barred until the goblins are off the Road. The innkeeper tells you about the draught through the shutter, gives you the recipe and lends you a still. You still have to find the sloes.
-- The still stays at the camp. Nothing to buy. After the goblins the door is open, and the inn does what the Pony does in Bree.
+- The still stays in the Lone-lands. Nothing to buy. Brewing is done in the Houses of Healing, the same as in Bree. After the goblins the door is open, and the inn does what the Pony does in Bree.
 - Four sloes make three draughts in half an hour **[Rec]**. Sloes also go in Venison with Sloes.
 - Armor takes half as much off the steel of whoever drinks it. It lasts until they're home, like the warming draught.
 - **Only one of them can have it [Rec].** With the whole company on it, armor stops mattering: 44% to 95%.

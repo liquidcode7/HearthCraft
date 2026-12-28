@@ -46,7 +46,10 @@ data class HomeBuild(
     val x: Int = 0,                         // where it goes in the picture of the house, in the picture's own pixels
     val y: Int = 0,
     val makes: Makes? = null
-)
+) {
+    /** Draughts are brewed in the Houses of Healing, wherever this was built. */
+    val isStill: Boolean get() = makes?.goesTo == Shelf.DRAUGHTS
+}
 
 /** Where something made at home is kept. */
 @Serializable
@@ -68,6 +71,10 @@ data class Makes(
 
 /** Something that costs nothing was lent to them, so it's there as soon as it opens. */
 fun HomeBuild.isTheirs(home: Household): Boolean = id in home.built || (price == 0 && isOpen(home.done))
+
+/** What they brew draughts with where they are, if they have one: the still-room in Bree, or whatever they've been lent at a camp. */
+fun stillAt(land: Land, house: House, home: Household): HomeBuild? =
+    (if (land.id == BREE_LAND) house.builds.find { it.isStill } else land.still)?.takeIf { it.isTheirs(home) }
 
 fun HomeBuild.isOpen(done: Set<String>): Boolean = done.containsAll(needs)
 
