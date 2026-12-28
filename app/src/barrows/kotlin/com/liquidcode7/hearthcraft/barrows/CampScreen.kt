@@ -47,7 +47,7 @@ import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import kotlin.math.roundToInt
 
-/** What there is to do before a barrow, in order. Meals and draughts are only for home, and the campfire only for later. */
+/** What there is to do before a barrow, in order. Draughts are only for home, and resting is only for the campfire. */
 private enum class Step(val title: String) { EAT("Meal"), DRINK("Draught"), REST("Rest"), SMOKE("Pipe"), FIGHT("Fight") }
 
 /** Before the first barrow, and at each campfire after that. One thing to decide at a time, with the next barrow always in view. */
@@ -56,7 +56,7 @@ internal fun CampScreen(
     state: BarrowState, trip: Trip, barrows: List<Encounter>, dishes: List<Recipe>, members: List<BandMemberWithState>, chance: Chance?,
     onChange: (Trip) -> Unit, onGoIn: () -> Unit, onGoHome: () -> Unit
 ) {
-    val steps = if (trip.hasLeft) listOf(Step.REST, Step.SMOKE, Step.FIGHT) else listOf(Step.EAT, Step.DRINK, Step.SMOKE, Step.FIGHT)
+    val steps = if (trip.hasLeft) listOf(Step.REST, Step.EAT, Step.SMOKE, Step.FIGHT) else listOf(Step.EAT, Step.DRINK, Step.SMOKE, Step.FIGHT)
     var at by rememberSaveable { mutableIntStateOf(0) }
     var feedingId by rememberSaveable { mutableStateOf<String?>(null) }
     var smokingId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -146,8 +146,11 @@ private fun Option(words: String, isPicked: Boolean, modifier: Modifier, onClick
 /** A slot for each person. Tapping one opens the dishes. */
 @Composable
 private fun EatStep(state: BarrowState, trip: Trip, members: List<BandMemberWithState>, onOpen: (String) -> Unit) {
-    Text("A meal makes them stronger, until they're home. Tap someone to feed them.", style = MaterialTheme.typography.bodyMedium)
-    members.forEach { member ->
+    Text(
+        if (trip.hasLeft) "They keep the meal they've had. Tap someone to give them a new one in its place." else "A meal makes them stronger. It lasts until they eat another. Tap someone to feed them.",
+        style = MaterialTheme.typography.bodyMedium
+    )
+    members.filter { it.memberId in trip.going }.forEach { member ->
         val meal = trip.meals[member.memberId]
         Tile(isMarked = meal != null, onClick = { onOpen(member.memberId) }) {
             Person(member) {

@@ -41,11 +41,11 @@ class TripTest {
         EncounterResult(Outcome.VICTORY, mapOf("borin" to wounds, "mira" to 0), 0, 0, 0f, 100, healthLeft = mapOf("borin" to health, "mira" to 1f))
 
     @Test
-    fun `meals and draughts are settled before they leave`() {
+    fun `draughts are settled before they leave, and a new meal replaces the old one`() {
         val left = home.feed("borin", dish("vit")).warm("borin", true).after(won(0, 1f))
         assertEquals(dish("vit"), left.meals["borin"])
         assertEquals(setOf("borin"), left.warmed)
-        assertEquals(left, left.feed("borin", dish("mig")))
+        assertEquals(mapOf("borin" to dish("mig")), left.feed("borin", dish("mig")).meals)
         assertEquals(left, left.warm("borin", false))
     }
 
@@ -82,7 +82,7 @@ class TripTest {
     }
 
     /** One whole trip. Everyone is picked by role. */
-    private data class Plan(val meals: Map<String, String>, val stances: List<Map<String, Stance>>, val leaf: Leaf? = null, val isWarm: Boolean = true)
+    private data class Plan(val meals: Map<String, String>, val stances: List<Map<String, Stance>>, val leaf: Leaf? = null, val isWarm: Boolean = true, val swaps: List<Map<String, String>> = emptyList())
 
     private val best = Plan(
         meals = mapOf("warden" to "mig", "fighter" to "agi", "keeper" to "wil", "captain" to "wil"),
@@ -102,6 +102,7 @@ class TripTest {
         if (plan.leaf != null) for (member in company) if (plan.leaf.suits(member.role.lowercase())) trip = trip.smoke(member.id, plan.leaf)
         if (plan.isWarm) for (member in company) trip = trip.warm(member.id, true)
         for ((number, barrow) in barrows.withIndex()) {
+            if (number > 0) plan.swaps.getOrNull(number - 1)?.forEach { (role, stat) -> trip = trip.feed(idOf(role), dish(stat)) }
             trip = trip.copy(stances = plan.stances[number].mapKeys { idOf(it.key) })
             val party = company.filter { it.id in trip.going }.map { member ->
                 val plate = trip.meals[member.id]?.let { Plate(it.boosts, it.points, grade) }
@@ -134,5 +135,15 @@ class TripTest {
         val won = Leaf.entries.associateWith { cleared(best.copy(leaf = it), tries = LEAF_TRIES) }
         println("Leaves, Fine Superb Pristine: none $none, $won")
         for ((leaf, wins) in won) assertTrue("$leaf $wins against $none", wins[1] - none[1] in -1.5f..7f)
+    }
+
+    @Test
+    fun `changing meals at the campfires pays off`() {
+        // Mutton to last through the fog, then back to hitting hard for the wight. The best of every combination.
+        val mutton = mapOf("warden" to "vit", "fighter" to "vit", "keeper" to "vit")
+        val swapping = cleared(best.copy(swaps = listOf(mutton, best.meals)))
+        val same = cleared(best)
+        println("Swapping meals, Fine Superb Pristine: $swapping against $same")
+        assertTrue("$swapping against $same", swapping[1] >= same[1] + 5)
     }
 }

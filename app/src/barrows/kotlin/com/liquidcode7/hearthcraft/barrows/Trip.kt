@@ -20,7 +20,8 @@ data class Setup(val level: Int = 8, val grade: Grade = Grade.FINE, val fighterB
 fun dishesFrom(recipes: List<Recipe>): List<Recipe> = recipes.filter { it.points.isNotEmpty() }
 
 /**
- * The company before a barrow, which is counted from 0. [meals] and [warmed] are settled before they leave and last the whole trip.
+ * The company before a barrow, which is counted from 0. A meal lasts until they eat another, at home or at a campfire.
+ * [warmed] is settled before they leave and lasts the whole trip.
  * [stances] and [leaves] are for the next fight, and stay the same until they're changed.
  */
 data class Trip(
@@ -37,7 +38,7 @@ data class Trip(
 
     val rules: FightRules get() = FightRules(woundCost = WOUND_COST, hasSoonerDarkHours = true)
 
-    fun feed(id: String, dish: Recipe): Trip = if (hasLeft) this else copy(meals = meals + (id to dish))
+    fun feed(id: String, dish: Recipe): Trip = copy(meals = meals + (id to dish))
     fun warm(id: String, isWarm: Boolean): Trip = if (hasLeft) this else copy(warmed = if (isWarm) warmed + id else warmed - id)
     fun fight(id: String, stance: Stance): Trip = copy(stances = stances + (id to stance))
 
