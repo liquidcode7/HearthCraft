@@ -15,6 +15,7 @@ private const val FIGHTS = 3000
 private const val COMPANIES = 20
 private const val ARRIVING = 10         // about the level they are when they first get to the Lone-lands
 private const val FOCUS_DRAUGHT = 40f     // the same as in draughts.json
+private const val CLEARING_DRAUGHT = 0.5f
 
 /** Better food and better draughts have to help, using the real fights and dishes. */
 class BalanceTest {
@@ -172,6 +173,39 @@ class BalanceTest {
         val everyone = skilledWinRate("goblins", Grade.FINE, forLight, ARRIVING, null, forAll)
         val fighter = goblins(Grade.FINE, forLight, hasDraught = true)
         assertTrue("everyone $everyone, only the Fighter $fighter", everyone > fighter + 8f && everyone < 95f)
+    }
+
+    /** Against the spiders at Fine, with these skills for Aldric or with everyone's, and a draught for these three or for nobody. */
+    private fun spiders(dishes: List<String> = forLight, grade: Grade = Grade.FINE, aldric: Set<String>? = null, hasDraught: Boolean = false): Float {
+        val fight = findFight(realData, "greycloaks_spiders")
+        val food = dishFor.keys.zip(dishes).associate { (role, dish) -> role to Meal(dish, grade) }
+        val antidotes = if (hasDraught) listOf("warden", "fighter", "keeper").associateWith { CLEARING_DRAUGHT } else emptyMap()
+        return companies(fight.recLevel).map { skills ->
+            val setup = FightSetup(fight.id, fight.recLevel, food, skills = if (aldric == null) skills else skills + ("captain" to aldric), antidotes = antidotes)
+            runMany(prepare(realData, setup), FIGHTS / COMPANIES, seed = 0).winPct
+        }.average().toFloat()
+    }
+
+    @Test
+    fun `against the spiders, better cooking helps and the draught helps a lot`() {
+        val grades = listOf(Grade.FINE, Grade.SUPERB, Grade.PRISTINE).map { spiders(grade = it) }
+        assertNeverDrops("Better cooking", grades)
+        assertTrue("without the draught $grades", grades.first() in 20f..50f)
+        val with = spiders(hasDraught = true)
+        assertTrue("with it $with", with > grades.first() + 25f)
+        for (dish in listOf("grouse_and_burdock", "venison_with_sloes")) {
+            val lazy = spiders(List(4) { dish })
+            assertTrue("$dish for everyone won $lazy", lazy < 20f)
+        }
+        val dodging = spiders(listOf("hare_and_bilberries", "hare_and_bilberries", "hazelnut_dumplings", "hazelnut_dumplings"))
+        assertTrue("a dodged bite leaves no poison: $dodging", dodging > grades.first() + 5f)
+    }
+
+    @Test
+    fun `against the spiders, a Captain who heals is worth more than one who hits`() {
+        val healer = spiders(aldric = setOf("better_heals", "steps_up", "two_at_once", "calm", "harder_hits", "grim"))
+        val hitter = spiders(aldric = setOf("harder_hits", "grim", "in_step", "lifted", "avenged", "inspiring"))
+        assertTrue("healing $healer, hitting $hitter", healer > hitter + 10f)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.db.detail
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.ui.viewmodel.TravelViewModel
 import com.liquidcode7.hearthcraft.data.model.LONG_TABLE
@@ -151,6 +152,7 @@ fun MissionsScreen(
                     chargeLine,
                     *bandViewModel.newsFrom(report, home).toTypedArray(),
                     coldReport(report, fought?.stage?.cold ?: 0) { id -> members.find { it.memberId == id }?.name ?: id },
+                    *poisonReport(report.detail) { id -> members.find { it.memberId == id }?.let { firstName(it.name) } ?: id }.toTypedArray(),
                     *costLines(report, fought?.stage?.objective).toTypedArray(),
                     darkHourLine(report, bandViewModel::inspirationName)
                 ),

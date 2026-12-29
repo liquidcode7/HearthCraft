@@ -29,7 +29,7 @@ data class Land(
     val directions: List<Direction>,
     val sights: List<Sight>,
     val closed: List<ClosedPlace>,
-    val still: HomeBuild? = null,   // what they brew with at the camp, once someone has lent it to them
+    val stills: List<HomeBuild> = emptyList(),  // what they brew at the camp, one for each draught, once someone has shown them how
     val home: MapPoint              // the house or the camp, where every day out starts and ends
 ) {
     /** For the middle of a sentence. */

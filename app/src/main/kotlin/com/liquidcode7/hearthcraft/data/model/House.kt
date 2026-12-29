@@ -72,9 +72,9 @@ data class Makes(
 /** Something that costs nothing was lent to them, so it's there as soon as it opens. */
 fun HomeBuild.isTheirs(home: Household): Boolean = id in home.built || (price == 0 && isOpen(home.done))
 
-/** What they brew draughts with where they are, if they have one: the still-room in Bree, or whatever they've been lent at a camp. */
-fun stillAt(land: Land, house: House, home: Household): HomeBuild? =
-    (if (land.id == BREE_LAND) house.builds.find { it.isStill } else land.still)?.takeIf { it.isTheirs(home) }
+/** The draughts they can brew where they are: in the still-room in Bree, or with whatever they've been lent at a camp. */
+fun stillsAt(land: Land, house: House, home: Household): List<HomeBuild> =
+    (if (land.id == BREE_LAND) house.builds.filter { it.isStill } else land.stills).filter { it.isTheirs(home) }
 
 fun HomeBuild.isOpen(done: Set<String>): Boolean = done.containsAll(needs)
 

@@ -3,7 +3,8 @@ package com.liquidcode7.hearthcraft.data.repository
 import com.liquidcode7.hearthcraft.ui.viewmodel.houseNotice
 import com.liquidcode7.hearthcraft.ui.viewmodel.withDraughts
 import com.liquidcode7.hearthcraft.ui.viewmodel.Notice
-import com.liquidcode7.hearthcraft.data.model.stillAt
+import com.liquidcode7.hearthcraft.data.model.HomeBuild
+import com.liquidcode7.hearthcraft.data.model.stillsAt
 import com.liquidcode7.hearthcraft.data.model.OLD_HOUSE
 import com.liquidcode7.hearthcraft.data.model.House
 import com.liquidcode7.hearthcraft.FakePlayerStateDao
@@ -87,7 +88,7 @@ class TravelTest {
 
     @Test
     fun `the innkeeper lends them the still before the goblins are beaten, and it pays out once`() = runBlocking {
-        val still = loneLands.still!!
+        val still = loneLands.stills.first()
         val makes = still.makes!!
         val work = HouseRepository(store.inventory, player, store.combat, store.transactions)
         val inn = loneLands.closed.single { it.gives.isNotEmpty() }
@@ -112,18 +113,21 @@ class TravelTest {
     fun `draughts are brewed in the Houses of Healing, with whatever still is where they are`() {
         val house = json.decodeFromString<House>(read("house"))
         val stillRoom = house.builds.single { it.isStill }
-        val lent = loneLands.still!!
+        val (lent, second) = loneLands.stills
         val gift = lent.needs.single()
-        assertEquals(null, stillAt(bree, house, Household()))
-        assertEquals(stillRoom, stillAt(bree, house, Household(built = setOf(OLD_HOUSE, stillRoom.id), learned = setOf(gift))))
-        assertEquals("the still-room is back in Bree", null, stillAt(loneLands, house, Household(built = setOf(OLD_HOUSE, stillRoom.id))))
-        assertEquals(lent, stillAt(loneLands, house, Household(learned = setOf(gift))))
+        assertEquals(emptyList<HomeBuild>(), stillsAt(bree, house, Household()))
+        assertEquals(listOf(stillRoom), stillsAt(bree, house, Household(built = setOf(OLD_HOUSE, stillRoom.id), learned = setOf(gift))))
+        assertEquals("the still-room is back in Bree", emptyList<HomeBuild>(), stillsAt(loneLands, house, Household(built = setOf(OLD_HOUSE, stillRoom.id))))
+        assertEquals(listOf(lent), stillsAt(loneLands, house, Household(learned = setOf(gift))))
+        assertEquals("another once the goblins are beaten", listOf(lent, second), stillsAt(loneLands, house, Household(learned = setOf(gift), wins = mapOf("greycloaks_goblins" to 1))))
+        val draughts = json.decodeFromString<List<Draught>>(read("draughts"))
+        for (still in loneLands.stills) assertTrue(still.id, draughts.any { it.id == still.makes!!.id } && loneLands.places.any { still.makes!!.takes in it.ingredientIds })
 
         val done = Household(built = setOf(OLD_HOUSE, stillRoom.id), readyAt = mapOf(stillRoom.id to WAIT))
         val well = Notice("All well")
-        assertEquals(well, withDraughts(well, stillRoom, done, now = WAIT - 1))
-        assertEquals(Notice("Draughts ready", needsYou = true), withDraughts(well, stillRoom, done, now = WAIT))
-        assertEquals("someone hurt comes first", Notice("1 recovering", true), withDraughts(Notice("1 recovering", true), stillRoom, done, now = WAIT))
+        assertEquals(well, withDraughts(well, listOf(stillRoom), done, now = WAIT - 1))
+        assertEquals(Notice("Draughts ready", needsYou = true), withDraughts(well, listOf(stillRoom), done, now = WAIT))
+        assertEquals("someone hurt comes first", Notice("1 recovering", true), withDraughts(Notice("1 recovering", true), listOf(stillRoom), done, now = WAIT))
         assertFalse("not the house's business", houseNotice(done, house, gold = 0, now = WAIT).needsYou)
     }
 

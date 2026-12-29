@@ -1,6 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
-import com.liquidcode7.hearthcraft.data.model.stillAt
+import com.liquidcode7.hearthcraft.data.model.stillsAt
 import com.liquidcode7.hearthcraft.data.model.Inn
 import com.liquidcode7.hearthcraft.data.model.at
 import com.liquidcode7.hearthcraft.data.model.stopsOf
@@ -170,8 +170,8 @@ class HomeViewModel @Inject constructor(
 
     private val brewing: Flow<(Notice) -> Notice> = combine(player.observe(), ticking(1000)) { state, now ->
         val home = state?.home ?: Household()
-        val still = stillAt(gameData.landOf(home), gameData.house, home);
-        { healing -> withDraughts(healing, still, home, now) }
+        val stills = stillsAt(gameData.landOf(home), gameData.house, home);
+        { healing -> withDraughts(healing, stills, home, now) }
     }
 
     private val outAndBack = combine(sessions.observeGathering(), fight, report, ::Triple)

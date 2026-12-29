@@ -27,6 +27,8 @@ val Sure = Color(0xFF6FB0D8)
 val HealthGood = Color(0xFF3C7A46)
 val HealthLow = Color(0xFFA0602A)
 val HealthBad = Color(0xFF9E3A32)
+val Poison = Color(0xFF667F0A)       // it fills the health bar from the left, under the same white words
+val PoisonEdge = Color(0xFFC6F04A)   // how far it has come
 
 // One color for each person, on every meter.
 val CaptainColor = Color(0xFF95701F)

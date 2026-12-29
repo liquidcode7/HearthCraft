@@ -30,6 +30,7 @@ data class Preparation(
             startWounds = was.wounds,
             warmth = draught?.warmth ?: 0f,
             draughtPotency = draught?.potency ?: 0f,
+            poisonTaken = 1f - (draught?.antidote ?: 0f),
             comfort = pipes[member.id]?.comfort
         )
     }

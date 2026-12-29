@@ -50,6 +50,7 @@ private const val GROUP_HEAL_MUL  = 1.5f   // groupHeal per member = keeper.will
 // Deliberately smaller and rarer than the Keeper's.
 private const val CAPTAIN_HEAL_INTERVAL    = 12    // ticks between casts
 private const val CAPTAIN_HEAL_MUL         = 1.0f  // heal = captain.will × this. Small, so it can't make up for the Keeper running out
+private const val HEALING_HANDS = 3f            // how many times more poison his heals clear than the Keeper's. Less, and he can't keep up with it
 private const val CAPTAIN_HEAL_FLASH_TICKS = 5     // ticks the heal badge stays visible after the instant burst
 
 // Blows. Each one is worth the seconds since their last, so striking faster is lighter blows and not more damage.
@@ -87,6 +88,7 @@ data class MemberInput(
     val startDamage: Float = 1f,        // how many times harder they hit at the start
     val firstBlow: Float = 1f,          // how much of the first blow gets through
     val steadyDamage: Float = 1f,       // how much of the damage that wears them down gets through
+    val poisonTaken: Float = 1f,        // how much of the poison in a bite gets through. A draught makes it less
     val skills: Map<SkillEffect, Float> = emptyMap(),   // what their skills do, and by how much
     val startHealth: Float = 1f,        // share of full health they go in with. Less than 1 after an earlier fight on the same trip
     val startWounds: Int = 0,           // wounds from earlier in the trip
@@ -123,6 +125,8 @@ data class EncounterResult(
     val manaLeft: Float = 0f,       // share of full mana the Keeper ended with
     val damageLostToCold: Float = 0f,
     val healingLostToCold: Float = 0f,
+    val fellToPoison: Map<String, Int> = emptyMap(),    // how often it brought each of them down
+    val poisonCleared: Map<String, Float> = emptyMap(), // how much each of them healed away
     val damageLostToSteel: Float = 0f,  // what plain weapons would have done to the living
     // What each person's skills did, for the ones that can be counted: damage added, damage kept off, or times it happened.
     val fromSkills: Map<String, Map<SkillEffect, Float>> = emptyMap()
@@ -167,6 +171,9 @@ object EncounterEngine {
             var hp: Float = morale(input) * input.startHealth,
             val maxHp: Float = morale(input),
             var wounds: Int = input.startWounds,
+            var poison: Float = 0f,
+            var poisonFalls: Int = 0,
+            var poisonCleared: Float = 0f,      // from anyone, by them
             var grievous: Boolean = false,
             var isUntouched: Boolean = true,    // no blow has landed on them yet
             var damage: Float = 0f,         // done so far
@@ -192,13 +199,45 @@ object EncounterEngine {
             val recoveryBuffMult: Float = input.recoveryBuffMult
         )
 
-        // Local helpers that operate on the inner MS class
+        /** The health they have before they fall, which is less with poison in them. */
+        fun spare(m: MS): Float = m.hp - m.poison
+
+        /** How much poison a bite would leave in them. What helps with slow damage helps with this, and what softens a blow doesn't. */
+        fun poisonFor(m: MS): Float = stage.poison * m.input.poisonTaken * m.input.steadyDamage
+
+        /** Whether a blow this hard would bring them down. */
         fun wouldDown(m: MS, damage: Float): Boolean =
-            m.hp - damage <= 0f
+            spare(m) - damage - poisonFor(m) <= 0f
 
         /** Remembers what a skill did, for the report. */
         fun countSkill(m: MS, effect: SkillEffect, amount: Float) {
             if (amount > 0f) m.fromSkills[effect] = (m.fromSkills[effect] ?: 0f) + amount
+        }
+
+        fun fall(m: MS) {
+            m.hp = min(m.hp, 0f)
+            m.poison = 0f
+            m.wounds++
+            if (m.wounds >= GRIEVOUS_WOUNDS) m.grievous = true
+        }
+
+        /** Heals up to full, and returns how much that was. Any poison is cleared first, and that's part of the healing [by] someone. [onPoison] is how many times more it does to that. */
+        fun applyHeal(m: MS, amount: Float, by: MS = m, onPoison: Float = 1f): Float {
+            val cleared = min(m.poison, max(0f, amount * onPoison))     // a heal can be a hair below 0, when the mana has just run out
+            m.poison -= cleared
+            by.poisonCleared += cleared
+            val given = min(m.maxHp - m.hp, amount - cleared / onPoison)
+            m.hp += given
+            return cleared + given
+        }
+
+        fun addPoison(m: MS, amount: Float) {
+            if (amount <= 0f || m.hp <= 0f) return
+            m.poison += amount
+            if (spare(m) > 0f) return
+            m.poisonFalls++
+            fall(m)
+            m.hp = 0f
         }
 
         fun applyDamage(m: MS, damage: Float, invulnerable: Boolean = false) {
@@ -206,23 +245,14 @@ object EncounterEngine {
                 m.hp -= damage
                 if (invulnerable && m.hp < 1f) {
                     m.hp = 1f
-                } else if (m.hp <= 0f) {
-                    m.wounds++
-                    if (m.wounds >= GRIEVOUS_WOUNDS && !m.grievous) {
-                        m.grievous = true
-                    }
+                } else if (spare(m) <= 0f) {
+                    if (m.hp > 0f) { m.poisonFalls++; m.hp = 0f }     // the blow alone wouldn't have done it
+                    fall(m)
                 } else if (m.input.comfort == Comfort.SECOND_WIND && !m.hadSecondWind && m.hp < ComfortEffect.WIND_BELOW * m.maxHp) {
                     m.hadSecondWind = true
-                    m.hp += ComfortEffect.WIND_GIVES * m.maxHp
+                    applyHeal(m, ComfortEffect.WIND_GIVES * m.maxHp)
                 }
             }
-        }
-
-        /** Heals up to full, and returns how much that was. */
-        fun applyHeal(m: MS, amount: Float): Float {
-            val given = min(m.maxHp - m.hp, amount)
-            m.hp += given
-            return given
         }
 
         val party = members.map { MS(it) }.toMutableList()
@@ -320,12 +350,12 @@ object EncounterEngine {
         var hadLastLight = false
         var light = lightAtStart
 
-        fun needsHealing(m: MS): Boolean = m.hp < HURT_ENOUGH * m.maxHp
+        fun needsHealing(m: MS): Boolean = spare(m) < HURT_ENOUGH * m.maxHp
 
         /** How much stronger a heal is with their skills. */
         fun healTimes(from: MS, to: MS): Float =
             (1f + from.input.skill(SkillEffect.HEALS_STRONGER)) *
-                (if (to.hp < SkillRules.NEARLY_DOWN * to.maxHp) 1f + from.input.skill(SkillEffect.HEALS_THE_WORST) else 1f) *
+                (if (spare(to) < SkillRules.NEARLY_DOWN * to.maxHp) 1f + from.input.skill(SkillEffect.HEALS_THE_WORST) else 1f) *
                 (if (light <= 0f) 1f + from.input.skill(SkillEffect.HEALS_WITHOUT_MANA) else 1f)
 
         /** What else a heal does. [wasNearlyDown] and [wasDry] are from before it. */
@@ -341,15 +371,15 @@ object EncounterEngine {
                 to.healedUntil = now + (SkillRules.A_WHILE * (1f + from.input.skill(SkillEffect.HEALED_FOR_LONGER))).roundToInt()
             if (from === keeper) healingShinesUntil = now + SkillRules.A_WHILE
             val shared = from.input.skill(SkillEffect.HEALS_SHARED)
-            if (shared > 0f) countSkill(from, SkillEffect.HEALS_SHARED, standing().filter { it !== to }.map { applyHeal(it, healed * shared) }.sum())
+            if (shared > 0f) countSkill(from, SkillEffect.HEALS_SHARED, standing().filter { it !== to }.map { applyHeal(it, healed * shared, by = from) }.sum())
         }
 
         /** The Keeper heals someone, and it takes that much of his light. Someone well rested gets more from the same light, and so does a lucky heal. */
         fun giveLight(m: MS, amount: Float, fate: Float): Float {
             val free = during(Inspiration.LAURELIN)
-            val wasNearlyDown = m.hp < SkillRules.NEARLY_DOWN * m.maxHp
+            val wasNearlyDown = spare(m) < SkillRules.NEARLY_DOWN * m.maxHp
             val more = m.recoveryBuffMult * fate * healTimes(keeper!!, m)
-            val healed = applyHeal(m, (if (free) amount else min(amount, light)) * more)
+            val healed = applyHeal(m, (if (free) amount else min(amount, light)) * more, by = keeper)
             if (!free) light -= healed / more
             if (light <= 0f && keeper.input.comfort == Comfort.LAST_LIGHT && !hadLastLight) {
                 hadLastLight = true
@@ -381,6 +411,7 @@ object EncounterEngine {
             for (it in softer) { val share = it.from.input.skill(it.effect); countSkill(it.from, it.effect, hit / (1f - share) - hit) }
             target.shieldedBy = null
             applyDamage(target, hit)
+            addPoison(target, poisonFor(target))
             target.wasHit = true
             target.hitsTaken++
             if (target.input.skill(SkillEffect.BLUNTS) > 0f) willBeBlunted = true
@@ -578,7 +609,7 @@ object EncounterEngine {
             val passes = m.input.skill(SkillEffect.LUCK_PASSES)
             if (passes > 0f) { passedBy = m; passesLeft = passes.roundToInt() }
             val forAll = m.input.skill(SkillEffect.LUCK_HEALS_ALL)
-            if (forAll > 0f) countSkill(m, SkillEffect.LUCK_HEALS_ALL, standing().map { applyHeal(it, it.maxHp * forAll) }.sum())
+            if (forAll > 0f) countSkill(m, SkillEffect.LUCK_HEALS_ALL, standing().map { applyHeal(it, it.maxHp * forAll, by = m) }.sum())
         }
 
         /** One more second for someone who's fighting. Strikes if it's time to. */
@@ -672,11 +703,11 @@ object EncounterEngine {
             kindledFor = KINDLED_SECONDS
             when (what) {
                 Inspiration.RED_DAWN -> {
-                    standing().forEach { m.healing += applyHeal(it, DAWN_HEAL * it.maxHp) }
+                    standing().forEach { m.healing += applyHeal(it, DAWN_HEAL * it.maxHp, by = m) }
                     // Fewer wounds can put someone who was out for good back within the Keeper's reach.
                     party.forEach { it.wounds = max(0, it.wounds - DAWN_WOUNDS); it.grievous = it.grievous && it.wounds >= GRIEVOUS_WOUNDS }
                 }
-                Inspiration.BARUK_KHAZAD -> { m.hp = m.maxHp; takenByWarden = 0f }
+                Inspiration.BARUK_KHAZAD -> { m.hp = m.maxHp; m.poison = 0f; takenByWarden = 0f }
                 // They keep their wounds, so one more fall puts them out again.
                 Inspiration.LAURELIN -> party.filter { !isUp(it) }.forEach {
                     it.grievous = false
@@ -713,7 +744,7 @@ object EncounterEngine {
 
         /** It's dark once nobody can be got back up and two are down or close to it, and it lasts until fewer than two are. */
         fun checkForDarkHour() {
-            fun inTrouble(below: Float) = party.count { it.grievous || it.hp < below * it.maxHp } >= 2
+            fun inTrouble(below: Float) = party.count { it.grievous || spare(it) < below * it.maxHp } >= 2
             if (isDark) {
                 isDark = inTrouble(DARK_UNTIL)
             } else if (standing().isNotEmpty() && !canRescue() && inTrouble(SECOND_IN_TROUBLE)) {
@@ -745,7 +776,8 @@ object EncounterEngine {
             shieldsLeft = guards - wardGuards,
             shields = guards,
             isBleeding = bleeds.isNotEmpty(),
-            openings = opened
+            openings = opened,
+            poison = party.filter { it.poison > 0f }.associate { it.input.id to it.poison }
         )
 
         fun recordTick(t: Int, bossVal: Float) {
@@ -775,6 +807,8 @@ object EncounterEngine {
             fateHits = fateHits,
             fateBestRun = fateBestRun,
             damageLostToCold = damageLostToCold, healingLostToCold = healingLostToCold, damageLostToSteel = damageLostToSteel,
+            fellToPoison = party.filter { it.poisonFalls > 0 }.associate { it.input.id to it.poisonFalls },
+            poisonCleared = party.filter { it.poisonCleared > 0f }.associate { it.input.id to it.poisonCleared },
             fromSkills = party.filter { it.fromSkills.isNotEmpty() }.associate { it.input.id to it.fromSkills.toMap() },
             healthLeft = party.associate { it.input.id to if (it.grievous) 0f else max(0f, it.hp / it.maxHp) },
             manaLeft = if (lightAtStart > 0f) max(0f, light / lightAtStart) else 0f
@@ -821,10 +855,10 @@ object EncounterEngine {
             if (captain != null && !captain.grievous && captain.hp > 0) {
                 captainHealCooldown--
                 if (captainHealCooldown <= 0) {
-                    val worstOff = standing().sortedBy { it.hp / it.maxHp }.take(if (captain.input.skill(SkillEffect.HEALS_TWO) > 0f) 2 else 1)
+                    val worstOff = standing().sortedBy { spare(it) / it.maxHp }.take(if (captain.input.skill(SkillEffect.HEALS_TWO) > 0f) 2 else 1)
                     worstOff.forEachIndexed { i, target ->
-                        val wasNearlyDown = target.hp < SkillRules.NEARLY_DOWN * target.maxHp
-                        val delivered = applyHeal(target, captain.input.will * CAPTAIN_HEAL_MUL * fateOf(captain) * vigor(captain) * target.recoveryBuffMult * healTimes(captain, target) * (if (i > 0) captain.input.skill(SkillEffect.HEALS_TWO) else 1f))
+                        val wasNearlyDown = spare(target) < SkillRules.NEARLY_DOWN * target.maxHp
+                        val delivered = applyHeal(target, captain.input.will * CAPTAIN_HEAL_MUL * fateOf(captain) * vigor(captain) * target.recoveryBuffMult * healTimes(captain, target) * (if (i > 0) captain.input.skill(SkillEffect.HEALS_TWO) else 1f), by = captain, onPoison = HEALING_HANDS)
                         afterHeal(captain, target, delivered, wasNearlyDown, wasDry = light <= 0f)
                         if (i > 0) countSkill(captain, SkillEffect.HEALS_TWO, delivered)
                         countLuckyHeal(captain, delivered)
@@ -881,6 +915,11 @@ object EncounterEngine {
                 if (shelterer != null) countSkill(shelterer, SkillEffect.SHELTERS, worn / (1f - sheltered) - worn)
                 if (slower != null) countSkill(slower, SkillEffect.GROWS_SLOWER, worn * (1f + grown) / growth - worn)
                 applyDamage(m, worn, invulnerable = (during(Inspiration.BARUK_KHAZAD) && m === warden))
+            }
+
+            // ── Poison ────────────────────────────────────────────────────────
+            if (stage.poisonSpreadsPct > 0f) for (m in standing()) {
+                if (t > m.safeUntil) addPoison(m, m.poison * stage.poisonSpreadsPct / 100f)
             }
             // TODO(v2): shadow drain tick — apply SHADOW_RATE drain to Will/Fate toward SHADOW_FLOOR per stage.shadow severity
 
@@ -972,7 +1011,7 @@ object EncounterEngine {
                     else -> {
                         val triageTarget = standing()
                             .filter { it.input.id != keeper.input.id }
-                            .firstOrNull { it.hp < TRIAGE_HP * it.maxHp }
+                            .firstOrNull { spare(it) < TRIAGE_HP * it.maxHp }
                         if (triageTarget != null && triageCooldown == 0 && canGiveLight()) {
                             val delivered = giveLight(triageTarget, keeper.input.will * TRIAGE_MUL * healMult, fateOf(keeper))
                             countLuckyHeal(keeper, delivered)
@@ -985,7 +1024,7 @@ object EncounterEngine {
                                 val covered = setOfNotNull(hot1?.targetId, hot2?.targetId)
                                 val hotTarget = standing()
                                     .filter { it.input.id !in covered && needsHealing(it) }
-                                    .minByOrNull { it.hp / it.maxHp }
+                                    .minByOrNull { spare(it) / it.maxHp }
                                 if (hotTarget != null) {
                                     val h = HoT(hotTarget.input.id, HOT_DURATION, healPerTick)
                                     if (hot1 == null) hot1 = h else hot2 = h

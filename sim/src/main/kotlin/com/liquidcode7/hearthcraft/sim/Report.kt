@@ -26,7 +26,8 @@ private fun enemyLine(stage: Stage) =
         "${stage.spikeIntervalSec}s, armor ${number(stage.physMitPct)}%" +
         (if (stage.growthPctPerMin > 0f) ", growing ${number(stage.growthPctPerMin)}% a minute" else "") +
         (if (stage.charge > 0f) ", charging everyone for ${number(stage.charge)} at ${clock(stage.chargeAtSec)}" + (if (stage.chargeEverySec > 0) " and every ${stage.chargeEverySec}s after" else "") else "") +
-        (if (stage.cold > 0) ", cold ${stage.cold}%" else "")
+        (if (stage.cold > 0) ", cold ${stage.cold}%" else "") +
+        (if (stage.poison > 0f) ", poison ${number(stage.poison)} a blow, spreading ${number(stage.poisonSpreadsPct)}% a second" else "")
 
 /** The changed numbers, written the way encounters.json has them. */
 fun changesForDataFile(changes: EnemyChanges): String = listOfNotNull(
@@ -39,6 +40,8 @@ fun changesForDataFile(changes: EnemyChanges): String = listOfNotNull(
     changes.breaksAtPct?.let { "\"breaksAtPct\": ${number(it)}" },
     changes.durationSec?.let { "\"durationSec\": $it" },
     changes.cold?.let { "\"cold\": $it" },
+    changes.poison?.let { "\"poison\": ${number(it)}" },
+    changes.poisonSpreadsPct?.let { "\"poisonSpreadsPct\": ${number(it)}" },
     changes.charge?.let { "\"charge\": ${number(it)}" },
     changes.chargeAtSec?.let { "\"chargeAtSec\": $it" },
     changes.chargeEverySec?.let { "\"chargeEverySec\": $it" }
@@ -50,6 +53,7 @@ private fun header(data: GameData, setup: FightSetup): List<String> {
     return listOfNotNull(
         "${fight.name}, level ${setup.level}, ${setup.fighterBuild} Fighter" +
             (if (setup.potency.isNotEmpty()) ", potency for the ${setup.potency.entries.joinToString { "${it.key} (${number(it.value)})" }}" else "") +
+            (if (setup.antidotes.isNotEmpty()) ", an antidote for the ${setup.antidotes.keys.joinToString(" and ")}" else "") +
             (if (setup.warmth.isNotEmpty()) ", Warmth for the ${setup.warmth.entries.joinToString { "${it.key} (${it.value.displayName})" }}" else "") +
             setup.relics.entries.joinToString("") { (role, relic) -> ", the ${data.relics.first { it.id == relic }.name} for the $role" } +
             (if (setup.missing.isNotEmpty()) ", without the ${setup.missing.joinToString(" and ")}" else ""),

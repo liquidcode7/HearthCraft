@@ -11,7 +11,8 @@ data class Draught(
     val name: String,
     val text: String,
     val warmth: Float = 0f,                     // how much of the cold it keeps out, from 0 to 1
-    val potency: Float = 0f                     // how well their steel gets through armor. 80 is all the way
+    val potency: Float = 0f,                    // how well their steel gets through armor. 80 is all the way
+    val antidote: Float = 0f                    // how much of the poison in a bite it keeps out, from 0 to 1
 )
 
 /** Who really gets the draught they picked. Nobody gets one there isn't enough of. */

@@ -122,6 +122,14 @@ class TripTest {
     }
 
     @Test
+    fun `the clearing draught keeps out half the poison, and nothing else does`() {
+        fun poisonTaken(draught: String) = Household(brewed = mapOf(draught to 1), drinks = mapOf("mira" to draught)).ready()
+            .ready(memberInput(people.first { it.id == "mira" }, curves, level = 12, plate = null), addIns, trees, draughts).poisonTaken
+        assertEquals(0.5f, poisonTaken("clearing_draught"))
+        assertEquals(1f, poisonTaken("sloe_draught"))
+    }
+
+    @Test
     fun `warming draughts from an old save are still there, even for someone who's out`() {
         val old = """{"draughts":3,"drinking":["cael"],"trip":{"next":"$FIRST","conditions":{},"warmed":["mira"]}}"""
         val home = PlayerState(household = old).home

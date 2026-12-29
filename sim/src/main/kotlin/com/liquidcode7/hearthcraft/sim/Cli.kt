@@ -10,7 +10,7 @@ private const val DEFAULT_GRID_FIGHTS = 200   // about 7 points either way, enou
 private const val DEFAULT_TOP = 15
 
 private val SETUP_OPTIONS = setOf(
-    "level", "luck", "food", "warmth", "relic", "add-in", "potency", "pipe", "skills", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "charge", "charge-at", "charge-every", "seconds", "fights", "seed"
+    "level", "luck", "food", "warmth", "relic", "add-in", "potency", "antidote", "pipe", "skills", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "poison", "poison-spreads", "charge", "charge-at", "charge-every", "seconds", "fights", "seed"
 )
 private val GRID_OPTIONS = SETUP_OPTIONS - "food" + setOf("grade", "top")
 
@@ -35,6 +35,8 @@ val HELP = """
                            What's in their meals from the spice shelf
       --potency 80         Everyone drank a draught against armor. 80 gets through all of it. For some of them:
                            --potency fighter=80,warden=80
+      --antidote 0.5       Everyone drank a draught that keeps out half the poison. For some of them:
+                           --antidote fighter=0.5
       --skills fighter=harder_hits+bleeding
                            The skills they've chosen, whatever their level
       --pipe keeper=last_light,fighter=hope
@@ -47,6 +49,8 @@ val HELP = """
       --growth 10          How much harder it hits each minute, in percent
       --breaks-at 40       The percent of health a Fend off enemy gives up at
       --cold 35            How much the cold slows anyone without Warmth, in percent
+      --poison 25          How much poison each blow that lands leaves in them
+      --poison-spreads 0.5 How much more of it there is each second until it's healed, in percent
       --charge 300         One hit on everyone at once, this big
       --charge-at 40       When the charge comes, in seconds
       --charge-every 180   And how long until each one after it
@@ -129,7 +133,8 @@ fun readSetup(data: GameData, options: Options): FightSetup {
         warmth = readWarmth(options.list("warmth"), rolesIn(data, fight.bandId) - missing),
         relics = options.list("relic").associate(::readRelic),
         addIns = options.list("add-in").associate(::readAddIn),
-        potency = readPotency(options.list("potency"), rolesIn(data, fight.bandId) - missing),
+        potency = readStrengths(options.list("potency"), rolesIn(data, fight.bandId) - missing),
+        antidotes = readStrengths(options.list("antidote"), rolesIn(data, fight.bandId) - missing),
         pipes = options.list("pipe").associate { readChoice(it, "Pipes look like keeper=last_light", Comfort.entries) },
         skills = options.list("skills").associate(::readSkills),
         missing = missing,
@@ -144,6 +149,8 @@ fun readSetup(data: GameData, options: Options): FightSetup {
             breaksAtPct = options.float("breaks-at"),
             durationSec = options.int("seconds"),
             cold = options.int("cold"),
+            poison = options.float("poison"),
+            poisonSpreadsPct = options.float("poison-spreads"),
             charge = options.float("charge"),
             chargeAtSec = options.int("charge-at"),
             chargeEverySec = options.int("charge-every")
@@ -190,7 +197,7 @@ private fun readWarmth(parts: List<String>, going: List<String>): Map<String, Gr
 }
 
 /** Either one strength for everyone going, or a strength for each person named. */
-private fun readPotency(parts: List<String>, going: List<String>): Map<String, Float> {
+private fun readStrengths(parts: List<String>, going: List<String>): Map<String, Float> {
     fun strength(text: String) = text.toFloatOrNull() ?: throw BadSetup("\"$text\" isn't a number.")
     val everyone = parts.singleOrNull()?.takeIf { "=" !in it }
     if (everyone != null) return going.associateWith { strength(everyone) }

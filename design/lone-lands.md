@@ -80,24 +80,38 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 
 1. The goblins. Built.
 2. The Rhudaur Men.
-3. **Spiders [Wes].** Poison, below. Not built.
+3. **Spiders [Wes].** Built. They come before the Rhudaur Men until those are built.
 4. Weathertop, as the big one at the end.
 
 Every land should also have **one hidden fight that's genuinely hard to find, like a puzzle [Wes]**. The Lone-lands' one gets planned later.
 
 ## The spiders and their poison
 
-Agreed with Wes, 28 December 2026. Not built, and no numbers yet.
+Built on 28 December 2026, in HearthCraft Full only.
 
-- **The rule [Wes]:** poison fills your health bar with green from the other end. If the green meets your health, you fall and take a wound, like any other fall.
-- **The buildup is the danger [Wes].** The poison itself does little or no damage.
-- **Healing clears poison first, then heals.** Cael's and Aldric's both count. Nobody presses anything, and it needs no new skill.
-- **Building Aldric for healing should be a strong answer that most people won't expect [Wes].** The game never hints at it.
-- A bite that's dodged leaves no poison **[Rec]**.
-- Someone who's helped back up has no poison left **[Rec]**.
-- A malady draught makes poison build up more slowly, for anyone who drinks it **[Rec]**. What it's brewed from isn't decided.
-- Rosehips might slow it a little too **[Rec]**. Test it with the draught, so the two together don't make the spiders harmless.
-- **No webs in the rules [Rec].** They'd cut dodging, which is one of the good answers to poison.
+- **The rule [Wes]:** poison fills your health bar with green from the other end. If the green meets the end of your health, you fall and take a wound, like any other fall.
+- **The buildup is the danger [Wes].** The poison itself takes no health.
+- **It spreads until it's healed, 2% more each second [Rec].** Without this it would work out the same as ordinary damage.
+- **Healing clears poison first, then heals [Wes].** Nobody presses anything, and it needs no new skill.
+- **Aldric's hands clear three times as much poison as Cael's Light [Rec].** "The hands of the king are the hands of a healer." Building Aldric for healing should be a strong answer that most people won't expect **[Wes]**, and without this it did no better than any other way. The game doesn't say so beforehand. The report says how much poison each of them healed away.
+- A dodged bite leaves no poison, and nothing that softens a blow softens poison **[Rec]**.
+- Someone who gets back up has no poison left **[Rec]**.
+- **The clearing draught** leaves half as much poison in whoever drinks it. Four burdock make three. It's the innkeeper's second recipe, once the goblins are beaten **[Rec]**.
+- Rosehips keep out a fifth of the poison, as they do with any slow damage **[Rec]**, from Wes's idea.
+- **No webs in the rules [Rec].** They'd cut dodging, which is one of the good answers.
+- They're in the black firs by the river, at level 12. **Beating the goblins brings anyone below level 12 up to 12 [Rec]**, or it would take over 30 wins to get there.
+
+Wins in 100 at level 12, with Fine food and typical skills:
+
+| | Wins |
+|---|---|
+| No draught | 34 |
+| Agility food for Borin and Mira | 50 |
+| Aldric built for healing | 68 |
+| Three clearing draughts | 88 |
+| Agility food and a healing Aldric | 96 |
+| Vitality food for everyone | 1 |
+| Without Aldric | 0 |
 
 ## Later
 

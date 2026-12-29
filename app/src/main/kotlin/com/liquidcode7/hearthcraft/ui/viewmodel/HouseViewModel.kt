@@ -1,7 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import com.liquidcode7.hearthcraft.data.model.Draught
-import com.liquidcode7.hearthcraft.data.model.stillAt
+import com.liquidcode7.hearthcraft.data.model.stillsAt
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.model.HomeBuild
@@ -40,7 +40,7 @@ data class HouseDetail(
     val working: List<WorkingBuild>,
     val keepsakes: List<String>,
     val gold: Int,
-    val still: WorkingBuild?        // what they brew draughts with where they are, if they have one
+    val draughts: List<WorkingBuild>    // the ones they can brew where they are
 ) {
     val isTheirs: Boolean get() = built.any { it.id == OLD_HOUSE }
     fun has(id: String): Boolean = built.any { it.id == id }
@@ -70,7 +70,7 @@ class HouseViewModel @Inject constructor(
             open = notYet.filter { it.isOpen(done) },
             later = notYet.filter { !it.isOpen(done) },
             working = built.filterNot { it.isStill }.mapNotNull(::atWork),
-            still = stillAt(gameData.landOf(home), house, home)?.let(::atWork),
+            draughts = stillsAt(gameData.landOf(home), house, home).mapNotNull(::atWork),
             keepsakes = if (MANTELPIECE in home.built) house.keepsakes.filterKeys { it in home.wins }.values.toList() else emptyList(),
             gold = state.money
         )

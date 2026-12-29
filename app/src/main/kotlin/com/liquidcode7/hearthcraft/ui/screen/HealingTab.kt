@@ -163,11 +163,14 @@ fun HealingTab(
         DropBar(DRAUGHTS, "", isOpen = DRAUGHTS in open, onTap = { tap(DRAUGHTS) })
         Spacer(modifier = Modifier.height(8.dp))
         if (DRAUGHTS in open) {
-            val still = house?.still
+            val draughts = house?.draughts.orEmpty()
             when {
                 stay.journey != null -> Quiet("You can't brew on the Road.")
-                still == null        -> Quiet("You don't have anything to brew with yet.")
-                else                 -> Working(still, onStart = { houseViewModel.start(still.build) }, onCollect = { houseViewModel.collect(still.build) })
+                draughts.isEmpty()   -> Quiet("You don't have anything to brew with yet.")
+                else                 -> draughts.forEach { work ->
+                    Working(work, onStart = { houseViewModel.start(work.build) }, onCollect = { houseViewModel.collect(work.build) })
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
             }
         }
     }

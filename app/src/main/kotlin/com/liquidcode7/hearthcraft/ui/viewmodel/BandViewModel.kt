@@ -550,6 +550,8 @@ class BandViewModel @Inject constructor(
         damageLostToCold = result.damageLostToCold,
         healingLostToCold = result.healingLostToCold,
         damageLostToSteel = result.damageLostToSteel,
+        fellToPoison = result.fellToPoison,
+        poisonCleared = result.poisonCleared,
         manaLeft = result.manaLeft.takeIf { members.value.any { it.role.lowercase() == "keeper" && it.memberId in result.memberMaxHp } },
         woundTypes = result.grievousWoundTypes,
         afterRest = atTheFire(trip?.conditions.orEmpty() + prepared.conditions, result, prepared.pipes.mapNotNull { (id, leaf) -> leaf.comfort?.let { id to it } }.toMap())

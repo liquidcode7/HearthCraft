@@ -97,6 +97,7 @@
     "region": "The East Road, below Weathertop",
     "difficulty": "medium",
     "recLevel": 10,
+    "raisesToLevel": 12,
     "flavorIntro": "Goblins have come down from the hills, and nobody has used the Road for a week. They sleep in the old hall by day and wait among the stones at dusk. They're wearing iron, and somebody gave it to them.",
     "flavorLine": "They're covered in iron plate, from the helmet to the shins.\nThey come in low and all together, and hit whoever is closest.\nThey aren't in any hurry to leave.",
     "rewardMoneyMin": 25,
@@ -131,6 +132,43 @@
         "cold": 0,
         "heat": 0,
         "wakefulness": 0
+      }
+    ]
+  },
+  {
+    "id": "greycloaks_spiders",
+    "landId": "lone_lands",
+    "x": 0.745,
+    "y": 0.345,
+    "bandId": "greycloaks",
+    "name": "Spiders in the Black Firs",
+    "region": "The Lone-lands, by the river",
+    "difficulty": "hard",
+    "recLevel": 12,
+    "flavorIntro": "The firs by the river have gone gray with web, from the roots to the tops. A pedlar's pony is hanging up there, and what's left of the pedlar's packs. Something moves whenever the wind doesn't.",
+    "flavorLine": "The bites are small, and hardly slow anyone down.\nIt's what they leave behind. It spreads, long after the bite.\nThere are always more of them, further up.",
+    "rewardMoneyMin": 30,
+    "rewardMoneyMax": 40,
+    "rewardMultiplier": 1,
+    "finds": ["athelas"],
+    "cuttings": ["athelas"],
+    "findOneIn": 3,
+    "enemyCategory": "nature",
+    "grievousWoundSpecs": [{ "woundType": "physical", "guaranteed": true }],
+    "stages": [
+      {
+        "stageId": "main",
+        "label": "Spiders",
+        "type": "attrition",
+        "objective": "kill",
+        "durationSec": 1500,
+        "resolve": 70000,
+        "drain": 0,
+        "spike": 12,
+        "spikeIntervalSec": 8,
+        "physMitPct": 0,
+        "poison": 35,
+        "poisonSpreadsPct": 2
       }
     ]
   },

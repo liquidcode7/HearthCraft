@@ -13,6 +13,8 @@ data class FightDetail(
     val damageLostToCold: Float = 0f,
     val healingLostToCold: Float = 0f,
     val damageLostToSteel: Float = 0f,
+    val fellToPoison: Map<String, Int> = emptyMap(),            // how often it brought each of them down
+    val poisonCleared: Map<String, Float> = emptyMap(),         // how much each of them healed away
     val manaLeft: Float? = null,                                // null when the Keeper wasn't there
     val woundTypes: Map<String, List<String>> = emptyMap(),     // for whoever is badly hurt
     val afterRest: Map<String, Condition> = emptyMap()          // how they'd be after a campfire, if there is one

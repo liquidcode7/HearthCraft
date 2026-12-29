@@ -38,6 +38,8 @@ data class Stage(
     val charge: Float = 0f,            // one hit on everyone at the same moment. 0 = it never charges
     val chargeAtSec: Int = 0,          // when the first one comes
     val chargeEverySec: Int = 0,       // and how long until each one after it. 0 = there's only one
+    val poison: Float = 0f,            // how much of it each blow that lands leaves in them. It takes no health, but they fall when it meets what they have left
+    val poisonSpreadsPct: Float = 0f,  // how much more of it there is each second until it's healed, in percent
     val breaksAtPct: Float = 0f,       // Fend off only: it gives up at this share of its health
     val dread: Int = 0,
     val shadow: Int = 0,

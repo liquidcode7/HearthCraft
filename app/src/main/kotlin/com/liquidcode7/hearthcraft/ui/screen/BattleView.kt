@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.theme.PoisonEdge
+import com.liquidcode7.hearthcraft.ui.theme.Poison
 import com.liquidcode7.hearthcraft.ui.theme.Risky
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -179,6 +181,7 @@ internal fun bestBursts(snapshots: List<TickSnapshot>): List<Float> =
     snapshots.indices.map { tick -> perSecond(snapshots, tick) { it.cumDamage.values.sum() } }.runningReduce(::maxOf)
 
 private val MANA_BAR = 8.dp
+private val POISON_EDGE = 3.dp
 private val MOMENT_HEIGHT = 62.dp    // tall enough for the little characters
 
 /** What just happened, in big letters. It keeps its room when nothing has, so the bars below don't jump. */
@@ -214,6 +217,7 @@ private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxH
     val health = snapshot.memberHp[member.memberId] ?: 0f
     val isDown = health <= 0f
     val fraction by animateFloatAsState((health / maxHealth).coerceIn(0f, 1f), label = "health")
+    val poison by animateFloatAsState(((snapshot.poison[member.memberId] ?: 0f) / maxHealth).coerceIn(0f, 1f), label = "poison")
     val color by animateColorAsState(
         when { fraction > 0.5f -> HealthGood; fraction > 0.25f -> HealthLow; else -> HealthBad }, label = "health color"
     )
@@ -221,11 +225,16 @@ private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxH
         "Down".takeIf { isDown },
         "Healing".takeIf { !isDown && member.memberId in snapshot.hotTargets },
         "Opening".takeIf { !isDown && member.memberId in snapshot.openings },
+        "Poisoned".takeIf { !isDown && member.memberId in snapshot.poison && member.memberId !in snapshot.hotTargets },   // no room for both, and the bar shows it
         "Cold".takeIf { isCold }
     ).joinToString(", ")
 
     Box(modifier = modifier.height(62.dp).clip(RoundedCornerShape(8.dp)).background(if (snapshot.darkHour) NightRaised else MaterialTheme.colorScheme.surfaceVariant)) {
         Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(color))
+        // It grows toward the end of their health, and they fall when the two meet.
+        if (poison > 0f && !isDown) Row(Modifier.fillMaxWidth(poison).fillMaxHeight().background(Poison), horizontalArrangement = Arrangement.End) {
+            Box(Modifier.width(POISON_EDGE).fillMaxHeight().background(PoisonEdge))
+        }
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Row {
                 Text(

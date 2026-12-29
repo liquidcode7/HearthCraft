@@ -149,8 +149,8 @@ fun pantryNotice(plates: List<PreparedFoodDetail>): Notice = when (val meals = p
 }
 
 /** The Houses of Healing are where draughts are brewed too. Someone who can be treated comes first. */
-fun withDraughts(healing: Notice, still: HomeBuild?, home: Household, now: Long): Notice {
-    val isReady = still != null && !home.isOnTheRoad(now) && home.readyAt[still.id]?.let { it <= now } == true
+fun withDraughts(healing: Notice, stills: List<HomeBuild>, home: Household, now: Long): Notice {
+    val isReady = !home.isOnTheRoad(now) && stills.any { still -> home.readyAt[still.id]?.let { it <= now } == true }
     return if (isReady && !healing.needsYou) Notice("Draughts ready", needsYou = true) else healing
 }
 
