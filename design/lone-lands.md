@@ -195,6 +195,20 @@ Agreed and built on 29 December 2026, in HearthCraft Full only. The shelf waits 
 - Cuttings turn up on days out like garden clippings do, and the map table lists them.
 - Everything here stays here. The oven and kitchen only work in the Lone-lands.
 
+## Weathertop
+
+Talked through on 29 December 2026. Part one has been tried in a throwaway copy of the simulator. None of it is in the game.
+
+- It's two fights **[Wes]**. In the first, the company helps Gandalf against the Ringwraiths on the hilltop. In the second, they slow the Ringwraiths down so they can't chase the travelers.
+- Nobody heals Gandalf, because that would change how Cael works. The company takes some of the blows meant for him instead, so he lasts long enough **[Wes]**.
+- These are Ringwraiths, so only a perfect company can win **[Wes]**.
+- Part one is won by lasting until dawn. Part two is won by hurting the Riders until they turn back **[Rec]**.
+- The rule for part one: everyone still standing draws blows away from Gandalf. Each of them draws a fifth, and he gets what's left. His health only goes down, and they lose if it runs out **[Rec]**.
+- Gandalf counts as a friend for every skill except healing, so skills about taking blows for friends or softening the enemy's blows protect him too **[Rec]**.
+- There should be a few perfect setups, not one **[Rec]**.
+
+Trial numbers for part one, at level 18: 750 seconds, drain 1.5, hits 28 about every 3 seconds, 6% harder each minute, no armor or cold, and 1,900 health for Gandalf. Random skills with Fine food won 1 to 3 in 100. The best skills with everyone on grouse and burdock won 46 when it was Fine, 61 Superb and 80 Pristine.
+
 ## Later
 
 - From the third land on, anything they've built twice comes along, like the oven, the kitchen and the table. They'd still build what grows or smokes local food, and one or two things that are new **[Rec]**.
