@@ -491,11 +491,13 @@
         "spikeIntervalSec": 3,
         "physMitPct": 0,
         "growthPctPerMin": 6,
+        "hasNoBlood": true,
         "dread": 95,
         "dreadHeldPct": 30,
         "guest": {
           "name": "Gandalf",
-          "health": 1900
+          "health": 1900,
+          "inspires": 1.5
         }
       }
     ]
@@ -543,6 +545,7 @@
         "physMitPct": 0,
         "growthPctPerMin": 10,
         "breaksAtPct": 40,
+        "hasNoBlood": true,
         "dread": 95,
         "dreadHeldPct": 30
       }
