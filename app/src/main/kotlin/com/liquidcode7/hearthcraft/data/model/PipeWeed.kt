@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.model
 
+import com.liquidcode7.hearthcraft.data.db.LeafBed
 import com.liquidcode7.hearthcraft.data.db.LeafJar
 import com.liquidcode7.hearthcraft.engine.Comfort
 import kotlinx.serialization.SerialName
@@ -14,9 +15,18 @@ data class PipeWeed(
     val hoursToGrow: Int,
     val harvest: Int,           // pipefuls from one bed. They fill one jar
     val jars: Int,
+    val fetching: FetchRules,
     val leaves: List<Leaf>,
     val ages: List<LeafAge>     // youngest first
 )
+
+/** What it takes to have someone walk to Bree and back for full [jars] of it. A jar that isn't ripe in the player's own beds is bought, for [goldToBuy] more. */
+@Serializable
+data class FetchRules(val gold: Int, val goldToBuy: Int, val hours: Int, val jars: Int)
+
+/** Someone who's gone to Bree for pipe-weed. [leaves] is what's in each jar they're bringing. */
+@Serializable
+data class Fetch(val leaves: List<String>, val backAt: Long)
 
 enum class Smoker {
     @SerialName("cook") COOK,
@@ -44,7 +54,9 @@ fun PipeWeed.ageOf(filledAt: Long, now: Long): LeafAge = ages.last { it.hours ==
 /** What it turns into next, or null when it's as good as it gets. */
 fun PipeWeed.nextAge(filledAt: Long, now: Long): LeafAge? = ages.getOrNull(ages.indexOf(ageOf(filledAt, now)) + 1)
 
-fun PipeWeed.hasEmptyJar(jars: List<LeafJar>): Boolean = jars.size < this.jars
+fun PipeWeed.emptyJars(jars: List<LeafJar>): Int = this.jars - jars.size
+
+fun PipeWeed.hasEmptyJar(jars: List<LeafJar>): Boolean = emptyJars(jars) > 0
 
 fun PipeWeed.leaf(id: String): Leaf? = leaves.find { it.id == id }
 
@@ -57,6 +69,21 @@ data class Pipe(val jarId: Int, val leaf: Leaf, val age: LeafAge, val pipefuls: 
 fun PipeWeed.pipesForTheCook(jars: List<LeafJar>, now: Long): List<Pipe> = jars.mapNotNull { jar ->
     leaf(jar.leafId)?.takeIf { it.smokedBy == Smoker.COOK }?.let { Pipe(jar.id, it, ageOf(jar.filledAt, now), jar.pipefuls) }
 }
+
+/** What's asked for after tapping [leafId]: one jar of it, then two, then none. With no room for more, it takes the place of the first one picked. */
+fun List<String>.tapped(leafId: String, most: Int): List<String> = when {
+    size < most    -> this + leafId
+    leafId in this -> filter { it != leafId }
+    else           -> drop(1) + leafId
+}
+
+/** The ripe beds that fill these jars, one bed to a jar. The rest has to be bought. */
+fun ripeBedsFor(leaves: List<String>, beds: List<LeafBed>, now: Long): List<LeafBed> =
+    leaves.groupingBy { it }.eachCount().flatMap { (leafId, count) -> beds.filter { it.leafId == leafId && it.readyAt <= now }.take(count) }
+
+/** What sending someone for these costs. */
+fun PipeWeed.fetchPrice(leaves: List<String>, beds: List<LeafBed>, now: Long): Int =
+    fetching.gold + fetching.goldToBuy * (leaves.size - ripeBedsFor(leaves, beds, now).size)
 
 /** How many pipefuls of [leafId] there are, in every jar. */
 fun pipefulsOf(leafId: String, jars: List<LeafJar>): Int = jars.filter { it.leafId == leafId }.sumOf { it.pipefuls }

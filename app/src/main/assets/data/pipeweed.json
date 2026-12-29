@@ -3,6 +3,7 @@
   "hoursToGrow": 8,
   "harvest": 8,
   "jars": 8,
+  "fetching": { "gold": 30, "goldToBuy": 10, "hours": 6, "jars": 2 },
   "leaves": [
     { "id": "old_toby", "name": "Old Toby", "smokedBy": "cook", "note": "From the Shire. For the cook." },
     { "id": "longbottom_leaf", "name": "Longbottom Leaf", "smokedBy": "company", "comfort": "SECOND_WIND", "note": "The first kind anyone grew.",

@@ -11,6 +11,7 @@ import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import com.liquidcode7.hearthcraft.data.repository.aged
 import com.liquidcode7.hearthcraft.data.repository.hurried
 import com.liquidcode7.hearthcraft.data.repository.ripe
+import com.liquidcode7.hearthcraft.data.model.Fetch
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.Journey
 import com.liquidcode7.hearthcraft.data.model.Supper
@@ -94,6 +95,7 @@ class TestModeTest {
         assertEquals(GardenBed(1), GardenBed(1).hurried(NOW, fast))
         assertEquals(inAMinute, LeafBed(0, "old_toby", readyAt = inAnHour).hurried(NOW, fast).readyAt)
         assertEquals(LeafBed(1), LeafBed(1).hurried(NOW, fast))
+        assertEquals(inAMinute, Household(fetching = Fetch(listOf("old_toby"), backAt = inAnHour)).hurried(NOW, fast).fetching!!.backAt)
         val home = Household(readyAt = mapOf("orchard" to inAnHour), supper = Supper("mushroom_supper", 3, 10, readyAt = inAnHour)).hurried(NOW, fast)
         assertEquals(mapOf("orchard" to inAMinute), home.readyAt)
         assertEquals(inAMinute, home.supper?.readyAt)

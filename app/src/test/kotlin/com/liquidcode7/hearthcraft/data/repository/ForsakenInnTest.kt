@@ -11,6 +11,7 @@ import com.liquidcode7.hearthcraft.FakePlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.Errand
 import com.liquidcode7.hearthcraft.data.model.Grade
+import com.liquidcode7.hearthcraft.data.model.Fetch
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.Inn
 import com.liquidcode7.hearthcraft.data.model.LONE_LANDS
@@ -111,7 +112,10 @@ class ForsakenInnTest {
         fun notice(home: Household, guest: Notice = Notice("Guest waiting")) = innNotice(guest, PlayerState(household = home.saved()), forsaken, loneLands, now = 0)
         assertEquals("there's something at the door", Notice("The door is barred", needsYou = true), notice(Household(landId = LONE_LANDS)))
         assertEquals(Notice("The door is barred"), notice(Household(landId = LONE_LANDS, learned = setOf("inn_still_lent"))))
-        assertEquals(Notice("Guest waiting"), notice(Household(landId = LONE_LANDS, wins = mapOf(GOBLINS to 1))))
+        val open = Household(landId = LONE_LANDS, wins = mapOf(GOBLINS to 1))
+        assertEquals(Notice("Guest waiting"), notice(open))
+        assertEquals(Notice("Guest waiting"), notice(open.copy(fetching = Fetch(listOf("old_toby"), backAt = 1))))
+        assertEquals(Notice("Pipe-weed is here", needsYou = true), notice(open.copy(fetching = Fetch(listOf("old_toby"), backAt = 0))))
     }
 
     private val supper = forsaken.oldSupper!!

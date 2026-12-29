@@ -5,12 +5,16 @@ import com.liquidcode7.hearthcraft.data.db.LeafBed
 import com.liquidcode7.hearthcraft.data.db.LeafJar
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.db.dao.PipeWeedDao
+import com.liquidcode7.hearthcraft.data.model.Fetch
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import com.liquidcode7.hearthcraft.data.model.PipeWeed
+import com.liquidcode7.hearthcraft.data.model.emptyJars
+import com.liquidcode7.hearthcraft.data.model.fetchPrice
 import com.liquidcode7.hearthcraft.data.model.hasEmptyJar
 import com.liquidcode7.hearthcraft.data.model.leaf
 import com.liquidcode7.hearthcraft.data.model.Leaf
 import com.liquidcode7.hearthcraft.data.model.pipefulsOf
+import com.liquidcode7.hearthcraft.data.model.ripeBedsFor
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -42,9 +46,37 @@ class PipeWeedRepository @Inject constructor(
         val leafId = bed.leafId ?: return@run false
         val jars = dao.jars()
         if (now < bed.readyAt || !rules.hasEmptyJar(jars)) return@run false
+        fillJar(rules, leafId, now)
+        dao.saveBed(LeafBed(bedId))
+        true
+    }
+
+    private suspend fun fillJar(rules: PipeWeed, leafId: String, now: Long) {
+        val jars = dao.jars()
         val empty = (0 until rules.jars).first { id -> jars.none { it.id == id } }
         dao.saveJar(LeafJar(empty, leafId, rules.harvest, filledAt = now))
-        dao.saveBed(LeafBed(bedId))
+    }
+
+    /** Pays someone to walk to Bree for a jar of each of [leaves], which can be the same one twice. They pick what's ripe in the beds there, and buy the rest. One trip at a time, and only for leaves they've found. */
+    suspend fun sendForLeaf(rules: PipeWeed, leaves: List<String>, now: Long = System.currentTimeMillis(), timer: (Long) -> Long = { it }): Boolean = transactions.run {
+        val home = player.get()?.home ?: return@run false
+        val fetching = rules.fetching
+        if (home.fetching != null || leaves.size != fetching.jars || !home.leaves.containsAll(leaves)) return@run false
+        val beds = dao.beds()
+        if (rules.emptyJars(dao.jars()) < fetching.jars || !player.spendMoney(rules.fetchPrice(leaves, beds, now))) return@run false
+        ripeBedsFor(leaves, beds, now).forEach { dao.saveBed(LeafBed(it.id)) }
+        player.changeHome { it.copy(fetching = Fetch(leaves, backAt = now + timer(fetching.hours * HOUR_MS))) }
+        true
+    }
+
+    /** Takes what they brought back. Anything there's no empty jar for waits at the inn. */
+    suspend fun takeLeaf(rules: PipeWeed, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
+        val brought = player.get()?.home?.fetching?.takeIf { it.backAt <= now } ?: return@run false
+        val taken = brought.leaves.take(rules.emptyJars(dao.jars()))
+        if (taken.isEmpty()) return@run false
+        taken.forEach { fillJar(rules, it, now) }
+        val left = brought.leaves.drop(taken.size)
+        player.changeHome { it.copy(fetching = if (left.isEmpty()) null else brought.copy(leaves = left)) }
         true
     }
 

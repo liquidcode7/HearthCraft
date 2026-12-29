@@ -14,6 +14,7 @@ import com.liquidcode7.hearthcraft.data.model.leaf
 import com.liquidcode7.hearthcraft.data.model.pipefulsOf
 import com.liquidcode7.hearthcraft.engine.Comfort
 import com.liquidcode7.hearthcraft.data.model.saved
+import com.liquidcode7.hearthcraft.data.model.tapped
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -55,6 +56,84 @@ class PipeWeedTest {
         assertTrue(weed.plant(rules, 0, TOBY, now = 0) { timerMs(it, isFast = true) })
         assertFalse(weed.harvest(rules, 0, now = ripe / 60 - 1))
         assertTrue(weed.harvest(rules, 0, now = ripe / 60))
+    }
+
+    private val walk = rules.fetching.hours * HOUR_MS
+    private val allBought = rules.fetching.gold + 2 * rules.fetching.goldToBuy
+    private val gold get() = dao.state!!.money
+    private fun withGold(amount: Int) { dao.state = dao.state!!.copy(money = amount) }
+
+    @Test
+    fun `a hobbit brings two full jars back from Bree, once`() = runBlocking {
+        withGold(100)
+        assertTrue(weed.sendForLeaf(rules, listOf(TOBY, SOUTHLINCH), now = 0))
+        assertEquals(100 - allBought, gold)
+        assertFalse("one trip at a time", weed.sendForLeaf(rules, listOf(TOBY, TOBY), now = 0))
+        assertEquals(100 - allBought, gold)
+        assertFalse("not back yet", weed.takeLeaf(rules, now = walk - 1))
+        assertTrue(weed.takeLeaf(rules, now = walk))
+        assertFalse("only once", weed.takeLeaf(rules, now = walk))
+        assertEquals(listOf(TOBY to rules.harvest, SOUTHLINCH to rules.harvest), jars().map { it.leafId to it.pipefuls })
+        assertTrue("and then they can go again", weed.sendForLeaf(rules, listOf(TOBY, TOBY), now = walk))
+    }
+
+    @Test
+    fun `tapping a leaf asks for one jar, then two, then none`() {
+        val once = emptyList<String>().tapped(TOBY, 2)
+        assertEquals(listOf(TOBY), once)
+        assertEquals(listOf(TOBY, TOBY), once.tapped(TOBY, 2))
+        assertEquals(emptyList<String>(), once.tapped(TOBY, 2).tapped(TOBY, 2))
+        assertEquals("a third kind takes the first one's place", listOf(SOUTHLINCH, "a"), listOf(TOBY, SOUTHLINCH).tapped("a", 2))
+    }
+
+    @Test
+    fun `they pick what's ripe in the beds first, and only buy the rest`() = runBlocking {
+        withGold(200)
+        weed.digFirstBed()
+        weed.buyBed(rules)
+        weed.plant(rules, 0, TOBY, now = 0)
+        weed.plant(rules, 1, SOUTHLINCH, now = 1)
+        val before = gold
+        assertTrue("only the first is ripe", weed.sendForLeaf(rules, listOf(TOBY, SOUTHLINCH), now = ripe))
+        assertEquals(before - rules.fetching.gold - rules.fetching.goldToBuy, gold)
+        assertEquals("the ripe bed was picked, and the other is still growing", listOf(null, SOUTHLINCH), beds().map { it.leafId })
+        assertTrue(weed.takeLeaf(rules, now = ripe + walk))
+        assertEquals(setOf(TOBY, SOUTHLINCH), jars().map { it.leafId }.toSet())
+    }
+
+    @Test
+    fun `one ripe bed only fills one of two jars of the same leaf`() = runBlocking {
+        withGold(100)
+        weed.digFirstBed()
+        weed.plant(rules, 0, TOBY, now = 0)
+        assertTrue(weed.sendForLeaf(rules, listOf(TOBY, TOBY), now = ripe))
+        assertEquals(100 - rules.fetching.gold - rules.fetching.goldToBuy, gold)
+    }
+
+    @Test
+    fun `nobody is paid for a trip that can't be made`() = runBlocking {
+        withGold(allBought - 1)
+        assertFalse("too little gold", weed.sendForLeaf(rules, listOf(TOBY, TOBY), now = 0))
+        withGold(100)
+        assertFalse("a leaf they haven't found", weed.sendForLeaf(rules, listOf(TOBY, "longbottom_leaf"), now = 0))
+        assertFalse("only one jar", weed.sendForLeaf(rules, listOf(TOBY), now = 0))
+        weed.digFirstBed()
+        repeat(rules.jars - 1) { growAndPick(TOBY) }
+        assertFalse("one empty jar", weed.sendForLeaf(rules, listOf(TOBY, TOBY), now = 0))
+        assertEquals(100, gold)
+    }
+
+    @Test
+    fun `leaf there's no jar for waits at the inn`() = runBlocking {
+        withGold(100)
+        assertTrue(weed.sendForLeaf(rules, listOf(TOBY, SOUTHLINCH), now = 0))
+        weed.digFirstBed()
+        repeat(rules.jars - 1) { growAndPick(TOBY) }
+        assertTrue(weed.takeLeaf(rules, now = walk))
+        assertFalse("every jar is full", weed.takeLeaf(rules, now = walk))
+        weed.emptyJar(jars().first().id)
+        assertTrue(weed.takeLeaf(rules, now = walk))
+        assertEquals(1, jars().count { it.leafId == SOUTHLINCH })
     }
 
     @Test

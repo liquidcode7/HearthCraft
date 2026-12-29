@@ -127,6 +127,7 @@ fun innNotice(guest: Notice, state: PlayerState, inn: Inn, land: Land, now: Long
         !inn.isOpen(land, done) -> Notice("The door is barred", needsYou = inn.doorOf(land)?.let { it.gives.isNotEmpty() && it.gives !in done } == true)
         guest.needsYou -> guest
         supper != null && supper.readyAt <= now -> Notice("Supper is over", needsYou = true)
+        state.home.fetching?.let { it.backAt <= now } == true -> Notice("Pipe-weed is here", needsYou = true)
         else -> guest
     }
 }

@@ -68,7 +68,7 @@ The "average" rows are from before the inspiration change, so they're a little h
 - **The menus change when you travel [Wes, 28 December 2026].** In the Lone-lands, the Pony's tab and its button on Home are the Forsaken Inn. Back in Bree they're the Pony again.
 - It's on both maps, and tapping it opens its page. Until the goblins are beaten that page is the barred door, with the still.
 - Then it has a hungry guest, news, a supper slate and a common room that buys spare meals. Its guests only want Lone-lands food **[Rec]**, and it pays what the Pony pays **[Rec]**.
-- Each inn keeps its own guest and supper while you're away. Errands and ale stay at the Pony **[Rec]**.
+- Each inn keeps its own guest and supper while you're away. Errands stay at the Pony **[Rec]**.
 
 ## The draught against armor
 
@@ -172,6 +172,26 @@ Built on 28 December 2026, in HearthCraft Full only.
 - There are 16 answers, and each new game has its own.
 - **Sloes, burdock, wild garlic, wild oats and nettles can be grown [Rec].** Clippings turn up on days out, as in Bree. Anything can grow in either land. Pipe-weed beds are only in Bree **[Wes]**.
 - The innkeeper doesn't say anything yet. **Those lines are Wes's to write.**
+
+## Pipe-weed from Bree
+
+Built on 29 December 2026, in HearthCraft Full only.
+
+- **A hobbit at the Forsaken Inn walks to Bree and back for pipe-weed [Wes],** so the company doesn't have to. It opens with the inn, once they've found a leaf.
+- **They bring two full jars [Wes],** of any leaf already found **[Wes]**. The two can be the same.
+- **They pick what's ripe in your own beds in Bree, and buy the rest for a little extra [Wes].** 30 gold for the walk and 10 for each jar they buy **[Rec]**. A bed they pick from is left bare.
+- Six hours there and back, one trip at a time, and nothing goes wrong on the way **[Rec]**. You need two empty jars to send them. If the jars have filled up since, what's left waits at the inn.
+- No new leaves, in the Lone-lands or from the Shire **[Wes, for now]**.
+- Who the hobbit is, and anything they say, is Wes's to write.
+
+## Ale at the Forsaken Inn
+
+Not built yet.
+
+- **You can make ale here too, and the Forsaken Inn has its own competition [Wes, 29 December 2026].** Bree's is kept separate: winning there counts for nothing here, and the other way round.
+- The rules are Bree's. The first barrel is free, a cask takes 6 barley, and winning means the inn buys your ale from then on **[Rec]**.
+- It opens once the inn's old oven is fixed up, the way Bree's opens with the second hearth **[Rec]**.
+- The barrels in Bree stay in Bree. Yeast you've found comes along **[Rec]**.
 
 ## Fixing up the Forsaken Inn
 

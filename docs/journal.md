@@ -55,6 +55,8 @@
 - What the house makes can take several ingredients.
 - **Honey isn't endless (Wes).** `staple` is gone. Hives are bought in Bree and again at the inn. A save with no hives has no honey until it gets some.
 
+**A hobbit fetches pipe-weed from Bree (29 December, Wes).** At the Forsaken Inn, two jars a trip, from the ripe beds in Bree first. `Household.fetching` holds who's gone and when they're back. The rules are `fetching` in `pipeweed.json`, and the details are in `design/lone-lands.md`.
+
 **The goblins stay at 91,000 health (29 December, Wes).** The best setup with Fine food fell from 77 to about 55 wins in 100, because of the inspiration change. I offered 84,000 to bring it back, and Wes thinks it's fine as it is.
 
 **Wounds (29 December, Wes).** Wes said nobody ever falls five times, because the company loses first and Cael only gets people up three times. Measured over 15,000 fights with average skills and Fine food: about 6, all against the Rhudaur Men. So the poultice has almost no use. Wes wants to think about healing and the Houses more deeply first, so nothing changes for now. It's in `future/wishlist.md`.
