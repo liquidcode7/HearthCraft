@@ -12,7 +12,7 @@ data class StateWords(val id: String, val name: String, val text: String, val ic
 // A chosen skill isn't news in a fight. These are, because they change what the player is watching.
 private val SKILLS_WORTH_SEEING = setOf(SkillEffect.BLEEDING, SkillEffect.BLEEDING_GROWS, SkillEffect.RISEN_ARE_SAFE, SkillEffect.FALL_RALLIES)
 
-/** An effect as the player sees it. One that [isSteady] is only shown to whoever taps for more. [hurts] is whether it's bad for the company, wherever it is. [byRole] is whose [skill] it is. */
+/** An effect as the player sees it. One that [isSteady] is only shown to whoever taps for more. [hurts] is whether it's bad for whoever it's on, so what makes the enemy stronger doesn't hurt. [byRole] is whose [skill] it is. */
 data class EffectInfo(
     val effect: Effect, val name: String, val text: String, val hurts: Boolean = false,
     val icon: String = "", val skill: Skill? = null, val byRole: String = "", val isSteady: Boolean = false
@@ -23,13 +23,13 @@ class EffectBook(
     private val states: List<StateWords>, private val skills: SkillTrees, private val leaves: List<Leaf>, private val inspirations: List<InspirationInfo>
 ) {
     /** Null for one that's gone from the game, in an old recording. [roles] is everyone's, by id. */
-    fun about(effect: Effect, roles: Map<String, String>): EffectInfo? = when (effect.source) {
+    fun about(effect: Effect, roles: Map<String, String>, isOnEnemy: Boolean = false): EffectInfo? = when (effect.source) {
         EffectSource.STATE -> states.find { it.id == effect.id }?.let { EffectInfo(effect, it.name, it.text.replace("{}", "${effect.amount}%"), it.hurts, it.icon, isSteady = it.steady) }
         EffectSource.LEAF -> leaves.find { it.comfort?.name == effect.id }?.let { EffectInfo(effect, it.name, it.text, icon = "leaf", isSteady = effect.until == 0) }
         EffectSource.INSPIRATION -> inspirations.find { it.id == effect.id }?.let { EffectInfo(effect, it.name, it.text, icon = "inspired") }
         EffectSource.SKILL -> {
             val role = roles[effect.by].orEmpty()
-            skills.of(role)?.skills?.findLast { it.effect.name == effect.id }?.let { EffectInfo(effect, it.name, it.words, skill = it, byRole = role, isSteady = it.effect !in SKILLS_WORTH_SEEING) }
+            skills.of(role)?.skills?.findLast { it.effect.name == effect.id }?.let { EffectInfo(effect, it.name, it.words, hurts = isOnEnemy, skill = it, byRole = role, isSteady = it.effect !in SKILLS_WORTH_SEEING) }
         }
     }
 }

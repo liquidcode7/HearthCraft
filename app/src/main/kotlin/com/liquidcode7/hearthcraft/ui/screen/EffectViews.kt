@@ -85,7 +85,7 @@ internal fun numberOn(info: EffectInfo, tick: Int): String = with(info.effect) {
     }
 }
 
-/** What's happening to someone as small pictures, green for what helps the company and red for what hurts it. It keeps its room, so nothing jumps. */
+/** What's happening to someone as small pictures, green for what's good for them and red for what's bad. It keeps its room, so nothing jumps. */
 @Composable
 internal fun EffectRow(effects: List<EffectInfo>, tick: Int, trees: SkillTrees, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxWidth().height(CHIP_HEIGHT)) {
@@ -135,8 +135,8 @@ internal fun EffectSheet(
             }
             val (steady, happening) = effects.partition { it.isSteady }
             val (bad, good) = happening.partition { it.hurts }
-            EffectList("Against the company", bad, Danger, tick, trees, nameOfRole)
-            EffectList("For the company", good, Good, tick, trees, nameOfRole)
+            EffectList("Hurting them", bad, Danger, tick, trees, nameOfRole)
+            EffectList("Helping them", good, Good, tick, trees, nameOfRole)
             if (happening.isEmpty()) Text("Nothing right now.", style = MaterialTheme.typography.bodyMedium, color = Sage)
             EffectList("From skills and what they brought", steady, Sage, tick, trees, nameOfRole)
             if (idle.isNotEmpty()) {

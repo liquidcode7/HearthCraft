@@ -18,7 +18,7 @@
   { "name": "Poison",
     "text": "Some bites leave poison, shown in bright green on the health bar. It takes no health, but it spreads until it's healed, and someone falls when it meets the health they have left. Healing clears poison first. Nothing that softens a blow softens poison, but a dodged bite leaves none." },
   { "name": "What's on them",
-    "text": "Under each person is what's happening to them, green if it helps and red if it hurts. The enemy has the same. Tap anyone to read what it means, and what their skills are doing. You can pause a fight for as long as you like." },
+    "text": "Under each person is what's happening to them, green if it's good for them and red if it's bad. The enemy's work the same way, so green on the enemy is good for the enemy. Tap anyone to read what it means, and what their skills are doing. You can pause a fight for as long as you like." },
   { "name": "Shielding",
     "text": "When a hit would bring the Keeper down, the Warden takes it instead, as long as he's standing. He can do it three times in a fight." },
   { "name": "Mana",

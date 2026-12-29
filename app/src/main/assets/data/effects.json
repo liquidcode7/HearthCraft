@@ -23,11 +23,11 @@
   { "id": "STEADY", "steady": true, "name": "Rosehips", "icon": "food", "text": "What wears them down slowly hurts them less, and a bite leaves less poison." },
   { "id": "HEALED_MORE", "steady": true, "name": "Heals well", "icon": "healing", "text": "Healing does more for them." },
   { "id": "HEALTHIER", "steady": true, "name": "Smoked meat", "icon": "food", "text": "They came in with a little more health." },
-  { "id": "GROWN", "name": "Growing stronger", "hurts": true, "icon": "growing", "text": "The enemy does {} more damage than when the fight began." },
-  { "id": "ARMORED", "name": "Armor", "hurts": true, "icon": "armor", "text": "It stops {} of the damage from steel. Light gets through." },
-  { "id": "DEAD", "name": "The dead", "hurts": true, "icon": "dark", "text": "Plain steel does much less to them. Light and barrow relics do all their damage." },
-  { "id": "FEEDS", "name": "Feeds on blood", "hurts": true, "icon": "blood", "text": "Its blows give it some of its health back." },
-  { "id": "BITES", "name": "Poison bite", "hurts": true, "icon": "poison", "text": "Its blows leave poison." },
-  { "id": "DREADFUL", "name": "Dreadful", "hurts": true, "icon": "dark", "text": "Dread covers some of everyone's health." },
-  { "id": "CHILLING", "name": "Bitter cold", "hurts": true, "icon": "cold", "text": "It slows anyone who isn't warm." }
+  { "id": "GROWN", "name": "Growing stronger", "icon": "growing", "text": "The enemy does {} more damage than when the fight began." },
+  { "id": "ARMORED", "name": "Armor", "icon": "armor", "text": "It stops {} of the damage from steel. Light gets through." },
+  { "id": "DEAD", "name": "The dead", "icon": "dark", "text": "Plain steel does much less to them. Light and barrow relics do all their damage." },
+  { "id": "FEEDS", "name": "Feeds on blood", "icon": "blood", "text": "Its blows give it some of its health back." },
+  { "id": "BITES", "name": "Poison bite", "icon": "poison", "text": "Its blows leave poison." },
+  { "id": "DREADFUL", "name": "Dreadful", "icon": "dark", "text": "Dread covers some of everyone's health." },
+  { "id": "CHILLING", "name": "Bitter cold", "icon": "cold", "text": "It slows anyone who isn't warm." }
 ]
