@@ -30,6 +30,9 @@ val HealthBad = Color(0xFF9E3A32)
 val Poison = Color(0xFF667F0A)       // it fills the health bar from the left, under the same white words
 val PoisonEdge = Color(0xFFC6F04A)   // how far it has come
 
+val Dread = Color(0xFF08070B)        // it covers the health bar from the right
+val GuestGray = Color(0xFF5E6B78)    // someone fighting beside them
+
 // One color for each person, on every meter.
 val CaptainColor = Color(0xFF95701F)
 val FighterColor = Color(0xFFA64A33)

@@ -197,7 +197,9 @@ Agreed and built on 29 December 2026, in HearthCraft Full only. The shelf waits 
 
 ## Weathertop
 
-Talked through on 29 December 2026. Part one has been tried in a throwaway copy of the simulator. None of it is in the game.
+Talked through on 29 December 2026. **The two fights, dread, the Hope draught and Aldric's new skill are built on the branch `weathertop-test`,** which makes an app of its own, Weathertop Test, for Wes to try them **[Wes]**. HearthCraft Full doesn't have them yet. The signs before it, brewing the draught and what winning gives aren't built.
+
+In the built version, both fights together are won this often in 100, with the best skills found and Mira swapping to red at the fire: Fine 41, Superb 72, Pristine 90. Without the draught, 0. Everyone in red and green, 1. Aldric's skill is called "Called back" **[Rec]**, and the words on the fights are mine, for Wes to change.
 
 - It's two fights **[Wes]**. In the first, the company helps Gandalf against the Ringwraiths on the hilltop. In the second, they slow the Ringwraiths down so they can't chase the travelers.
 - Nobody heals Gandalf, because that would change how Cael works. The company takes some of the blows meant for him instead, so he lasts long enough **[Wes]**.

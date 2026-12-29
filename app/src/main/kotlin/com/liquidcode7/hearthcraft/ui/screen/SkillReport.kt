@@ -52,6 +52,7 @@ internal fun skillWords(effect: SkillEffect, amount: Float, isEnemyDead: Boolean
     SkillEffect.SHELTERS, SkillEffect.ENEMY_HITS_SOFTER, SkillEffect.BLUNTS, SkillEffect.HEALING_DAZZLES -> "${readable(amount)} damage kept off"
     SkillEffect.LUCKIER -> counted(amount, "lucky blow")
     SkillEffect.DODGES -> counted(amount, "dodge")
+    SkillEffect.FREES -> counted(amount, "friend") + " freed"
     SkillEffect.GUARDS_ANYONE -> counted(amount, "friend") + " saved"
     SkillEffect.MORE_GUARDS -> counted(amount, "more time")
     SkillEffect.BLOWS_GIVE_MANA -> "+${readable(amount)} mana"

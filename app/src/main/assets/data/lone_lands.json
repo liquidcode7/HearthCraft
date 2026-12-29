@@ -202,13 +202,6 @@
       "openNote": "The door is open and the fire's lit. People are using the Road again.",
       "gives": "inn_still_lent",
       "giveButton": "Take the still and the recipe"
-    },
-    {
-      "id": "weathertop",
-      "name": "Weathertop",
-      "note": "The old watchtower of the kings. You can see the Road from up there, and the Road can see you.",
-      "x": 0.483,
-      "y": 0.255
     }
   ],
   "bedsNeed": "inn_field",

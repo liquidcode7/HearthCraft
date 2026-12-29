@@ -1,6 +1,9 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
 import com.liquidcode7.hearthcraft.ui.theme.PoisonEdge
+import com.liquidcode7.hearthcraft.engine.FROZEN_AT
+import com.liquidcode7.hearthcraft.ui.theme.Dread
+import com.liquidcode7.hearthcraft.ui.theme.GuestGray
 import com.liquidcode7.hearthcraft.ui.theme.Poison
 import com.liquidcode7.hearthcraft.ui.theme.Risky
 import androidx.compose.ui.semantics.contentDescription
@@ -127,6 +130,8 @@ internal fun BattleView(
             fateCall = fate?.let { fateCall(it, nameOf(it.memberId)) }
         )
 
+        stage?.guest?.let { guest -> snapshot.guestHp?.let { GuestBar(guest.name, it, guest.health) } }
+
         val fighting = members.filter { it.memberId in snapshot.memberHp }    // anyone wounded stayed home
         fighting.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -182,6 +187,7 @@ internal fun bestBursts(snapshots: List<TickSnapshot>): List<Float> =
 
 private val MANA_BAR = 8.dp
 private val POISON_EDGE = 3.dp
+private val NOTCH = 7.dp
 private val MOMENT_HEIGHT = 62.dp    // tall enough for the little characters
 
 /** What just happened, in big letters. It keeps its room when nothing has, so the bars below don't jump. */
@@ -218,12 +224,15 @@ private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxH
     val isDown = health <= 0f
     val fraction by animateFloatAsState((health / maxHealth).coerceIn(0f, 1f), label = "health")
     val poison by animateFloatAsState(((snapshot.poison[member.memberId] ?: 0f) / maxHealth).coerceIn(0f, 1f), label = "poison")
+    val dread by animateFloatAsState(((snapshot.dread[member.memberId] ?: 0f) / maxHealth).coerceIn(0f, 1f), label = "dread")
+    val isFrozen = !isDown && member.memberId in snapshot.frozen
     val color by animateColorAsState(
         when { fraction > 0.5f -> HealthGood; fraction > 0.25f -> HealthLow; else -> HealthBad }, label = "health color"
     )
     val state = listOfNotNull(
         "Down".takeIf { isDown },
-        "Healing".takeIf { !isDown && member.memberId in snapshot.hotTargets },
+        "Frozen".takeIf { isFrozen },
+        "Healing".takeIf { !isDown && !isFrozen && member.memberId in snapshot.hotTargets },
         "Opening".takeIf { !isDown && member.memberId in snapshot.openings },
         "Poisoned".takeIf { !isDown && member.memberId in snapshot.poison && member.memberId !in snapshot.hotTargets },   // no room for both, and the bar shows it
         "Cold".takeIf { isCold }
@@ -234,6 +243,13 @@ private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxH
         // It grows toward the end of their health, and they fall when the two meet.
         if (poison > 0f && !isDown) Row(Modifier.fillMaxWidth(poison).fillMaxHeight().background(Poison), horizontalArrangement = Arrangement.End) {
             Box(Modifier.width(POISON_EDGE).fillMaxHeight().background(PoisonEdge))
+        }
+        // It covers the end of the bar, where the health they can't have would be. Past the mark, they freeze.
+        if (dread > 0f && !isDown) {
+            Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth(dread).fillMaxHeight().background(Dread))
+            Column(Modifier.align(Alignment.CenterEnd).fillMaxWidth(FROZEN_AT).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+                repeat(2) { Box(Modifier.width(3.dp).height(NOTCH).background(Milk)) }      // top and bottom, clear of the numbers
+            }
         }
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Row {
@@ -250,6 +266,19 @@ private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxH
         }
         // The player reads this as mana. The engine calls it light.
         if (mana != null) Bar(mana, ManaBlue, Modifier.align(Alignment.BottomCenter).fillMaxWidth(), height = MANA_BAR)
+    }
+}
+
+/** Someone who has to last until the end. Nobody can heal them. */
+@Composable
+private fun GuestBar(name: String, health: Float, maxHealth: Float) {
+    val fraction by animateFloatAsState((health / maxHealth).coerceIn(0f, 1f), label = "guest")
+    Box(Modifier.fillMaxWidth().height(34.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
+        Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(GuestGray))
+        Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Text("${health.toInt()} / ${maxHealth.toInt()}", style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
 

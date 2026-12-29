@@ -16,7 +16,7 @@ internal fun typeName(type: FightType): String = when (type) {
 internal fun goalLine(stage: Stage): String = when (stage.objective) {
     FightType.DEFEAT -> "Bring it down before it overwhelms you." +
         if (stage.growthPctPerMin > 0f) " It gets more dangerous the longer it lasts." else ""
-    FightType.HOLD -> "Still be standing when the time is up. They can't be beaten."
+    FightType.HOLD -> "Still be standing when the time is up. They can't be beaten." + stage.guest?.let { " ${it.name} has to last until then too, and nobody can heal him." }.orEmpty()
     FightType.FEND_OFF -> "Hurt it enough before the time is up and it gives up. It hits very hard until then."
 }
 

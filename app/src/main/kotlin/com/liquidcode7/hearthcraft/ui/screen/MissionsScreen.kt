@@ -66,6 +66,7 @@ fun MissionsScreen(
     onOpenInn: () -> Unit = {},
     bandViewModel: BandViewModel = hiltViewModel(),
     travel: TravelViewModel = hiltViewModel(),
+    choose: @Composable (List<BandMemberWithState>) -> Unit = { ChooseMission(it, bandViewModel, travel, onCook, onOpenInn) },
 ) {
     val encounters by bandViewModel.encounters.collectAsState()
     val session by bandViewModel.activeEncounterSession.collectAsState()
@@ -155,6 +156,7 @@ fun MissionsScreen(
                     coldReport(report, fought?.stage?.cold ?: 0) { id -> members.find { it.memberId == id }?.name ?: id },
                     *draughtReport(report.detail, nameOf, bandViewModel::draughtName).toTypedArray(),
                     *poisonReport(report.detail, nameOf).toTypedArray(),
+                    *dreadReport(report.detail, nameOf).toTypedArray(),
                     *bloodReport(report.detail).toTypedArray(),
                     *costLines(report, fought?.stage?.objective).toTypedArray(),
                     darkHourLine(report, bandViewModel::inspirationName)
@@ -179,7 +181,7 @@ fun MissionsScreen(
             ) }
         }
         trip != null && next != null -> CampfireView(trip, next, members, bandViewModel)
-        else -> ChooseMission(members, bandViewModel, travel, onCook, onOpenInn)
+        else -> choose(members)
     }
 }
 
@@ -242,7 +244,7 @@ private fun ChooseMission(
 
 /** What they're up against, then the four and their plates. The button stays put while the rest scrolls. */
 @Composable
-private fun MissionPanel(
+internal fun MissionPanel(
     fight: EncounterDetail, members: List<BandMemberWithState>, bandViewModel: BandViewModel, onCook: () -> Unit
 ) {
     val prepared by bandViewModel.prepared.collectAsState()

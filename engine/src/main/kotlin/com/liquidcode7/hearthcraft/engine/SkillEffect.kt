@@ -63,6 +63,7 @@ enum class SkillEffect {
     HEALING_DAZZLES,    // when they heal, the enemy's blows are this much softer for a while
     HEALING_WEAKENS,    // and it takes this much more damage
     LIFTS,              // the others hit this much harder while they stand
+    FREES,              // whoever they heal shakes off the dread, if they were frozen by it
     FALL_RALLIES,       // when someone falls, the rest hit this much harder for a while
     INSPIRES_ALL,       // everyone's inspiration is this much likelier while they stand
     STRIKES_LESS,       // the enemy waits this much longer between blows while they stand

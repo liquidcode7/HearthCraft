@@ -61,6 +61,7 @@ data class FightSetup(
     val relics: Map<String, String> = emptyMap(),  // who carries which relic
     val addIns: Map<String, String> = emptyMap(),  // what's in whose meal from the spice shelf
     val potency: Map<String, Float> = emptyMap(),  // who drank a draught against armor, and how strong it is
+    val hope: Map<String, Float> = emptyMap(),     // who drank a draught against dread, and the share of it that holds back
     val badBlood: Map<String, Float> = emptyMap(), // who drank the bad blood draught, and the share of their health that starts poisoned
     val pipes: Map<String, Comfort> = emptyMap(),  // what's in whose pipe
     val skills: Map<String, Set<String>> = emptyMap(), // what each of them has chosen, however many points that takes
@@ -130,6 +131,7 @@ fun prepare(data: GameData, setup: FightSetup): PreparedFight {
             ).with(setup.addIns[member.role.lowercase()]?.let { findAddIn(data, it) }).copy(
                 skills = setup.skills[member.role.lowercase()]?.let { treeFor(data, member.role).effectsOf(it) }.orEmpty(),
                 comfort = setup.pipes[member.role.lowercase()],
+                hope = setup.hope[member.role.lowercase()] ?: 0f,
                 hasBadBlood = member.role.lowercase() in setup.badBlood,
                 startPoison = setup.badBlood[member.role.lowercase()] ?: 0f
             )
@@ -141,13 +143,14 @@ private fun checkParty(roles: List<String>, setup: FightSetup) {
     check(setup.level in 1..COMBAT_MAX_LEVEL) { "The level has to be 1 to $COMBAT_MAX_LEVEL." }
     check(setup.fighterBuild in listOf("ranged", "melee")) { "The fighter is ranged or melee, not \"${setup.fighterBuild}\"." }
     check(setup.potency.values.all { it.isFinite() && it >= 0f }) { "The draught's potency can't be below 0." }
+    check(setup.hope.values.all { it in 0f..1f }) { "Hope holds back 0 to 1 of the dread." }
     check(setup.badBlood.values.all { it in 0f..1f }) { "Bad blood starts 0 to 1 of their health poisoned." }
-    val unknown = (setup.food.keys + setup.warmth.keys + setup.potency.keys + setup.badBlood.keys + setup.relics.keys + setup.addIns.keys + setup.pipes.keys + setup.skills.keys + setup.missing).firstOrNull { it !in roles }
+    val unknown = (setup.food.keys + setup.warmth.keys + setup.potency.keys + setup.hope.keys + setup.badBlood.keys + setup.relics.keys + setup.addIns.keys + setup.pipes.keys + setup.skills.keys + setup.missing).firstOrNull { it !in roles }
     check(unknown == null) { "There's no \"$unknown\" in this band. It has: ${roles.joinToString()}." }
     check(!setup.missing.containsAll(roles)) { "Then nobody is fighting." }
     val absentEater = setup.food.keys.firstOrNull { it in setup.missing }
     check(absentEater == null) { "The $absentEater is missing, so they can't eat." }
-    val absentDrinker = (setup.warmth.keys + setup.potency.keys + setup.badBlood.keys).firstOrNull { it in setup.missing }
+    val absentDrinker = (setup.warmth.keys + setup.potency.keys + setup.hope.keys + setup.badBlood.keys).firstOrNull { it in setup.missing }
     check(absentDrinker == null) { "The $absentDrinker is missing, so they can't drink." }
     val wrongPipe = setup.pipes.entries.firstOrNull { (role, comfort) -> !comfort.suits(role, hasFireNext = true) }
     check(wrongPipe == null) { "${wrongPipe?.value?.name?.lowercase()} does nothing for the ${wrongPipe?.key}." }

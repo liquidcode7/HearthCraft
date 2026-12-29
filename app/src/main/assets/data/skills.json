@@ -133,7 +133,8 @@
       { "color": "YELLOW", "name": "Helping the others",
         "first": { "id": "lifted", "name": "Lifted", "effect": "LIFTS", "amount": 0.02, "text": "While he stands, the others hit {} harder." },
         "left": [
-          { "id": "avenged", "name": "Avenged", "effect": "FALL_RALLIES", "amount": 0.12, "text": "When someone falls, the rest hit {} harder for ten seconds." },
+          { "id": "avenged", "name": "Avenged", "effect": "FALL_RALLIES", "amount": 0.12, "text": "When someone falls, the rest hit {} harder for ten seconds.",
+            "swap": { "id": "called_back", "name": "Called back", "effect": "FREES", "amount": 1, "text": "When he heals someone frozen by dread, they can act again, and can't freeze for the next 20 seconds." } },
           { "id": "inspiring", "name": "Inspiring", "effect": "INSPIRES_ALL", "amount": 0.5, "text": "While he stands, everyone's inspiration is {} likelier to come." }
         ],
         "right": [

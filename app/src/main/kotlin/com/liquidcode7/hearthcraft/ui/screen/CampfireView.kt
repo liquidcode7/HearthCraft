@@ -31,6 +31,7 @@ import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.EncounterDetail
+import com.liquidcode7.hearthcraft.ui.viewmodel.page
 
 /** Between two fights: how each of them is, what they take into the next one, and the way home. */
 @Composable
@@ -65,7 +66,7 @@ internal fun CampfireView(trip: Trip, next: EncounterDetail, members: List<BandM
                     (prepared.conditions[id] ?: trip.conditions[id])?.let { HealthNow(it, isUnrested = id in prepared.unrested) }
                 }
             }
-            SendBar(readiness, chance, canSend = trip.going.any { id -> members.any { it.memberId == id && it.isFit } }, buttonText = "Go deeper", onSend = bandViewModel::sendOnEncounter)
+            SendBar(readiness, chance, canSend = trip.going.any { id -> members.any { it.memberId == id && it.isFit } }, buttonText = "Go on", onSend = bandViewModel::sendOnEncounter)
         }
     }
 }
@@ -75,6 +76,7 @@ internal fun CampfireView(trip: Trip, next: EncounterDetail, members: List<BandM
 private fun NextFight(next: EncounterDetail, onReadAgain: (() -> Unit)?) {
     Tile(onClick = onReadAgain) {
         Text("Next: ${next.name.replaceFirstChar(Char::lowercase)}", style = MaterialTheme.typography.titleSmall)
+        if (next.page() == null) Text(next.story, style = MaterialTheme.typography.bodySmall)      // the rest have it on a page of its own
         Text(next.flavorLine, style = MaterialTheme.typography.bodySmall)
         Text(goalLine(next.stage), style = MaterialTheme.typography.bodySmall)
         if (next.fights > 1) Text("There's another campfire after this one.", style = MaterialTheme.typography.bodySmall, color = Sage)

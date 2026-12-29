@@ -412,7 +412,7 @@
         "spike": 110,
         "spikeIntervalSec": 10,
         "physMitPct": 15,
-        "dread": 40, "shadow": 0, "disease": 0,
+        "dread": 0, "shadow": 0, "disease": 0,
         "cold": 35, "heat": 0, "wakefulness": 0,
         "stageFlavor": "Cold seeps through armour. The dread that follows is not fear — it is something older."
       }

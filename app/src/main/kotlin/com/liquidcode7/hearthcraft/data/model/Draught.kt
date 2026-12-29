@@ -12,6 +12,7 @@ data class Draught(
     val text: String,
     val warmth: Float = 0f,                     // how much of the cold it keeps out, from 0 to 1
     val potency: Float = 0f,                    // how well their steel gets through armor. 80 is all the way
+    val hope: Float = 0f,                       // how much of the dread it holds back, from 0 to 1
     val badBlood: Float = 0f                    // above 0, an enemy that takes their blood is hurt by it. This much of their health starts poisoned
 )
 

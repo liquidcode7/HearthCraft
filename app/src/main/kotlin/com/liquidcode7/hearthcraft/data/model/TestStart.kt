@@ -23,7 +23,16 @@ data class TestStart(
     val leaves: Set<String> = emptySet(),
     val yeasts: List<String> = emptyList(),
     val barrels: Int = 1,
-    val sellsAle: Boolean = false
+    val sellsAle: Boolean = false,
+    val skills: Map<String, Set<String>> = emptyMap(),  // what each of them has chosen, by role
+    val meals: Map<String, String> = emptyMap(),        // the dish each of them has ready, by role
+    val drink: String = ""                              // and the draught, for everyone
+)
+
+/** Everyone with the skills and the draught this start gives them. [idOf] finds someone by role. */
+fun Household.equippedFor(start: TestStart, idOf: Map<String, String>): Household = copy(
+    skills = skills + start.skills.mapKeys { idOf.getValue(it.key) },
+    drinks = if (start.drink.isEmpty()) drinks else idOf.values.associateWith { start.drink }
 )
 
 /** What a [TestStart] needs to know about the game. */

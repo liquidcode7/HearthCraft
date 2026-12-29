@@ -1,0 +1,127 @@
+package com.liquidcode7.hearthcraft.data.model
+
+import com.liquidcode7.hearthcraft.engine.Condition
+import com.liquidcode7.hearthcraft.engine.EncounterEngine
+import com.liquidcode7.hearthcraft.engine.Outcome
+import com.liquidcode7.hearthcraft.engine.atTheFire
+import com.liquidcode7.hearthcraft.engine.memberInput
+import com.liquidcode7.hearthcraft.engine.partyOrder
+import com.liquidcode7.hearthcraft.engine.plate
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.util.stream.IntStream
+
+private const val TRIES = 1_000
+private const val LEVEL = 18
+private const val PLENTY = 4
+
+/** Both fights at Weathertop with the campfire between them, on the game's own data and the same steps the app takes. */
+class WeathertopTest {
+    private val json = Json { ignoreUnknownKeys = true }
+    private inline fun <reified T> read(name: String): T =
+        json.decodeFromString(javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText())
+
+    private val fights = read<List<Encounter>>("encounters")
+    private val hill = fights.first { it.id == "greycloaks_weathertop" }
+    private val chase = fights.first { it.id == hill.deeper }
+    private val recipes = read<List<Recipe>>("recipes")
+    private val addIns = read<List<AddIn>>("addins")
+    private val rules = read<PipeWeed>("pipeweed")
+    private val draughts = read<List<Draught>>("draughts")
+    private val trees = read<SkillTrees>("skills")
+    private val curves = read<List<GrowthCurve>>("growth_curves")
+    private val start = read<List<TestStart>>("test_starts").first { it.id == "weathertop" }
+    private val company = partyOrder(chosenMembers(read<List<BandMember>>("band_members"), "greycloaks", "ranged"))
+    private val idOf = company.associate { it.role.lowercase() to it.id }
+
+    private val red = setOf("harder_hits", "lucky", "lucky_twice", "finish_it", "opening", "wide_open", "inspired", "take_heart")
+
+    /** What they take to each fight. At the fire, Mira takes red and everyone but Borin and Mira eats for Will. */
+    private data class Plan(
+        val skills: Map<String, Set<String>>, val meals: Map<String, String>, val drink: String, val atTheFire: Map<String, Set<String>>,
+        val fireMeals: Map<String, String> = mapOf("warden" to "grouse_and_burdock", "fighter" to "hare_and_bilberries", "keeper" to "hazelnut_dumplings", "captain" to "hazelnut_dumplings")
+    )
+    private val best = Plan(start.skills, start.meals, start.drink, mapOf("fighter" to red))
+
+    private fun plates(meals: Map<String, String>, grade: Grade) = meals.entries.associate { (role, dish) -> idOf.getValue(role) to Eaten(dish, grade.ordinal) }
+
+    /** How many of the two fights they won. */
+    private fun won(plan: Plan, grade: Grade, seed: Long): Int {
+        var home = Household(brewed = mapOf(plan.drink to PLENTY)).equippedFor(start.copy(skills = plan.skills, drink = plan.drink), idOf)
+        for ((number, fight) in listOf(hill, chase).withIndex()) {
+            if (number == 1) home = home.copy(skills = home.skills + plan.atTheFire.mapKeys { idOf.getValue(it.key) })
+            val prepared = home.prepare(company.map { it.id }, plates(if (number == 0) plan.meals else plan.fireMeals, grade), emptyList(), rules, addIns, draughts, hasFireNext = number == 0)
+            val party = company.filter { it.id in prepared.going }.map { member ->
+                val plate = prepared.meals[member.id]?.let { eaten -> recipes.first { it.id == eaten.dishId }.plate(grade) }
+                prepared.ready(memberInput(member, curves, LEVEL, plate, enemyCategory = fight.enemyCategory), addIns, trees, draughts)
+            }
+            home = home.setOut(fight, prepared)
+            val result = EncounterEngine.resolve(fight.stages.first(), party, seed * 31 + number, recordTicks = false)
+            if (result.outcome != Outcome.VICTORY) return number
+            home = home.cameThrough(fight, isWon = true, atTheFire(prepared.conditions, result), wereCold = false)
+        }
+        return 2
+    }
+
+    private fun winsBoth(plan: Plan, grade: Grade): Float =
+        IntStream.rangeClosed(1, TRIES).parallel().filter { won(plan, grade, it.toLong()) == 2 }.count() * 100f / TRIES
+
+    @Test
+    fun `perfect preparation nearly always wins, and better food helps`() {
+        val rates = listOf(Grade.FINE, Grade.SUPERB, Grade.PRISTINE).map { winsBoth(best, it) }
+        println("Weathertop, both fights, Fine Superb Pristine: $rates")
+        assertTrue("$rates", rates[0] in 35f..55f && rates[1] in 60f..80f && rates[2] in 86f..98f)
+    }
+
+    @Test
+    fun `without the draught it's hopeless`() {
+        val without = winsBoth(best.copy(drink = "warming_draught"), Grade.PRISTINE)
+        assertTrue("$without", without < 2f)
+    }
+
+    @Test
+    fun `careless skills nearly always lose`() {
+        // All damage, which is the easy mistake when the enemy can't be beaten.
+        val allRed = trees.trees.associate { tree -> tree.role to (tree.colors[0].let { listOf(it.first) + it.left + listOfNotNull(it.last) } + tree.colors[1].let { listOf(it.first) + it.left + listOfNotNull(it.last) }).map { it.id }.toSet() }
+        val rate = winsBoth(best.copy(skills = allRed, atTheFire = emptyMap()), Grade.SUPERB)
+        println("Weathertop, red and green for everyone, Superb: $rate")
+        assertTrue("$rate", rate < 5f)
+    }
+
+    @Test
+    fun `the second fight comes after a campfire, and only the first is reached from the map`() {
+        assertTrue(chase.deeper.isEmpty() && chase.approach.isEmpty() && hill.approach.isNotEmpty())
+        val out = Household().let { it.setOut(hill, it.prepare(company.map { m -> m.id }, emptyMap(), emptyList(), rules, addIns, draughts, hasFireNext = true)) }
+        assertEquals(chase.id, out.cameThrough(hill, isWon = true, company.associate { it.id to Condition() }, wereCold = false).trip!!.next)
+    }
+
+    @Test
+    fun `the start's setup is one a player could have picked`() {
+        for ((role, chosen) in start.skills) {
+            val tree = trees.of(role)!!
+            assertEquals(role, trees.pointsAt(LEVEL), chosen.size)
+            assertEquals(role, chosen, tree.skills.filter { it.id in chosen }.fold(emptySet<String>()) { now, skill -> tree.tapped(skill.id, now, chosen.size) })
+        }
+        assertTrue(draughts.any { it.id == start.drink } && recipes.map { it.id }.containsAll(start.meals.values))
+    }
+
+    private val captain = trees.of("captain")!!
+
+    @Test
+    fun `the second choice takes the first one's place, for the same point`() {
+        val chosen = setOf("lifted", "avenged", "inspiring")
+        assertEquals(setOf("lifted", "called_back", "inspiring"), captain.tapped("called_back", chosen, points = 3))
+        assertEquals("and back", chosen, captain.tapped("avenged", setOf("lifted", "called_back", "inspiring"), points = 3))
+    }
+
+    @Test
+    fun `it works like the first in every other way`() {
+        assertEquals("fills the way to it", setOf("lifted", "called_back"), captain.tapped("called_back", emptySet(), points = 8))
+        assertEquals("what comes after it stands on it", setOf("lifted"), captain.tapped("called_back", setOf("lifted", "called_back", "inspiring"), points = 8))
+        assertEquals("and keeps it", setOf("lifted", "called_back", "inspiring"), captain.tapped("inspiring", setOf("lifted", "called_back"), points = 8))
+        assertEquals("the other side lets go of it", setOf("lifted", "hesitant"), captain.tapped("hesitant", setOf("lifted", "called_back"), points = 8))
+        assertEquals("not enough points", setOf("lifted"), captain.tapped("called_back", setOf("lifted"), points = 1))
+    }
+}

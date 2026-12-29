@@ -26,7 +26,10 @@ data class TickSnapshot(
     val shields: Int = WARD_CAP,              // and how many he started with
     val isBleeding: Boolean = false,          // the enemy, from the Fighter's blows
     val openings: Set<String> = emptySet(),   // ids of whoever can strike at an opening
-    val poison: Map<String, Float> = emptyMap()       // memberId → how much poison is in them, only those who have any
+    val poison: Map<String, Float> = emptyMap(),      // memberId → how much poison is in them, only those who have any
+    val dread: Map<String, Float> = emptyMap(),       // memberId → how much of their health it covers, only those it does
+    val frozen: Set<String> = emptySet(),             // ids of whoever can't act because of it
+    val guestHp: Float? = null                        // null when nobody is fighting beside them
 )
 
 /** One moment of luck. [inARow] is how many they've had without their luck running out, this one included. */
