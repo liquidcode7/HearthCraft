@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import com.liquidcode7.hearthcraft.data.model.stillsAt
+import com.liquidcode7.hearthcraft.data.model.campPlaceName
 import com.liquidcode7.hearthcraft.data.model.Inn
 import com.liquidcode7.hearthcraft.data.model.at
 import com.liquidcode7.hearthcraft.data.model.stopsOf
@@ -125,7 +126,7 @@ class HomeViewModel @Inject constructor(
 
     // Only the hearths have their own rings on Home. What's in the oven goes underneath.
     private fun onHearth(batch: CookingSession) =
-        Running(cookingPlaceName(batch.id), dishName(batch.recipeId), batch.startedAtMs, batch.durationMs, Place.COOK, batch.id.takeIf { it <= 1 })
+        Running(if (batch.id <= 1) cookingPlaceName(batch.id) else campPlaceName(batch.id), dishName(batch.recipeId), batch.startedAtMs, batch.durationMs, Place.COOK, batch.id.takeIf { it <= 1 })
     private fun dishName(id: String): String = gameData.recipes.find { it.id == id }?.name ?: id
     private fun fightName(id: String): String = gameData.encounters.find { it.id == id }?.name ?: id
 
@@ -167,7 +168,7 @@ class HomeViewModel @Inject constructor(
     private val household: Flow<Pair<Notice, (Notice) -> Notice>> = combine(player.observe(), ticking(1000)) { state, now ->
         val home = state?.home ?: Household()
         if (home.isAt(BREE_LAND, now)) houseNotice(home, gameData.house, state?.money ?: 0, now) to { pony: Notice -> withErrands(pony, home, now) }
-        else campNotice(home, now) to { guest: Notice -> state?.let { innNotice(guest, it, gameData.innOf(home), gameData.landOf(home), now) } ?: guest }
+        else campNotice(home, gameData.landOf(home), now) to { guest: Notice -> state?.let { innNotice(guest, it, gameData.innOf(home), gameData.landOf(home), now) } ?: guest }
     }
 
     private val brewing: Flow<(Notice) -> Notice> = combine(player.observe(), ticking(1000)) { state, now ->

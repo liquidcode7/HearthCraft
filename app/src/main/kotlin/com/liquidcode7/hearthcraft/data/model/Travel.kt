@@ -8,7 +8,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlin.math.abs
 
 const val LONE_LANDS = "lone_lands"
-private const val CAMP_FIRES = 2    // with only one, a fight's worth of meals would take two sittings
 
 /** The road between two lands. The household belongs to the land they're going to from the moment they set off. */
 @Serializable
@@ -33,13 +32,14 @@ fun Household.isOnTheRoad(now: Long): Boolean = journey != null && now < journey
 
 fun Household.isAt(id: String, now: Long): Boolean = landId == id && !isOnTheRoad(now)
 
-/** The proper kitchen stays in Bree. */
-fun hasKitchenAt(state: PlayerState, now: Long): Boolean = state.hasKitchen && state.home.isAt(BREE_LAND, now)
+/** The proper kitchen stays in Bree, and the inn's stays at the inn. */
+fun hasKitchenAt(state: PlayerState, now: Long): Boolean =
+    (state.hasKitchen && state.home.isAt(BREE_LAND, now)) || (INN_KITCHEN in state.home.built && state.home.isAt(LONE_LANDS, now))
 
-/** The places they can cook, wherever they are. Away from Bree that's the camp's fires, and there are none while they're walking. */
+/** The places they can cook, wherever they are. Away from Bree that's the camp's fires and the inn's oven, and there are none while they're walking. */
 fun cookingPlacesAt(state: PlayerState, now: Long): List<Int> =
     when {
         state.home.isOnTheRoad(now) -> emptyList()
         state.home.landId == BREE_LAND -> cookingPlaces(state.hasSecondFire, STONE_OVEN in state.home.built)
-        else -> List(CAMP_FIRES) { it }
+        else -> cookingPlaces(hasSecondHearth = true, hasOven = state.home.landId == LONE_LANDS && INN_OVEN in state.home.built)     // two fires, always
     }

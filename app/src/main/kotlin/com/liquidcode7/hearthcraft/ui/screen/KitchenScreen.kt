@@ -137,7 +137,7 @@ private fun KitchenBookPage(
         }
         // Below the picture, where there's room for both side by side.
         if (oven.isNotEmpty()) Row(modifier = Modifier.padding(top = 14.dp)) {
-            oven.forEach { place -> Fire(cookingPlaceName(place), cooking.find { it.id == place }, viewModel::dishName, Modifier.weight(1f)) }
+            oven.forEach { place -> Fire(placeName(place, stay), cooking.find { it.id == place }, viewModel::dishName, Modifier.weight(1f)) }
         }
 
         Spacer(Modifier.height(20.dp))
@@ -183,7 +183,7 @@ private fun CookingLevel(level: LevelProgress, asFarAs: String?) {
 internal fun Upgrade(name: String, note: String, price: Int, gold: Int, onBuild: () -> Unit) {
     Entry {
         Row(modifier = Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                 Text(name, style = MaterialTheme.typography.titleSmall)
                 Text(note, style = MaterialTheme.typography.bodySmall, color = Sage)
             }

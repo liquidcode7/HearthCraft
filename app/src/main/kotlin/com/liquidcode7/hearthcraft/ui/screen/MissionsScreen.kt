@@ -3,7 +3,7 @@ package com.liquidcode7.hearthcraft.ui.screen
 import com.liquidcode7.hearthcraft.data.db.detail
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.ui.viewmodel.TravelViewModel
-import com.liquidcode7.hearthcraft.data.model.LONG_TABLE
+import com.liquidcode7.hearthcraft.data.model.tableIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -138,7 +138,7 @@ fun MissionsScreen(
             val recording = remember(ticks?.ticksJson) { recordingOf(ticks) }
             val nameOf = { id: String -> members.find { it.memberId == id }?.let { firstName(it.name) } ?: id }
             val isAtCampfire = trip != null
-            val isInTheHouse = !isAtCampfire && fought?.landId == BREE_LAND       // where the ale and the long table are
+            val isInTheHouse = !isAtCampfire && fought?.landId == BREE_LAND       // where the ale is
             val keeper = members.find { it.role.lowercase() == "keeper" }?.let { firstName(it.name) }.orEmpty()
             Surroundings(fought?.picture.orEmpty()) { ReportView(
                 report = report,
@@ -169,9 +169,10 @@ fun MissionsScreen(
                 aleRounds = if (isInTheHouse) aleRounds else 0,
                 roundXp = bandViewModel.roundXp(report),
                 onShareRound = bandViewModel::shareRound,
-                table = if (LONG_TABLE !in home.built || !isInTheHouse) null else LongTable(
-                    meals = bandViewModel.tableMeals, xp = bandViewModel.tableXp, hasMeals = tablePlates != null,
-                    isDone = home.tableSharedFor == report.createdAtMs, onShare = bandViewModel::shareTable
+                table = if (isAtCampfire || fought == null || tableIn(fought.landId) !in home.built) null else LongTable(
+                    name = if (fought.landId == BREE_LAND) "long table" else "common room table",
+                    meals = bandViewModel.tableMeals, xp = bandViewModel.tableXp(report), hasMeals = tablePlates != null,
+                    isDone = home.tableSharedFor == report.createdAtMs, onShare = { bandViewModel.shareTable(report, fought.landId) }
                 ),
                 onWatchAgain = if (ticks != null) ({ replayStartedAtMs = System.currentTimeMillis() }) else null,
                 onDismiss = { bandViewModel.dismissCombatReport() }

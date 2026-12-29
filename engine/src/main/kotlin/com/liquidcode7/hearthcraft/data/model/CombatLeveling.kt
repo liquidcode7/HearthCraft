@@ -52,8 +52,11 @@ fun levelForCombatXp(xp: Int): Int {
     return lo + 1
 }
 
+/** What a win is worth, before anything a boss adds to bring them up to a level. */
+fun Encounter.ownXp(usual: Int): Int = if (winXp > 0) winXp else usual
+
 /** What everyone gets for winning, when whoever has the least has [lowestXp]. A fight without XP of its own gives the [usual]. */
-fun Encounter.xpForWinning(usual: Int, lowestXp: Int): Int = maxOf(if (winXp > 0) winXp else usual, xpToReach(raisesToLevel, lowestXp))
+fun Encounter.xpForWinning(usual: Int, lowestXp: Int): Int = maxOf(ownXp(usual), xpToReach(raisesToLevel, lowestXp))
 
 private fun xpToReach(level: Int, xp: Int): Int = if (level == 0) 0 else combatXpForLevel(level) - xp
 

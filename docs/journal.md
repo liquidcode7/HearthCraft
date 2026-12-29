@@ -12,10 +12,22 @@
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays part 1 of `design/cooking-level-and-barrow-downs.md`, then part 2 is stances, which also retunes the Wolf-Master. The design of the Houses of Healing comes after (27 December). How the company prepares was settled on 28 December in `design/barrow-draughts.md`, for trying in Barrow-downs Test only. Don't start step 4 until they say it's fun.
-**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 44 say what's different here. Three of the Lone-lands' four fights are built (`design/lone-lands.md`). Weathertop isn't designed. Wes has asked for upgrades in the Lone-lands, a skill tree for the cook, a look at the cooking times, and burgling at some point (`future/wishlist.md`). Stances are gone, and all four have a skill tree. The database here is at version 50.
+**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 45 say what's different here. Three of the Lone-lands' four fights are built (`design/lone-lands.md`). Weathertop isn't designed. Wes has asked for a skill tree for the cook, a look at the cooking times, and burgling at some point (`future/wishlist.md`). Stances are gone, and all four have a skill tree. The database here is at version 50.
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 45 — 29 December 2026
+**Fixing up the Forsaken Inn**
+
+**Built, on `full-game` only.** Six upgrades at the inn, the same kinds as Bree's house: an oven, a kitchen, a table, a smoking shed, hazel trees and a bilberry patch. Each needs a job done first, then gold. The list, jobs and prices are in `design/lone-lands.md`.
+
+- They live in `lone_lands.json` as `builds`, each with a `job`. How far along a job is gets worked out from what's already saved, so nothing can be paid twice. The only new things saved are how many Superb meals came from each land and which add-in gave away a favorite.
+- A pot in either oven is just called "The oven" away from Bree.
+
+**Decided by Wes:** the inn gets the same kinds of upgrades as Bree, with different names, words and ways to get them, and they cost gold. Wes agreed to the jobs and prices. The cook's skill tree comes after this, and hasn't been designed.
 
 ---
 

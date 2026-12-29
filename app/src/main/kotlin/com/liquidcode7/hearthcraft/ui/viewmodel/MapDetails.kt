@@ -117,9 +117,9 @@ data class HaulDetail(val wanted: Int, val surprises: Int) {
 
 fun haulFor(land: Land, parts: Int): HaulDetail = HaulDetail(wanted = land.haul * parts, surprises = land.surprises * parts)
 
-/** Clippings the player doesn't have yet, a leaf they haven't found, and the add-in that turns up there. */
-fun stillToFind(spot: KnownSpot, cuttings: Set<String>, ingredients: List<Ingredient>, addIns: List<AddIn>, wildLeaf: Leaf?): List<String> {
-    val clippings = ingredients.filter { it.cultivatable && it.id in spot.place.ingredientIds && it.id !in cuttings }.map { "A clipping of ${it.name.lowercase()}" }
+/** Clippings the player doesn't have yet, a leaf they haven't found, and the add-in that turns up there. [wanted] is the plants the inn needs a cutting of. */
+fun stillToFind(spot: KnownSpot, cuttings: Set<String>, ingredients: List<Ingredient>, addIns: List<AddIn>, wildLeaf: Leaf?, wanted: Set<String> = emptySet()): List<String> {
+    val clippings = ingredients.filter { (it.cultivatable || it.id in wanted) && it.id in spot.place.ingredientIds && it.id !in cuttings }.map { "A clipping of ${it.name.lowercase()}" }
     val rare = addIns.filter { it.id == spot.place.addInId }.map { "${it.name}, now and then" }
     return clippings + rare + listOfNotNull(wildLeaf?.let { "${it.name}, growing wild" })
 }

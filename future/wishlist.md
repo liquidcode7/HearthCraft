@@ -9,8 +9,6 @@
 ## Gameplay Systems
 
 - **Asked for by Wes, 28 December 2026. Nothing about them is decided yet:**
-  - Upgrades in the Lone-lands, like the house and kitchen in Bree-land, with little bonuses and benefits.
-    Claude's suggestion: fix up the Forsaken Inn room by room, since the company travels on foot.
   - A skill tree for the cook.
   - Burgling, at some point.
   - A look at the cooking times, which Wes finds too long.

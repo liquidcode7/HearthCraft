@@ -213,6 +213,114 @@
   ],
   "bedsNeed": "inn_field",
   "bedsNote": "There's only room for one bed at the camp. The field behind the Forsaken Inn has gone to weeds.",
+  "builds": [
+    {
+      "id": "inn_oven",
+      "name": "The inn's old oven",
+      "note": "Swept out and lit again. Cook two more dishes at once. With both fires, that's four.",
+      "price": 100,
+      "room": "INSIDE",
+      "needs": [
+        "greycloaks_goblins"
+      ],
+      "opensWith": "Beating the goblins"
+    },
+    {
+      "id": "inn_kitchen",
+      "name": "The inn's kitchen",
+      "note": "Scrubbed down, with a good table and sharp knives. Adds 20 to every batch, so everything turns out better.",
+      "price": 250,
+      "room": "INSIDE",
+      "needs": [
+        "greycloaks_goblins"
+      ],
+      "opensWith": "Cooking 3 Lone-lands meals that come out Superb or better",
+      "job": {
+        "kind": "cook_superb",
+        "count": 3
+      }
+    },
+    {
+      "id": "inn_table",
+      "name": "The common room table",
+      "note": "Mended, with a bench down each side. After a win here, share 3 spare meals. Everyone learns more from the fight.",
+      "price": 50,
+      "room": "INSIDE",
+      "needs": [
+        "greycloaks_goblins"
+      ],
+      "opensWith": "Feeding 5 hungry guests at the inn",
+      "job": {
+        "kind": "feed_guests",
+        "count": 5
+      }
+    },
+    {
+      "id": "inn_smoking_shed",
+      "name": "The smoking shed",
+      "note": "It smells of juniper. Turn venison into smoked venison, an add-in.",
+      "price": 60,
+      "room": "OUTSIDE",
+      "needs": [
+        "greycloaks_goblins"
+      ],
+      "opensWith": "Bringing the innkeeper 4 juniper",
+      "job": {
+        "kind": "bring",
+        "count": 4,
+        "what": "juniper"
+      },
+      "makes": {
+        "id": "smoked_venison",
+        "goesTo": "spice_shelf",
+        "verb": "Smoke",
+        "quantity": 3,
+        "minutes": 60,
+        "takes": "venison",
+        "takesQuantity": 1
+      }
+    },
+    {
+      "id": "inn_hazels",
+      "name": "Hazel trees",
+      "note": "A row of them behind the inn, out of the wind. The nuts grow back on their own.",
+      "price": 60,
+      "room": "OUTSIDE",
+      "needs": [
+        "greycloaks_goblins"
+      ],
+      "opensWith": "A hazel cutting, from a day out",
+      "job": {
+        "kind": "cutting",
+        "what": "hazelnuts"
+      },
+      "makes": {
+        "id": "hazelnuts",
+        "quantity": 6,
+        "minutes": 60
+      }
+    },
+    {
+      "id": "inn_bilberries",
+      "name": "The bilberry patch",
+      "note": "Low and thick, by the back wall. The berries grow back on their own.",
+      "price": 60,
+      "room": "OUTSIDE",
+      "needs": [
+        "greycloaks_goblins"
+      ],
+      "opensWith": "A bilberry cutting, from a day out",
+      "job": {
+        "kind": "cutting",
+        "what": "bilberries"
+      },
+      "makes": {
+        "id": "bilberries",
+        "quantity": 6,
+        "minutes": 60
+      }
+    }
+  ],
   "stills": [{
     "id": "inn_still",
     "name": "The innkeeper's still",

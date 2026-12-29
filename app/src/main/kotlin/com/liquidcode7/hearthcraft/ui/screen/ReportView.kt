@@ -124,14 +124,14 @@ internal fun ReportView(
     }
 }
 
-/** The long table after a win. [hasMeals] is whether there are enough that nobody is taking. */
-internal data class LongTable(val meals: Int, val xp: Int, val hasMeals: Boolean, val isDone: Boolean, val onShare: () -> Unit)
+/** The table they share after a win, at the house or the inn. [hasMeals] is whether there are enough that nobody is taking. */
+internal data class LongTable(val name: String, val meals: Int, val xp: Int, val hasMeals: Boolean, val isDone: Boolean, val onShare: () -> Unit)
 
 @Composable
 private fun SitDown(report: CombatReport, table: LongTable) {
-    if (table.isDone) Text("They sat down together at the long table.", style = MaterialTheme.typography.bodyMedium, color = Sage)
+    if (table.isDone) Text("They sat down together at the ${table.name}.", style = MaterialTheme.typography.bodyMedium, color = Sage)
     else if (report.outcome == "VICTORY" && report.xpGranted > 0) OutlinedButton(onClick = table.onShare, enabled = table.hasMeals, modifier = Modifier.fillMaxWidth()) {
-        Text(if (table.hasMeals) "Sit down to ${table.meals} spare meals: +${table.xp} XP each" else "The long table needs ${table.meals} spare meals")
+        Text(if (table.hasMeals) "Sit down to ${table.meals} spare meals: +${table.xp} XP each" else "The ${table.name} needs ${table.meals} spare meals")
     }
 }
 

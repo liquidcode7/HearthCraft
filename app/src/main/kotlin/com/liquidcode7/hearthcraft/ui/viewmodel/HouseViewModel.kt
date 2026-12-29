@@ -2,6 +2,10 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import com.liquidcode7.hearthcraft.data.model.Draught
 import com.liquidcode7.hearthcraft.data.model.stillsAt
+import com.liquidcode7.hearthcraft.data.model.jobSoFar
+import com.liquidcode7.hearthcraft.data.model.isJobDone
+import com.liquidcode7.hearthcraft.data.model.JobKind
+import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.model.HomeBuild
@@ -33,14 +37,19 @@ data class WorkingBuild(val build: HomeBuild, val makesName: String, val takesNa
     val title: String get() = draught?.name ?: build.name
 }
 
+/** Something that can't be paid for yet. [soFar] of [of] is how much of its job is done, and [canBring] is whether they have what it asks for. */
+data class LaterBuild(val build: HomeBuild, val soFar: Int = 0, val of: Int = 0, val canBring: Boolean = false, val bringsName: String = "")
+
+/** Bree's house, or the inn they're fixing up. */
 data class HouseDetail(
     val built: List<HomeBuild>,
     val open: List<HomeBuild>,
-    val later: List<HomeBuild>,
+    val later: List<LaterBuild>,
     val working: List<WorkingBuild>,
     val keepsakes: List<String>,
     val gold: Int,
-    val draughts: List<WorkingBuild>    // the ones they can brew where they are
+    val draughts: List<WorkingBuild>,   // the ones they can brew where they are
+    val isInnOpen: Boolean = false      // whether there's an inn here to fix up
 ) {
     val isTheirs: Boolean get() = built.any { it.id == OLD_HOUSE }
     fun has(id: String): Boolean = built.any { it.id == id }
@@ -60,17 +69,26 @@ class HouseViewModel @Inject constructor(
     val detail: StateFlow<HouseDetail?> = combine(player.observe(), inventory.observeIngredients()) { state, pantry ->
         if (state == null) return@combine null
         val home = state.home
-        val done = doneSoFar(state, gameData.bree)
-        val (built, notYet) = house.builds.partition { it.id in home.built }
+        val land = gameData.landOf(home)
+        val inn = gameData.innIn(land)
+        val done = doneSoFar(state, land)
+        val (built, notYet) = (if (land.id == BREE_LAND) house.builds else land.builds).partition { it.id in home.built }
+        val (open, later) = notYet.partition { it.isOpen(done) && it.isJobDone(state, land, inn) }
+        fun waiting(build: HomeBuild): LaterBuild {
+            val job = build.job ?: return LaterBuild(build)
+            val canBring = job.kind == JobKind.BRING && (pantry.find { it.ingredientId == job.what }?.quantity ?: 0) >= job.count
+            return LaterBuild(build, build.jobSoFar(state, land, inn), job.count, canBring, nameOf(job.what))
+        }
         fun atWork(build: HomeBuild): WorkingBuild? = build.makes?.let { makes ->
             WorkingBuild(build, nameOf(makes.id), nameOf(makes.takes), pantry.find { it.ingredientId == makes.takes }?.quantity ?: 0, home.readyAt[build.id], draught = gameData.draughts.find { it.id == makes.id })
         }
         HouseDetail(
             built = built,
-            open = notYet.filter { it.isOpen(done) },
-            later = notYet.filter { !it.isOpen(done) },
+            open = open,
+            later = later.map(::waiting),
+            isInnOpen = land.builds.any { it.isOpen(done) },
             working = built.filterNot { it.isStill }.mapNotNull(::atWork),
-            draughts = stillsAt(gameData.landOf(home), house, home).mapNotNull(::atWork),
+            draughts = stillsAt(land, house, home).mapNotNull(::atWork),
             keepsakes = if (MANTELPIECE in home.built) house.keepsakes.filterKeys { it in home.wins }.values.toList() else emptyList(),
             gold = state.money
         )
@@ -81,7 +99,11 @@ class HouseViewModel @Inject constructor(
 
     private fun waitFor(build: HomeBuild): Long = testMode.timer(build.makes?.ms ?: 0)
 
-    fun build(build: HomeBuild) { viewModelScope.launch { work.build(build, gameData.bree, waitFor(build)) } }
+    fun build(build: HomeBuild) {
+        val land = gameData.lands.firstOrNull { build in it.builds } ?: gameData.bree
+        viewModelScope.launch { work.build(build, land, gameData.innIn(land), waitFor(build)) }
+    }
+    fun bring(build: HomeBuild) { viewModelScope.launch { work.bring(build) } }
     fun start(build: HomeBuild) { viewModelScope.launch { work.start(build, waitFor(build)) } }
 
     /** What turned up the last time something was brought in, or null. */

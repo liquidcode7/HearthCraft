@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.worker
 
+import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
 import java.util.UUID
 import com.liquidcode7.hearthcraft.data.db.xpFromPractice
 import com.liquidcode7.hearthcraft.data.db.OLD_BATCH_TAUGHT
@@ -52,6 +53,7 @@ class CookingWorker @AssistedInject constructor(
             repeat(servings) { inventory.addPreparedFood(dish.id, dishGrade) }
             player.learn(dish.id, inputData.getInt(KEY_XP, xpFromOlderVersion()))
             player.potIsDone(dish.id, dishGrade, servings)
+            if (dishGrade >= Grade.SUPERB.ordinal && dish.recipeClass == FOOD_CLASS) player.cookedSuperb(dish.landId, servings)
         }
         if (paid) {
             val quality = Grade.fromOrdinal(dishGrade).displayName

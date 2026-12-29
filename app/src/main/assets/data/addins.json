@@ -8,5 +8,7 @@
   { "id": "rosehips", "name": "Rosehips", "text": "Damage that wears them down slowly hurts them less, and a bite leaves less poison.",
     "effect": "steady", "amount": 0.2, "lovedBy": ["mira"] },
   { "id": "smoked_bacon", "name": "Smoked bacon", "text": "They go in with a little more health.",
+    "effect": "healthier", "amount": 0.06, "lovedBy": ["borin_ironmantle"] },
+  { "id": "smoked_venison", "name": "Smoked venison", "text": "They go in with a little more health.",
     "effect": "healthier", "amount": 0.06, "lovedBy": ["borin_ironmantle"] }
 ]

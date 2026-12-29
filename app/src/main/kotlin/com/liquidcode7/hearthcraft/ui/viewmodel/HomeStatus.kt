@@ -134,12 +134,20 @@ fun innNotice(guest: Notice, state: PlayerState, inn: Inn, land: Land, now: Long
 /** Something ready to bring in is worth a dot, and so is having the gold for the house itself. */
 fun houseNotice(home: Household, house: House, gold: Int, now: Long): Notice {
     if (OLD_HOUSE !in home.built) return Notice("Standing empty", needsYou = gold >= house.builds.first { it.id == OLD_HOUSE }.price)
-    val ready = house.builds.filterNot { it.isStill }.filter { build -> home.readyAt[build.id]?.let { it <= now } == true }
-    if (ready.isNotEmpty()) return Notice("${ready.first().name}: ready", needsYou = true)
+    readyIn(house.builds, home, now)?.let { return it }
     return Notice("${home.built.size} of ${house.builds.size} built")
 }
 
-fun campNotice(home: Household, now: Long): Notice = Notice(if (home.isOnTheRoad(now)) "On the Road" else "Two fires")
+/** The camp, and the inn beside it once there's something to fix up. */
+fun campNotice(home: Household, land: Land, now: Long): Notice {
+    if (home.isOnTheRoad(now)) return Notice("On the Road")
+    if (land.builds.none { it.isOpen(home.done) }) return Notice("Two fires")
+    readyIn(land.builds, home, now)?.let { return it }
+    return Notice("${land.builds.count { it.id in home.built }} of ${land.builds.size} fixed up")
+}
+
+private fun readyIn(builds: List<HomeBuild>, home: Household, now: Long): Notice? =
+    builds.filterNot { it.isStill }.firstOrNull { build -> home.readyAt[build.id]?.let { it <= now } == true }?.let { Notice("${it.name}: ready", needsYou = true) }
 
 fun pantryNotice(plates: List<PreparedFoodDetail>): Notice = when (val meals = plates.sumOf { it.quantity }) {
     0    -> Notice("No meals")

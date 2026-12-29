@@ -73,11 +73,11 @@ class HouseholdTest {
 
     @Test
     fun `nothing is built before the house, without the gold, or twice`() = runBlocking {
-        assertFalse(homeRepo.build(build(SECOND_HEARTH), land, 0))
-        assertTrue(homeRepo.build(build(OLD_HOUSE), land, 0))
-        assertTrue(homeRepo.build(build(SECOND_HEARTH), land, 0))
-        assertFalse(homeRepo.build(build(SECOND_HEARTH), land, 0))
-        assertFalse(homeRepo.build(build(STONE_OVEN), land, 0))
+        assertFalse(homeRepo.build(build(SECOND_HEARTH), land, pony, 0))
+        assertTrue(homeRepo.build(build(OLD_HOUSE), land, pony, 0))
+        assertTrue(homeRepo.build(build(SECOND_HEARTH), land, pony, 0))
+        assertFalse(homeRepo.build(build(SECOND_HEARTH), land, pony, 0))
+        assertFalse(homeRepo.build(build(STONE_OVEN), land, pony, 0))
         assertEquals(1000 - 25 - 40, dao.state!!.money)
         assertTrue(dao.state!!.hasSecondFire)
     }
@@ -93,7 +93,7 @@ class HouseholdTest {
     fun `the orchard pays once each time it's ready, and starts again by itself`() = runBlocking {
         starting(Household(built = setOf("house"), helped = setOf("staddle")))
         val orchard = build("orchard")
-        assertTrue(homeRepo.build(orchard, land, WAIT, now = 0))
+        assertTrue(homeRepo.build(orchard, land, pony, WAIT, now = 0))
         assertFalse(homeRepo.collect(orchard, WAIT, now = WAIT - 1))
         assertTrue(homeRepo.collect(orchard, WAIT, now = WAIT))
         assertFalse(homeRepo.collect(orchard, WAIT, now = WAIT))
@@ -121,7 +121,7 @@ class HouseholdTest {
         starting(Household(built = setOf(OLD_HOUSE)))
         assertFalse(stillRoom.isOpen(home.done))
         starting(Household(built = setOf(OLD_HOUSE), learned = setOf(BEATEN_BY_COLD)))
-        assertTrue(homeRepo.build(stillRoom, land, WAIT))
+        assertTrue(homeRepo.build(stillRoom, land, pony, WAIT))
         val pepper = stillRoom.makes!!.takes
         assertTrue(knownPlaces(land, countsFrom(dao.state!!.explored)).any { pepper in it.ingredientIds })
         store.inventory.addIngredient(pepper, stillRoom.makes!!.takesQuantity)
@@ -227,7 +227,9 @@ class HouseholdTest {
 
     @Test
     fun `everyone has exactly one favorite, and no two people share one`() {
-        val loved = addIns.flatMap { it.lovedBy }
+        // Smoked venison is the Lone-lands' smoked bacon, so whoever loves one loves the other.
+        val loved = addIns.distinctBy { it.effect }.flatMap { it.lovedBy }
+        addIns.groupBy { it.effect }.values.forEach { same -> assertEquals(1, same.map { Triple(it.text, it.amount, it.lovedBy) }.distinct().size) }
         assertEquals(json.decodeFromString<List<BandMember>>(read("band_members")).filter { it.bandId == "greycloaks" }.map { it.id }.sorted(), loved.sorted())
         assertTrue(addIns.all { it.lovedBy.size == 1 })
     }
@@ -237,7 +239,7 @@ class HouseholdTest {
         starting(Household(built = setOf(OLD_HOUSE, LONG_TABLE)))
         var given = 0
         val plates = List(house.tableMeals) { Serving(STEW, FINE) }
-        suspend fun sitDown() = homeRepo.shareTable(house, "company", plates, winXp = 30) { given += it }
+        suspend fun sitDown() = homeRepo.shareTable(house, LONG_TABLE, "company", plates, winXp = 30) { given += it }
         fun report(outcome: String) = CombatReport("company", "wolves", "Wolves", outcome, 10, 10, "", 0, 0, 0f, 7L, xpGranted = 30)
         store.report = report("DEFEAT")
         repeat(house.tableMeals * 2) { store.inventory.addPreparedFood(STEW, FINE) }

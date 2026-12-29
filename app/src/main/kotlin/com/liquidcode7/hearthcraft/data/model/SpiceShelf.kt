@@ -21,6 +21,7 @@ fun Household.eaten(meals: Map<String, AddIn>): Household {
         addIns = meals.values.fold(addIns) { shelf, addIn -> shelf.plus(addIn.id, -1) },
         packed = packed - meals.keys,
         justFound = loved - favorites,
+        foundWith = meals.filterKeys { it in loved - favorites }.mapValues { it.value.id },
         favorites = favorites + loved
     )
 }

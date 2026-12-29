@@ -171,12 +171,12 @@ Built on 28 December 2026, in HearthCraft Full only.
 
 ## Fixing up the Forsaken Inn
 
-Planned on 29 December 2026. Nothing here is built.
+Agreed and built on 29 December 2026, in HearthCraft Full only. The shelf waits for Weathertop.
 
 - **You left a good home behind, so you do the same kinds of upgrades again here [Wes].** They have different names, different words and different ways to get them.
 - **They cost gold [Wes].** Doing the job opens an upgrade, and then you pay for it.
 - The spice shelf, the map table and the pony already come along from Bree, so they aren't rebuilt. Garden beds are already in.
-- The jobs and prices below are **[PROPOSED]**. The three fights pay about 525 gold over five wins each, and these come to 600. Selling meals covers the rest.
+- Wes agreed to the jobs and prices below. The three fights pay about 525 gold over five wins each, and these come to 600. Selling meals covers the rest.
 
 | Upgrade | Like Bree's | The job | Gold |
 |---|---|---|---|
@@ -188,7 +188,12 @@ Planned on 29 December 2026. Nothing here is built.
 | The bilberry patch | Mushroom cellar | Bring home a bilberry cutting | 60 |
 | The shelf over the bar | Mantelpiece | Beat Weathertop | 20 |
 
-- The shed smokes venison. It would do the same as smoked bacon, so there's no new rule to learn **[PROPOSED]**.
+- They're on the camp's page, the same place as Bree's house, once the goblins are beaten.
+- The shed smokes venison. It does the same as smoked bacon, and Borin loves both, so there's no new rule to learn.
+- One careful batch makes 3 meals, so a single Superb batch opens the kitchen. Guests already fed at the inn count, but only meals cooked from now on do.
+- The table adds 40% of what the win was worth, as in Bree. That's 80 XP after the goblins, so sitting down every time makes it four wins instead of five.
+- Cuttings turn up on days out like garden clippings do, and the map table lists them.
+- Everything here stays here. The oven and kitchen only work in the Lone-lands.
 
 ## Later
 

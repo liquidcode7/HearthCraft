@@ -3,7 +3,10 @@ package com.liquidcode7.hearthcraft.data.repository
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.HomeBuild
 import com.liquidcode7.hearthcraft.data.model.House
-import com.liquidcode7.hearthcraft.data.model.LONG_TABLE
+import com.liquidcode7.hearthcraft.data.model.Inn
+import com.liquidcode7.hearthcraft.data.model.JobKind
+import com.liquidcode7.hearthcraft.data.model.brought
+import com.liquidcode7.hearthcraft.data.model.isJobDone
 import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.doneSoFar
 import com.liquidcode7.hearthcraft.data.model.home
@@ -32,8 +35,9 @@ class HouseRepository @Inject constructor(
     private val transactions: Transactions
 ) {
     /** [firstWaitMs] is how long until something that starts itself is first ready. */
-    suspend fun build(build: HomeBuild, land: Land, firstWaitMs: Long, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
+    suspend fun build(build: HomeBuild, land: Land, inn: Inn, firstWaitMs: Long, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
         val state = player.get() ?: return@run false
+        if (!build.isJobDone(state, land, inn)) return@run false
         if (!build.isOpen(doneSoFar(state, land)) || !player.buildAtHome(build.id, build.price)) return@run false
         player.openPlaces(land.places.filter { it.opensWith == build.id }.map { it.id })
         if (build.makes?.startsItself == true) player.changeHome { it.copy(readyAt = it.readyAt + (build.id to now + firstWaitMs)) }
@@ -47,6 +51,16 @@ class HouseRepository @Inject constructor(
         if (batches == 0f) return@run
         inventory.addIngredient("burdock", ceil(batches * OLD_BATCH_TOOK).toInt())
         player.changeHome { it.copy(brewed = it.brewed - OLD_DRAUGHT, readyAt = it.readyAt - OLD_STILL, drinks = it.drinks.filterValues { id -> id != OLD_DRAUGHT }) }
+    }
+
+    /** Hands the innkeeper what a job asks for, once. */
+    suspend fun bring(build: HomeBuild): Boolean = transactions.run {
+        val job = build.job?.takeIf { it.kind == JobKind.BRING } ?: return@run false
+        val home = player.get()?.home ?: return@run false
+        if (!build.isOpen(home.done) || build.brought() in home.learned || inventory.ingredientQty(job.what) < job.count) return@run false
+        inventory.removeIngredient(job.what, job.count)
+        player.changeHome { it.copy(learned = it.learned + build.brought()) }
+        true
     }
 
     /** Puts in what it takes. Does nothing if it's busy or there isn't enough. */
@@ -76,12 +90,12 @@ class HouseRepository @Inject constructor(
         true
     }
 
-    /** Sits everyone down to [plates] after a win, once for each fight. [giveXp] is what it adds for each of them. */
-    suspend fun shareTable(house: House, bandId: String, plates: List<Serving>, winXp: Int, giveXp: suspend (Int) -> Unit): Boolean = transactions.run {
+    /** Sits everyone down to [plates] after a win, once for each fight. [table] is the one in the land they fought in, and [giveXp] is what it adds for each of them. */
+    suspend fun shareTable(house: House, table: String, bandId: String, plates: List<Serving>, winXp: Int, giveXp: suspend (Int) -> Unit): Boolean = transactions.run {
         val report = combat.get(bandId) ?: return@run false
         val home = player.get()?.home ?: return@run false
         if (report.outcome != Outcome.VICTORY.name || report.xpGranted == 0 || home.tableSharedFor == report.createdAtMs) return@run false
-        if (LONG_TABLE !in home.built || plates.size != house.tableMeals || !inventory.takeServings(plates)) return@run false
+        if (table !in home.built || plates.size != house.tableMeals || !inventory.takeServings(plates)) return@run false
         val xp = house.tableXp(winXp)
         player.changeHome { it.copy(tableSharedFor = report.createdAtMs) }
         combat.save(report.copy(xpGranted = report.xpGranted + xp))

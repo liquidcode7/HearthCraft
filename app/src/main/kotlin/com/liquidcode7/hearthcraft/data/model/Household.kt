@@ -24,6 +24,8 @@ data class Household(
     val packed: Map<String, String> = emptyMap(),           // the add-in picked for each person's next meal
     val favorites: Set<String> = emptySet(),                // the people whose favorite has been found
     val justFound: Set<String> = emptySet(),                // the ones found in the last fight
+    val foundWith: Map<String, String> = emptyMap(),        // and the add-in that gave each of them away
+    val superbMeals: Map<String, Int> = emptyMap(),         // how many meals have come out Superb or better, by the land the dish is from
     val readyAt: Map<String, Long> = emptyMap(),            // when the smokehouse, orchard and cellar are done
     val supper: Supper? = null,                             // the Pony's
     val inns: Map<String, InnState> = emptyMap(),           // every inn but the Pony

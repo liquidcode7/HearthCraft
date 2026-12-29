@@ -23,6 +23,7 @@ import com.liquidcode7.hearthcraft.MainActivity
 import com.liquidcode7.hearthcraft.data.model.Travels
 import com.liquidcode7.hearthcraft.data.model.countsFrom
 import com.liquidcode7.hearthcraft.data.model.cuttings
+import com.liquidcode7.hearthcraft.data.model.cuttingsWanted
 import com.liquidcode7.hearthcraft.data.model.dayOut
 import com.liquidcode7.hearthcraft.data.model.stopsOf
 import com.liquidcode7.hearthcraft.data.model.homecoming
@@ -57,9 +58,9 @@ class GatheringWorker @AssistedInject constructor(
         val state = player.get() ?: return Result.success()
         val stops = stopsOf(trip)
         val before = Travels(fieldBook.pages(), countsFrom(state.explored), state.cuttings)
-        val canClip = gameData.ingredients.filter { it.cultivatable }.map { it.id }.toSet()
         // The land they set out in. Nobody can leave it until this day is over.
         val land = gameData.landOf(state.home)
+        val canClip = gameData.ingredients.filter { it.cultivatable }.map { it.id }.toSet() + land.cuttingsWanted()
         val day = dayOut(land.withPony(gameData.house, state.home), stops, before, canClip, state.gatheringLevel)
         val today = testMode.today()
         val yeast = gameData.ale.lookForYeast(state, stops, land, today)

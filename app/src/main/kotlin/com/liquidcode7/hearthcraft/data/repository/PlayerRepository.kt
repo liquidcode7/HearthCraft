@@ -8,6 +8,7 @@ import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.PROPER_KITCHEN
 import com.liquidcode7.hearthcraft.data.model.SECOND_HEARTH
 import com.liquidcode7.hearthcraft.data.model.home
+import com.liquidcode7.hearthcraft.data.model.plus
 import com.liquidcode7.hearthcraft.data.model.Travels
 import com.liquidcode7.hearthcraft.data.model.asText
 import com.liquidcode7.hearthcraft.data.model.countsFrom
@@ -118,6 +119,9 @@ class PlayerRepository @Inject constructor(
         val byDish = countsFrom(state.practiceLearned)
         if (xp > 0) dao.upsert(state.copy(practiceLearned = (byDish + (dishId to (byDish[dishId] ?: 0) + xp)).asText()))
     }
+
+    /** Remembers [servings] more meals that came out Superb or better, from a dish of [landId]. */
+    suspend fun cookedSuperb(landId: String, servings: Int) = changeHome { it.copy(superbMeals = it.superbMeals.plus(landId, servings)) }
 
     /** Keeps a finished pot in mind until the player has seen how it came out. The meals are already in the pantry. */
     suspend fun potIsDone(recipeId: String, grade: Int, servings: Int) {

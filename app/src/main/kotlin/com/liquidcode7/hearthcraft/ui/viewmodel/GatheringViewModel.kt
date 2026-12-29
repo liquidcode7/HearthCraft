@@ -20,6 +20,7 @@ import com.liquidcode7.hearthcraft.data.model.stopMinutes
 import com.liquidcode7.hearthcraft.data.model.stopsOf
 import com.liquidcode7.hearthcraft.data.model.countsFrom
 import com.liquidcode7.hearthcraft.data.model.cuttings
+import com.liquidcode7.hearthcraft.data.model.cuttingsWanted
 import com.liquidcode7.hearthcraft.data.model.dayLengthMs
 import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
@@ -125,7 +126,7 @@ class GatheringViewModel @Inject constructor(
 
     /** What the map table says is still to find at [spot]. Nothing until there is one. */
     val stillToFind: StateFlow<(KnownSpot) -> List<String>> = player.observe().map { state ->
-        { spot: KnownSpot -> if (state == null || MAP_TABLE !in state.home.built) emptyList() else stillToFind(spot, state.cuttings, gameData.ingredients, gameData.addIns, gameData.pipeWeed.leaf(spot.place.leafId)?.takeIf { it.id !in state.home.leaves }) }
+        { spot: KnownSpot -> if (state == null || MAP_TABLE !in state.home.built) emptyList() else stillToFind(spot, state.cuttings, gameData.ingredients, gameData.addIns, gameData.pipeWeed.leaf(spot.place.leafId)?.takeIf { it.id !in state.home.leaves }, gameData.landOf(state.home).cuttingsWanted()) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000)) { emptyList() }
 
     fun ingredientName(id: String): String =

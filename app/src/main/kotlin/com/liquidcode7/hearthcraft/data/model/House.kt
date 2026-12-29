@@ -14,6 +14,9 @@ const val MAP_TABLE = "map_table"
 const val MANTELPIECE = "mantelpiece"
 const val STILL_ROOM = "still_room"
 const val STABLE = "stable"
+const val INN_OVEN = "inn_oven"
+const val INN_KITCHEN = "inn_kitchen"
+const val INN_TABLE = "inn_table"
 const val PACKS = "wagon"      // what it was called when the first saves were made
 
 /** How many dishes can ever cook at once: two hearths, and two in the stone oven. */
@@ -45,11 +48,23 @@ data class HomeBuild(
     val picture: String = "",
     val x: Int = 0,                         // where it goes in the picture of the house, in the picture's own pixels
     val y: Int = 0,
-    val makes: Makes? = null
+    val makes: Makes? = null,
+    val job: Job? = null                    // what has to be done before it can be paid for, besides [needs]
 ) {
     /** Draughts are brewed in the Houses of Healing, wherever this was built. */
     val isStill: Boolean get() = makes?.goesTo == Shelf.DRAUGHTS
 }
+
+@Serializable
+enum class JobKind {
+    @SerialName("cook_superb") COOK_SUPERB,     // meals from this land's dishes, Superb or better
+    @SerialName("feed_guests") FEED_GUESTS,     // at this land's inn
+    @SerialName("bring") BRING,                 // [Job.count] of an ingredient, handed over all at once
+    @SerialName("cutting") CUTTING              // found on a day out
+}
+
+@Serializable
+data class Job(val kind: JobKind, val count: Int = 1, val what: String = "")
 
 /** Where something made at home is kept. */
 @Serializable
@@ -84,8 +99,8 @@ fun cookingPlaces(hasSecondHearth: Boolean, hasOven: Boolean): List<Int> =
 
 fun cookingPlaceName(place: Int): String = if (place in OVEN_PLACES) "Stone oven" else "Hearth ${place + 1}"
 
-/** The oven never leaves Bree, but a pot that was in it when they left is still theirs. */
-fun campPlaceName(place: Int): String = if (place in OVEN_PLACES) "From the oven" else "Fire ${place + 1}"
+/** The oven is the inn's, or the one in Bree if a pot was still in it when they left. */
+fun campPlaceName(place: Int): String = if (place in OVEN_PLACES) "The oven" else "Fire ${place + 1}"
 
 /** With the pony along, every stop brings home a bit more. */
 fun Land.withPony(house: House, home: Household): Land = if (STABLE in home.built) copy(haul = haul + house.stableHaul) else this

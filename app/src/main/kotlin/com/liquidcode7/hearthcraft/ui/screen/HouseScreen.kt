@@ -63,7 +63,7 @@ fun HouseScreen(onBack: () -> Unit, viewModel: HouseViewModel = hiltViewModel(),
         }
         val house = detail ?: return
         if (!stay.isInBree) {
-            Camp(stay, travel)
+            Camp(stay, travel, house, viewModel)
             return
         }
         ScrollingColumn {
@@ -75,16 +75,25 @@ fun HouseScreen(onBack: () -> Unit, viewModel: HouseViewModel = hiltViewModel(),
             house.working.filter { it.build.room == room }.forEach { Working(it, onStart = { viewModel.start(it.build) }, onCollect = { viewModel.collect(it.build) }) }
             found?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Brass) }
             if (room == Room.INSIDE) house.keepsakes.forEach { Text("On the mantelpiece: $it", style = MaterialTheme.typography.bodyMedium) }
-            Builds(house, viewModel::build)
+            Builds(house, viewModel::build, viewModel::bring)
         }
     }
 }
 
 /** What came along, and the way back. */
 @Composable
-private fun Camp(stay: Stay, travel: TravelViewModel) = ScrollingColumn {
+private fun Camp(stay: Stay, travel: TravelViewModel, house: HouseDetail, work: HouseViewModel) = ScrollingColumn {
     val journey = stay.journey
     if (journey != null) OnTheWay(stay.land, journey) else RoadTile(travel)
+    if (journey == null && house.isInnOpen) {
+        ScreenTitle("Fixing up the inn")
+        house.working.forEach { Working(it, onStart = { work.start(it.build) }, onCollect = { work.collect(it.build) }) }
+        Builds(house, work::build, work::bring)
+        house.built.filter { it.makes == null }.takeIf { it.isNotEmpty() }?.let { done ->
+            Heading("Done")
+            done.forEach { Entry { Column(Modifier.padding(vertical = 10.dp)) { Text(it.name, style = MaterialTheme.typography.titleSmall); Text(it.note, style = MaterialTheme.typography.bodySmall, color = Sage) } } }
+        }
+    }
     Tile {
         Text("What came along", style = MaterialTheme.typography.titleSmall)
         Text("Two good pots, your food, your spices, your draughts and your pipe-weed. If you have a stable, the pony came too.", style = MaterialTheme.typography.bodyMedium)
@@ -92,17 +101,19 @@ private fun Camp(stay: Stay, travel: TravelViewModel) = ScrollingColumn {
 }
 
 @Composable
-private fun Builds(house: HouseDetail, onBuild: (HomeBuild) -> Unit) {
+private fun Builds(house: HouseDetail, onBuild: (HomeBuild) -> Unit, onBring: (HomeBuild) -> Unit) {
     if (house.open.isNotEmpty()) Heading("You can build")
     house.open.forEach { Upgrade(it.name, it.note, it.price, house.gold, onBuild = { onBuild(it) }) }
     // Before there's a house, the rest would only be a wall of things they can't have.
-    if (!house.isTheirs || house.later.isEmpty()) return
+    if (!(house.isTheirs || house.isInnOpen) || house.later.isEmpty()) return
     Heading("Later")
-    house.later.forEach { build ->
-        Entry(modifier = Modifier.alpha(SHORT_ALPHA)) {
-            Column(modifier = Modifier.padding(vertical = 10.dp)) {
-                Text(build.name, style = MaterialTheme.typography.titleSmall)
-                Text("Opens with: ${build.opensWith}", style = MaterialTheme.typography.bodySmall)
+    house.later.forEach { later ->
+        val soFar = if (later.of > 1 && !later.canBring && later.soFar > 0) " (${later.soFar} so far)" else ""
+        Entry {
+            Column(modifier = Modifier.alpha(if (later.canBring) 1f else SHORT_ALPHA).padding(vertical = 10.dp)) {
+                Text(later.build.name, style = MaterialTheme.typography.titleSmall)
+                Text("Opens with: ${later.build.opensWith}$soFar", style = MaterialTheme.typography.bodySmall)
+                if (later.canBring) Button(onClick = { onBring(later.build) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Hand over ${later.of} ${later.bringsName.lowercase()}") }
             }
         }
     }

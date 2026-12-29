@@ -6,6 +6,8 @@ import com.liquidcode7.hearthcraft.data.model.Lesson
 import com.liquidcode7.hearthcraft.data.model.hasKitchenAt
 import com.liquidcode7.hearthcraft.data.model.isAt
 import com.liquidcode7.hearthcraft.worker.WIN_XP
+import com.liquidcode7.hearthcraft.data.model.ownXp
+import com.liquidcode7.hearthcraft.data.model.tableIn
 import com.liquidcode7.hearthcraft.data.repository.tableXp
 import com.liquidcode7.hearthcraft.data.repository.HouseRepository
 import com.liquidcode7.hearthcraft.data.model.home
@@ -426,19 +428,21 @@ class BandViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val tableMeals: Int = gameData.house.tableMeals
-    val tableXp: Int = gameData.house.tableXp(WIN_XP)
+    /** What sitting down adds after this fight. */
+    fun tableXp(report: CombatReport): Int = gameData.house.tableXp(winXp(report))
+    private fun winXp(report: CombatReport): Int = gameData.encounters.find { it.id == report.encounterId }?.ownXp(WIN_XP) ?: WIN_XP
 
-    fun shareTable() {
+    fun shareTable(report: CombatReport, landId: String) {
         val bandId = activeBandId.value ?: return
         val plates = tablePlates.value ?: return
-        viewModelScope.launch { houseWork.shareTable(gameData.house, bandId, plates, WIN_XP) { xp -> band.grantCombatXp(bandId, xp) } }
+        viewModelScope.launch { houseWork.shareTable(gameData.house, tableIn(landId), bandId, plates, winXp(report)) { xp -> band.grantCombatXp(bandId, xp) } }
     }
 
     /** What the last fight showed or opened. */
     fun newsFrom(report: CombatReport, home: Household): List<String> {
         val favorites = home.justFound.mapNotNull { id ->
             val name = members.value.find { it.memberId == id }?.name?.substringBefore(" ")
-            val loved = gameData.addIns.find { it.isLovedBy(id) }?.name
+            val loved = gameData.addIns.find { it.id == home.foundWith[id] }?.name
             if (name == null || loved == null) null else "$loved is $name's favorite. It does more for $name than for anyone else."
         }
         val isFirstWin = report.outcome == Outcome.VICTORY.name && home.wins[report.encounterId] == 1

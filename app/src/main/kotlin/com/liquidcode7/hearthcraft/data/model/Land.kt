@@ -30,6 +30,7 @@ data class Land(
     val sights: List<Sight>,
     val closed: List<ClosedPlace>,
     val stills: List<HomeBuild> = emptyList(),  // what they brew at the camp, one for each draught, once someone has shown them how
+    val builds: List<HomeBuild> = emptyList(),  // what can be fixed up at the inn. Bree's are in house.json
     val bedsNeed: String = "",      // what has to be done before they can buy beds here. The first one is always free
     val bedsNote: String = "",      // what the garden says until then
     val home: MapPoint              // the house or the camp, where every day out starts and ends
