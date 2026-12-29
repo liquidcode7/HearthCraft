@@ -197,6 +197,7 @@ Agreed and built on 29 December 2026, in HearthCraft Full only. The shelf waits 
 
 ## Later
 
+- From the third land on, anything they've built twice comes along, like the oven, the kitchen and the table. They'd still build what grows or smokes local food, and one or two things that are new **[Rec]**.
 - Food that raises a second stat, probably late in the Lone-lands **[Wes]**.
 - Hidden places and secret ingredients for people who stay long enough, as in Bree-land **[Wes]**.
 

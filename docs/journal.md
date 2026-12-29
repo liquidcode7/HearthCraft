@@ -27,6 +27,8 @@
 - They live in `lone_lands.json` as `builds`, each with a `job`. How far along a job is gets worked out from what's already saved, so nothing can be paid twice. The only new things saved are how many Superb meals came from each land and which add-in gave away a favorite.
 - A pot in either oven is just called "The oven" away from Bree.
 
+**Also decided by Wes:** skill points stop at eight, and each land's boss gives everyone a new skill to choose instead (`design/skill-trees.md`). Not built.
+
 **Decided by Wes:** the inn gets the same kinds of upgrades as Bree, with different names, words and ways to get them, and they cost gold. Wes agreed to the jobs and prices. The cook's skill tree comes after this, and hasn't been designed.
 
 ---

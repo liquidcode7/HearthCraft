@@ -28,6 +28,16 @@
 - Everyone's tree is on the Company page too, on a Skills tab, with what each skill does and a "?" that explains the rules **[Wes, 28 December 2026]**. It can be read there before the first point comes.
 - Nothing in the game says which skills are best for a fight.
 
+## After level 18
+
+Agreed on 29 December 2026. Nothing here is built, and it starts with Weathertop.
+
+- **Points stop at eight [Wes].** That fills two colors out of three, so there's always something you gave up. Twelve would fill all three.
+- **Beating a land's boss gives each person one new skill to choose [Wes].** It's a second choice for a skill they already have, and they use one or the other.
+- Both choices share one circle on the tree, and you pick between them underneath **[Rec]**. There's no room for another circle at the end of a side.
+- A new skill has to be different, not better: there should be a fight where it's the better pick and one where it isn't **[Rec]**.
+- One was tried in a throwaway copy, for Borin in place of Tireless: the first blow he takes for a friend doesn't hurt him. It won 11 more in 100 against the Wolf-Master. Tireless was better by 3 against the goblins and 8 against the Rhudaur Men. It isn't in the game.
+
 ## The last skills
 
 The names and numbers are Claude's **[Rec]**.
