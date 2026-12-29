@@ -157,7 +157,7 @@ fun MissionsScreen(
                 report = report,
                 story = if (report.outcome == "VICTORY") fought?.wonLine.orEmpty() else fought?.lostLine.orEmpty(),
                 skills = bandViewModel.skills,
-                isEnemyDead = (fought?.stage?.steelLostPct ?: 0f) > 0f,
+                canBleed = fought?.stage?.canBleed != false,
                 keeper = keeper,
                 isAtCampfire = isAtCampfire,
                 members = members,

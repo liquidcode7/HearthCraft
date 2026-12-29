@@ -27,6 +27,15 @@ class TheDeadTest {
     }
 
     @Test
+    fun `the dead don't bleed, and neither does anything else with no blood in it`() {
+        val mira = person("fighter").copy(skills = mapOf(SkillEffect.BLEEDING to 0.5f))
+        fun bled(stage: Stage) = fight(stage, mira).fromSkills["fighter"]?.get(SkillEffect.BLEEDING) ?: 0f
+        assertTrue(bled(stage()) > 0f)
+        assertEquals(0f, bled(stage(steelLost = 50f)), 0f)
+        assertEquals("even when steel hurts it", 0f, bled(stage().copy(hasNoBlood = true)), 0f)
+    }
+
+    @Test
     fun `the Keeper's light hurts the dead in full`() {
         val keeper = person("keeper")
         assertEquals(damage(stage(), keeper), damage(stage(steelLost = 200f / 3), keeper), 0.01f)

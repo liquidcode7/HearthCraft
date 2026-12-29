@@ -12,6 +12,7 @@
   { "id": "PRESENCE", "steady": true, "name": "The Captain's presence", "icon": "banner", "text": "They hit {} harder while he stands." },
   { "id": "CAPTAINS_COURAGE", "steady": true, "name": "The Captain's courage", "icon": "brave", "text": "His Will holds back some of the dread for everyone." },
   { "id": "GUESTS_COURAGE", "steady": true, "name": "Gandalf's courage", "icon": "staff", "text": "It holds back some of the dread for everyone." },
+  { "id": "KINDLED", "steady": true, "name": "Gandalf's fire", "icon": "staff", "text": "While Gandalf stands, inspirations come more easily." },
   { "id": "MOVED", "steady": true, "name": "New strength", "icon": "sun", "text": "They've seen something beautiful. An inspiration is much likelier." },
   { "id": "WARM", "steady": true, "name": "Warming draught", "icon": "draught", "text": "The cold can't slow them." },
   { "id": "FOCUSED", "steady": true, "name": "Focus draught", "icon": "draught", "text": "Armor takes less off their steel." },

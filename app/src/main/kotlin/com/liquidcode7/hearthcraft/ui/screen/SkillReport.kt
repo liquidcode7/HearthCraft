@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
 
 /** The skills each of them had, and what each one did. [damage] and [healing] are what the whole company did, to show how much of it a skill was. */
 @Composable
-internal fun SkillReport(detail: FightDetail, members: List<BandMemberWithState>, trees: SkillTrees, isEnemyDead: Boolean, damage: Float, healing: Float) {
+internal fun SkillReport(detail: FightDetail, members: List<BandMemberWithState>, trees: SkillTrees, canBleed: Boolean, damage: Float, healing: Float) {
     members.forEach { member ->
         val chosen = detail.skills[member.memberId].orEmpty()
         val skills = trees.of(member.role)?.skills.orEmpty().filter { it.id in chosen }
@@ -32,7 +32,7 @@ internal fun SkillReport(detail: FightDetail, members: List<BandMemberWithState>
             Text("${firstName(member.name)}'s skills", style = MaterialTheme.typography.titleSmall)
             skills.forEach { skill ->
                 val amount = detail.fromSkills[member.memberId]?.get(skill.effect) ?: 0f
-                val did = if (counted[skill.effect] == skill.id) skillWords(skill.effect, amount, isEnemyDead) else "counted in the better one"
+                val did = if (counted[skill.effect] == skill.id) skillWords(skill.effect, amount, canBleed) else "counted in the better one"
                 Row(modifier = Modifier.padding(top = 8.dp)) {
                     Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(skill.name, style = MaterialTheme.typography.bodyMedium)
@@ -57,8 +57,8 @@ internal fun shareWords(did: String, amount: Float, damage: Float, healing: Floa
 }
 
 /** What a skill did in a fight. */
-internal fun skillWords(effect: SkillEffect, amount: Float, isEnemyDead: Boolean): String = when (effect) {
-    SkillEffect.BLEEDING, SkillEffect.BLEEDING_GROWS -> if (isEnemyDead) "the dead don't bleed" else "+${readable(amount)} damage"
+internal fun skillWords(effect: SkillEffect, amount: Float, canBleed: Boolean): String = when (effect) {
+    SkillEffect.BLEEDING, SkillEffect.BLEEDING_GROWS -> if (canBleed) "+${readable(amount)} damage" else "it can't bleed"
     SkillEffect.HITS_HARDER, SkillEffect.LUCK_FOLLOWS, SkillEffect.ANSWERS_DODGE, SkillEffect.OPENING, SkillEffect.ENEMY_TAKES_MORE,
     SkillEffect.HARDER_WHILE_WELL, SkillEffect.ANSWERS_HIT, SkillEffect.HARDER_WITH_MANA, SkillEffect.HEALS_AND_FIGHTS,
     SkillEffect.HARDER_ONCE_FALLEN, SkillEffect.HARDER_AFTER_HEAL, SkillEffect.RALLIES, SkillEffect.HEALED_HIT_HARDER,

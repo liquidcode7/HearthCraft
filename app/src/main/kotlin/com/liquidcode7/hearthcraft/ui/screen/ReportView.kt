@@ -53,7 +53,7 @@ internal fun ReportView(
     story: String,              // what the fight itself says about how it ended, if it does
     lines: List<String>,        // the cold, and any Dark Hour
     skills: SkillTrees,
-    isEnemyDead: Boolean,       // the walking kind, who don't bleed
+    canBleed: Boolean,          // not the dead
     keeper: String,             // his first name
     isAtCampfire: Boolean,      // between two fights, so nobody rests yet
     fateDamage: Map<String, FateShare>,
@@ -100,7 +100,7 @@ internal fun ReportView(
                 listOf("Battle", "Skills").forEachIndexed { i, name -> Tab(selected = i == tab, onClick = { tab = i }, unselectedContentColor = Sage, text = { Text(name, style = MaterialTheme.typography.labelLarge) }) }
             }
             if (tab == 1) {
-                SkillReport(report.detail, members, skills, isEnemyDead, damage = numbersById(report.dpsJson).values.sum(), healing = numbersById(report.healJson).values.sum())
+                SkillReport(report.detail, members, skills, canBleed, damage = numbersById(report.dpsJson).values.sum(), healing = numbersById(report.healJson).values.sum())
                 return@Column
             }
             Text(story.ifEmpty { buildCombatNarrative(report, wounds.values.sum(), type) }, style = MaterialTheme.typography.bodyMedium)

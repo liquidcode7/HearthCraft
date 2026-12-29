@@ -633,12 +633,11 @@ object EncounterEngine {
         // Blows
         class Bleed(val from: MS, val skill: SkillEffect, val perSecond: Float, var secondsLeft: Int)
         val bleeds = mutableListOf<Bleed>()
-        val canBleed = stage.steelLostPct <= 0f     // the living do. The dead don't
         var opened = emptySet<String>()             // the friends who can strike at an opening
         var jitter = 1f                             // this second's. Nobody hits exactly as hard each time
 
         fun leaveBleeding(m: MS, damage: Float) {
-            if (!canBleed) return
+            if (!stage.canBleed) return
             fun add(skill: SkillEffect, share: Float) {
                 if (share > 0f) bleeds.add(Bleed(m, skill, damage * share / SkillRules.BLEED_SECONDS, SkillRules.BLEED_SECONDS))
             }
@@ -813,20 +812,24 @@ object EncounterEngine {
             }
         }
 
+        fun guestStands() = guest != null && guestHp > 0f
         val inspiredBy = if (newStrength) BEAUTY_CHANCE else 0f
 
         fun rollFor(chance: Float) {
             val ready = standing().filter { it.input.id !in answered && !it.isFrozen }
             if (ready.isEmpty()) return
             // Everyone has an even share of the chance, and a skill makes someone's own share bigger.
-            val each = (chance + inspiredBy) / ready.size
-            val inspirer = strongest(SkillEffect.INSPIRES_ALL)
+            val each = (chance + inspiredBy) * (if (guestStands()) guest!!.inspires else 1f) / ready.size
+            // The skills only help with the first. When they helped with every one, they beat every other plan.
+            val isFirst = inspired.isEmpty()
+            fun likelier(m: MS) = if (isFirst) m.input.skill(SkillEffect.INSPIRED) else 0f
+            val inspirer = strongest(SkillEffect.INSPIRES_ALL).takeIf { isFirst }
             val forAll = 1f + (inspirer?.input?.skill(SkillEffect.INSPIRES_ALL) ?: 0f)
             var roll = rng.nextFloat()
             for (m in ready) {
-                roll -= each * (1f + m.input.skill(SkillEffect.INSPIRED)) * forAll
+                roll -= each * (1f + likelier(m)) * forAll
                 if (roll >= 0f) continue
-                if (m.input.skill(SkillEffect.INSPIRED) > 0f) countSkill(m, SkillEffect.INSPIRED, 1f)
+                if (likelier(m) > 0f) countSkill(m, SkillEffect.INSPIRED, 1f)
                 if (inspirer != null) countSkill(inspirer, SkillEffect.INSPIRES_ALL, 1f)
                 return inspire(m)
             }
@@ -899,6 +902,7 @@ object EncounterEngine {
                 if (captain != null && canAct(captain)) state(State.CAPTAINS_COURAGE)
                 if (stage.dreadHeldPct > 0f && (guest == null || guestHp > 0f)) state(State.GUESTS_COURAGE)
             }
+            if (guestStands() && guest!!.inspires > 1f) state(State.KINDLED)
 
             // What they brought with them
             if (m.input.hope > 0f) state(State.HOPE)

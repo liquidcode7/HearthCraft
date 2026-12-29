@@ -195,6 +195,17 @@ class CompanySkillsTest {
     }
 
     @Test
+    fun `the skills only help the first inspiration of a fight`() {
+        // So likely that everyone who's able would be inspired, if the skills went on helping.
+        val sure = arrayOf(SkillEffect.INSPIRED to 1_000f, SkillEffect.INSPIRES_ALL to 1_000f)
+        val came = (1L..1_000L).map { seed ->
+            EncounterEngine.resolve(stage(seconds = 100), listOf(person("captain", *sure), person("warden", *sure)).map { it.copy(startHealth = 0.2f) }, seed).inspired.size
+        }
+        assertTrue("the first always comes", came.all { it >= 1 })
+        assertTrue("another still can, but mostly doesn't", came.count { it == 2 } in 50..600)
+    }
+
+    @Test
     fun `everyone's inspiration is likelier with the Captain's skill for it`() {
         fun came(vararg skills: Pair<SkillEffect, Float>) = (1L..3_000L).sumOf { seed ->
             EncounterEngine.resolve(stage(seconds = 2), listOf(person("captain", *skills), person("warden")).map { it.copy(startHealth = 0.2f) }, seed, recordTicks = false).inspired.size
