@@ -74,6 +74,17 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 - **Anyone can have it, like any draught [Wes, 28 December 2026].** It's called a focus draught, because it helps them find the weak spots in armor. At first only one of them could. With Fine food at level 10, the goblins are won 28% of the time without it, 69% with one for Mira, and 88% with one each for Mira, Borin and Aldric.
 - Mira gains the most from it, because all her damage is steel. Cael gains nothing. The goblins can still be beaten without it, on Pristine food about two times in three.
 
+## The four fights
+
+**Four, across levels 10 to 20 [Wes, 28 December 2026]:**
+
+1. The goblins. Built.
+2. The Rhudaur Men.
+3. **Spiders [Wes].** Not designed.
+4. Weathertop, as the big one at the end.
+
+Every land should also have **one hidden fight that's genuinely hard to find, like a puzzle [Wes]**. The Lone-lands' one gets planned later.
+
 ## Later
 
 - Food that raises a second stat, probably late in the Lone-lands **[Wes]**.
