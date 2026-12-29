@@ -136,6 +136,7 @@ fun MissionsScreen(
                 else chargeReport(recordingOf(ticks), fought.stage, members, fought.overrunLine)
             }
             val recording = remember(ticks?.ticksJson) { recordingOf(ticks) }
+            val nameOf = { id: String -> members.find { it.memberId == id }?.let { firstName(it.name) } ?: id }
             val isAtCampfire = trip != null
             val isInTheHouse = !isAtCampfire && fought?.landId == BREE_LAND       // where the ale and the long table are
             val keeper = members.find { it.role.lowercase() == "keeper" }?.let { firstName(it.name) }.orEmpty()
@@ -152,7 +153,8 @@ fun MissionsScreen(
                     chargeLine,
                     *bandViewModel.newsFrom(report, home).toTypedArray(),
                     coldReport(report, fought?.stage?.cold ?: 0) { id -> members.find { it.memberId == id }?.name ?: id },
-                    *poisonReport(report.detail) { id -> members.find { it.memberId == id }?.let { firstName(it.name) } ?: id }.toTypedArray(),
+                    *draughtReport(report.detail, nameOf, bandViewModel::draughtName).toTypedArray(),
+                    *poisonReport(report.detail, nameOf).toTypedArray(),
                     *costLines(report, fought?.stage?.objective).toTypedArray(),
                     darkHourLine(report, bandViewModel::inspirationName)
                 ),

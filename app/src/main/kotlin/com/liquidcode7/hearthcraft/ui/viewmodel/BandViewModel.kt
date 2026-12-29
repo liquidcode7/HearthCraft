@@ -543,6 +543,8 @@ class BandViewModel @Inject constructor(
         }
     }
 
+    fun draughtName(id: String): String? = gameData.draughts.find { it.id == id }?.name
+
     /** What the report needs that has no column of its own. */
     private fun detailOf(result: EncounterResult, prepared: Preparation, trip: Trip?) = FightDetail(
         skills = prepared.skills,
@@ -550,6 +552,7 @@ class BandViewModel @Inject constructor(
         damageLostToCold = result.damageLostToCold,
         healingLostToCold = result.healingLostToCold,
         damageLostToSteel = result.damageLostToSteel,
+        drunk = prepared.drunk,
         fellToPoison = result.fellToPoison,
         poisonCleared = result.poisonCleared,
         manaLeft = result.manaLeft.takeIf { members.value.any { it.role.lowercase() == "keeper" && it.memberId in result.memberMaxHp } },
