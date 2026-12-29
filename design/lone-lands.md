@@ -257,6 +257,7 @@ Wes found it a little punishing that perfect preparation still lost so often **[
 Losing isn't how they learn about dread. Hints and signs warn them to prepare **[Wes]**. In order, after the Rhudaur Men:
 
 - They find the recipe for the Hope draught in the old broken-down fort where they fight the Rhudaur Men. The men don't use it, they're only in the way **[Wes]**. It was left by soldiers who held the fort against the Witch-king long ago **[Rec]**.
+- The draught is made from juniper, athelas and honey **[Wes]**. A batch takes only one athelas, because the poultices need it too **[Rec]**. Draughts take a single ingredient in the game today.
 - People at the inn talk about riders in black **[Rec]**.
 - On a day out, the company hides while a Rider goes by. A little black shows on their health bars and fades, with no fight. Aldric's new skill opens here **[Rec]**.
 - A stranger in a gray cloak has come through, and rumor says he went toward Weathertop **[Wes, as an idea]**.
