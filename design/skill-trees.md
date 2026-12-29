@@ -23,7 +23,7 @@
 
 - A point at levels 2, 4, 6, 7 and 8 **[Rec]**. That's five by the barrow: one full side, and two points for something else. Then 12, 15 and 18. Eight points fill two colors.
 - Swapping is free at home **[Wes]**. At a campfire it costs something **[Wes]**: whoever gives up a skill gets no rest at that fire **[Rec]**. Spending a new point there is free.
-- Everyone keeps their inspiration at today's chance. Only yellow makes it likelier **[Wes]**.
+- Everyone keeps their inspiration at today's chance. Only yellow makes it likelier **[Wes]**, and only the first one of a fight (29 December 2026). When the skills helped with every one, they were the best plan or close to it in every fight, and won almost nothing without inspirations. Wes is trying it.
 - If two people weaken the enemy the same way, only the stronger one counts **[Rec]**.
 - Everyone's tree is on the Company page too, on a Skills tab, with what each skill does and a "?" that explains the rules **[Wes, 28 December 2026]**. It can be read there before the first point comes.
 - Nothing in the game says which skills are best for a fight.
@@ -60,7 +60,7 @@ The names and numbers are Claude's **[Rec]**.
 |---|---|---|---|
 | **Red** | Hits 5% harder | 1. Lucky blows come 60% more often. 2. A lucky blow is always followed by another | 1. Every blow leaves the enemy bleeding for 8% more damage. 2. The longer they stay on their feet, the worse it bleeds, up to 15% more |
 | **Green** | Takes 5% less damage | 1. The first time they fall, they get up on their own with 25% of their health. 2. With 70% instead | 1. Dodges 9% more blows. 2. After a dodge, their next blow lands twice as hard |
-| **Yellow** | A lucky blow leaves an opening: the next friend to strike hits 60% harder | 1. The opening is for everyone's next blow. 2. Their inspiration is twice as likely | 1. The enemy's blows grow 12% more slowly while they stand. 2. The enemy takes 4% more damage from everyone while they stand |
+| **Yellow** | A lucky blow leaves an opening: the next friend to strike hits 60% harder | 1. The opening is for everyone's next blow. 2. Theirs is twice as likely to be the first inspiration of a fight | 1. The enemy's blows grow 12% more slowly while they stand. 2. The enemy takes 4% more damage from everyone while they stand |
 
 - The dead don't bleed.
 - Getting up on their own comes before Cael's rescues, so it saves him one.
@@ -74,7 +74,7 @@ The names and numbers are Claude's **[Rec]**.
 |---|---|---|---|
 | **Red** | **Harder hits.** Hits 15% harder. | 1. **Lucky.** Lucky blows come 60% more often. 2. **Twice lucky.** A lucky blow is always followed by another. | 1. **Fresh.** Hits 25% harder while he's above half his health. 2. **Payback.** After a blow lands on him, his next one is twice as hard. |
 | **Green** | **Hardy.** Has 6% more health. | 1. **Guards all.** Twice a fight, he takes a blow for a friend who'd fall, if he can stand it. Cael still has his own shields. 2. **Tireless.** He can do that two more times, and has two more shields for Cael. | 1. **Braced.** Blows hurt him 12% less. 2. **Unmoved.** Gets back 30% of his health each time he takes a blow for someone. |
-| **Yellow** | **Rally.** When a blow lands on him, everyone hits 5% harder for four seconds. | 1. **Shelter.** While he stands, the others take 5% less damage. 2. **Inspired.** Their inspiration is twice as likely to come. | 1. **Wary enemy.** While he stands, the enemy's blows land 5% softer. 2. **Blunted.** After a blow lands on him, the enemy's next one lands 18% softer. |
+| **Yellow** | **Rally.** When a blow lands on him, everyone hits 5% harder for four seconds. | 1. **Shelter.** While he stands, the others take 5% less damage. 2. **Inspired.** Theirs is twice as likely to be the first inspiration of a fight. | 1. **Wary enemy.** While he stands, the enemy's blows land 5% softer. 2. **Blunted.** After a blow lands on him, the enemy's next one lands 18% softer. |
 
 ## Cael
 
@@ -82,7 +82,7 @@ The names and numbers are Claude's **[Rec]**.
 |---|---|---|---|
 | **Red** | **Harder hits.** Hits 5% harder. | 1. **Lucky.** Lucky blows come 60% more often. 2. **Twice lucky.** A lucky blow is always followed by another. | 1. **Bright.** Hits 12% harder while more than half his mana is left. 2. **Both hands.** Healing never costs him a blow. |
 | **Green** | **Better heals.** His heals are 5% stronger, for the same mana. | 1. **Deep well.** Has 7% more mana. 2. **Just in time.** His heals are twice as strong on anyone nearly down. | 1. **Shielded.** Whoever he heals takes 10% less from the next blow. 2. **Safe.** Nothing can hurt whoever he gets up, for ten seconds. |
-| **Yellow** | **Heartened.** Whoever he heals hits 10% harder for four seconds. | 1. **Lasting.** That lasts three times as long. 2. **Inspired.** Their inspiration is twice as likely to come. | 1. **Dazzled.** When he heals, the enemy's blows land 12% softer for four seconds. 2. **Laid bare.** When he heals, the enemy takes 8% more damage for four seconds. |
+| **Yellow** | **Heartened.** Whoever he heals hits 10% harder for four seconds. | 1. **Lasting.** That lasts three times as long. 2. **Inspired.** Theirs is twice as likely to be the first inspiration of a fight. | 1. **Dazzled.** When he heals, the enemy's blows land 12% softer for four seconds. 2. **Laid bare.** When he heals, the enemy takes 8% more damage for four seconds. |
 
 ## Aldric
 
@@ -90,7 +90,7 @@ The names and numbers are Claude's **[Rec]**.
 |---|---|---|---|
 | **Red** | **Harder hits.** Hits 5% harder. | 1. **Lucky.** Lucky blows come 60% more often. 2. **Twice lucky.** A lucky blow is always followed by another. | 1. **Grim.** Hits 12% harder once anyone has fallen. 2. **In step.** His next blow after a heal is 30% harder. |
 | **Green** | **Better heals.** His heals are 10% stronger. | 1. **Steps up.** His heals are 25% stronger once Cael is out of mana. 2. **Two at once.** He heals a second person too, 12% as much. | 1. **Shielded.** Whoever he heals takes 10% less from the next blow. 2. **Steady.** While he stands, everyone takes 6% less of the damage that wears them down. |
-| **Yellow** | **Lifted.** While he stands, the others hit 2% harder. | 1. **Avenged.** When someone falls, the rest hit 12% harder for ten seconds. 2. **Inspiring.** While he stands, everyone's inspiration is 50% likelier to come. | 1. **Hesitant.** While he stands, the enemy waits 4% longer between blows. 2. **Cowed.** While he stands, the enemy's blows land 6% softer. |
+| **Yellow** | **Lifted.** While he stands, the others hit 2% harder. | 1. **Avenged.** When someone falls, the rest hit 12% harder for ten seconds. 2. **Inspiring.** While he stands, the first inspiration of a fight is 50% likelier to come. | 1. **Hesitant.** While he stands, the enemy waits 4% longer between blows. 2. **Cowed.** While he stands, the enemy's blows land 6% softer. |
 
 Where these differ from Wes's page **[Rec]**:
 

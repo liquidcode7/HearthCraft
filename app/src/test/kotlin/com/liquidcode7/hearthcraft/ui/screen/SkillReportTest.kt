@@ -10,13 +10,13 @@ import org.junit.Test
 class SkillReportTest {
     @Test
     fun `every skill says something, even when it did nothing`() {
-        assertTrue(SkillEffect.entries.all { skillWords(it, 0f, isEnemyDead = false).isNotEmpty() })
+        assertTrue(SkillEffect.entries.all { skillWords(it, 0f, canBleed = true).isNotEmpty() })
     }
 
     @Test
     fun `the player learns that the dead don't bleed`() {
-        assertEquals("the dead don't bleed", skillWords(SkillEffect.BLEEDING, 0f, isEnemyDead = true))
-        assertEquals("+40 damage", skillWords(SkillEffect.BLEEDING, 40f, isEnemyDead = false))
+        assertEquals("it can't bleed", skillWords(SkillEffect.BLEEDING, 0f, canBleed = false))
+        assertEquals("+40 damage", skillWords(SkillEffect.BLEEDING, 40f, canBleed = true))
     }
 
     @Test
@@ -30,8 +30,8 @@ class SkillReportTest {
 
     @Test
     fun `one of something isn't many`() {
-        assertEquals("1 dodge", skillWords(SkillEffect.DODGES, 1f, isEnemyDead = false))
-        assertEquals("3 lucky blows", skillWords(SkillEffect.LUCKIER, 3f, isEnemyDead = false))
+        assertEquals("1 dodge", skillWords(SkillEffect.DODGES, 1f, canBleed = true))
+        assertEquals("3 lucky blows", skillWords(SkillEffect.LUCKIER, 3f, canBleed = true))
     }
 
     @Test

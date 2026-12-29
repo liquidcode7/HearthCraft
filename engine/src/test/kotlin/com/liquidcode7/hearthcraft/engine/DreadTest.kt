@@ -100,6 +100,15 @@ class DreadTest {
     }
 
     @Test
+    fun `inspirations come more easily while the guest stands`() {
+        fun came(guest: Guest?) = (1L..3_000L).sumOf { seed ->
+            EncounterEngine.resolve(stage(dread = 0, guest = guest, seconds = 2), company().filter { it.role != "keeper" }.map { it.copy(startHealth = 0.2f) }, seed).inspired.size
+        }
+        val usual = came(Guest("Gandalf", 1_000f))
+        assertEquals(1.5f, came(Guest("Gandalf", 1_000f, inspires = 1.5f)).toFloat() / usual, 0.2f)
+    }
+
+    @Test
     fun `everyone who can act draws blows away from the guest`() {
         fun hurt(party: List<MemberInput>, dread: Int = 0): Float = (1L..20L).map { seed ->
             1f - fight(stage(dread = dread, guest = Guest("Gandalf", 100_000f), spike = 5f, every = 3), party, seed).guestLeft!!

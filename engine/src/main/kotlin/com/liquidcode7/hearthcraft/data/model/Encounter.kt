@@ -34,6 +34,7 @@ data class Stage(
     val spikeIntervalSec: Int,
     val physMitPct: Float,
     val steelLostPct: Float = 0f,      // the dead: how much of a plain weapon's damage does nothing. Light and relics get through
+    val hasNoBlood: Boolean = false,   // it can't be made to bleed, though steel hurts it
     val growthPctPerMin: Float = 0f,   // how much harder it hits with each minute of the fight, as a share of where it started
     val charge: Float = 0f,            // one hit on everyone at the same moment. 0 = it never charges
     val chargeAtSec: Int = 0,          // when the first one comes
@@ -52,6 +53,9 @@ data class Stage(
     val takesBlood: Float = 0f,        // how much health it gets back for each point a blow takes. Its health is counted in much bigger numbers
     val stageFlavor: String = ""
 ) {
+    /** The living do. The dead don't. */
+    val canBleed: Boolean get() = !hasNoBlood && steelLostPct <= 0f
+
     /** Whether it charges at this second of the fight. */
     fun chargesAt(second: Int): Boolean {
         val since = second - chargeAtSec
@@ -59,9 +63,9 @@ data class Stage(
     }
 }
 
-/** Someone who fights beside them for one fight. Nobody can heal them. */
+/** Someone who fights beside them for one fight. Nobody can heal them. While they stand, inspirations are [inspires] times as likely. */
 @Serializable
-data class Guest(val name: String, val health: Float)
+data class Guest(val name: String, val health: Float, val inspires: Float = 1f)
 
 /** Something they work out by fighting this enemy, win or lose. */
 @Serializable
