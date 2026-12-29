@@ -36,12 +36,14 @@ class WeathertopTest {
     private val company = partyOrder(chosenMembers(read<List<BandMember>>("band_members"), "greycloaks", "ranged"))
     private val idOf = company.associate { it.role.lowercase() to it.id }
 
+    private val relics = read<List<Relic>>("relics")
     private val red = setOf("harder_hits", "lucky", "lucky_twice", "finish_it", "opening", "wide_open", "inspired", "take_heart")
 
     /** What they take to each fight. At the fire, Mira takes red and everyone but Borin and Mira eats for Will. */
     private data class Plan(
         val skills: Map<String, Set<String>>, val meals: Map<String, String>, val drink: String, val atTheFire: Map<String, Set<String>>,
-        val fireMeals: Map<String, String> = mapOf("warden" to "grouse_and_burdock", "fighter" to "hare_and_bilberries", "keeper" to "hazelnut_dumplings", "captain" to "hazelnut_dumplings")
+        val fireMeals: Map<String, String> = mapOf("warden" to "grouse_and_burdock", "fighter" to "hare_and_bilberries", "keeper" to "hazelnut_dumplings", "captain" to "hazelnut_dumplings"),
+        val hasRelics: Boolean = true
     )
     private val best = Plan(start.skills, start.meals, start.drink, mapOf("fighter" to red))
 
@@ -55,7 +57,7 @@ class WeathertopTest {
             val prepared = home.prepare(company.map { it.id }, plates(if (number == 0) plan.meals else plan.fireMeals, grade), emptyList(), rules, addIns, draughts, hasFireNext = number == 0)
             val party = company.filter { it.id in prepared.going }.map { member ->
                 val plate = prepared.meals[member.id]?.let { eaten -> recipes.first { it.id == eaten.dishId }.plate(grade) }
-                prepared.ready(memberInput(member, curves, LEVEL, plate, enemyCategory = fight.enemyCategory), addIns, trees, draughts)
+                prepared.ready(memberInput(member, curves, LEVEL, plate, enemyCategory = fight.enemyCategory, relic = relicCarriedBy(member, relics, if (plan.hasRelics) relics.map { it.id }.toSet() else emptySet())), addIns, trees, draughts)
             }
             home = home.setOut(fight, prepared)
             val result = EncounterEngine.resolve(fight.stages.first(), party, seed * 31 + number, recordTicks = false)
@@ -91,6 +93,15 @@ class WeathertopTest {
     }
 
     @Test
+    fun `the second fight needs the campfire, and the relics help`() {
+        val best = winsBoth(best, Grade.SUPERB)
+        val asTheyWere = winsBoth(this.best.copy(atTheFire = emptyMap()), Grade.SUPERB)
+        val noRelics = winsBoth(this.best.copy(hasRelics = false), Grade.SUPERB)
+        println("Weathertop, Superb: $best, same skills $asTheyWere, no relics $noRelics")
+        assertTrue(asTheyWere < best / 2 && noRelics < best / 2 && noRelics > 5f)
+    }
+
+    @Test
     fun `the second fight comes after a campfire, and only the first is reached from the map`() {
         assertTrue(chase.deeper.isEmpty() && chase.approach.isEmpty() && hill.approach.isNotEmpty())
         val out = Household().let { it.setOut(hill, it.prepare(company.map { m -> m.id }, emptyMap(), emptyList(), rules, addIns, draughts, hasFireNext = true)) }
@@ -105,6 +116,22 @@ class WeathertopTest {
             assertEquals(role, chosen, tree.skills.filter { it.id in chosen }.fold(emptySet<String>()) { now, skill -> tree.tapped(skill.id, now, chosen.size) })
         }
         assertTrue(draughts.any { it.id == start.drink } && recipes.map { it.id }.containsAll(start.meals.values))
+    }
+
+    @Test
+    fun `watching it fits in one saved row, with everything that's on them`() {
+        val party = company.map { member ->
+            memberInput(member, curves, LEVEL, null, relic = relicCarriedBy(member, relics, relics.map { it.id }.toSet()), enemyCategory = hill.enemyCategory)
+                .copy(skills = trees.of(member.role)!!.effectsOf(start.skills.getValue(member.role.lowercase())), hope = 0.67f)
+        }
+        // Android can't read a database row bigger than about 2 MB.
+        for (fight in listOf(hill, chase)) {
+            val stage = fight.stages.first().let { it.copy(guest = it.guest?.copy(health = 1_000_000f)) }
+            val ticks = EncounterEngine.resolve(stage, party, 1L).snapshots
+            val bytes = Json.encodeToString(ticks).length / ticks.size * stage.durationSec
+            println("Weathertop, one saved fight: $bytes bytes")
+            assertTrue("$bytes", bytes < 1_500_000)
+        }
     }
 
     private val captain = trees.of("captain")!!

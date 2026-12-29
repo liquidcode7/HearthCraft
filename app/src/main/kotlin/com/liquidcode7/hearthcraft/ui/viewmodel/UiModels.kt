@@ -174,5 +174,5 @@ fun notHeld(pantry: List<PreparedFoodDetail>, held: Map<String, PreparedFoodDeta
 internal fun PreparedFoodDetail.isSamePlateAs(other: PreparedFoodDetail): Boolean =
     recipeId == other.recipeId && grade == other.grade
 
-fun bearersOf(relic: Relic, members: List<BandMemberWithState>): List<BandMemberWithState> =
-    members.filter { relic.canBeCarriedBy(it.role, it.fighterBuild) }
+fun bearerOf(relic: Relic, members: List<BandMemberWithState>): BandMemberWithState? =
+    members.find { relic.canBeCarriedBy(it.role, it.fighterBuild) }

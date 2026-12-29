@@ -70,6 +70,8 @@ import com.liquidcode7.hearthcraft.data.model.grownTo
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import com.liquidcode7.hearthcraft.data.repository.CombatRepository
 import com.liquidcode7.hearthcraft.data.repository.EncounterRepository
+import com.liquidcode7.hearthcraft.data.repository.FightPause
+import com.liquidcode7.hearthcraft.data.model.EffectBook
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
@@ -128,7 +130,8 @@ class BandViewModel @Inject constructor(
     private val testMode: TestMode,
     private val brewery: AleRepository,
     private val houseWork: HouseRepository,
-    private val rests: RestRepository
+    private val rests: RestRepository,
+    private val fightPause: FightPause
 ) : ViewModel() {
 
     /** What the best preparation depends on. Changing the food doesn't, so it isn't worked out again for that. */
@@ -152,6 +155,18 @@ class BandViewModel @Inject constructor(
 
     val fightGuide: List<GuideEntry> = gameData.fightGuide
 
+    /** The words for everything that can be on someone in a fight. */
+    val effects = EffectBook(gameData.effectWords, gameData.skills, gameData.pipeWeed.leaves, gameData.inspirations)
+
+    /** Stops the fight under way, or lets it go on. */
+    fun pauseOrGoOn() {
+        viewModelScope.launch {
+            val fight = sessions.activeEncounter(activeBandId.value ?: return@launch) ?: return@launch
+            val now = System.currentTimeMillis()
+            if (fight.isPaused) fightPause.goOn(fight.bandId, now) else fightPause.pause(fight.bandId, now)
+        }
+    }
+
     fun ingredientName(id: String): String = gameData.ingredients.find { it.id == id }?.name ?: id
     /** What the player has won from hidden bosses. */
     val relics: StateFlow<List<Relic>> = playerState
@@ -159,10 +174,6 @@ class BandViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun relic(id: String): Relic? = gameData.relics.find { it.id == id }
-
-    fun giveRelic(relicId: String, memberId: String) {
-        viewModelScope.launch { transactions.run { player.giveRelic(relicId, memberId) } }
-    }
 
     fun grimoireName(id: String): String = gameData.grimoires.find { it.id == id }?.name ?: id
 
@@ -227,7 +238,7 @@ class BandViewModel @Inject constructor(
                 rewardMoneyMax       = enc.rewardMoneyMax,
                 rewardMultiplier     = enc.rewardMultiplier,
                 findLine             = findLine(enc, possibleFinds(enc, grown), ::ingredientName),
-                relicLine            = nextRelic(gameData.relics, enc.id, state?.relics.orEmpty().keys, company)?.let { "1 in ${it.oneIn} chance of a relic" },
+                relicLine            = nextRelic(gameData.relics, enc.id, state?.relics.orEmpty(), company)?.let { "1 in ${it.oneIn} chance of a relic" },
                 stage                = enc.stages.first(),
                 enemyCategory        = enc.enemyCategory,
                 chargeLine           = enc.chargeLine,
@@ -479,7 +490,7 @@ class BandViewModel @Inject constructor(
 
             // Store combat report so EncounterWorker can apply results and UI can show them.
             val find = if (result.outcome == Outcome.VICTORY) rollFind(enc, canGrow(saved)) else null
-            val relic = if (result.outcome == Outcome.VICTORY) rollRelic(nextRelic(gameData.relics, enc.id, saved?.relics.orEmpty().keys, band.membersOf(bandId))) else null
+            val relic = if (result.outcome == Outcome.VICTORY) rollRelic(nextRelic(gameData.relics, enc.id, saved?.relics.orEmpty(), band.membersOf(bandId))) else null
             val report = CombatReport(
                 bandId                   = bandId,
                 encounterId              = enc.id,

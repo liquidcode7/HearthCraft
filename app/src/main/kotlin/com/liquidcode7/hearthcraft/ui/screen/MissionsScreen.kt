@@ -82,8 +82,8 @@ fun MissionsScreen(
 
     // Set while the player watches the last fight again.
     var replayStartedAtMs by rememberSaveable { mutableStateOf<Long?>(null) }
+    var replayPausedAtMs by rememberSaveable { mutableStateOf(0L) }
 
-    val coldIds = combatReport?.coldIds.orEmpty().split(",").toSet()
     val underWay = session
     val report = combatReport
     val watchingSince = replayStartedAtMs
@@ -99,9 +99,13 @@ fun MissionsScreen(
                 stage = encounter?.stage,
                 startedAtMs = underWay.startedAtMs,
                 durationMs = underWay.durationMs,
+                pausedAtMs = underWay.pausedAtMs,
+                onPause = bandViewModel::pauseOrGoOn,
                 ticks = ticks,
                 members = members,
-                coldIds = coldIds,
+                book = bandViewModel.effects,
+                trees = bandViewModel.skills,
+                chosen = report?.detail?.skills.orEmpty(),
                 inspirationName = bandViewModel::inspirationName,
                 chargeLine = encounter?.chargeLine.orEmpty(),
                 onDarkHour = showDarkHour
@@ -110,7 +114,8 @@ fun MissionsScreen(
         report != null && watchingSince != null -> {
             val encounter = encounters.find { it.encounterId == report.encounterId }
             val lengthMs = watchingMs(ticks?.totalTicks ?: report.endedAtSec)
-            LaunchedEffect(watchingSince) {
+            LaunchedEffect(watchingSince, replayPausedAtMs) {
+                if (replayPausedAtMs > 0) return@LaunchedEffect
                 delay(watchingSince + lengthMs - System.currentTimeMillis())
                 replayStartedAtMs = null
             }
@@ -119,13 +124,20 @@ fun MissionsScreen(
                 stage = encounter?.stage,
                 startedAtMs = watchingSince,
                 durationMs = lengthMs,
+                pausedAtMs = replayPausedAtMs,
+                onPause = {
+                    val now = System.currentTimeMillis()
+                    if (replayPausedAtMs > 0) { replayStartedAtMs = watchingSince + now - replayPausedAtMs; replayPausedAtMs = 0 } else replayPausedAtMs = now
+                },
                 ticks = ticks,
                 members = members,
-                coldIds = coldIds,
+                book = bandViewModel.effects,
+                trees = bandViewModel.skills,
+                chosen = report?.detail?.skills.orEmpty(),
                 inspirationName = bandViewModel::inspirationName,
                 chargeLine = encounter?.chargeLine.orEmpty(),
                 onDarkHour = showDarkHour,
-                onStopWatching = { replayStartedAtMs = null }
+                onStopWatching = { replayStartedAtMs = null; replayPausedAtMs = 0 }
             ) }
         }
         report != null -> {

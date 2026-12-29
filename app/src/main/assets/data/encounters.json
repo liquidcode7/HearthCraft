@@ -536,7 +536,7 @@
         "type": "attrition",
         "objective": "fend_off",
         "durationSec": 540,
-        "resolve": 165000,
+        "resolve": 190000,
         "drain": 0.3,
         "spike": 44,
         "spikeIntervalSec": 8,

@@ -48,7 +48,7 @@ fun TestStart.from(newGame: PlayerState, world: TestWorld): PlayerState {
         world.lands.flatMap { it.places }.filter { it.opensWith in done }.associate { it.id to 1 }
     val beenTo = world.lands.takeWhile { it.id != landId } + world.lands.first { it.id == landId }
     val found = beenTo.flatMap { knownPlaces(it, explored) }.flatMap { it.ingredientIds }.toSet()
-    val relics = world.relics.filter { it.foundIn in wins }
+    val relics = world.relics.filter { it.foundIn in wins && world.company.any { person -> it.canBeCarriedBy(person.role, person.fighterBuild) } }
     // The orchard and the cellar grow by themselves, so there's a harvest waiting.
     val growing = world.house.builds.filter { it.id in built && it.makes?.startsItself == true }.associate { it.id to 0L }
     val home = newGame.home.copy(readyAt = growing, landId = landId, built = built, helped = helped, learned = learned, wins = wins.associateWith { 1 }, leaves = leaves)
@@ -60,7 +60,7 @@ fun TestStart.from(newGame: PlayerState, world: TestWorld): PlayerState {
         discoveredIngredientIds = found.joinToString(","),
         cuttingIds = world.ingredients.filter { it.cultivatable && it.id in found }.joinToString(",") { it.id },
         foundGrimoireIds = world.fights.filter { it.id in wins }.flatMap { it.grimoireDrops }.joinToString(","),
-        relicBearers = relics.joinToString(",") { "${it.id}:${firstBearer(it, world.company)}" },
+        relicBearers = relics.joinToString(",") { it.id },
         hasSecondFire = SECOND_HEARTH in built,
         hasKitchen = PROPER_KITCHEN in built,
         yeastIds = yeasts.joinToString(","),

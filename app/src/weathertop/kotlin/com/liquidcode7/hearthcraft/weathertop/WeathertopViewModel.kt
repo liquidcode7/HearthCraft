@@ -8,6 +8,7 @@ import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Trip
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
+import com.liquidcode7.hearthcraft.data.repository.FightPause
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
@@ -39,6 +40,7 @@ private const val PLENTY = 8        // two whole trips for all four of them
 class WeathertopViewModel @Inject constructor(
     private val testStarts: TestStarts,
     private val testMode: TestMode,
+    private val pause: FightPause,
     private val gameData: GameDataRepository,
     private val player: PlayerRepository,
     private val band: BandRepository,
@@ -58,6 +60,10 @@ class WeathertopViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            bandId.first { it.isNotEmpty() }
+            transactions.run { giveRelics() }
+        }
+        viewModelScope.launch {
             var lastTrip: Trip? = null      // as they set out on it, so before any meal at the campfire
             combine(player.observe(), isFighting, band.observeMemberStates()) { state, fighting, members -> Triple(state?.home, fighting, members.any { it.woundStatus != "healthy" }) }
                 .collect { (home, fighting, isAnyoneHurt) ->
@@ -71,6 +77,9 @@ class WeathertopViewModel @Inject constructor(
                 }
         }
     }
+
+    /** What the barrow gives. Saves from the first version of this app were missing one. */
+    private suspend fun giveRelics() { for (relic in gameData.relics.filter { it.carriedBy != "fighter_melee" }) player.addRelic(relic.id) }
 
     private suspend fun getReadyAgain(was: Trip?) = transactions.run {
         band.observeMemberStates().first().forEach { band.healWound(it.memberId) }
@@ -95,5 +104,10 @@ class WeathertopViewModel @Inject constructor(
     /** The strongest skills, meals and draught the simulator found for the first fight. */
     fun bestSetup() { viewModelScope.launch { testStarts.equip(start, bandId.first()) } }
 
-    fun skipToTheEnd() { viewModelScope.launch { testMode.finishWaiting() } }
+    fun skipToTheEnd() {
+        viewModelScope.launch {
+            pause.goOn(bandId.first(), System.currentTimeMillis())      // a paused fight has nothing to skip
+            testMode.finishWaiting()
+        }
+    }
 }

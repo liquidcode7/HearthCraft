@@ -17,6 +17,8 @@
     "text": "Armor takes the edge off steel. It does nothing against Light. The Keeper strikes only with Light, and the Captain with some of each." },
   { "name": "Poison",
     "text": "Some bites leave poison, shown in bright green on the health bar. It takes no health, but it spreads until it's healed, and someone falls when it meets the health they have left. Healing clears poison first. Nothing that softens a blow softens poison, but a dodged bite leaves none." },
+  { "name": "What's on them",
+    "text": "Under each person is everything helping them, in green, and hurting them, in red. The enemy has the same. Tap anyone to read what it all means. You can pause a fight for as long as you like." },
   { "name": "Dread",
     "text": "Dread shows in black at the far end of the health bar. It covers health they can't have or heal back. Past the mark on the bar they freeze, and can't do anything." },
   { "name": "Shielding",

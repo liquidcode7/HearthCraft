@@ -265,7 +265,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 1. You find the barrow and probably lose. The report says the cold got into them.
 2. That loss gives the clue for warmth. How that works now is in step 4 of the page.
 3. You go back prepared and win.
-4. You may find one of the three barrow relics (section 9). Built.
+4. You may find one of the barrow relics (section 9). Built.
 
 **A fight opens when the company reaches its level.** Neekerbreekers 1, Wolves 3, Wolf-Master 7. It never depends on the cooking level.
 
@@ -667,14 +667,14 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 ### Relics
 
 **[PROPOSED]** Wes's idea, and the scope isn't final. Hidden bosses drop rare gear.
-- A relic is a named, one-of-a-kind item. Each member can carry one, and the player chooses who.
+- A relic is a named, one-of-a-kind item. Everyone can have one of their own (Wes, 29 December 2026), and carries it from the moment it's won.
 - It does one unusual thing. It is not a flat stat boost, because the band's strength should come from food.
 - No common gear, upgrades, crafting or gear shop.
-- Build only the Barrow-wight's three for now. All three deal Westernesse damage, which is why they hit wights and wraiths harder. Each belongs to certain people:
-  - **Barrow-blade:** Aldric, Borin or a melee Fighter. The player picks who. Armor still reduces its damage.
+- Build only the Barrow-wight's for now. They all deal Westernesse damage, which is why they hit wights and wraiths harder. Each belongs to certain people:
+  - **Barrow-blade:** there's one each for Aldric, Borin and a melee Fighter. Armor still reduces its damage.
   - **Barrow bow:** a ranged Fighter only. It never turns up for a company without one.
   - **Barrow runes:** the Keeper only. They lift Cael's light against the enemy, not the healing.
-- A win over the Barrow-wight has a 1 in 4 chance to bring one home, in that order, until the company has all it can use. They're rarer than the ingredients, which are 1 in 3.
+- A win over the Barrow-wight has a 1 in 4 chance to bring one home, one at a time, until the company has all four. They're rarer than the ingredients, which are 1 in 3.
 - Each is 5% harder. With the right plan, Fine food and Fine Warmth, the Barrow-wight goes from about 68% to 72% with the blade, 79% with the bow too, and 84% with all three. At 10% each, all three won 95%, so it was cut. Going in without Warmth still loses, even with all three.
 - Relics don't protect anyone from dread (Wes's call). They help at Weathertop but are never required.
 - Built.

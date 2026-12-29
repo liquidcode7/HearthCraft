@@ -201,7 +201,7 @@ class TestMode @Inject constructor(
     }
 
     private suspend fun hurryFight(now: Long, newWait: (Long) -> Long) {
-        val fight = sessions.activeEncounter(player.get()?.chosenBandId ?: return) ?: return
+        val fight = sessions.activeEncounter(player.get()?.chosenBandId ?: return)?.takeIf { !it.isPaused } ?: return
         val id = UUID.fromString(fight.workRequestId)
         val job = waiting(id) ?: return
         val startedAt = startedAtFor(fight.startedAtMs, fight.durationMs, now, newWait)

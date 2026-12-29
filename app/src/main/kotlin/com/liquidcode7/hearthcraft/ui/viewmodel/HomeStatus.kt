@@ -55,7 +55,7 @@ data class HomeStatus(
 }
 
 /** Something with a timer: a pot, a remedy or a fight. A day out has its own card. */
-data class Running(val kind: String, val name: String, val startedAtMs: Long, val durationMs: Long, val place: Place, val hearth: Int? = null) {
+data class Running(val kind: String, val name: String, val startedAtMs: Long, val durationMs: Long, val place: Place, val hearth: Int? = null, val pausedAtMs: Long = 0) {
     val endsAtMs: Long get() = startedAtMs + durationMs
 }
 

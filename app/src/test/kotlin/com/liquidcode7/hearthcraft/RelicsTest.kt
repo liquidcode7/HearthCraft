@@ -5,7 +5,6 @@ import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.canBeCarriedBy
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
-import com.liquidcode7.hearthcraft.data.model.firstBearer
 import com.liquidcode7.hearthcraft.data.model.nextRelic
 import com.liquidcode7.hearthcraft.data.model.rollRelic
 import com.liquidcode7.hearthcraft.data.model.Relic
@@ -39,14 +38,15 @@ class RelicsTest {
     @Test
     fun `the relics come from the Barrow-wight, and they bite him`() {
         val wight = fights.single { it.id == WIGHT }
-        assertEquals(3, all.size)
+        assertEquals(5, all.size)
         all.forEach { assertEquals(WIGHT, it.foundIn); assertEquals(wight.enemyCategory, it.bane) }
     }
 
     @Test
     fun `everyone has a relic they can use, and nobody can use someone else's`() {
-        assertEquals(setOf("aldric", "borin_ironmantle"), usersOf("barrow_blade", "ranged"))
-        assertEquals(setOf("aldric", "borin_ironmantle", "melee_fighter"), usersOf("barrow_blade", "melee"))
+        assertEquals(setOf("aldric"), usersOf("barrow_blade", "ranged"))
+        assertEquals(setOf("borin_ironmantle"), usersOf("barrow_blade_warden", "ranged"))
+        assertEquals(setOf("melee_fighter"), usersOf("barrow_blade_fighter", "melee"))
         assertEquals(setOf("mira"), usersOf("barrow_bow", "ranged"))
         assertEquals(setOf("cael"), usersOf("barrow_runes", "ranged"))
     }
@@ -54,16 +54,17 @@ class RelicsTest {
     @Test
     fun `they come one at a time, and never twice`() {
         assertEquals("barrow_blade", next())
-        assertEquals("barrow_bow", next("barrow_blade"))
-        assertEquals("barrow_runes", next("barrow_blade", "barrow_bow"))
-        assertNull(next("barrow_blade", "barrow_bow", "barrow_runes"))
+        assertEquals("barrow_blade_warden", next("barrow_blade"))
+        assertEquals("barrow_bow", next("barrow_blade", "barrow_blade_warden"))
+        assertEquals("barrow_runes", next("barrow_blade", "barrow_blade_warden", "barrow_bow"))
+        assertNull(next("barrow_blade", "barrow_blade_warden", "barrow_bow", "barrow_runes"))
         assertNull(nextRelic(all, "greycloaks_wolves", emptySet(), company("ranged")))
     }
 
     @Test
     fun `a company with no archer is never given the bow`() {
-        assertEquals("barrow_runes", next("barrow_blade", build = "melee"))
-        assertNull(next("barrow_blade", "barrow_runes", build = "melee"))
+        assertEquals("barrow_blade_fighter", next("barrow_blade", "barrow_blade_warden", build = "melee"))
+        assertNull(next("barrow_blade", "barrow_blade_warden", "barrow_blade_fighter", "barrow_runes", build = "melee"))
     }
 
     @Test
@@ -77,28 +78,18 @@ class RelicsTest {
     }
 
     @Test
-    fun `whoever is the only one who can use it carries it at once, and otherwise the player chooses`() {
-        fun first(relic: String) = firstBearer(all.single { it.id == relic }, company("ranged"))
-        assertEquals("mira", first("barrow_bow"))
-        assertEquals("cael", first("barrow_runes"))
-        assertEquals("", first("barrow_blade"))
-    }
-
-    @Test
-    fun `only one person carries it, and being paid twice doesn't take it off them`() = runBlocking {
-        player.giveRelic("barrow_blade", "aldric")
-        assertTrue("it hasn't been won yet", won.isEmpty())
-        player.addRelic("barrow_blade", "")
-        player.giveRelic("barrow_blade", "borin_ironmantle")
-        player.giveRelic("barrow_blade", "aldric")
-        player.addRelic("barrow_blade", "")
-        assertEquals(mapOf("barrow_blade" to "aldric"), won)
+    fun `with everything won, all four of them carry one`() = runBlocking {
+        for (build in listOf("ranged", "melee"))
+            assertEquals(build, 4, company(build).mapNotNull { relicCarriedBy(it, all, all.map { relic -> relic.id }.toSet()) }.distinct().size)
+        player.addRelic("barrow_blade")
+        player.addRelic("barrow_blade")
+        assertEquals("being paid twice changes nothing", setOf("barrow_blade"), won)
         assertEquals(listOf("aldric"), company("ranged").filter { relicCarriedBy(it, all, won) != null }.map { it.id })
     }
 
     @Test
-    fun `a blade saved with someone who can't use it does nothing for them`() {
-        assertNull(relicCarriedBy(people.single { it.id == "mira" }, all, mapOf("barrow_blade" to "mira")))
+    fun `an older save keeps its relics, whoever carried them and even if nobody did`() {
+        assertEquals(setOf("barrow_blade", "barrow_bow"), PlayerState(relicBearers = "barrow_blade:,barrow_bow:mira").relics)
     }
 
     private companion object { const val WIGHT = "greycloaks_barrow_chamber" }

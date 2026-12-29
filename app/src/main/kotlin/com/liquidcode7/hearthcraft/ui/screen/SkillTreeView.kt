@@ -265,6 +265,19 @@ private fun iconsOf(color: SkillHue): List<ImageVector> = when (color) {
     SkillHue.YELLOW -> listOf(Icons.Default.Groups, Icons.Default.WbSunny, Icons.Default.SouthEast)
 }
 
+/** The picture a skill has on its tree. */
+internal fun iconOf(tree: SkillTree, skill: Skill): ImageVector? {
+    val color = tree.colors.find { skill in it.skills } ?: return null
+    val icons = iconsOf(color.color)
+    fun List<Skill>.has() = any { it.id == skill.id || it.swap?.id == skill.id }
+    return when {
+        listOf(color.first).has() -> icons[0]
+        color.left.has() -> icons[1]
+        color.right.has() -> icons[2]
+        else -> Icons.Default.Star
+    }
+}
+
 /** A skill. Learning it fills the circle from the middle and gives it a glow. */
 @Composable
 private fun Circle(

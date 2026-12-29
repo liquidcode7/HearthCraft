@@ -63,8 +63,10 @@ class GoldenFightsTest {
         }
 
     // A readable summary, then a hash of everything the engine reported, every tick included.
+    // The list of what's on everyone is left out. It only describes the fight, and EffectsTest checks it.
     private fun describe(r: EncounterResult): String {
-        val hash = MessageDigest.getInstance("SHA-256").digest(r.toString().toByteArray())
+        val bare = r.copy(snapshots = r.snapshots.map { it.copy(effects = emptyMap()) }).toString().replace(", effects={}", "")
+        val hash = MessageDigest.getInstance("SHA-256").digest(bare.toByteArray())
             .take(8).joinToString("") { "%02x".format(it) }
         return "${r.outcome} at ${r.endedAtSec}s, ${r.resolveRemainingFraction} left, wounds ${r.woundsByMember.values}, $hash"
     }

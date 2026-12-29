@@ -95,7 +95,7 @@ private fun findRelic(data: GameData, id: String): Relic =
 private fun relicFor(member: BandMember, data: GameData, id: String): Relic {
     val relic = findRelic(data, id)
     check(relic.canBeCarriedBy(member.role, member.fighterBuild)) {
-        "${member.name} can't use the ${relic.name}. It's for: ${relic.carriedBy.joinToString()}."
+        "${member.name} can't use the ${relic.name}. It's for: ${relic.carriedBy}."
     }
     return relic
 }

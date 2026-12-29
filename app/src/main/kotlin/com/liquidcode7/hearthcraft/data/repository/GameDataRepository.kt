@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.StateWords
 import com.liquidcode7.hearthcraft.data.model.TestStart
 import com.liquidcode7.hearthcraft.data.model.landsFrom
 import com.liquidcode7.hearthcraft.data.model.Household
@@ -50,6 +51,7 @@ class GameDataRepository @Inject constructor(
     val inns: List<Inn> by lazy { load("inns.json") }
     val inspirations: List<InspirationInfo> by lazy { load("inspirations.json") }
     val fightGuide: List<GuideEntry> by lazy { load("fight_guide.json") }
+    val effectWords: List<StateWords> by lazy { load("effects.json") }
     val changelog: List<PatchNotes> by lazy { load("changelog.json") }
     val relics: List<Relic> by lazy { load("relics.json") }
     val house: House by lazy { json.decodeFromString(readData("house.json")) }
