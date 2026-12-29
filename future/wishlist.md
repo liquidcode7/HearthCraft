@@ -398,3 +398,15 @@ Nothing here is decided. Wes thinks cooking, discovery and how recipes are handl
 - **Building materials (Wes, 28 December 2026)**: Wes asked whether building should cost things like stone and wood, not only gold. On 26 December they had decided there'd be no materials to carry, and the player pays people to build. Not reopened yet.
 - **A fusion capstone (Wes, 29 December 2026)**: someone who fills two colors gets one extra buff that mixes them, like an orange one for red and yellow. Wes said it's for later. A full color costs four points and they have eight at level 18, so two full colors is exactly everything they've got. Three pairs for four people is twelve new skills.
   - **Claude's worry:** if it's strong, filling two colors is always right, and spreading points over three stops being a choice.
+
+## Healing and the Houses of Healing
+
+Wes, 29 December 2026: the Houses don't really have a place right now, and need some deeper thinking. Nothing changes until Wes has done that.
+
+What's known so far:
+
+- Nobody ever falls five times. The company loses first, and Cael only gets people up three times. In 15,000 test fights it happened about 6 times, all against the Rhudaur Men. So the poultice has almost no use.
+- In a lost fight, whoever fell most usually fell two or three times.
+- One idea from Claude, not agreed: drop the five falls rule, and let a poultice end anyone's rest right away. It would replace the older idea of a poultice halving a rest.
+- Lowering five to three would leave someone stuck without a poultice after 25 to 67 of every 100 losses, depending on the fight.
+- The healing level still doesn't do anything.
