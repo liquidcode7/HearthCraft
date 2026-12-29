@@ -64,14 +64,14 @@ fun GatheringScreen(
     TabbedSection(
         section = Section.MAP, tab = tab, onTab = onTab,
         isWaiting = { (it == Place.MAP && wildReady) || (it == Place.GARDEN && isBedReady) },
-        beside = { if (tab == Place.GARDEN.tab && stay.isInBree) Purse(gold) },   // for buying beds
+        beside = { if (tab == Place.GARDEN.tab && stay.journey == null) Purse(gold) },   // for buying beds
         under = { SkillBar("Gathering", gatheringXp.level, gatheringXp.earned, gatheringXp.needed) },
         backdrop = gardenPicture.takeIf { stay.isInBree }
     ) { place ->
         when (place) {
-            Place.GARDEN -> if (!stay.isInBree) BackInBree("The garden is back in Bree. Whatever is ripe will wait for you.") else GardenTab(
+            Place.GARDEN -> if (stay.journey != null) BackInBree("There's nowhere to plant anything on the Road. Whatever is ripe will wait for you.") else GardenTab(
                 garden = garden,
-                backdrop = gardenPicture,
+                backdrop = gardenPicture.takeIf { stay.isInBree },
                 onPlant = { bed, plant -> viewModel.plant(bed, plant) },
                 onHarvest = { viewModel.harvestBed(it) },
                 onBuyBed = { viewModel.buyBed() },

@@ -211,6 +211,8 @@
       "y": 0.255
     }
   ],
+  "bedsNeed": "inn_field",
+  "bedsNote": "There's only room for one bed at the camp. The field behind the Forsaken Inn has gone to weeds.",
   "stills": [{
     "id": "inn_still",
     "name": "The innkeeper's still",

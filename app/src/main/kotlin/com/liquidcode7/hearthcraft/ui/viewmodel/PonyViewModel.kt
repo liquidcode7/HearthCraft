@@ -1,5 +1,10 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.db.PlayerState
+import com.liquidcode7.hearthcraft.data.model.OldSupper
+import com.liquidcode7.hearthcraft.data.model.Guess
+import com.liquidcode7.hearthcraft.data.model.answer
+import com.liquidcode7.hearthcraft.data.model.saidOf
 import com.liquidcode7.hearthcraft.data.repository.HouseRepository
 import com.liquidcode7.hearthcraft.data.model.ClosedPlace
 import com.liquidcode7.hearthcraft.data.model.isOpen
@@ -39,8 +44,14 @@ data class ErrandDetail(val errand: Errand, val given: List<String>, val canGive
 /** Tonight's supper. [on] is what's being eaten now, or null while the slate is clean. */
 data class SlateDetail(val on: Supper?, val dishName: String, val lastDish: String)
 
+/** Something they can put in a guess at the old supper. */
+data class SpiceDetail(val id: String, val name: String, val have: Int)
+
+/** The supper nobody can remember, while they're still working it out. [clues] is what's remembered, and [tried] is every guess and what was said. */
+data class OldSupperDetail(val supper: OldSupper, val clues: List<String>, val tried: List<Pair<String, String>>, val guesses: List<Guess>, val plates: List<PreparedFoodDetail>, val spices: List<SpiceDetail>)
+
 /** [shut] is the door, while the inn hasn't opened, and [gift] is the same door while there's something to take from it. */
-data class InnDetail(val inn: Inn, val shut: ClosedPlace?, val gift: ClosedPlace?, val errands: List<ErrandDetail>, val slate: SlateDetail?, val news: List<String>, val visits: Map<String, Int>)
+data class InnDetail(val inn: Inn, val shut: ClosedPlace?, val gift: ClosedPlace?, val errands: List<ErrandDetail>, val slate: SlateDetail?, val news: List<String>, val visits: Map<String, Int>, val oldSupper: OldSupperDetail? = null)
 
 /** The people at the inn where they are, the Pony or another: what they need, what they've heard, and what they're having for supper. */
 @HiltViewModel
@@ -79,10 +90,26 @@ class PonyViewModel @Inject constructor(
             },
             slate = if (SUPPER_SLATE !in home.helped) null else SlateDetail(here.supper, here.supper?.let { dishName(it.dishId) }.orEmpty(), here.lastSupper),
             news = inn.newsNow(home.done),
-            visits = home.visits
+            visits = home.visits,
+            oldSupper = inn.oldSupper?.takeIf { it.gives !in home.done }?.let { oldSupper(it, state, inn, spare) }
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    private fun oldSupper(supper: OldSupper, state: PlayerState, inn: Inn, spare: List<PreparedFoodDetail>): OldSupperDetail {
+        val answer = supper.answer(state.home)
+        val guesses = state.at(inn).guesses
+        return OldSupperDetail(
+            supper = supper,
+            clues = listOf(supper.dishes.getValue(answer.dishId), supper.spices.getValue(answer.spiceId)),
+            tried = guesses.map { "${dishName(it.dishId)} with ${spiceName(it.spiceId).lowercase()}" to supper.saidOf(it, answer) },
+            guesses = guesses,
+            // The worst plate of each dish will do. Nobody remembers how good it was.
+            plates = spare.filter { it.recipeId in supper.dishes }.groupBy { it.recipeId }.values.map { same -> same.minBy { it.grade } },
+            spices = supper.spices.keys.map { SpiceDetail(it, spiceName(it), state.home.addIns[it] ?: 0) }.filter { it.have > 0 }
+        )
+    }
+
+    private fun spiceName(id: String): String = gameData.addIns.find { it.id == id }?.name ?: id
     private fun dishName(id: String): String = gameData.recipes.find { it.id == id }?.name ?: id
 
     private val _finished = MutableStateFlow<Errand?>(null)
@@ -99,6 +126,16 @@ class PonyViewModel @Inject constructor(
 
     private suspend fun tryToFinish(errand: Errand) {
         if (errands.finish(errand, gameData.errands, gameData.bree, pony.visitsToTrust)) _finished.value = errand
+    }
+
+    private val _remembered = MutableStateFlow<OldSupper?>(null)
+    /** The old supper, once it's been worked out, until the player has read how it went. */
+    val remembered: StateFlow<OldSupper?> = _remembered.asStateFlow()
+    fun rememberedSeen() { _remembered.value = null }
+
+    fun tryOldSupper(food: PreparedFoodDetail, spice: SpiceDetail) {
+        val here = inn
+        viewModelScope.launch { if (guests.tryOldSupper(here, Serving(food.recipeId, food.grade), spice.id) == true) _remembered.value = here.oldSupper }
     }
 
     fun servingsFor(food: PreparedFoodDetail): Int = food.quantity.coerceAtMost(inn.supper.servings)

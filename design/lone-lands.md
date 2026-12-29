@@ -12,7 +12,7 @@ Wes, 28 December 2026: "these are just suggestions and we just need to design as
 - On the way you can't gather, fight **[Rec]** or cook **[Wes, 28 December 2026]**. A pot that was on when they left still finishes.
 - You're in one land at a time. Its map, its fights, its fires.
 - **Comes along:** food, gold, spices, draughts, pipe-weed that's been picked, and the pony.
-- **Stays in Bree and waits:** the garden, the barrels, the still-room, the oven, the proper kitchen, the long table and the Pony. Whatever is ripe stays ripe.
+- **Stays in Bree and waits:** the garden there (the camp has its own bed, below), the barrels, the still-room, the oven, the proper kitchen, the long table and the Pony. Whatever is ripe stays ripe.
 
 ## The camp
 
@@ -126,10 +126,21 @@ Agreed on 28 December 2026. Not built.
 - The game never says any of this beforehand. The report shows how much they took back.
 - To check in the simulator: the draught mustn't be the only way to win.
 
+## The garden, and the old cook's supper
+
+Built on 28 December 2026, in HearthCraft Full only.
+
+- **One free bed at the camp from the day they arrive [Wes].** Bree's first bed is free too.
+- **More beds need the field behind the inn, and a quest from the innkeeper opens it [Wes].** Two more, at Bree's prices.
+- **The quest is to work out a supper nobody can remember [Wes liked it, my idea].** It opens with the inn, after the goblins. It was one Lone-lands dish with one thing from the spice shelf. The innkeeper remembers one thing about each, and the map's own notes help with some of them.
+- Serve a guess and you find out whether the dish or the spice was right. Every plate is paid for, right or wrong, and the spice is used up. Any quality will do.
+- There are 16 answers, and each new game has its own.
+- **Sloes, burdock, wild garlic, wild oats and nettles can be grown [Rec].** Clippings turn up on days out, as in Bree. Anything can grow in either land. Pipe-weed beds are only in Bree **[Wes]**.
+- The innkeeper doesn't say anything yet. **Those lines are Wes's to write.**
+
 ## Later
 
 - Food that raises a second stat, probably late in the Lone-lands **[Wes]**.
-- A proper camp with garden fields for Lone-lands plants, once the innkeeper approves **[Wes]**. How it works isn't designed.
 - Hidden places and secret ingredients for people who stay long enough, as in Bree-land **[Wes]**.
 
 ## Not built

@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.Guess
+import com.liquidcode7.hearthcraft.data.model.answer
+import com.liquidcode7.hearthcraft.data.model.plus
 import com.liquidcode7.hearthcraft.data.model.with
 import com.liquidcode7.hearthcraft.data.model.at
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
@@ -77,5 +80,24 @@ class InnRepository @Inject constructor(
         player.change { it.with(inn, here.copy(supper = null)) }
         player.addMoney(supper.gold)
         supper.gold
+    }
+
+    /**
+     * Serves a guess at the supper they can't remember. The plate is paid for like any other, right or wrong, and the spice
+     * is used up. Returns whether that was it, or null if nothing was served. The same guess can't be made twice.
+     */
+    suspend fun tryOldSupper(inn: Inn, plate: Serving, spiceId: String): Boolean? = transactions.run {
+        val supper = inn.oldSupper ?: return@run null
+        val state = player.get() ?: return@run null
+        val here = state.at(inn)
+        val guess = Guess(plate.recipeId, spiceId)
+        if (supper.gives in state.home.done || guess in here.guesses) return@run null
+        if (guess.dishId !in supper.dishes || spiceId !in supper.spices || (state.home.addIns[spiceId] ?: 0) == 0) return@run null
+        if (!inventory.takeServings(listOf(plate))) return@run null
+        val isIt = guess == supper.answer(state.home)
+        player.change { it.with(inn, here.copy(guesses = here.guesses + guess)) }
+        player.changeHome { it.copy(addIns = it.addIns.plus(spiceId, -1), learned = if (isIt) it.learned + supper.gives else it.learned) }
+        player.addMoney(inn.gold[plate.grade])
+        isIt
     }
 }

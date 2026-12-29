@@ -99,6 +99,28 @@
     ],
     "arrives": {},
     "visitsToTrust": 0,
+    "oldSupper": {
+      "name": "The old cook's supper",
+      "story": "There used to be a cook here, and a field out back that fed the whole house. The cook left, and the field went to weeds. The innkeeper still thinks about one supper, but can't say what was in it. It was a dish from these parts, with one thing from the spice shelf.",
+      "dishes": {
+        "hare_and_bilberries": "The cook's fingers were blue for days afterwards.",
+        "grouse_and_burdock": "The cook came in from digging for it, muddy up to the shoulder.",
+        "venison_with_sloes": "It was never made before the first cold night of the year.",
+        "hazelnut_dumplings": "The cook always put gloves on to pick the greens."
+      },
+      "spices": {
+        "dark_honey": "The cook got stung for it more than once.",
+        "hot_mustard": "Everyone's eyes watered, and they still asked for more.",
+        "marrow_bone": "The dog wouldn't leave the kitchen until it was served.",
+        "rosehips": "Part of it came out of a hedge, after the flowers had gone."
+      },
+      "rightDish": "That was the dish. Something else went in it.",
+      "rightSpice": "That was in it. It was a different dish.",
+      "neither": "They ate every bite, but that wasn't it at all.",
+      "done": "The innkeeper takes one mouthful and has to sit down. That was it. When the plate is clean, there's a rusty key on the table, for the gate to the field.",
+      "reward": "The field behind the inn. You can buy more garden beds there.",
+      "gives": "inn_field"
+    },
     "supper": { "servings": 6, "minutes": 120, "changePercent": 50 },
     "news": [
       { "text": "The first carts in weeks came through this morning, both ways.", "after": "greycloaks_goblins" },

@@ -1,5 +1,9 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.BREE_LAND
+import com.liquidcode7.hearthcraft.data.model.Land
+import com.liquidcode7.hearthcraft.data.model.home
+import com.liquidcode7.hearthcraft.data.model.sellsBeds
 import com.liquidcode7.hearthcraft.data.db.GardenBed
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.db.dao.GardenBedDao
@@ -20,10 +24,14 @@ class GardenRepository @Inject constructor(
 ) {
     fun observeBeds(): Flow<List<GardenBed>> = dao.observeAll()
 
-    /** A new game begins with one bed, and nothing in it. */
-    suspend fun digFirstBed() {
-        dao.upsert(GardenBed(id = 0))
+    /** The first bed in every land is free, with nothing in it. Does nothing if they have one there. */
+    suspend fun digFirstBed(landId: String = BREE_LAND) = transactions.run {
+        val beds = dao.getAll()
+        if (beds.none { it.landId == landId }) dig(beds, landId)
     }
+
+    private suspend fun dig(beds: List<GardenBed>, landId: String) =
+        dao.upsert(GardenBed(id = (beds.maxOfOrNull { it.id } ?: -1) + 1, landId = landId))
 
     /** Puts a crop in a bed, in place of whatever was there. Does nothing without a clipping of it. [timer] is how long a wait really runs, for Test mode. */
     suspend fun plant(garden: Garden, bedId: Int, ingredientId: String, now: Long = System.currentTimeMillis(), timer: (Long) -> Long = { it }): Boolean = transactions.run {
@@ -41,15 +49,16 @@ class GardenRepository @Inject constructor(
         val ingredientId = bed.ingredientId ?: return@run null
         if (now < bed.readyAt) return@run null
         inventory.addIngredient(ingredientId, garden.harvest)
-        dao.upsert(GardenBed(bedId, lastCropId = ingredientId))
+        dao.upsert(GardenBed(bedId, lastCropId = ingredientId, landId = bed.landId))
         ingredientId
     }
 
-    suspend fun buyBed(garden: Garden): Boolean = transactions.run {
-        val beds = dao.getAll().size
-        val price = nextBedPrice(garden, beds) ?: return@run false
-        if (!player.spendMoney(price)) return@run false
-        dao.upsert(GardenBed(id = beds))
+    suspend fun buyBed(garden: Garden, land: Land): Boolean = transactions.run {
+        val done = player.get()?.home?.done ?: return@run false
+        val beds = dao.getAll()
+        val price = nextBedPrice(garden, beds.count { it.landId == land.id }) ?: return@run false
+        if (!land.sellsBeds(done) || !player.spendMoney(price)) return@run false
+        dig(beds, land.id)
         true
     }
 }

@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.repository.GardenRepository
+import com.liquidcode7.hearthcraft.data.model.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
@@ -21,6 +23,7 @@ class StartupViewModel @Inject constructor(
     private val band: BandRepository,
     private val gameData: GameDataRepository,
     private val lostTimers: LostTimers,
+    private val garden: GardenRepository,
     private val transactions: Transactions
 ) : ViewModel() {
 
@@ -35,7 +38,10 @@ class StartupViewModel @Inject constructor(
             } else {
                 "main"
             }
-            if (state != null) restartLostTimers(state.chosenBandId)
+            if (state != null) {
+                restartLostTimers(state.chosenBandId)
+                garden.digFirstBed(state.home.landId)     // for anyone who walked there before there were beds
+            }
             transactions.run { band.payWhatIsOwed() }
         }
     }

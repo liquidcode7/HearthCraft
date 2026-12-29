@@ -1,5 +1,10 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.Guess
+import com.liquidcode7.hearthcraft.data.model.Growth
+import com.liquidcode7.hearthcraft.data.model.answer
+import com.liquidcode7.hearthcraft.data.model.saidOf
+import com.liquidcode7.hearthcraft.data.model.with
 import com.liquidcode7.hearthcraft.data.model.Supper
 import com.liquidcode7.hearthcraft.data.model.InnState
 import com.liquidcode7.hearthcraft.FakePlayerStateDao
@@ -107,5 +112,63 @@ class ForsakenInnTest {
         assertEquals("there's something at the door", Notice("The door is barred", needsYou = true), notice(Household(landId = LONE_LANDS)))
         assertEquals(Notice("The door is barred"), notice(Household(landId = LONE_LANDS, learned = setOf("inn_still_lent"))))
         assertEquals(Notice("Guest waiting"), notice(Household(landId = LONE_LANDS, wins = mapOf(GOBLINS to 1))))
+    }
+
+    private val supper = forsaken.oldSupper!!
+    private suspend fun serve(guess: Guess): Boolean? {
+        store.inventory.addPreparedFood(guess.dishId, FINE)
+        return guests.tryOldSupper(forsaken, Serving(guess.dishId, FINE), guess.spiceId)
+    }
+    private fun with(spices: Int) { dao.state = state.with(forsaken, InnState()).let { it.copy(household = it.home.copy(addIns = supper.spices.mapValues { spices }, growth = Growth(seed = 7)).saved()) } }
+
+    @Test
+    fun `the old supper is a dish from there and a spice found there`() {
+        assertEquals(recipes.filter { it.landId == LONE_LANDS }.map { it.id }.toSet(), supper.dishes.keys)
+        assertEquals(loneLands.places.map { it.addInId }.filter { it.isNotEmpty() }.toSet(), supper.spices.keys)
+        assertEquals(supper.gives, loneLands.bedsNeed)
+    }
+
+    @Test
+    fun `it's a different supper in different games, and always the same one in yours`() {
+        fun answer(seed: Long) = supper.answer(Household(growth = Growth(seed)))
+        assertEquals(answer(3), answer(3))
+        assertEquals("any of them can come up", supper.dishes.size * supper.spices.size, (0L..500L).map(::answer).toSet().size)
+    }
+
+    @Test
+    fun `a wrong guess still pays, uses the spice, and says what was right about it`() = runBlocking {
+        with(spices = 2)
+        val answer = supper.answer(state.home)
+        val spice = supper.spices.keys.first { it != answer.spiceId }
+        val dish = supper.dishes.keys.first { it != answer.dishId }
+        assertEquals(false, serve(Guess(answer.dishId, spice)))
+        assertEquals(forsaken.gold[FINE] to 1, state.money to state.home.addIns[spice])
+        assertEquals(supper.rightDish, supper.saidOf(Guess(answer.dishId, spice), answer))
+        assertEquals(supper.rightSpice, supper.saidOf(Guess(dish, answer.spiceId), answer))
+        assertEquals(supper.neither, supper.saidOf(Guess(dish, spice), answer))
+        assertFalse(supper.gives in state.home.done)
+        assertNull("not the same guess twice", serve(Guess(answer.dishId, spice)))
+        assertEquals(forsaken.gold[FINE], state.money)
+    }
+
+    @Test
+    fun `the right supper opens the field, once`() = runBlocking {
+        with(spices = 2)
+        val answer = supper.answer(state.home)
+        assertEquals(true, serve(answer))
+        assertTrue(supper.gives in state.home.done)
+        assertNull(serve(answer.copy(spiceId = supper.spices.keys.first { it != answer.spiceId })))
+        assertEquals(forsaken.gold[FINE], state.money)
+    }
+
+    @Test
+    fun `it can't be tried without the spice, the meal, or at the Pony`() = runBlocking {
+        with(spices = 0)
+        val answer = supper.answer(state.home)
+        assertNull(serve(answer))
+        with(spices = 1)
+        assertNull(guests.tryOldSupper(forsaken, Serving(answer.dishId, Grade.PRISTINE.ordinal), answer.spiceId))
+        assertNull(guests.tryOldSupper(pony, Serving(answer.dishId, FINE), answer.spiceId))
+        assertEquals(0 to 1, state.money to state.home.addIns[answer.spiceId])
     }
 }

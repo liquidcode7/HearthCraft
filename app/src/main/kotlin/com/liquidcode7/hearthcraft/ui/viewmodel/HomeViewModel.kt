@@ -131,9 +131,11 @@ class HomeViewModel @Inject constructor(
 
     // The beds grow by the clock, so this looks again every second.
     private val gardenNow: Flow<Notice> = combine(
-        garden.observeBeds(), pipeWeed.observeBeds(), pipeWeed.observeJars(), ticking(1000)
-    ) { beds, leafBeds, jars, now ->
-        gardenNotice(beds + leafBedsToWatch(leafBeds, gameData.pipeWeed.hasEmptyJar(jars), now), now)
+        player.observe(), garden.observeBeds(), pipeWeed.observeBeds(), pipeWeed.observeJars(), ticking(1000)
+    ) { state, beds, leafBeds, jars, now ->
+        val landId = state?.home?.landId ?: BREE_LAND
+        val leaves = if (landId == BREE_LAND) leafBedsToWatch(leafBeds, gameData.pipeWeed.hasEmptyJar(jars), now) else emptyList()
+        gardenNotice(beds.filter { it.landId == landId } + leaves, now)
     }.distinctUntilChanged()
 
     private val withAle: Flow<(Notice) -> Notice> = combine(player.observe(), ticking(A_MINUTE_MS)) { state, now ->
@@ -180,7 +182,7 @@ class HomeViewModel @Inject constructor(
         places.copy(
             house = house,
             pony = withErrands(if (stay.isInBree) withAle(places.pony) else places.pony),
-            garden = if (stay.isInBree) places.garden else Notice(BACK_IN_BREE),
+            garden = if (stay.journey == null) places.garden else Notice("On the Road"),
             hasSecondFire = places.hasSecondFire || !stay.isInBree,
             isHaulWaiting = outing?.pendingResultJson != null,
             // The report is saved when they set out, so it only counts once the fight is over.

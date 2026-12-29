@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import kotlinx.coroutines.flow.first
 import com.liquidcode7.hearthcraft.ui.viewmodel.houseNotice
 import com.liquidcode7.hearthcraft.ui.viewmodel.withDraughts
 import com.liquidcode7.hearthcraft.ui.viewmodel.Notice
@@ -54,7 +55,7 @@ class TravelTest {
     private val store = InMemoryStore()
     private val dao = FakePlayerStateDao()
     private val player = PlayerRepository(dao)
-    private val travel = TravelRepository(player, store.sessions, store.transactions)
+    private val travel = TravelRepository(player, store.sessions, store.garden(player), store.transactions)
     private val home get() = dao.state!!.home
 
     private fun starting(home: Household = Household(built = setOf(PACKS))) {
@@ -226,5 +227,15 @@ class TravelTest {
         val explored = countsFrom(dao.state!!.explored)
         assertTrue(knownPlaces(loneLands, explored).any { it.opensWith == fight.id })
         assertEquals(bree.startingPlaces.toSet(), knownPlaces(bree, explored).map { it.id }.toSet())
+    }
+
+    @Test
+    fun `there's a bed for them at the camp, and just the one however often they go`() = runBlocking {
+        starting()
+        goEast()
+        travel.setOff(bree, WAIT, now = WAIT)
+        goEast(now = 2 * WAIT)
+        val beds = store.garden(player).observeBeds().first()
+        assertEquals(1, beds.count { it.landId == LONE_LANDS })
     }
 }

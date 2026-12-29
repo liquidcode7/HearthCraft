@@ -17,6 +17,7 @@ class TestStarts @Inject constructor(
     private val player: PlayerRepository,
     private val band: BandRepository,
     private val garden: GardenBedDao,
+    private val beds: GardenRepository,
     private val pipeWeed: PipeWeedDao,
     private val guests: InnRepository,
     private val testMode: TestMode,
@@ -34,6 +35,7 @@ class TestStarts @Inject constructor(
         player.discoverRecipes(land.teaches)
         guests.welcomeGuest(gameData.innIn(land), gameData.recipes)
         repeat(start.gardenBeds) { garden.upsert(GardenBed(id = it)) }
+        beds.digFirstBed(land.id)
         repeat(start.leafBeds) { pipeWeed.saveBed(LeafBed(id = it)) }
         testMode.stockUp()
         // They're level 1 until now, so every level they get here rolls.

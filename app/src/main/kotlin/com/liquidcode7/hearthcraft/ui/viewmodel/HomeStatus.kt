@@ -27,7 +27,6 @@ import com.liquidcode7.hearthcraft.ui.screen.Section
 // A dot means there's something to do there right now. One that's always lit would soon be ignored.
 
 private const val NOBODY_WAITING = "Nobody waiting"
-internal const val BACK_IN_BREE = "Back in Bree"
 
 /** What's going on somewhere, in a few words. */
 data class Notice(val words: String = "", val needsYou: Boolean = false)

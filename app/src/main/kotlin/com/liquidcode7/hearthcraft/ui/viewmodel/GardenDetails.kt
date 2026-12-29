@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.BREE_LAND
+import com.liquidcode7.hearthcraft.data.model.home
+import com.liquidcode7.hearthcraft.data.model.sellsBeds
 import com.liquidcode7.hearthcraft.data.db.GardenBed
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.Garden
@@ -11,13 +14,16 @@ import com.liquidcode7.hearthcraft.data.model.growingMinutes
 import com.liquidcode7.hearthcraft.data.model.nextBedPrice
 import com.liquidcode7.hearthcraft.data.model.plantable
 
-/** Everything the Garden tab shows. */
-fun gardenDetail(garden: Garden, land: Land, state: PlayerState, beds: List<GardenBed>, ingredients: List<Ingredient>): GardenDetail {
+/** Everything the Garden tab shows, for the beds in [land]. */
+fun gardenDetail(garden: Garden, land: Land, state: PlayerState, allBeds: List<GardenBed>, ingredients: List<Ingredient>): GardenDetail {
+    val beds = allBeds.filter { it.landId == land.id }.sortedBy { it.id }
+    val sellsBeds = land.sellsBeds(state.home.done)
     val canPlant = plantable(ingredients, state.cuttings)
     return GardenDetail(
-        beds = beds.map { bed ->
+        beds = beds.mapIndexed { i, bed ->
             BedDetail(
                 id = bed.id,
+                number = i + 1,
                 cropId = bed.ingredientId,
                 cropName = bed.ingredientId?.let { nameOf(it, ingredients) },
                 readyAtMs = bed.readyAt,
@@ -30,10 +36,12 @@ fun gardenDetail(garden: Garden, land: Land, state: PlayerState, beds: List<Gard
         harvest = garden.harvest,
         minutesToGrow = garden.minutesToGrow,
         minutesAfterAnotherCrop = garden.minutesAfterAnotherCrop,
-        bedPrice = nextBedPrice(garden, beds.size),
+        bedPrice = nextBedPrice(garden, beds.size)?.takeIf { sellsBeds },
         gold = state.money,
         gatheringLevel = state.gatheringLevel,
-        clippingChance = clippingChance(land, state.gatheringLevel)
+        clippingChance = clippingChance(land, state.gatheringLevel),
+        note = if (sellsBeds) "" else land.bedsNote,
+        hasPipeWeed = land.id == BREE_LAND
     )
 }
 

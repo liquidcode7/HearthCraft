@@ -197,7 +197,7 @@ class GatheringViewModel @Inject constructor(
         items.forEach { inventory.addIngredient(it.ingredientId, it.quantity) }
 
     val garden: StateFlow<GardenDetail?> = combine(player.observe(), beds.observeBeds()) { state, dug ->
-        state?.let { gardenDetail(gardenRules, land, it, dug, gameData.ingredients) }
+        state?.let { gardenDetail(gardenRules, gameData.landOf(it.home), it, dug, gameData.ingredients) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /** Whether a plant can be grown at home, for the player choosing what to go for. */
@@ -210,7 +210,7 @@ class GatheringViewModel @Inject constructor(
     }
 
     fun buyBed() {
-        viewModelScope.launch { beds.buyBed(gardenRules) }
+        viewModelScope.launch { player.get()?.let { beds.buyBed(gardenRules, gameData.landOf(it.home)) } }
     }
 
     fun harvestBed(bedId: Int) {

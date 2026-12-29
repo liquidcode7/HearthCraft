@@ -15,14 +15,16 @@ import javax.inject.Singleton
 class TravelRepository @Inject constructor(
     private val player: PlayerRepository,
     private val sessions: SessionRepository,
+    private val garden: GardenRepository,
     private val transactions: Transactions
 ) {
-    /** Sets off for [to], and teaches the dishes they pick up along the Road. Does nothing unless everyone is home and has their packs. */
+    /** Sets off for [to], teaches the dishes they pick up along the Road, and has a bed waiting when they get there. Does nothing unless everyone is home and has their packs. */
     suspend fun setOff(to: Land, waitMs: Long, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
         val state = player.get() ?: return@run false
         if (PACKS !in state.home.built || state.home.landId == to.id || state.home.isOnTheRoad(now) || isAnyoneOut(state)) return@run false
         player.changeHome { it.copy(landId = to.id, journey = Journey(leftAt = now, arrivesAt = now + waitMs)) }
         player.discoverRecipes(to.teaches)
+        garden.digFirstBed(to.id)
         true
     }
 

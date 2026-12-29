@@ -115,3 +115,10 @@ val ADD_FIGHT_DETAIL = object : Migration(48, 49) {
         db.execSQL("ALTER TABLE `combat_reports` ADD COLUMN `detailJson` TEXT NOT NULL DEFAULT ''")
     }
 }
+
+/** Beds in more than one land. Every bed there was is in Bree. */
+val ADD_BED_LAND = object : Migration(49, 50) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `garden_beds` ADD COLUMN `landId` TEXT NOT NULL DEFAULT 'bree_land'")
+    }
+}

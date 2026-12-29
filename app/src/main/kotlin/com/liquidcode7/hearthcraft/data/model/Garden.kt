@@ -23,5 +23,8 @@ val PlayerState.cuttings: Set<String> get() = cuttingIds.split(",").filter { it.
 fun plantable(ingredients: List<Ingredient>, cuttings: Set<String>): List<Ingredient> =
     ingredients.filter { it.cultivatable && it.id in cuttings }
 
+/** Whether there's ground here to buy, or only the bed they started with. */
+fun Land.sellsBeds(done: Set<String>): Boolean = bedsNeed.isEmpty() || bedsNeed in done
+
 /** What the next bed costs, or null when there's no room for one. */
 fun nextBedPrice(garden: Garden, beds: Int): Int? = garden.bedPrices.getOrNull(beds - 1)

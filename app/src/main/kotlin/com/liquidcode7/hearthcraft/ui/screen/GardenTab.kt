@@ -29,11 +29,11 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.BedDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.GardenDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.PlantDetail
 
-/** The beds at home. The player chooses what goes in, and the clock does the rest. */
+/** The beds where they are. The player chooses what goes in, and the clock does the rest. */
 @Composable
 fun GardenTab(
     garden: GardenDetail?,
-    backdrop: Backdrop,
+    backdrop: Backdrop?,
     onPlant: (bedId: Int, ingredientId: String) -> Unit,
     onHarvest: (bedId: Int) -> Unit,
     onBuyBed: () -> Unit,
@@ -50,8 +50,8 @@ fun GardenTab(
         )
     }
 
-    ScrollingColumn(backdrop.scroll) {
-        Spacer(Modifier.height(backdrop.room))
+    ScrollingColumn(backdrop?.scroll ?: rememberScrollState()) {
+        backdrop?.let { Spacer(Modifier.height(it.room)) }
         Text("Clippings", style = MaterialTheme.typography.titleSmall)
         SmallNote(garden.toGrow.joinToString(", ") { it.name }.ifEmpty { "None yet." })
         garden.beds.forEach { bed ->
@@ -60,9 +60,10 @@ fun GardenTab(
         garden.bedPrice?.let { price ->
             Button(onClick = onBuyBed, enabled = garden.gold >= price, modifier = Modifier.fillMaxWidth()) { Text("New bed: $price gold") }
         }
+        if (garden.note.isNotEmpty()) SmallNote(garden.note)
         SmallNote("A bed takes ${garden.minutesToGrow} minutes and gives ${garden.harvest}. Plant something different from last time and it takes ${garden.minutesAfterAnotherCrop}. Then it's ready to plant again, and one clipping is all you ever need.")
         SmallNote("Each part of a day out has a ${garden.clippingChance}% chance of a clipping at gathering level ${garden.gatheringLevel}. It goes up with your level.")
-        PipeWeedSection(garden.gold)
+        if (garden.hasPipeWeed) PipeWeedSection(garden.gold)
     }
 }
 
@@ -76,7 +77,7 @@ private fun BedCard(bed: BedDetail, canChange: Boolean, onPlant: () -> Unit, onH
     Entry {
         Column(modifier = Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (bed.cropName == null) {
-                Text("Bed ${bed.id + 1}: bare earth", style = MaterialTheme.typography.titleSmall)
+                Text("Bed ${bed.number}: bare earth", style = MaterialTheme.typography.titleSmall)
                 bed.lastCropName?.let { SmallNote("Last time: $it. Anything else will grow faster.") }
                 if (canChange) Button(onClick = onPlant, modifier = Modifier.fillMaxWidth()) { Text("Plant something") }
                 else Missing("Nothing to plant yet. You'll find a clipping now and then on your days out.", "Go out", onGather)
@@ -88,7 +89,7 @@ private fun BedCard(bed: BedDetail, canChange: Boolean, onPlant: () -> Unit, onH
                     Text(if (left == 0L) "Ready" else clock(left), style = MaterialTheme.typography.labelMedium)
                 }
                 Column {
-                    Text("Bed ${bed.id + 1}", style = MaterialTheme.typography.labelSmall, color = Sage)
+                    Text("Bed ${bed.number}", style = MaterialTheme.typography.labelSmall, color = Sage)
                     Text(bed.cropName, style = MaterialTheme.typography.titleMedium)
                 }
             }

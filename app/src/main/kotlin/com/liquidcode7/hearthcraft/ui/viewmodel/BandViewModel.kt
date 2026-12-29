@@ -189,6 +189,8 @@ class BandViewModel @Inject constructor(
                     combatXp = state?.combatXp ?: 0,
                     woundedSinceMs = state?.woundedSinceMs ?: 0L,
                     woundedDurationMs = state?.woundedDurationMs ?: 0L,
+                    treatedSinceMs = state?.hohTimerStartMs ?: 0L,
+                    treatedDurationMs = state?.hohTimerDurationMs ?: 0L,
                     woundTypes = state?.woundTypes?.split(",")?.filter { it.isNotBlank() } ?: emptyList(),
                     might = stats.might,
                     agility = stats.agility,

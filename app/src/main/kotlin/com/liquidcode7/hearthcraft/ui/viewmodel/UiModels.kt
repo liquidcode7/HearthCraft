@@ -60,6 +60,8 @@ data class BandMemberWithState(
     val combatXp: Int = 0,
     val woundedSinceMs: Long = 0L,
     val woundedDurationMs: Long = 0L,
+    val treatedSinceMs: Long = 0L,      // for a grievous wound. 0 until they've had a remedy
+    val treatedDurationMs: Long = 0L,
     val woundTypes: List<String> = emptyList(),
     val might: Int = 0,
     val agility: Int = 0,
@@ -71,11 +73,19 @@ data class BandMemberWithState(
 ) {
     /** Well enough to go on a mission. The wounded stay home until they recover. */
     val isFit: Boolean get() = isAlive && woundStatus == "healthy"
+
+    /** When they'll be back on their feet, or null if they're well, or won't get better without a remedy. */
+    val backAtMs: Long? get() = when {
+        woundStatus == "wounded" -> woundedSinceMs + woundedDurationMs
+        woundStatus == "grievously_wounded" && treatedSinceMs > 0 -> treatedSinceMs + treatedDurationMs
+        else -> null
+    }
 }
 
 /** One garden bed. Empty when [cropName] is null. */
 data class BedDetail(
     val id: Int,
+    val number: Int,            // counted from 1 in each land
     val cropId: String?,
     val cropName: String?,
     val readyAtMs: Long,
@@ -84,10 +94,10 @@ data class BedDetail(
     val minutesFor: Map<String, Int>    // how long each thing they can plant would take here
 )
 
-/** [bedPrice] is what the next bed costs, or null when there's no room for one. */
+/** [bedPrice] is what the next bed costs, or null when there's no room for one. [note] says why there isn't, when they could still get some. */
 data class GardenDetail(
     val beds: List<BedDetail>, val toGrow: List<PlantDetail>, val harvest: Int, val minutesToGrow: Int, val minutesAfterAnotherCrop: Int, val bedPrice: Int?, val gold: Int,
-    val gatheringLevel: Int, val clippingChance: Int
+    val gatheringLevel: Int, val clippingChance: Int, val note: String = "", val hasPipeWeed: Boolean = true
 )
 
 /** Something the player can grow. */

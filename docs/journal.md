@@ -40,6 +40,8 @@
 - **The spiders, at level 12.** Bites leave poison, which spreads until it's healed and brings someone down when it meets their health. The rules and win rates are in `design/lone-lands.md`. Comes with the clearing draught, green on the health bars, two lines in the report and a page in the battle guide. The 512 recorded fights were recorded again because each second now stores poison. Apart from that, all of them were identical.
 - The report says who drank which draught. Wes fought the goblins and couldn't tell whether the draught had reached Mira.
 - Beating the goblins brings anyone below level 12 up to 12, so the spiders are open right away. A save that already beat them is brought up when the game opens.
+- **A garden in the Lone-lands.** One free bed at the camp, and the old cook's supper opens the field behind the inn. The rules are in `design/lone-lands.md`. Saves are now version 50: each bed knows which land it's in, and old beds are all in Bree.
+- **Healing tab:** someone who's had a poultice now shows how long they have left. They showed no time at all before. Someone who needs a poultice says so. Wes noticed it. The healing rules haven't changed.
 - A fourth start: in the Lone-lands, with the goblins beaten.
 - The simulator takes `--luck 7` for one playthrough's rolls.
 

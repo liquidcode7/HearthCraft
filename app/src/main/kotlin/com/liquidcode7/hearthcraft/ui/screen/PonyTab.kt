@@ -45,6 +45,9 @@ fun PonyTab(viewModel: PantryViewModel, onOpenKitchen: () -> Unit, aleViewModel:
 
     finished?.let { ErrandDoneDialog(it, onDismiss = ponyViewModel::finishedSeen) }
 
+    val remembered by ponyViewModel.remembered.collectAsState()
+    remembered?.let { RememberedDialog(it, onDismiss = ponyViewModel::rememberedSeen) }
+
     val slate = pony?.slate
     pony?.shut?.let { door ->
         ScrollingColumn { DoorTile(door, door.note, gift = pony?.gift, onTake = ponyViewModel::takeFrom) }
@@ -59,6 +62,7 @@ fun PonyTab(viewModel: PantryViewModel, onOpenKitchen: () -> Unit, aleViewModel:
             onServe = viewModel::serveGuest
         )
         pony?.errands.orEmpty().forEach { errand -> ErrandTile(errand, onGive = { ponyViewModel.give(errand.errand, it) }, onFinish = { ponyViewModel.finish(errand.errand) }) }
+        pony?.oldSupper?.let { OldSupperTile(it, onTry = ponyViewModel::tryOldSupper) }
         slate?.let { SlateTile(it, onCollect = ponyViewModel::collectSupper) }
         NewsTile(pony?.news.orEmpty())
         ale?.takeIf { inn.landId == BREE_LAND }?.let { PonyAleTile(it, aleViewModel, onOpenKitchen) }

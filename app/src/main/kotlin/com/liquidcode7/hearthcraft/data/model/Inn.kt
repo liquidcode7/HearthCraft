@@ -19,7 +19,8 @@ data class Inn(
     val visitsToTrust: Int,     // how many times to feed someone before they ask for help
     val supper: SupperRules,
     val news: List<News>,
-    val landId: String = BREE_LAND
+    val landId: String = BREE_LAND,
+    val oldSupper: OldSupper? = null
 )
 
 /** Tonight's supper: one dish for the common room, while the player is away. */
@@ -41,7 +42,7 @@ fun Inn.supperGold(dishId: String, grade: Int, servings: Int, lastDish: String):
 
 /** What's going on at one inn: who's hungry, and what's on the slate. A guest's dish is remembered after they've gone. */
 @Serializable
-data class InnState(val guestName: String = "", val guestDishId: String = "", val supper: Supper? = null, val lastSupper: String = "") {
+data class InnState(val guestName: String = "", val guestDishId: String = "", val supper: Supper? = null, val lastSupper: String = "", val guesses: List<Guess> = emptyList()) {
     val guest: HungryGuest? get() = if (guestName.isEmpty()) null else HungryGuest(guestName, guestDishId)
 }
 

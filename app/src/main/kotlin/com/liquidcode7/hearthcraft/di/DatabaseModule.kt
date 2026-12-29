@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.di
 
+import com.liquidcode7.hearthcraft.data.db.ADD_BED_LAND
 import com.liquidcode7.hearthcraft.data.db.PRACTICE_TO_XP
 import com.liquidcode7.hearthcraft.data.db.ADD_ALE_COMPETITION
 import com.liquidcode7.hearthcraft.data.db.ADD_FIGHT_DETAIL
@@ -51,7 +52,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): HearthCraftDatabase =
         Room.databaseBuilder(context, HearthCraftDatabase::class.java, databaseName(openSave(context)))
-            .addMigrations(ADD_PACKED_MEALS, ADD_LAST_CROP, ADD_FATE, ADD_FINISHED_POTS, ADD_LEAF_AND_ALE, ADD_ALE_STEPS, ADD_LESSONS, PRACTICE_TO_XP, ADD_ALE_COMPETITION, ADD_HOUSEHOLD, ADD_FIGHT_DETAIL)
+            .addMigrations(ADD_PACKED_MEALS, ADD_LAST_CROP, ADD_FATE, ADD_FINISHED_POTS, ADD_LEAF_AND_ALE, ADD_ALE_STEPS, ADD_LESSONS, PRACTICE_TO_XP, ADD_ALE_COMPETITION, ADD_HOUSEHOLD, ADD_FIGHT_DETAIL, ADD_BED_LAND)
             // Saves from any other version are wiped, not upgraded, while the redesign is being built.
             .fallbackToDestructiveMigration(true)
             .build()
