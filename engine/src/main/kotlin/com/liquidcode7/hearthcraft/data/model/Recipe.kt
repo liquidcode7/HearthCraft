@@ -26,7 +26,6 @@ data class Recipe(
     val points: List<Int> = emptyList(),   // what it adds to a stat, Crude to Pristine, whoever eats it. Set by the zone.
     val description: String = "",
     val ingredients: List<RecipeIngredient> = emptyList(),
-    val staple: String? = null,        // remedies only: something that goes in and never runs out
     val knownAtStart: Boolean = false,
     val landId: String = BREE_LAND,    // where it's from
     val fromLevel: Int = 0,            // the cooking level its land starts from. Only levels past this one help with it

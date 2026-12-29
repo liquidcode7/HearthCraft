@@ -33,6 +33,7 @@ data class Land(
     val builds: List<HomeBuild> = emptyList(),  // what can be fixed up at the inn. Bree's are in house.json
     val bedsNeed: String = "",      // what has to be done before they can buy beds here. The first one is always free
     val bedsNote: String = "",      // what the garden says until then
+    val passings: List<Passing> = emptyList(),
     val home: MapPoint              // the house or the camp, where every day out starts and ends
 ) {
     /** For the middle of a sentence. */
@@ -61,6 +62,12 @@ data class Direction(
 @Serializable
 data class Sight(val id: String, val name: String, val line: String, val picture: String)
 
+/** Something that happens on the way home from a day out, once, after [after] is done. [id] counts as done from then on, and [opens] says what that gives them. */
+@Serializable
+data class Passing(val id: String, val after: String, val title: String, val words: String, val opens: String)
+
+fun Land.passingNow(done: Set<String>): Passing? = passings.find { it.after in done && it.id !in done }
+
 /**
  * Somewhere drawn on the map that nobody can go in yet. If [opensWith] is a fight, winning it opens the door, and [openNote]
  * takes over. They can be given something at the door before that: [gives] is what they've learned once they take it.
@@ -68,7 +75,8 @@ data class Sight(val id: String, val name: String, val line: String, val picture
 @Serializable
 data class ClosedPlace(
     val id: String, val name: String, val note: String, val x: Float, val y: Float, val opensWith: String = "", val openNote: String = "",
-    val gives: String = "", val giveButton: String = ""
+    val gives: String = "", val giveButton: String = "",
+    val until: String = ""      // it comes off the map once this is done, because there's a fight there now
 )
 
 @Serializable

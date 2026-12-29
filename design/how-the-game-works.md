@@ -202,5 +202,5 @@ You're mostly happy with these, so the shape stays. The rules are in `base-rules
 ## 10. Where this changes something you said before
 
 - **Errands.** An older page said one hungry guest, with no guest quests. You've asked for quests now.
-- **Growing nearly everything.** Apples, mushrooms and honey could only be gathered. Here, apples and mushrooms can be grown. Honey stays wild.
+- **Growing nearly everything.** Apples, mushrooms and honey could only be gathered. Here, apples and mushrooms can be grown. Honey comes from hives you buy in each land (Wes, 29 December 2026).
 - **A house of their own.** The story has them lodging at the Pony. They'd start there and move.

@@ -72,7 +72,7 @@ class InnBuildsTest {
         assertTrue(land.builds.mapNotNull { it.job }.filter { it.what.isNotEmpty() }.all { it.what in wild })
         for (makes in land.builds.mapNotNull { it.makes }) {
             if (makes.goesTo == Shelf.SPICE_SHELF) assertTrue(addIns.any { it.id == makes.id }) else assertTrue(ingredients.any { it.id == makes.id })
-            assertTrue(makes.takes.isEmpty() || makes.takes in wild)
+            assertTrue(wild.containsAll(makes.takes.keys))
         }
         assertTrue("nothing shares a name with something in Bree", land.builds.none { build -> house.builds.any { it.id == build.id } })
         assertTrue(land.builds.all { it.opensWith.isNotEmpty() })
@@ -208,8 +208,19 @@ class InnBuildsTest {
     }
 
     @Test
+    fun `each land's bees only make honey there`() = runBlocking {
+        starting(Household(landId = LONE_LANDS, wins = mapOf(GOBLINS to 1), built = setOf("beehives"), readyAt = mapOf("beehives" to 0L)))
+        assertFalse("Bree's hives stayed in Bree", "inn_hives" in state.home.built)
+        assertTrue(pay(build("inn_hives")))
+        assertTrue(work.collect(build("inn_hives"), WAIT, now = WAIT))
+        assertFalse("they have to fill the combs again", work.collect(build("inn_hives"), WAIT, now = WAIT))
+        assertEquals(build("inn_hives").makes!!.quantity, store.inventory.ingredientQty("honey"))
+    }
+
+    @Test
     fun `everything together costs what was agreed`() {
-        assertEquals(580, land.builds.sumOf { it.price })     // Weathertop's shelf is the other 20
+        assertEquals(580, land.builds.filter { it.id != "inn_hives" }.sumOf { it.price })     // Weathertop's shelf is the other 20
+        assertEquals("the hives came later, and cost the same as Bree's", house.builds.single { it.id == "beehives" }.price, build("inn_hives").price)
         starting()
         assertTrue(land.builds.filter { it.job == null }.all { it.isJobDone(state, land, inn) })
     }

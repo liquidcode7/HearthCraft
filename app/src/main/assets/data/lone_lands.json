@@ -202,6 +202,23 @@
       "openNote": "The door is open and the fire's lit. People are using the Road again.",
       "gives": "inn_still_lent",
       "giveButton": "Take the still and the recipe"
+    },
+    {
+      "id": "weathertop",
+      "name": "Weathertop",
+      "note": "The old watchtower of the kings. You can see the Road from up there, and the Road can see you.",
+      "x": 0.483,
+      "y": 0.255,
+      "until": "hope_brewed"
+    }
+  ],
+  "passings": [
+    {
+      "id": "rider_passed",
+      "after": "greycloaks_rhudaur_men",
+      "title": "A Rider on the Road",
+      "words": "There are hooves on the Road, one horse, walking. Aldric has everyone down in the ditch before anybody thinks to ask why.\n\nThe Rider is all in black. He stops right above them and sits there, and the horse doesn't so much as shake its head. Nobody breathes. It's hard to remember ever having been warm.\n\nThen he goes on. It's a long time before anyone can stand, and Aldric goes to each of them in turn until they can.",
+      "opens": "Aldric has another skill to choose from, Called back. It goes in the same place as Avenged."
     }
   ],
   "bedsNeed": "inn_field",
@@ -269,8 +286,23 @@
         "verb": "Smoke",
         "quantity": 3,
         "minutes": 60,
-        "takes": "venison",
-        "takesQuantity": 1
+        "takes": { "venison": 1 }
+      }
+    },
+    {
+      "id": "inn_hives",
+      "name": "The innkeeper's hives",
+      "note": "They stand in the heather, out of the wind. The bees fill the combs again on their own.",
+      "price": 60,
+      "room": "OUTSIDE",
+      "needs": [
+        "greycloaks_goblins"
+      ],
+      "opensWith": "Beating the goblins",
+      "makes": {
+        "id": "honey",
+        "quantity": 6,
+        "minutes": 60
       }
     },
     {
@@ -329,8 +361,7 @@
       "verb": "Brew",
       "quantity": 3,
       "minutes": 30,
-      "takes": "sloes",
-      "takesQuantity": 4
+      "takes": { "sloes": 4 }
     }
   }, {
     "id": "inn_still_bad_blood",
@@ -348,8 +379,27 @@
       "verb": "Brew",
       "quantity": 3,
       "minutes": 30,
-      "takes": "spider_venom",
-      "takesQuantity": 4
+      "takes": { "spider_venom": 4 }
     }
-  }]
+  },
+    {
+      "id": "inn_still_hope",
+      "name": "The innkeeper's still",
+      "price": 0,
+      "room": "INSIDE",
+      "needs": [
+        "inn_still_lent",
+        "greycloaks_rhudaur_men"
+      ],
+      "note": "The recipe was cut into the wall of the old fort in the marsh.",
+      "makes": {
+        "id": "hope_draught",
+        "goesTo": "draughts",
+        "verb": "Brew",
+        "quantity": 4,
+        "minutes": 30,
+        "takes": { "juniper": 4, "athelas": 1, "honey": 1 },
+        "teaches": "hope_brewed"
+      }
+    }]
 }

@@ -108,7 +108,6 @@
     "name": "Athelas Poultice",
     "class": "hoh",
     "method": "cook",
-    "staple": "honey",
     "hohLevel": 1,
     "treatsWoundTypes": [
       "physical"
@@ -117,8 +116,12 @@
       {
         "id": "athelas",
         "qty": 2
+      },
+      {
+        "id": "honey",
+        "qty": 1
       }
     ],
-    "description": "For someone who fell five times in a fight you lost. Rest alone won't heal that, so they're out until they get one. Then they're back in 2 hours, and healing does a little more for them in their next fight."
+    "description": "For someone who fell five times in a fight you lost. Rest alone won't heal that, so they're out until they get one. Then they're back in 2 hours, and healing does a little more for them in their next fight. It takes honey, so you'll want a hive."
   }
 ]

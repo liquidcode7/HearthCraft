@@ -82,7 +82,7 @@ class FoodDataTest {
         val stills = landsFrom(listOf(read("land"), read("lone_lands"))).flatMap { it.stills }.mapNotNull { it.makes }
         for ((id, quantity) in load<Encounter>("encounters").flatMap { it.spoils.entries }) {
             assertTrue(id, ingredients.any { it.id == id })
-            assertTrue(id, quantity >= stills.first { it.takes == id }.takesQuantity)
+            assertTrue(id, quantity >= stills.firstNotNullOf { it.takes[id] })
         }
     }
 

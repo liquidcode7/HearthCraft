@@ -23,6 +23,12 @@ data class SkillTrees(val pointLevels: List<Int>, val trees: List<SkillTree>, va
 data class SkillTree(val role: String, val colors: List<SkillColor>) {
     val skills: List<Skill> get() = colors.flatMap { it.skills }
 
+    /** The tree without any second choice that hasn't been opened yet. [done] is everything they've done. */
+    fun knownTo(done: Set<String>): SkillTree {
+        fun List<Skill>.known() = map { if (it.swap == null || it.swap.needs.isEmpty() || it.swap.needs in done) it else it.copy(swap = null) }
+        return copy(colors = colors.map { it.copy(left = it.left.known(), right = it.right.known()) })
+    }
+
     /** The skill in the same place that they'd have to give up for this one. Null for most. */
     fun otherChoice(id: String): Skill? = colors.flatMap { it.places }.find { it.id == id || it.swap?.id == id }?.let { if (it.id == id) it.swap else it }
 
@@ -79,8 +85,8 @@ data class SkillColor(val color: SkillHue, val name: String, val first: Skill, v
 @Serializable
 enum class SkillHue { RED, GREEN, YELLOW }
 
-/** [text] can have {} in it, for where the amount goes. [swap] can go in the same place instead, one or the other. */
+/** [text] can have {} in it, for where the amount goes. [swap] can go in the same place instead, one or the other, once [needs] is done. */
 @Serializable
-data class Skill(val id: String, val name: String, val text: String, val effect: SkillEffect, val amount: Float, val swap: Skill? = null) {
+data class Skill(val id: String, val name: String, val text: String, val effect: SkillEffect, val amount: Float, val swap: Skill? = null, val needs: String = "") {
     val words: String get() = text.replace("{}", "${(amount * 100).roundToInt()}%")
 }

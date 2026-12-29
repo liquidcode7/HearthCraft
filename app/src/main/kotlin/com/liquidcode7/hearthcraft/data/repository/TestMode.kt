@@ -120,6 +120,7 @@ class TestMode @Inject constructor(
     suspend fun stockUp() = transactions.run {
         player.addMoney(STOCK_GOLD)
         val known = player.getDiscoveredRecipeIds()
+        gameData.recipes.filter { it.recipeClass != FOOD_CLASS }.flatMap { it.ingredients }.forEach { inventory.addIngredient(it.id, STOCK_OF_EACH) }
         gameData.recipes.filter { it.recipeClass == FOOD_CLASS && it.id in known }.forEach { dish ->
             dish.ingredients.forEach { inventory.addIngredient(it.id, STOCK_OF_EACH) }
             listOf(Grade.FINE, Grade.SUPERB).forEach { grade -> repeat(MEALS_OF_EACH) { inventory.addPreparedFood(dish.id, grade.ordinal) } }

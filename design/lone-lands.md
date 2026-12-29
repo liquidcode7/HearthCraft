@@ -48,7 +48,7 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 - They wear armor. It takes 70% off steel and nothing off Light, so Cael and Aldric matter more. It was 50%, until Wes said the fight should be **pretty hard without the draught [Wes, 28 December 2026]**. 90% made steel pointless.
 - The innkeeper tells you about the armor and the draught. That's the one place the game hints at what a fight needs **[Wes]**.
 - It's a level 10 fight, and it's open as soon as they arrive **[Wes, 28 December 2026]**. The first time the company beats the last barrow, anyone below level 10 goes up to 10. Before, someone could leave Bree at level 8 and need about 9 more wins.
-- **They have 91,000 health, up from 70,000 [Wes, 28 December 2026].** Wes beat them easily, because of well-chosen skills. The target is a well-built company with Fine food and the draught winning about 3 in 4.
+- **They have 91,000 health, up from 70,000 [Wes, 28 December 2026].** Wes beat them easily, because of well-chosen skills. The target was a well-built company with Fine food and the draught winning about 3 in 4. Since the inspiration skills only help with the first one, it's a bit over half, and Wes is fine with that **[Wes, 29 December 2026]**.
 - Wins in 100 at level 10. "Average" is skills picked at random, and "best" is the strongest set the simulator found, with Agility food for Borin and Mira:
 
 | | Common | Fine | Superb | Pristine | Pristine from Bree |
@@ -56,7 +56,9 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 | Average, no draught | 3 | 10 | 12 | 25 | 8 |
 | Average, Mira has the focus draught | 9 | 22 | 32 | 52 | 21 |
 | Average, everyone but Cael has it | 14 | 30 | 42 | 70 | 33 |
-| Best, everyone but Cael has it | 54 | 77 | | | |
+| Best, everyone but Cael has it | 26 | 56 | 78 | | |
+
+The "average" rows are from before the inspiration change, so they're a little high.
 
 - A Fine Lone-lands meal gives +20, not the +18 first planned. At +18 it only tied with a Pristine Bree meal, because Pristine food also inspires people more often.
 - Skill points at levels 12, 15 and 18, on top of the five from Bree-land **[Rec]**.
@@ -155,6 +157,8 @@ Wins in 100 at level 15:
 | The best skills, Fine food | 61 | 98 | 86 |
 | The best skills, Superb food | 80 | | |
 
+Since the inspiration skills only help with the first one, average skills win about 3 with no draught and 28 when Borin drinks it. The best skills still win about 62.
+
 "The best skills" are the strongest set the simulator found, with Agility food for Borin and Mira. So the draught is a big help and never the only way, and giving it to everyone isn't the best answer.
 
 ## The garden, and the old cook's supper
@@ -176,7 +180,7 @@ Agreed and built on 29 December 2026, in HearthCraft Full only. The shelf waits 
 - **You left a good home behind, so you do the same kinds of upgrades again here [Wes].** They have different names, different words and different ways to get them.
 - **They cost gold [Wes].** Doing the job opens an upgrade, and then you pay for it.
 - The spice shelf, the map table and the pony already come along from Bree, so they aren't rebuilt. Garden beds are already in.
-- Wes agreed to the jobs and prices below. The three fights pay about 525 gold over five wins each, and these come to 600. Selling meals covers the rest.
+- Wes agreed to the jobs and prices below. The three fights pay about 525 gold over five wins each, and these come to 660 with the hives. Selling meals covers the rest.
 
 | Upgrade | Like Bree's | The job | Gold |
 |---|---|---|---|
@@ -186,6 +190,7 @@ Agreed and built on 29 December 2026, in HearthCraft Full only. The shelf waits 
 | The smoking shed | Smokehouse | Bring the innkeeper 4 juniper | 60 |
 | Hazel trees | Orchard | Bring home a hazel cutting | 60 |
 | The bilberry patch | Mushroom cellar | Bring home a bilberry cutting | 60 |
+| The innkeeper's hives | Beehives | Beat the goblins | 60 |
 | The shelf over the bar | Mantelpiece | Beat Weathertop | 20 |
 
 - They're on the camp's page, the same place as Bree's house, once the goblins are beaten.
@@ -193,16 +198,19 @@ Agreed and built on 29 December 2026, in HearthCraft Full only. The shelf waits 
 - One careful batch makes 3 meals, so a single Superb batch opens the kitchen. Guests already fed at the inn count, but only meals cooked from now on do.
 - The table adds 40% of what the win was worth, as in Bree. That's 80 XP after the goblins, so sitting down every time makes it four wins instead of five.
 - Cuttings turn up on days out like garden clippings do, and the map table lists them.
+- **Honey comes from hives, and they don't travel [Wes, 29 December 2026].** You buy them again in each land. 60 gold and 6 honey an hour, in Bree and here **[Rec]**. A poultice takes 1 honey, and so does a batch of the Hope draught. The honey itself comes along.
 - Everything here stays here. The oven and kitchen only work in the Lone-lands.
 
 ## Weathertop
 
-Talked through on 29 December 2026. **The two fights, dread, the Hope draught and Aldric's new skill are built on the branch `weathertop-test`,** which makes an app of its own, Weathertop Test, for Wes to try them **[Wes]**. HearthCraft Full doesn't have them yet. The signs before it, brewing the draught and what winning gives aren't built.
+Talked through on 29 December 2026. **It's all in HearthCraft Full now [Wes]:** the two fights, dread, the Hope draught, Aldric's new skill and the signs before it. Weathertop Test is still an app of its own with only the fights. Winning gives gold, XP and a chance at athelas, like any fight. The special rewards aren't built.
 
-In the built version, both fights together are won this often in 100, with the best skills found, everyone's relic, and Mira swapping to red at the fire: about Fine 47, Superb 75, Pristine 90. Without the draught, 0. Everyone in red and green, 3. Keeping the same skills for part two: 15 with Superb food. Aldric's skill is called "Called back" **[Rec]**, and the words on the fights are mine, for Wes to change.
+In the built version, both fights together are won this often in 100, with the best skills found, everyone's relic, and Mira swapping to red at the fire: about Fine 59, Superb 82, Pristine 95. Without the draught, 0. Everyone in red and green, 4. Keeping the same skills for part two: 67 with Superb food. Without relics: 48. Aldric's skill is called "Called back" **[Rec]**, and the words on the fights are mine, for Wes to change.
 
 - It's two fights **[Wes]**. In the first, the company helps Gandalf against the Ringwraiths on the hilltop. In the second, they slow the Ringwraiths down so they can't chase the travelers.
 - Nobody heals Gandalf, because that would change how Cael works. The company takes some of the blows meant for him instead, so he lasts long enough **[Wes]**.
+- The Ringwraiths have no blood, so they can't bleed **[Wes]**.
+- While Gandalf stands, inspirations come one and a half times as easily for everyone **[Wes's idea, my number]**. In every fight, the skills for inspirations only help with the first one.
 - These are Ringwraiths, so only a perfect company can win **[Wes]**.
 - Part one is won by lasting until dawn. Part two is won by hurting the Riders until they turn back **[Rec]**.
 - The rule for part one: everyone still standing draws blows away from Gandalf. Each of them draws a fifth, and he gets what's left. His health only goes down, and they lose if it runs out **[Rec]**.
@@ -272,11 +280,13 @@ Wes found it a little punishing that perfect preparation still lost so often **[
 Losing isn't how they learn about dread. Hints and signs warn them to prepare **[Wes]**. In order, after the Rhudaur Men:
 
 - They find the recipe for the Hope draught in the old broken-down fort where they fight the Rhudaur Men. The men don't use it, they're only in the way **[Wes]**. It was left by soldiers who held the fort against the Witch-king long ago **[Rec]**.
-- The draught is made from juniper, athelas and honey **[Wes]**. A batch takes only one athelas, because the poultices need it too **[Rec]**. Draughts take a single ingredient in the game today.
+- The draught is made from juniper, athelas and honey **[Wes]**. A batch takes only one athelas, because the poultices need it too **[Rec]**. Four juniper, one athelas and one honey make 4 draughts in half an hour.
 - People at the inn talk about riders in black **[Rec]**.
 - On a day out, the company hides while a Rider goes by. A little black shows on their health bars and fades, with no fight. Aldric's new skill opens here **[Rec]**.
 - A stranger in a gray cloak has come through, and rumor says he went toward Weathertop **[Wes, as an idea]**.
-- The light on Weathertop is Gandalf fighting, so it comes last **[Wes]**. It shows the night after they first make the Hope draught, and opens the fight **[Rec]**. The game shows that rumor right after the goblins now, so it has to move.
+- The light on Weathertop is Gandalf fighting, so it comes last **[Wes]**. It shows the night after they first make the Hope draught, and opens the fight **[Rec]**.
+
+All of these are built in HearthCraft Full.
 
 ## Later
 
@@ -288,4 +298,4 @@ Losing isn't how they learn about dread. Hints and signs warn them to prepare **
 
 ## Not built
 
-A camp kitchen, cold and dread, and Weathertop. **Weathertop will never need the Barrow-blade [Rec]**: the barrow is hard to find, and a fight that needs it would be a locked door.
+A camp kitchen, cold, and what winning Weathertop gives. **Weathertop will never need the Barrow-blade [Rec]**: the barrow is hard to find, and a fight that needs it would be a locked door.

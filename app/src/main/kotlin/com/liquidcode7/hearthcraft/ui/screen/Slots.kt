@@ -58,7 +58,7 @@ private fun weaponSlot(member: BandMemberWithState, actions: SlotActions): Slot?
 
 /** Someone's tree, even before they have a point for it. The same one opens from Missions and from the Company page. */
 internal fun openTree(member: BandMemberWithState, home: Household, trees: SkillTrees, onSkill: (BandMemberWithState, String) -> Unit): OpenTree? {
-    val tree = trees.of(member.role) ?: return null
+    val tree = trees.of(member.role)?.knownTo(home.done) ?: return null
     return OpenTree(
         tree, home.skills[member.memberId].orEmpty(), points = trees.pointsAt(member.level),
         lastFromLevel = trees.lastFromLevel.takeUnless { trees.isLastOpenAt(member.level) }, isAtCampfire = home.trip != null,

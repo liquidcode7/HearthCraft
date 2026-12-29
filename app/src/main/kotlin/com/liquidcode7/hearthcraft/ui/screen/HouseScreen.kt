@@ -134,8 +134,12 @@ internal fun Working(work: WorkingBuild, onStart: () -> Unit, onCollect: () -> U
         when {
             isReady -> Button(onClick = onCollect, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Take ${makes.quantity} ${work.makesName.lowercase()}") }
             work.readyAt != null -> Text("${makes.quantity} ${work.makesName.lowercase()} in ${clock(work.readyAt - now)}", style = MaterialTheme.typography.bodyMedium, color = Sage)
-            else -> Button(onClick = onStart, enabled = work.have >= makes.takesQuantity, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                Text("${makes.verb} ${makes.takesQuantity} ${work.takesName.lowercase()} (you have ${work.have})")
+            else -> {
+                val (name, only) = work.takes.entries.singleOrNull()?.toPair() ?: (null to null)
+                if (only == null) Column(Modifier.padding(top = 8.dp)) { work.takes.forEach { (what, line) -> PotLineRow(line, what) } }
+                Button(onClick = onStart, enabled = work.takes.values.all { it.isEnough }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    Text(if (only == null) makes.verb else "${makes.verb} ${only.need} ${name?.lowercase()} (you have ${only.have})")
+                }
             }
         }
     }

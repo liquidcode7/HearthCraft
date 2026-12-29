@@ -12,8 +12,8 @@
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays part 1 of `design/cooking-level-and-barrow-downs.md`, then part 2 is stances, which also retunes the Wolf-Master. The design of the Houses of Healing comes after (27 December). How the company prepares was settled on 28 December in `design/barrow-draughts.md`, for trying in Barrow-downs Test only. Don't start step 4 until they say it's fun.
-**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 45 say what's different here. Three of the Lone-lands' four fights are built (`design/lone-lands.md`). Weathertop isn't designed. Wes has asked for a skill tree for the cook, a look at the cooking times, and burgling at some point (`future/wishlist.md`). Stances are gone, and all four have a skill tree. The database here is at version 50.
-**On the branch `weathertop-test`:** Weathertop Test, only the two fights at Weathertop (Session 46). It's only on this computer, and Wes is playing it.
+**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 45 say what's different here. All four of the Lone-lands' fights are built (`design/lone-lands.md`), but not Weathertop's special rewards. Wes has asked for a skill tree for the cook, a look at the cooking times, and burgling at some point (`future/wishlist.md`). Stances are gone, and all four have a skill tree. The database here is at version 50.
+**Weathertop Test,** only the two fights at Weathertop (Session 46), is built from `full-game` too now, with `:app:assembleWeathertop`. The branch `weathertop-test` is merged in.
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
@@ -48,6 +48,16 @@
 - A `guest` can make inspirations likelier while they stand (`inspires`), which was Wes's idea for Gandalf. Only Weathertop uses it.
 - An enemy can have `hasNoBlood`. Bleeding only used to stop on enemies plain steel does less to, so it worked on the Ringwraiths, and Wes caught it.
 - The garden in the Lone-lands lists the jars of pipe-weed, without the beds. They always came along, but nothing there said so.
+
+**Weathertop is in HearthCraft Full, with the road to it (29 December, Wes).** After the Rhudaur Men: the Hope recipe on the fort's wall, talk of riders at the inn, a Rider going by on a day out (which opens Called back), the gray-cloaked stranger, and then the light, once a batch of Hope has been brewed. That puts the fight on the map.
+
+- A `passing` on a land is something that happens once on the way home. A fight can have `needs`, and a closed place `until`. A brew can `teach`, which is how the draught opens the fight. All of it is saved in `learned`, so the save has no new columns.
+- What the house makes can take several ingredients.
+- **Honey isn't endless (Wes).** `staple` is gone. Hives are bought in Bree and again at the inn. A save with no hives has no honey until it gets some.
+
+**The goblins stay at 91,000 health (29 December, Wes).** The best setup with Fine food fell from 77 to about 55 wins in 100, because of the inspiration change. I offered 84,000 to bring it back, and Wes thinks it's fine as it is.
+
+**Wounds (29 December, Wes).** Wes said nobody ever falls five times, because the company loses first and Cael only gets people up three times. Measured over 15,000 fights with average skills and Fine food: about 6, all against the Rhudaur Men. So the poultice has almost no use. Wes wants to think about healing and the Houses more deeply first, so nothing changes for now. It's in `future/wishlist.md`.
 
 ---
 

@@ -77,8 +77,10 @@ enum class Shelf {
 /** Something a build turns out at home. With nothing to put in, it starts again by itself. */
 @Serializable
 data class Makes(
-    val id: String, val quantity: Int, val minutes: Int, val goesTo: Shelf = Shelf.PANTRY, val takes: String = "", val takesQuantity: Int = 0,
-    val verb: String = ""       // what the button says: "Smoke", "Brew"
+    val id: String, val quantity: Int, val minutes: Int, val goesTo: Shelf = Shelf.PANTRY,
+    val takes: Map<String, Int> = emptyMap(),   // how many of each ingredient
+    val verb: String = "",      // what the button says: "Smoke", "Brew"
+    val teaches: String = ""    // counts as done once a batch is taken, so it can open something
 ) {
     val startsItself: Boolean get() = takes.isEmpty()
     val ms: Long get() = minutes * 60_000L

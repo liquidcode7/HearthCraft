@@ -37,7 +37,7 @@ class WeathertopTest {
     private val idOf = company.associate { it.role.lowercase() to it.id }
 
     private val relics = read<List<Relic>>("relics")
-    private val red = setOf("harder_hits", "lucky", "lucky_twice", "finish_it", "opening", "wide_open", "inspired", "take_heart")
+    private val red = setOf("harder_hits", "lucky", "lucky_twice", "finish_it", "opening", "slowed", "worn_down", "take_heart")
 
     /** What they take to each fight. At the fire, Mira takes red and everyone but Borin and Mira eats for Will. */
     private data class Plan(
@@ -74,7 +74,7 @@ class WeathertopTest {
     fun `perfect preparation nearly always wins, and better food helps`() {
         val rates = listOf(Grade.FINE, Grade.SUPERB, Grade.PRISTINE).map { winsBoth(best, it) }
         println("Weathertop, both fights, Fine Superb Pristine: $rates")
-        assertTrue("$rates", rates[0] in 35f..55f && rates[1] in 60f..80f && rates[2] in 86f..98f)
+        assertTrue("$rates", rates[0] in 45f..70f && rates[1] in 72f..90f && rates[2] in 88f..99f)
     }
 
     @Test
@@ -98,7 +98,8 @@ class WeathertopTest {
         val asTheyWere = winsBoth(this.best.copy(atTheFire = emptyMap()), Grade.SUPERB)
         val noRelics = winsBoth(this.best.copy(hasRelics = false), Grade.SUPERB)
         println("Weathertop, Superb: $best, same skills $asTheyWere, no relics $noRelics")
-        assertTrue(asTheyWere < best / 2 && noRelics < best / 2 && noRelics > 5f)
+        // Both mattered twice as much before the strongest skills were the ones that weaken the enemy, which are good in both fights.
+        assertTrue(asTheyWere < best - 8f && noRelics < best - 20f && noRelics > 5f)
     }
 
     @Test

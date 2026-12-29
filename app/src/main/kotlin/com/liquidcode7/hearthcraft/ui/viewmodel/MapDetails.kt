@@ -95,7 +95,7 @@ fun mapSpots(land: Land, explored: Map<String, Int>, pages: Map<String, FieldNot
 }
 
 fun missionSpots(land: Land, fights: List<EncounterDetail>, done: Set<String>, inn: Inn? = null): List<MissionSpot> =
-    fights.filter { it.landId == land.id && !it.isDeeper }.map(::FightSpot) + land.closed.map { it.spot(done, inn) }
+    fights.filter { it.landId == land.id && !it.isDeeper && (it.needs.isEmpty() || it.needs in done) }.map(::FightSpot) + land.closed.filter { it.until.isEmpty() || it.until !in done }.map { it.spot(done, inn) }
 
 /** The inn, for the map they gather on. The Pony is in Bree itself, so it has no mark. */
 fun innSpot(land: Land, inn: Inn, done: Set<String>): ClosedSpot? = inn.doorOf(land)?.spot(done, inn)

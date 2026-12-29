@@ -189,6 +189,7 @@
     "rewardMoneyMax": 45,
     "rewardMultiplier": 1,
     "winXp": 520,
+    "firstWinLine": "There are words cut into the wall of the old fort, from the soldiers who held it against the Witch-king: juniper, athelas and honey. There's a new draught to brew in the Houses of Healing.",
     "lesson": {
       "id": "bad_blood",
       "after": "greycloaks_spiders",
@@ -455,6 +456,7 @@
     "region": "Weathertop",
     "difficulty": "boss",
     "recLevel": 18,
+    "needs": "hope_brewed",
     "approach": "There's a light on Weathertop, white, and then gone, and then white again. Whoever is up there is alone, and there are black shapes all around the hill.\n\nThe company could go the other way. Nobody says so.",
     "deeper": "greycloaks_weathertop_chase",
     "flavorIntro": "An old man in gray stands in the ring of broken stones with a staff in one hand and a sword in the other. The Ringwraiths have him surrounded. They can't be killed, not by him and not by anyone here.",

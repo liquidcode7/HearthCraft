@@ -55,10 +55,13 @@ fun GatheringScreen(
     LaunchedEffect(wanted) { viewModel.lookFor(wanted) }
 
     lastHarvest?.let { harvest ->
-        // Being struck by beauty comes first, on its own, and then what they carried home.
+        // What happened on the way comes first, then being struck by beauty, each on its own, and then what they carried home.
+        var hasPassed by remember(harvest) { mutableStateOf(false) }
         var hasLooked by remember(harvest) { mutableStateOf(false) }
         val sight = harvest.sights.firstOrNull()
-        if (sight != null && !hasLooked) SightDialog(sight, onDismiss = { hasLooked = true })
+        val passing = harvest.passing
+        if (passing != null && !hasPassed) PassingPage(passing, harvest.company, onDone = { hasPassed = true })
+        else if (sight != null && !hasLooked) SightDialog(sight, onDismiss = { hasLooked = true })
         else HarvestResultDialog(readout = harvest, onDismiss = { viewModel.clearLastHarvest() })
     }
     TabbedSection(

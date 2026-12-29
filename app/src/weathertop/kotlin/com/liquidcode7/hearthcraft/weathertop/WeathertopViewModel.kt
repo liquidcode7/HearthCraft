@@ -101,6 +101,7 @@ class WeathertopViewModel @Inject constructor(
             repeat(PLENTY - (stock[dish.id to grade.ordinal] ?: 0)) { inventory.addPreparedFood(dish.id, grade.ordinal) }
         player.changeHome { home -> home.copy(
             built = home.built + SPICE_SHELF,
+            learned = home.learned + start.learned,     // a save from an earlier version hasn't met the Rider
             addIns = home.addIns + gameData.addIns.associate { it.id to maxOf(PLENTY, home.addIns[it.id] ?: 0) },
             brewed = home.brewed + gameData.draughts.associate { it.id to maxOf(PLENTY, home.brewed[it.id] ?: 0) }
         ) }

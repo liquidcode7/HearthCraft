@@ -67,8 +67,8 @@ class HouseRepository @Inject constructor(
     suspend fun start(build: HomeBuild, waitMs: Long, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
         val home = player.get()?.home ?: return@run false
         val makes = build.makes ?: return@run false
-        if (!build.isTheirs(home) || build.id in home.readyAt || inventory.ingredientQty(makes.takes) < makes.takesQuantity) return@run false
-        inventory.removeIngredient(makes.takes, makes.takesQuantity)
+        if (!build.isTheirs(home) || build.id in home.readyAt || makes.takes.any { (id, count) -> inventory.ingredientQty(id) < count }) return@run false
+        makes.takes.forEach { (id, count) -> inventory.removeIngredient(id, count) }
         player.changeHome { it.copy(readyAt = it.readyAt + (build.id to now + waitMs)) }
         true
     }
@@ -83,7 +83,8 @@ class HouseRepository @Inject constructor(
             it.copy(
                 readyAt = if (makes.startsItself) it.readyAt + (build.id to now + nextWaitMs) else it.readyAt - build.id,
                 addIns = if (makes.goesTo == Shelf.SPICE_SHELF) it.addIns.plus(makes.id, makes.quantity) else it.addIns,
-                brewed = if (makes.goesTo == Shelf.DRAUGHTS) it.brewed.plus(makes.id, makes.quantity) else it.brewed
+                brewed = if (makes.goesTo == Shelf.DRAUGHTS) it.brewed.plus(makes.id, makes.quantity) else it.brewed,
+                learned = if (makes.teaches.isEmpty()) it.learned else it.learned + makes.teaches
             )
         }
         if (build.isStill) player.addHohXp(PlayerRepository.XP_HOH_REPEAT)

@@ -106,7 +106,9 @@ data class Encounter(
     val wonLine: String = "",                   // what winning changed, in place of the usual words
     val lostLine: String = "",
     val winXp: Int = 0,                         // what winning gives each of them. 0 = the usual
+    val firstWinLine: String = "",               // what they came across there, the first time they won
     val lesson: Lesson? = null,
+    val needs: String = "",                      // what has to be done before it's on the map at all
     val raisesToLevel: Int = 0,                 // winning brings anyone below this level up to it. 0 = it only gives the usual XP
     val parked: Boolean = false,                // kept for a later zone, and hidden from the player
     val stages: List<Stage>

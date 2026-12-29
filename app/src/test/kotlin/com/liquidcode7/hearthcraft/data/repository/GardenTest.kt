@@ -228,8 +228,8 @@ class GardenTest {
     }
 
     @Test
-    fun `what the draughts are brewed from can be grown, unless a fight brings it home`() {
+    fun `what the draughts are brewed from can be grown, except juniper, honey from the hives, and what a fight brings home`() {
         val all = ingredients.map { it.id }.toSet()
-        assertTrue(plantable(ingredients, all).map { it.id }.containsAll(loneLands.stills.map { it.makes!!.takes } - "spider_venom"))
+        assertTrue(plantable(ingredients, all).map { it.id }.containsAll(loneLands.stills.flatMap { it.makes!!.takes.keys } - setOf("spider_venom", "juniper", "honey")))
     }
 }

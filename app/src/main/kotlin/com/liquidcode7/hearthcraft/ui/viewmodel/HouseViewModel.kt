@@ -31,8 +31,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** Something that's built and turns things out. [readyAt] is null while it's waiting for something to be put in. */
-data class WorkingBuild(val build: HomeBuild, val makesName: String, val takesName: String, val have: Int, val readyAt: Long?, val draught: Draught? = null) {
+/** Something that's built and turns things out. [takes] is what goes in, by name, and [readyAt] is null while it's waiting for that. */
+data class WorkingBuild(val build: HomeBuild, val makesName: String, val takes: Map<String, PotLine>, val readyAt: Long?, val draught: Draught? = null) {
     /** A still goes by what it brews, because that's what the player is looking for. */
     val title: String get() = draught?.name ?: build.name
 }
@@ -80,7 +80,7 @@ class HouseViewModel @Inject constructor(
             return LaterBuild(build, build.jobSoFar(state, land, inn), job.count, canBring, nameOf(job.what))
         }
         fun atWork(build: HomeBuild): WorkingBuild? = build.makes?.let { makes ->
-            WorkingBuild(build, nameOf(makes.id), nameOf(makes.takes), pantry.find { it.ingredientId == makes.takes }?.quantity ?: 0, home.readyAt[build.id], draught = gameData.draughts.find { it.id == makes.id })
+            WorkingBuild(build, nameOf(makes.id), makes.takes.map { (id, count) -> nameOf(id) to PotLine(id, count, pantry.find { it.ingredientId == id }?.quantity ?: 0) }.toMap(), home.readyAt[build.id], draught = gameData.draughts.find { it.id == makes.id })
         }
         HouseDetail(
             built = built,

@@ -22,7 +22,7 @@ class MissionSpotsTest {
     private fun detail(fight: Encounter, bandLevel: Int) = EncounterDetail(
         encounterId = fight.id, name = fight.name, difficulty = fight.difficulty, recLevel = fight.recLevel, story = "", flavorLine = fight.flavorLine,
         rewardMoneyMin = 0, rewardMoneyMax = 0, rewardMultiplier = 1, findLine = null, relicLine = null, stage = fight.stages.first(),
-        approach = fight.approach, region = fight.region, isDeeper = fights.any { it.deeper == fight.id }, enemyCategory = null, chargeLine = "", overrunLine = "", isUnlocked = fight.isOpenTo(bandLevel), landId = fight.landId, at = MapPoint(fight.x, fight.y)
+        approach = fight.approach, region = fight.region, needs = fight.needs, isDeeper = fights.any { it.deeper == fight.id }, enemyCategory = null, chargeLine = "", overrunLine = "", isUnlocked = fight.isOpenTo(bandLevel), landId = fight.landId, at = MapPoint(fight.x, fight.y)
     )
     private val onMap = fights.filter { it.landId == BREE_LAND }.map { it.id } - fights.map { it.deeper }.toSet()
     private fun spots(bandLevel: Int, land: Land = lands.first(), done: Set<String> = emptySet()) = missionSpots(land, fights.map { detail(it, bandLevel) }, done)
@@ -36,6 +36,14 @@ class MissionSpotsTest {
         assertEquals("there's something at the door first", listOf("forsaken_inn"), gifts())
         assertEquals(emptyList<String>(), gifts("inn_still_lent"))
         assertEquals(listOf("forsaken_inn"), open("greycloaks_goblins"))
+    }
+
+    @Test
+    fun `there's only a fight at Weathertop once the light shows, and it takes the old watchtower's place`() {
+        fun there(vararg done: String) = spots(bandLevel = 18, land = lands.last(), done = done.toSet()).filter { "weathertop" in it.id }
+        assertTrue(there().single() is ClosedSpot)
+        assertTrue(there("greycloaks_rhudaur_men").single() is ClosedSpot)
+        assertEquals(false, (there("hope_brewed").single() as FightSpot).isLocked)
     }
 
     @Test

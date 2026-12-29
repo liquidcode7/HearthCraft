@@ -38,6 +38,9 @@ import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import com.liquidcode7.hearthcraft.data.model.SkillTrees
+import com.liquidcode7.hearthcraft.data.model.passingNow
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 private const val WAIT = 1_000L
@@ -96,8 +99,9 @@ class TravelTest {
         val inn = loneLands.closed.single { it.gives.isNotEmpty() }
         assertEquals(listOf(inn.gives), still.needs)
         assertTrue(fights.any { it.id == inn.opensWith && it.landId == LONE_LANDS })
-        assertTrue(json.decodeFromString<List<Draught>>(read("draughts")).any { it.id == makes.id } && loneLands.places.any { makes.takes in it.ingredientIds })
-        store.inventory.addIngredient(makes.takes, 2 * makes.takesQuantity)
+        assertTrue(json.decodeFromString<List<Draught>>(read("draughts")).any { it.id == makes.id } && loneLands.places.any { it.ingredientIds.containsAll(makes.takes.keys) })
+        val (sloes, count) = makes.takes.entries.single()
+        store.inventory.addIngredient(sloes, 2 * count)
         starting(Household(landId = LONE_LANDS))
         assertFalse("nobody has lent it to them yet", work.start(still, WAIT, now = 0))
         work.learn(inn.gives)
@@ -108,14 +112,47 @@ class TravelTest {
         assertFalse(work.collect(still, WAIT, now = WAIT))
         assertEquals(mapOf(makes.id to makes.quantity), home.brewed)
         assertEquals("a batch teaches healing, once", PlayerRepository.XP_HOH_REPEAT, dao.state!!.hohXp)
-        assertEquals(makes.takesQuantity, store.inventory.ingredientQty(makes.takes))
+        assertEquals(count, store.inventory.ingredientQty(sloes))
+    }
+
+    @Test
+    fun `the Hope draught takes three things, and brewing it opens the way to Weathertop`() = runBlocking {
+        val still = loneLands.stills.single { it.makes!!.id == "hope_draught" }
+        val work = HouseRepository(store.inventory, player, store.combat, store.transactions)
+        val hill = fights.single { it.id == "greycloaks_weathertop" }
+        starting(Household(landId = LONE_LANDS, learned = setOf("inn_still_lent"), wins = mapOf("greycloaks_rhudaur_men" to 1)))
+        assertEquals(setOf("juniper", "athelas", "honey"), still.makes!!.takes.keys)
+        val (missing, count) = still.makes!!.takes.entries.last()
+        (still.makes!!.takes - missing).forEach { (id, needed) -> store.inventory.addIngredient(id, needed) }
+        assertFalse("not without all of it", work.start(still, WAIT, now = 0))
+        store.inventory.addIngredient(missing, count)
+        assertTrue(work.start(still, WAIT, now = 0))
+        assertTrue("all of it is used", still.makes!!.takes.keys.all { store.inventory.ingredientQty(it) == 0 })
+        assertFalse("not until there's a draught to take", hill.needs in home.done)
+        assertTrue(work.collect(still, WAIT, now = WAIT))
+        assertTrue(hill.needs in home.done)
+        assertTrue("enough for everyone", home.brewed.getValue("hope_draught") >= 4)
+    }
+
+    @Test
+    fun `a Rider goes by once, after the Rhudaur Men, and opens Aldric's other skill`() {
+        val tree = json.decodeFromString<SkillTrees>(read("skills")).of("captain")!!
+        val before = Household(wins = mapOf("greycloaks_spiders" to 1))
+        assertNull(loneLands.passingNow(before.done))
+        val beaten = before.copy(wins = before.wins + ("greycloaks_rhudaur_men" to 1))
+        val rider = loneLands.passingNow(beaten.done)!!
+        assertNull("nor in Bree", bree.passingNow(beaten.done))
+        assertNull("the other skill isn't there yet", tree.knownTo(beaten.done).otherChoice("avenged"))
+        val after = beaten.copy(learned = setOf(rider.id))
+        assertNull("only once", loneLands.passingNow(after.done))
+        assertEquals("called_back", tree.knownTo(after.done).otherChoice("avenged")!!.id)
     }
 
     @Test
     fun `draughts are brewed in the Houses of Healing, with whatever still is where they are`() {
         val house = json.decodeFromString<House>(read("house"))
         val stillRoom = house.builds.single { it.isStill }
-        val (lent, second) = loneLands.stills
+        val (lent, second, last) = loneLands.stills
         val fights = json.decodeFromString<List<Encounter>>(read("encounters"))
         val gift = lent.needs.single()
         assertEquals(emptyList<HomeBuild>(), stillsAt(bree, house, Household()))
@@ -126,9 +163,10 @@ class TravelTest {
         assertEquals("beating the spiders gives venom, but not what it's for", listOf(lent), stillsAt(loneLands, house, beatenSpiders))
         val rhudaur = fights.single { it.id == "greycloaks_rhudaur_men" }
         assertEquals("they find that out from the Rhudaur Men", listOf(lent, second), stillsAt(loneLands, house, beatenSpiders.cameThrough(rhudaur, isWon = false, emptyMap(), wereCold = false)))
+        assertTrue("and one more is written on the wall of their fort, once they're beaten", last in stillsAt(loneLands, house, beatenSpiders.copy(wins = beatenSpiders.wins + (rhudaur.id to 1))))
         val draughts = json.decodeFromString<List<Draught>>(read("draughts"))
         val toBeHad = loneLands.places.flatMap { it.ingredientIds } + fights.flatMap { it.spoils.keys }
-        for (still in loneLands.stills) assertTrue(still.id, draughts.any { it.id == still.makes!!.id } && still.makes!!.takes in toBeHad)
+        for (still in loneLands.stills) assertTrue(still.id, draughts.any { it.id == still.makes!!.id } && toBeHad.containsAll(still.makes!!.takes.keys - "honey"))
 
         val done = Household(built = setOf(OLD_HOUSE, stillRoom.id), readyAt = mapOf(stillRoom.id to WAIT))
         val well = Notice("All well")

@@ -200,9 +200,6 @@ private fun HohRecipeCard(
                 lines.forEach { line ->
                     PotLineRow(line, ingredientName(line.id))
                 }
-                recipe.staple?.let {
-                    Text("${ingredientName(it)}, always in stock", style = MaterialTheme.typography.labelSmall)
-                }
                 Spacer(modifier = Modifier.height(8.dp))
                 val hasEverything = lines.all { it.isEnough }
                 Button(onClick = onCraft, enabled = hasEverything, modifier = Modifier.fillMaxWidth()) {

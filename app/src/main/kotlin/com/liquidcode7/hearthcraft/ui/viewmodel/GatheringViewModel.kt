@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import com.liquidcode7.hearthcraft.data.model.chosenMembers
 import javax.inject.Inject
 
 @HiltViewModel
@@ -189,7 +190,9 @@ class GatheringViewModel @Inject constructor(
                 baseXp = PlayerRepository.XP_GATHER_STOP * stops.size,
                 discoveryBonusXp = PlayerRepository.XP_GATHER_DISCOVERY * newIds.size,
                 news = home.news,
-                sights = land.sights.filter { it.id in home.sightIds }
+                sights = land.sights.filter { it.id in home.sightIds },
+                passing = gameData.lands.flatMap { it.passings }.find { it.id == home.passingId },
+                company = player.get()?.let { chosenMembers(gameData.bandMembers, it.chosenBandId.orEmpty(), it.fighterBuild ?: "ranged") }.orEmpty().map { it.name }
             )
         }
     }

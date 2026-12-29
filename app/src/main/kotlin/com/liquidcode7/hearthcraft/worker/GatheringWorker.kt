@@ -27,6 +27,7 @@ import com.liquidcode7.hearthcraft.data.model.cuttingsWanted
 import com.liquidcode7.hearthcraft.data.model.dayOut
 import com.liquidcode7.hearthcraft.data.model.stopsOf
 import com.liquidcode7.hearthcraft.data.model.homecoming
+import com.liquidcode7.hearthcraft.data.model.passingNow
 import com.liquidcode7.hearthcraft.data.model.lookForYeast
 import com.liquidcode7.hearthcraft.data.repository.FieldBookRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
@@ -67,10 +68,11 @@ class GatheringWorker @AssistedInject constructor(
         val rare = if (SPICE_SHELF in state.home.built) addInsFound(land, stops) else emptyList()
         val leaves = leavesFound(land, stops, state.home.leaves, state.gatheringLevel)
         val home = homecoming(land, gameData.ingredients, day, before.clippings, yeast.found, rare.mapNotNull { id -> gameData.addIns.find { it.id == id } }, leaves.mapNotNull(gameData.pipeWeed::leaf), gameData.recipes)
+            .copy(passingId = land.passingNow(state.home.done)?.id.orEmpty())
         val paid = sessions.finishForage(id.toString(), Json.encodeToString(home)) {
             fieldBook.write(day.travels.pages.values)
             player.remember(day.travels, sights = home.sightIds.size)
-            player.changeHome { rare.fold(it) { now, id -> now.copy(addIns = now.addIns.plus(id, 1)) }.copy(leaves = it.leaves + leaves) }
+            player.changeHome { rare.fold(it) { now, id -> now.copy(addIns = now.addIns.plus(id, 1)) }.copy(leaves = it.leaves + leaves, learned = it.learned + setOf(home.passingId).filter(String::isNotEmpty)) }
             if (yeast.didLook) player.lookedForYeast(yeast.found?.id, today)
             player.learnFrom(land, day.discovered)
             val inn = gameData.innIn(land)

@@ -507,7 +507,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 | Old camps on the East Road | Athelas, thyme | East, 2nd trip |
 
 - The two starting places cover all of Boar with Apples.
-- Honey, for poultices, never runs out. Heartflame pepper is parked for step 4.
+- Honey, for poultices, comes from hives (Wes, 29 December 2026, in HearthCraft Full). They're bought again in each land. Heartflame pepper is parked for step 4.
 - Claude picked what grows where.
 
 **[PROPOSED]** 21 ingredients, down from 163. Each has one job. (The Lone-lands were built with 12 of their own instead. They're in `design/lone-lands.md`.)
@@ -521,7 +521,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 | Draughts | Heartflame pepper | Sloe, Dawnwort* | Wolf-moss |
 | Wounds | Athelas | (athelas) | (athelas) |
 
-- **Staples everywhere:** flour, onion, butter, honey. They stay stocked by themselves. The hive, coop and dairy go away.
+- **Staples everywhere:** flour, onion, butter. They stay stocked by themselves. The coop and dairy go away. Hives are back (Wes, 29 December 2026), because honey isn't endless any more.
 - \* Placeholder name Claude made up.
 - Kingsfoil is another name for athelas in Tolkien, so it isn't a separate ingredient.
 
@@ -568,7 +568,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 **[PROPOSED, except where marked]**
 - **It starts with one bare bed, and the player plants it on purpose (Wes, 26 December 2026).** Clippings come home from days out, and the Garden lists the ones they have.
 - Nothing to plant is given away. Taters grow wild at the Streams near Staddle, so they're found like everything else.
-- **Some things can only be gathered (Wes):** meat, fish, apples, mushrooms and honey. The map says whether a plant can be grown.
+- **Some things can only be gathered (Wes):** meat, fish, apples and mushrooms. Honey comes from hives (Wes, 29 December 2026). The map says whether a plant can be grown.
 - **Each bed has a timer (Wes).** 30 minutes at most, by the clock, so it's ready about when a full day out is. A ripe bed waits to be harvested, and nothing piles up while the player is away. That and meat are why it can't replace gathering.
 - **It takes a clipping, a bed and gold, all paid once (DECIDED).** After that, planting is free for good. A bed takes 30 minutes and gives 10, which is more than a whole day spent gathering that plant. Wes wants the garden to raise the yield a lot.
 - **Harvesting empties the bed, and the player plants it again each time (Wes, 26 December 2026).** This replaces beds that kept growing by themselves.
@@ -714,7 +714,7 @@ Ale never heals anyone or shortens a rest. That belongs to the Houses (Wes, 26 D
 
 **For now (Wes, 28 December 2026):** two sections, Athelas concoctions and Malady draughts, and both give healing XP. What the healing level is for isn't decided. **On hold until Wes works out the mechanics (28 December 2026).** The poultice stays as it is until then, without a real use. **A problem to settle here:** before the book, someone who fell 5 times rests 2 hours and is fine. After it, they need a poultice and then 2 hours, so learning the poultice makes that wound worse.
 
-Until that's designed, the game keeps today's rules: the Wolf-Master's book unlocks Athelas Poultice (2 athelas and 1 honey), and before that a grievous wound is a 2-hour rest.
+Until that's designed, the game keeps today's rules: the Wolf-Master's book unlocks Athelas Poultice (2 athelas and 1 honey), and before that a grievous wound is a 2-hour rest. Hardly anyone ever gets one (29 December 2026, see `future/wishlist.md`).
 
 **The earlier plan, which Wes isn't happy with.** Don't build it. It had healing open from the start with no XP or levels, one cure known from the start, and tomes from main bosses that made cures better and faster.
 

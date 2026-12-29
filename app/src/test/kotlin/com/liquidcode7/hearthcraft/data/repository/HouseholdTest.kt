@@ -122,9 +122,9 @@ class HouseholdTest {
         assertFalse(stillRoom.isOpen(home.done))
         starting(Household(built = setOf(OLD_HOUSE), learned = setOf(BEATEN_BY_COLD)))
         assertTrue(homeRepo.build(stillRoom, land, pony, WAIT))
-        val pepper = stillRoom.makes!!.takes
+        val (pepper, count) = stillRoom.makes!!.takes.entries.single()
         assertTrue(knownPlaces(land, countsFrom(dao.state!!.explored)).any { pepper in it.ingredientIds })
-        store.inventory.addIngredient(pepper, stillRoom.makes!!.takesQuantity)
+        store.inventory.addIngredient(pepper, count)
         assertTrue(homeRepo.start(stillRoom, WAIT, now = 0))
         assertTrue(homeRepo.collect(stillRoom, WAIT, now = WAIT))
         assertFalse(homeRepo.collect(stillRoom, WAIT, now = WAIT))

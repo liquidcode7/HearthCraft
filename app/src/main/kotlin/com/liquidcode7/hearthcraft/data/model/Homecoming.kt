@@ -7,7 +7,8 @@ import kotlinx.serialization.Serializable
 data class Homecoming(
     val items: List<HarvestItem>,
     val news: List<String> = emptyList(),   // places, clippings and yeast found
-    val sightIds: List<String> = emptyList()
+    val sightIds: List<String> = emptyList(),
+    val passingId: String = ""      // what happened on the way
 )
 
 fun homecoming(land: Land, ingredients: List<Ingredient>, day: DayOut, clippingsBefore: Set<String>, yeast: Yeast? = null, addIns: List<AddIn> = emptyList(), leaves: List<Leaf> = emptyList(), recipes: List<Recipe> = emptyList()): Homecoming {

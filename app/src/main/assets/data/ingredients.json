@@ -123,10 +123,10 @@
   {
     "id": "honey",
     "name": "Honey",
-    "kind": "staple",
+    "kind": "honey",
     "region": "Bree-land",
-    "gatheringMode": "staple",
-    "notes": "Good for binding a remedy."
+    "gatheringMode": "hive",
+    "notes": "From your own hives. It binds a remedy."
   },
   {"id": "hare", "name": "Hare", "kind": "meat", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "Lean and quick. It wants something sweet beside it."},
   {"id": "bilberries", "name": "Bilberries", "kind": "fruit", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "Small, dark and sharp. They stain everything."},

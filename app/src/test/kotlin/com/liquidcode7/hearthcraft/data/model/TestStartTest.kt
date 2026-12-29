@@ -59,7 +59,7 @@ class TestStartTest {
         assertEquals("everyone has theirs", 4, world.company.mapNotNull { relicCarriedBy(it, world.relics, state.relics) }.size)
         assertEquals(emptyList<String>(), state.home.asked)
         assertEquals(AleStep.SELLS_ALE, state.aleStep)
-        assertEquals("both are growing", setOf("orchard", "mushroom_cellar"), state.home.readyAt.keys)
+        assertEquals("all three are filling up", setOf("orchard", "mushroom_cellar", "beehives"), state.home.readyAt.keys)
         assertEquals(BREE_LAND, state.home.landId)
     }
 
