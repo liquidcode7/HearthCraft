@@ -10,7 +10,7 @@ private const val DEFAULT_GRID_FIGHTS = 200   // about 7 points either way, enou
 private const val DEFAULT_TOP = 15
 
 private val SETUP_OPTIONS = setOf(
-    "level", "luck", "food", "warmth", "relic", "add-in", "potency", "hope", "bad-blood", "pipe", "skills", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "poison", "poison-spreads", "blood", "charge", "charge-at", "charge-every", "seconds", "fights", "seed"
+    "level", "luck", "food", "warmth", "relic", "add-in", "potency", "hope", "bad-blood", "wound-poison", "pipe", "skills", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "poison", "poison-spreads", "blood", "charge", "charge-at", "charge-every", "seconds", "fights", "seed"
 )
 private val GRID_OPTIONS = SETUP_OPTIONS - "food" + setOf("grade", "top")
 
@@ -38,6 +38,7 @@ val HELP = """
       --hope 0.67          Everyone drank a draught that holds back this share of the dread, or only some of them
       --bad-blood warden=0.4
                            Who drank the bad blood draught, and how much of their health starts poisoned
+      --wound-poison 0.05  How much more of it each blow poisons, for whoever drank it. The game's draught is 0.7 and 0.05
       --skills fighter=harder_hits+bleeding
                            The skills they've chosen, whatever their level
       --pipe keeper=last_light,fighter=hope
@@ -138,6 +139,7 @@ fun readSetup(data: GameData, options: Options): FightSetup {
         potency = readStrengths(options.list("potency"), rolesIn(data, fight.bandId) - missing),
         hope = readStrengths(options.list("hope"), rolesIn(data, fight.bandId) - missing),
         badBlood = readStrengths(options.list("bad-blood"), rolesIn(data, fight.bandId) - missing),
+        woundPoison = options.float("wound-poison") ?: 0f,
         pipes = options.list("pipe").associate { readChoice(it, "Pipes look like keeper=last_light", Comfort.entries) },
         skills = options.list("skills").associate(::readSkills),
         missing = missing,

@@ -15,7 +15,8 @@ private const val FIGHTS = 3000
 private const val COMPANIES = 20
 private const val ARRIVING = 10         // about the level they are when they first get to the Lone-lands
 private const val FOCUS_DRAUGHT = 40f     // the same as in draughts.json
-private const val BAD_BLOOD = 0.7f
+private const val BAD_BLOOD = 0.7f         // both from draughts.json
+private const val WOUND_POISON = 0.05f
 
 /** Better food and better draughts have to help, using the real fights and dishes. */
 class BalanceTest {
@@ -181,7 +182,7 @@ class BalanceTest {
         val food = dishFor.keys.zip(dishes).associate { (role, dish) -> role to Meal(dish, grade) }
         val tries = if (built != null) listOf(built) else companies(fight.recLevel)
         return tries.map { skills ->
-            val setup = FightSetup(fight.id, fight.recLevel, food, skills = skills, badBlood = drinkers.associateWith { BAD_BLOOD })
+            val setup = FightSetup(fight.id, fight.recLevel, food, skills = skills, badBlood = drinkers.associateWith { BAD_BLOOD }, woundPoison = WOUND_POISON)
             runMany(prepare(realData, setup), FIGHTS / tries.size, seed = 0).winPct
         }.average().toFloat()
     }
@@ -202,9 +203,26 @@ class BalanceTest {
         val wellBuilt = rhudaur(dishes = agile, built = built)
         assertTrue("no draught, good choices $wellBuilt", wellBuilt in 40f..75f)
         val one = rhudaur(drinkers = listOf("warden"))
-        assertTrue("Borin drinks $one", one > grades.first() + 20f)
+        // It was 28 before every blow left more poison (Wes, 29 December 2026), and the limit was 20 more.
+        assertTrue("Borin drinks $one", one > grades.first() + 10f)
         val all = rhudaur(dishes = agile, built = built, drinkers = dishFor.keys.toList())
         assertTrue("all of them drink $all", all < rhudaur(dishes = agile, built = built, drinkers = listOf("warden")))
+    }
+
+    @Test
+    fun `all offense needs bad blood against the Rhudaur Men, but it isn't a sure win`() {
+        // Wes crushed them this way (29 December 2026). It won about 96 before every blow left more poison.
+        val offense = mapOf(
+            "warden" to setOf("harder_hits", "fresh", "payback", "grows_angry", "hardy", "braced", "unmoved"),
+            "fighter" to setOf("harder_hits", "bleeding", "deep_wounds", "finish_it", "opening", "wide_open", "inspired"),
+            "keeper" to setOf("harder_hits", "bright", "both_hands", "rekindled", "better_heals", "deep_well", "just_in_time"),
+            "captain" to setOf("harder_hits", "grim", "in_step", "passes_it_on", "better_heals", "steps_up", "two_at_once")
+        )
+        val agile = listOf("hare_and_bilberries", "hare_and_bilberries", "hazelnut_dumplings", "hazelnut_dumplings")
+        val without = rhudaur(dishes = agile, built = offense)
+        assertTrue("no draught $without", without < 20f)
+        val all = rhudaur(dishes = agile, built = offense, drinkers = dishFor.keys.toList())
+        assertTrue("all of them drink $all", all in 60f..88f)
     }
 
     @Test

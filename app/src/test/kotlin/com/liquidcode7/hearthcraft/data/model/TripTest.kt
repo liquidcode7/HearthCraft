@@ -143,8 +143,10 @@ class TripTest {
             .ready(memberInput(people.first { it.id == "mira" }, curves, level = 13, plate = null), addIns, trees, draughts)
         assertTrue(drank("bad_blood_draught").hasBadBlood)
         assertTrue(drank("bad_blood_draught").startPoison > 0f)
+        assertTrue(drank("bad_blood_draught").woundPoison > 0f)
         assertFalse(drank("sloe_draught").hasBadBlood)
         assertEquals(0f, drank("sloe_draught").startPoison)
+        assertEquals(0f, drank("sloe_draught").woundPoison)
     }
 
     @Test

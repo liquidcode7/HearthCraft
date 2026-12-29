@@ -16,7 +16,7 @@
   { "id": "MOVED", "steady": true, "name": "New strength", "icon": "sun", "text": "They've seen something beautiful. An inspiration is much likelier." },
   { "id": "WARM", "steady": true, "name": "Warming draught", "icon": "draught", "text": "The cold can't slow them." },
   { "id": "FOCUSED", "steady": true, "name": "Focus draught", "icon": "draught", "text": "Armor takes less off their steel." },
-  { "id": "BAD_BLOOD", "steady": true, "name": "Bad blood draught", "icon": "draught", "text": "Anything that feeds on their blood is hurt by it." },
+  { "id": "BAD_BLOOD", "steady": true, "name": "Bad blood draught", "icon": "draught", "text": "Anything that feeds on their blood is hurt by it. Every wound poisons them a little more." },
   { "id": "HOPE", "steady": true, "name": "Hope draught", "icon": "draught", "text": "Dread covers much less of their health." },
   { "id": "RELIC", "steady": true, "name": "Barrow relic", "icon": "relic", "text": "They hit this enemy {} harder." },
   { "id": "STRONG_START", "name": "Hot mustard", "icon": "food", "text": "They hit harder for the first minute." },

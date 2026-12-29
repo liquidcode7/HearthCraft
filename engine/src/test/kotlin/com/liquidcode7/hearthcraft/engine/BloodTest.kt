@@ -76,6 +76,16 @@ class BloodTest {
     }
 
     @Test
+    fun `every blow that lands on bad blood leaves more poison, and a dodged one doesn't`() {
+        val drinker = person().copy(hasBadBlood = true, woundPoison = 0.05f)
+        val fight = fight(stage(), drinker)
+        val poison = fight.snapshots.map { it.poison["fighter"] ?: 0f }
+        assertEquals("the first blow", fight.memberMaxHp.getValue("fighter") * 0.05f, poison.first { it > 0f }, fight.memberMaxHp.getValue("fighter") * 0.002f)
+        val quick = fight(stage(), drinker.copy(skills = mapOf(SkillEffect.DODGES to 1f)))
+        assertTrue(quick.snapshots.all { it.poison.isEmpty() })
+    }
+
+    @Test
     fun `nobody falls to it before the fight starts, even hurt from the last one`() {
         val hurt = fight(stage(spike = 0f), person().copy(startPoison = 0.5f, startHealth = 0.3f))
         assertFalse(hurt.snapshots.first().memberHp.getValue("fighter") <= 0f)

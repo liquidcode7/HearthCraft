@@ -143,6 +143,7 @@ Agreed and built on 28 December 2026.
 - They heal 20 for each point of health a blow really takes. A dodged blow feeds them nothing and a softened one feeds them less, so taking less damage starves them and hitting hard outruns them.
 - **The bad blood draught [Wes's idea, my details].** When they wound whoever drank it, they're hurt by as much as they'd have healed.
 - **Its price is poison.** The drinker starts each fight with 70% of their health poisoned, and it spreads. It's the same green bar and the same rules as with the spiders. If they're already hurt, it starts at 80% of the health they have left at most, so nobody falls before the fight.
+- **Their blood stays bad, so every wound poisons them a little more [Wes, 29 December 2026].** Each blow that lands on whoever drank it poisons another 5% of their health. Before, the poison was gone for good once it was healed off, and Wes crushed the fight with all offense. Wes first thought of poison that ticks. In trials that hardly changed this fight, and it would have changed the spiders too.
 - **It's brewed from spider venom,** so one fight leads into the next. Every win over the spiders brings back 8, and a brew takes 4 and makes 3 draughts.
 - **They find out what the venom is for by fighting the Rhudaur Men [Wes].** Seeing the recipe any sooner, nobody would know why they'd poison themselves. After the first fight with them, win or lose, the report tells how one of them cut someone with venom on their sleeve and staggered off sick. Then the recipe is in the Houses of Healing. It has to come after a win over the spiders.
 - No skill cuts the enemy's healing **[Rec]**. It would only matter in this one fight.
@@ -159,7 +160,18 @@ Wins in 100 at level 15:
 
 Since the inspiration skills only help with the first one, average skills win about 3 with no draught and 28 when Borin drinks it. The best skills still win about 62.
 
-"The best skills" are the strongest set the simulator found, with Agility food for Borin and Mira. So the draught is a big help and never the only way, and giving it to everyone isn't the best answer.
+"The best skills" are the strongest set the simulator found, with Agility food for Borin and Mira. So the draught is a big help and never the only way.
+
+The table is from before every wound added poison. Now, at level 15 with Fine food and Agility for Borin and Mira, wins in 100:
+
+| Company | No draught | Borin drinks it | All four drink it |
+|---|---|---|---|
+| All offense | 7 | 27 | 81 |
+| Offense, but Borin guards | 25 | 77 | 93 |
+| The best skills | 63 | 89 | 64 |
+| Average skills, with Vitality food for Borin | 3 | 17 | |
+
+For the best skills it's best for Borin alone. For offense it's best for everyone.
 
 ## The garden, and the old cook's supper
 

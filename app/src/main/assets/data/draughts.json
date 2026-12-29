@@ -3,8 +3,8 @@
     "text": "The cold can't slow them, until they're home." },
   { "id": "sloe_draught", "name": "Focus draught", "potency": 40,
     "text": "They find the weak spots in armor, so it takes half as much off their steel, until they're home." },
-  { "id": "bad_blood_draught", "name": "Bad blood draught", "badBlood": 0.7,
-    "text": "Anything that feeds on their blood is hurt by it instead. They start every fight badly poisoned, and it spreads until it's healed." },
+  { "id": "bad_blood_draught", "name": "Bad blood draught", "badBlood": 0.7, "woundPoison": 0.05,
+    "text": "Anything that feeds on their blood is hurt by it instead. They start every fight badly poisoned, and every wound poisons them a little more." },
   { "id": "hope_draught", "name": "Hope draught", "hope": 0.67,
     "text": "Dread takes only a third as much of their health, until they're home." }
 ]

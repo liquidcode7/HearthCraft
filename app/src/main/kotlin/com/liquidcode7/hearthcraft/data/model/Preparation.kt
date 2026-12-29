@@ -33,6 +33,7 @@ data class Preparation(
             draughtPotency = draught?.potency ?: 0f,
             hasBadBlood = (draught?.badBlood ?: 0f) > 0f,
             startPoison = draught?.badBlood ?: 0f,
+            woundPoison = draught?.woundPoison ?: 0f,
             comfort = pipes[member.id]?.comfort
         )
     }

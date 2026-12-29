@@ -63,6 +63,7 @@ data class FightSetup(
     val potency: Map<String, Float> = emptyMap(),  // who drank a draught against armor, and how strong it is
     val hope: Map<String, Float> = emptyMap(),     // who drank a draught against dread, and the share of it that holds back
     val badBlood: Map<String, Float> = emptyMap(), // who drank the bad blood draught, and the share of their health that starts poisoned
+    val woundPoison: Float = 0f,                   // the share of their health each blow poisons, for whoever drank it
     val pipes: Map<String, Comfort> = emptyMap(),  // what's in whose pipe
     val skills: Map<String, Set<String>> = emptyMap(), // what each of them has chosen, however many points that takes
     val missing: Set<String> = emptySet(),
@@ -133,7 +134,8 @@ fun prepare(data: GameData, setup: FightSetup): PreparedFight {
                 comfort = setup.pipes[member.role.lowercase()],
                 hope = setup.hope[member.role.lowercase()] ?: 0f,
                 hasBadBlood = member.role.lowercase() in setup.badBlood,
-                startPoison = setup.badBlood[member.role.lowercase()] ?: 0f
+                startPoison = setup.badBlood[member.role.lowercase()] ?: 0f,
+                woundPoison = if (member.role.lowercase() in setup.badBlood) setup.woundPoison else 0f
             )
         }
     return PreparedFight(changed(fight.stages.first(), setup.changes), party, fight.grievousWoundSpecs)
@@ -145,6 +147,7 @@ private fun checkParty(roles: List<String>, setup: FightSetup) {
     check(setup.potency.values.all { it.isFinite() && it >= 0f }) { "The draught's potency can't be below 0." }
     check(setup.hope.values.all { it in 0f..1f }) { "Hope holds back 0 to 1 of the dread." }
     check(setup.badBlood.values.all { it in 0f..1f }) { "Bad blood starts 0 to 1 of their health poisoned." }
+    check(setup.woundPoison in 0f..1f) { "Each blow poisons 0 to 1 of their health." }
     val unknown = (setup.food.keys + setup.warmth.keys + setup.potency.keys + setup.hope.keys + setup.badBlood.keys + setup.relics.keys + setup.addIns.keys + setup.pipes.keys + setup.skills.keys + setup.missing).firstOrNull { it !in roles }
     check(unknown == null) { "There's no \"$unknown\" in this band. It has: ${roles.joinToString()}." }
     check(!setup.missing.containsAll(roles)) { "Then nobody is fighting." }
