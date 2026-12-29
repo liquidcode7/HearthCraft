@@ -212,7 +212,11 @@ Talked through on 29 December 2026. Part one has been tried in a throwaway copy 
 - Dread is the malady here, and they need a draught to overcome it **[Wes]**. The draught is called Hope in the older design.
 - Aldric's Will helps everyone else against it. It's a small extra, and he isn't the linchpin **[Wes]**.
 - Gandalf gives the company some kind of aura or boon **[Wes]**. It holds some of the dread back, and it fades as he gets hurt **[Rec]**.
-- Dread lowers how much health they can have, and each person's own Will keeps some of it off **[Rec]**. The older plan had it weaken damage and healing, which is what cold does.
+- Dread shows as a black part of the health bar, and it always does something to them **[Wes]**. It covers health they can't have or heal back, and each person's own Will keeps some of it off **[Rec]**.
+- Dread doesn't keep growing with time **[Wes]**. It jumps when Aldric falls or Gandalf gets hurt **[Rec]**.
+- When it reaches a mark on the bar, they freeze and can't act. That's close to a death sentence **[Wes]**. They stay frozen until someone helps them, and don't draw blows from Gandalf **[Rec]**.
+- Aldric may have a skill that gets people out of it **[Wes, as a maybe]**. Tried: when he heals someone frozen, they can act again, and can't freeze for the next 20 seconds. He can't free himself.
+- It doesn't drain Will **[Rec]**. Will is what holds it off, so it would feed itself. The older plan had it weaken damage and healing, which is what cold does.
 
 **Trial numbers for part one**
 
@@ -221,6 +225,8 @@ Talked through on 29 December 2026. Part one has been tried in a throwaway copy 
 - With the best skills found, Hazelnut Dumplings for Aldric and Grouse and Burdock for the rest, wins in 100 were: Fine 46, Superb 70, Pristine 86. Everyone on Grouse and Burdock, Superb: 51.
 - The same Superb meal without the draught: 11. Without Aldric's help against dread: 63. Without Gandalf's aura: 62.
 - Random skills with Fine food and the draught: 0.
+- Then with freezing, at 24% of the bar, and Aldric's Will counting for 40% as much: Fine 48, Superb 65, Pristine 78. With a skill to free people in place of Avenged: 50, 70 and 85. Without the draught, or with one that only holds back half: 0.
+- With that skill, one person's skills left random: Borin 33, Mira 40, Aldric 43, Cael 49.
 
 ## Later
 
