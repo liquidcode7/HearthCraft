@@ -252,6 +252,16 @@ Wes found it a little punishing that perfect preparation still lost so often **[
 - Part one: hits 24. Part two: 165,000 health and hits 44. The draught holds back 67%, and has no quality, like every other draught. The rest is the same.
 - Wins in 100 for the whole thing, with the best plan (Mira swaps to red at the fire): Fine 45, Superb 69, Pristine 92. Random skills: 4, 8 and 18.
 
+**The signs before it**
+
+Losing isn't how they learn about dread. Hints and signs warn them to prepare **[Wes]**. In order, after the Rhudaur Men:
+
+- The Rhudaur Men have the recipe for the Hope draught, and beating them wins it, because they had dealings with the Black Riders **[Wes]**.
+- People at the inn talk about riders in black **[Rec]**.
+- On a day out, the company hides while a Rider goes by. A little black shows on their health bars and fades, with no fight. Aldric's new skill opens here **[Rec]**.
+- A stranger in a gray cloak has come through, and rumor says he went toward Weathertop **[Wes, as an idea]**.
+- The light on Weathertop is Gandalf fighting, so it comes last **[Wes]**. It shows the night after they first make the Hope draught, and opens the fight **[Rec]**. The game shows that rumor right after the goblins now, so it has to move.
+
 ## Later
 
 - From the third land on, anything they've built twice comes along, like the oven, the kitchen and the table. They'd still build what grows or smokes local food, and one or two things that are new **[Rec]**.
