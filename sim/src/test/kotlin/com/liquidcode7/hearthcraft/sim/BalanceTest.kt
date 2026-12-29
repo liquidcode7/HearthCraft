@@ -14,7 +14,7 @@ import kotlin.random.Random
 private const val FIGHTS = 3000
 private const val COMPANIES = 20
 private const val ARRIVING = 10         // about the level they are when they first get to the Lone-lands
-private const val SLOE_DRAUGHT = 40f      // the same as in draughts.json
+private const val FOCUS_DRAUGHT = 40f     // the same as in draughts.json
 
 /** Better food and better draughts have to help, using the real fights and dishes. */
 class BalanceTest {
@@ -147,9 +147,9 @@ class BalanceTest {
 
     private val forLight = listOf("grouse_and_burdock", "hare_and_bilberries", "hazelnut_dumplings", "hazelnut_dumplings")
 
-    /** Against the goblins, with the sloe draught for the Fighter or for nobody. */
+    /** Against the goblins, with the focus draught for the Fighter or for nobody. */
     private fun goblins(grade: Grade, dishes: List<String>, hasDraught: Boolean, armor: Float? = null): Float =
-        skilledWinRate("goblins", grade, dishes, ARRIVING, armor, if (hasDraught) mapOf("fighter" to SLOE_DRAUGHT) else emptyMap())
+        skilledWinRate("goblins", grade, dishes, ARRIVING, armor, if (hasDraught) mapOf("fighter" to FOCUS_DRAUGHT) else emptyMap())
 
     @Test
     fun `the goblins on the Road are hard without the draught, and good food with it usually wins`() {
@@ -164,6 +164,14 @@ class BalanceTest {
         assertTrue("with it $with, without $without", with[1] > without[1] + 25f && with[1] in 55f..85f && with.last() > 90f)
         val arriving = goblins(Grade.PRISTINE, fromBree, hasDraught = true)
         assertTrue("with the best of Bree $arriving", arriving in 35f..70f)
+    }
+
+    @Test
+    fun `a focus draught for everyone with steel helps more than one for the Fighter`() {
+        val forAll = listOf("fighter", "warden", "captain").associateWith { FOCUS_DRAUGHT }
+        val everyone = skilledWinRate("goblins", Grade.FINE, forLight, ARRIVING, null, forAll)
+        val fighter = goblins(Grade.FINE, forLight, hasDraught = true)
+        assertTrue("everyone $everyone, only the Fighter $fighter", everyone > fighter + 8f && everyone < 95f)
     }
 
     @Test

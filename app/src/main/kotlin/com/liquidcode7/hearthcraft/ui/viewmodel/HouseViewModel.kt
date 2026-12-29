@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.Draught
 import com.liquidcode7.hearthcraft.data.model.stillAt
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -27,7 +28,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** Something that's built and turns things out. [readyAt] is null while it's waiting for something to be put in. */
-data class WorkingBuild(val build: HomeBuild, val makesName: String, val takesName: String, val have: Int, val readyAt: Long?, val does: String = "")
+data class WorkingBuild(val build: HomeBuild, val makesName: String, val takesName: String, val have: Int, val readyAt: Long?, val draught: Draught? = null) {
+    /** A still goes by what it brews, because that's what the player is looking for. */
+    val title: String get() = draught?.name ?: build.name
+}
 
 data class HouseDetail(
     val built: List<HomeBuild>,
@@ -59,7 +63,7 @@ class HouseViewModel @Inject constructor(
         val done = doneSoFar(state, gameData.bree)
         val (built, notYet) = house.builds.partition { it.id in home.built }
         fun atWork(build: HomeBuild): WorkingBuild? = build.makes?.let { makes ->
-            WorkingBuild(build, nameOf(makes.id), nameOf(makes.takes), pantry.find { it.ingredientId == makes.takes }?.quantity ?: 0, home.readyAt[build.id], does = gameData.draughts.find { it.id == makes.id }?.text.orEmpty())
+            WorkingBuild(build, nameOf(makes.id), nameOf(makes.takes), pantry.find { it.ingredientId == makes.takes }?.quantity ?: 0, home.readyAt[build.id], draught = gameData.draughts.find { it.id == makes.id })
         }
         HouseDetail(
             built = built,

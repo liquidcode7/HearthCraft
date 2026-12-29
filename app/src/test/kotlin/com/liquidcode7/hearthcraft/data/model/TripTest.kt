@@ -111,14 +111,14 @@ class TripTest {
     }
 
     @Test
-    fun `the sloe draught is for one of them, and helps only their steel`() {
+    fun `anyone can have a focus draught, and it helps only their steel`() {
         val home = Household(brewed = mapOf("sloe_draught" to 3), drinks = everyone.associateWith { "sloe_draught" })
         val prepared = home.ready()
-        assertEquals(setOf("mira"), prepared.newDrinks.keys)
-        assertEquals(mapOf("sloe_draught" to 2), home.gone().brewed)
+        assertEquals(everyone.toSet(), prepared.newDrinks.keys)
+        assertEquals(mapOf("sloe_draught" to 3 - everyone.size), home.gone().brewed)
         val (mira, cael) = everyone.map { id -> prepared.ready(memberInput(people.first { it.id == id }, curves, level = 10, plate = null), addIns, trees, draughts) }
         assertTrue(mira.draughtPotency > 0f && mira.warmth == 0f)
-        assertEquals(0f, cael.draughtPotency)
+        assertEquals(mira.draughtPotency, cael.draughtPotency)
     }
 
     @Test

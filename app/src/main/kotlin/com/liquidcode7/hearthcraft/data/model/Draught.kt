@@ -11,13 +11,12 @@ data class Draught(
     val name: String,
     val text: String,
     val warmth: Float = 0f,                     // how much of the cold it keeps out, from 0 to 1
-    val potency: Float = 0f,                    // how well their steel gets through armor. 80 is all the way
-    val mostDrinkers: Int = Int.MAX_VALUE       // how many of them can have it at once
+    val potency: Float = 0f                     // how well their steel gets through armor. 80 is all the way
 )
 
 /** Who really gets the draught they picked. Nobody gets one there isn't enough of. */
 fun Household.drinksFor(going: List<String>, draughts: List<Draught>): Map<String, String> = draughts.flatMap { draught ->
-    going.filter { drinks[it] == draught.id }.take(minOf(brewed[draught.id] ?: 0, draught.mostDrinkers)).map { it to draught.id }
+    going.filter { drinks[it] == draught.id }.take(brewed[draught.id] ?: 0).map { it to draught.id }
 }.toMap()
 
 /** A save from when there was only the warming draught. Someone who had one and is still out keeps it. */

@@ -61,12 +61,12 @@ class SlotsTest {
     }
 
     @Test
-    fun `when only one of them can have a draught, it says someone has it while there's more on the shelf`() {
+    fun `everyone can have the same draught, while there's enough on the shelf`() {
         val home = Household(brewed = mapOf("sloe_draught" to 3), drinks = mapOf("mira" to "sloe_draught"))
         val prepared = home.prepare(listOf("mira", borin.memberId), emptyMap(), emptyList(), leaves, addIns, draughts, hasFireNext = false)
         val draught = slotsFor(borin, home, prepared, addIns, draughts, SkillTrees(emptyList(), emptyList()), emptyMap(), actions).single { it.title == "Draught" }.choices.last()
-        assertFalse(draught.isOpen)
-        assertEquals("Only one of them can have it, and someone else does.", draught.text)
+        assertTrue(draught.isOpen)
+        assertEquals("Focus draught ×2", draught.name)
     }
 
     @Test

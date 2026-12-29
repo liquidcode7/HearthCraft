@@ -53,7 +53,7 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 | | Best of Bree (Pristine) | Fine | Superb | Pristine |
 |---|---|---|---|---|
 | No draught | 29% | 28% | 42% | 68% |
-| Mira has the sloe draught | 54% | 69% | 88% | 98% |
+| Mira has the focus draught | 54% | 69% | 88% | 98% |
 
 - A Fine Lone-lands meal gives +20, not the +18 first planned. At +18 it only tied with a Pristine Bree meal, because Pristine food also inspires people more often.
 - Skill points at levels 12, 15 and 18, on top of the five from Bree-land **[Rec]**.
@@ -71,7 +71,7 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 - The still stays in the Lone-lands. Nothing to buy. Brewing is done in the Houses of Healing, the same as in Bree. After the goblins the door is open, and the inn does what the Pony does in Bree.
 - Four sloes make three draughts in half an hour **[Rec]**. Sloes also go in Venison with Sloes.
 - Armor takes half as much off the steel of whoever drinks it. It lasts until they're home, like the warming draught.
-- **Only one of them can have it [Rec].** With the whole company on it, armor stops mattering: 44% to 95%.
+- **Anyone can have it, like any draught [Wes, 28 December 2026].** It's called a focus draught, because it helps them find the weak spots in armor. At first only one of them could. With Fine food at level 10, the goblins are won 28% of the time without it, 69% with one for Mira, and 88% with one each for Mira, Borin and Aldric.
 - Mira gains the most from it, because all her damage is steel. Cael gains nothing. The goblins can still be beaten without it, on Pristine food about two times in three.
 
 ## Later

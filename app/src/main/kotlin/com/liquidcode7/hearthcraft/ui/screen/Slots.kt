@@ -11,7 +11,6 @@ import com.liquidcode7.hearthcraft.data.model.addInsLeftFor
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 
 private const val ALL_TAKEN = "The others have it all."
-private const val SOMEONE_HAS_IT = "Only one of them can have it, and someone else does."
 
 /** One thing to settle for someone besides their meal. [words] is what's settled now. Skills open as a [tree], and everything else as a list. */
 internal data class Slot(val title: String, val words: String, val isFilled: Boolean, val choices: List<SlotChoice> = emptyList(), val tree: OpenTree? = null)
@@ -86,12 +85,8 @@ private fun draughtSlot(id: String, home: Household, all: List<Draught>, prepare
     return Slot("Draught", picked?.name ?: "none", isFilled = picked != null, listOf(nothing(picked == null) { actions.onDraught(id, null) }) + offered.map { draught ->
         val others = prepared.newDrinks.count { (who, theirs) -> who != id && theirs == draught.id }
         val left = home.brewed.getValue(draught.id) - others
-        val text = when {
-            left <= 0                      -> ALL_TAKEN
-            others >= draught.mostDrinkers -> SOMEONE_HAS_IT
-            else                           -> draught.text
-        }
-        SlotChoice("${draught.name} ×$left", text, isPicked = draught == picked, isOpen = left > 0 && others < draught.mostDrinkers) { actions.onDraught(id, draught.id) }
+        val text = if (left <= 0) ALL_TAKEN else draught.text
+        SlotChoice("${draught.name} ×$left", text, isPicked = draught == picked, isOpen = left > 0) { actions.onDraught(id, draught.id) }
     })
 }
 
