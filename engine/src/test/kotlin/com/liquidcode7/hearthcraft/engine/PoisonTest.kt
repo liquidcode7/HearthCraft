@@ -53,10 +53,9 @@ class PoisonTest {
     }
 
     @Test
-    fun `nothing that softens a blow softens the poison, and a draught against it does`() {
+    fun `nothing that softens a blow softens the poison`() {
         val before = alone(stage(poison = 20f)).poisonAt("fighter", 60)
         assertEquals(before, alone(stage(poison = 20f), person("fighter").copy(might = 200f)).poisonAt("fighter", 60), 0f)
-        assertEquals(before / 2, alone(stage(poison = 20f), person("fighter").copy(poisonTaken = 0.5f)).poisonAt("fighter", 60), 0.01f)
         assertEquals("what helps with slow damage helps here", before * 0.8f, alone(stage(poison = 20f), person("fighter").copy(steadyDamage = 0.8f)).poisonAt("fighter", 60), 0.01f)
     }
 

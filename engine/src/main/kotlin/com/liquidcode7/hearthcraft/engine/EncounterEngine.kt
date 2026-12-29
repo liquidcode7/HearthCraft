@@ -89,7 +89,6 @@ data class MemberInput(
     val startDamage: Float = 1f,        // how many times harder they hit at the start
     val firstBlow: Float = 1f,          // how much of the first blow gets through
     val steadyDamage: Float = 1f,       // how much of the damage that wears them down gets through
-    val poisonTaken: Float = 1f,        // how much of the poison in a bite gets through. A draught makes it less
     val hasBadBlood: Boolean = false,   // whether an enemy that feeds on them is hurt by it
     val startPoison: Float = 0f,        // share of their full health that's poisoned as they go in
     val skills: Map<SkillEffect, Float> = emptyMap(),   // what their skills do, and by how much
@@ -208,7 +207,7 @@ object EncounterEngine {
         fun spare(m: MS): Float = m.hp - m.poison
 
         /** How much poison a bite would leave in them. What helps with slow damage helps with this, and what softens a blow doesn't. */
-        fun poisonFor(m: MS): Float = stage.poison * m.input.poisonTaken * m.input.steadyDamage
+        fun poisonFor(m: MS): Float = stage.poison * m.input.steadyDamage
 
         /** Whether a blow this hard would bring them down. */
         fun wouldDown(m: MS, damage: Float): Boolean =

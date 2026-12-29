@@ -15,8 +15,15 @@ import com.liquidcode7.hearthcraft.data.model.SkillTree
 import com.liquidcode7.hearthcraft.engine.Outcome
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.ceil
 
 /** Building up the house, what it makes, and the add-ins on its shelf. Every change is one save. */
+// The clearing draught, for saves from Full-18 to Full-20.
+private const val OLD_DRAUGHT = "clearing_draught"
+private const val OLD_STILL = "inn_still_clearing"
+private const val OLD_BATCH = 3f
+private const val OLD_BATCH_TOOK = 4
+
 @Singleton
 class HouseRepository @Inject constructor(
     private val inventory: InventoryRepository,
@@ -31,6 +38,15 @@ class HouseRepository @Inject constructor(
         player.openPlaces(land.places.filter { it.opensWith == build.id }.map { it.id })
         if (build.makes?.startsItself == true) player.changeHome { it.copy(readyAt = it.readyAt + (build.id to now + firstWaitMs)) }
         true
+    }
+
+    /** The clearing draught was taken out of the game. Whatever's left of it goes back to the burdock it was made from, once. */
+    suspend fun returnClearingDraughts() = transactions.run {
+        val home = player.get()?.home ?: return@run
+        val batches = (home.brewed[OLD_DRAUGHT] ?: 0) / OLD_BATCH + (if (OLD_STILL in home.readyAt) 1f else 0f)
+        if (batches == 0f) return@run
+        inventory.addIngredient("burdock", ceil(batches * OLD_BATCH_TOOK).toInt())
+        player.changeHome { it.copy(brewed = it.brewed - OLD_DRAUGHT, readyAt = it.readyAt - OLD_STILL, drinks = it.drinks.filterValues { id -> id != OLD_DRAUGHT }) }
     }
 
     /** Puts in what it takes. Does nothing if it's busy or there isn't enough. */

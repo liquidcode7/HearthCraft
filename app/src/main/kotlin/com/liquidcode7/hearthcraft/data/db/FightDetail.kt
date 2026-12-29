@@ -19,6 +19,7 @@ data class FightDetail(
     val bloodTaken: Float = 0f,                                 // health the enemy got back by feeding on them
     val badBloodDamage: Float = 0f,                             // and what bad blood cost it instead
     val spoils: Map<String, Int> = emptyMap(),                  // what winning always brings home, by ingredient
+    val lesson: String = "",                                    // what they worked out in this fight, in words
     val manaLeft: Float? = null,                                // null when the Keeper wasn't there
     val woundTypes: Map<String, List<String>> = emptyMap(),     // for whoever is badly hurt
     val afterRest: Map<String, Condition> = emptyMap()          // how they'd be after a campfire, if there is one

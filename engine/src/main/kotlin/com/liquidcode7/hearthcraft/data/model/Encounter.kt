@@ -57,6 +57,14 @@ data class Stage(
     }
 }
 
+/** Something they work out by fighting this enemy, win or lose. */
+@Serializable
+data class Lesson(
+    val id: String,         // counts as done from then on, so it can open something
+    val after: String,      // the fight they have to have won first
+    val line: String        // what the report says, the one time it's learned
+)
+
 @Serializable
 data class Encounter(
     val id: String,
@@ -87,10 +95,15 @@ data class Encounter(
     val picture: String = "",                   // where it is, for somewhere with a look of its own
     val wonLine: String = "",                   // what winning changed, in place of the usual words
     val lostLine: String = "",
+    val winXp: Int = 0,                         // what winning gives each of them. 0 = the usual
+    val lesson: Lesson? = null,
     val raisesToLevel: Int = 0,                 // winning brings anyone below this level up to it. 0 = it only gives the usual XP
     val parked: Boolean = false,                // kept for a later zone, and hidden from the player
     val stages: List<Stage>
 )
+
+/** What going into this fight now would teach them, or null. */
+fun Encounter.lessonFor(done: Set<String>): Lesson? = lesson?.takeIf { it.after in done && it.id !in done }
 
 /** A fight opens once the company reaches its level. */
 fun Encounter.isOpenTo(bandLevel: Int): Boolean = bandLevel >= recLevel

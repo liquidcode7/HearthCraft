@@ -56,7 +56,6 @@ private fun header(data: GameData, setup: FightSetup): List<String> {
         "${fight.name}, level ${setup.level}, ${setup.fighterBuild} Fighter" +
             (if (setup.potency.isNotEmpty()) ", potency for the ${setup.potency.entries.joinToString { "${it.key} (${number(it.value)})" }}" else "") +
             (if (setup.badBlood.isNotEmpty()) ", bad blood for the ${setup.badBlood.keys.joinToString(" and ")}" else "") +
-            (if (setup.antidotes.isNotEmpty()) ", an antidote for the ${setup.antidotes.keys.joinToString(" and ")}" else "") +
             (if (setup.warmth.isNotEmpty()) ", Warmth for the ${setup.warmth.entries.joinToString { "${it.key} (${it.value.displayName})" }}" else "") +
             setup.relics.entries.joinToString("") { (role, relic) -> ", the ${data.relics.first { it.id == relic }.name} for the $role" } +
             (if (setup.missing.isNotEmpty()) ", without the ${setup.missing.joinToString(" and ")}" else ""),

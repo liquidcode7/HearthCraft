@@ -85,6 +85,21 @@ class TripTest {
     }
 
     @Test
+    fun `a fight teaches its lesson once, win or lose, and only after the fight it follows from`() {
+        val rhudaur = fights.first { it.id == "greycloaks_rhudaur_men" }
+        val lesson = rhudaur.lesson!!
+        val ready = Household(wins = mapOf(lesson.after to 1))
+        assertNull(rhudaur.lessonFor(Household().done))
+        assertEquals(lesson, rhudaur.lessonFor(ready.done))
+        for (isWon in listOf(true, false)) {
+            val after = ready.cameThrough(rhudaur, isWon, asTheyWere, wereCold = false)
+            assertTrue(lesson.id in after.done)
+            assertNull("only the first time", rhudaur.lessonFor(after.done))
+        }
+        assertTrue(lesson.id !in Household().cameThrough(rhudaur, isWon = true, asTheyWere, wereCold = false).done)
+    }
+
+    @Test
     fun `a meal lasts until they eat another, and only the new one is used up`() {
         val out = Household().gone(mapOf("mira" to stew, "cael" to stew))
         val next = out.ready(mapOf("mira" to trout))
@@ -128,16 +143,8 @@ class TripTest {
             .ready(memberInput(people.first { it.id == "mira" }, curves, level = 13, plate = null), addIns, trees, draughts)
         assertTrue(drank("bad_blood_draught").hasBadBlood)
         assertTrue(drank("bad_blood_draught").startPoison > 0f)
-        assertFalse(drank("clearing_draught").hasBadBlood)
-        assertEquals(0f, drank("clearing_draught").startPoison)
-    }
-
-    @Test
-    fun `the clearing draught keeps out half the poison, and nothing else does`() {
-        fun poisonTaken(draught: String) = Household(brewed = mapOf(draught to 1), drinks = mapOf("mira" to draught)).ready()
-            .ready(memberInput(people.first { it.id == "mira" }, curves, level = 12, plate = null), addIns, trees, draughts).poisonTaken
-        assertEquals(0.5f, poisonTaken("clearing_draught"))
-        assertEquals(1f, poisonTaken("sloe_draught"))
+        assertFalse(drank("sloe_draught").hasBadBlood)
+        assertEquals(0f, drank("sloe_draught").startPoison)
     }
 
     @Test

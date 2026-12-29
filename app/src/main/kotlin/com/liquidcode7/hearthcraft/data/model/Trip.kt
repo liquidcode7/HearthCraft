@@ -45,5 +45,5 @@ fun Household.setOut(fight: Encounter, prepared: Preparation): Household {
 /** After a fight. A win goes on to the next campfire if there is one, and anything else ends the trip. */
 fun Household.cameThrough(fight: Encounter, isWon: Boolean, afterRest: Map<String, Condition>, wereCold: Boolean): Household = copy(
     trip = if (isWon && fight.hasCampfire()) trip?.copy(next = fight.deeper, conditions = afterRest) else null,
-    learned = if (!isWon && wereCold) learned + BEATEN_BY_COLD else learned
+    learned = learned + setOfNotNull(BEATEN_BY_COLD.takeIf { !isWon && wereCold }, fight.lessonFor(done)?.id)
 )

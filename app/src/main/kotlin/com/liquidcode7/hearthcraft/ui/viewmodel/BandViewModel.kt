@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.db.detail
+import com.liquidcode7.hearthcraft.data.model.lessonFor
+import com.liquidcode7.hearthcraft.data.model.Lesson
 import com.liquidcode7.hearthcraft.data.model.hasKitchenAt
 import com.liquidcode7.hearthcraft.data.model.isAt
 import com.liquidcode7.hearthcraft.worker.WIN_XP
@@ -442,7 +445,7 @@ class BandViewModel @Inject constructor(
         val places = if (isFirstWin) gameData.lands.flatMap { it.places }.filter { it.opensWith == report.encounterId } else emptyList()
         val doors = if (isFirstWin) gameData.lands.flatMap { it.closed }.filter { it.opensWith == report.encounterId } else emptyList()
         val stillRoom = if (report.outcome == Outcome.DEFEAT.name && report.coldIds.isNotEmpty() && STILL_ROOM !in home.built) listOf("You can build a still-room at home now.") else emptyList()
-        return favorites + places.map { "There's somewhere new to gather: ${it.name}." } + doors.map { "${it.name}: ${it.openNote}" } + stillRoom
+        return listOf(report.detail.lesson).filter { it.isNotEmpty() } + favorites + places.map { "There's somewhere new to gather: ${it.name}." } + doors.map { "${it.name}: ${it.openNote}" } + stillRoom
     }
 
     /** Sends them, or shows the page that comes first. */
@@ -498,7 +501,7 @@ class BandViewModel @Inject constructor(
                 foundId                  = find?.ingredientId.orEmpty(),
                 foundCutting             = find?.isCutting == true,
                 foundRelicId             = relic?.id.orEmpty(),
-                detailJson               = detailOf(result, prepared, saved?.home?.trip, enc.spoils).saved()
+                detailJson               = detailOf(result, prepared, saved?.home?.trip, enc.spoils, enc.lessonFor(saved?.home?.done.orEmpty())).saved()
             )
 
             // Persist tick snapshots for in-progress health bar replay.
@@ -548,7 +551,7 @@ class BandViewModel @Inject constructor(
     fun draughtName(id: String): String? = gameData.draughts.find { it.id == id }?.name
 
     /** What the report needs that has no column of its own. */
-    private fun detailOf(result: EncounterResult, prepared: Preparation, trip: Trip?, spoils: Map<String, Int>) = FightDetail(
+    private fun detailOf(result: EncounterResult, prepared: Preparation, trip: Trip?, spoils: Map<String, Int>, lesson: Lesson?) = FightDetail(
         skills = prepared.skills,
         fromSkills = result.fromSkills,
         damageLostToCold = result.damageLostToCold,
@@ -560,6 +563,7 @@ class BandViewModel @Inject constructor(
         bloodTaken = result.bloodTaken,
         badBloodDamage = result.badBloodDamage,
         spoils = if (result.outcome == Outcome.VICTORY) spoils else emptyMap(),
+        lesson = lesson?.line.orEmpty(),
         manaLeft = result.manaLeft.takeIf { members.value.any { it.role.lowercase() == "keeper" && it.memberId in result.memberMaxHp } },
         woundTypes = result.grievousWoundTypes,
         afterRest = atTheFire(trip?.conditions.orEmpty() + prepared.conditions, result, prepared.pipes.mapNotNull { (id, leaf) -> leaf.comfort?.let { id to it } }.toMap())

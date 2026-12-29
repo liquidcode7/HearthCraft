@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.first
 import com.liquidcode7.hearthcraft.ui.viewmodel.houseNotice
 import com.liquidcode7.hearthcraft.ui.viewmodel.withDraughts
 import com.liquidcode7.hearthcraft.ui.viewmodel.Notice
+import com.liquidcode7.hearthcraft.data.model.cameThrough
 import com.liquidcode7.hearthcraft.data.model.HomeBuild
 import com.liquidcode7.hearthcraft.data.model.stillsAt
 import com.liquidcode7.hearthcraft.data.model.OLD_HOUSE
@@ -114,15 +115,17 @@ class TravelTest {
     fun `draughts are brewed in the Houses of Healing, with whatever still is where they are`() {
         val house = json.decodeFromString<House>(read("house"))
         val stillRoom = house.builds.single { it.isStill }
-        val (lent, second, third) = loneLands.stills
+        val (lent, second) = loneLands.stills
         val fights = json.decodeFromString<List<Encounter>>(read("encounters"))
         val gift = lent.needs.single()
         assertEquals(emptyList<HomeBuild>(), stillsAt(bree, house, Household()))
         assertEquals(listOf(stillRoom), stillsAt(bree, house, Household(built = setOf(OLD_HOUSE, stillRoom.id), learned = setOf(gift))))
         assertEquals("the still-room is back in Bree", emptyList<HomeBuild>(), stillsAt(loneLands, house, Household(built = setOf(OLD_HOUSE, stillRoom.id))))
         assertEquals(listOf(lent), stillsAt(loneLands, house, Household(learned = setOf(gift))))
-        assertEquals("another once the goblins are beaten", listOf(lent, second), stillsAt(loneLands, house, Household(learned = setOf(gift), wins = mapOf("greycloaks_goblins" to 1))))
-        assertEquals("and a third once the spiders are", listOf(lent, second, third), stillsAt(loneLands, house, Household(learned = setOf(gift), wins = mapOf("greycloaks_goblins" to 1, "greycloaks_spiders" to 1))))
+        val beatenSpiders = Household(learned = setOf(gift), wins = mapOf("greycloaks_goblins" to 1, "greycloaks_spiders" to 1))
+        assertEquals("beating the spiders gives venom, but not what it's for", listOf(lent), stillsAt(loneLands, house, beatenSpiders))
+        val rhudaur = fights.single { it.id == "greycloaks_rhudaur_men" }
+        assertEquals("they find that out from the Rhudaur Men", listOf(lent, second), stillsAt(loneLands, house, beatenSpiders.cameThrough(rhudaur, isWon = false, emptyMap(), wereCold = false)))
         val draughts = json.decodeFromString<List<Draught>>(read("draughts"))
         val toBeHad = loneLands.places.flatMap { it.ingredientIds } + fights.flatMap { it.spoils.keys }
         for (still in loneLands.stills) assertTrue(still.id, draughts.any { it.id == still.makes!!.id } && still.makes!!.takes in toBeHad)
@@ -133,6 +136,17 @@ class TravelTest {
         assertEquals(Notice("Draughts ready", needsYou = true), withDraughts(well, listOf(stillRoom), done, now = WAIT))
         assertEquals("someone hurt comes first", Notice("1 recovering", true), withDraughts(Notice("1 recovering", true), listOf(stillRoom), done, now = WAIT))
         assertFalse("not the house's business", houseNotice(done, house, gold = 0, now = WAIT).needsYou)
+    }
+
+    @Test
+    fun `clearing draughts from an older save go back to burdock, once`() = runBlocking {
+        starting(Household(landId = LONE_LANDS, brewed = mapOf("clearing_draught" to 2, "sloe_draught" to 1), readyAt = mapOf("inn_still_clearing" to 5L), drinks = mapOf("mira" to "clearing_draught")))
+        val work = HouseRepository(store.inventory, player, store.combat, store.transactions)
+        val before = store.inventory.ingredientQty("burdock")
+        repeat(2) { work.returnClearingDraughts() }
+        assertEquals("two thirds of a batch, and one that was brewing", 3 + 4, store.inventory.ingredientQty("burdock") - before)
+        assertEquals(mapOf("sloe_draught" to 1), home.brewed)
+        assertTrue(home.readyAt.isEmpty() && home.drinks.isEmpty())
     }
 
     @Test

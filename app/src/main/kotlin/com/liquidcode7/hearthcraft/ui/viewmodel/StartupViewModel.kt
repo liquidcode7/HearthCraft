@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.db.Transactions
+import com.liquidcode7.hearthcraft.data.repository.HouseRepository
 import com.liquidcode7.hearthcraft.data.repository.LostTimers
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,6 +25,7 @@ class StartupViewModel @Inject constructor(
     private val gameData: GameDataRepository,
     private val lostTimers: LostTimers,
     private val garden: GardenRepository,
+    private val house: HouseRepository,
     private val transactions: Transactions
 ) : ViewModel() {
 
@@ -42,6 +44,7 @@ class StartupViewModel @Inject constructor(
                 restartLostTimers(state.chosenBandId)
                 garden.digFirstBed(state.home.landId)     // for anyone who walked there before there were beds
             }
+            house.returnClearingDraughts()
             transactions.run { band.payWhatIsOwed() }
         }
     }

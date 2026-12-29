@@ -199,7 +199,7 @@
       "x": 0.095,
       "y": 0.451,
       "opensWith": "greycloaks_goblins",
-      "openNote": "The door is open and the fire's lit. People are using the Road again. The innkeeper has a second recipe for the still, a draught of burdock root for anyone who's been bitten.",
+      "openNote": "The door is open and the fire's lit. People are using the Road again.",
       "gives": "inn_still_lent",
       "giveButton": "Take the still and the recipe"
     },
@@ -232,32 +232,13 @@
       "takesQuantity": 4
     }
   }, {
-    "id": "inn_still_clearing",
-    "name": "The innkeeper's still",
-    "price": 0,
-    "room": "INSIDE",
-    "needs": [
-      "inn_still_lent",
-      "greycloaks_goblins"
-    ],
-    "note": "The innkeeper's second recipe.",
-    "makes": {
-      "id": "clearing_draught",
-      "goesTo": "draughts",
-      "verb": "Brew",
-      "quantity": 3,
-      "minutes": 30,
-      "takes": "burdock",
-      "takesQuantity": 4
-    }
-  }, {
     "id": "inn_still_bad_blood",
     "name": "The innkeeper's still",
     "price": 0,
     "room": "INSIDE",
     "needs": [
       "inn_still_lent",
-      "greycloaks_spiders"
+      "bad_blood"
     ],
     "note": "It takes venom, and that only comes from the spiders in the Black Firs.",
     "makes": {

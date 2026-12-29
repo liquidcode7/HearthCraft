@@ -48,12 +48,15 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 - They wear armor. It takes 70% off steel and nothing off Light, so Cael and Aldric matter more. It was 50%, until Wes said the fight should be **pretty hard without the draught [Wes, 28 December 2026]**. 90% made steel pointless.
 - The innkeeper tells you about the armor and the draught. That's the one place the game hints at what a fight needs **[Wes]**.
 - It's a level 10 fight, and it's open as soon as they arrive **[Wes, 28 December 2026]**. The first time the company beats the last barrow, anyone below level 10 goes up to 10. Before, someone could leave Bree at level 8 and need about 9 more wins.
-- Win rates at level 10, averaged over 12 companies with random skills:
+- **They have 91,000 health, up from 70,000 [Wes, 28 December 2026].** Wes beat them easily, because of well-chosen skills. The target is a well-built company with Fine food and the draught winning about 3 in 4.
+- Wins in 100 at level 10. "Average" is skills picked at random, and "best" is the strongest set the simulator found, with Agility food for Borin and Mira:
 
-| | Best of Bree (Pristine) | Fine | Superb | Pristine |
-|---|---|---|---|---|
-| No draught | 29% | 28% | 42% | 68% |
-| Mira has the focus draught | 54% | 69% | 88% | 98% |
+| | Common | Fine | Superb | Pristine | Pristine from Bree |
+|---|---|---|---|---|---|
+| Average, no draught | 3 | 10 | 12 | 25 | 8 |
+| Average, Mira has the focus draught | 9 | 22 | 32 | 52 | 21 |
+| Average, everyone but Cael has it | 14 | 30 | 42 | 70 | 33 |
+| Best, everyone but Cael has it | 54 | 77 | | | |
 
 - A Fine Lone-lands meal gives +20, not the +18 first planned. At +18 it only tied with a Pristine Bree meal, because Pristine food also inspires people more often.
 - Skill points at levels 12, 15 and 18, on top of the five from Bree-land **[Rec]**.
@@ -71,8 +74,8 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 - The still stays in the Lone-lands. Nothing to buy. Brewing is done in the Houses of Healing, the same as in Bree. After the goblins the door is open, and the inn does what the Pony does in Bree.
 - Four sloes make three draughts in half an hour **[Rec]**. Sloes also go in Venison with Sloes.
 - Armor takes half as much off the steel of whoever drinks it. It lasts until they're home, like the warming draught.
-- **Anyone can have it, like any draught [Wes, 28 December 2026].** It's called a focus draught, because it helps them find the weak spots in armor. At first only one of them could. With Fine food at level 10, the goblins are won 28% of the time without it, 69% with one for Mira, and 88% with one each for Mira, Borin and Aldric.
-- Mira gains the most from it, because all her damage is steel. Cael gains nothing. The goblins can still be beaten without it, on Pristine food about two times in three.
+- **Anyone can have it, like any draught [Wes, 28 December 2026].** It's called a focus draught, because it helps them find the weak spots in armor. At first only one of them could. The numbers are in the table above.
+- Mira gains the most from it, because all her damage is steel. Cael gains nothing. The goblins can still be beaten without it, with well-chosen skills about half the time on Fine food.
 
 ## The four fights
 
@@ -85,6 +88,23 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 
 Every land should also have **one hidden fight that's genuinely hard to find, like a puzzle [Wes]**. The Lone-lands' one gets planned later.
 
+## Levels and XP
+
+Settled with Wes on 28 December 2026.
+
+| Fight | Level | XP a win |
+|---|---|---|
+| Goblins | 10 | 200 |
+| Spiders | 12 | 390 |
+| Rhudaur Men | 15 | 520 |
+| Weathertop | 18 | brings everyone to 20 |
+
+- **It takes four to six wins over one fight to be ready for the next [Wes].** These numbers make it five each time.
+- **Only a boss brings everyone up to a level [Wes].** The last barrow brings them to 10, and Weathertop will bring them to 20. For a few hours on 28 December the goblins and spiders did it too, which was my idea and not Wes's.
+- Weathertop is the capstone of the Lone-lands, near level 20, where the land tops out **[Wes]**.
+- 12, 15 and 18 are also when everyone gets a skill point.
+- Bree-land's fights still give 30 XP.
+
 ## The spiders and their poison
 
 Built on 28 December 2026, in HearthCraft Full only.
@@ -96,45 +116,46 @@ Built on 28 December 2026, in HearthCraft Full only.
 - **Aldric's hands clear three times as much poison as Cael's Light [Rec].** "The hands of the king are the hands of a healer." Building Aldric for healing should be a strong answer that most people won't expect **[Wes]**, and without this it did no better than any other way. The game doesn't say so beforehand. The report says how much poison each of them healed away.
 - A dodged bite leaves no poison, and nothing that softens a blow softens poison **[Rec]**.
 - Someone who gets back up has no poison left **[Rec]**.
-- **The clearing draught** leaves half as much poison in whoever drinks it. Four burdock make three. It's the innkeeper's second recipe, once the goblins are beaten **[Rec]**.
+- **There's no draught against poison [Wes].** Claude added a clearing draught without asking, and Wes had it taken out the same day. The answers to poison are healing and dodging. Any left in a save go back to burdock.
 - Rosehips keep out a fifth of the poison, as they do with any slow damage **[Rec]**, from Wes's idea.
 - **No webs in the rules [Rec].** They'd cut dodging, which is one of the good answers.
-- They're in the black firs by the river, at level 12. **Beating the goblins brings anyone below level 12 up to 12 [Rec]**, or it would take over 30 wins to get there.
+- They're in the black firs by the river, at level 12.
 
-Wins in 100 at level 12, with Fine food and typical skills:
+**They have 95,000 health, up from 70,000 [Wes, 28 December 2026]**, for the same reason as the goblins. Wins in 100 at level 12:
 
 | | Wins |
 |---|---|
-| No draught | 34 |
-| Agility food for Borin and Mira | 50 |
-| Aldric built for healing | 68 |
-| Three clearing draughts | 88 |
-| Agility food and a healing Aldric | 96 |
-| Vitality food for everyone | 1 |
-| Without Aldric | 0 |
+| Average skills, Fine food | 12 |
+| Average skills, Pristine food | 32 |
+| Average skills, Agility food for Borin and Mira | 21 |
+| The same, with Aldric built for healing | 65 |
+| The same, with Aldric built for hitting | 24 |
+| Best skills: Common, Fine, Superb food | 28, 77, 95 |
+| Vitality food for everyone | 0 |
 
 ## The Rhudaur Men and bad blood
 
 Agreed and built on 28 December 2026, in HearthCraft Full only.
 
-- **They live in the blood swamp, and they take your blood [Wes].** When they wound you, they heal. Not vampires, but close. They're in the drowned ruin in the red marsh **[Rec]**, and the fight opens at level 13, which beating the spiders always brings.
+- **They live in the blood swamp, and they take your blood [Wes].** When they wound you, they heal. Not vampires, but close. They're in the drowned ruin in the red marsh **[Rec]**, and the fight opens at level 15.
 - They heal 20 for each point of health a blow really takes. A dodged blow feeds them nothing and a softened one feeds them less, so taking less damage starves them and hitting hard outruns them.
 - **The bad blood draught [Wes's idea, my details].** When they wound whoever drank it, they're hurt by as much as they'd have healed.
 - **Its price is poison.** The drinker starts each fight with 70% of their health poisoned, and it spreads. It's the same green bar and the same rules as with the spiders. If they're already hurt, it starts at 80% of the health they have left at most, so nobody falls before the fight.
 - **It's brewed from spider venom,** so one fight leads into the next. Every win over the spiders brings back 8, and a brew takes 4 and makes 3 draughts.
+- **They find out what the venom is for by fighting the Rhudaur Men [Wes].** Seeing the recipe any sooner, nobody would know why they'd poison themselves. After the first fight with them, win or lose, the report tells how one of them cut someone with venom on their sleeve and staggered off sick. Then the recipe is in the Houses of Healing. It has to come after a win over the spiders.
 - No skill cuts the enemy's healing **[Rec]**. It would only matter in this one fight.
 - The game doesn't explain any of this beforehand. The report shows how much they healed, and what bad blood cost them.
 
-Wins in 100 at level 13:
+Wins in 100 at level 15:
 
 | Company | No draught | Borin drinks it | All four drink it |
 |---|---|---|---|
-| Average skills, Fine food | 16 | 47 | 52 |
-| Average skills, Pristine food | 50 | | |
-| Good skills, Fine food | 53 | 98 | 83 |
-| Good skills, Superb food | 82 | | |
+| Average skills, Fine food | 10 | 43 | |
+| The best skills, Common food | 25 | 93 | |
+| The best skills, Fine food | 61 | 98 | 86 |
+| The best skills, Superb food | 80 | | |
 
-"Good skills" is Borin drawing and blunting blows, and the others chosen to suit, with Agility food in front. So the draught is a big help and never the only way, and giving it to everyone isn't the best answer.
+"The best skills" are the strongest set the simulator found, with Agility food for Borin and Mira. So the draught is a big help and never the only way, and giving it to everyone isn't the best answer.
 
 ## The garden, and the old cook's supper
 
@@ -153,7 +174,6 @@ Built on 28 December 2026, in HearthCraft Full only.
 - Food that raises a second stat, probably late in the Lone-lands **[Wes]**.
 - Hidden places and secret ingredients for people who stay long enough, as in Bree-land **[Wes]**.
 
-- **The goblins and the spiders may be too easy [Wes, 28 December].** Wes beat both without a struggle and without the best food, and thinks well-chosen skills may be why. Look at both next, with well-built companies and not only average ones.
 - **Cooking takes too long [Wes, 28 December].** Now it's 5 minutes quick and 45 with care, going down to 3 and 33 at the top cooking level.
 
 ## Not built

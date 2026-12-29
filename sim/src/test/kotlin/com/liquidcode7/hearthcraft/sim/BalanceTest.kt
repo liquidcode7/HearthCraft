@@ -15,7 +15,6 @@ private const val FIGHTS = 3000
 private const val COMPANIES = 20
 private const val ARRIVING = 10         // about the level they are when they first get to the Lone-lands
 private const val FOCUS_DRAUGHT = 40f     // the same as in draughts.json
-private const val CLEARING_DRAUGHT = 0.5f
 private const val BAD_BLOOD = 0.7f
 
 /** Better food and better draughts have to help, using the real fights and dishes. */
@@ -154,18 +153,18 @@ class BalanceTest {
         skilledWinRate("goblins", grade, dishes, ARRIVING, armor, if (hasDraught) mapOf("fighter" to FOCUS_DRAUGHT) else emptyMap())
 
     @Test
-    fun `the goblins on the Road are hard without the draught, and good food with it usually wins`() {
-        // Wes, 28 December 2026: "pretty hard without armor pen". These are guides.
+    fun `the goblins on the Road are hard for a typical company, and the draught and better food both help`() {
+        // Wes, 28 December 2026: "pretty hard without armor pen", and then harder still, for companies whose skills were picked with care. These are guides.
         val fromBree = listOf("spiced_mutton_roast", "buttered_trout", "mushroom_supper", "mushroom_supper")
         val grades = listOf(Grade.COMMON, Grade.FINE, Grade.SUPERB, Grade.PRISTINE)
         val without = grades.map { goblins(it, forLight, hasDraught = false) }
         val with = grades.map { goblins(it, forLight, hasDraught = true) }
         assertNeverDrops("Better cooking", without)
         assertNeverDrops("Better cooking with the draught", with)
-        assertTrue("without it $without", without[1] < 45f && without.last() in 50f..85f)
-        assertTrue("with it $with, without $without", with[1] > without[1] + 25f && with[1] in 55f..85f && with.last() > 90f)
+        assertTrue("without it $without", without[1] < 25f && without.last() in 20f..50f)
+        assertTrue("with it $with, without $without", with[1] > without[1] + 8f && with[1] in 15f..40f && with.last() > 45f)
         val arriving = goblins(Grade.PRISTINE, fromBree, hasDraught = true)
-        assertTrue("with the best of Bree $arriving", arriving in 35f..70f)
+        assertTrue("with the best of Bree $arriving", arriving in 12f..40f)
     }
 
     @Test
@@ -193,10 +192,10 @@ class BalanceTest {
         assertNeverDrops("Better cooking", grades)
         assertTrue("average choices $grades", grades.first() in 5f..30f)
         val built = mapOf(
-            "warden" to setOf("rally", "wary", "blunted", "over_here", "harder_hits", "fresh"),
-            "captain" to setOf("lifted", "hesitant", "cowed", "unbroken", "harder_hits", "grim"),
-            "fighter" to setOf("opening", "wide_open", "inspired", "harder_hits", "bleeding", "deep_wounds"),
-            "keeper" to setOf("better_heals", "shielded", "safe", "heartened", "lasting", "inspired")
+            "warden" to setOf("rally", "wary", "blunted", "over_here", "hardy", "braced", "unmoved"),
+            "fighter" to setOf("harder_hits", "bleeding", "deep_wounds", "finish_it", "tougher", "back_up", "back_strong"),
+            "keeper" to setOf("harder_hits", "lucky", "lucky_twice", "rekindled", "heartened", "dazzled", "laid_bare"),
+            "captain" to setOf("harder_hits", "lucky", "lucky_twice", "passes_it_on", "better_heals", "shielded", "steady")
         )
         val agile = listOf("hare_and_bilberries", "hare_and_bilberries", "hazelnut_dumplings", "hazelnut_dumplings")
         val wellBuilt = rhudaur(dishes = agile, built = built)
@@ -207,24 +206,46 @@ class BalanceTest {
         assertTrue("all of them drink $all", all < rhudaur(dishes = agile, built = built, drinkers = listOf("warden")))
     }
 
-    /** Against the spiders at Fine, with these skills for Aldric or with everyone's, and a draught for these three or for nobody. */
-    private fun spiders(dishes: List<String> = forLight, grade: Grade = Grade.FINE, aldric: Set<String>? = null, hasDraught: Boolean = false): Float {
+    @Test
+    fun `a well-built company with Fine food beats the goblins and the spiders about three times in four`() {
+        // The target Wes agreed to on 28 December 2026. These are the strongest skills the simulator found, with Agility food in front.
+        fun wins(fight: String, grade: Grade, skills: Map<String, Set<String>>, potency: Map<String, Float> = emptyMap()): Float {
+            val food = dishFor.keys.zip(listOf("hare_and_bilberries", "hare_and_bilberries", "hazelnut_dumplings", "hazelnut_dumplings")).associate { (role, dish) -> role to Meal(dish, grade) }
+            return runMany(prepare(realData, FightSetup(fight, findFight(realData, fight).recLevel, food, skills = skills, potency = potency)), FIGHTS, seed = 0).winPct
+        }
+        val forGoblins = mapOf(
+            "warden" to setOf("rally", "shelter", "inspired", "hardy", "guard_all"),
+            "fighter" to setOf("opening", "wide_open", "inspired", "harder_hits", "lucky"),
+            "keeper" to setOf("heartened", "lasting", "inspired", "harder_hits", "lucky"),
+            "captain" to setOf("lifted", "avenged", "inspiring", "better_heals", "shielded")
+        )
+        val forSpiders = mapOf(
+            "warden" to setOf("harder_hits", "lucky", "lucky_twice", "grows_angry", "hardy", "guard_all"),
+            "fighter" to setOf("harder_hits", "bleeding", "deep_wounds", "finish_it", "tougher", "back_up"),
+            "keeper" to setOf("harder_hits", "lucky", "lucky_twice", "rekindled", "better_heals", "deep_well"),
+            "captain" to setOf("better_heals", "steps_up", "two_at_once", "calm", "harder_hits", "lucky")
+        )
+        val draughts = listOf("fighter", "warden", "captain").associateWith { FOCUS_DRAUGHT }
+        val goblins = listOf(Grade.COMMON, Grade.FINE, Grade.SUPERB).map { wins("greycloaks_goblins", it, forGoblins, draughts) }
+        val spiders = listOf(Grade.COMMON, Grade.FINE, Grade.SUPERB).map { wins("greycloaks_spiders", it, forSpiders) }
+        for (rates in listOf(goblins, spiders)) assertTrue("goblins $goblins, spiders $spiders", rates[1] in 65f..88f && rates[0] < rates[1] - 10f && rates[2] > rates[1])
+    }
+
+    /** Against the spiders at Fine, with these skills for Aldric or with everyone's. */
+    private fun spiders(dishes: List<String> = forLight, grade: Grade = Grade.FINE, aldric: Set<String>? = null): Float {
         val fight = findFight(realData, "greycloaks_spiders")
         val food = dishFor.keys.zip(dishes).associate { (role, dish) -> role to Meal(dish, grade) }
-        val antidotes = if (hasDraught) listOf("warden", "fighter", "keeper").associateWith { CLEARING_DRAUGHT } else emptyMap()
         return companies(fight.recLevel).map { skills ->
-            val setup = FightSetup(fight.id, fight.recLevel, food, skills = if (aldric == null) skills else skills + ("captain" to aldric), antidotes = antidotes)
+            val setup = FightSetup(fight.id, fight.recLevel, food, skills = if (aldric == null) skills else skills + ("captain" to aldric))
             runMany(prepare(realData, setup), FIGHTS / COMPANIES, seed = 0).winPct
         }.average().toFloat()
     }
 
     @Test
-    fun `against the spiders, better cooking helps and the draught helps a lot`() {
+    fun `against the spiders, better cooking helps and so does dodging`() {
         val grades = listOf(Grade.FINE, Grade.SUPERB, Grade.PRISTINE).map { spiders(grade = it) }
         assertNeverDrops("Better cooking", grades)
-        assertTrue("without the draught $grades", grades.first() in 20f..50f)
-        val with = spiders(hasDraught = true)
-        assertTrue("with it $with", with > grades.first() + 25f)
+        assertTrue("typical choices $grades", grades.first() in 5f..25f)
         for (dish in listOf("grouse_and_burdock", "venison_with_sloes")) {
             val lazy = spiders(List(4) { dish })
             assertTrue("$dish for everyone won $lazy", lazy < 20f)
@@ -244,8 +265,10 @@ class BalanceTest {
     fun `against armor, the Keeper and the Captain need feeding for their Light`() {
         val forLasting = listOf("grouse_and_burdock", "hare_and_bilberries", "grouse_and_burdock", "grouse_and_burdock")
         val lost = goblins(Grade.FINE, forLight, hasDraught = true) - goblins(Grade.FINE, forLasting, hasDraught = true)
-        assertTrue("it only cost them $lost", lost > 20f)
-        assertTrue("the armor is what makes it hard", goblins(Grade.FINE, forLight, hasDraught = false, armor = 0f) > 95f)
+        assertTrue("it only cost them $lost", lost > 10f)
+        val armored = goblins(Grade.FINE, forLight, hasDraught = false)
+        val bare = goblins(Grade.FINE, forLight, hasDraught = false, armor = 0f)
+        assertTrue("the armor is what makes it hard: $armored with it, $bare without", bare > armored + 50f)
     }
 
     @Test

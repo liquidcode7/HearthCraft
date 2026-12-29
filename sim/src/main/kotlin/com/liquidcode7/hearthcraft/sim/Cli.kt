@@ -10,7 +10,7 @@ private const val DEFAULT_GRID_FIGHTS = 200   // about 7 points either way, enou
 private const val DEFAULT_TOP = 15
 
 private val SETUP_OPTIONS = setOf(
-    "level", "luck", "food", "warmth", "relic", "add-in", "potency", "antidote", "bad-blood", "pipe", "skills", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "poison", "poison-spreads", "blood", "charge", "charge-at", "charge-every", "seconds", "fights", "seed"
+    "level", "luck", "food", "warmth", "relic", "add-in", "potency", "bad-blood", "pipe", "skills", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "poison", "poison-spreads", "blood", "charge", "charge-at", "charge-every", "seconds", "fights", "seed"
 )
 private val GRID_OPTIONS = SETUP_OPTIONS - "food" + setOf("grade", "top")
 
@@ -35,8 +35,6 @@ val HELP = """
                            What's in their meals from the spice shelf
       --potency 80         Everyone drank a draught against armor. 80 gets through all of it. For some of them:
                            --potency fighter=80,warden=80
-      --antidote 0.5       Everyone drank a draught that keeps out half the poison. For some of them:
-                           --antidote fighter=0.5
       --bad-blood warden=0.4
                            Who drank the bad blood draught, and how much of their health starts poisoned
       --skills fighter=harder_hits+bleeding
@@ -137,7 +135,6 @@ fun readSetup(data: GameData, options: Options): FightSetup {
         relics = options.list("relic").associate(::readRelic),
         addIns = options.list("add-in").associate(::readAddIn),
         potency = readStrengths(options.list("potency"), rolesIn(data, fight.bandId) - missing),
-        antidotes = readStrengths(options.list("antidote"), rolesIn(data, fight.bandId) - missing),
         badBlood = readStrengths(options.list("bad-blood"), rolesIn(data, fight.bandId) - missing),
         pipes = options.list("pipe").associate { readChoice(it, "Pipes look like keeper=last_light", Comfort.entries) },
         skills = options.list("skills").associate(::readSkills),

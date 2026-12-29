@@ -52,8 +52,8 @@ fun levelForCombatXp(xp: Int): Int {
     return lo + 1
 }
 
-/** What everyone gets for winning, when whoever has the least has [lowestXp]. It's never less than [usual]. */
-fun Encounter.xpForWinning(usual: Int, lowestXp: Int): Int = maxOf(usual, xpToReach(raisesToLevel, lowestXp))
+/** What everyone gets for winning, when whoever has the least has [lowestXp]. A fight without XP of its own gives the [usual]. */
+fun Encounter.xpForWinning(usual: Int, lowestXp: Int): Int = maxOf(if (winXp > 0) winXp else usual, xpToReach(raisesToLevel, lowestXp))
 
 private fun xpToReach(level: Int, xp: Int): Int = if (level == 0) 0 else combatXpForLevel(level) - xp
 
@@ -62,7 +62,7 @@ private fun xpToReach(level: Int, xp: Int): Int = if (level == 0) 0 else combatX
  * Once it's paid there's nothing left to owe, so it can be asked every time the game opens.
  */
 fun xpOwed(fights: List<Encounter>, wins: Map<String, Int>, lowestXp: Int): Int =
-    fights.filter { (wins[it.id] ?: 0) > 0 }.maxOfOrNull { it.xpForWinning(usual = 0, lowestXp) } ?: 0
+    fights.filter { (wins[it.id] ?: 0) > 0 }.maxOfOrNull { xpToReach(it.raisesToLevel, lowestXp) }?.coerceAtLeast(0) ?: 0
 
 /** How far someone is toward their next level. Both are 0 at the last level. */
 data class LevelProgress(val level: Int, val earned: Int, val needed: Int) {

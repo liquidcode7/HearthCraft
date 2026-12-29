@@ -8,6 +8,13 @@
 
 ## Gameplay Systems
 
+- **Asked for by Wes, 28 December 2026. Nothing about them is decided yet:**
+  - Upgrades in the Lone-lands, like the house and kitchen in Bree-land, with little bonuses and benefits.
+    Claude's suggestion: fix up the Forsaken Inn room by room, since the company travels on foot.
+  - A skill tree for the cook.
+  - Burgling, at some point.
+  - A look at the cooking times, which Wes finds too long.
+
 - **Special dishes (Wes, 27 December 2026)** — ideas for later, once food gives flat boosts:
   - A rare dish with a flat boost and a small percentage on top.
   - A dish that gives back a little health all through the fight. This goes against a DECIDED rule:
