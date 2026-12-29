@@ -80,10 +80,24 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 
 1. The goblins. Built.
 2. The Rhudaur Men.
-3. **Spiders [Wes].** Not designed.
+3. **Spiders [Wes].** Poison, below. Not built.
 4. Weathertop, as the big one at the end.
 
 Every land should also have **one hidden fight that's genuinely hard to find, like a puzzle [Wes]**. The Lone-lands' one gets planned later.
+
+## The spiders and their poison
+
+Agreed with Wes, 28 December 2026. Not built, and no numbers yet.
+
+- **The rule [Wes]:** poison fills your health bar with green from the other end. If the green meets your health, you fall and take a wound, like any other fall.
+- **The buildup is the danger [Wes].** The poison itself does little or no damage.
+- **Healing clears poison first, then heals.** Cael's and Aldric's both count. Nobody presses anything, and it needs no new skill.
+- **Building Aldric for healing should be a strong answer that most people won't expect [Wes].** The game never hints at it.
+- A bite that's dodged leaves no poison **[Rec]**.
+- Someone who's helped back up has no poison left **[Rec]**.
+- A malady draught makes poison build up more slowly, for anyone who drinks it **[Rec]**. What it's brewed from isn't decided.
+- Rosehips might slow it a little too **[Rec]**. Test it with the draught, so the two together don't make the spiders harmless.
+- **No webs in the rules [Rec].** They'd cut dodging, which is one of the good answers to poison.
 
 ## Later
 
