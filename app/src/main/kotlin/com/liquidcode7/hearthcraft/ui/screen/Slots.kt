@@ -10,6 +10,7 @@ import com.liquidcode7.hearthcraft.data.model.SkillTrees
 import com.liquidcode7.hearthcraft.data.model.addInsLeftFor
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 
+private const val NORMAL_WEAPON = "Normal weapon"
 private const val ALL_TAKEN = "The others have it all."
 
 /** One thing to settle for someone besides their meal. [words] is what's settled now. Skills open as a [tree], and everything else as a list. */
@@ -21,7 +22,8 @@ internal class SlotActions(
     val onAddIn: (memberId: String, addInId: String?) -> Unit,
     val onSkill: (member: BandMemberWithState, skillId: String) -> Unit,
     val onPipe: (memberId: String, leafId: String?) -> Unit,
-    val onDraught: (memberId: String, draughtId: String?) -> Unit
+    val onDraught: (memberId: String, draughtId: String?) -> Unit,
+    val onWeapon: (memberId: String, isRelic: Boolean) -> Unit
 )
 
 /** Everything someone can take besides a meal. A slot isn't there until they have something to put in it. */
@@ -31,6 +33,7 @@ internal fun slotsFor(
     val id = member.memberId
     return listOfNotNull(
         skillSlot(member, home, trees, actions),
+        weaponSlot(member, actions),
         addInSlot(id, home, addIns, prepared, actions),
         pipeSlot(id, member.role.lowercase(), prepared, leaves, actions),
         draughtSlot(id, home, draughts, prepared, actions)
@@ -41,6 +44,16 @@ internal fun slotsFor(
 private fun skillSlot(member: BandMemberWithState, home: Household, trees: SkillTrees, actions: SlotActions): Slot? {
     val open = openTree(member, home, trees, actions.onSkill)?.takeIf { it.points > 0 } ?: return null
     return Slot("Skills", if (open.unspent > 0) "${open.unspent} to choose" else "${open.chosen.size} of ${open.points}", isFilled = open.chosen.isNotEmpty(), tree = open)
+}
+
+/** Not there until they've won a relic. From then on they carry it, unless the player picks their normal weapon. */
+private fun weaponSlot(member: BandMemberWithState, actions: SlotActions): Slot? {
+    val relic = member.wonRelic ?: return null
+    val isCarried = member.relicId != null
+    return Slot("Weapon", if (isCarried) relic.name else NORMAL_WEAPON, isFilled = isCarried, listOf(
+        SlotChoice(NORMAL_WEAPON, "What they've always fought with.", isPicked = !isCarried) { actions.onWeapon(member.memberId, false) },
+        SlotChoice(relic.name, relic.text, isPicked = isCarried) { actions.onWeapon(member.memberId, true) }
+    ))
 }
 
 /** Someone's tree, even before they have a point for it. The same one opens from Missions and from the Company page. */

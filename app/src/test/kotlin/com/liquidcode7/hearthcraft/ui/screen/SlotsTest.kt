@@ -7,6 +7,7 @@ import com.liquidcode7.hearthcraft.data.model.WARMING_DRAUGHT
 import com.liquidcode7.hearthcraft.data.model.Eaten
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.PipeWeed
+import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.data.model.SPICE_SHELF
 import com.liquidcode7.hearthcraft.data.model.SkillTrees
 import com.liquidcode7.hearthcraft.data.model.prepare
@@ -28,7 +29,7 @@ class SlotsTest {
     private val draughts = read<List<Draught>>("draughts")
 
     private val borin = BandMemberWithState("borin_ironmantle", "Borin", "", "", "", role = "warden", isAlive = true)
-    private val actions = SlotActions({ _, _ -> }, { _, _ -> }, { _, _ -> }, { _, _ -> })
+    private val actions = SlotActions({ _, _ -> }, { _, _ -> }, { _, _ -> }, { _, _ -> }, { _, _ -> })
 
     /** What Borin is offered, when everyone in [eating] has a meal. */
     private fun extraFor(home: Household, eating: List<String>): Slot? {
@@ -67,6 +68,20 @@ class SlotsTest {
         val draught = slotsFor(borin, home, prepared, addIns, draughts, SkillTrees(emptyList(), emptyList()), emptyMap(), actions).single { it.title == "Draught" }.choices.last()
         assertTrue(draught.isOpen)
         assertEquals("Focus draught ×2", draught.name)
+    }
+
+    @Test
+    fun `someone with a relic can take it or their normal weapon, and nobody else is asked`() {
+        fun weapon(member: BandMemberWithState): Slot? {
+            val prepared = Household().prepare(listOf(member.memberId), emptyMap(), emptyList(), leaves, addIns, draughts, hasFireNext = false)
+            return slotsFor(member, Household(), prepared, addIns, draughts, SkillTrees(emptyList(), emptyList()), emptyMap(), actions).find { it.title == "Weapon" }
+        }
+        val blade = read<List<Relic>>("relics").first { it.carriedBy == "warden" }
+        assertNull(weapon(borin))
+        val carrying = weapon(borin.copy(wonRelic = blade, relicId = blade.id))!!
+        assertEquals("Barrow-blade", carrying.words)
+        assertEquals(listOf("Normal weapon" to false, "Barrow-blade" to true), carrying.choices.map { it.name to it.isPicked })
+        assertEquals("Normal weapon", weapon(borin.copy(wonRelic = blade))!!.words)
     }
 
     @Test

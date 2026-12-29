@@ -111,6 +111,7 @@ class BandRepository @Inject constructor(
     suspend fun memberInputsForBand(bandId: String, prepared: Preparation, enemyCategory: String?): List<MemberInput> {
         val state = player.get()
         val relicsWon = state?.relics.orEmpty()
+        val plainWeapons = state?.home?.plainWeapons.orEmpty()
         val growth = state?.home?.growth
         return partyOrder(membersOf(bandId)).filter { it.id in prepared.going }.map { member ->
             val state = dao.get(member.id)
@@ -122,7 +123,7 @@ class BandRepository @Inject constructor(
                 recoveryBuffMult = if (state?.recoveryBuffPending == true)
                     EncounterEngine.recoveryBuffMultiplier(state.recoveryBuffGrade, state.recoveryBuffTier)
                 else 1.0f,
-                relic            = relicCarriedBy(member, gameData.relics, relicsWon),
+                relic            = relicCarriedBy(member, gameData.relics, relicsWon, plainWeapons),
                 enemyCategory    = enemyCategory,
                 growth           = growth
             ), gameData.addIns, gameData.skills, gameData.draughts)

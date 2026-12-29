@@ -667,7 +667,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 ### Relics
 
 **[PROPOSED]** Wes's idea, and the scope isn't final. Hidden bosses drop rare gear.
-- A relic is a named, one-of-a-kind item. Everyone can have one of their own (Wes, 29 December 2026), and carries it from the moment it's won.
+- A relic is a named, one-of-a-kind item. Everyone can have one of their own (Wes, 29 December 2026), and carries it from the moment it's won. When they prepare, the player can pick their normal weapon instead (Wes, 29 December 2026).
 - It does one unusual thing. It is not a flat stat boost, because the band's strength should come from food.
 - No common gear, upgrades, crafting or gear shop.
 - Build only the Barrow-wight's for now. They all deal Westernesse damage, which is why they hit wights and wraiths harder. Each belongs to certain people:

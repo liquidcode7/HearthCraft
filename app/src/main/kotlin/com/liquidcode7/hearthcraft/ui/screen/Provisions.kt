@@ -32,7 +32,7 @@ internal fun Provisions(members: List<BandMemberWithState>, bandViewModel: BandV
     val prepared by bandViewModel.prepared.collectAsState()
     val leaves by bandViewModel.leaves.collectAsState()
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
-    val actions = remember(bandViewModel) { SlotActions(bandViewModel::pickAddIn, bandViewModel::tapSkill, bandViewModel::pickPipe, bandViewModel::pickDraught) }
+    val actions = remember(bandViewModel) { SlotActions(bandViewModel::pickAddIn, bandViewModel::tapSkill, bandViewModel::pickPipe, bandViewModel::pickDraught, bandViewModel::pickWeapon) }
 
     fun eatenBy(id: String) = home.trip?.meals?.get(id)?.let(bandViewModel::mealOf)
     fun slotsOf(member: BandMemberWithState) = slotsFor(member, home, prepared, bandViewModel.addIns, bandViewModel.draughts, bandViewModel.skills, leaves, actions)

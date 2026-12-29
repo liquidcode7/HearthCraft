@@ -121,6 +121,11 @@ class HouseRepository @Inject constructor(
         player.changeHome { it.copy(drinks = if (draughtId == null) it.drinks - memberId else it.drinks + (memberId to draughtId)) }
     }
 
+    /** Their relic, or the normal weapon they had before it. */
+    suspend fun pickWeapon(memberId: String, isRelic: Boolean) = transactions.run {
+        player.changeHome { it.copy(plainWeapons = if (isRelic) it.plainWeapons - memberId else it.plainWeapons + memberId) }
+    }
+
     /** Takes what they're given at a door. Once they have it, it opens things like winning a fight does. */
     suspend fun learn(what: String) = transactions.run { player.changeHome { it.copy(learned = it.learned + what) } }
 

@@ -214,7 +214,8 @@ class BandViewModel @Inject constructor(
                     will = stats.will,
                     fate = stats.fate,
                     fighterBuild = member.fighterBuild ?: "ranged",
-                    relicId = relicCarriedBy(member, gameData.relics, pState?.relics.orEmpty())?.id
+                    wonRelic = relicCarriedBy(member, gameData.relics, pState?.relics.orEmpty()),
+                    relicId = relicCarriedBy(member, gameData.relics, pState?.relics.orEmpty(), pState?.home?.plainWeapons.orEmpty())?.id
                 )
             }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -398,6 +399,7 @@ class BandViewModel @Inject constructor(
     }
     fun pickPipe(memberId: String, leafId: String?) { viewModelScope.launch { houseWork.pickPipe(memberId, leafId) } }
     fun pickDraught(memberId: String, draughtId: String?) { viewModelScope.launch { houseWork.pickDraught(memberId, draughtId) } }
+    fun pickWeapon(memberId: String, isRelic: Boolean) { viewModelScope.launch { houseWork.pickWeapon(memberId, isRelic) } }
     fun goHome() { viewModelScope.launch { rests.goHome() } }
 
     /** A page of the story, in front of everything else until they go on. */
