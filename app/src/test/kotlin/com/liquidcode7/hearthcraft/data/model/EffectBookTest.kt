@@ -48,6 +48,15 @@ class EffectBookTest {
     }
 
     @Test
+    fun `green is good for whoever has it, so the enemy's strengths are green and what's done to it is red`() {
+        for (it in listOf("GROWN", "ARMORED", "DEAD", "FEEDS", "BITES", "DREADFUL", "CHILLING")) assertFalse(it, about(it)!!.hurts)
+        val bleeding = Effect("BLEEDING", EffectSource.SKILL, by = "fighter")
+        assertTrue(book.about(bleeding, roles, isOnEnemy = true)!!.hurts)
+        assertFalse("a skill on a friend helps them", about("LIFTS", EffectSource.SKILL, by = "captain")!!.hurts)
+        assertTrue(about("DREAD")!!.hurts)
+    }
+
+    @Test
     fun `the number is what's left of it, how many, or how much`() {
         assertEquals("7s", numberOn(about("FREED", until = 60)!!, tick = 40))
         assertEquals("1s", numberOn(about("FREED", until = 60)!!, tick = 59))

@@ -121,7 +121,7 @@ internal fun BattleView(
     val nameOf = { id: String -> firstName(members.find { it.memberId == id }?.name ?: id) }
     val fate = fateAt(snapshots, tick)
     val roles = members.associate { it.memberId to it.role.lowercase() }
-    val on = { id: String -> effects.getOrNull(tick)?.get(id).orEmpty().mapNotNull { book.about(it, roles) } }
+    val on = { id: String -> effects.getOrNull(tick)?.get(id).orEmpty().mapNotNull { book.about(it, roles, isOnEnemy = id == ENEMY) } }
     var reading by rememberSaveable { mutableStateOf<String?>(null) }       // whoever's effects are open, or ENEMY
 
     LaunchedEffect(snapshot?.darkHour) { onDarkHour(snapshot?.darkHour == true) }
