@@ -228,6 +228,23 @@ Talked through on 29 December 2026. Part one has been tried in a throwaway copy 
 - Then with freezing, at 24% of the bar, and Aldric's Will counting for 40% as much: Fine 48, Superb 65, Pristine 78. With a skill to free people in place of Avenged: 50, 70 and 85. Without the draught, or with one that only holds back half: 0.
 - With that skill, one person's skills left random: Borin 33, Mira 40, Aldric 43, Cael 49.
 
+**Part two: slowing the chase**
+
+- If they win part one, Gandalf's courage stays with them after he leaves. It's a temporary buff against dread **[Wes]**. It's as strong as it was when he was unhurt, and ends when they're home **[Rec]**. Without it, everyone froze as part two began.
+- They have to hurt the Riders enough before time runs out, or the Riders get past them **[Rec]**.
+- The campfire between the parts follows the rules they already know: they can eat again, and whoever swaps skills gets no rest **[Rec]**.
+- Trial numbers: 180,000 health, gives up at 40%, drain 0.3, hits 50 about every 8 seconds, 10% harder each minute, 540 seconds, no armor. The draught, the mark and Aldric's help are the same as in part one.
+- With the best skills in part one and new food at the fire (Will for Cael and Aldric, Agility for Mira), wins in 100 of the whole thing were:
+
+| At the campfire | Fine | Superb | Pristine |
+|---|---|---|---|
+| Everyone rests, same skills | 20 | 22 | 30 |
+| Mira swaps to red | 28 | 46 | 70 |
+| Mira and Borin swap to red | 29 | 44 | 66 |
+| Everyone swaps | 16 | 30 | 46 |
+
+- If Mira takes red and yellow for both parts and nobody swaps, it's 45 with Superb food. Mira and Borin swapping but eating part one's food again: 24. Random skills with Superb food: 4. No draught: 0.
+
 ## Later
 
 - From the third land on, anything they've built twice comes along, like the oven, the kitchen and the table. They'd still build what grows or smokes local food, and one or two things that are new **[Rec]**.
