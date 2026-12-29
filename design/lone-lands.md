@@ -169,6 +169,27 @@ Built on 28 December 2026, in HearthCraft Full only.
 - **Sloes, burdock, wild garlic, wild oats and nettles can be grown [Rec].** Clippings turn up on days out, as in Bree. Anything can grow in either land. Pipe-weed beds are only in Bree **[Wes]**.
 - The innkeeper doesn't say anything yet. **Those lines are Wes's to write.**
 
+## Fixing up the Forsaken Inn
+
+Planned on 29 December 2026. Nothing here is built.
+
+- **You left a good home behind, so you do the same kinds of upgrades again here [Wes].** They have different names, different words and different ways to get them.
+- **They cost gold [Wes].** Doing the job opens an upgrade, and then you pay for it.
+- The spice shelf, the map table and the pony already come along from Bree, so they aren't rebuilt. Garden beds are already in.
+- The jobs and prices below are **[PROPOSED]**. The three fights pay about 525 gold over five wins each, and these come to 600. Selling meals covers the rest.
+
+| Upgrade | Like Bree's | The job | Gold |
+|---|---|---|---|
+| The inn's old oven | Stone oven | Beat the goblins | 100 |
+| The inn's kitchen | Proper kitchen | Cook 3 Superb Lone-lands meals | 250 |
+| The common room table | Long table | Feed 5 hungry guests at the inn | 50 |
+| The smoking shed | Smokehouse | Bring the innkeeper 4 juniper | 60 |
+| Hazel trees | Orchard | Bring home a hazel cutting | 60 |
+| The bilberry patch | Mushroom cellar | Bring home a bilberry cutting | 60 |
+| The shelf over the bar | Mantelpiece | Beat Weathertop | 20 |
+
+- The shed smokes venison. It would do the same as smoked bacon, so there's no new rule to learn **[PROPOSED]**.
+
 ## Later
 
 - Food that raises a second stat, probably late in the Lone-lands **[Wes]**.
