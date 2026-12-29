@@ -245,6 +245,13 @@ Talked through on 29 December 2026. Part one has been tried in a throwaway copy 
 
 - If Mira takes red and yellow for both parts and nobody swaps, it's 45 with Superb food. Mira and Borin swapping but eating part one's food again: 24. Random skills with Superb food: 4. No draught: 0.
 
+**Easier for a perfect company**
+
+Wes found it a little punishing that perfect preparation still lost so often **[Wes]**. The numbers to use now, instead of the ones above:
+
+- Part one: hits 24. Part two: 165,000 health and hits 44. The draught holds back 67%, and has no quality, like every other draught. The rest is the same.
+- Wins in 100 for the whole thing, with the best plan (Mira swaps to red at the fire): Fine 45, Superb 69, Pristine 92. Random skills: 4, 8 and 18.
+
 ## Later
 
 - From the third land on, anything they've built twice comes along, like the oven, the kitchen and the table. They'd still build what grows or smokes local food, and one or two things that are new **[Rec]**.
