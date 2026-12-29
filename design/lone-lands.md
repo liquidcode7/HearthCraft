@@ -47,6 +47,7 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 
 - They wear armor. It takes 70% off steel and nothing off Light, so Cael and Aldric matter more. It was 50%, until Wes said the fight should be **pretty hard without the draught [Wes, 28 December 2026]**. 90% made steel pointless.
 - The innkeeper tells you about the armor and the draught. That's the one place the game hints at what a fight needs **[Wes]**.
+- It's a level 10 fight, and it's open as soon as they arrive **[Wes, 28 December 2026]**. The first time the company beats the last barrow, anyone below level 10 goes up to 10. Before, someone could leave Bree at level 8 and need about 9 more wins.
 - Win rates at level 10, averaged over 12 companies with random skills:
 
 | | Best of Bree (Pristine) | Fine | Superb | Pristine |

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
+import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.repository.LostTimers
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,7 +20,8 @@ class StartupViewModel @Inject constructor(
     private val player: PlayerRepository,
     private val band: BandRepository,
     private val gameData: GameDataRepository,
-    private val lostTimers: LostTimers
+    private val lostTimers: LostTimers,
+    private val transactions: Transactions
 ) : ViewModel() {
 
     private val _startDestination = MutableStateFlow<String?>(null)
@@ -34,6 +36,7 @@ class StartupViewModel @Inject constructor(
                 "main"
             }
             if (state != null) restartLostTimers(state.chosenBandId)
+            transactions.run { band.payWhatIsOwed() }
         }
     }
 

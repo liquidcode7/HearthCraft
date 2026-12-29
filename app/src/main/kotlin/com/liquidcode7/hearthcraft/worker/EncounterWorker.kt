@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.worker
 
+import com.liquidcode7.hearthcraft.data.model.xpForWinning
 import com.liquidcode7.hearthcraft.data.repository.ErrandRepository
 import java.util.UUID
 import com.liquidcode7.hearthcraft.data.repository.RestRepository
@@ -91,8 +92,9 @@ class EncounterWorker @AssistedInject constructor(
                 if (grimoires.isNotEmpty()) {
                     player.discoverGrimoires(grimoires)
                 }
-                band.grantCombatXp(bandId, xp = WIN_XP)
-                recordRewards(bandId, money = money, grimoires = grimoires, xp = WIN_XP)
+                val xp = encounter.xpForWinning(WIN_XP, band.lowestXp(bandId))
+                band.grantCombatXp(bandId, xp)
+                recordRewards(bandId, money = money, grimoires = grimoires, xp = xp)
                 if (encounter.hasCampfire()) return "They won" to "${encounter.name}. They've stopped at a campfire."
                 sendToRest(hohAvailable = false)
                 "Mission Complete" to "${encounter.name} — your band has returned."

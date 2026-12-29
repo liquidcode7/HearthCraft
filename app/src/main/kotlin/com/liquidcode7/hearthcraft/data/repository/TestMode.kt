@@ -237,9 +237,11 @@ internal fun GardenBed.hurried(now: Long, newWait: (Long) -> Long): GardenBed = 
 internal fun LeafBed.hurried(now: Long, newWait: (Long) -> Long): LeafBed = copy(readyAt = sooner(readyAt, now, newWait))
 internal fun Household.hurried(now: Long, newWait: (Long) -> Long): Household = copy(
     readyAt = readyAt.mapValues { sooner(it.value, now, newWait) },
-    supper = supper?.let { it.copy(readyAt = sooner(it.readyAt, now, newWait)) },
+    supper = supper?.hurried(now, newWait),
+    inns = inns.mapValues { (_, inn) -> inn.copy(supper = inn.supper?.hurried(now, newWait)) },
     journey = journey?.let { it.copy(arrivesAt = sooner(it.arrivesAt, now, newWait)) }
 )
+private fun Supper.hurried(now: Long, newWait: (Long) -> Long): Supper = copy(readyAt = sooner(readyAt, now, newWait))
 internal fun GardenBed.ripe(now: Long): GardenBed = if (ingredientId == null) this else copy(readyAt = minOf(readyAt, now))
 internal fun LeafBed.ripe(now: Long): LeafBed = if (leafId == null) this else copy(readyAt = minOf(readyAt, now))
 internal fun LeafJar.aged(now: Long): LeafJar = copy(filledAt = minOf(filledAt, now - LONG_AGO_MS))

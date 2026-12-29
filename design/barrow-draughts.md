@@ -5,6 +5,7 @@
 **In HearthCraft Full** (branch `full-game`), all of this is part of the whole game, joined to the house and the garden. These parts of the join are **[Rec]**, for Wes to change:
 
 - The Barrow-downs open at level 8. All three fights are one trip, and each win pays when it's won. Losing or going home ends the trip, and the next one starts from the first fight.
+- **Beating the last barrow brings everyone up to level 10 [Wes, 28 December 2026].** Anyone already there gets the usual 30 XP. It means nobody reaches the Lone-lands too low to fight the goblins.
 - Losing to the cold is what lets them build the still-room (80 gold). It turns 3 heartflame peppers into 8 warming draughts in 30 minutes. Draughts are brewed in the Houses of Healing, on the Company page **[Wes, 28 December 2026]**, with whatever still is where they are. The pepper grows on a ledge above the south slope, which goes on the map when the still-room is built.
 - Each leaf has to be found growing wild, and each grows in its own place. A pipe uses one pipeful a fight. The company's leaves don't get stronger in the jar. Only Old Toby does.
 - Stances are gone. Small skill trees take their place, and only the Fighter has one so far: see `skill-trees.md`. Everything about stances below is history.

@@ -326,7 +326,7 @@ class PlayerRepository @Inject constructor(
 
         // XP awarded for Houses of Healing actions
         const val XP_HOH_FIRST       = 40   // first time applying a HoH recipe to a patient
-        const val XP_HOH_REPEAT      = 25   // repeat application of a known HoH recipe
+        const val XP_HOH_REPEAT      = 25   // each one after that, and each batch of draughts
         const val XP_HOH_APPLY       = 35   // base XP for any successful HoH treatment
         const val XP_HOH_CLEAR_BONUS = 20   // bonus XP when a wound is fully cleared
 

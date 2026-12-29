@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
 import com.liquidcode7.hearthcraft.ui.viewmodel.TravelViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.HouseViewModel
 import androidx.compose.foundation.layout.Column
@@ -34,6 +36,9 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.InventoryViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.PotLine
 import kotlinx.coroutines.delay
 
+private const val CONCOCTIONS = "Athelas concoctions"
+private const val DRAUGHTS = "Malady draughts"
+
 @Composable
 fun HealingTab(
     bandViewModel: BandViewModel,
@@ -52,6 +57,9 @@ fun HealingTab(
 
     val house by houseViewModel.detail.collectAsState()
     val stay by travel.stay.collectAsState()
+
+    var open by rememberSaveable { mutableStateOf(listOf(CONCOCTIONS, DRAUGHTS)) }
+    fun tap(section: String) { open = if (section in open) open - section else open + section }
 
     val recovering = members.filter { it.isAlive && it.woundStatus != "healthy" }
 
@@ -127,38 +135,46 @@ fun HealingTab(
             }
         }
 
-        // ── Draughts ─────────────────────────────────────────────────────
-        house?.still?.takeIf { stay.journey == null }?.let { still ->
-            Spacer(modifier = Modifier.height(20.dp))
-            Text("Draughts", style = MaterialTheme.typography.titleSmall)
-            Spacer(modifier = Modifier.height(8.dp))
-            Working(still, onStart = { houseViewModel.start(still.build) }, onCollect = { houseViewModel.collect(still.build) })
+        Spacer(modifier = Modifier.height(20.dp))
+        DropBar(CONCOCTIONS, "", isOpen = CONCOCTIONS in open, onTap = { tap(CONCOCTIONS) })
+        Spacer(modifier = Modifier.height(8.dp))
+        if (CONCOCTIONS in open) {
+            val brewing = session
+            if (brewing != null) {
+                BrewTimer(brewing.startedAtMs + brewing.durationMs)
+            } else if (recipes.isEmpty()) {
+                Quiet("You don't know how to make any yet.")
+            } else {
+                recipes.forEach { recipe ->
+                    HohRecipeCard(
+                        recipe = recipe,
+                        isSelected = recipe.id == selectedRecipe?.id,
+                        lines = lines,
+                        ingredientName = hohViewModel::ingredientName,
+                        onSelect = { hohViewModel.selectRecipe(recipe) },
+                        onCraft = { hohViewModel.startCrafting() }
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+            }
         }
 
-        // ── Crafting ───────────────────────────────────────────────────────
-        Spacer(modifier = Modifier.height(20.dp))
-        Text("Preparations", style = MaterialTheme.typography.titleSmall)
+        Spacer(modifier = Modifier.height(12.dp))
+        DropBar(DRAUGHTS, "", isOpen = DRAUGHTS in open, onTap = { tap(DRAUGHTS) })
         Spacer(modifier = Modifier.height(8.dp))
-        val brewing = session
-        if (brewing != null) {
-            BrewTimer(brewing.startedAtMs + brewing.durationMs)
-        } else if (recipes.isEmpty()) {
-            Text("No preparations known yet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else {
-            recipes.forEach { recipe ->
-                HohRecipeCard(
-                    recipe = recipe,
-                    isSelected = recipe.id == selectedRecipe?.id,
-                    lines = lines,
-                    ingredientName = hohViewModel::ingredientName,
-                    onSelect = { hohViewModel.selectRecipe(recipe) },
-                    onCraft = { hohViewModel.startCrafting() }
-                )
-                Spacer(modifier = Modifier.height(8.dp))
+        if (DRAUGHTS in open) {
+            val still = house?.still
+            when {
+                stay.journey != null -> Quiet("You can't brew on the Road.")
+                still == null        -> Quiet("You don't have anything to brew with yet.")
+                else                 -> Working(still, onStart = { houseViewModel.start(still.build) }, onCollect = { houseViewModel.collect(still.build) })
             }
         }
     }
 }
+
+@Composable
+private fun Quiet(words: String) = Text(words, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable
 private fun BrewTimer(endsAtMs: Long) {
@@ -184,8 +200,8 @@ private fun HohRecipeCard(
         Column {
             Text(recipe.name, style = MaterialTheme.typography.bodyMedium)
             Text(
-                recipe.treatsWoundTypes.joinToString(", "),
-                style = MaterialTheme.typography.labelSmall,
+                recipe.description,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (isSelected) {

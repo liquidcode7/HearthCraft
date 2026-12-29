@@ -119,6 +119,7 @@ internal fun Working(work: WorkingBuild, onStart: () -> Unit, onCollect: () -> U
     val isReady = work.readyAt != null && work.readyAt <= now
     Tile(isMarked = isReady) {
         Text(work.build.name, style = MaterialTheme.typography.titleSmall)
+        if (work.does.isNotEmpty()) Text("${work.makesName}: ${work.does}", style = MaterialTheme.typography.bodySmall, color = Sage)
         when {
             isReady -> Button(onClick = onCollect, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Take ${makes.quantity} ${work.makesName.lowercase()}") }
             work.readyAt != null -> Text("${makes.quantity} ${work.makesName.lowercase()} in ${clock(work.readyAt - now)}", style = MaterialTheme.typography.bodyMedium, color = Sage)

@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.Supper
+import com.liquidcode7.hearthcraft.data.model.InnState
 import com.liquidcode7.hearthcraft.FakePlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.Errand
@@ -91,6 +93,12 @@ class ForsakenInnTest {
         assertTrue(state.at(forsaken).supper != null)
         assertTrue(guests.collectSupper(forsaken, now = WAIT) != null)
         assertNull(guests.collectSupper(forsaken, now = WAIT))
+    }
+
+    @Test
+    fun `fast timers hurry a supper at the Forsaken Inn too`() {
+        val home = Household(inns = mapOf(forsaken.id to InnState(supper = Supper(HARE, 1, 3, readyAt = WAIT))))
+        assertEquals(WAIT / 10, home.hurried(now = 0) { it / 10 }.inns.getValue(forsaken.id).supper!!.readyAt)
     }
 
     @Test

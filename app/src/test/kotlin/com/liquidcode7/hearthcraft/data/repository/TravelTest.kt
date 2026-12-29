@@ -104,6 +104,7 @@ class TravelTest {
         assertTrue(work.collect(still, WAIT, now = WAIT))
         assertFalse(work.collect(still, WAIT, now = WAIT))
         assertEquals(mapOf(makes.id to makes.quantity), home.brewed)
+        assertEquals("a batch teaches healing, once", PlayerRepository.XP_HOH_REPEAT, dao.state!!.hohXp)
         assertEquals(makes.takesQuantity, store.inventory.ingredientQty(makes.takes))
     }
 

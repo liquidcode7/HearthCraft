@@ -56,6 +56,7 @@ class HouseRepository @Inject constructor(
                 brewed = if (makes.goesTo == Shelf.DRAUGHTS) it.brewed.plus(makes.id, makes.quantity) else it.brewed
             )
         }
+        if (build.isStill) player.addHohXp(PlayerRepository.XP_HOH_REPEAT)
         true
     }
 

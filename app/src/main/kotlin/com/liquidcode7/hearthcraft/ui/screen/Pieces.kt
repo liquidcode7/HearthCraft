@@ -1,5 +1,9 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -107,6 +111,21 @@ fun Face(name: String, role: String, size: Dp = 44.dp) {
 fun Bar(fraction: Float, color: Color, modifier: Modifier = Modifier, height: Dp = 6.dp) {
     Box(modifier = modifier.height(height).clip(CircleShape).background(MaterialTheme.colorScheme.outline)) {
         Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().clip(CircleShape).background(color))
+    }
+}
+
+/** A bar across the page. Tapping it drops what's in it down underneath, so there's room for any number of them. */
+@Composable
+internal fun DropBar(name: String, note: String, isOpen: Boolean, onTap: () -> Unit) {
+    Tile(onClick = onTap) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(note, style = MaterialTheme.typography.labelMedium, color = Sage)
+            Icon(
+                if (isOpen) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                contentDescription = if (isOpen) "Close" else "Open", tint = Brass, modifier = Modifier.padding(start = 8.dp)
+            )
+        }
     }
 }
 

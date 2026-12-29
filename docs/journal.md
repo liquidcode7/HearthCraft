@@ -31,7 +31,10 @@
 - Beautiful places are 3% a stop, down from 5% (Wes).
 - In the Lone-lands, the Pony's tab and Home button become the Forsaken Inn, with its own guests, news, supper and meal sales. It's on the Map tab as well as Missions now. Full-12 only had it as a pin on the Missions map.
 - Draughts are brewed in the Houses of Healing now, not on the house or camp page, and that tab has its full name back (Wes). A finished batch puts the dot there.
-- The Kitchen has a tab of recipes for each land, once they know food from more than one. It opens on the land they're in (Wes).
+- The Kitchen's recipes sit under a bar for each land, once they know food from more than one. Tapping a bar drops its recipes down, and the land they're in starts open (Wes). It was side-by-side tabs in Full-14, which would run out of room.
+- The Houses of Healing have two sections, Athelas concoctions and Malady draughts (Wes). Both give healing XP: a batch of draughts gives 25, like a poultice. The healing level still doesn't do anything. Each thing says what it's for now, because Wes couldn't tell what the poultice did.
+- Fast timers hurry a supper at the Forsaken Inn, which Full-13 missed.
+- Beating the last barrow brings anyone below level 10 up to 10, and the goblins are a level 10 fight (Wes). A save that had already won it is brought up when the game opens. The barrow opens at level 8 and every win gave 30 XP, so Wes reached the Lone-lands and found the goblins locked.
 - A fourth start: in the Lone-lands, with the goblins beaten.
 - The simulator takes `--luck 7` for one playthrough's rolls.
 

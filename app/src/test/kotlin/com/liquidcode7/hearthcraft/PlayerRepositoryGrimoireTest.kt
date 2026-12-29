@@ -99,8 +99,8 @@ class FakePlayerStateDao : PlayerStateDao {
 
     // Stubs for methods not under test.
     override suspend fun addGatheringXp(xp: Int) {}
-    override suspend fun addHohXp(xp: Int) {}
-    override suspend fun setHohLevel(level: Int) {}
+    override suspend fun addHohXp(xp: Int) { state = state?.let { it.copy(hohXp = it.hohXp + xp) } }
+    override suspend fun setHohLevel(level: Int) { state = state?.copy(hohLevel = level) }
     override suspend fun spendMoney(amount: Int): Int {
         val now = state?.takeIf { it.money >= amount } ?: return 0
         state = now.copy(money = now.money - amount)

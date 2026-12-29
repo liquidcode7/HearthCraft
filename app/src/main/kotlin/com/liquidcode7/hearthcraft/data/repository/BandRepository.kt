@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.xpOwed
 import com.liquidcode7.hearthcraft.data.model.Eaten
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Preparation
@@ -88,6 +89,17 @@ class BandRepository @Inject constructor(
         aliveMemberIds(bandId).forEach { id ->
             dao.addCombatXp(memberId = id, xp = xp)
         }
+    }
+
+    /** The XP of whoever has the least. */
+    suspend fun lowestXp(bandId: String): Int = aliveMemberIds(bandId).minOfOrNull { dao.get(it)?.combatXp ?: 0 } ?: 0
+
+    /** For a save that beat the last barrow before that raised anyone's level. Call it inside a transaction. */
+    suspend fun payWhatIsOwed() {
+        val state = player.get() ?: return
+        val bandId = state.chosenBandId.ifEmpty { return }
+        val owed = xpOwed(gameData.encounters, state.home.wins, lowestXp(bandId))
+        if (owed > 0) grantCombatXp(bandId, owed)
     }
 
     suspend fun membersOf(bandId: String): List<BandMember> =

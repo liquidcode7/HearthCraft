@@ -1,10 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.Tab
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
-import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.campPlaceName
 import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
 import com.liquidcode7.hearthcraft.data.model.cookingPlaceName
@@ -123,7 +119,7 @@ private fun KitchenBookPage(
     val book by viewModel.book.collectAsState()
     val pages by viewModel.pages.collectAsState()
     // It opens on the land they're in, and goes back to that when they travel.
-    var landId by rememberSaveable(stay.land.id) { mutableStateOf(stay.land.id) }
+    var openLands by rememberSaveable(stay.land.id) { mutableStateOf(listOf(stay.land.id)) }
     val level by viewModel.level.collectAsState()
     var isAleOpen by rememberSaveable { mutableStateOf(false) }
     ale?.takeIf { isAleOpen }?.let {
@@ -148,28 +144,23 @@ private fun KitchenBookPage(
         CookingLevel(level, asFarAs = stay.land.nameInText.takeIf { book.isNotEmpty() && book.all { it.isTopLevel } })
         Spacer(Modifier.height(20.dp))
         SectionTitle("Recipes you know")
-        val page = pages.find { it.land.id == landId } ?: pages.firstOrNull()
-        if (page != null && pages.size > 1) LandTabs(pages.map { it.land }, page.land, onPick = { landId = it.id })
-        page?.dishes?.forEach { BookRow(it, viewModel::ingredientName, onOpen = { viewModel.open(it.dish) }) }
+        pages.forEach { page ->
+            val id = page.land.id
+            val isOpen = pages.size == 1 || id in openLands
+            // With one land there's nothing to choose between, so there's no bar.
+            if (pages.size > 1) DropBar(page.land.name, if (page.dishes.size == 1) "1 recipe" else "${page.dishes.size} recipes", isOpen, onTap = { openLands = if (isOpen) openLands - id else openLands + id })
+            if (isOpen) {
+                page.dishes.forEach { BookRow(it, viewModel::ingredientName, onOpen = { viewModel.open(it.dish) }) }
+                ale?.takeIf { it.hasRecipe && id == BREE_LAND }?.let { AleRow(it, aleViewModel.ingredientName, onOpen = { isAleOpen = true }) }
+            }
+            if (pages.size > 1) Spacer(Modifier.height(10.dp))
+        }
         ale?.takeIf { it.hasRecipe }?.let {
-            if (page?.land?.id == BREE_LAND) AleRow(it, aleViewModel.ingredientName, onOpen = { isAleOpen = true })
             Spacer(Modifier.height(20.dp))
             SectionTitle("Your barrels")
             BarrelsTile(it, onOpenPony)
         }
         ale?.takeIf { it.canBuyBarrel }?.let { BarrelUpgrade(it, onBuy = aleViewModel::buyBarrel) }
-    }
-}
-
-/** One tab for each land they know food from. */
-@Composable
-private fun LandTabs(lands: List<Land>, open: Land, onPick: (Land) -> Unit) {
-    TabRow(selectedTabIndex = lands.indexOf(open), containerColor = Color.Transparent) {
-        lands.forEach { land ->
-            Tab(selected = land == open, onClick = { onPick(land) }, unselectedContentColor = Sage, text = {
-                Text(land.name, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-            })
-        }
     }
 }
 

@@ -58,7 +58,7 @@ fun kitchenBook(
         )
     }
 
-/** The dishes from one land, for its tab in the book. */
+/** The dishes from one land, for its bar in the book. */
 data class LandPage(val land: Land, val dishes: List<BookEntry>)
 
 /** A page for every land they know food from, in the order they lie along the Road. */

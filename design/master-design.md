@@ -712,6 +712,8 @@ Ale never heals anyone or shortens a rest. That belongs to the Houses (Wes, 26 D
 - It has its own discovery and its own healing system, separate from the kitchen.
 - The player doesn't start with athelas.
 
+**For now (Wes, 28 December 2026):** two sections, Athelas concoctions and Malady draughts, and both give healing XP. What the healing level is for isn't decided. **A problem to settle here:** before the book, someone who fell 5 times rests 2 hours and is fine. After it, they need a poultice and then 2 hours, so learning the poultice makes that wound worse.
+
 Until that's designed, the game keeps today's rules: the Wolf-Master's book unlocks Athelas Poultice (2 athelas and 1 honey), and before that a grievous wound is a 2-hour rest.
 
 **The earlier plan, which Wes isn't happy with.** Don't build it. It had healing open from the start with no XP or levels, one cure known from the start, and tomes from main bosses that made cures better and faster.
