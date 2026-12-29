@@ -1,5 +1,12 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Tab
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.text.style.TextAlign
 import com.liquidcode7.hearthcraft.ui.viewmodel.A_MINUTE_MS
@@ -73,6 +80,8 @@ internal fun ReportView(
         else      -> "No result" to Sage
     }
 
+    var tab by rememberSaveable(report.createdAtMs) { mutableStateOf(0) }
+
     Column(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = SCREEN_EDGE, vertical = 12.dp),
@@ -85,6 +94,14 @@ internal fun ReportView(
                 }
                 Text(report.encounterName, style = MaterialTheme.typography.titleMedium)
                 Text("Fought for ${minutesAndSeconds(report.endedAtSec)}", style = MaterialTheme.typography.bodySmall, color = Sage)
+            }
+            // Tabs only when there's something on the second one.
+            if (report.detail.skills.values.any { it.isNotEmpty() }) TabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
+                listOf("Battle", "Skills").forEachIndexed { i, name -> Tab(selected = i == tab, onClick = { tab = i }, unselectedContentColor = Sage, text = { Text(name, style = MaterialTheme.typography.labelLarge) }) }
+            }
+            if (tab == 1) {
+                SkillReport(report.detail, members, skills, isEnemyDead, damage = numbersById(report.dpsJson).values.sum(), healing = numbersById(report.healJson).values.sum())
+                return@Column
             }
             Text(story.ifEmpty { buildCombatNarrative(report, wounds.values.sum(), type) }, style = MaterialTheme.typography.bodyMedium)
             lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Risky) }
@@ -99,7 +116,6 @@ internal fun ReportView(
             Meter("Damage", meterLines(damage) { damage.getValue(it) / seconds }, nameOf, colorOf, fate = fateDamage)
             fateLine(report.fateHits, report.fateBestRun)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
             Meter("Healing", meterLines(healing) { healing.getValue(it) / seconds }, nameOf, colorOf, fate = fateHealing)
-            SkillReport(report.detail, members, skills, isEnemyDead)
             manaLine(report.detail, keeper)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
             presenceLine(report)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
 
