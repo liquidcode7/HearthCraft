@@ -653,7 +653,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 
 **[PROPOSED]**
 - **Cold** slows both damage and healing. Built: 45% in the barrow, for anyone without Warmth. A better draught keeps out more of it, from 60% at Crude to all of it at Pristine.
-- **Dread** cuts what each member does, both damage and healing. That member's own Will decides how big the cut is.
+- **Dread:** a newer version is being tried for Weathertop, where it lowers health instead. See `lone-lands.md`. The older plan: it cuts what each member does, both damage and healing. That member's own Will decides how big the cut is.
   - Work it out once at the start of the fight from their fed Will. Dread never lowers Will itself, or the two would feed each other in a loop.
 - **Fatigue** isn't designed yet. It belongs to the Trollshaws.
 

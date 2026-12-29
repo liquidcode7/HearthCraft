@@ -207,7 +207,20 @@ Talked through on 29 December 2026. Part one has been tried in a throwaway copy 
 - Gandalf counts as a friend for every skill except healing, so skills about taking blows for friends or softening the enemy's blows protect him too **[Rec]**.
 - There should be a few perfect setups, not one **[Rec]**.
 
-Trial numbers for part one, at level 18: 750 seconds, drain 1.5, hits 28 about every 3 seconds, 6% harder each minute, no armor or cold, and 1,900 health for Gandalf. Random skills with Fine food won 1 to 3 in 100. The best skills with everyone on grouse and burdock won 46 when it was Fine, 61 Superb and 80 Pristine.
+**Dread**
+
+- Dread is the malady here, and they need a draught to overcome it **[Wes]**. The draught is called Hope in the older design.
+- Aldric's Will helps everyone else against it. It's a small extra, and he isn't the linchpin **[Wes]**.
+- Gandalf gives the company some kind of aura or boon **[Wes]**. It holds some of the dread back, and it fades as he gets hurt **[Rec]**.
+- Dread lowers how much health they can have, and each person's own Will keeps some of it off **[Rec]**. The older plan had it weaken damage and healing, which is what cold does.
+
+**Trial numbers for part one**
+
+- Level 18, 750 seconds, drain 1.5, hits 26 about every 3 seconds, 6% harder each minute, no armor or cold, 1,900 health for Gandalf.
+- Dread takes up to 95% of someone's health. Four things each cut what's left of it: their own Will and Aldric's Will, each by Will / (Will + 60), the draught by 65%, and Gandalf by up to 30%. The draught was the same strength at every quality.
+- With the best skills found, Hazelnut Dumplings for Aldric and Grouse and Burdock for the rest, wins in 100 were: Fine 46, Superb 70, Pristine 86. Everyone on Grouse and Burdock, Superb: 51.
+- The same Superb meal without the draught: 11. Without Aldric's help against dread: 63. Without Gandalf's aura: 62.
+- Random skills with Fine food and the draught: 0.
 
 ## Later
 
