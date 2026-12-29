@@ -2,9 +2,12 @@ package com.liquidcode7.hearthcraft.weathertop
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.liquidcode7.hearthcraft.data.db.LeafJar
 import com.liquidcode7.hearthcraft.data.db.Transactions
+import com.liquidcode7.hearthcraft.data.db.dao.PipeWeedDao
 import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
 import com.liquidcode7.hearthcraft.data.model.Grade
+import com.liquidcode7.hearthcraft.data.model.SPICE_SHELF
 import com.liquidcode7.hearthcraft.data.model.Trip
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.repository.BandRepository
@@ -45,6 +48,7 @@ class WeathertopViewModel @Inject constructor(
     private val player: PlayerRepository,
     private val band: BandRepository,
     private val inventory: InventoryRepository,
+    private val pipeWeed: PipeWeedDao,
     sessions: SessionRepository,
     private val transactions: Transactions
 ) : ViewModel() {
@@ -61,7 +65,7 @@ class WeathertopViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             bandId.first { it.isNotEmpty() }
-            transactions.run { giveRelics() }
+            transactions.run { giveRelics(); restock() }        // a save from an earlier version may be short of something
         }
         viewModelScope.launch {
             var lastTrip: Trip? = null      // as they set out on it, so before any meal at the campfire
@@ -88,14 +92,20 @@ class WeathertopViewModel @Inject constructor(
         if (was != null) player.changeHome { it.copy(drinks = was.drunk) }
     }
 
-    /** Tops everything up, with every dish in the game. */
+    /** Tops everything up, with every dish, extra, draught and leaf in the game. */
     private suspend fun restock() {
         val stock = inventory.observePreparedFood().first().associate { (it.recipeId to it.grade) to it.quantity }
         val dishes = gameData.recipes.filter { it.recipeClass == FOOD_CLASS }
         player.discoverRecipes(dishes.map { it.id })
         for (dish in dishes) for (grade in listOf(Grade.FINE, Grade.SUPERB, Grade.PRISTINE))
             repeat(PLENTY - (stock[dish.id to grade.ordinal] ?: 0)) { inventory.addPreparedFood(dish.id, grade.ordinal) }
-        player.changeHome { home -> home.copy(brewed = home.brewed + gameData.draughts.associate { it.id to maxOf(PLENTY, home.brewed[it.id] ?: 0) }) }
+        player.changeHome { home -> home.copy(
+            built = home.built + SPICE_SHELF,
+            addIns = home.addIns + gameData.addIns.associate { it.id to maxOf(PLENTY, home.addIns[it.id] ?: 0) },
+            brewed = home.brewed + gameData.draughts.associate { it.id to maxOf(PLENTY, home.brewed[it.id] ?: 0) }
+        ) }
+        // A full jar of each, filled long enough ago to have aged.
+        gameData.pipeWeed.leaves.forEachIndexed { jar, leaf -> pipeWeed.saveJar(LeafJar(jar, leaf.id, PLENTY, filledAt = 0)) }
     }
 
     /** Fills the shelves the first time the app opens. */

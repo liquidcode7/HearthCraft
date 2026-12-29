@@ -88,6 +88,12 @@ class RelicsTest {
     }
 
     @Test
+    fun `a relic left at home isn't carried, and only theirs is left`() {
+        val everything = all.map { it.id }.toSet()
+        assertEquals(listOf("borin_ironmantle", "cael", "mira"), company("ranged").filter { relicCarriedBy(it, all, everything, plainWeapons = setOf("aldric")) != null }.map { it.id }.sorted())
+    }
+
+    @Test
     fun `an older save keeps its relics, whoever carried them and even if nobody did`() {
         assertEquals(setOf("barrow_blade", "barrow_bow"), PlayerState(relicBearers = "barrow_blade:,barrow_bow:mira").relics)
     }

@@ -29,10 +29,11 @@ data class TestStart(
     val drink: String = ""                              // and the draught, for everyone
 )
 
-/** Everyone with the skills and the draught this start gives them. [idOf] finds someone by role. */
+/** Everyone with the skills and the draught this start gives them, and their relic if they have one. [idOf] finds someone by role. */
 fun Household.equippedFor(start: TestStart, idOf: Map<String, String>): Household = copy(
     skills = skills + start.skills.mapKeys { idOf.getValue(it.key) },
-    drinks = if (start.drink.isEmpty()) drinks else idOf.values.associateWith { start.drink }
+    drinks = if (start.drink.isEmpty()) drinks else idOf.values.associateWith { start.drink },
+    plainWeapons = emptySet()
 )
 
 /** What a [TestStart] needs to know about the game. */

@@ -145,7 +145,7 @@ internal fun BattleView(
         }
         Column(Modifier.clip(RoundedCornerShape(8.dp)).clickable { reading = ENEMY }) {
             Text(stage?.label ?: "The enemy", style = MaterialTheme.typography.labelMedium, color = Sage, modifier = Modifier.padding(bottom = 4.dp))
-            EffectRow(on(ENEMY), snapshot.tick, trees, rows = 1)
+            EffectRow(on(ENEMY), snapshot.tick, trees)
         }
         Moment(
             snapshot, inspirationName, scene,

@@ -9,8 +9,10 @@ import com.liquidcode7.hearthcraft.ui.screen.inReadingOrder
 import com.liquidcode7.hearthcraft.ui.screen.numberOn
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EffectBookTest {
@@ -31,6 +33,18 @@ class EffectBookTest {
         Inspiration.entries.forEach { assertNotNull(it.name, about(it.id, EffectSource.INSPIRATION)) }
         for (tree in trees.trees) tree.skills.forEach { assertNotNull(it.id, about(it.effect.name, EffectSource.SKILL, by = tree.role)) }
         assertNull("gone from the game", about("OLD_THING"))
+    }
+
+    @Test
+    fun `only what happens in the fight is shown, and not the skills and supplies they came with`() {
+        fun isShown(id: String, source: EffectSource = EffectSource.STATE, by: String = "", until: Int = 0) = !about(id, source, by, until)!!.isSteady
+        for (it in listOf("FROZEN", "FREED", "DREAD", "POISONED", "COLD", "WOUNDS", "LOST_HEART", "HEALING", "LUCKY_NEXT", "GROWN")) assertTrue(it, isShown(it))
+        for (it in listOf("PRESENCE", "HOPE", "RELIC", "WARM", "HEALTHIER")) assertFalse(it, isShown(it))
+        assertFalse(isShown("LIFTS", EffectSource.SKILL, "captain"))
+        assertFalse(isShown("RALLIES", EffectSource.SKILL, "warden", until = 60))
+        assertTrue(isShown("BLEEDING", EffectSource.SKILL, "fighter"))
+        assertTrue(isShown("FALL_RALLIES", EffectSource.SKILL, "captain", until = 60))
+        assertTrue("a leaf is news once it's working", isShown("COURAGE", EffectSource.LEAF, until = 60) && !isShown("COURAGE", EffectSource.LEAF))
     }
 
     @Test

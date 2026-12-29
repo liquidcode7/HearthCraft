@@ -2,10 +2,13 @@ package com.liquidcode7.hearthcraft.ui.screen
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.FightDetail
 import com.liquidcode7.hearthcraft.data.db.detail
@@ -16,9 +19,9 @@ import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import kotlin.math.roundToInt
 
-/** The skills each of them had, and what each one did. Not there when nobody had any. */
+/** The skills each of them had, and what each one did. [damage] and [healing] are what the whole company did, to show how much of it a skill was. */
 @Composable
-internal fun SkillReport(detail: FightDetail, members: List<BandMemberWithState>, trees: SkillTrees, isEnemyDead: Boolean) {
+internal fun SkillReport(detail: FightDetail, members: List<BandMemberWithState>, trees: SkillTrees, isEnemyDead: Boolean, damage: Float, healing: Float) {
     members.forEach { member ->
         val chosen = detail.skills[member.memberId].orEmpty()
         val skills = trees.of(member.role)?.skills.orEmpty().filter { it.id in chosen }
@@ -28,14 +31,29 @@ internal fun SkillReport(detail: FightDetail, members: List<BandMemberWithState>
         Column {
             Text("${firstName(member.name)}'s skills", style = MaterialTheme.typography.titleSmall)
             skills.forEach { skill ->
-                val did = if (counted[skill.effect] == skill.id) skillWords(skill.effect, detail.fromSkills[member.memberId]?.get(skill.effect) ?: 0f, isEnemyDead) else ""
-                Row {
-                    Text(skill.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    Text(did, style = MaterialTheme.typography.labelLarge, color = if (did.startsWith("+")) skillColor(trees.of(member.role)!!, skill) else Sage)
+                val amount = detail.fromSkills[member.memberId]?.get(skill.effect) ?: 0f
+                val did = if (counted[skill.effect] == skill.id) skillWords(skill.effect, amount, isEnemyDead) else "counted in the better one"
+                Row(modifier = Modifier.padding(top = 8.dp)) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text(skill.name, style = MaterialTheme.typography.bodyMedium)
+                        Text(skill.words, style = MaterialTheme.typography.bodySmall, color = Sage)
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(did, style = MaterialTheme.typography.labelLarge, color = if (amount > 0f) skillColor(trees.of(member.role)!!, skill) else Sage)
+                        shareWords(did, amount, damage, healing)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
+                    }
                 }
             }
         }
     }
+}
+
+/** How much of the company's damage or healing a skill was. Null when it did neither, because there's nothing to compare it with. */
+internal fun shareWords(did: String, amount: Float, damage: Float, healing: Float): String? {
+    val (whole, what) = if (did.endsWith(" damage")) damage to "damage" else if (did.endsWith(" healing")) healing to "healing" else return null
+    if (amount <= 0f || whole <= 0f) return null
+    val percent = (amount / whole * 100).roundToInt()
+    return "${if (percent == 0) "under 1" else "$percent"}% of all the $what"
 }
 
 /** What a skill did in a fight. */

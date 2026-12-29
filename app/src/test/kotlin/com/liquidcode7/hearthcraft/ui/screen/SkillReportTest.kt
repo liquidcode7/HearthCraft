@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.ui.screen
 
 import com.liquidcode7.hearthcraft.engine.SkillEffect
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -16,6 +17,15 @@ class SkillReportTest {
     fun `the player learns that the dead don't bleed`() {
         assertEquals("the dead don't bleed", skillWords(SkillEffect.BLEEDING, 0f, isEnemyDead = true))
         assertEquals("+40 damage", skillWords(SkillEffect.BLEEDING, 40f, isEnemyDead = false))
+    }
+
+    @Test
+    fun `a skill says how much of the company's damage or healing it was`() {
+        assertEquals("12% of all the damage", shareWords("+120 damage", 120f, damage = 1000f, healing = 50f))
+        assertEquals("40% of all the healing", shareWords("+20 healing", 20f, damage = 1000f, healing = 50f))
+        assertEquals("under 1% of all the damage", shareWords("+1 damage", 1f, damage = 1000f, healing = 0f))
+        assertNull(shareWords("+0 damage", 0f, damage = 1000f, healing = 0f))
+        assertNull(shareWords("50 damage kept off", 50f, damage = 1000f, healing = 50f))
     }
 
     @Test

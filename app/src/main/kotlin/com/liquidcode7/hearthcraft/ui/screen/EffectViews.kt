@@ -67,7 +67,6 @@ import com.liquidcode7.hearthcraft.ui.theme.Sage
 private val CHIP = 26.dp
 private val CHIP_HEIGHT = 32.dp
 private val CHIP_GAP = 3.dp
-private const val ROWS = 2
 
 // These say how many there are. The other amounts are percentages.
 private val COUNTED = setOf(State.WOUNDS.name, State.LUCKY_NEXT.name, SkillEffect.HARDER_EACH_HIT.name)
@@ -86,20 +85,16 @@ internal fun numberOn(info: EffectInfo, tick: Int): String = with(info.effect) {
     }
 }
 
-/** Everything on someone as small pictures, green for what helps the company and red for what hurts it. It keeps its room, so nothing jumps. */
+/** What's happening to someone as small pictures, green for what helps the company and red for what hurts it. It keeps its room, so nothing jumps. */
 @Composable
-internal fun EffectRow(effects: List<EffectInfo>, tick: Int, trees: SkillTrees, modifier: Modifier = Modifier, rows: Int = ROWS) {
-    BoxWithConstraints(modifier.fillMaxWidth().height((CHIP_HEIGHT + CHIP_GAP) * rows)) {
-        val across = ((maxWidth + CHIP_GAP) / (CHIP + CHIP_GAP)).toInt().coerceAtLeast(1)
-        val room = across * rows
-        val shown = inReadingOrder(effects).take(if (effects.size > room) room - 1 else room)
-        val more = effects.size - shown.size
-        Column(verticalArrangement = Arrangement.spacedBy(CHIP_GAP)) {
-            (shown + if (more > 0) listOf(null) else emptyList()).chunked(across).forEach { line ->
-                Row(horizontalArrangement = Arrangement.spacedBy(CHIP_GAP)) {
-                    line.forEach { if (it != null) Chip(it, tick, trees) else MoreChip(more) }
-                }
-            }
+internal fun EffectRow(effects: List<EffectInfo>, tick: Int, trees: SkillTrees, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier.fillMaxWidth().height(CHIP_HEIGHT)) {
+        val room = ((maxWidth + CHIP_GAP) / (CHIP + CHIP_GAP)).toInt().coerceAtLeast(1)
+        val happening = inReadingOrder(effects.filter { !it.isSteady })
+        val shown = happening.take(if (happening.size > room) room - 1 else room)
+        Row(horizontalArrangement = Arrangement.spacedBy(CHIP_GAP)) {
+            shown.forEach { Chip(it, tick, trees) }
+            if (happening.size > shown.size) MoreChip(happening.size - shown.size)
         }
     }
 }
@@ -138,10 +133,12 @@ internal fun EffectSheet(
                 Text(name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
                 OutlinedButton(onClick = onPause) { Text(if (isPaused) "Go on" else "Pause") }
             }
-            val (bad, good) = effects.partition { it.hurts }
+            val (steady, happening) = effects.partition { it.isSteady }
+            val (bad, good) = happening.partition { it.hurts }
             EffectList("Against the company", bad, Danger, tick, trees, nameOfRole)
             EffectList("For the company", good, Good, tick, trees, nameOfRole)
-            if (effects.isEmpty()) Text("Nothing right now.", style = MaterialTheme.typography.bodyMedium, color = Sage)
+            if (happening.isEmpty()) Text("Nothing right now.", style = MaterialTheme.typography.bodyMedium, color = Sage)
+            EffectList("From skills and what they brought", steady, Sage, tick, trees, nameOfRole)
             if (idle.isNotEmpty()) {
                 Text("Their other skills", style = MaterialTheme.typography.titleSmall, color = Sage)
                 idle.forEach { Words(it.name, it.words, Sage) }

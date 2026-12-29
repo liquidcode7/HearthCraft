@@ -37,6 +37,7 @@ data class Household(
     val drinks: Map<String, String> = emptyMap(),           // the draught each of them takes next time they leave
     val skills: Map<String, Set<String>> = emptyMap(),      // the skills each of them has chosen, until it's changed
     val pipes: Map<String, String> = emptyMap(),            // the leaf each of them smokes before a fight, until it's changed
+    val plainWeapons: Set<String> = emptySet(),             // whoever takes their normal weapon, and leaves their relic at home
     val growth: Growth? = null,                             // how their luck with levels turns out. Null until the first XP after 0.42
     val trip: Trip? = null,                                 // somewhere with several fights in it, while they're there
     val read: Set<String> = emptySet(),                     // the story pages they've seen
