@@ -1,8 +1,10 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
 import com.liquidcode7.hearthcraft.ui.theme.PoisonEdge
+import com.liquidcode7.hearthcraft.engine.FROZEN_AT
+import com.liquidcode7.hearthcraft.ui.theme.Dread
+import com.liquidcode7.hearthcraft.ui.theme.GuestGray
 import com.liquidcode7.hearthcraft.ui.theme.Poison
-import com.liquidcode7.hearthcraft.ui.theme.Risky
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.Color
@@ -12,6 +14,7 @@ import androidx.compose.foundation.border
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -35,15 +38,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.data.db.EncounterTicks
+import com.liquidcode7.hearthcraft.data.model.EffectBook
 import com.liquidcode7.hearthcraft.data.model.FightType
+import com.liquidcode7.hearthcraft.data.model.SkillTrees
 import com.liquidcode7.hearthcraft.data.model.Stage
+import com.liquidcode7.hearthcraft.engine.ENEMY
+import com.liquidcode7.hearthcraft.engine.Effect
 import com.liquidcode7.hearthcraft.engine.FIGHT_SPEED
+import com.liquidcode7.hearthcraft.engine.State
+import com.liquidcode7.hearthcraft.engine.effectsOver
 import com.liquidcode7.hearthcraft.engine.TickSnapshot
 import com.liquidcode7.hearthcraft.engine.perSecond
 import com.liquidcode7.hearthcraft.ui.theme.Brass
@@ -76,20 +88,26 @@ internal fun BattleView(
     stage: Stage?,
     startedAtMs: Long,
     durationMs: Long,
+    pausedAtMs: Long,                        // 0 while it's under way
+    onPause: () -> Unit,                     // or go on
     ticks: EncounterTicks?,
     members: List<BandMemberWithState>,
-    coldIds: Set<String>,
+    book: EffectBook,
+    trees: SkillTrees,
+    chosen: Map<String, Set<String>>,        // everyone's skills in this fight
     inspirationName: (String) -> String,
     chargeLine: String,                      // empty when the enemy never charges
     onDarkHour: (Boolean) -> Unit,          // so the rest of the screen can go dark too
     onStopWatching: (() -> Unit)? = null,   // only when it's a replay
     stopLabel: String = "Back to the report"
 ) {
-    val now = rememberNow(everyMs = 1000L / FIGHT_SPEED)    // once for each second of the fight
+    val isPaused = pausedAtMs > 0
+    val now = if (isPaused) pausedAtMs else rememberNow(everyMs = 1000L / FIGHT_SPEED)    // once for each second of the fight
 
     // Unpacking these is slow, so it happens once for each fight.
     val snapshots: List<TickSnapshot> = remember(ticks?.ticksJson) { recordingOf(ticks) }
     val maxHealth: Map<String, Float> = remember(ticks?.memberMaxHpJson) { numbersById(ticks?.memberMaxHpJson.orEmpty()) }
+    val effects: List<Map<String, List<Effect>>> = remember(snapshots) { effectsOver(snapshots) }
     val bestSoFar: List<Float> = remember(snapshots) { bestBursts(snapshots) }
 
     val tick = if (ticks == null || durationMs <= 0) 0 else
@@ -102,6 +120,9 @@ internal fun BattleView(
 
     val nameOf = { id: String -> firstName(members.find { it.memberId == id }?.name ?: id) }
     val fate = fateAt(snapshots, tick)
+    val roles = members.associate { it.memberId to it.role.lowercase() }
+    val on = { id: String -> effects.getOrNull(tick)?.get(id).orEmpty().mapNotNull { book.about(it, roles) } }
+    var reading by rememberSaveable { mutableStateOf<String?>(null) }       // whoever's effects are open, or ENEMY
 
     LaunchedEffect(snapshot?.darkHour) { onDarkHour(snapshot?.darkHour == true) }
     DisposableEffect(Unit) { onDispose { onDarkHour(false) } }
@@ -110,33 +131,44 @@ internal fun BattleView(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = SCREEN_EDGE, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(missionName, style = MaterialTheme.typography.headlineSmall)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(missionName, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            if (snapshot != null) OutlinedButton(onClick = onPause) { Text(if (isPaused) "Go on" else "Pause") }
+        }
         if (ticks == null || snapshot == null) return@Column
 
         if (stage?.objective == FightType.HOLD) {
             // The planned length, not when this fight really ends, so a loss isn't given away.
             HoldClock((stage.durationSec - snapshot.tick).coerceAtLeast(0), stage.durationSec)
         } else {
-            EnemyBar(isBleeding = snapshot.isBleeding, snapshots[damageTick].bossResolve, ticks.bossMaxResolve, givesUpAt = stage?.takeIf { it.objective == FightType.FEND_OFF }?.let { it.breaksAtPct / 100f })
+            EnemyBar(snapshots[damageTick].bossResolve, ticks.bossMaxResolve, givesUpAt = stage?.takeIf { it.objective == FightType.FEND_OFF }?.let { it.breaksAtPct / 100f })
+        }
+        Column(Modifier.clip(RoundedCornerShape(8.dp)).clickable { reading = ENEMY }) {
+            Text(stage?.label ?: "The enemy", style = MaterialTheme.typography.labelMedium, color = Sage, modifier = Modifier.padding(bottom = 4.dp))
+            EffectRow(on(ENEMY), snapshot.tick, trees, rows = 1)
         }
         Moment(
             snapshot, inspirationName, scene,
+            pausedAtMs = pausedAtMs,
             sceneStartedAtMs = startedAtMs + (scene?.startsAt ?: 0) * durationMs / ticks.totalTicks,
             isBlowOnItsWay = damageTick != tick,
             chargeLine = chargeLine.takeIf { stage != null && isCharging(tick, stage) },
             fateCall = fate?.let { fateCall(it, nameOf(it.memberId)) }
         )
 
+        stage?.guest?.let { guest -> snapshot.guestHp?.let { GuestBar(guest.name, it, guest.health) } }
+
         val fighting = members.filter { it.memberId in snapshot.memberHp }    // anyone wounded stayed home
         fighting.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach {
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable { reading = it.memberId }) {
                         HealthTile(
-                            it, snapshot, maxHealth[it.memberId] ?: 1f, isCold = it.memberId in coldIds,
+                            it, snapshot, effects.getOrNull(tick)?.get(it.memberId).orEmpty(), maxHealth[it.memberId] ?: 1f,
                             mana = if (it.role.lowercase() == "keeper") snapshot.light else null, Modifier.fillMaxWidth()
                         )
-                        UnderTile(it.role.lowercase(), snapshot, wounds = snapshot.wounds[it.memberId] ?: 0)
+                        UnderTile(it.role.lowercase(), snapshot)
+                        EffectRow(on(it.memberId), snapshot.tick, trees)
                     }
                 }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
@@ -168,6 +200,18 @@ internal fun BattleView(
             OutlinedButton(onClick = onStopWatching, modifier = Modifier.fillMaxWidth()) { Text(stopLabel) }
         }
     }
+
+    val open = reading
+    if (open != null && snapshot != null) {
+        val now = on(open)
+        val theirs = roles[open]?.let { trees.of(it) }?.skills.orEmpty().filter { it.id in chosen[open].orEmpty() }
+        EffectSheet(
+            name = if (open == ENEMY) stage?.label ?: "The enemy" else nameOf(open),
+            effects = now, idle = theirs.filter { skill -> now.none { it.skill == skill } }, tick = snapshot.tick, trees = trees,
+            nameOfRole = { role -> members.find { it.role.lowercase() == role }?.let { firstName(it.name) } ?: role },
+            isPaused = isPaused, onPause = onPause, onClose = { reading = null }
+        )
+    }
 }
 
 /** "aldric:12.5,mira:3" as a map. */
@@ -182,11 +226,13 @@ internal fun bestBursts(snapshots: List<TickSnapshot>): List<Float> =
 
 private val MANA_BAR = 8.dp
 private val POISON_EDGE = 3.dp
+private val NOTCH = 7.dp
+private const val FADED = 0.45f
 private val MOMENT_HEIGHT = 62.dp    // tall enough for the little characters
 
 /** What just happened, in big letters. It keeps its room when nothing has, so the bars below don't jump. */
 @Composable
-private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String, scene: Scene?, sceneStartedAtMs: Long, isBlowOnItsWay: Boolean, chargeLine: String?, fateCall: String?) {
+private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String, scene: Scene?, pausedAtMs: Long, sceneStartedAtMs: Long, isBlowOnItsWay: Boolean, chargeLine: String?, fateCall: String?) {
     val (text, color) = when {
         chargeLine != null && scene == null -> chargeLine to Danger
         scene != null -> inspirationName(scene.what.id).takeIf { !isBlowOnItsWay } to Brass
@@ -195,7 +241,7 @@ private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String, 
         else -> null to Sage
     }
     Box(modifier = Modifier.fillMaxWidth().height(MOMENT_HEIGHT), contentAlignment = Alignment.CenterStart) {
-        if (scene != null) InspirationClip(scene.clip, sceneStartedAtMs, Modifier.fillMaxSize())
+        if (scene != null) InspirationClip(scene.clip, sceneStartedAtMs, pausedAtMs, Modifier.fillMaxSize())
         when {
             text == null && scene == null ->
                 Text("${minutesAndSeconds(snapshot.tick)} into the fight", style = MaterialTheme.typography.bodyMedium, color = color)
@@ -213,27 +259,35 @@ private fun Moment(snapshot: TickSnapshot, inspirationName: (String) -> String, 
 
 /** A person's whole tile is their health bar. [mana] is how much healing the Keeper has left to give, and null for everyone else. */
 @Composable
-private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxHealth: Float, isCold: Boolean, mana: Float?, modifier: Modifier) {
+private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, effects: List<Effect>, maxHealth: Float, mana: Float?, modifier: Modifier) {
     val health = snapshot.memberHp[member.memberId] ?: 0f
     val isDown = health <= 0f
     val fraction by animateFloatAsState((health / maxHealth).coerceIn(0f, 1f), label = "health")
     val poison by animateFloatAsState(((snapshot.poison[member.memberId] ?: 0f) / maxHealth).coerceIn(0f, 1f), label = "poison")
+    val dread by animateFloatAsState(((snapshot.dread[member.memberId] ?: 0f) / maxHealth).coerceIn(0f, 1f), label = "dread")
+    val isFree = effects.any { it.id == State.FREED.name }     // past the mark or not
+    val isFrozen = !isDown && member.memberId in snapshot.frozen
     val color by animateColorAsState(
         when { fraction > 0.5f -> HealthGood; fraction > 0.25f -> HealthLow; else -> HealthBad }, label = "health color"
     )
     val state = listOfNotNull(
         "Down".takeIf { isDown },
-        "Healing".takeIf { !isDown && member.memberId in snapshot.hotTargets },
-        "Opening".takeIf { !isDown && member.memberId in snapshot.openings },
-        "Poisoned".takeIf { !isDown && member.memberId in snapshot.poison && member.memberId !in snapshot.hotTargets },   // no room for both, and the bar shows it
-        "Cold".takeIf { isCold }
-    ).joinToString(", ")
+        "Frozen".takeIf { isFrozen },
+        "Can't freeze".takeIf { !isDown && isFree }
+    ).joinToString()
 
     Box(modifier = modifier.height(62.dp).clip(RoundedCornerShape(8.dp)).background(if (snapshot.darkHour) NightRaised else MaterialTheme.colorScheme.surfaceVariant)) {
         Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(color))
         // It grows toward the end of their health, and they fall when the two meet.
         if (poison > 0f && !isDown) Row(Modifier.fillMaxWidth(poison).fillMaxHeight().background(Poison), horizontalArrangement = Arrangement.End) {
             Box(Modifier.width(POISON_EDGE).fillMaxHeight().background(PoisonEdge))
+        }
+        // It covers the end of the bar, where the health they can't have would be. Past the mark, they freeze, and while they can't it's faded.
+        if (dread > 0f && !isDown) {
+            Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth(dread).fillMaxHeight().background(if (isFree) Dread.copy(alpha = FADED) else Dread))
+            Column(Modifier.align(Alignment.CenterEnd).fillMaxWidth(FROZEN_AT).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+                repeat(2) { Box(Modifier.width(3.dp).height(NOTCH).background(Milk)) }      // top and bottom, clear of the numbers
+            }
         }
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Row {
@@ -253,9 +307,22 @@ private fun HealthTile(member: BandMemberWithState, snapshot: TickSnapshot, maxH
     }
 }
 
-/** What someone has left to spend, and their wounds. It keeps its room when it's empty, so nothing jumps. */
+/** Someone who has to last until the end. Nobody can heal them. */
 @Composable
-private fun UnderTile(role: String, snapshot: TickSnapshot, wounds: Int) {
+private fun GuestBar(name: String, health: Float, maxHealth: Float) {
+    val fraction by animateFloatAsState((health / maxHealth).coerceIn(0f, 1f), label = "guest")
+    Box(Modifier.fillMaxWidth().height(34.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
+        Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(GuestGray))
+        Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Text("${health.toInt()} / ${maxHealth.toInt()}", style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/** What someone has left to spend. It keeps its room when it's empty, so nothing jumps. */
+@Composable
+private fun UnderTile(role: String, snapshot: TickSnapshot) {
     Row(
         modifier = Modifier.fillMaxWidth().height(22.dp).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -264,8 +331,6 @@ private fun UnderTile(role: String, snapshot: TickSnapshot, wounds: Int) {
             "keeper" -> snapshot.rescuesLeft?.let { Charges("Rescues", it, snapshot.rescues) }
             "warden" -> snapshot.shieldsLeft?.let { Charges("Shields", it, snapshot.shields) }
         }
-        Spacer(Modifier.weight(1f))
-        if (wounds > 0) Text(woundsWords(wounds), style = MaterialTheme.typography.labelSmall, color = Risky, maxLines = 1)
     }
 }
 
@@ -296,7 +361,7 @@ private fun HoldClock(secondsLeft: Int, outOf: Int) {
 
 /** The enemy's health. [givesUpAt] is how far down the bar has to go to win, when that isn't all the way. */
 @Composable
-private fun EnemyBar(isBleeding: Boolean, health: Float, maxHealth: Float, givesUpAt: Float?) {
+private fun EnemyBar(health: Float, maxHealth: Float, givesUpAt: Float?) {
     val fraction by animateFloatAsState((health / maxHealth).coerceIn(0f, 1f), label = "enemy")
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth().height(34.dp).clip(RoundedCornerShape(8.dp)).background(HealthBad.copy(alpha = 0.3f))) {
@@ -304,7 +369,6 @@ private fun EnemyBar(isBleeding: Boolean, health: Float, maxHealth: Float, gives
             if (givesUpAt != null) Box(Modifier.offset(x = maxWidth * givesUpAt).width(3.dp).fillMaxHeight().background(Milk))
             Row(modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(readable(health.coerceAtLeast(0f)), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-                if (isBleeding) Text("Bleeding", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(end = 10.dp))
                 Text("${(100 * health / maxHealth).toInt().coerceAtLeast(0)}%", style = MaterialTheme.typography.labelLarge)
             }
         }

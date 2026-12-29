@@ -28,6 +28,7 @@ private fun enemyLine(stage: Stage) =
         (if (stage.charge > 0f) ", charging everyone for ${number(stage.charge)} at ${clock(stage.chargeAtSec)}" + (if (stage.chargeEverySec > 0) " and every ${stage.chargeEverySec}s after" else "") else "") +
         (if (stage.cold > 0) ", cold ${stage.cold}%" else "") +
         (if (stage.poison > 0f) ", poison ${number(stage.poison)} a blow, spreading ${number(stage.poisonSpreadsPct)}% a second" else "") +
+        (if (stage.dread > 0) ", dread ${stage.dread}%" else "") + stage.guest?.let { ", beside ${it.name} with ${number(it.health)} health" }.orEmpty() +
         (if (stage.takesBlood > 0f) ", gets back ${number(stage.takesBlood)} for each point a blow takes" else "")
 
 /** The changed numbers, written the way encounters.json has them. */
@@ -55,6 +56,7 @@ private fun header(data: GameData, setup: FightSetup): List<String> {
     return listOfNotNull(
         "${fight.name}, level ${setup.level}, ${setup.fighterBuild} Fighter" +
             (if (setup.potency.isNotEmpty()) ", potency for the ${setup.potency.entries.joinToString { "${it.key} (${number(it.value)})" }}" else "") +
+            (if (setup.hope.isNotEmpty()) ", hope for the ${setup.hope.keys.joinToString(" and ")}" else "") +
             (if (setup.badBlood.isNotEmpty()) ", bad blood for the ${setup.badBlood.keys.joinToString(" and ")}" else "") +
             (if (setup.warmth.isNotEmpty()) ", Warmth for the ${setup.warmth.entries.joinToString { "${it.key} (${it.value.displayName})" }}" else "") +
             setup.relics.entries.joinToString("") { (role, relic) -> ", the ${data.relics.first { it.id == relic }.name} for the $role" } +

@@ -98,7 +98,7 @@ class HomeViewModel @Inject constructor(
         fight, sessions.observeCooking(), sessions.observeHohCookingSession()
     ) { fight, cooking, remedy ->
         inOrder(cooking.map(::onHearth) + listOfNotNull(
-            fight?.let { Running("Fighting", fightName(it.encounterId), it.startedAtMs, it.durationMs, Place.MISSIONS) },
+            fight?.let { Running(if (it.isPaused) "Paused" else "Fighting", fightName(it.encounterId), it.startedAtMs, it.durationMs, Place.MISSIONS, pausedAtMs = it.pausedAtMs) },
             remedy?.let { Running("Healing", dishName(it.recipeId), it.startedAtMs, it.durationMs, Place.HEALING) }
         ))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

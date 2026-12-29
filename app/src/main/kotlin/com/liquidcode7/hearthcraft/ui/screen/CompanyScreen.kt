@@ -34,7 +34,6 @@ import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
-import com.liquidcode7.hearthcraft.ui.viewmodel.bearersOf
 
 private const val ABOUT = "About"
 private const val SKILLS = "Skills"
@@ -81,10 +80,8 @@ private fun PeopleTab(viewModel: BandViewModel) {
         isAway = isOut && open.isFit,
         unfed = remember(open) { viewModel.asFed(open, null) },
         inspirations = viewModel.inspirationsOf(open),
-        relics = relics.filter { open in bearersOf(it, members) },
-        members = members,
+        relic = relics.find { it.id == open.relicId },
         tree = openTree(open, home, viewModel.skills, viewModel::tapSkill),
-        onGive = viewModel::giveRelic,
         onClose = { openId = null }
     )
 }
@@ -125,10 +122,8 @@ private fun MemberPage(
     isAway: Boolean,
     unfed: MemberInput,
     inspirations: List<InspirationInfo>,
-    relics: List<Relic>,                    // the ones they could carry
-    members: List<BandMemberWithState>,
+    relic: Relic?,
     tree: OpenTree?,
-    onGive: (relicId: String, memberId: String) -> Unit,
     onClose: () -> Unit
 ) {
     val (words, color) = conditionOf(member, isAway)
@@ -159,21 +154,23 @@ private fun MemberPage(
             }
         }
         if (tree != null && tab == SKILLS) SkillTreeView(tree, Modifier.weight(1f).padding(vertical = 12.dp))
-        else AboutMember(member, unfed, inspirations, relics, members, tree, onGive)
+        else AboutMember(member, unfed, inspirations, relic, tree)
     }
 }
 
 /** What they can do, what they carry, what they've learned and who they are. */
 @Composable
 private fun AboutMember(
-    member: BandMemberWithState, unfed: MemberInput, inspirations: List<InspirationInfo>, relics: List<Relic>,
-    members: List<BandMemberWithState>, tree: OpenTree?, onGive: (relicId: String, memberId: String) -> Unit
+    member: BandMemberWithState, unfed: MemberInput, inspirations: List<InspirationInfo>, relic: Relic?, tree: OpenTree?
 ) {
     Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         MealEffect(member, now = unfed, fed = unfed)
-        relics.forEach { relic ->
+        if (relic != null) {
             HorizontalDivider()
-            RelicEntry(relic, members, onGive = { onGive(relic.id, it) })
+            Column {
+                Text(relic.name, style = MaterialTheme.typography.titleSmall, color = Brass)
+                Text(relic.text, style = MaterialTheme.typography.bodySmall)
+            }
         }
         if (tree != null && tree.chosen.isNotEmpty()) {
             HorizontalDivider()
@@ -190,26 +187,6 @@ private fun AboutMember(
                 Text(inspiration.text, style = MaterialTheme.typography.bodySmall)
             }
         }
-    }
-}
-
-/** A relic, and who carries it. */
-@Composable
-private fun RelicEntry(relic: Relic, members: List<BandMemberWithState>, onGive: (memberId: String) -> Unit) {
-    Column {
-        Text(relic.name, style = MaterialTheme.typography.titleSmall, color = Brass)
-        Text(relic.text, style = MaterialTheme.typography.bodySmall)
-        val bearers = bearersOf(relic, members)
-        if (bearers.size == 1) {
-            Text("${firstName(bearers.first().name)} carries it.", style = MaterialTheme.typography.labelMedium, color = Sage)
-            return@Column
-        }
-        Text("Who carries it", style = MaterialTheme.typography.labelMedium, color = Sage, modifier = Modifier.padding(top = 8.dp))
-        SortSelector(
-            options = bearers.map { it.memberId to firstName(it.name) },
-            selectedOption = members.find { it.relicId == relic.id }?.memberId.orEmpty(),
-            onSelect = onGive
-        )
     }
 }
 

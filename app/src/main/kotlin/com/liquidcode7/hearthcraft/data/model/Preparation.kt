@@ -29,6 +29,7 @@ data class Preparation(
             startHealth = was.health,
             startWounds = was.wounds,
             warmth = draught?.warmth ?: 0f,
+            hope = draught?.hope ?: 0f,
             draughtPotency = draught?.potency ?: 0f,
             hasBadBlood = (draught?.badBlood ?: 0f) > 0f,
             startPoison = draught?.badBlood ?: 0f,

@@ -9,6 +9,6 @@ data class StoryPage(
 fun EncounterDetail.page(): StoryPage? =
     if (picture.isEmpty()) null else StoryPage(encounterId, name, story, picture, isBeforeAFight = true)
 
-/** The page that opens the whole trip. */
+/** The page that opens the whole trip. It has a picture if the fight does. */
 fun EncounterDetail.approachPage(): StoryPage? =
-    if (approach.isEmpty()) null else StoryPage("$encounterId:approach", region, approach, "barrow_downs", isBeforeAFight = false)
+    if (approach.isEmpty()) null else StoryPage("$encounterId:approach", region, approach, if (picture.isEmpty()) "" else "barrow_downs", isBeforeAFight = false)

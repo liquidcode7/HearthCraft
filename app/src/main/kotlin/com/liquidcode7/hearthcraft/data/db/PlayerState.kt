@@ -60,7 +60,7 @@ data class PlayerState(
     val lessonsLeft: String = "",       // not used any more. XP has no daily limit
     @ColumnInfo(defaultValue = "0")
     val lessonsDay: Long = 0,           // not used any more
-    val relicBearers: String = "",      // "barrow_blade:mira" for each relic won, separated by commas. No name after it when nobody has it yet
+    val relicBearers: String = "",      // the id of each relic won, separated by commas. See PlayerState.relics
     @ColumnInfo(defaultValue = "")
     val household: String = "",         // everything about the house, the errands and the add-ins. Read it as state.home
 )

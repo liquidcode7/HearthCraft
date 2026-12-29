@@ -150,7 +150,7 @@ private fun Hearth(stay: Stay, main: Running?, pair: List<HearthOnHome>?, isLit:
             }
         } else Box(modifier) {
             if (main != null) {
-                TimerRing(main.name, main.kind, main.startedAtMs, main.durationMs, colorOf(main), size = CAULDRON_SIZE, fill = Iron, onClick = { onGoTo(main.place) })
+                TimerRing(main.name, main.kind, main.startedAtMs, main.durationMs, colorOf(main), size = CAULDRON_SIZE, fill = Iron, pausedAtMs = main.pausedAtMs, onClick = { onGoTo(main.place) })
             } else if (doneDishes.isNotEmpty()) {
                 QuietRing(doneDishes.singleOrNull() ?: "${doneDishes.size} dishes", "Ready", onClick = { onGoTo(Place.COOK) })
                 WaitingDot(Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 14.dp))
@@ -201,7 +201,7 @@ private fun TitleAndGold(title: String, gold: Int, modifier: Modifier = Modifier
 /** A timer that isn't one of the big ones. */
 @Composable
 private fun AlsoRunning(running: Running, modifier: Modifier, onClick: () -> Unit) {
-    val now = rememberNow()
+    val now = if (running.pausedAtMs > 0) running.pausedAtMs else rememberNow()
     val left = (running.endsAtMs - now).coerceAtLeast(0L)
     Tile(onClick = onClick, modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -238,9 +238,9 @@ private fun colorOf(running: Running): Color = when (running.place) {
 /** What's running, large, with its ring filling as the time passes. */
 @Composable
 internal fun TimerRing(
-    name: String, kind: String, startedAtMs: Long, durationMs: Long, color: Color, size: Dp = 224.dp, fill: Color = DoorRaised, onClick: (() -> Unit)? = null
+    name: String, kind: String, startedAtMs: Long, durationMs: Long, color: Color, size: Dp = 224.dp, fill: Color = DoorRaised, pausedAtMs: Long = 0, onClick: (() -> Unit)? = null
 ) {
-    val now = rememberNow()
+    val now = if (pausedAtMs > 0) pausedAtMs else rememberNow()
     val left = (startedAtMs + durationMs - now).coerceAtLeast(0L)
     Ring(
         fraction = 1f - left.toFloat() / durationMs.coerceAtLeast(1L), color = color, size = size, stroke = 9.dp, fill = fill,

@@ -36,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -121,6 +122,7 @@ internal fun learnWords(open: OpenTree, skill: Skill): String? {
     val after = open.tree.tapped(skill.id, open.chosen, open.points, isLastOpen = open.lastFromLevel == null)
     return when {
         skill.id !in after -> null
+        open.tree.otherChoice(skill.id)?.id in open.chosen -> "Swap to this one"
         (open.chosen - after).isNotEmpty() -> "Swap to this side"
         (after - open.chosen).size > 1 -> "Learn it, and what comes before it"
         else -> "Learn it"
@@ -138,6 +140,8 @@ internal fun closedWords(open: OpenTree, skill: Skill): String {
 internal fun SkillTreeView(open: OpenTree, modifier: Modifier) {
     var lookingAt by rememberSaveable { mutableStateOf(open.tree.skills.lastOrNull { it.id in open.chosen }?.id ?: open.tree.skills.first().id) }
     val skill = open.tree.skills.find { it.id == lookingAt } ?: open.tree.skills.first()
+    // A place with two to choose from has one circle, so it stays marked while they look at the other one.
+    val shownId = open.tree.colors.flatMap { it.asChosen(open.chosen).places }.map { it.id }.let { shown -> if (skill.id in shown) skill.id else open.tree.otherChoice(skill.id)?.id }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Points", style = MaterialTheme.typography.titleSmall)
@@ -151,12 +155,12 @@ internal fun SkillTreeView(open: OpenTree, modifier: Modifier) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 FixedTextSize {
                     Row(modifier = Modifier.fillMaxWidth()) {
-                        open.tree.colors.forEach { ColorTree(it, open.chosen, skill.id, scale, onLook = { id -> lookingAt = id }, Modifier.weight(1f)) }
+                        open.tree.colors.forEach { ColorTree(it.asChosen(open.chosen), open.chosen, shownId, scale, onLook = { id -> lookingAt = id }, Modifier.weight(1f)) }
                     }
                 }
             }
         }
-        AboutSkill(skill, open)
+        AboutSkill(skill, open, onLook = { lookingAt = it })
     }
 }
 
@@ -190,7 +194,7 @@ internal fun PointDots(open: OpenTree) {
 
 /** One color, drawn as a tree. Its branches light up in that color as far as they've learned. */
 @Composable
-private fun ColorTree(color: SkillColor, chosen: Set<String>, lookingAt: String, scale: Float, onLook: (skillId: String) -> Unit, modifier: Modifier) {
+private fun ColorTree(color: SkillColor, chosen: Set<String>, lookingAt: String?, scale: Float, onLook: (skillId: String) -> Unit, modifier: Modifier) {
     val rows = ROWS.map { it * scale }
     val top = TOP * scale
     val shown = color.color.shown
@@ -261,10 +265,23 @@ private fun iconsOf(color: SkillHue): List<ImageVector> = when (color) {
     SkillHue.YELLOW -> listOf(Icons.Default.Groups, Icons.Default.WbSunny, Icons.Default.SouthEast)
 }
 
+/** The picture a skill has on its tree. */
+internal fun iconOf(tree: SkillTree, skill: Skill): ImageVector? {
+    val color = tree.colors.find { skill in it.skills } ?: return null
+    val icons = iconsOf(color.color)
+    fun List<Skill>.has() = any { it.id == skill.id || it.swap?.id == skill.id }
+    return when {
+        listOf(color.first).has() -> icons[0]
+        color.left.has() -> icons[1]
+        color.right.has() -> icons[2]
+        else -> Icons.Default.Star
+    }
+}
+
 /** A skill. Learning it fills the circle from the middle and gives it a glow. */
 @Composable
 private fun Circle(
-    skill: Skill, icon: ImageVector, color: Color, filled: Float, lookingAt: String, onLook: (skillId: String) -> Unit,
+    skill: Skill, icon: ImageVector, color: Color, filled: Float, lookingAt: String?, onLook: (skillId: String) -> Unit,
     behind: Color, width: Dp, left: Dp, middle: Dp, size: Dp
 ) {
     val isOpen = skill.id == lookingAt
@@ -289,10 +306,12 @@ private fun Circle(
 }
 
 @Composable
-private fun AboutSkill(skill: Skill, open: OpenTree) {
+private fun AboutSkill(skill: Skill, open: OpenTree, onLook: (skillId: String) -> Unit) {
+    val other = open.tree.otherChoice(skill.id)
     Tile {
         Text(skill.name, style = MaterialTheme.typography.titleSmall, color = skillColor(open.tree, skill))
         Text(skill.words, style = MaterialTheme.typography.bodyMedium, minLines = WORDS_LINES)
+        if (other != null) TextButton(onClick = { onLook(other.id) }) { Text("Or ${other.name}, one or the other") }
         val words = learnWords(open, skill)
         val button = Modifier.fillMaxWidth().padding(top = 10.dp)
         if (skill.id in open.chosen) OutlinedButton(onClick = { open.onTap(skill.id) }, modifier = button) { Text(words.orEmpty()) }

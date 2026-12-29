@@ -30,7 +30,6 @@ import com.liquidcode7.hearthcraft.data.repository.BandRepository
 import com.liquidcode7.hearthcraft.data.repository.CombatRepository
 import com.liquidcode7.hearthcraft.data.repository.EncounterRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
-import com.liquidcode7.hearthcraft.data.model.firstBearer
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.SessionRepository
@@ -122,9 +121,7 @@ class EncounterWorker @AssistedInject constructor(
 
     private suspend fun bringHomeFind(bandId: String) {
         val report = combatRepo.get(bandId) ?: return
-        gameData.relics.find { it.id == report.foundRelicId }?.let { relic ->
-            player.addRelic(relic.id, firstBearer(relic, band.membersOf(bandId)))
-        }
+        if (report.foundRelicId.isNotEmpty()) player.addRelic(report.foundRelicId)
         when {
             report.foundId.isEmpty() -> return
             report.foundCutting -> player.addCutting(report.foundId)

@@ -67,6 +67,13 @@ private const val LUCK_SECONDS = 20     // how long another one is likelier
 private const val LUCK_TIMES   = 8f     // how many times likelier. Nearly half of them lead to another
 private const val LUCK_CAP     = 5      // in a row. After that their luck starts over, so nobody runs away with a fight
 
+// Dread covers some of everyone's health. Their Will, the Captain's, a draught and a friend's courage each hold back a share of it.
+private const val DREAD_SCALE     = 60f   // Will holds back will / (will + this). They have about 10 to 60 when they first meet it
+private const val CAPTAIN_COURAGE = 0.4f  // the Captain's Will counts this much as much for everyone. Small, so it doesn't all rest on him
+const val FROZEN_AT               = 0.24f // of their health. A prepared company starts just under it
+private const val SHAKEN_FOR      = 60    // seconds until someone freed can freeze again. That's twenty to the player
+private const val GUEST_DRAW      = 0.2f  // the share of blows each of them draws away from a guest. All four leave one in five
+
 private const val START_SECONDS = 60 * FIGHT_SPEED    // a strong start lasts the first minute the player watches
 
 enum class Outcome { VICTORY, DEFEAT, STALEMATE }
@@ -84,6 +91,7 @@ data class MemberInput(
     val recoveryBuffMult: Float = 1.0f, // post-recovery incoming heal multiplier; 1.0 = no buff
     val unfedVitality: Float = vitality, // before food. Most of the Keeper's light comes from this
     val grade: Grade? = null,           // how good their meal was. Null = hungry
+    val hope: Float = 0f,               // how much of the dread a draught holds back, the same way
     val warmth: Float = 0f,             // how much of the cold they keep out. 0 = none, 1 = all
     val healthTimes: Float = 1f,        // the next four are from an add-in. 1 = no difference
     val startDamage: Float = 1f,        // how many times harder they hit at the start
@@ -131,6 +139,9 @@ data class EncounterResult(
     val poisonCleared: Map<String, Float> = emptyMap(), // how much each of them healed away
     val bloodTaken: Float = 0f,         // health the enemy got back by feeding on them
     val badBloodDamage: Float = 0f,     // what feeding on bad blood cost it instead
+    val frozenFor: Map<String, Int> = emptyMap(),       // seconds each of them couldn't act for dread
+    val guestFell: Boolean = false,     // which loses the fight, however many of them still stand
+    val guestLeft: Float? = null,       // share of the guest's health at the end. Null without one
     val damageLostToSteel: Float = 0f,  // what plain weapons would have done to the living
     // What each person's skills did, for the ones that can be counted: damage added, damage kept off, or times it happened.
     val fromSkills: Map<String, Map<SkillEffect, Float>> = emptyMap()
@@ -173,7 +184,8 @@ object EncounterEngine {
         data class MS(
             val input: MemberInput,
             var hp: Float = morale(input) * input.startHealth,
-            val maxHp: Float = morale(input),
+            val fullHp: Float = morale(input),
+            var maxHp: Float = fullHp,          // the most they can have, which is less under dread
             var wounds: Int = input.startWounds,
             var poison: Float = min(maxHp * input.startPoison, hp * MOST_START_POISON),
             var poisonFalls: Int = 0,
@@ -186,6 +198,9 @@ object EncounterEngine {
             var luckyLeft: Int = if (input.comfort == Comfort.LUCKY_START) ComfortEffect.LUCKY_BLOWS else 0,
             var luckFollows: Boolean = false,   // the blow after a lucky one, with the skill for it
             var hasDodged: Boolean = false,     // and not struck since
+            var isFrozen: Boolean = false,      // by dread, so they can't do anything
+            var braveUntil: Int = 0,            // and can't be again until then
+            var frozenFor: Int = 0,             // seconds so far
             var hasRisen: Boolean = false,      // on their own, which they can do once
             var upFor: Int = 0,                 // seconds on their feet without falling
             var downFor: Int = 0,
@@ -261,6 +276,7 @@ object EncounterEngine {
 
         val party = members.map { MS(it) }.toMutableList()
         fun isUp(m: MS): Boolean = !m.grievous && m.hp > 0f
+        fun canAct(m: MS): Boolean = isUp(m) && !m.isFrozen
         // Asked for many times a second, so every possible answer is made once.
         val whoCanStand = Array(1 shl party.size) { up -> party.filterIndexed { i, _ -> up shr i and 1 == 1 } }
         val standing = {
@@ -312,6 +328,29 @@ object EncounterEngine {
         /** Whoever stands with the most of a skill that works on the whole enemy, or on everyone. Two of them don't add up. */
         val whoHas = SkillEffect.entries.map { effect -> party.filter { it.input.skill(effect) > 0f }.sortedByDescending { it.input.skill(effect) } }
         fun strongest(effect: SkillEffect): MS? = whoHas[effect.ordinal].firstOrNull(::isUp)
+
+        val guest = stage.guest
+        var guestHp = guest?.health ?: 0f
+
+        /** How much of the dread is held back for everyone, by the Captain while he can and by a friend's courage. A guest's fades as they're hurt. */
+        fun dreadLetThrough(): Float {
+            val held = stage.dreadHeldPct / 100f * (if (guest == null) 1f else max(0f, guestHp / guest.health))
+            val led = if (captain != null && canAct(captain)) CAPTAIN_COURAGE * share(captain.input.will, DREAD_SCALE) else 0f
+            return stage.dread / 100f * (1f - held) * (1f - led)
+        }
+
+        /** Covers as much of their health as the dread can now. Whoever it covers too much of freezes until someone frees them. */
+        fun feelDread() {
+            if (stage.dread <= 0) return
+            val through = dreadLetThrough()
+            for (m in party) {
+                val covered = through * (1f - m.input.hope) * (1f - share(m.input.will, DREAD_SCALE))
+                m.maxHp = m.fullHp * (1f - covered)
+                m.hp = min(m.hp, m.maxHp)
+                m.isFrozen = isUp(m) && now > m.braveUntil && (m.isFrozen || covered > FROZEN_AT)
+                if (m.isFrozen) m.frozenFor++
+            }
+        }
 
         // When each of these last happened, and how long it lasts from there
         var ralliedUntil = 0
@@ -399,10 +438,10 @@ object EncounterEngine {
 
         /** What takes the edge off a blow besides their own stats, and whose skill it is. */
         class Softer(val from: MS, val effect: SkillEffect)
-        fun softening(target: MS): List<Softer> = buildList {
+        fun softening(target: MS?): List<Softer> = buildList {
             fun add(from: MS?, effect: SkillEffect) { if (from != null && from.input.skill(effect) > 0f) add(Softer(from, effect)) }
-            add(target, SkillEffect.BLOWS_HURT_LESS)
-            add(target.shieldedBy, SkillEffect.HEALED_ARE_SHIELDED)
+            add(target, SkillEffect.BLOWS_HURT_LESS)     // null for the guest, who has no skills
+            add(target?.shieldedBy, SkillEffect.HEALED_ARE_SHIELDED)
             strongest(SkillEffect.SHELTERS)?.let { if (it !== target) add(it, SkillEffect.SHELTERS) }
             add(strongest(SkillEffect.ENEMY_HITS_SOFTER), SkillEffect.ENEMY_HITS_SOFTER)
             if (now <= healingShinesUntil) add(strongest(SkillEffect.HEALING_DAZZLES), SkillEffect.HEALING_DAZZLES)
@@ -470,7 +509,7 @@ object EncounterEngine {
             val softer = softening(target)
             val hit = onto(target, softer) * (if (target.isUntouched) target.input.firstBlow else 1f)
             target.isUntouched = false
-            if (warden != null && target !== warden && isUp(warden) && wouldDown(target, hit)) {
+            if (warden != null && target !== warden && canAct(warden) && wouldDown(target, hit)) {
                 val his = softening(warden)
                 val onHim = onto(warden, his)
                 // Shields are for the Keeper. Guarding the others is counted apart, and never costs him his own life.
@@ -490,9 +529,38 @@ object EncounterEngine {
         /** Who a blow meant for [target] really goes to. */
         fun drawnTo(target: MS, roll: Float): MS {
             val draw = warden?.input?.skill(SkillEffect.DRAWS_BLOWS) ?: 0f
-            if (draw <= 0f || roll <= 0f || target === warden || !isUp(warden!!) || wouldDown(warden, softened(roll, warden.input)) || rng.nextFloat() >= draw) return target
+            if (draw <= 0f || roll <= 0f || target === warden || !canAct(warden!!) || wouldDown(warden, softened(roll, warden.input)) || rng.nextFloat() >= draw) return target
             countSkill(warden, SkillEffect.DRAWS_BLOWS, 1f)
             return warden
+        }
+
+        /** A blow meant for the guest. They count as a friend, so whatever protects a friend protects them too. True if it got through and felled them. */
+        fun strikeGuest(roll: Float): Boolean {
+            if (during(Inspiration.BARUK_KHAZAD) && warden != null) { strike(warden, roll); return false }
+            hasStruck = true
+            val softer = softening(null)
+            val hit = softer.fold(roll) { hit, it -> hit * (1f - it.from.input.skill(it.effect)) }
+            if (warden != null && canAct(warden)) {
+                val his = softening(warden)
+                val onHim = his.fold(softened(roll, warden.input)) { hit, it -> hit * (1f - it.from.input.skill(it.effect)) }
+                val draw = warden.input.skill(SkillEffect.DRAWS_BLOWS)
+                if (draw > 0f && !wouldDown(warden, onHim) && rng.nextFloat() < draw) {
+                    countSkill(warden, SkillEffect.DRAWS_BLOWS, 1f)
+                    strike(warden, roll)
+                    return false
+                }
+                if (hit >= guestHp && friendsGuarded < guardsForFriends && !wouldDown(warden, onHim)) {
+                    friendsGuarded++
+                    land(warden, onHim, his)
+                    countSkill(warden, SkillEffect.GUARDS_ANYONE, 1f)
+                    if (friendsGuarded > SkillRules.FRIENDS_GUARDED) countSkill(warden, SkillEffect.MORE_GUARDS, 1f)
+                    countSkill(warden, SkillEffect.GUARDING_HEALS, applyHeal(warden, warden.maxHp * warden.input.skill(SkillEffect.GUARDING_HEALS)))
+                    return false
+                }
+            }
+            for (it in softer) { val share = it.from.input.skill(it.effect); countSkill(it.from, it.effect, hit / (1f - share) - hit) }
+            guestHp = max(0f, guestHp - hit)
+            return guestHp <= 0f
         }
 
         // Keeper HoT state — two independent slots
@@ -637,6 +705,7 @@ object EncounterEngine {
 
         /** One more second for someone who's fighting. Strikes if it's time to. */
         fun fightOn(m: MS) {
+            if (m.isFrozen) return
             if (--m.nextBlowIn > 0) return
             val every = RHYTHMS[m.input.role]?.every ?: 1
             m.nextBlowIn = every
@@ -709,7 +778,7 @@ object EncounterEngine {
         var keeperHealingThisTick = false  // set once the Keeper has acted
 
         fun canGiveLight() = light > 0f || during(Inspiration.LAURELIN)
-        fun canRescue() = keeper != null && isUp(keeper) &&
+        fun canRescue() = keeper != null && canAct(keeper) &&
             (during(Inspiration.LAURELIN) || rescuesLeft > 0)
 
         /** Someone answers a Dark Hour. */
@@ -747,7 +816,7 @@ object EncounterEngine {
         val inspiredBy = if (newStrength) BEAUTY_CHANCE else 0f
 
         fun rollFor(chance: Float) {
-            val ready = standing().filter { it.input.id !in answered }
+            val ready = standing().filter { it.input.id !in answered && !it.isFrozen }
             if (ready.isEmpty()) return
             // Everyone has an even share of the chance, and a skill makes someone's own share bigger.
             val each = (chance + inspiredBy) / ready.size
@@ -778,6 +847,116 @@ object EncounterEngine {
             }
         }
 
+        /** Everything helping or hurting someone as this second ends. Skills that never switch on or off aren't here. */
+        fun effectsOn(m: MS): List<Effect> = buildList {
+            fun state(what: State, amount: Int = 0, until: Int = 0) { add(Effect(what.name, amount = amount, until = until)) }
+            fun skill(from: MS?, effect: SkillEffect, until: Int = 0, amount: Int = 0) {
+                if (from != null && from.input.skill(effect) > 0f) add(Effect(effect.name, EffectSource.SKILL, from.input.id, until, amount))
+            }
+            fun percent(share: Float) = (share * 100).roundToInt()
+
+            if (m.wounds > 0) state(State.WOUNDS, amount = m.wounds)
+            if (!isUp(m)) return@buildList
+
+            if (m.isFrozen) state(State.FROZEN)
+            if (m.braveUntil > now) state(State.FREED, until = m.braveUntil)
+            if (m.maxHp < m.fullHp) state(State.DREAD, amount = percent(1f - m.maxHp / m.fullHp))
+            if (m.poison > 0f) state(State.POISONED, amount = percent(m.poison / m.maxHp))
+            if (warmEnough(m) < 1f) state(State.COLD, amount = percent(1f - warmEnough(m)))
+            if (captain != null && m !== captain && !captainStands()) state(State.LOST_HEART)
+
+            if (hot1?.targetId == m.input.id || hot2?.targetId == m.input.id) state(State.HEALING)
+            if (now < m.safeUntil) skill(keeper, SkillEffect.RISEN_ARE_SAFE, until = m.safeUntil)
+            skill(m.shieldedBy, SkillEffect.HEALED_ARE_SHIELDED)
+            if (m.input.id in opened) skill(fighter, SkillEffect.OPENING)
+            if (now < m.healedUntil) skill(keeper, SkillEffect.HEALED_HIT_HARDER, until = m.healedUntil)
+            if (now < ralliedUntil) skill(warden, SkillEffect.RALLIES, until = ralliedUntil)
+            if (now < fallRalliedUntil) skill(captain, SkillEffect.FALL_RALLIES, until = fallRalliedUntil)
+            Inspiration.entries.filter { during(it) && (it != Inspiration.BARUK_KHAZAD || m === warden) && it != Inspiration.BLACK_ARROW }
+                .forEach { add(Effect(it.id, EffectSource.INSPIRATION, until = now + secondsLeft[it.ordinal])) }
+
+            if (m.luckWaits || m.luckyLeft > 0 || m.luckFollows) state(State.LUCKY_NEXT, amount = max(1, m.luckyLeft).takeIf { it > 1 } ?: 0)
+            else if (passesLeft > 0 && passedBy !== m) skill(passedBy, SkillEffect.LUCK_PASSES)
+            if (m.luckyFor > 0) state(State.FATE)
+            if (m.wasHit) skill(m, SkillEffect.ANSWERS_HIT)
+            if (m.hasDodged) skill(m, SkillEffect.ANSWERS_DODGE)
+            if (m.hasHealed) skill(m, SkillEffect.HARDER_AFTER_HEAL)
+            if (m.hp > m.maxHp / 2) skill(m, SkillEffect.HARDER_WHILE_WELL)
+            if (light > lightAtStart / 2) skill(m, SkillEffect.HARDER_WITH_MANA)
+            if (light <= 0f) skill(m, SkillEffect.HEALS_WITHOUT_MANA)
+            if (firstFallAt != null) skill(m, SkillEffect.HARDER_ONCE_FALLEN)
+            if (isNearlyBeaten()) skill(m, SkillEffect.HARDER_NEAR_END)
+            if (m.hitsTaken > 0) skill(m, SkillEffect.HARDER_EACH_HIT, amount = min(m.hitsTaken, SkillRules.HITS_COUNTED))
+
+            // What others do for them just by standing there
+            if (m !== captain && captainStands()) state(State.PRESENCE, amount = percent(presenceBonus(captain!!.input)))
+            strongest(SkillEffect.LIFTS)?.let { if (it !== m) skill(it, SkillEffect.LIFTS) }
+            strongest(SkillEffect.LIFTS_GROW)?.let { skill(it, SkillEffect.LIFTS_GROW, amount = percent(it.input.skill(SkillEffect.LIFTS_GROW) * min(1f, it.upFor.toFloat() / SkillRules.LIFT_FULL_AFTER))) }
+            strongest(SkillEffect.SHELTERS)?.let { if (it !== m) skill(it, SkillEffect.SHELTERS) }
+            skill(strongest(SkillEffect.WEARS_LESS), SkillEffect.WEARS_LESS)
+            skill(strongest(SkillEffect.INSPIRES_ALL), SkillEffect.INSPIRES_ALL)
+            if (stage.dread > 0) {
+                if (captain != null && canAct(captain)) state(State.CAPTAINS_COURAGE)
+                if (stage.dreadHeldPct > 0f && (guest == null || guestHp > 0f)) state(State.GUESTS_COURAGE)
+            }
+
+            // What they brought with them
+            if (m.input.hope > 0f) state(State.HOPE)
+            if (m.input.warmth > 0f) state(State.WARM)
+            if (m.input.draughtPotency > 0f) state(State.FOCUSED)
+            if (m.input.hasBadBlood) state(State.BAD_BLOOD)
+            if (m.input.relicBonus > 1f) state(State.RELIC, amount = percent(m.input.relicBonus - 1f))
+            if (m.input.startDamage > 1f && now < START_SECONDS) state(State.STRONG_START, until = START_SECONDS)
+            if (m.input.firstBlow < 1f && m.isUntouched) state(State.FIRST_BLOW)
+            if (m.input.steadyDamage < 1f) state(State.STEADY)
+            if (m.recoveryBuffMult > 1f) state(State.HEALED_MORE)
+            if (m.input.healthTimes > 1f) state(State.HEALTHIER)
+            if (newStrength) state(State.MOVED)
+            m.input.comfort?.let { leaf ->
+                val until = firstFallAt?.let { it + ComfortEffect.COURAGE_SEC } ?: 0
+                val isSpent = when (leaf) {
+                    Comfort.SECOND_WIND -> m.hadSecondWind
+                    Comfort.LAST_LIGHT -> hadLastLight
+                    Comfort.LUCKY_START -> m.luckyLeft == 0
+                    Comfort.COURAGE -> until in 1..now
+                    else -> false
+                }
+                if (!isSpent) add(Effect(leaf.name, EffectSource.LEAF, until = if (leaf == Comfort.COURAGE) until else 0))
+            }
+        }
+
+        /** The same for the enemy, both what it is and what's been done to it. */
+        fun effectsOnEnemy(): List<Effect> = buildList {
+            fun state(what: State, amount: Int = 0) { add(Effect(what.name, amount = amount)) }
+            fun skill(from: MS?, effect: SkillEffect, until: Int = 0) {
+                if (from != null && from.input.skill(effect) > 0f) add(Effect(effect.name, EffectSource.SKILL, from.input.id, until))
+            }
+            for (skill in listOf(SkillEffect.BLEEDING, SkillEffect.BLEEDING_GROWS))
+                bleeds.filter { it.skill == skill }.maxByOrNull { it.secondsLeft }?.let { skill(it.from, skill, until = now + it.secondsLeft) }
+            if (isBlunted || willBeBlunted) skill(warden, SkillEffect.BLUNTS)
+            if (now < healingShinesUntil) for (effect in listOf(SkillEffect.HEALING_DAZZLES, SkillEffect.HEALING_WEAKENS)) skill(strongest(effect), effect, until = healingShinesUntil)
+            for (effect in listOf(SkillEffect.ENEMY_HITS_SOFTER, SkillEffect.ENEMY_TAKES_MORE, SkillEffect.GROWS_SLOWER, SkillEffect.STRIKES_LESS)) skill(strongest(effect), effect)
+
+            val slowed = strongest(SkillEffect.GROWS_SLOWER)?.input?.skill(SkillEffect.GROWS_SLOWER) ?: 0f
+            val grown = (stage.growthPctPerMin * (now / 60f) * (1f - slowed)).roundToInt()
+            if (grown > 0) state(State.GROWN, amount = grown)
+            if (stage.physMitPct > 0f) state(State.ARMORED, amount = stage.physMitPct.roundToInt())
+            if (stage.steelLostPct > 0f) state(State.DEAD)
+            if (stage.takesBlood > 0f) state(State.FEEDS)
+            if (stage.poison > 0f) state(State.BITES)
+            if (stage.dread > 0) state(State.DREADFUL)
+            if (stage.cold > 0) state(State.CHILLING)
+        }
+
+        // As they were last written down, so only the changes are.
+        val effectsWritten = mutableMapOf<String, List<Effect>>()
+        fun newEffects(): Map<String, List<Effect>> {
+            val all = party.associate { it.input.id to effectsOn(it) } + (ENEMY to effectsOnEnemy())
+            val changed = all.filter { (id, effects) -> effects != effectsWritten[id].orEmpty() }
+            effectsWritten += changed
+            return changed
+        }
+
         // Builds a TickSnapshot from current mutable state — used at every snapshot site
         // below so new fields only ever need to be threaded through once.
         fun buildSnapshot(t: Int, bossVal: Float): TickSnapshot = TickSnapshot(
@@ -800,7 +979,11 @@ object EncounterEngine {
             shields = guards,
             isBleeding = bleeds.isNotEmpty(),
             openings = opened,
-            poison = party.filter { it.poison > 0f }.associate { it.input.id to it.poison }
+            poison = party.filter { it.poison > 0f }.associate { it.input.id to it.poison },
+            dread = party.filter { it.maxHp < it.fullHp }.associate { it.input.id to it.fullHp - it.maxHp },
+            frozen = party.filter { it.isFrozen }.map { it.input.id }.toSet(),
+            guestHp = guest?.let { guestHp },
+            effects = newEffects()
         )
 
         fun recordTick(t: Int, bossVal: Float) {
@@ -819,7 +1002,7 @@ object EncounterEngine {
             healingByMember = healingBy(),
             keeperHealTicks = keeperHealTicksCount,
             keeperDpsTicks = keeperDpsTicksCount,
-            memberMaxHp = party.associate { it.input.id to it.maxHp },
+            memberMaxHp = party.associate { it.input.id to it.fullHp },
             snapshots = snapshots,
             darkHours = darkHours,
             inspired = inspired.map { it.id },
@@ -834,12 +1017,15 @@ object EncounterEngine {
             fellToPoison = party.filter { it.poisonFalls > 0 }.associate { it.input.id to it.poisonFalls },
             poisonCleared = party.filter { it.poisonCleared > 0f }.associate { it.input.id to it.poisonCleared },
             fromSkills = party.filter { it.fromSkills.isNotEmpty() }.associate { it.input.id to it.fromSkills.toMap() },
-            healthLeft = party.associate { it.input.id to if (it.grievous) 0f else max(0f, it.hp / it.maxHp) },
+            healthLeft = party.associate { it.input.id to if (it.grievous) 0f else max(0f, it.hp / it.fullHp) },
+            frozenFor = party.filter { it.frozenFor > 0 }.associate { it.input.id to it.frozenFor },
+            guestFell = guest != null && guestHp <= 0f, guestLeft = guest?.let { guestHp / it.health },
             manaLeft = if (lightAtStart > 0f) max(0f, light / lightAtStart) else 0f
         )
 
         for (t in 1..stage.durationSec) {
             now = t
+            feelDread()
             keeperHealingThisTick = false
             fateDealt.clear()
             fateHealed.clear()
@@ -855,7 +1041,7 @@ object EncounterEngine {
             if (kindledFor > 0 && --kindledFor == 0) rollFor(KINDLED_CHANCE)
 
             // ── Keeper HoT ticks ──────────────────────────────────────────────────
-            if (keeper != null && !keeper.grievous && keeper.hp > 0) {
+            if (keeper != null && canAct(keeper)) {
                 val healMult = vigor(keeper)
                 for (hot in listOfNotNull(hot1, hot2)) {
                     val target = party.find { it.input.id == hot.targetId }
@@ -876,11 +1062,17 @@ object EncounterEngine {
             // comment above. captainHealFlashTicks just keeps the target visible in the
             // UI badge for a few ticks after the instant cast. ─────────────────────────
             if (captainHealFlashTicks > 0) captainHealFlashTicks--
-            if (captain != null && !captain.grievous && captain.hp > 0) {
+            if (captain != null && canAct(captain)) {
                 captainHealCooldown--
                 if (captainHealCooldown <= 0) {
-                    val worstOff = standing().sortedBy { spare(it) / it.maxHp }.take(if (captain.input.skill(SkillEffect.HEALS_TWO) > 0f) 2 else 1)
+                    val frees = captain.input.skill(SkillEffect.FREES) > 0f
+                    val worstOff = standing().sortedWith(compareBy({ !(frees && it.isFrozen) }, { spare(it) / it.maxHp })).take(if (captain.input.skill(SkillEffect.HEALS_TWO) > 0f) 2 else 1)
                     worstOff.forEachIndexed { i, target ->
+                        if (frees && target.isFrozen) {
+                            target.isFrozen = false
+                            target.braveUntil = t + SHAKEN_FOR
+                            countSkill(captain, SkillEffect.FREES, 1f)
+                        }
                         val wasNearlyDown = spare(target) < SkillRules.NEARLY_DOWN * target.maxHp
                         val delivered = applyHeal(target, captain.input.will * CAPTAIN_HEAL_MUL * fateOf(captain) * vigor(captain) * target.recoveryBuffMult * healTimes(captain, target) * (if (i > 0) captain.input.skill(SkillEffect.HEALS_TWO) else 1f), by = captain, onPoison = HEALING_HANDS)
                         afterHeal(captain, target, delivered, wasNearlyDown, wasDry = light <= 0f)
@@ -957,7 +1149,13 @@ object EncounterEngine {
             if (t >= nextSpike) {
                 val spikeRoll = stage.spike * growth * hurtMore() * rng.nextFloat(0.7f, 1.3f)
                 val target = if (during(Inspiration.BARUK_KHAZAD)) warden else standing().randomOrNull(rng)
-                if (target != null) strike(drawnTo(target, spikeRoll), spikeRoll)
+                val isForGuest = guest != null && rng.nextFloat() >= GUEST_DRAW * party.count(::canAct)
+                if (isForGuest) {
+                    if (strikeGuest(spikeRoll)) {
+                        recordTick(t, boss)
+                        return buildResult(Outcome.DEFEAT, t, healthLeft())
+                    }
+                } else if (target != null) strike(drawnTo(target, spikeRoll), spikeRoll)
                 val delayer = strongest(SkillEffect.STRIKES_LESS)
                 val wait = 1f + (delayer?.input?.skill(SkillEffect.STRIKES_LESS) ?: 0f)
                 nextSpike = t + (stage.spikeIntervalSec * rng.nextDouble(0.5, 1.5)).toFloat() * wait
@@ -992,7 +1190,7 @@ object EncounterEngine {
             }
 
             // ── Keeper action ─────────────────────────────────────────────────────
-            if (keeper != null && !keeper.grievous && keeper.hp > 0) {
+            if (keeper != null && canAct(keeper)) {
                 val healPerTick = keeper.input.will * HOT_HEAL_MUL
                 val healMult = vigor(keeper)
                 if (triageCooldown > 0) triageCooldown--

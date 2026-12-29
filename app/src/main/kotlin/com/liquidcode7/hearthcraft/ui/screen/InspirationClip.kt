@@ -96,11 +96,11 @@ internal fun withLastLook(snapshots: List<TickSnapshot>): List<TickSnapshot> {
     return snapshots + List(stillNeeded.coerceAtLeast(0)) { snapshots.last() }
 }
 
-/** Plays [clip] across the strip, starting at [startedAtMs]. Drawn in whole pixels, so it stays sharp. */
+/** Plays [clip] across the strip, starting at [startedAtMs]. [pausedAtMs] holds it still, unless it's 0. Drawn in whole pixels, so it stays sharp. */
 @Composable
-internal fun InspirationClip(clip: Clip, startedAtMs: Long, modifier: Modifier = Modifier) {
+internal fun InspirationClip(clip: Clip, startedAtMs: Long, pausedAtMs: Long, modifier: Modifier = Modifier) {
     val sheet = ImageBitmap.imageResource(clip.sheet)
-    val now = rememberNow(everyMs = FRAME_MS)
+    val now = if (pausedAtMs > 0) pausedAtMs else rememberNow(everyMs = FRAME_MS)
     val frame = clip.frameAt(now - startedAtMs)
     Canvas(modifier) {
         val scale = (size.width.toInt() / FRAME_WIDTH).coerceAtLeast(1)

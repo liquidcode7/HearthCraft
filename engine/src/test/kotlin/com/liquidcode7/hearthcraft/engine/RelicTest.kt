@@ -9,7 +9,7 @@ import org.junit.Test
 
 /** A relic makes its bearer hit harder, but only against what it was made for. */
 class RelicTest {
-    private val blade = Relic("blade", "Blade", "", carriedBy = listOf("warden"), foundIn = "barrow", oneIn = 4, bane = "wraith", baneDamage = 1.25f)
+    private val blade = Relic("blade", "Blade", "", carriedBy = "warden", foundIn = "barrow", oneIn = 4, bane = "wraith", baneDamage = 1.25f)
 
     // Nobody can kill it and nothing hits hard, so all that changes is the blade.
     private fun damage(bearer: String?, armor: Float = 0f): Map<String, Float> {

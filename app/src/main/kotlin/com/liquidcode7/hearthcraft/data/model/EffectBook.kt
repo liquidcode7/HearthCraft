@@ -1,0 +1,31 @@
+package com.liquidcode7.hearthcraft.data.model
+
+import com.liquidcode7.hearthcraft.engine.Effect
+import com.liquidcode7.hearthcraft.engine.EffectSource
+import kotlinx.serialization.Serializable
+
+/** The words for a [com.liquidcode7.hearthcraft.engine.State], from effects.json. {} is where the amount goes. */
+@Serializable
+data class StateWords(val id: String, val name: String, val text: String, val icon: String, val hurts: Boolean = false)
+
+/** An effect as the player sees it. [hurts] is whether it's bad for the company, wherever it is. [byRole] is whose [skill] it is. */
+data class EffectInfo(
+    val effect: Effect, val name: String, val text: String, val hurts: Boolean = false,
+    val icon: String = "", val skill: Skill? = null, val byRole: String = ""
+)
+
+/** Finds the words for anything that can be on someone in a fight. Each kind already has its own somewhere. */
+class EffectBook(
+    private val states: List<StateWords>, private val skills: SkillTrees, private val leaves: List<Leaf>, private val inspirations: List<InspirationInfo>
+) {
+    /** Null for one that's gone from the game, in an old recording. [roles] is everyone's, by id. */
+    fun about(effect: Effect, roles: Map<String, String>): EffectInfo? = when (effect.source) {
+        EffectSource.STATE -> states.find { it.id == effect.id }?.let { EffectInfo(effect, it.name, it.text.replace("{}", "${effect.amount}%"), it.hurts, it.icon) }
+        EffectSource.LEAF -> leaves.find { it.comfort?.name == effect.id }?.let { EffectInfo(effect, it.name, it.text, icon = "leaf") }
+        EffectSource.INSPIRATION -> inspirations.find { it.id == effect.id }?.let { EffectInfo(effect, it.name, it.text, icon = "inspired") }
+        EffectSource.SKILL -> {
+            val role = roles[effect.by].orEmpty()
+            skills.of(role)?.skills?.findLast { it.effect.name == effect.id }?.let { EffectInfo(effect, it.name, it.words, skill = it, byRole = role) }
+        }
+    }
+}

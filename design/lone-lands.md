@@ -197,7 +197,9 @@ Agreed and built on 29 December 2026, in HearthCraft Full only. The shelf waits 
 
 ## Weathertop
 
-Talked through on 29 December 2026. Part one has been tried in a throwaway copy of the simulator. None of it is in the game.
+Talked through on 29 December 2026. **The two fights, dread, the Hope draught and Aldric's new skill are built on the branch `weathertop-test`,** which makes an app of its own, Weathertop Test, for Wes to try them **[Wes]**. HearthCraft Full doesn't have them yet. The signs before it, brewing the draught and what winning gives aren't built.
+
+In the built version, both fights together are won this often in 100, with the best skills found, everyone's relic, and Mira swapping to red at the fire: about Fine 47, Superb 75, Pristine 90. Without the draught, 0. Everyone in red and green, 3. Keeping the same skills for part two: 15 with Superb food. Aldric's skill is called "Called back" **[Rec]**, and the words on the fights are mine, for Wes to change.
 
 - It's two fights **[Wes]**. In the first, the company helps Gandalf against the Ringwraiths on the hilltop. In the second, they slow the Ringwraiths down so they can't chase the travelers.
 - Nobody heals Gandalf, because that would change how Cael works. The company takes some of the blows meant for him instead, so he lasts long enough **[Wes]**.
@@ -251,6 +253,19 @@ Wes found it a little punishing that perfect preparation still lost so often **[
 
 - Part one: hits 24. Part two: 165,000 health and hits 44. The draught holds back 67%, and has no quality, like every other draught. The rest is the same.
 - Wins in 100 for the whole thing, with the best plan (Mira swaps to red at the fire): Fine 45, Superb 69, Pristine 92. Random skills: 4, 8 and 18.
+
+**With the relics**
+
+- Wes played it and found part two too easy **[Wes]**. The trial numbers had left the relics out. Mira's and Cael's were on in the app, and with those two, part two was won 87 times in 100 even without swapping any skills.
+- Part two now has 190,000 health, up from 165,000. Wins of part two alone, in 100, once they get there:
+
+| | Fine | Superb | Pristine |
+|---|---|---|---|
+| Everyone's relic, Mira swaps to red | 76 | 92 | 97 |
+| Everyone's relic, same skills | 20 | 19 | 41 |
+| No relics, Mira swaps to red | 18 | 23 | 41 |
+
+- An idea, not decided: ordinary weapons can't turn the Riders back, and losing gives a hint toward the Barrow-downs **[Wes, as an idea]**. Tried with the rule the barrow already has, where plain steel does half its damage: without relics 8, 9 and 9, and with them the same as above.
 
 **The signs before it**
 

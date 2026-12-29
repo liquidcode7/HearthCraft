@@ -10,7 +10,7 @@ private const val DEFAULT_GRID_FIGHTS = 200   // about 7 points either way, enou
 private const val DEFAULT_TOP = 15
 
 private val SETUP_OPTIONS = setOf(
-    "level", "luck", "food", "warmth", "relic", "add-in", "potency", "bad-blood", "pipe", "skills", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "poison", "poison-spreads", "blood", "charge", "charge-at", "charge-every", "seconds", "fights", "seed"
+    "level", "luck", "food", "warmth", "relic", "add-in", "potency", "hope", "bad-blood", "pipe", "skills", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "poison", "poison-spreads", "blood", "charge", "charge-at", "charge-every", "seconds", "fights", "seed"
 )
 private val GRID_OPTIONS = SETUP_OPTIONS - "food" + setOf("grade", "top")
 
@@ -29,12 +29,13 @@ val HELP = """
       --fighter melee      The melee Fighter (normally ranged)
       --warmth fine        Everyone has Warmth of this quality. For some of them:
                            --warmth keeper=fine,captain=pristine
-      --relic warden=barrow_blade,fighter=barrow_bow,keeper=barrow_runes
+      --relic warden=barrow_blade_warden,fighter=barrow_bow,keeper=barrow_runes,captain=barrow_blade
                            Who carries a relic
       --add-in keeper=dark_honey,captain=marrow_bone
                            What's in their meals from the spice shelf
       --potency 80         Everyone drank a draught against armor. 80 gets through all of it. For some of them:
                            --potency fighter=80,warden=80
+      --hope 0.67          Everyone drank a draught that holds back this share of the dread, or only some of them
       --bad-blood warden=0.4
                            Who drank the bad blood draught, and how much of their health starts poisoned
       --skills fighter=harder_hits+bleeding
@@ -135,6 +136,7 @@ fun readSetup(data: GameData, options: Options): FightSetup {
         relics = options.list("relic").associate(::readRelic),
         addIns = options.list("add-in").associate(::readAddIn),
         potency = readStrengths(options.list("potency"), rolesIn(data, fight.bandId) - missing),
+        hope = readStrengths(options.list("hope"), rolesIn(data, fight.bandId) - missing),
         badBlood = readStrengths(options.list("bad-blood"), rolesIn(data, fight.bandId) - missing),
         pipes = options.list("pipe").associate { readChoice(it, "Pipes look like keeper=last_light", Comfort.entries) },
         skills = options.list("skills").associate(::readSkills),
@@ -182,7 +184,7 @@ private fun readMeal(text: String): Pair<String, Meal> {
 }
 
 private fun readRelic(text: String): Pair<String, String> {
-    if ("=" !in text) throw BadSetup("A relic looks like warden=barrow_blade, not \"$text\".")
+    if ("=" !in text) throw BadSetup("A relic looks like captain=barrow_blade, not \"$text\".")
     return text.substringBefore("=") to text.substringAfter("=")
 }
 

@@ -56,7 +56,7 @@ class TestStartTest {
         assertEquals(house.builds.map { it.id }.toSet(), state.home.built)
         assertTrue(PACKS in state.home.built)
         assertEquals(bree.places.map { it.id }.toSet(), knownPlaces(bree, countsFrom(state.explored)).map { it.id }.toSet())
-        assertEquals(world.relics.map { it.id }.toSet(), state.relics.keys)
+        assertEquals("everyone has theirs", 4, world.company.mapNotNull { relicCarriedBy(it, world.relics, state.relics) }.size)
         assertEquals(emptyList<String>(), state.home.asked)
         assertEquals(AleStep.SELLS_ALE, state.aleStep)
         assertEquals("both are growing", setOf("orchard", "mushroom_cellar"), state.home.readyAt.keys)

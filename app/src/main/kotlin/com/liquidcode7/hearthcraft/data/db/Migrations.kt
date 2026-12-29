@@ -122,3 +122,10 @@ val ADD_BED_LAND = object : Migration(49, 50) {
         db.execSQL("ALTER TABLE `garden_beds` ADD COLUMN `landId` TEXT NOT NULL DEFAULT 'bree_land'")
     }
 }
+
+/** A fight can be paused. */
+val ADD_PAUSE = object : Migration(50, 51) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `encounter_session` ADD COLUMN `pausedAtMs` INTEGER NOT NULL DEFAULT 0")
+    }
+}

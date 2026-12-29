@@ -99,19 +99,11 @@ class PlayerRepository @Inject constructor(
         dao.upsert(state.copy(cuttingIds = (state.cuttings + ingredientId).joinToString(",")))
     }
 
-    /** Brings a relic home. Whoever already carries it keeps it. */
-    suspend fun addRelic(relicId: String, bearer: String) {
+    /** Brings a relic home. */
+    suspend fun addRelic(relicId: String) {
         val state = dao.get() ?: return
-        if (relicId !in state.relics) saveRelics(state, state.relics + (relicId to bearer))
+        dao.upsert(state.copy(relicBearers = (state.relics + relicId).joinToString(",")))
     }
-
-    suspend fun giveRelic(relicId: String, memberId: String) {
-        val state = dao.get() ?: return
-        if (relicId in state.relics) saveRelics(state, state.relics + (relicId to memberId))
-    }
-
-    private suspend fun saveRelics(state: PlayerState, relics: Map<String, String>) =
-        dao.upsert(state.copy(relicBearers = relics.entries.joinToString(",") { "${it.key}:${it.value}" }))
 
     /** Adds the XP from a finished batch. */
     suspend fun learn(dishId: String, xp: Int) {

@@ -41,7 +41,9 @@ data class Stage(
     val poison: Float = 0f,            // how much of it each blow that lands leaves in them. It takes no health, but they fall when it meets what they have left
     val poisonSpreadsPct: Float = 2f,  // how much more of it there is each second until it's healed, in percent
     val breaksAtPct: Float = 0f,       // Fend off only: it gives up at this share of its health
-    val dread: Int = 0,
+    val dread: Int = 0,                // how much of their health it could cover, in percent, with nothing to hold it back
+    val dreadHeldPct: Float = 0f,      // how much of that someone else's courage holds back: the guest's, or what they left behind
+    val guest: Guest? = null,          // someone fighting beside them who has to last until the end
     val shadow: Int = 0,
     val disease: Int = 0,
     val cold: Int = 0,                 // how much it slows the damage and healing of anyone without Warmth, in percent
@@ -56,6 +58,10 @@ data class Stage(
         return charge > 0f && (since == 0 || (chargeEverySec > 0 && since > 0 && since % chargeEverySec == 0))
     }
 }
+
+/** Someone who fights beside them for one fight. Nobody can heal them. */
+@Serializable
+data class Guest(val name: String, val health: Float)
 
 /** Something they work out by fighting this enemy, win or lose. */
 @Serializable

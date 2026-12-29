@@ -62,7 +62,7 @@ class LostTimers @Inject constructor(
 
     suspend fun restartFight(bandId: String, now: Long) {
         val fight = sessions.activeEncounter(bandId) ?: return
-        if (!isLost(fight.workRequestId)) return
+        if (fight.isPaused || !isLost(fight.workRequestId)) return     // a paused one has no job until it goes on
         val request = EncounterWorker.buildRequest(fight.encounterId, bandId, waitLeft(fight.startedAtMs, fight.durationMs, now))
         transactions.run {
             if (sessions.activeEncounter(bandId) != fight) return@run

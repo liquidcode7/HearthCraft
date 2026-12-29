@@ -13,9 +13,34 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays part 1 of `design/cooking-level-and-barrow-downs.md`, then part 2 is stances, which also retunes the Wolf-Master. The design of the Houses of Healing comes after (27 December). How the company prepares was settled on 28 December in `design/barrow-draughts.md`, for trying in Barrow-downs Test only. Don't start step 4 until they say it's fun.
 **On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 45 say what's different here. Three of the Lone-lands' four fights are built (`design/lone-lands.md`). Weathertop isn't designed. Wes has asked for a skill tree for the cook, a look at the cooking times, and burgling at some point (`future/wishlist.md`). Stances are gone, and all four have a skill tree. The database here is at version 50.
+**On the branch `weathertop-test`:** Weathertop Test, only the two fights at Weathertop (Session 46). It's only on this computer, and Wes is playing it.
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 46 — 29 December 2026
+**Weathertop Test**
+
+**Built, on `weathertop-test` only,** a branch from `full-game`. It makes its own app, Weathertop Test, which has only the two fights at Weathertop, the way Barrow-downs Test had only the barrows. Wes asked for it that way, to try the fight at the right level with the right food. `./gradlew :app:assembleWeathertop` builds it.
+
+- **Dread** covers part of everyone's health from the far end of the bar. Past 24% they freeze. It never grows with time, only when Aldric is out or Gandalf is hurt.
+- **Gandalf** is a `guest` on the fight: a name and some health. Everyone who can act draws a fifth of the blows meant for him, and losing him loses the fight.
+- **A skill can have a `swap`,** a second one for the same place. Aldric's "Called back" is the first, in Avenged's place.
+- **The Hope draught** is only on the shelf in the test. Nobody can brew it yet.
+- The old parked Barrow-wight had a `dread` number that never did anything. It's 0 now in the recorded fights, or it would have started to matter. All the recorded fights play out exactly as before.
+- The campfire's button says "Go on" instead of "Go deeper", because Weathertop isn't a hole in the ground.
+
+**Then Wes played it,** and this came of it. All but the last is in HearthCraft Full too, because Wes wants it for every fight. Dread isn't, since nothing there has any yet:
+
+- **What's on everyone.** Under each person, and for the enemy, there's a small picture for everything helping or hurting them, with the time left or how much. Tapping one of them opens it all in words. The engine writes it down each second (`Effects.kt`), but only when something changes, so a saved fight stays well under Android's limit. The words are in `effects.json`, or wherever the skill, leaf or inspiration already has them.
+- **Pause.** `FightPause` stops the clock and cancels the job that would end the fight, and going on makes a new job for the time that was left. It lasts through closing the app. The save has a new column for it (version 51).
+- **Dread past the mark that did nothing** was someone Aldric had just freed, who can't freeze again for 20 seconds. The black is faded then, and their bar says "Can't freeze".
+- **A relic each.** There are Barrow-blades for Aldric, Borin and a melee Fighter, and each relic belongs to one person, so choosing who carries it is gone. An older save's blade is Aldric's now. The blade had been on nobody in the test, because nothing there let Wes choose.
+- Part two's health went from 165,000 to 190,000, because the relics made it too easy.
+
+**Before this goes in HearthCraft Full,** the fight needs something that opens it. On this branch its mark on the Lone-lands map replaces the closed Weathertop one, and opens at level 18.
 
 ---
 

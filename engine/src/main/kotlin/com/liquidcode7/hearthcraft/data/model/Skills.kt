@@ -23,21 +23,34 @@ data class SkillTrees(val pointLevels: List<Int>, val trees: List<SkillTree>, va
 data class SkillTree(val role: String, val colors: List<SkillColor>) {
     val skills: List<Skill> get() = colors.flatMap { it.skills }
 
+    /** The skill in the same place that they'd have to give up for this one. Null for most. */
+    fun otherChoice(id: String): Skill? = colors.flatMap { it.places }.find { it.id == id || it.swap?.id == id }?.let { if (it.id == id) it.swap else it }
+
     /** What the chosen skills do. The second skill on a side can be a better version of the first, so the last one counts. */
     fun effectsOf(chosen: Set<String>): Map<SkillEffect, Float> = skills.filter { it.id in chosen }.associate { it.effect to it.amount }
 
     /**
      * What's chosen after tapping a skill. Tapping one they don't have fills the way to it as far as [points] go, and lets go
      * of the other side of that color. Tapping one they have gives it up, with whatever comes after it. The last skill of a
-     * color comes after either side, once [isLastOpen].
+     * color comes after either side, once [isLastOpen]. Where there are two to choose from, tapping one gives up the other.
      */
     fun tapped(id: String, chosen: Set<String>, points: Int, isLastOpen: Boolean = true): Set<String> {
-        val color = colors.first { color -> color.skills.any { it.id == id } }
+        val other = otherChoice(id)?.id
+        if (other != null && other in chosen) return chosen - other + id
+        // Worked out as if every place had only its first skill, then put back.
+        val seconds = colors.flatMap { it.places }.mapNotNull { place -> place.swap?.let { it.id to place.id } }.toMap()
+        val after = tappedPlace(seconds[id] ?: id, chosen.map { seconds[it] ?: it }.toSet(), points, isLastOpen)
+        val worn = seconds.filterKeys { it in chosen || it == id }.entries.associate { (second, first) -> first to second }
+        return after.map { worn[it] ?: it }.toSet()
+    }
+
+    private fun tappedPlace(id: String, chosen: Set<String>, points: Int, isLastOpen: Boolean): Set<String> {
+        val color = colors.first { color -> color.places.any { it.id == id } }
         val isLast = id == color.last?.id
         val isRight = color.right.any { it.id == id || (isLast && it.id in chosen) }
         val side = if (isRight) color.right else color.left
         val wayTo = (listOf(color.first) + side + listOfNotNull(color.last)).map { it.id }
-        if (id in chosen) return chosen - (if (id == color.first.id) color.skills.map { it.id } else wayTo.dropWhile { it != id }).toSet()
+        if (id in chosen) return chosen - (if (id == color.first.id) color.places.map { it.id } else wayTo.dropWhile { it != id }).toSet()
 
         if (isLast && !isLastOpen) return chosen
 
@@ -52,14 +65,22 @@ data class SkillTree(val role: String, val colors: List<SkillColor>) {
 /** One color: a first skill, then two more on the left or on the right, never both, then a last one that either side leads to. */
 @Serializable
 data class SkillColor(val color: SkillHue, val name: String, val first: Skill, val left: List<Skill>, val right: List<Skill>, val last: Skill? = null) {
-    val skills: List<Skill> get() = listOf(first) + left + right + listOfNotNull(last)
+    /** Every place on this color's tree, by the first skill that can go there. */
+    val places: List<Skill> get() = listOf(first) + left + right + listOfNotNull(last)
+    val skills: List<Skill> get() = places.flatMap { listOfNotNull(it, it.swap) }
+
+    /** The same tree with whichever skill they chose in each place. */
+    fun asChosen(chosen: Set<String>): SkillColor {
+        fun worn(skill: Skill) = skill.swap?.takeIf { it.id in chosen } ?: skill
+        return copy(first = worn(first), left = left.map(::worn), right = right.map(::worn), last = last?.let(::worn))
+    }
 }
 
 @Serializable
 enum class SkillHue { RED, GREEN, YELLOW }
 
-/** [text] can have {} in it, for where the amount goes. */
+/** [text] can have {} in it, for where the amount goes. [swap] can go in the same place instead, one or the other. */
 @Serializable
-data class Skill(val id: String, val name: String, val text: String, val effect: SkillEffect, val amount: Float) {
+data class Skill(val id: String, val name: String, val text: String, val effect: SkillEffect, val amount: Float, val swap: Skill? = null) {
     val words: String get() = text.replace("{}", "${(amount * 100).roundToInt()}%")
 }

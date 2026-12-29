@@ -33,7 +33,7 @@ import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.theme.Risky
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
-import com.liquidcode7.hearthcraft.ui.viewmodel.bearersOf
+import com.liquidcode7.hearthcraft.ui.viewmodel.bearerOf
 
 private const val AN_HOUR_MS = 60 * A_MINUTE_MS
 
@@ -154,7 +154,7 @@ private fun Rewards(report: CombatReport, ingredientName: (String) -> String, gr
         if (earned.isNotEmpty()) Text(earned.joinToString("   "), style = MaterialTheme.typography.titleMedium, color = Brass)
         if (relic != null) {
             Text("They found the ${relic.name}.", style = MaterialTheme.typography.titleMedium, color = Brass)
-            Text("${relic.text} ${bearerNote(bearersOf(relic, members))}", style = MaterialTheme.typography.bodyMedium)
+            Text("${relic.text} ${bearerOf(relic, members)?.let { "${firstName(it.name)} carries it." }.orEmpty()}", style = MaterialTheme.typography.bodyMedium)
         }
         report.detail.spoils.forEach { (id, quantity) -> Text("They brought back $quantity ${ingredientName(id).lowercase()}.", style = MaterialTheme.typography.bodyMedium) }
         if (report.foundId.isNotEmpty()) Text(foundLine(report, ingredientName), style = MaterialTheme.typography.bodyMedium)
@@ -163,9 +163,6 @@ private fun Rewards(report: CombatReport, ingredientName: (String) -> String, gr
         }
     }
 }
-
-private fun bearerNote(bearers: List<BandMemberWithState>): String =
-    bearers.singleOrNull()?.let { "${firstName(it.name)} carries it." } ?: "Choose who carries it on the company's page."
 
 /**
  * What each person did for the others, their wounds and whether they have to rest, most wounds first.
