@@ -6,19 +6,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -36,18 +31,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.engine.MemberInput
 import com.liquidcode7.hearthcraft.engine.Plate
-import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 
 private const val MEAL = "Meal"
-private const val PAGE_HEIGHT = 0.94f       // always the same, so it doesn't jump when a tab has less in it
 private const val NOT_THEM = 0.45f          // how faint the others' faces are
 
 /** Everything one person takes with them, a tab for each. The faces along the top turn to someone else. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PersonPage(
     member: BandMemberWithState,
@@ -65,36 +57,33 @@ internal fun PersonPage(
     var wanted by rememberSaveable(member.memberId) { mutableStateOf(MEAL) }    // everyone starts at their meal
     val titles = listOf(MEAL) + slots.map { it.title }
     val tab = if (wanted in titles) wanted else MEAL
-    ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = DoorRaised) {
-        Column(modifier = Modifier.fillMaxHeight(PAGE_HEIGHT).padding(horizontal = SCREEN_EDGE)) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(firstName(member.name), style = MaterialTheme.typography.headlineSmall)
-                    Text(roleAndLevel(member), style = MaterialTheme.typography.labelMedium, color = Sage)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { others.forEach { FaceTab(it, isOpen = it == member) { onTurnTo(it.memberId) } } }
-            }
-            condition()
-            FixedTextSize {
-                TabRow(selectedTabIndex = titles.indexOf(tab), containerColor = Color.Transparent, modifier = Modifier.padding(top = 8.dp)) {
-                    titles.forEach { title ->
-                        Tab(selected = title == tab, onClick = { wanted = title }, selectedContentColor = Milk, unselectedContentColor = Sage) {
-                            Text(title, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(vertical = 12.dp))
-                        }
+    FullPage(onClose, beside = {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(firstName(member.name), style = MaterialTheme.typography.headlineSmall)
+            Text(roleAndLevel(member), style = MaterialTheme.typography.labelMedium, color = Sage)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { others.forEach { FaceTab(it, isOpen = it == member) { onTurnTo(it.memberId) } } }
+    }) {
+        condition()
+        FixedTextSize {
+            TabRow(selectedTabIndex = titles.indexOf(tab), containerColor = Color.Transparent, modifier = Modifier.padding(top = 8.dp)) {
+                titles.forEach { title ->
+                    Tab(selected = title == tab, onClick = { wanted = title }, selectedContentColor = Milk, unselectedContentColor = Sage) {
+                        Text(title, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(vertical = 12.dp))
                     }
                 }
             }
-            key(member.memberId, tab) {
-                Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 14.dp)) {
-                    val slot = slots.find { it.title == tab }
-                    when {
-                        slot == null -> {
-                            if (held == null && eaten != null) Text("Still full from the ${eaten.name}.", style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(bottom = 10.dp))
-                            MealPicker(member, held, meals, asFed, onGive)
-                        }
-                        slot.tree != null -> SkillTreeView(slot.tree)
-                        else -> SlotChoices(slot.choices)
+        }
+        key(member.memberId, tab) {
+            val slot = slots.find { it.title == tab }
+            if (slot?.tree != null) SkillTreeView(slot.tree, Modifier.weight(1f).padding(vertical = 14.dp))
+            else Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 14.dp)) {
+                when {
+                    slot == null -> {
+                        if (held == null && eaten != null) Text("Still full from the ${eaten.name}.", style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(bottom = 10.dp))
+                        MealPicker(member, held, meals, asFed, onGive)
                     }
+                    else -> SlotChoices(slot.choices)
                 }
             }
         }

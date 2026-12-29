@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -80,11 +82,14 @@ import com.liquidcode7.hearthcraft.ui.theme.Sage
 private val TREE_HEIGHT = 466.dp
 private val ROWS = listOf(400.dp, 270.dp, 134.dp)   // how far down the middle of each circle is
 private val TOP = 36.dp                             // and of the last one, where both sides meet
+private val COLOR_NAME = 20.dp                      // the words under each tree
+private const val SMALLEST = 0.82f                  // any shorter, and the names run into the circles
 private val CIRCLE = 46.dp
 private val LAST_CIRCLE = 56.dp
 private val TRUNK = 13.dp                           // as wide as it is at the ground. Branches get thinner
 private val BRANCH = 8.dp
 private val TWIG = 5.dp
+private const val WORDS_LINES = 3                   // room for the longest, so the tree doesn't change size with every tap
 private const val GROW_MS = 450                     // how long a skill takes to fill, and its branch to light up
 private const val LEAF_TINT = 0.12f                 // faint, because the circles and words sit on top
 private const val LEAF_TINT_LEARNED = 0.12f         // and this much more once a side is learned to the end
@@ -128,21 +133,27 @@ internal fun closedWords(open: OpenTree, skill: Skill): String {
     return if (isLast && open.lastFromLevel != null) "Opens at level ${open.lastFromLevel}" else "Not enough points"
 }
 
-/** The whole tree at once. Tapping a skill says what it does, and the button underneath learns it. */
+/** The whole tree at once, with what the marked skill does always in view underneath. Give it a height, and the tree shrinks to fit. */
 @Composable
-internal fun SkillTreeView(open: OpenTree) {
+internal fun SkillTreeView(open: OpenTree, modifier: Modifier) {
     var lookingAt by rememberSaveable { mutableStateOf(open.tree.skills.lastOrNull { it.id in open.chosen }?.id ?: open.tree.skills.first().id) }
     val skill = open.tree.skills.find { it.id == lookingAt } ?: open.tree.skills.first()
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Points", style = MaterialTheme.typography.titleSmall)
             PointDots(open)
             Text(open.nextPointAt?.let { "Next at level $it" }.orEmpty(), style = MaterialTheme.typography.labelMedium, color = Sage, modifier = Modifier.weight(1f))
             HelpButton("Skills", SKILLS_GUIDE)
         }
-        FixedTextSize {
-            Row(modifier = Modifier.fillMaxWidth()) {
-                open.tree.colors.forEach { ColorTree(it, open.chosen, skill.id, onLook = { id -> lookingAt = id }, Modifier.weight(1f)) }
+        BoxWithConstraints(Modifier.weight(1f)) {
+            val scale = ((maxHeight - COLOR_NAME) / TREE_HEIGHT).coerceIn(SMALLEST, 1f)
+            // It only scrolls on a phone too small for the smallest tree.
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                FixedTextSize {
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        open.tree.colors.forEach { ColorTree(it, open.chosen, skill.id, scale, onLook = { id -> lookingAt = id }, Modifier.weight(1f)) }
+                    }
+                }
             }
         }
         AboutSkill(skill, open)
@@ -179,7 +190,9 @@ internal fun PointDots(open: OpenTree) {
 
 /** One color, drawn as a tree. Its branches light up in that color as far as they've learned. */
 @Composable
-private fun ColorTree(color: SkillColor, chosen: Set<String>, lookingAt: String, onLook: (skillId: String) -> Unit, modifier: Modifier) {
+private fun ColorTree(color: SkillColor, chosen: Set<String>, lookingAt: String, scale: Float, onLook: (skillId: String) -> Unit, modifier: Modifier) {
+    val rows = ROWS.map { it * scale }
+    val top = TOP * scale
     val shown = color.color.shown
     val trunk = grown(color.first, chosen)
     val branches = listOf(color.left, color.right).map { side -> side.map { grown(it, chosen) } }
@@ -187,9 +200,9 @@ private fun ColorTree(color: SkillColor, chosen: Set<String>, lookingAt: String,
     val last = lastSkill?.let { grown(it, chosen) }
     val leaves = shown.copy(alpha = LEAF_TINT + LEAF_TINT_LEARNED * branches.maxOf { it.last().value }).compositeOver(DoorRaised)
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(TREE_HEIGHT).drawBehind {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(TREE_HEIGHT * scale).drawBehind {
             val middle = size.width / 2
-            val (low, fork, crown) = ROWS.map { it.toPx() }
+            val (low, fork, crown) = rows.map { it.toPx() }
             val ground = size.height
             // One shape, so the leaves don't show through each other.
             val treetop = LEAVES.fold(Path()) { top, (x, y, reach) ->
@@ -207,18 +220,18 @@ private fun ColorTree(color: SkillColor, chosen: Set<String>, lookingAt: String,
                 val bend = out * 9.dp.toPx()
                 wood(Path().apply { moveTo(x, fork); cubicTo(x + bend, fork - (fork - crown) * 0.35f, x - bend, crown + (fork - crown) * 0.35f, x, crown) }, TWIG, shown, skills[1].value)
                 // Both sides lead to the last one, but only the side they climbed lights up.
-                if (last != null) wood(Path().apply { moveTo(x, crown); quadraticTo(x, TOP.toPx() + 14.dp.toPx(), middle, TOP.toPx()) }, TWIG, shown, if (skills[1].value > 0f) last.value else 0f)
+                if (last != null) wood(Path().apply { moveTo(x, crown); quadraticTo(x, top.toPx() + 14.dp.toPx(), middle, top.toPx()) }, TWIG, shown, if (skills[1].value > 0f) last.value else 0f)
             }
         }) {
             val icons = iconsOf(color.color)
             val half = maxWidth / 2
-            Circle(color.first, icons[0], shown, trunk.value, lookingAt, onLook, behind = DoorRaised, width = maxWidth, left = 0.dp, middle = ROWS[0], size = CIRCLE)
+            Circle(color.first, icons[0], shown, trunk.value, lookingAt, onLook, behind = DoorRaised, width = maxWidth, left = 0.dp, middle = rows[0], size = CIRCLE)
             listOf(color.left, color.right).forEachIndexed { side, skills ->
                 skills.forEachIndexed { row, skill ->
-                    Circle(skill, icons[side + 1], shown, branches[side][row].value, lookingAt, onLook, behind = if (row == 1) leaves else DoorRaised, width = half, left = half * side, middle = ROWS[row + 1], size = CIRCLE)
+                    Circle(skill, icons[side + 1], shown, branches[side][row].value, lookingAt, onLook, behind = if (row == 1) leaves else DoorRaised, width = half, left = half * side, middle = rows[row + 1], size = CIRCLE)
                 }
             }
-            if (lastSkill != null && last != null) Circle(lastSkill, Icons.Default.Star, shown, last.value, lookingAt, onLook, behind = leaves, width = maxWidth, left = 0.dp, middle = TOP, size = LAST_CIRCLE)
+            if (lastSkill != null && last != null) Circle(lastSkill, Icons.Default.Star, shown, last.value, lookingAt, onLook, behind = leaves, width = maxWidth, left = 0.dp, middle = top, size = LAST_CIRCLE)
         }
         Text(color.name, style = MaterialTheme.typography.labelMedium, color = shown, textAlign = TextAlign.Center)
     }
@@ -279,7 +292,7 @@ private fun Circle(
 private fun AboutSkill(skill: Skill, open: OpenTree) {
     Tile {
         Text(skill.name, style = MaterialTheme.typography.titleSmall, color = skillColor(open.tree, skill))
-        Text(skill.words, style = MaterialTheme.typography.bodyMedium)
+        Text(skill.words, style = MaterialTheme.typography.bodyMedium, minLines = WORDS_LINES)
         val words = learnWords(open, skill)
         val button = Modifier.fillMaxWidth().padding(top = 10.dp)
         if (skill.id in open.chosen) OutlinedButton(onClick = { open.onTap(skill.id) }, modifier = button) { Text(words.orEmpty()) }

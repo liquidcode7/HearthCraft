@@ -7,14 +7,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -32,7 +29,6 @@ import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.engine.MemberInput
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
-import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
 import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.theme.Sage
@@ -59,7 +55,6 @@ fun CompanyScreen(tab: Int, onTab: (Int) -> Unit, canTreat: Boolean, bandViewMod
 }
 
 /** The four of them, and what each carries. Tapping one opens everything about them. Meals are handed out on Missions. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PeopleTab(viewModel: BandViewModel) {
     val members by viewModel.members.collectAsState()
@@ -81,22 +76,17 @@ private fun PeopleTab(viewModel: BandViewModel) {
     }
 
     val open = members.find { it.memberId == openId } ?: return
-    ModalBottomSheet(
-        onDismissRequest = { openId = null },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = DoorRaised
-    ) {
-        MemberPanel(
-            member = open,
-            isAway = isOut && open.isFit,
-            unfed = remember(open) { viewModel.asFed(open, null) },
-            inspirations = viewModel.inspirationsOf(open),
-            relics = relics.filter { open in bearersOf(it, members) },
-            members = members,
-            tree = openTree(open, home, viewModel.skills, viewModel::tapSkill),
-            onGive = viewModel::giveRelic
-        )
-    }
+    MemberPage(
+        member = open,
+        isAway = isOut && open.isFit,
+        unfed = remember(open) { viewModel.asFed(open, null) },
+        inspirations = viewModel.inspirationsOf(open),
+        relics = relics.filter { open in bearersOf(it, members) },
+        members = members,
+        tree = openTree(open, home, viewModel.skills, viewModel::tapSkill),
+        onGive = viewModel::giveRelic,
+        onClose = { openId = null }
+    )
 }
 
 @Composable
@@ -130,7 +120,7 @@ private fun StatFigure(name: String, value: Int) {
 
 /** Everything about one person: what they can do, what they carry, who they are, and their skills. */
 @Composable
-private fun MemberPanel(
+private fun MemberPage(
     member: BandMemberWithState,
     isAway: Boolean,
     unfed: MemberInput,
@@ -138,27 +128,26 @@ private fun MemberPanel(
     relics: List<Relic>,                    // the ones they could carry
     members: List<BandMemberWithState>,
     tree: OpenTree?,
-    onGive: (relicId: String, memberId: String) -> Unit
+    onGive: (relicId: String, memberId: String) -> Unit,
+    onClose: () -> Unit
 ) {
     val (words, color) = conditionOf(member, isAway)
     var tab by rememberSaveable(member.memberId) { mutableStateOf(ABOUT) }
 
-    Column(
-        modifier = Modifier.verticalScroll(rememberScrollState()).padding(start = SCREEN_EDGE, end = SCREEN_EDGE, bottom = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Face(member.name, member.role, size = 60.dp)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(member.name, style = MaterialTheme.typography.headlineSmall)
+    FullPage(onClose, beside = {
+        Face(member.name, member.role, size = 48.dp)
+        Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(member.name, style = MaterialTheme.typography.headlineSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(roleAndLevel(member), style = MaterialTheme.typography.bodySmall, color = Sage)
                 Text(words, style = MaterialTheme.typography.labelMedium, color = color)
             }
-            if (tab == ABOUT) HelpButton("Stats", STATS_GUIDE)
         }
+        if (tab == ABOUT) HelpButton("Stats", STATS_GUIDE)
+    }) {
         if (!member.isAlive) {
             Text(member.personality, style = MaterialTheme.typography.bodySmall)
-            return@Column
+            return@FullPage
         }
         if (tree != null) FixedTextSize {
             TabRow(selectedTabIndex = MEMBER_TABS.indexOf(tab), containerColor = Color.Transparent) {
@@ -169,15 +158,26 @@ private fun MemberPanel(
                 }
             }
         }
-        if (tree != null && tab == SKILLS) {
-            SkillTreeView(tree)
-            LearnedSkills(tree)
-            return@Column
-        }
+        if (tree != null && tab == SKILLS) SkillTreeView(tree, Modifier.weight(1f).padding(vertical = 12.dp))
+        else AboutMember(member, unfed, inspirations, relics, members, tree, onGive)
+    }
+}
+
+/** What they can do, what they carry, what they've learned and who they are. */
+@Composable
+private fun AboutMember(
+    member: BandMemberWithState, unfed: MemberInput, inspirations: List<InspirationInfo>, relics: List<Relic>,
+    members: List<BandMemberWithState>, tree: OpenTree?, onGive: (relicId: String, memberId: String) -> Unit
+) {
+    Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         MealEffect(member, now = unfed, fed = unfed)
         relics.forEach { relic ->
             HorizontalDivider()
             RelicEntry(relic, members, onGive = { onGive(relic.id, it) })
+        }
+        if (tree != null && tree.chosen.isNotEmpty()) {
+            HorizontalDivider()
+            LearnedSkills(tree)
         }
         if (member.personality.isNotEmpty()) {
             HorizontalDivider()

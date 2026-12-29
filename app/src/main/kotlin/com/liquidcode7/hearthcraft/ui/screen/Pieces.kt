@@ -1,5 +1,12 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.Dialog
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -113,6 +120,21 @@ fun Bar(fraction: Float, color: Color, modifier: Modifier = Modifier, height: Dp
         Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().clip(CircleShape).background(color))
     }
 }
+
+/** A page over the whole screen. Only the arrow or the phone's own Back closes it, so a swipe never does by accident. */
+@Composable
+internal fun FullPage(onClose: () -> Unit, beside: @Composable RowScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) =
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Surface(modifier = Modifier.fillMaxSize(), color = DoorRaised, contentColor = MaterialTheme.colorScheme.onSurface) {
+            Column(modifier = Modifier.systemBarsPadding().padding(top = 8.dp)) {
+                Row(modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = SCREEN_EDGE), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Brass) }
+                    beside()
+                }
+                Column(modifier = Modifier.weight(1f).padding(horizontal = SCREEN_EDGE), content = content)
+            }
+        }
+    }
 
 /** A bar across the page. Tapping it drops what's in it down underneath, so there's room for any number of them. */
 @Composable
