@@ -1,6 +1,6 @@
 # The Lone-lands
 
-In HearthCraft Full only (branch `full-game`). **[Wes]** marks what Wes asked for. **[Rec]** is Claude's suggestion, and Wes can change any of it.
+In the game since 29 December 2026. **[Wes]** marks what Wes asked for. **[Rec]** is Claude's suggestion, and Wes can change any of it.
 
 Wes, 28 December 2026: "these are just suggestions and we just need to design as we go." So it's built a piece at a time, and played before the next piece.
 
@@ -109,7 +109,7 @@ Settled with Wes on 28 December 2026.
 
 ## The spiders and their poison
 
-Built on 28 December 2026, in HearthCraft Full only.
+Built on 28 December 2026.
 
 - **The rule [Wes]:** poison fills your health bar with green from the other end. If the green meets the end of your health, you fall and take a wound, like any other fall.
 - **The buildup is the danger [Wes].** The poison itself takes no health.
@@ -137,7 +137,7 @@ Built on 28 December 2026, in HearthCraft Full only.
 
 ## The Rhudaur Men and bad blood
 
-Agreed and built on 28 December 2026, in HearthCraft Full only.
+Agreed and built on 28 December 2026.
 
 - **They live in the blood swamp, and they take your blood [Wes].** When they wound you, they heal. Not vampires, but close. They're in the drowned ruin in the red marsh **[Rec]**, and the fight opens at level 15.
 - They heal 20 for each point of health a blow really takes. A dodged blow feeds them nothing and a softened one feeds them less, so taking less damage starves them and hitting hard outruns them.
@@ -163,7 +163,7 @@ Since the inspiration skills only help with the first one, average skills win ab
 
 ## The garden, and the old cook's supper
 
-Built on 28 December 2026, in HearthCraft Full only.
+Built on 28 December 2026.
 
 - **One free bed at the camp from the day they arrive [Wes].** Bree's first bed is free too.
 - **More beds need the field behind the inn, and a quest from the innkeeper opens it [Wes].** Two more, at Bree's prices.
@@ -175,7 +175,7 @@ Built on 28 December 2026, in HearthCraft Full only.
 
 ## Pipe-weed from Bree
 
-Built on 29 December 2026, in HearthCraft Full only.
+Built on 29 December 2026.
 
 - **A hobbit at the Forsaken Inn walks to Bree and back for pipe-weed [Wes],** so the company doesn't have to. It opens with the inn, once they've found a leaf.
 - **They bring two full jars [Wes],** of any leaf already found **[Wes]**. The two can be the same.
@@ -186,7 +186,7 @@ Built on 29 December 2026, in HearthCraft Full only.
 
 ## Ale at the Forsaken Inn
 
-Built on 29 December 2026, in HearthCraft Full only.
+Built on 29 December 2026.
 
 - **You can make ale here too, and the Forsaken Inn has its own competition [Wes].** Bree's is kept separate: winning, barrels, casks and orders in one place count for nothing in the other.
 - The rules are Bree's. The first barrel is free, a cask takes 6 barley, and winning means the inn buys your ale from then on. More barrels cost 60 and 120 **[Rec]**. Rounds kept for the company are shared.
@@ -201,7 +201,7 @@ Built on 29 December 2026, in HearthCraft Full only.
 
 ## Fixing up the Forsaken Inn
 
-Agreed and built on 29 December 2026, in HearthCraft Full only. The shelf waits for Weathertop.
+Agreed and built on 29 December 2026. The shelf waits for Weathertop.
 
 - **You left a good home behind, so you do the same kinds of upgrades again here [Wes].** They have different names, different words and different ways to get them.
 - **They cost gold [Wes].** Doing the job opens an upgrade, and then you pay for it.
@@ -229,7 +229,7 @@ Agreed and built on 29 December 2026, in HearthCraft Full only. The shelf waits 
 
 ## Weathertop
 
-Talked through on 29 December 2026. **It's all in HearthCraft Full now [Wes]:** the two fights, dread, the Hope draught, Aldric's new skill and the signs before it. Weathertop Test is still an app of its own with only the fights. Winning gives gold, XP and a chance at athelas, like any fight. The special rewards aren't built.
+Talked through on 29 December 2026. **It's all in the game now [Wes]:** the two fights, dread, the Hope draught, Aldric's new skill and the signs before it. Weathertop Test is still an app of its own with only the fights. Winning gives gold, XP and a chance at athelas, like any fight. The special rewards aren't built.
 
 In the built version, both fights together are won this often in 100, with the best skills found, everyone's relic, and Mira swapping to red at the fire: about Fine 59, Superb 82, Pristine 95. Without the draught, 0. Everyone in red and green, 4. Keeping the same skills for part two: 67 with Superb food. Without relics: 48. Aldric's skill is called "Called back" **[Rec]**, and the words on the fights are mine, for Wes to change.
 
@@ -312,7 +312,7 @@ Losing isn't how they learn about dread. Hints and signs warn them to prepare **
 - A stranger in a gray cloak has come through, and rumor says he went toward Weathertop **[Wes, as an idea]**.
 - The light on Weathertop is Gandalf fighting, so it comes last **[Wes]**. It shows the night after they first make the Hope draught, and opens the fight **[Rec]**.
 
-All of these are built in HearthCraft Full.
+All of these are built.
 
 ## Later
 

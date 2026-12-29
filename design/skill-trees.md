@@ -1,6 +1,6 @@
 # HearthCraft: small skill trees
 
-28 December 2026. **Being tried in HearthCraft Full only** (branch `full-game`). All four have a tree now. Wes liked the Fighter's and asked for the rest.
+28 December 2026. **In the game** since 29 December 2026. All four have a tree now. Wes liked the Fighter's and asked for the rest.
 
 **[Wes]** is Wes's idea or decision. **[Rec]** is Claude's. Every number is **[Rec]**, from the simulator. The numbers live in `skills.json`.
 

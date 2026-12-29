@@ -2,7 +2,7 @@
 
 28 December 2026. **Wes approved writing this down and trying it in Barrow-downs Test.** The game itself doesn't change until Wes has played it and says so.
 
-**In HearthCraft Full** (branch `full-game`), all of this is part of the whole game, joined to the house and the garden. These parts of the join are **[Rec]**, for Wes to change:
+**In the game**, all of this is part of the whole game, joined to the house and the garden. These parts of the join are **[Rec]**, for Wes to change:
 
 - The Barrow-downs open at level 8. All three fights are one trip, and each win pays when it's won. Losing or going home ends the trip, and the next one starts from the first fight.
 - **Beating the last barrow brings everyone up to level 10 [Wes, 28 December 2026].** Anyone already there gets the usual 30 XP. It means nobody reaches the Lone-lands too low to fight the goblins.

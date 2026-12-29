@@ -2,9 +2,9 @@
 
 28 December 2026. **A draft of ideas for Wes.** Nothing here is decided unless it's marked **[Wes]**. **[In the game]** means it's already built. Everything else is a suggestion to keep, change or cross out. The rules for fights are in `base-rules.md`.
 
-**Most of this can be played** in a separate app, HearthCraft Full, on the branch `full-game`. It has its own save, and the real game hasn't changed. It also has everything from Barrow-downs Test (`barrow-draughts.md`), as part of a normal playthrough from level 1. Three things in it are Wes's answers to this page: the stone oven cooks up to four things at once with both hearths, the proper kitchen stays, and any plant can go in any bed.
+**Most of this can be played** in the game now. It also has everything from Barrow-downs Test (`barrow-draughts.md`), as part of a normal playthrough from level 1. Three things in it are Wes's answers to this page: the stone oven cooks up to four things at once with both hearths, the proper kitchen stays, and any plant can go in any bed.
 
-**Not in that app:** garden sections and the sickroom. Smoked bacon gives a little more health there instead of helping at campfires. The numbers are first guesses.
+**Not in the game:** garden sections and the sickroom. Smoked bacon gives a little more health there instead of helping at campfires. The numbers are first guesses.
 
 ## The game in one breath
 

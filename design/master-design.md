@@ -154,7 +154,7 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - Members earn XP from fights: full for a win, a little for a draw, none for a loss.
 - **The report shows it (Wes, 26 December 2026).** Everyone's XP bar fills, one after another. A new level pops, rings a small bell and lists the stats it gave. The bell is the game's first sound, and it keeps quiet when the phone is on silent or vibrate.
 - **Stats go up in whole points (Wes, 26 December 2026).** Everyone gets better at what they're best at. A best stat gains 1 every level, so it's 5 at level 1 and 34 at level 30. Borin's Might gains 1 every 2 levels, Aldric's Might and Will 2 every 3, Cael's Vitality and everyone's Fate 1 every 3, and anything else 1 every 4. The numbers are in `growth_curves.json`.
-- **Levels are rolled (Wes, 28 December 2026, built on `full-game` only).** The rates above are now the odds. Each level, every stat gets its own roll, so one playthrough's Aldric can be far stronger than another's. Aldric's rolls lean to Might and Will, then Vitality (4 in 10), then Agility (1 in 10).
+- **Levels are rolled (Wes, 28 December 2026, built).** The rates above are now the odds. Each level, every stat gets its own roll, so one playthrough's Aldric can be far stronger than another's. Aldric's rolls lean to Might and Will, then Vitality (4 in 10), then Agility (1 in 10).
   - About one level in ten is a **great level**: 3 points in each of their best stats instead of 1, with its own moment in the report.
   - No level is empty. If every roll misses, they get a point in one of their best.
   - Bad luck has a floor, about 2 points below the average in any stat. Good luck has no ceiling, so the usual company comes out slightly above the average.
@@ -278,7 +278,7 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 | Wolf-Master: stew for the Warden, damage from the Fighter, Will for the Keeper and Captain | about 80% | about 34% | 4 minutes |
 | Barrow-wight: damage, everyone with Fine Warmth | about 63% | not measured again | 4 to 5 minutes |
 
-- **In HearthCraft Full he charges every minute, for less (Wes, 28 December 2026).** The numbers are in `skill-trees.md`. What follows is the game on main.
+- **He charges every minute, for less (Wes, 28 December 2026).** The numbers are in `skill-trees.md`. What follows is how he worked before that.
 - **The Wolf-Master's charge (Wes, 25 December 2026).** Nine seconds in, as the player watches it, the pack hits everyone at the same moment. If it would knock the Keeper down, the Warden takes that hit too, the same way he covers him from any other. After that the pack gets 28% stronger every minute.
   - The fight screen says "The pack charges" when it lands. The "?" on a mission explains charges and the other fight rules in a line or two each, and never says what to bring.
   - The Warden needs stew here, which Wes is fine with. Without it they win about 1 time in 4.
