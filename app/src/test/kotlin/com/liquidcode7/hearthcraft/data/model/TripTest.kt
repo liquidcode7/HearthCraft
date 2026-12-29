@@ -181,8 +181,7 @@ class TripTest {
             assertEquals("no two share an id", tree.skills.size, tree.skills.map { it.id }.toSet().size)
         }
         val all = trees.trees.flatMap { it.skills }
-        // Freeing someone from dread is only in Weathertop Test, until that fight is in the game.
-        assertEquals("everything a skill can do has a skill", SkillEffect.entries.toSet() - SkillEffect.FREES, all.map { it.effect }.toSet())
+        assertEquals("everything a skill can do has a skill", SkillEffect.entries.toSet(), all.map { it.effect }.toSet())
         assertTrue("the words match the number", all.filter { "twice as" in it.text }.all { it.amount == 1f })
         assertEquals("a point at 2, 4, 6, 7 and 8", listOf(0, 1, 1, 2, 2, 3, 4, 5, 5, 5), (1..10).map(trees::pointsAt))
         assertEquals("and three more in the Lone-lands", listOf(5, 6, 6, 6, 7, 7, 7, 8, 8, 8), (11..20).map(trees::pointsAt))

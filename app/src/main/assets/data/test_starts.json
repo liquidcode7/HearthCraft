@@ -29,5 +29,25 @@
     "leaves": ["old_toby", "longbottom_leaf", "southern_star", "westmansweed", "sweet_galenas", "staddle_brown", "hornblowers_best", "southlinch"],
     "yeasts": ["orchard", "honey"],
     "barrels": 3,
-    "sellsAle": true }
+    "sellsAle": true },
+  { "id": "weathertop", "name": "Weathertop is next", "note": "Level 18. The Lone-lands' other fights are won, and they have the Hope draught.",
+    "landId": "lone_lands", "level": 18, "cookingLevel": 18, "gatheringLevel": 16,
+    "wins": ["greycloaks_neekerbreekers", "greycloaks_wolves", "greycloaks_wolf_master", "greycloaks_barrow_mouth", "greycloaks_barrow_room", "greycloaks_barrow_chamber", "greycloaks_goblins", "greycloaks_spiders", "greycloaks_rhudaur_men"],
+    "built": ["house", "second_hearth", "spice_shelf", "stone_oven", "still_room", "long_table", "map_table", "mantelpiece", "proper_kitchen", "smokehouse", "orchard", "mushroom_cellar", "stable", "wagon"],
+    "helped": ["butterbur", "pedlar", "farmer", "staddle", "messenger", "dwarf", "ranger", "four_hobbits"],
+    "learned": ["beaten_by_cold", "inn_still_lent", "bad_blood"],
+    "gardenBeds": 3,
+    "leafBeds": 2,
+    "leaves": ["old_toby", "longbottom_leaf", "southern_star", "westmansweed", "sweet_galenas", "staddle_brown", "hornblowers_best", "southlinch"],
+    "yeasts": ["orchard", "honey"],
+    "barrels": 3,
+    "sellsAle": true,
+    "skills": {
+      "warden": ["hardy", "braced", "unmoved", "like_stone", "rally", "wary", "blunted", "over_here"],
+      "fighter": ["tougher", "back_up", "back_strong", "fighting_fit", "opening", "wide_open", "inspired", "take_heart"],
+      "keeper": ["better_heals", "shielded", "safe", "one_more", "heartened", "lasting", "inspired", "light_for_all"],
+      "captain": ["better_heals", "steps_up", "two_at_once", "calm", "lifted", "called_back", "inspiring", "unbroken"]
+    },
+    "meals": { "warden": "grouse_and_burdock", "fighter": "grouse_and_burdock", "keeper": "grouse_and_burdock", "captain": "hazelnut_dumplings" },
+    "drink": "hope_draught" }
 ]

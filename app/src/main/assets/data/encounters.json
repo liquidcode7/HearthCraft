@@ -444,5 +444,111 @@
         "cold": 45
       }
     ]
+  },
+  {
+    "id": "greycloaks_weathertop",
+    "landId": "lone_lands",
+    "x": 0.483,
+    "y": 0.255,
+    "bandId": "greycloaks",
+    "name": "The Light on Weathertop",
+    "region": "Weathertop",
+    "difficulty": "boss",
+    "recLevel": 18,
+    "approach": "There's a light on Weathertop, white, and then gone, and then white again. Whoever is up there is alone, and there are black shapes all around the hill.\n\nThe company could go the other way. Nobody says so.",
+    "deeper": "greycloaks_weathertop_chase",
+    "flavorIntro": "An old man in gray stands in the ring of broken stones with a staff in one hand and a sword in the other. The Ringwraiths have him surrounded. They can't be killed, not by him and not by anyone here.",
+    "flavorLine": "Ringwraiths. Dread comes off them like cold off a stone.\nIf Gandalf falls, everything does.",
+    "lostLine": "The light on the hill goes out. The company gets away in the dark, and nobody follows them, because nobody needs to.",
+    "wonLine": "Dawn comes up gray over the hills, and the Riders draw back from it. Gandalf is still standing. He has to go, and quickly, but something of him stays with them.",
+    "rewardMoneyMin": 20,
+    "rewardMoneyMax": 30,
+    "rewardMultiplier": 1,
+    "finds": [
+      "athelas"
+    ],
+    "cuttings": [
+      "athelas"
+    ],
+    "findOneIn": 3,
+    "enemyCategory": "wraith",
+    "grievousWoundSpecs": [
+      {
+        "woundType": "physical",
+        "guaranteed": true
+      }
+    ],
+    "stages": [
+      {
+        "stageId": "main",
+        "label": "Ringwraiths",
+        "type": "attrition",
+        "objective": "hold",
+        "durationSec": 750,
+        "resolve": 0,
+        "drain": 1.5,
+        "spike": 24,
+        "spikeIntervalSec": 3,
+        "physMitPct": 0,
+        "growthPctPerMin": 6,
+        "hasNoBlood": true,
+        "dread": 95,
+        "dreadHeldPct": 30,
+        "guest": {
+          "name": "Gandalf",
+          "health": 1900,
+          "inspires": 1.5
+        }
+      }
+    ]
+  },
+  {
+    "id": "greycloaks_weathertop_chase",
+    "landId": "lone_lands",
+    "bandId": "greycloaks",
+    "name": "The Riders on the Road",
+    "region": "Weathertop",
+    "difficulty": "boss",
+    "recLevel": 18,
+    "flavorIntro": "There are travelers on the Road to the east, small ones, a long way from home. The Riders have their horses again, and they mean to catch them. The company is standing in the way.",
+    "flavorLine": "They won't die. Hurt them enough and they'll turn back.\nThey're trying to get past.",
+    "lostLine": "The hooves go by in the dark, toward the east.",
+    "wonLine": "The Riders turn back. Somewhere to the east, a few small travelers have another day.",
+    "rewardMoneyMin": 40,
+    "rewardMoneyMax": 50,
+    "rewardMultiplier": 1,
+    "finds": [
+      "athelas"
+    ],
+    "cuttings": [
+      "athelas"
+    ],
+    "findOneIn": 3,
+    "enemyCategory": "wraith",
+    "grievousWoundSpecs": [
+      {
+        "woundType": "physical",
+        "guaranteed": true
+      }
+    ],
+    "stages": [
+      {
+        "stageId": "main",
+        "label": "Black Riders",
+        "type": "attrition",
+        "objective": "fend_off",
+        "durationSec": 540,
+        "resolve": 190000,
+        "drain": 0.3,
+        "spike": 44,
+        "spikeIntervalSec": 8,
+        "physMitPct": 0,
+        "growthPctPerMin": 10,
+        "breaksAtPct": 40,
+        "hasNoBlood": true,
+        "dread": 95,
+        "dreadHeldPct": 30
+      }
+    ]
   }
 ]
