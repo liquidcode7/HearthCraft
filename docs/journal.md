@@ -14,12 +14,21 @@
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** the cooking times, the cook's skill tree and Weathertop's special rewards need talking through with Wes. Burgling is for some point later (`future/wishlist.md`).
 **The apps:** the ordinary build is plain HearthCraft. HearthCraft Full is the same game with its own save, kept because Wes's progress is in it. Its save doesn't carry over to plain HearthCraft. The database is at version 51, and saves from 38 up are upgraded. That upgrade hasn't been tried on a phone with an old save.
-**Where we stopped (29 December):** Wes has HearthCraft-Full-26: ale at the Forsaken Inn, the hobbit's trips to Bree, the heather quest for the hives, and the inn's upgrades on its own page. Not tried on a phone, only in tests: sending the hobbit, handing over the heather, and judging a cask at the Forsaken Inn.
+**Where we stopped (29 December):** Wes has HearthCraft-Full-26, and Full-27 only adds the clearer concoctions. New in 26: ale at the Forsaken Inn, the hobbit's trips to Bree, the heather quest for the hives, and the inn's upgrades on its own page. Not tried on a phone, only in tests: sending the hobbit, handing over the heather, and judging a cask at the Forsaken Inn.
 **Wes hasn't answered yet:** whether plain weapons should do half damage to the Riders, together with every barrow win giving a relic until all four have one (both or neither). Whether running out of time in Weathertop's second part counts as a loss. The cook's skill tree, the cooking times, and Weathertop's special rewards still need talking through. Healing and the Houses of Healing are on hold until Wes brings them back.
 **Weathertop Test,** only the two fights at Weathertop (Session 46), is built with `:app:assembleWeathertop`.
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 47 — 29 December 2026
+**One game, and clearer concoctions**
+
+**HearthCraft Full became `main` (Wes),** and it's on GitHub.
+
+**Concoctions show their ingredients and a Brew button from the start,** like draughts do. Before, a concoction was only a name and a description until it was tapped, and nothing said so. Wes found it. Tried on the virtual phone, in the Lone-lands: a poultice started brewing. How healing works hasn't changed.
 
 ---
 

@@ -18,10 +18,8 @@ import com.liquidcode7.hearthcraft.worker.HohCookingWorker
 import com.liquidcode7.hearthcraft.worker.enqueueAndWait
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -31,6 +29,9 @@ import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 private const val BREW_TIME_MS = 5L * 60_000
+
+/** Something they know how to make, with what it needs next to what's in the pantry. */
+data class Concoction(val recipe: Recipe, val lines: List<PotLine>)
 
 @HiltViewModel
 class HohViewModel @Inject constructor(
@@ -50,32 +51,24 @@ class HohViewModel @Inject constructor(
         .map { xpProgress(it?.hohXp ?: 0) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), XpProgress(1, 0, 100))
 
-    val visibleHohRecipes: StateFlow<List<Recipe>> = combine(
+    val concoctions: StateFlow<List<Concoction>> = combine(
         player.observe(),
-        player.observeFoundGrimoireIds()
-    ) { state, foundGrimoires ->
+        player.observeFoundGrimoireIds(),
+        inventory.observeIngredients()
+    ) { state, foundGrimoires, pantry ->
         val bandId = state?.chosenBandId.orEmpty()
         gameData.recipes
             .filter { it.recipeClass == "hoh" && (it.band == bandId || it.band == "all") }
             .filter { isHealingKnown(it, foundGrimoires) }
             .sortedBy { it.hohLevel }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    private val _selectedRecipe = MutableStateFlow<Recipe?>(null)
-    val selectedRecipe: StateFlow<Recipe?> = _selectedRecipe.asStateFlow()
-
-    /** What the selected recipe needs, next to what's in the pantry. */
-    val lines: StateFlow<List<PotLine>> = combine(_selectedRecipe, inventory.observeIngredients()) { recipe, pantry ->
-        potLines(recipe?.ingredients.orEmpty(), pantry)
+            .map { Concoction(it, potLines(it.ingredients, pantry)) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val craftingMutex = Mutex()
 
-    fun selectRecipe(recipe: Recipe) { _selectedRecipe.value = recipe }
     fun ingredientName(id: String): String = gameData.ingredients.find { it.id == id }?.name ?: id
 
-    fun startCrafting() {
-        val recipe = _selectedRecipe.value ?: return
+    fun startCrafting(recipe: Recipe) {
         viewModelScope.launch {
             craftingMutex.withLock {
                 if (sessions.activeHohCookingSession() != null) return@withLock
@@ -96,7 +89,6 @@ class HohViewModel @Inject constructor(
                     )
                     WorkManager.getInstance(context).enqueueAndWait(request)
                 }
-                _selectedRecipe.value = null
             }
         }
     }

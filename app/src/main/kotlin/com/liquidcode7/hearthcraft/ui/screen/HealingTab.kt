@@ -25,12 +25,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
+import com.liquidcode7.hearthcraft.ui.viewmodel.Concoction
 import com.liquidcode7.hearthcraft.ui.viewmodel.HohViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.InventoryViewModel
-import com.liquidcode7.hearthcraft.ui.viewmodel.PotLine
 
 private const val CONCOCTIONS = "Athelas concoctions"
 private const val DRAUGHTS = "Malady draughts"
@@ -44,11 +43,9 @@ fun HealingTab(
     travel: TravelViewModel = hiltViewModel()
 ) {
     val members by bandViewModel.members.collectAsState()
-    val recipes by hohViewModel.visibleHohRecipes.collectAsState()
+    val concoctions by hohViewModel.concoctions.collectAsState()
     val session by hohViewModel.hohCookingSession.collectAsState()
     val xpProgress by hohViewModel.hohXpProgress.collectAsState()
-    val lines by hohViewModel.lines.collectAsState()
-    val selectedRecipe by hohViewModel.selectedRecipe.collectAsState()
     val preparedItems by inventoryViewModel.preparedHohItems.collectAsState()
 
     val house by houseViewModel.detail.collectAsState()
@@ -130,18 +127,11 @@ fun HealingTab(
             val brewing = session
             if (brewing != null) {
                 BrewTimer(brewing.startedAtMs + brewing.durationMs)
-            } else if (recipes.isEmpty()) {
+            } else if (concoctions.isEmpty()) {
                 Quiet("You don't know how to make any yet.")
             } else {
-                recipes.forEach { recipe ->
-                    HohRecipeCard(
-                        recipe = recipe,
-                        isSelected = recipe.id == selectedRecipe?.id,
-                        lines = lines,
-                        ingredientName = hohViewModel::ingredientName,
-                        onSelect = { hohViewModel.selectRecipe(recipe) },
-                        onCraft = { hohViewModel.startCrafting() }
-                    )
+                concoctions.forEach { concoction ->
+                    ConcoctionCard(concoction, hohViewModel::ingredientName, onBrew = { hohViewModel.startCrafting(concoction.recipe) })
                     Spacer(modifier = Modifier.height(8.dp))
                 }
             }
@@ -178,34 +168,16 @@ private fun BrewTimer(endsAtMs: Long) {
     }
 }
 
+/** The ingredients and the button always show, like a draught's, so nobody has to guess that it can be made. */
 @Composable
-private fun HohRecipeCard(
-    recipe: Recipe,
-    isSelected: Boolean,
-    lines: List<PotLine>,
-    ingredientName: (String) -> String,
-    onSelect: () -> Unit,
-    onCraft: () -> Unit
-) {
-    Tile(onClick = onSelect) {
-        Column {
-            Text(recipe.name, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                recipe.description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (isSelected) {
-                Spacer(modifier = Modifier.height(8.dp))
-                lines.forEach { line ->
-                    PotLineRow(line, ingredientName(line.id))
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                val hasEverything = lines.all { it.isEnough }
-                Button(onClick = onCraft, enabled = hasEverything, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (hasEverything) "Brew" else "Not enough ingredients")
-                }
-            }
+private fun ConcoctionCard(concoction: Concoction, ingredientName: (String) -> String, onBrew: () -> Unit) {
+    val hasEverything = concoction.lines.all { it.isEnough }
+    Tile {
+        Text(concoction.recipe.name, style = MaterialTheme.typography.titleSmall)
+        Text(concoction.recipe.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.padding(top = 8.dp)) { concoction.lines.forEach { PotLineRow(it, ingredientName(it.id)) } }
+        Button(onClick = onBrew, enabled = hasEverything, modifier = Modifier.fillMaxWidth()) {
+            Text(if (hasEverything) "Brew" else "Not enough ingredients")
         }
     }
 }
