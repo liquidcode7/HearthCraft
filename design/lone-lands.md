@@ -79,7 +79,7 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 **Four, across levels 10 to 20 [Wes, 28 December 2026]:**
 
 1. The goblins. Built.
-2. The Rhudaur Men.
+2. **The Rhudaur Men [Wes].** They heal off your blood, below. Not built.
 3. **Spiders [Wes].** Built. They come before the Rhudaur Men until those are built.
 4. Weathertop, as the big one at the end.
 
@@ -112,6 +112,19 @@ Wins in 100 at level 12, with Fine food and typical skills:
 | Agility food and a healing Aldric | 96 |
 | Vitality food for everyone | 1 |
 | Without Aldric | 0 |
+
+## The Rhudaur Men and bad blood
+
+Agreed on 28 December 2026. Not built.
+
+- **They live in the blood swamp, and they take your blood [Wes].** When they wound you, they heal. Not vampires, but close. On our map that's the red marsh **[Rec]**.
+- So taking less damage starves them, and hitting hard outruns them. The old version in the data heals no matter how much it hurts you, so that changes.
+- **The bad blood draught [Wes's idea, my details].** When they wound whoever drank it, they're hurt instead of healed.
+- **Its price is poison.** The drinker starts with some in them, and it spreads. It's the same green bar and the same rules as with the spiders.
+- **It's brewed from spider venom,** which comes from beating the spiders, so one fight leads into the next.
+- No skill cuts the enemy's healing **[Rec]**. It would only matter in this one fight.
+- The game never says any of this beforehand. The report shows how much they took back.
+- To check in the simulator: the draught mustn't be the only way to win.
 
 ## Later
 
