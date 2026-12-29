@@ -150,6 +150,8 @@
     "rewardMoneyMin": 30,
     "rewardMoneyMax": 40,
     "rewardMultiplier": 1,
+    "raisesToLevel": 13,
+    "spoils": { "spider_venom": 8 },
     "finds": ["athelas"],
     "cuttings": ["athelas"],
     "findOneIn": 3,
@@ -167,8 +169,42 @@
         "spike": 12,
         "spikeIntervalSec": 8,
         "physMitPct": 0,
-        "poison": 35,
-        "poisonSpreadsPct": 2
+        "poison": 35
+      }
+    ]
+  },
+  {
+    "id": "greycloaks_rhudaur_men",
+    "landId": "lone_lands",
+    "x": 0.885,
+    "y": 0.78,
+    "bandId": "greycloaks",
+    "name": "The Rhudaur Men",
+    "region": "The Lone-lands, in the red marsh",
+    "difficulty": "hard",
+    "recLevel": 13,
+    "flavorIntro": "Hillmen have moved into the drowned ruin in the marsh. Their faces are red, and it isn't paint. A drover got away from them last week. He could hardly stand, and he had only one small cut.",
+    "flavorLine": "They fight as if nothing hurts.\nThe ones who were bleeding a moment ago aren't bleeding now.",
+    "rewardMoneyMin": 35,
+    "rewardMoneyMax": 45,
+    "rewardMultiplier": 1,
+    "finds": ["athelas"],
+    "cuttings": ["athelas"],
+    "findOneIn": 3,
+    "grievousWoundSpecs": [{ "woundType": "physical", "guaranteed": true }],
+    "stages": [
+      {
+        "stageId": "main",
+        "label": "Rhudaur Men",
+        "type": "attrition",
+        "objective": "kill",
+        "durationSec": 1500,
+        "resolve": 70000,
+        "drain": 0,
+        "spike": 50,
+        "spikeIntervalSec": 8,
+        "physMitPct": 0,
+        "takesBlood": 20
       }
     ]
   },
@@ -224,53 +260,6 @@
     ],
     "grimoireDrops": [
       "hoh_t1"
-    ]
-  },
-  {
-    "id": "greycloaks_rhudaur_men",
-    "parked": true,
-    "bandId": "greycloaks",
-    "name": "Rhudaur Men of the East Road",
-    "region": "The Lone-lands, east of Weathertop",
-    "difficulty": "hard",
-    "recLevel": 9,
-    "flavorIntro": "Hillmen from the east, blood-marked and organized. They have been ranging west along the Road for weeks. Someone is paying them. At their head, a blood-speaker who feeds on the fight itself — his wounds close as yours open.",
-    "flavorLine": "They do not stop. You have to out-damage whatever is keeping their leader standing.",
-    "rewardMoneyMin": 200,
-    "rewardMoneyMax": 280,
-    "rewardMultiplier": 6,
-    "finds": ["athelas"],
-    "cuttings": ["athelas"],
-    "findOneIn": 3,
-    "grievousWoundSpecs": [
-      {
-        "woundType": "physical",
-        "guaranteed": true
-      }
-    ],
-    "stages": [
-      {
-        "stageId": "main",
-        "label": "Rhudaur War-band",
-        "type": "attrition",
-        "objective": "kill",
-        "durationSec": 1800,
-        "resolve": 70000,
-        "drain": 8,
-        "spike": 103,
-        "spikeIntervalSec": 11,
-        "physMitPct": 0,
-        "dread": 0,
-        "shadow": 0,
-        "disease": 0,
-        "cold": 0,
-        "heat": 0,
-        "wakefulness": 0,
-        "siphonDamage": 8,
-        "siphonRefill": 240,
-        "siphonIntervalSec": 8,
-        "stageFlavor": "The blood-speaker drains your band to refill his own resolve. Out-damage the heal."
-      }
     ]
   },
   {

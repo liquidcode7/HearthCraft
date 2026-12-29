@@ -4,5 +4,7 @@
   { "id": "sloe_draught", "name": "Focus draught", "potency": 40,
     "text": "They find the weak spots in armor, so it takes half as much off their steel, until they're home." },
   { "id": "clearing_draught", "name": "Clearing draught", "antidote": 0.5,
-    "text": "A bite leaves half as much poison in them, until they're home." }
+    "text": "A bite leaves half as much poison in them, until they're home." },
+  { "id": "bad_blood_draught", "name": "Bad blood draught", "badBlood": 0.7,
+    "text": "Anything that feeds on their blood is hurt by it instead. They start every fight badly poisoned, and it spreads until it's healed." }
 ]

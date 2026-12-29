@@ -16,6 +16,7 @@ private const val COMPANIES = 20
 private const val ARRIVING = 10         // about the level they are when they first get to the Lone-lands
 private const val FOCUS_DRAUGHT = 40f     // the same as in draughts.json
 private const val CLEARING_DRAUGHT = 0.5f
+private const val BAD_BLOOD = 0.7f
 
 /** Better food and better draughts have to help, using the real fights and dishes. */
 class BalanceTest {
@@ -173,6 +174,37 @@ class BalanceTest {
         val everyone = skilledWinRate("goblins", Grade.FINE, forLight, ARRIVING, null, forAll)
         val fighter = goblins(Grade.FINE, forLight, hasDraught = true)
         assertTrue("everyone $everyone, only the Fighter $fighter", everyone > fighter + 8f && everyone < 95f)
+    }
+
+    /** Against the Rhudaur Men, with these skills or with everyone's, and the bad blood draught for these. */
+    private fun rhudaur(grade: Grade = Grade.FINE, dishes: List<String> = forLight, built: Map<String, Set<String>>? = null, drinkers: List<String> = emptyList()): Float {
+        val fight = findFight(realData, "greycloaks_rhudaur_men")
+        val food = dishFor.keys.zip(dishes).associate { (role, dish) -> role to Meal(dish, grade) }
+        val tries = if (built != null) listOf(built) else companies(fight.recLevel)
+        return tries.map { skills ->
+            val setup = FightSetup(fight.id, fight.recLevel, food, skills = skills, badBlood = drinkers.associateWith { BAD_BLOOD })
+            runMany(prepare(realData, setup), FIGHTS / tries.size, seed = 0).winPct
+        }.average().toFloat()
+    }
+
+    @Test
+    fun `the Rhudaur Men can be beaten with good choices, and bad blood is a big help but not for everyone at once`() {
+        val grades = listOf(Grade.FINE, Grade.SUPERB, Grade.PRISTINE).map { rhudaur(it) }
+        assertNeverDrops("Better cooking", grades)
+        assertTrue("average choices $grades", grades.first() in 5f..30f)
+        val built = mapOf(
+            "warden" to setOf("rally", "wary", "blunted", "over_here", "harder_hits", "fresh"),
+            "captain" to setOf("lifted", "hesitant", "cowed", "unbroken", "harder_hits", "grim"),
+            "fighter" to setOf("opening", "wide_open", "inspired", "harder_hits", "bleeding", "deep_wounds"),
+            "keeper" to setOf("better_heals", "shielded", "safe", "heartened", "lasting", "inspired")
+        )
+        val agile = listOf("hare_and_bilberries", "hare_and_bilberries", "hazelnut_dumplings", "hazelnut_dumplings")
+        val wellBuilt = rhudaur(dishes = agile, built = built)
+        assertTrue("no draught, good choices $wellBuilt", wellBuilt in 40f..75f)
+        val one = rhudaur(drinkers = listOf("warden"))
+        assertTrue("Borin drinks $one", one > grades.first() + 20f)
+        val all = rhudaur(dishes = agile, built = built, drinkers = dishFor.keys.toList())
+        assertTrue("all of them drink $all", all < rhudaur(dishes = agile, built = built, drinkers = listOf("warden")))
     }
 
     /** Against the spiders at Fine, with these skills for Aldric or with everyone's, and a draught for these three or for nobody. */

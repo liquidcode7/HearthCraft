@@ -156,6 +156,7 @@ private fun Rewards(report: CombatReport, ingredientName: (String) -> String, gr
             Text("They found the ${relic.name}.", style = MaterialTheme.typography.titleMedium, color = Brass)
             Text("${relic.text} ${bearerNote(bearersOf(relic, members))}", style = MaterialTheme.typography.bodyMedium)
         }
+        report.detail.spoils.forEach { (id, quantity) -> Text("They brought back $quantity ${ingredientName(id).lowercase()}.", style = MaterialTheme.typography.bodyMedium) }
         if (report.foundId.isNotEmpty()) Text(foundLine(report, ingredientName), style = MaterialTheme.typography.bodyMedium)
         report.grimoireIdsGrantedJson.split(",").filter { it.isNotBlank() }.forEach {
             Text("Grimoire found: ${grimoireName(it)}", style = MaterialTheme.typography.bodyMedium)

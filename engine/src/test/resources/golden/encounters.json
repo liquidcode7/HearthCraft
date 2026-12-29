@@ -374,9 +374,7 @@
         "physMitPct": 0,
         "dread": 0, "shadow": 0, "disease": 0,
         "cold": 0, "heat": 0, "wakefulness": 0,
-        "siphonDamage": 8,
-        "siphonRefill": 240,
-        "siphonIntervalSec": 8,
+        "takesBlood": 8,
         "stageFlavor": "The blood-speaker drains your band to refill his own resolve. Out-damage the heal."
       }
     ]

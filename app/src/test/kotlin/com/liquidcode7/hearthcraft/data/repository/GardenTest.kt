@@ -228,8 +228,8 @@ class GardenTest {
     }
 
     @Test
-    fun `what the draughts are brewed from can be grown`() {
+    fun `what the draughts are brewed from can be grown, unless a fight brings it home`() {
         val all = ingredients.map { it.id }.toSet()
-        assertTrue(plantable(ingredients, all).map { it.id }.containsAll(loneLands.stills.map { it.makes!!.takes }))
+        assertTrue(plantable(ingredients, all).map { it.id }.containsAll(loneLands.stills.map { it.makes!!.takes } - "spider_venom"))
     }
 }

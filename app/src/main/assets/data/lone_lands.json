@@ -250,5 +250,24 @@
       "takes": "burdock",
       "takesQuantity": 4
     }
+  }, {
+    "id": "inn_still_bad_blood",
+    "name": "The innkeeper's still",
+    "price": 0,
+    "room": "INSIDE",
+    "needs": [
+      "inn_still_lent",
+      "greycloaks_spiders"
+    ],
+    "note": "It takes venom, and that only comes from the spiders in the Black Firs.",
+    "makes": {
+      "id": "bad_blood_draught",
+      "goesTo": "draughts",
+      "verb": "Brew",
+      "quantity": 3,
+      "minutes": 30,
+      "takes": "spider_venom",
+      "takesQuantity": 4
+    }
   }]
 }

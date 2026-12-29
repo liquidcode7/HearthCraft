@@ -114,15 +114,18 @@ class TravelTest {
     fun `draughts are brewed in the Houses of Healing, with whatever still is where they are`() {
         val house = json.decodeFromString<House>(read("house"))
         val stillRoom = house.builds.single { it.isStill }
-        val (lent, second) = loneLands.stills
+        val (lent, second, third) = loneLands.stills
+        val fights = json.decodeFromString<List<Encounter>>(read("encounters"))
         val gift = lent.needs.single()
         assertEquals(emptyList<HomeBuild>(), stillsAt(bree, house, Household()))
         assertEquals(listOf(stillRoom), stillsAt(bree, house, Household(built = setOf(OLD_HOUSE, stillRoom.id), learned = setOf(gift))))
         assertEquals("the still-room is back in Bree", emptyList<HomeBuild>(), stillsAt(loneLands, house, Household(built = setOf(OLD_HOUSE, stillRoom.id))))
         assertEquals(listOf(lent), stillsAt(loneLands, house, Household(learned = setOf(gift))))
         assertEquals("another once the goblins are beaten", listOf(lent, second), stillsAt(loneLands, house, Household(learned = setOf(gift), wins = mapOf("greycloaks_goblins" to 1))))
+        assertEquals("and a third once the spiders are", listOf(lent, second, third), stillsAt(loneLands, house, Household(learned = setOf(gift), wins = mapOf("greycloaks_goblins" to 1, "greycloaks_spiders" to 1))))
         val draughts = json.decodeFromString<List<Draught>>(read("draughts"))
-        for (still in loneLands.stills) assertTrue(still.id, draughts.any { it.id == still.makes!!.id } && loneLands.places.any { still.makes!!.takes in it.ingredientIds })
+        val toBeHad = loneLands.places.flatMap { it.ingredientIds } + fights.flatMap { it.spoils.keys }
+        for (still in loneLands.stills) assertTrue(still.id, draughts.any { it.id == still.makes!!.id } && still.makes!!.takes in toBeHad)
 
         val done = Household(built = setOf(OLD_HOUSE, stillRoom.id), readyAt = mapOf(stillRoom.id to WAIT))
         val well = Notice("All well")

@@ -139,5 +139,6 @@
   {"id": "juniper", "name": "Juniper", "kind": "herb", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "Black berries that smell of cold air and pine."},
   {"id": "hazelnuts", "name": "Hazelnuts", "kind": "nut", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "Sweet, and good for a long walk."},
   {"id": "wild_oats", "name": "Wild Oats", "kind": "grain", "region": "The Lone-lands", "gatheringMode": "forage", "cultivatable": true, "notes": "Thin in the ear, but there are plenty of them."},
-  {"id": "nettles", "name": "Nettles", "kind": "green", "region": "The Lone-lands", "gatheringMode": "forage", "cultivatable": true, "notes": "They stop stinging once they're in the pot."}
+  {"id": "nettles", "name": "Nettles", "kind": "green", "region": "The Lone-lands", "gatheringMode": "forage", "cultivatable": true, "notes": "They stop stinging once they're in the pot."},
+  {"id": "spider_venom", "name": "Spider Venom", "kind": "venom", "region": "The Lone-lands", "gatheringMode": "battle", "notes": "Black, and thick as treacle. Keep it well away from the kitchen."}
 ]

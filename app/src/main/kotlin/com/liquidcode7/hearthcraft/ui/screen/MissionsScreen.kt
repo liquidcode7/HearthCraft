@@ -155,6 +155,7 @@ fun MissionsScreen(
                     coldReport(report, fought?.stage?.cold ?: 0) { id -> members.find { it.memberId == id }?.name ?: id },
                     *draughtReport(report.detail, nameOf, bandViewModel::draughtName).toTypedArray(),
                     *poisonReport(report.detail, nameOf).toTypedArray(),
+                    *bloodReport(report.detail).toTypedArray(),
                     *costLines(report, fought?.stage?.objective).toTypedArray(),
                     darkHourLine(report, bandViewModel::inspirationName)
                 ),

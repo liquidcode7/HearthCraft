@@ -108,7 +108,9 @@ internal fun MapPicture(land: Land, mist: List<MistySpot>, modifier: Modifier = 
 @Composable
 fun <T : MapSpot> LandMap(land: Land, spots: List<T>, onOpen: (T) -> Unit) {
     val picture = ImageBitmap.imageResource(land.look.map)
-    val lookAt = (spots.find { it.isWanted } ?: spots.find { it is FightSpot && !it.isLocked })?.x ?: land.home.x
+    // The hardest fight they can take on is usually the one they've come for.
+    val nextFight = spots.filterIsInstance<FightSpot>().filterNot { it.isLocked }.maxByOrNull { it.fight.recLevel }
+    val lookAt = (spots.find { it.isWanted } ?: nextFight)?.x ?: land.home.x
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val wide = maxOf(maxWidth, maxWidth / PAGE_SHAPE * picture.width / picture.height)
         val start = with(LocalDensity.current) { (wide * lookAt - maxWidth / 2).coerceIn(0.dp, wide - maxWidth).roundToPx() }

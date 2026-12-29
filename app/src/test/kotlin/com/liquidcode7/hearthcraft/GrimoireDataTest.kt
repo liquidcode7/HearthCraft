@@ -42,5 +42,5 @@ class GrimoireDataTest {
     }
 
     @Test
-    fun `rhudaur men has correct recLevel`() = assertEquals(9, fight("greycloaks_rhudaur_men").recLevel)
+    fun `rhudaur men has correct recLevel`() = assertEquals(13, fight("greycloaks_rhudaur_men").recLevel)
 }

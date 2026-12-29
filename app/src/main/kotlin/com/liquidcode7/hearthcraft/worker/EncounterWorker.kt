@@ -87,6 +87,7 @@ class EncounterWorker @AssistedInject constructor(
                 val money = (encounter.rewardMoneyMin..encounter.rewardMoneyMax).random() * multiplier
                 player.addMoney(money)
                 bringHomeFind(bandId)
+                encounter.spoils.forEach { (id, quantity) -> inventory.addIngredient(id, quantity) }
                 errands.won(encounter.id, gameData.errands, gameData.land(encounter.landId), gameData.inns.first().visitsToTrust)
                 val grimoires = encounter.grimoireDrops
                 if (grimoires.isNotEmpty()) {

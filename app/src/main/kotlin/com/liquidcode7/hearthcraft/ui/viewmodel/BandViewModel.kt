@@ -498,7 +498,7 @@ class BandViewModel @Inject constructor(
                 foundId                  = find?.ingredientId.orEmpty(),
                 foundCutting             = find?.isCutting == true,
                 foundRelicId             = relic?.id.orEmpty(),
-                detailJson               = detailOf(result, prepared, saved?.home?.trip).saved()
+                detailJson               = detailOf(result, prepared, saved?.home?.trip, enc.spoils).saved()
             )
 
             // Persist tick snapshots for in-progress health bar replay.
@@ -548,7 +548,7 @@ class BandViewModel @Inject constructor(
     fun draughtName(id: String): String? = gameData.draughts.find { it.id == id }?.name
 
     /** What the report needs that has no column of its own. */
-    private fun detailOf(result: EncounterResult, prepared: Preparation, trip: Trip?) = FightDetail(
+    private fun detailOf(result: EncounterResult, prepared: Preparation, trip: Trip?, spoils: Map<String, Int>) = FightDetail(
         skills = prepared.skills,
         fromSkills = result.fromSkills,
         damageLostToCold = result.damageLostToCold,
@@ -557,6 +557,9 @@ class BandViewModel @Inject constructor(
         drunk = prepared.drunk,
         fellToPoison = result.fellToPoison,
         poisonCleared = result.poisonCleared,
+        bloodTaken = result.bloodTaken,
+        badBloodDamage = result.badBloodDamage,
+        spoils = if (result.outcome == Outcome.VICTORY) spoils else emptyMap(),
         manaLeft = result.manaLeft.takeIf { members.value.any { it.role.lowercase() == "keeper" && it.memberId in result.memberMaxHp } },
         woundTypes = result.grievousWoundTypes,
         afterRest = atTheFire(trip?.conditions.orEmpty() + prepared.conditions, result, prepared.pipes.mapNotNull { (id, leaf) -> leaf.comfort?.let { id to it } }.toMap())

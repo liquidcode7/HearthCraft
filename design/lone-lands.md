@@ -79,8 +79,8 @@ Known from the start: the thorn thickets, the dry stream and the heather slope. 
 **Four, across levels 10 to 20 [Wes, 28 December 2026]:**
 
 1. The goblins. Built.
-2. **The Rhudaur Men [Wes].** They heal off your blood, below. Not built.
-3. **Spiders [Wes].** Built. They come before the Rhudaur Men until those are built.
+2. **The Rhudaur Men [Wes].** They heal off your blood, below. Built. They come after the spiders, because the draught against them needs venom.
+3. **Spiders [Wes].** Built. They come right after the goblins.
 4. Weathertop, as the big one at the end.
 
 Every land should also have **one hidden fight that's genuinely hard to find, like a puzzle [Wes]**. The Lone-lands' one gets planned later.
@@ -115,16 +115,26 @@ Wins in 100 at level 12, with Fine food and typical skills:
 
 ## The Rhudaur Men and bad blood
 
-Agreed on 28 December 2026. Not built.
+Agreed and built on 28 December 2026, in HearthCraft Full only.
 
-- **They live in the blood swamp, and they take your blood [Wes].** When they wound you, they heal. Not vampires, but close. On our map that's the red marsh **[Rec]**.
-- So taking less damage starves them, and hitting hard outruns them. The old version in the data heals no matter how much it hurts you, so that changes.
-- **The bad blood draught [Wes's idea, my details].** When they wound whoever drank it, they're hurt instead of healed.
-- **Its price is poison.** The drinker starts with some in them, and it spreads. It's the same green bar and the same rules as with the spiders.
-- **It's brewed from spider venom,** which comes from beating the spiders, so one fight leads into the next.
+- **They live in the blood swamp, and they take your blood [Wes].** When they wound you, they heal. Not vampires, but close. They're in the drowned ruin in the red marsh **[Rec]**, and the fight opens at level 13, which beating the spiders always brings.
+- They heal 20 for each point of health a blow really takes. A dodged blow feeds them nothing and a softened one feeds them less, so taking less damage starves them and hitting hard outruns them.
+- **The bad blood draught [Wes's idea, my details].** When they wound whoever drank it, they're hurt by as much as they'd have healed.
+- **Its price is poison.** The drinker starts each fight with 70% of their health poisoned, and it spreads. It's the same green bar and the same rules as with the spiders. If they're already hurt, it starts at 80% of the health they have left at most, so nobody falls before the fight.
+- **It's brewed from spider venom,** so one fight leads into the next. Every win over the spiders brings back 8, and a brew takes 4 and makes 3 draughts.
 - No skill cuts the enemy's healing **[Rec]**. It would only matter in this one fight.
-- The game never says any of this beforehand. The report shows how much they took back.
-- To check in the simulator: the draught mustn't be the only way to win.
+- The game doesn't explain any of this beforehand. The report shows how much they healed, and what bad blood cost them.
+
+Wins in 100 at level 13:
+
+| Company | No draught | Borin drinks it | All four drink it |
+|---|---|---|---|
+| Average skills, Fine food | 16 | 47 | 52 |
+| Average skills, Pristine food | 50 | | |
+| Good skills, Fine food | 53 | 98 | 83 |
+| Good skills, Superb food | 82 | | |
+
+"Good skills" is Borin drawing and blunting blows, and the others chosen to suit, with Agility food in front. So the draught is a big help and never the only way, and giving it to everyone isn't the best answer.
 
 ## The garden, and the old cook's supper
 
@@ -143,6 +153,9 @@ Built on 28 December 2026, in HearthCraft Full only.
 - Food that raises a second stat, probably late in the Lone-lands **[Wes]**.
 - Hidden places and secret ingredients for people who stay long enough, as in Bree-land **[Wes]**.
 
+- **The goblins and the spiders may be too easy [Wes, 28 December].** Wes beat both without a struggle and without the best food, and thinks well-chosen skills may be why. Look at both next, with well-built companies and not only average ones.
+- **Cooking takes too long [Wes, 28 December].** Now it's 5 minutes quick and 45 with care, going down to 3 and 33 at the top cooking level.
+
 ## Not built
 
-A camp kitchen, cold and dread, the Rhudaur Men and Weathertop. **Weathertop will never need the Barrow-blade [Rec]**: the barrow is hard to find, and a fight that needs it would be a locked door.
+A camp kitchen, cold and dread, and Weathertop. **Weathertop will never need the Barrow-blade [Rec]**: the barrow is hard to find, and a fight that needs it would be a locked door.

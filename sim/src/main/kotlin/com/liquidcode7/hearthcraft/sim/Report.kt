@@ -27,7 +27,8 @@ private fun enemyLine(stage: Stage) =
         (if (stage.growthPctPerMin > 0f) ", growing ${number(stage.growthPctPerMin)}% a minute" else "") +
         (if (stage.charge > 0f) ", charging everyone for ${number(stage.charge)} at ${clock(stage.chargeAtSec)}" + (if (stage.chargeEverySec > 0) " and every ${stage.chargeEverySec}s after" else "") else "") +
         (if (stage.cold > 0) ", cold ${stage.cold}%" else "") +
-        (if (stage.poison > 0f) ", poison ${number(stage.poison)} a blow, spreading ${number(stage.poisonSpreadsPct)}% a second" else "")
+        (if (stage.poison > 0f) ", poison ${number(stage.poison)} a blow, spreading ${number(stage.poisonSpreadsPct)}% a second" else "") +
+        (if (stage.takesBlood > 0f) ", gets back ${number(stage.takesBlood)} for each point a blow takes" else "")
 
 /** The changed numbers, written the way encounters.json has them. */
 fun changesForDataFile(changes: EnemyChanges): String = listOfNotNull(
@@ -41,6 +42,7 @@ fun changesForDataFile(changes: EnemyChanges): String = listOfNotNull(
     changes.durationSec?.let { "\"durationSec\": $it" },
     changes.cold?.let { "\"cold\": $it" },
     changes.poison?.let { "\"poison\": ${number(it)}" },
+    changes.takesBlood?.let { "\"takesBlood\": ${number(it)}" },
     changes.poisonSpreadsPct?.let { "\"poisonSpreadsPct\": ${number(it)}" },
     changes.charge?.let { "\"charge\": ${number(it)}" },
     changes.chargeAtSec?.let { "\"chargeAtSec\": $it" },
@@ -53,6 +55,7 @@ private fun header(data: GameData, setup: FightSetup): List<String> {
     return listOfNotNull(
         "${fight.name}, level ${setup.level}, ${setup.fighterBuild} Fighter" +
             (if (setup.potency.isNotEmpty()) ", potency for the ${setup.potency.entries.joinToString { "${it.key} (${number(it.value)})" }}" else "") +
+            (if (setup.badBlood.isNotEmpty()) ", bad blood for the ${setup.badBlood.keys.joinToString(" and ")}" else "") +
             (if (setup.antidotes.isNotEmpty()) ", an antidote for the ${setup.antidotes.keys.joinToString(" and ")}" else "") +
             (if (setup.warmth.isNotEmpty()) ", Warmth for the ${setup.warmth.entries.joinToString { "${it.key} (${it.value.displayName})" }}" else "") +
             setup.relics.entries.joinToString("") { (role, relic) -> ", the ${data.relics.first { it.id == relic }.name} for the $role" } +

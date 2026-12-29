@@ -47,7 +47,8 @@ data class EnemyChanges(
     val chargeAtSec: Int? = null,
     val chargeEverySec: Int? = null,
     val poison: Float? = null,
-    val poisonSpreadsPct: Float? = null
+    val poisonSpreadsPct: Float? = null,
+    val takesBlood: Float? = null
 )
 
 /** Everything needed to run a fight. People are named by role: "warden", "captain" and so on. */
@@ -61,6 +62,7 @@ data class FightSetup(
     val addIns: Map<String, String> = emptyMap(),  // what's in whose meal from the spice shelf
     val potency: Map<String, Float> = emptyMap(),  // who drank a draught against armor, and how strong it is
     val antidotes: Map<String, Float> = emptyMap(), // who drank a draught against poison, and how much of the poison it keeps out, from 0 to 1
+    val badBlood: Map<String, Float> = emptyMap(), // who drank the bad blood draught, and the share of their health that starts poisoned
     val pipes: Map<String, Comfort> = emptyMap(),  // what's in whose pipe
     val skills: Map<String, Set<String>> = emptyMap(), // what each of them has chosen, however many points that takes
     val missing: Set<String> = emptySet(),
@@ -129,7 +131,9 @@ fun prepare(data: GameData, setup: FightSetup): PreparedFight {
             ).with(setup.addIns[member.role.lowercase()]?.let { findAddIn(data, it) }).copy(
                 skills = setup.skills[member.role.lowercase()]?.let { treeFor(data, member.role).effectsOf(it) }.orEmpty(),
                 comfort = setup.pipes[member.role.lowercase()],
-                poisonTaken = 1f - (setup.antidotes[member.role.lowercase()] ?: 0f)
+                poisonTaken = 1f - (setup.antidotes[member.role.lowercase()] ?: 0f),
+                hasBadBlood = member.role.lowercase() in setup.badBlood,
+                startPoison = setup.badBlood[member.role.lowercase()] ?: 0f
             )
         }
     return PreparedFight(changed(fight.stages.first(), setup.changes), party, fight.grievousWoundSpecs)
@@ -139,13 +143,14 @@ private fun checkParty(roles: List<String>, setup: FightSetup) {
     check(setup.level in 1..COMBAT_MAX_LEVEL) { "The level has to be 1 to $COMBAT_MAX_LEVEL." }
     check(setup.fighterBuild in listOf("ranged", "melee")) { "The fighter is ranged or melee, not \"${setup.fighterBuild}\"." }
     check(setup.potency.values.all { it.isFinite() && it >= 0f }) { "The draught's potency can't be below 0." }
+    check(setup.badBlood.values.all { it in 0f..1f }) { "Bad blood starts 0 to 1 of their health poisoned." }
     check(setup.antidotes.values.all { it in 0f..1f }) { "An antidote keeps out 0 to 1 of the poison." }
-    val unknown = (setup.food.keys + setup.warmth.keys + setup.potency.keys + setup.antidotes.keys + setup.relics.keys + setup.addIns.keys + setup.pipes.keys + setup.skills.keys + setup.missing).firstOrNull { it !in roles }
+    val unknown = (setup.food.keys + setup.warmth.keys + setup.potency.keys + setup.antidotes.keys + setup.badBlood.keys + setup.relics.keys + setup.addIns.keys + setup.pipes.keys + setup.skills.keys + setup.missing).firstOrNull { it !in roles }
     check(unknown == null) { "There's no \"$unknown\" in this band. It has: ${roles.joinToString()}." }
     check(!setup.missing.containsAll(roles)) { "Then nobody is fighting." }
     val absentEater = setup.food.keys.firstOrNull { it in setup.missing }
     check(absentEater == null) { "The $absentEater is missing, so they can't eat." }
-    val absentDrinker = (setup.warmth.keys + setup.potency.keys + setup.antidotes.keys).firstOrNull { it in setup.missing }
+    val absentDrinker = (setup.warmth.keys + setup.potency.keys + setup.antidotes.keys + setup.badBlood.keys).firstOrNull { it in setup.missing }
     check(absentDrinker == null) { "The $absentDrinker is missing, so they can't drink." }
     val wrongPipe = setup.pipes.entries.firstOrNull { (role, comfort) -> !comfort.suits(role, hasFireNext = true) }
     check(wrongPipe == null) { "${wrongPipe?.value?.name?.lowercase()} does nothing for the ${wrongPipe?.key}." }
@@ -168,6 +173,7 @@ private fun changed(stage: Stage, changes: EnemyChanges): Stage {
         cold = changes.cold ?: stage.cold,
         poison = changes.poison ?: stage.poison,
         poisonSpreadsPct = changes.poisonSpreadsPct ?: stage.poisonSpreadsPct,
+        takesBlood = changes.takesBlood ?: stage.takesBlood,
         charge = changes.charge ?: stage.charge,
         chargeAtSec = changes.chargeAtSec ?: stage.chargeAtSec,
         chargeEverySec = changes.chargeEverySec ?: stage.chargeEverySec
@@ -183,6 +189,7 @@ private fun changed(stage: Stage, changes: EnemyChanges): Stage {
     check(result.charge == 0f || result.chargeAtSec in 1..result.durationSec) { "The charge has to come during the fight." }
     check(result.chargeEverySec >= 0) { "The time between charges can't be below 0." }
     check(result.poison.isFinite() && result.poison >= 0f) { "The poison can't be below 0." }
+    check(result.takesBlood.isFinite() && result.takesBlood >= 0f) { "The blood it takes can't be below 0." }
     check(result.poisonSpreadsPct in 0f..100f) { "The poison has to spread by 0 to 100." }
     check(result.cold in 0..100) { "The cold has to be 0 to 100." }
     check(result.durationSec in 1..MAX_SECONDS) { "The length has to be 1 to $MAX_SECONDS seconds." }

@@ -39,7 +39,7 @@ data class Stage(
     val chargeAtSec: Int = 0,          // when the first one comes
     val chargeEverySec: Int = 0,       // and how long until each one after it. 0 = there's only one
     val poison: Float = 0f,            // how much of it each blow that lands leaves in them. It takes no health, but they fall when it meets what they have left
-    val poisonSpreadsPct: Float = 0f,  // how much more of it there is each second until it's healed, in percent
+    val poisonSpreadsPct: Float = 2f,  // how much more of it there is each second until it's healed, in percent
     val breaksAtPct: Float = 0f,       // Fend off only: it gives up at this share of its health
     val dread: Int = 0,
     val shadow: Int = 0,
@@ -47,9 +47,7 @@ data class Stage(
     val cold: Int = 0,                 // how much it slows the damage and healing of anyone without Warmth, in percent
     val heat: Int = 0,
     val wakefulness: Int = 0,
-    val siphonDamage: Float = 0f,      // damage dealt to a random member per siphon tick
-    val siphonRefill: Float = 0f,      // resolve added back to boss per siphon tick (independent of damage)
-    val siphonIntervalSec: Int = 0,    // 0 = siphon disabled
+    val takesBlood: Float = 0f,        // how much health it gets back for each point a blow takes. Its health is counted in much bigger numbers
     val stageFlavor: String = ""
 ) {
     /** Whether it charges at this second of the fight. */
@@ -77,6 +75,7 @@ data class Encounter(
     val overrunLine: String = "",               // ends the sentence about the charge, after a loss to an enemy that charges
     val finds: List<String> = emptyList(),      // ingredients the band might come across after a win
     val cuttings: List<String> = emptyList(),   // plants they might bring back a cutting of, for the garden
+    val spoils: Map<String, Int> = emptyMap(),  // what every win brings home, by ingredient
     val findOneIn: Int = 0,                     // the chance of finding one of those. 0 means never
     val enemyCategory: String? = null, // "orc"|"dragon"|"shadow"|"wraith"|"nature"|null — what a relic can be made for
     val grimoireDrops: List<String> = emptyList(),

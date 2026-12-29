@@ -13,6 +13,7 @@ import com.liquidcode7.hearthcraft.engine.partyOrder
 import com.liquidcode7.hearthcraft.engine.plate
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -119,6 +120,16 @@ class TripTest {
         val (mira, cael) = everyone.map { id -> prepared.ready(memberInput(people.first { it.id == id }, curves, level = 10, plate = null), addIns, trees, draughts) }
         assertTrue(mira.draughtPotency > 0f && mira.warmth == 0f)
         assertEquals(mira.draughtPotency, cael.draughtPotency)
+    }
+
+    @Test
+    fun `the bad blood draught gives them bad blood and starts them poisoned, and nothing else does`() {
+        fun drank(draught: String) = Household(brewed = mapOf(draught to 1), drinks = mapOf("mira" to draught)).ready()
+            .ready(memberInput(people.first { it.id == "mira" }, curves, level = 13, plate = null), addIns, trees, draughts)
+        assertTrue(drank("bad_blood_draught").hasBadBlood)
+        assertTrue(drank("bad_blood_draught").startPoison > 0f)
+        assertFalse(drank("clearing_draught").hasBadBlood)
+        assertEquals(0f, drank("clearing_draught").startPoison)
     }
 
     @Test

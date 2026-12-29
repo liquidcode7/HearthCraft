@@ -26,7 +26,7 @@ private const val REQUEST_SECONDS = "10"  // a phone that drops off the Wi-Fi mi
 @Serializable private data class FightInfo(
     val id: String, val name: String, val level: Int, val people: List<Person>, val dishes: List<String>,
     val resolve: Int, val drain: Float, val spike: Float, val spikeIntervalSec: Int, val physMitPct: Float,
-    val growthPctPerMin: Float, val breaksAtPct: Float, val cold: Int, val poison: Float, val poisonSpreadsPct: Float, val charge: Float, val chargeAtSec: Int, val chargeEverySec: Int, val durationSec: Int
+    val growthPctPerMin: Float, val breaksAtPct: Float, val cold: Int, val poison: Float, val poisonSpreadsPct: Float, val takesBlood: Float, val charge: Float, val chargeAtSec: Int, val chargeEverySec: Int, val durationSec: Int
 )
 @Serializable private data class DishInfo(
     val id: String, val name: String, val boosts: List<String>
@@ -116,7 +116,7 @@ private fun pageData(data: GameData): PageData {
                 fight.id, fight.name, fight.recLevel, people,
                 dishesFor(data, fight.bandId).map { it.id },
                 stage.resolve, stage.drain, stage.spike, stage.spikeIntervalSec, stage.physMitPct,
-                stage.growthPctPerMin, stage.breaksAtPct, stage.cold, stage.poison, stage.poisonSpreadsPct, stage.charge, stage.chargeAtSec, stage.chargeEverySec, stage.durationSec
+                stage.growthPctPerMin, stage.breaksAtPct, stage.cold, stage.poison, stage.poisonSpreadsPct, stage.takesBlood, stage.charge, stage.chargeAtSec, stage.chargeEverySec, stage.durationSec
             )
         },
         dishes = data.recipes.filter { it.recipeClass == "food" }.map { DishInfo(it.id, it.name, it.boosts) },

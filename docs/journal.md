@@ -12,7 +12,7 @@
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Waiting on Wes:** playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Wes plays part 1 of `design/cooking-level-and-barrow-downs.md`, then part 2 is stances, which also retunes the Wolf-Master. The design of the Houses of Healing comes after (27 December). How the company prepares was settled on 28 December in `design/barrow-draughts.md`, for trying in Barrow-downs Test only. Don't start step 4 until they say it's fun.
-**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 44 say what's different here. The first piece of the Lone-lands is built (`design/lone-lands.md`), and Wes plays it before the next. Stances are gone, and all four have a skill tree. The database here is at version 49.
+**On this branch, `full-game`:** HearthCraft Full, a separate app with everything built so far, from an empty house to the Barrow-downs (Session 37). None of it is on main. This branch is on GitHub so Wes can plan the next places with it. Start with `design/how-the-game-works.md`, then `design/barrow-draughts.md` and `design/skill-trees.md`. The paragraph above describes main; Sessions 36 to 44 say what's different here. Three of the Lone-lands' four fights are built (`design/lone-lands.md`). Weathertop isn't designed. Wes has asked for a look at the goblins' and spiders' difficulty next, and at the cooking timers later. Stances are gone, and all four have a skill tree. The database here is at version 50.
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
@@ -42,6 +42,9 @@
 - Beating the goblins brings anyone below level 12 up to 12, so the spiders are open right away. A save that already beat them is brought up when the game opens.
 - **A garden in the Lone-lands.** One free bed at the camp, and the old cook's supper opens the field behind the inn. The rules are in `design/lone-lands.md`. Saves are now version 50: each bed knows which land it's in, and old beds are all in Bree.
 - **Healing tab:** someone who's had a poultice now shows how long they have left. They showed no time at all before. Someone who needs a poultice says so. Wes noticed it. The healing rules haven't changed.
+- **The Rhudaur Men, at level 13,** in the drowned ruin in the red marsh. They heal from the health their blows really take. Comes with spider venom, the bad blood draught and two report lines. Rules and win rates are in `design/lone-lands.md`. The old version healed on a timer whatever it did to you, and that code is gone. Only the frozen copy of this fight changed in the 512 recordings, 32 of them. The other 480 were identical apart from two new empty fields.
+- Beating the spiders gives 8 venom every time, and brings anyone below level 13 up to 13. A save that beat them before this gets the level but no venom until it beats them again.
+- The Missions map opens on the hardest fight they can take on. It always opened on the goblins, which left the Rhudaur Men off the edge.
 - A fourth start: in the Lone-lands, with the goblins beaten.
 - The simulator takes `--luck 7` for one playthrough's rolls.
 
@@ -54,6 +57,8 @@
 | Goblins, level 14, Fine, no draught | 26 | 30 | 22 | 50 |
 
 No fight's numbers changed. The barrow with rolled levels wasn't measured properly.
+
+**The Rhudaur Men, checked on the virtual phone** with a level 30 company: beat the spiders, got 8 venom, brewed 3 bad blood draughts with 4 of it, gave Borin one, saw their bar start green, won, and read the report. Not played by hand at level 13. The numbers there are from the simulator.
 
 **Checked on the virtual phone:** a new game with Bree-land finished, learning a skill on the Company page, the "?", a great level for Mira in a report, rolling again, and the same stats after a restart. An old level 18 save kept Aldric's exact stats. The walk to the Lone-lands and back: the Pony, the barred inn, taking the still, then the Pony again. The open inn, from Home and from the Map. Not tried: the Wolf-Master and Barrow-downs starts, and serving someone at the inn by hand, which the tests cover.
 

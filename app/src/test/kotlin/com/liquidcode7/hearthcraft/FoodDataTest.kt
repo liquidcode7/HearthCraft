@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft
 
+import com.liquidcode7.hearthcraft.data.model.landsFrom
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.FightType
@@ -74,6 +75,15 @@ class FoodDataTest {
     fun `fights only pay out ingredients that exist and have to be gathered`() {
         val gathered = ingredients.filter { it.kind != "staple" }.map { it.id }
         assertTrue(load<Encounter>("encounters").flatMap { it.finds + it.cuttings }.all { it in gathered })
+    }
+
+    @Test
+    fun `what every win brings home exists, and one win is enough to brew with`() {
+        val stills = landsFrom(listOf(read("land"), read("lone_lands"))).flatMap { it.stills }.mapNotNull { it.makes }
+        for ((id, quantity) in load<Encounter>("encounters").flatMap { it.spoils.entries }) {
+            assertTrue(id, ingredients.any { it.id == id })
+            assertTrue(id, quantity >= stills.first { it.takes == id }.takesQuantity)
+        }
     }
 
     @Test

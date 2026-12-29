@@ -10,7 +10,7 @@ private const val DEFAULT_GRID_FIGHTS = 200   // about 7 points either way, enou
 private const val DEFAULT_TOP = 15
 
 private val SETUP_OPTIONS = setOf(
-    "level", "luck", "food", "warmth", "relic", "add-in", "potency", "antidote", "pipe", "skills", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "poison", "poison-spreads", "charge", "charge-at", "charge-every", "seconds", "fights", "seed"
+    "level", "luck", "food", "warmth", "relic", "add-in", "potency", "antidote", "bad-blood", "pipe", "skills", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "poison", "poison-spreads", "blood", "charge", "charge-at", "charge-every", "seconds", "fights", "seed"
 )
 private val GRID_OPTIONS = SETUP_OPTIONS - "food" + setOf("grade", "top")
 
@@ -37,6 +37,8 @@ val HELP = """
                            --potency fighter=80,warden=80
       --antidote 0.5       Everyone drank a draught that keeps out half the poison. For some of them:
                            --antidote fighter=0.5
+      --bad-blood warden=0.4
+                           Who drank the bad blood draught, and how much of their health starts poisoned
       --skills fighter=harder_hits+bleeding
                            The skills they've chosen, whatever their level
       --pipe keeper=last_light,fighter=hope
@@ -50,6 +52,7 @@ val HELP = """
       --breaks-at 40       The percent of health a Fend off enemy gives up at
       --cold 35            How much the cold slows anyone without Warmth, in percent
       --poison 25          How much poison each blow that lands leaves in them
+      --blood 40           How much health it gets back for each point a blow takes
       --poison-spreads 0.5 How much more of it there is each second until it's healed, in percent
       --charge 300         One hit on everyone at once, this big
       --charge-at 40       When the charge comes, in seconds
@@ -135,6 +138,7 @@ fun readSetup(data: GameData, options: Options): FightSetup {
         addIns = options.list("add-in").associate(::readAddIn),
         potency = readStrengths(options.list("potency"), rolesIn(data, fight.bandId) - missing),
         antidotes = readStrengths(options.list("antidote"), rolesIn(data, fight.bandId) - missing),
+        badBlood = readStrengths(options.list("bad-blood"), rolesIn(data, fight.bandId) - missing),
         pipes = options.list("pipe").associate { readChoice(it, "Pipes look like keeper=last_light", Comfort.entries) },
         skills = options.list("skills").associate(::readSkills),
         missing = missing,
@@ -151,6 +155,7 @@ fun readSetup(data: GameData, options: Options): FightSetup {
             cold = options.int("cold"),
             poison = options.float("poison"),
             poisonSpreadsPct = options.float("poison-spreads"),
+            takesBlood = options.float("blood"),
             charge = options.float("charge"),
             chargeAtSec = options.int("charge-at"),
             chargeEverySec = options.int("charge-every")

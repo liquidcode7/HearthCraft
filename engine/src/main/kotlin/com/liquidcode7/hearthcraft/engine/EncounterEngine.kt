@@ -50,6 +50,7 @@ private const val GROUP_HEAL_MUL  = 1.5f   // groupHeal per member = keeper.will
 // Deliberately smaller and rarer than the Keeper's.
 private const val CAPTAIN_HEAL_INTERVAL    = 12    // ticks between casts
 private const val CAPTAIN_HEAL_MUL         = 1.0f  // heal = captain.will × this. Small, so it can't make up for the Keeper running out
+private const val MOST_START_POISON = 0.8f      // share of the health they have. So nobody falls before the fight starts
 private const val HEALING_HANDS = 3f            // how many times more poison his heals clear than the Keeper's. Less, and he can't keep up with it
 private const val CAPTAIN_HEAL_FLASH_TICKS = 5     // ticks the heal badge stays visible after the instant burst
 
@@ -89,6 +90,8 @@ data class MemberInput(
     val firstBlow: Float = 1f,          // how much of the first blow gets through
     val steadyDamage: Float = 1f,       // how much of the damage that wears them down gets through
     val poisonTaken: Float = 1f,        // how much of the poison in a bite gets through. A draught makes it less
+    val hasBadBlood: Boolean = false,   // whether an enemy that feeds on them is hurt by it
+    val startPoison: Float = 0f,        // share of their full health that's poisoned as they go in
     val skills: Map<SkillEffect, Float> = emptyMap(),   // what their skills do, and by how much
     val startHealth: Float = 1f,        // share of full health they go in with. Less than 1 after an earlier fight on the same trip
     val startWounds: Int = 0,           // wounds from earlier in the trip
@@ -127,6 +130,8 @@ data class EncounterResult(
     val healingLostToCold: Float = 0f,
     val fellToPoison: Map<String, Int> = emptyMap(),    // how often it brought each of them down
     val poisonCleared: Map<String, Float> = emptyMap(), // how much each of them healed away
+    val bloodTaken: Float = 0f,         // health the enemy got back by feeding on them
+    val badBloodDamage: Float = 0f,     // what feeding on bad blood cost it instead
     val damageLostToSteel: Float = 0f,  // what plain weapons would have done to the living
     // What each person's skills did, for the ones that can be counted: damage added, damage kept off, or times it happened.
     val fromSkills: Map<String, Map<SkillEffect, Float>> = emptyMap()
@@ -171,7 +176,7 @@ object EncounterEngine {
             var hp: Float = morale(input) * input.startHealth,
             val maxHp: Float = morale(input),
             var wounds: Int = input.startWounds,
-            var poison: Float = 0f,
+            var poison: Float = min(maxHp * input.startPoison, hp * MOST_START_POISON),
             var poisonFalls: Int = 0,
             var poisonCleared: Float = 0f,      // from anyone, by them
             var grievous: Boolean = false,
@@ -268,6 +273,8 @@ object EncounterEngine {
 
         var boss = stage.resolve.toFloat()
         val holding = stage.objective == FightType.HOLD
+        var bloodTaken = 0f
+        var badBloodDamage = 0f
         // It's beaten at this much health: nothing left, unless it's the kind that gives up early.
         val beatenAt = if (stage.objective == FightType.FEND_OFF) stage.resolve * stage.breaksAtPct / 100f else 0f
 
@@ -288,8 +295,6 @@ object EncounterEngine {
         var keeperDpsTicksCount  = 0
         val snapshots = mutableListOf<TickSnapshot>()
         var nextSpike = (stage.spikeIntervalSec * rng.nextDouble(0.5, 1.5)).toFloat()
-        var nextSiphon = if (stage.siphonIntervalSec > 0)
-            (stage.siphonIntervalSec * rng.nextDouble(0.5, 1.5)).toFloat() else Float.MAX_VALUE
         val warden = party.find { it.input.role == "warden" }
         val keeper = party.find { it.input.role == "keeper" }
         val fighter = party.find { it.input.role == "fighter" }
@@ -405,12 +410,29 @@ object EncounterEngine {
             if (isBlunted) add(warden, SkillEffect.BLUNTS)
         }
 
+        /** An enemy that lives on blood gets some of its health back from what a blow took, or loses it if the blood was bad. */
+        fun feedOn(target: MS, taken: Float) {
+            val worth = taken * stage.takesBlood
+            if (worth <= 0f || holding) return
+            if (target.input.hasBadBlood) {
+                val lost = min(boss, worth)
+                boss -= lost
+                badBloodDamage += lost
+            } else {
+                val gained = min(stage.resolve - boss, worth)
+                boss += gained
+                bloodTaken += gained
+            }
+        }
+
         /** A blow lands on them, less whatever softens it. */
         fun land(target: MS, hit: Float, softer: List<Softer>) {
             countLess(target, hit)
             for (it in softer) { val share = it.from.input.skill(it.effect); countSkill(it.from, it.effect, hit / (1f - share) - hit) }
             target.shieldedBy = null
+            val before = target.hp
             applyDamage(target, hit)
+            feedOn(target, before - max(0f, target.hp))
             addPoison(target, poisonFor(target))
             target.wasHit = true
             target.hitsTaken++
@@ -428,7 +450,9 @@ object EncounterEngine {
             if (during(Inspiration.BARUK_KHAZAD) && warden != null) {
                 val hit = softened(roll, warden.input)
                 takenByWarden += hit
+                val before = warden.hp
                 applyDamage(warden, hit, invulnerable = true)
+                feedOn(warden, before - warden.hp)
                 return
             }
             val isDodged = rng.nextFloat() < dodgeChance(target.input)
@@ -807,6 +831,7 @@ object EncounterEngine {
             fateHits = fateHits,
             fateBestRun = fateBestRun,
             damageLostToCold = damageLostToCold, healingLostToCold = healingLostToCold, damageLostToSteel = damageLostToSteel,
+            bloodTaken = bloodTaken, badBloodDamage = badBloodDamage,
             fellToPoison = party.filter { it.poisonFalls > 0 }.associate { it.input.id to it.poisonFalls },
             poisonCleared = party.filter { it.poisonCleared > 0f }.associate { it.input.id to it.poisonCleared },
             fromSkills = party.filter { it.fromSkills.isNotEmpty() }.associate { it.input.id to it.fromSkills.toMap() },
@@ -922,26 +947,6 @@ object EncounterEngine {
                 if (t > m.safeUntil) addPoison(m, m.poison * stage.poisonSpreadsPct / 100f)
             }
             // TODO(v2): shadow drain tick — apply SHADOW_RATE drain to Will/Fate toward SHADOW_FLOOR per stage.shadow severity
-
-            // ── Siphon ────────────────────────────────────────────────────────
-            // Blood-speaker drains a random member (siphonDamage) and independently
-            // refills boss resolve (siphonRefill). Decoupled so party damage and
-            // resolve refill can be tuned separately.
-            if (t >= nextSiphon && stage.siphonIntervalSec > 0) {
-                val standingList = standing()
-                if (standingList.isNotEmpty()) {
-                    if (stage.siphonDamage > 0f) {
-                        val target = standingList.random(rng)
-                        val siphonRoll = stage.siphonDamage * rng.nextFloat(0.8f, 1.2f)
-                        applyDamage(target, siphonRoll, invulnerable = (during(Inspiration.BARUK_KHAZAD) && target === warden))
-                    }
-                    if (stage.siphonRefill > 0f) {
-                        val refillRoll = stage.siphonRefill * rng.nextFloat(0.8f, 1.2f)
-                        boss = min(stage.resolve.toFloat(), boss + refillRoll)
-                    }
-                }
-                nextSiphon = t + (stage.siphonIntervalSec * rng.nextDouble(0.5, 1.5)).toFloat()
-            }
 
             // ── Charge ────────────────────────────────────────────────────────
             if (stage.chargesAt(t)) {
