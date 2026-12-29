@@ -63,7 +63,7 @@ fun GardenTab(
         if (garden.note.isNotEmpty()) SmallNote(garden.note)
         SmallNote("A bed takes ${garden.minutesToGrow} minutes and gives ${garden.harvest}. Plant something different from last time and it takes ${garden.minutesAfterAnotherCrop}. Then it's ready to plant again, and one clipping is all you ever need.")
         SmallNote("Each part of a day out has a ${garden.clippingChance}% chance of a clipping at gathering level ${garden.gatheringLevel}. It goes up with your level.")
-        if (garden.hasPipeWeed) PipeWeedSection(garden.gold)
+        PipeWeedSection(garden.gold, garden.hasLeafBeds)
     }
 }
 

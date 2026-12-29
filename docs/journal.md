@@ -42,6 +42,13 @@
 
 **Before this goes in HearthCraft Full,** the fight needs something that opens it. On this branch its mark on the Lone-lands map replaces the closed Weathertop one, and opens at level 18.
 
+**Inspirations came too often (29 December).** Wes saw two or three a fight at Weathertop and worried everyone would only pick the skills for them.
+
+- Those skills now only help bring the first inspiration of a fight. Wes agreed to try it. More can follow at the ordinary chance.
+- A `guest` can make inspirations likelier while they stand (`inspires`), which was Wes's idea for Gandalf. Only Weathertop uses it.
+- An enemy can have `hasNoBlood`. Bleeding only used to stop on enemies plain steel does less to, so it worked on the Ringwraiths, and Wes caught it.
+- The garden in the Lone-lands lists the jars of pipe-weed, without the beds. They always came along, but nothing there said so.
+
 ---
 
 ## Session 45 — 29 December 2026

@@ -41,7 +41,7 @@ fun gardenDetail(garden: Garden, land: Land, state: PlayerState, allBeds: List<G
         gatheringLevel = state.gatheringLevel,
         clippingChance = clippingChance(land, state.gatheringLevel),
         note = if (sellsBeds) "" else land.bedsNote,
-        hasPipeWeed = land.id == BREE_LAND
+        hasLeafBeds = land.id == BREE_LAND
     )
 }
 

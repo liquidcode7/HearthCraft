@@ -45,9 +45,9 @@ import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.PipeWeedViewModel
 
-/** Pipe-weed has beds of its own, and jars to age it in. None of it is there until they've found a leaf. */
+/** Pipe-weed has beds of its own, only in Bree, and jars to age it in, which go where the cook goes. None of it is there until they've found a leaf. */
 @Composable
-internal fun PipeWeedSection(gold: Int, viewModel: PipeWeedViewModel = hiltViewModel()) {
+internal fun PipeWeedSection(gold: Int, hasBeds: Boolean, viewModel: PipeWeedViewModel = hiltViewModel()) {
     val beds by viewModel.beds.collectAsState()
     val jars by viewModel.jars.collectAsState()
     val found by viewModel.found.collectAsState()
@@ -61,17 +61,18 @@ internal fun PipeWeedSection(gold: Int, viewModel: PipeWeedViewModel = hiltViewM
     }
 
     Text("Pipe-weed", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 20.dp))
-    beds.forEach { bed ->
+    if (hasBeds) beds.forEach { bed ->
         LeafBedCard(bed, rules, hasRoom = rules.hasEmptyJar(jars), canPlant = found.isNotEmpty(), onPlant = { planting = bed.id }, onHarvest = { viewModel.harvest(bed.id) })
     }
-    rules.bedPrices.getOrNull(beds.size - 1)?.takeIf { found.isNotEmpty() }?.let { price ->
+    rules.bedPrices.getOrNull(beds.size - 1)?.takeIf { hasBeds && found.isNotEmpty() }?.let { price ->
         Button(onClick = viewModel::buyBed, enabled = gold >= price, modifier = Modifier.fillMaxWidth()) { Text("New pipe-weed bed: $price gold") }
     }
     Text("Jars", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
     jars.forEach { jar -> JarCard(jar, rules, onEmpty = { viewModel.emptyJar(jar.id) }) }
     val empty = rules.jars - jars.size
     if (empty > 0) Text(if (empty == 1) "1 jar is empty." else "$empty jars are empty.", style = MaterialTheme.typography.bodyMedium, color = Sage)
-    Text(
+    if (!hasBeds) Text("The beds are in Bree. The jars come along.", style = MaterialTheme.typography.bodySmall, color = Sage)
+    if (hasBeds) Text(
         "A bed takes ${rules.hoursToGrow} hours and fills one jar with ${rules.harvest} pipefuls. Old Toby gets better in the jar. The others are as good fresh.",
         style = MaterialTheme.typography.bodySmall, color = Sage
     )
