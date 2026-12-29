@@ -41,7 +41,7 @@ fun PonyTab(viewModel: PantryViewModel, onOpenKitchen: () -> Unit, aleViewModel:
     val guest by viewModel.guest.collectAsState()
     val verdict by aleViewModel.verdict.collectAsState()
     val inn by viewModel.inn.collectAsState()
-    verdict?.let { VerdictDialog(it, prize = aleViewModel.rules.prize, roundsLeft = aleViewModel.rules.roundsInACask, onDismiss = aleViewModel::verdictSeen) }
+    verdict?.let { VerdictDialog(it, seller = ale?.sellerInText.orEmpty(), prize = aleViewModel.rules.prize, roundsLeft = aleViewModel.rules.roundsInACask, onDismiss = aleViewModel::verdictSeen) }
 
     finished?.let { ErrandDoneDialog(it, onDismiss = ponyViewModel::finishedSeen) }
 
@@ -61,12 +61,13 @@ fun PonyTab(viewModel: PantryViewModel, onOpenKitchen: () -> Unit, aleViewModel:
             plates = plates.filter { it.recipeId == guest?.dishId },
             onServe = viewModel::serveGuest
         )
+        if (inn.landId != BREE_LAND) InnUpgrades()
         pony?.errands.orEmpty().forEach { errand -> ErrandTile(errand, onGive = { ponyViewModel.give(errand.errand, it) }, onFinish = { ponyViewModel.finish(errand.errand) }) }
         pony?.oldSupper?.let { OldSupperTile(it, onTry = ponyViewModel::tryOldSupper) }
         slate?.let { SlateTile(it, onCollect = ponyViewModel::collectSupper) }
         if (inn.landId != BREE_LAND) FetchTile()
         NewsTile(pony?.news.orEmpty())
-        ale?.takeIf { inn.landId == BREE_LAND }?.let { PonyAleTile(it, aleViewModel, onOpenKitchen) }
+        ale?.let { PonyAleTile(it, aleViewModel, onOpenKitchen) }
         Text(inn.note, style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(top = 8.dp))
         if (plates.isEmpty()) Text("Nothing cooked yet.", style = MaterialTheme.typography.bodyMedium)
         else if (forSale.isEmpty()) Text("The company is taking every meal you have.", style = MaterialTheme.typography.bodyMedium)

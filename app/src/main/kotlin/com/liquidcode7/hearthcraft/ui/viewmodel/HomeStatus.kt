@@ -14,8 +14,8 @@ import com.liquidcode7.hearthcraft.data.model.House
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.Ale
 import com.liquidcode7.hearthcraft.data.model.AleStep
-import com.liquidcode7.hearthcraft.data.model.aleCasks
-import com.liquidcode7.hearthcraft.data.model.aleStep
+import com.liquidcode7.hearthcraft.data.model.aleStepHere
+import com.liquidcode7.hearthcraft.data.model.brewery
 import com.liquidcode7.hearthcraft.data.model.nextAge
 import com.liquidcode7.hearthcraft.data.db.LeafBed
 import com.liquidcode7.hearthcraft.data.db.BandMemberState
@@ -104,8 +104,8 @@ fun leafBedsToWatch(beds: List<LeafBed>, hasEmptyJar: Boolean, now: Long): List<
 fun withAle(pony: Notice, state: PlayerState?, ale: Ale, now: Long): Notice {
     if (state == null || pony.needsYou) return pony
     return when {
-        state.aleStep == AleStep.COMPETITION -> Notice("Ale competition", needsYou = true)
-        state.aleStep >= AleStep.ENTERED && state.aleCasks.any { ale.nextAge(it, now) == null } -> Notice("The ale is ready", needsYou = true)
+        state.aleStepHere == AleStep.COMPETITION -> Notice("Ale competition", needsYou = true)
+        state.aleStepHere >= AleStep.ENTERED && state.brewery.casks.any { ale.nextAge(it, now) == null } -> Notice("The ale is ready", needsYou = true)
         else -> pony
     }
 }
@@ -128,7 +128,7 @@ fun innNotice(guest: Notice, state: PlayerState, inn: Inn, land: Land, now: Long
         guest.needsYou -> guest
         supper != null && supper.readyAt <= now -> Notice("Supper is over", needsYou = true)
         state.home.fetching?.let { it.backAt <= now } == true -> Notice("Pipe-weed is here", needsYou = true)
-        else -> guest
+        else -> readyIn(land.builds, state.home, now) ?: guest
     }
 }
 
@@ -139,12 +139,10 @@ fun houseNotice(home: Household, house: House, gold: Int, now: Long): Notice {
     return Notice("${home.built.size} of ${house.builds.size} built")
 }
 
-/** The camp, and the inn beside it once there's something to fix up. */
-fun campNotice(home: Household, land: Land, now: Long): Notice {
+/** The camp. What's fixed up at the inn is on the inn's own page. */
+fun campNotice(home: Household, now: Long): Notice {
     if (home.isOnTheRoad(now)) return Notice("On the Road")
-    if (land.builds.none { it.isOpen(home.done) }) return Notice("Two fires")
-    readyIn(land.builds, home, now)?.let { return it }
-    return Notice("${land.builds.count { it.id in home.built }} of ${land.builds.size} fixed up")
+    return Notice("Two fires")
 }
 
 private fun readyIn(builds: List<HomeBuild>, home: Household, now: Long): Notice? =

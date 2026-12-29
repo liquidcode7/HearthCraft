@@ -9,14 +9,12 @@ import com.liquidcode7.hearthcraft.data.model.AleStep
 import com.liquidcode7.hearthcraft.data.model.Cask
 import com.liquidcode7.hearthcraft.data.model.Yeast
 import com.liquidcode7.hearthcraft.data.model.ageOf
-import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.orderGold
-import com.liquidcode7.hearthcraft.data.model.aleCasks
-import com.liquidcode7.hearthcraft.data.model.aleStep
+import com.liquidcode7.hearthcraft.data.model.aleStepHere
+import com.liquidcode7.hearthcraft.data.model.brewery
 import com.liquidcode7.hearthcraft.data.model.lookAtHome
 import com.liquidcode7.hearthcraft.data.model.nextBarrelPrice
 import com.liquidcode7.hearthcraft.data.model.roundXp
-import com.liquidcode7.hearthcraft.data.model.saved
 import com.liquidcode7.hearthcraft.data.model.yeastsOf
 import com.liquidcode7.hearthcraft.engine.Outcome
 import javax.inject.Inject
@@ -26,7 +24,7 @@ import kotlin.random.Random
 /** What the judges made of a cask. */
 data class Verdict(val age: AleAge, val hasWon: Boolean)
 
-/** The competition at the Pony, the barrels, and what happens to a cask. Every change is one save. */
+/** The competition at the inn where they are, its barrels, and what happens to a cask. Every change is one save. */
 @Singleton
 class AleRepository @Inject constructor(
     private val inventory: InventoryRepository,
@@ -36,8 +34,8 @@ class AleRepository @Inject constructor(
 ) {
     /** Enters the competition. Everyone who does gets a plain recipe. */
     suspend fun enter(): Boolean = transactions.run {
-        if (player.get()?.aleStep != AleStep.COMPETITION) return@run false
-        player.setAleStep(AleStep.ENTERED)
+        if (player.get()?.aleStepHere != AleStep.COMPETITION) return@run false
+        player.changeBrewery { it.copy(progress = AleStep.ENTERED.ordinal) }
         true
     }
 
@@ -51,10 +49,10 @@ class AleRepository @Inject constructor(
     /** Fills an empty barrel, with the best yeast they have. Does nothing without a barrel or the barley. */
     suspend fun brew(ale: Ale, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
         val state = player.get() ?: return@run false
-        if (state.aleStep < AleStep.ENTERED || state.aleCasks.size >= state.barrels) return@run false
+        if (state.aleStepHere < AleStep.ENTERED || state.brewery.casks.size >= state.brewery.barrels) return@run false
         if (inventory.ingredientQty(ale.ingredientId) < ale.quantity) return@run false
         inventory.removeIngredient(ale.ingredientId, ale.quantity)
-        player.setCasks((state.aleCasks + Cask(ale.yeastsOf(state).last().id, now)).saved())
+        player.changeBrewery { it.copy(casks = it.casks + Cask(ale.yeastsOf(state).last().id, now)) }
         true
     }
 
@@ -64,7 +62,7 @@ class AleRepository @Inject constructor(
         val hasWon = random.nextInt(100) < age.winChance
         player.addRounds(ale.roundsInACask)
         if (hasWon) {
-            player.setAleStep(AleStep.SELLS_ALE)
+            player.changeBrewery { it.copy(progress = AleStep.SELLS_ALE.ordinal) }
             player.addMoney(ale.prize)
         }
         Verdict(age, hasWon)
@@ -77,12 +75,12 @@ class AleRepository @Inject constructor(
         gold
     }
 
-    /** Sells the Pony the cask it's waiting for, for more than usual. It won't want another for a few days. */
+    /** Sells the inn the cask it's waiting for, for more than usual. It won't want another for a few days. */
     suspend fun fillOrder(ale: Ale, cask: Cask, now: Long = System.currentTimeMillis()): Int? = transactions.run {
-        if (now < (player.get()?.home?.aleOrderFrom ?: 0)) return@run null
+        if (now < (player.get()?.brewery?.orderFrom ?: 0)) return@run null
         val gold = takeCask(ale, cask, AleStep.SELLS_ALE, now)?.let(ale::orderGold) ?: return@run null
         player.addMoney(gold)
-        player.changeHome { it.copy(aleOrderFrom = now + ale.orderDays * 24 * HOUR_MS) }
+        player.changeBrewery { it.copy(orderFrom = now + ale.orderDays * 24 * HOUR_MS) }
         gold
     }
 
@@ -96,14 +94,14 @@ class AleRepository @Inject constructor(
     /** Empties the barrel, unless the ale isn't fit to drink, it's gone already, or they aren't at [step]. */
     private suspend fun takeCask(ale: Ale, cask: Cask, step: AleStep, now: Long): AleAge? {
         val state: PlayerState = player.get() ?: return null
-        if (state.aleStep != step || cask !in state.aleCasks) return null
+        if (state.aleStepHere != step || cask !in state.brewery.casks) return null
         val age = ale.ageOf(cask, now) ?: return null
-        player.setCasks((state.aleCasks - cask).saved())
+        player.changeBrewery { it.copy(casks = it.casks - cask) }
         return age
     }
 
     suspend fun buyBarrel(ale: Ale): Boolean = transactions.run {
-        val price = player.get()?.let { ale.nextBarrelPrice(it.barrels) } ?: return@run false
+        val price = player.get()?.let { ale.nextBarrelPrice(it.brewery.barrels) } ?: return@run false
         player.buyBarrel(price)
     }
 

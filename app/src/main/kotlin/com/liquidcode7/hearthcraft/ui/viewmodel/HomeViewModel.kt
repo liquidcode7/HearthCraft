@@ -164,11 +164,11 @@ class HomeViewModel @Inject constructor(
         )
     }
 
-    /** What the house and the people at the Pony say on Home's buttons. */
+    /** What the house or camp and the people at the inn say on Home's buttons. */
     private val household: Flow<Pair<Notice, (Notice) -> Notice>> = combine(player.observe(), ticking(1000)) { state, now ->
         val home = state?.home ?: Household()
         if (home.isAt(BREE_LAND, now)) houseNotice(home, gameData.house, state?.money ?: 0, now) to { pony: Notice -> withErrands(pony, home, now) }
-        else campNotice(home, gameData.landOf(home), now) to { guest: Notice -> state?.let { innNotice(guest, it, gameData.innOf(home), gameData.landOf(home), now) } ?: guest }
+        else campNotice(home, now) to { guest: Notice -> state?.let { innNotice(guest, it, gameData.innOf(home), gameData.landOf(home), now) } ?: guest }
     }
 
     private val brewing: Flow<(Notice) -> Notice> = combine(player.observe(), ticking(1000)) { state, now ->
@@ -182,7 +182,7 @@ class HomeViewModel @Inject constructor(
     val status: StateFlow<HomeStatus> = combine(combine(places, brewing) { places, withDraughts -> places.copy(healing = withDraughts(places.healing)) }, outAndBack, withAle, household, stay) { places, (outing, fight, report), withAle, (house, withErrands), stay ->
         places.copy(
             house = house,
-            pony = withErrands(if (stay.isInBree) withAle(places.pony) else places.pony),
+            pony = withErrands(withAle(places.pony)),
             garden = if (stay.journey == null) places.garden else Notice("On the Road"),
             hasSecondFire = places.hasSecondFire || !stay.isInBree,
             isHaulWaiting = outing?.pendingResultJson != null,

@@ -73,7 +73,7 @@ internal fun RoadTile(viewModel: TravelViewModel) {
             text = {
                 Text(
                     "It takes ${roadTime(road.minutes)}, and just as long to come back. You can't gather, fight or cook on the way.\n\n" +
-                        "Your food comes with you. The house, the garden and the barrels stay in Bree, and wait for you.",
+                        "Your food comes with you. What you've built stays here, with the garden and the barrels, and waits for you.",
                     style = MaterialTheme.typography.bodyMedium
                 )
             },

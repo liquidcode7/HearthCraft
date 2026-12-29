@@ -186,12 +186,18 @@ Built on 29 December 2026, in HearthCraft Full only.
 
 ## Ale at the Forsaken Inn
 
-Not built yet.
+Built on 29 December 2026, in HearthCraft Full only.
 
-- **You can make ale here too, and the Forsaken Inn has its own competition [Wes, 29 December 2026].** Bree's is kept separate: winning there counts for nothing here, and the other way round.
-- The rules are Bree's. The first barrel is free, a cask takes 6 barley, and winning means the inn buys your ale from then on **[Rec]**.
+- **You can make ale here too, and the Forsaken Inn has its own competition [Wes].** Bree's is kept separate: winning, barrels, casks and orders in one place count for nothing in the other.
+- The rules are Bree's. The first barrel is free, a cask takes 6 barley, and winning means the inn buys your ale from then on. More barrels cost 60 and 120 **[Rec]**. Rounds kept for the company are shared.
 - It opens once the inn's old oven is fixed up, the way Bree's opens with the second hearth **[Rec]**.
-- The barrels in Bree stay in Bree. Yeast you've found comes along **[Rec]**.
+- **The Lone-lands have yeast of their own to find [Wes].** Yeast only works in its own land's ale, so you start plain again **[Rec]**. The chances are Bree's:
+
+| Yeast | Found | Best ale |
+|---|---|---|
+| Baker's | Everyone has it | Fine |
+| Bilberry | 30%, once a day, picking bilberries | Superb |
+| Juniper | 20%, once a day, picking juniper, once you have bilberry. Juniper only grows in places you have to find | Pristine |
 
 ## Fixing up the Forsaken Inn
 
@@ -210,10 +216,10 @@ Agreed and built on 29 December 2026, in HearthCraft Full only. The shelf waits 
 | The smoking shed | Smokehouse | Bring the innkeeper 4 juniper | 60 |
 | Hazel trees | Orchard | Bring home a hazel cutting | 60 |
 | The bilberry patch | Mushroom cellar | Bring home a bilberry cutting | 60 |
-| The innkeeper's hives | Beehives | Beat the goblins | 60 |
+| The innkeeper's hives | Beehives | Bring the innkeeper 6 heather tips **[Wes agreed]** | 60 |
 | The shelf over the bar | Mantelpiece | Beat Weathertop | 20 |
 
-- They're on the camp's page, the same place as Bree's house, once the goblins are beaten.
+- They're on the inn's own page, once the goblins are beaten, because Wes couldn't find them on the camp's.
 - The shed smokes venison. It does the same as smoked bacon, and Borin loves both, so there's no new rule to learn.
 - One careful batch makes 3 meals, so a single Superb batch opens the kitchen. Guests already fed at the inn count, but only meals cooked from now on do.
 - The table adds 40% of what the win was worth, as in Bree. That's 80 XP after the goblins, so sitting down every time makes it four wins instead of five.

@@ -1,6 +1,5 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
-import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.model.campPlaceName
 import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
 import com.liquidcode7.hearthcraft.data.model.cookingPlaceName
@@ -115,7 +114,7 @@ private fun KitchenBookPage(
     cooking: List<CookingSession>, onOpenPony: () -> Unit
 ) {
     val brewing by aleViewModel.detail.collectAsState()
-    val ale = brewing.takeIf { stay.isInBree }     // the barrels are in the cellar
+    val ale = brewing.takeIf { stay.journey == null }     // each inn has its own barrels
     val book by viewModel.book.collectAsState()
     val pages by viewModel.pages.collectAsState()
     // It opens on the land they're in, and goes back to that when they travel.
@@ -151,7 +150,7 @@ private fun KitchenBookPage(
             if (pages.size > 1) DropBar(page.land.name, if (page.dishes.size == 1) "1 recipe" else "${page.dishes.size} recipes", isOpen, onTap = { openLands = if (isOpen) openLands - id else openLands + id })
             if (isOpen) {
                 page.dishes.forEach { BookRow(it, viewModel::ingredientName, onOpen = { viewModel.open(it.dish) }) }
-                ale?.takeIf { it.hasRecipe && id == BREE_LAND }?.let { AleRow(it, aleViewModel.ingredientName, onOpen = { isAleOpen = true }) }
+                ale?.takeIf { it.hasRecipe && id == stay.land.id }?.let { AleRow(it, aleViewModel.ingredientName, onOpen = { isAleOpen = true }) }
             }
             if (pages.size > 1) Spacer(Modifier.height(10.dp))
         }

@@ -7,8 +7,10 @@ import com.liquidcode7.hearthcraft.data.model.Ale
 import com.liquidcode7.hearthcraft.data.model.AleStep
 import com.liquidcode7.hearthcraft.data.model.Cask
 import com.liquidcode7.hearthcraft.data.model.Yeast
-import com.liquidcode7.hearthcraft.data.model.aleCasks
 import com.liquidcode7.hearthcraft.data.model.aleStep
+import com.liquidcode7.hearthcraft.data.model.aleStepHere
+import com.liquidcode7.hearthcraft.data.model.brewery
+import com.liquidcode7.hearthcraft.data.model.nextYeast
 import com.liquidcode7.hearthcraft.data.model.yeastsOf
 import com.liquidcode7.hearthcraft.data.repository.AleRepository
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
@@ -27,15 +29,17 @@ import javax.inject.Inject
 
 /** Where the player is with ale. [yeasts] is what they've found, plainest first, and the last one is what they brew with. */
 data class AleDetail(
-    val step: AleStep, val ale: Ale, val casks: List<Cask>, val barrels: Int, val yeasts: List<Yeast>,
-    val barley: Int, val gold: Int, val rounds: Int, val orderFrom: Long
+    val step: AleStep, val ale: Ale, val casks: List<Cask>, val barrels: Int, val yeasts: List<Yeast>, val yeastHint: String?,
+    val barley: Int, val gold: Int, val rounds: Int, val orderFrom: Long,
+    val seller: String,             // the inn it's for: "The Pony"
+    val hasBrewed: Boolean          // they have the recipe already, from another inn
 ) {
     val hasRecipe: Boolean get() = step >= AleStep.ENTERED
+    val sellerInText: String get() = seller.replaceFirstChar { it.lowercase() }
     val hasEmptyBarrel: Boolean get() = casks.size < barrels
-    val yeastHint: String? get() = (ale.yeasts - yeasts.toSet()).firstOrNull()?.hint
 }
 
-/** The recipe and barrels in the Kitchen, and the ale side of the Pony. */
+/** The recipe and barrels in the Kitchen, and the ale side of the inn where they are. */
 @HiltViewModel
 class AleViewModel @Inject constructor(
     private val brewery: AleRepository,
@@ -50,9 +54,9 @@ class AleViewModel @Inject constructor(
     val detail: StateFlow<AleDetail?> = combine(player.observe(), inventory.observeIngredients()) { state, pantry ->
         state?.let {
             AleDetail(
-                step = it.aleStep, ale = rules, casks = it.aleCasks, barrels = it.barrels, yeasts = rules.yeastsOf(it),
+                step = it.aleStepHere, ale = rules, casks = it.brewery.casks, barrels = it.brewery.barrels, yeasts = rules.yeastsOf(it), yeastHint = rules.nextYeast(it)?.hint,
                 barley = pantry.find { item -> item.ingredientId == rules.ingredientId }?.quantity ?: 0, gold = it.money, rounds = it.aleRounds,
-                orderFrom = it.home.aleOrderFrom
+                orderFrom = it.brewery.orderFrom, seller = gameData.innOf(it.home).short, hasBrewed = it.aleStep >= AleStep.ENTERED
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)

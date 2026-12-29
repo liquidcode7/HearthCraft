@@ -63,7 +63,7 @@ fun HouseScreen(onBack: () -> Unit, viewModel: HouseViewModel = hiltViewModel(),
         }
         val house = detail ?: return
         if (!stay.isInBree) {
-            Camp(stay, travel, house, viewModel)
+            Camp(stay, travel)
             return
         }
         ScrollingColumn {
@@ -82,21 +82,28 @@ fun HouseScreen(onBack: () -> Unit, viewModel: HouseViewModel = hiltViewModel(),
 
 /** What came along, and the way back. */
 @Composable
-private fun Camp(stay: Stay, travel: TravelViewModel, house: HouseDetail, work: HouseViewModel) = ScrollingColumn {
+private fun Camp(stay: Stay, travel: TravelViewModel) = ScrollingColumn {
     val journey = stay.journey
     if (journey != null) OnTheWay(stay.land, journey) else RoadTile(travel)
-    if (journey == null && house.isInnOpen) {
-        ScreenTitle("Fixing up the inn")
-        house.working.forEach { Working(it, onStart = { work.start(it.build) }, onCollect = { work.collect(it.build) }) }
-        Builds(house, work::build, work::bring)
-        house.built.filter { it.makes == null }.takeIf { it.isNotEmpty() }?.let { done ->
-            Heading("Done")
-            done.forEach { Entry { Column(Modifier.padding(vertical = 10.dp)) { Text(it.name, style = MaterialTheme.typography.titleSmall); Text(it.note, style = MaterialTheme.typography.bodySmall, color = Sage) } } }
-        }
-    }
     Tile {
         Text("What came along", style = MaterialTheme.typography.titleSmall)
         Text("Two good pots, your food, your spices, your draughts and your pipe-weed. If you have a stable, the pony came too.", style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** Everything to fix up at the inn. What's working there is always in view, and the rest folds away. */
+@Composable
+internal fun InnUpgrades(work: HouseViewModel = hiltViewModel()) {
+    val detail by work.detail.collectAsState()
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    val inn = detail?.takeIf { it.isInnOpen } ?: return
+    inn.working.forEach { Working(it, onStart = { work.start(it.build) }, onCollect = { work.collect(it.build) }) }
+    DropBar("Fixing up the inn", "${inn.built.size} of ${inn.built.size + inn.open.size + inn.later.size} done", isOpen, onTap = { isOpen = !isOpen })
+    if (!isOpen) return
+    Builds(inn, work::build, work::bring)
+    inn.built.filter { it.makes == null }.takeIf { it.isNotEmpty() }?.let { done ->
+        Heading("Done")
+        done.forEach { Entry { Column(Modifier.padding(vertical = 10.dp)) { Text(it.name, style = MaterialTheme.typography.titleSmall); Text(it.note, style = MaterialTheme.typography.bodySmall, color = Sage) } } }
     }
 }
 

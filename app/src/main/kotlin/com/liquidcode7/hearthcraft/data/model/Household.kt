@@ -30,6 +30,7 @@ data class Household(
     val readyAt: Map<String, Long> = emptyMap(),            // when the smokehouse, orchard and cellar are done
     val supper: Supper? = null,                             // the Pony's
     val inns: Map<String, InnState> = emptyMap(),           // every inn but the Pony
+    val breweries: Map<String, Brewery> = emptyMap(),       // every land's ale but Bree's
     val lastSupper: String = "",                            // the last dish on the slate
     val aleOrderFrom: Long = 0,                             // when the Pony wants its next cask
     val learned: Set<String> = emptySet(),                  // anything else that opens something, like losing to the cold

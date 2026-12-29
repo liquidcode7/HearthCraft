@@ -38,26 +38,27 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.AleViewModel
 
 private val BUTTON = Modifier.fillMaxWidth().padding(top = 10.dp)
 
-/** The competition, then the Pony buying your ale. There's nothing here until the competition is on. */
+/** The competition, then the inn buying your ale. There's nothing here until the competition is on. */
 @Composable
 internal fun PonyAleTile(detail: AleDetail, viewModel: AleViewModel, onOpenKitchen: () -> Unit) {
     when (detail.step) {
         AleStep.NO_COMPETITION -> Unit
         AleStep.COMPETITION -> Tile(isMarked = true) {
             Title("The ale competition")
-            Note("The Pony will only sell the winner's ale. Everyone who enters gets a plain recipe, and the prize is ${detail.ale.prize} gold.")
-            Button(onClick = viewModel::enter, modifier = BUTTON) { Text("Enter, and take the recipe") }
+            val recipe = if (detail.hasBrewed) "You know how to make it already" else "Everyone who enters gets a plain recipe"
+            Note("${detail.seller} will only sell the winner's ale. $recipe, and the prize is ${detail.ale.prize} gold.")
+            Button(onClick = viewModel::enter, modifier = BUTTON) { Text(if (detail.hasBrewed) "Enter" else "Enter, and take the recipe") }
         }
         AleStep.ENTERED -> Tile {
             Title("The ale competition")
-            Note("The Pony will only sell the winner's ale. You can enter as often as you like, one cask at a time.")
+            Note("${detail.seller} will only sell the winner's ale. You can enter as often as you like, one cask at a time.")
             Casks(detail, onOpenKitchen) { cask, _ ->
                 val chance = detail.ale.ageOf(cask, rememberNow())?.winChance ?: return@Casks
                 Button(onClick = { viewModel.judge(cask) }, modifier = BUTTON) { Text("Enter this cask: $chance% to win") }
             }
         }
         AleStep.SELLS_ALE -> Tile {
-            Title("The Pony sells your ale")
+            Title("${detail.seller} sells your ale")
             val now = rememberNow()
             val isWanted = now >= detail.orderFrom
             Note(if (isWanted) "It's waiting for a cask, and pays half as much again for this one." else "It wants its next cask in ${clock(detail.orderFrom - now)}.")
@@ -105,7 +106,7 @@ internal fun AleRow(detail: AleDetail, ingredientName: String, onOpen: () -> Uni
         Row(modifier = Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f).alpha(if (casks > 0) 1f else SHORT_ALPHA)) {
                 Title("Ale")
-                Text(ALE_IS_FOR, style = MaterialTheme.typography.labelMedium, color = Brass)
+                Text(detail.isFor, style = MaterialTheme.typography.labelMedium, color = Brass)
                 Note("You have ${rounds(detail.rounds)}")
                 Barley(detail, ingredientName)
             }
@@ -118,7 +119,7 @@ internal fun AleRow(detail: AleDetail, ingredientName: String, onOpen: () -> Uni
     }
 }
 
-private const val ALE_IS_FOR = "For the Pony, or to share after a win"
+private val AleDetail.isFor: String get() = "For $sellerInText, or to share after a win"
 
 @Composable
 private fun Barley(detail: AleDetail, ingredientName: String) = Text(
@@ -131,7 +132,7 @@ private fun Barley(detail: AleDetail, ingredientName: String) = Text(
 internal fun AlePanel(detail: AleDetail, ingredientName: String, onBrew: () -> Unit) {
     Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = SCREEN_EDGE, vertical = 8.dp)) {
         Text("Ale", style = MaterialTheme.typography.headlineMedium)
-        Text(ALE_IS_FOR, style = MaterialTheme.typography.labelMedium, color = Brass)
+        Text(detail.isFor, style = MaterialTheme.typography.labelMedium, color = Brass)
         Text("The yeast sets how good it can get. Time in the barrel gets it there.", style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(16.dp))
         Title("What goes in")
@@ -175,7 +176,7 @@ internal fun BarrelsTile(detail: AleDetail, onOpenPony: () -> Unit) {
             if (empty > 0) Note(if (empty == 1) "1 barrel is empty." else "$empty barrels are empty.")
         }
         if (detail.casks.any { detail.ale.ageOf(it, now) != null }) {
-            OutlinedButton(onClick = onOpenPony, modifier = BUTTON) { Text("Take it to the Pony") }
+            OutlinedButton(onClick = onOpenPony, modifier = BUTTON) { Text("Take it to ${detail.sellerInText}") }
         }
     }
 }
@@ -190,14 +191,14 @@ internal fun BarrelUpgrade(detail: AleDetail, onBuy: () -> Unit) {
 internal val AleDetail.canBuyBarrel: Boolean get() = step == AleStep.SELLS_ALE && ale.nextBarrelPrice(barrels) != null
 
 @Composable
-internal fun VerdictDialog(verdict: Verdict, prize: Int, roundsLeft: Int, onDismiss: () -> Unit) = AlertDialog(
+internal fun VerdictDialog(verdict: Verdict, seller: String, prize: Int, roundsLeft: Int, onDismiss: () -> Unit) = AlertDialog(
     onDismissRequest = onDismiss,
     title = { Text(if (verdict.hasWon) "Your ale won!" else "Your ale didn't win") },
     text = {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             GradeBadge(verdict.age.grade.ordinal)
             Text(
-                if (verdict.hasWon) "The prize is $prize gold, and the Pony sells your ale from now on."
+                if (verdict.hasWon) "The prize is $prize gold, and $seller sells your ale from now on."
                 else "It had a ${verdict.age.winChance}% chance. Better yeast and more time in the barrel make better ale."
             )
             Text("There are ${rounds(roundsLeft)} left in the cask to share after a win.", style = MaterialTheme.typography.bodySmall, color = Sage)

@@ -10,8 +10,7 @@ import com.liquidcode7.hearthcraft.data.model.plus
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.FOOD_CLASS
 import com.liquidcode7.hearthcraft.data.model.COOKING_PLACES
-import com.liquidcode7.hearthcraft.data.model.aleCasks
-import com.liquidcode7.hearthcraft.data.model.saved
+import com.liquidcode7.hearthcraft.data.model.Brewery
 import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkInfo
 import androidx.work.WorkRequest
@@ -100,10 +99,10 @@ class TestMode @Inject constructor(
             garden.getAll().forEach { garden.upsert(it.ripe(now)) }
             pipeWeed.beds().forEach { pipeWeed.saveBed(it.ripe(now)) }
             pipeWeed.jars().forEach { pipeWeed.saveJar(it.aged(now)) }
-            player.setCasks(player.get()?.aleCasks.orEmpty().map { it.copy(filledAt = minOf(it.filledAt, now - LONG_AGO_MS)) }.saved())
+            player.changeEveryBrewery { it.over(now) }
             player.canLookForYeast()
             player.changeHome { home ->
-                home.copy(readyAt = home.readyAt.mapValues { minOf(it.value, now) }, supper = home.supper?.over(now), fetching = home.fetching?.let { it.copy(backAt = minOf(it.backAt, now)) }, inns = home.inns.mapValues { (_, inn) -> inn.copy(supper = inn.supper?.over(now)) }, aleOrderFrom = 0, journey = home.journey?.let { it.copy(arrivesAt = minOf(it.arrivesAt, now)) })
+                home.copy(readyAt = home.readyAt.mapValues { minOf(it.value, now) }, supper = home.supper?.over(now), fetching = home.fetching?.let { it.copy(backAt = minOf(it.backAt, now)) }, inns = home.inns.mapValues { (_, inn) -> inn.copy(supper = inn.supper?.over(now)) }, journey = home.journey?.let { it.copy(arrivesAt = minOf(it.arrivesAt, now)) })
             }
             ArrivalWorker.cancel(context)
             resting.forEach { band.healWound(it) }
@@ -138,6 +137,7 @@ class TestMode @Inject constructor(
     /** A different playthrough's luck for everyone, from level 1, even levels from before they rolled. */
     suspend fun rollLevelsAgain() = transactions.run { player.changeHome { it.copy(growth = Growth(Random.nextLong())) } }
 
+    private fun Brewery.over(now: Long) = copy(casks = casks.map { it.copy(filledAt = minOf(it.filledAt, now - LONG_AGO_MS)) }, orderFrom = 0)
     private fun Supper.over(now: Long) = copy(readyAt = minOf(readyAt, now))
 
     private suspend fun speedUp(now: Long) {

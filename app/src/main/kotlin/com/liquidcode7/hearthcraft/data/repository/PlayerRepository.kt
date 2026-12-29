@@ -3,7 +3,11 @@ package com.liquidcode7.hearthcraft.data.repository
 import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.worker.SERVINGS_BEFORE
 import com.liquidcode7.hearthcraft.data.model.AleStep
-import com.liquidcode7.hearthcraft.data.model.aleStep
+import com.liquidcode7.hearthcraft.data.model.Brewery
+import com.liquidcode7.hearthcraft.data.model.aleCasks
+import com.liquidcode7.hearthcraft.data.model.aleStepHere
+import com.liquidcode7.hearthcraft.data.model.brewery
+import com.liquidcode7.hearthcraft.data.model.with
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.PROPER_KITCHEN
 import com.liquidcode7.hearthcraft.data.model.SECOND_HEARTH
@@ -85,7 +89,7 @@ class PlayerRepository @Inject constructor(
         )
     }
 
-    suspend fun buyBarrel(price: Int): Boolean = build(price, { it.aleStep != AleStep.SELLS_ALE }) { it.copy(barrels = it.barrels + 1) }
+    suspend fun buyBarrel(price: Int): Boolean = build(price, { it.aleStepHere != AleStep.SELLS_ALE }) { it.with(it.brewery.copy(barrels = it.brewery.barrels + 1)) }
 
     private suspend fun build(price: Int, isBuilt: (PlayerState) -> Boolean, built: (PlayerState) -> PlayerState): Boolean {
         val state = dao.get() ?: return false
@@ -129,14 +133,18 @@ class PlayerRepository @Inject constructor(
 
     private fun List<DonePot>.asText(): String = joinToString(",") { "${it.recipeId}:${it.grade}:${it.servings}" }
 
-    suspend fun setAleStep(step: AleStep) {
+    /** Changes the ale side of the inn where they are. */
+    suspend fun changeBrewery(change: (Brewery) -> Brewery) {
         val state = dao.get() ?: return
-        dao.upsert(state.copy(aleProgress = step.ordinal))
+        dao.upsert(state.with(change(state.brewery)))
     }
 
-    suspend fun setCasks(casks: String) {
+    /** Changes the ale at every inn, wherever they are. Only the test buttons do. */
+    suspend fun changeEveryBrewery(change: (Brewery) -> Brewery) {
         val state = dao.get() ?: return
-        dao.upsert(state.copy(casks = casks))
+        val bree = change(Brewery(state.aleProgress, state.barrels, state.aleCasks, state.home.aleOrderFrom))
+        val home = state.home.copy(aleOrderFrom = bree.orderFrom, breweries = state.home.breweries.mapValues { change(it.value) })
+        dao.upsert(state.copy(aleProgress = bree.progress, barrels = bree.barrels, casks = bree.casks.saved(), household = home.saved()))
     }
 
     suspend fun addRounds(count: Int) {

@@ -30,7 +30,9 @@ import com.liquidcode7.hearthcraft.data.model.jobSoFar
 import com.liquidcode7.hearthcraft.data.model.landsFrom
 import com.liquidcode7.hearthcraft.data.model.saved
 import com.liquidcode7.hearthcraft.data.model.tableIn
+import com.liquidcode7.hearthcraft.ui.viewmodel.Notice
 import com.liquidcode7.hearthcraft.ui.viewmodel.campNotice
+import com.liquidcode7.hearthcraft.ui.viewmodel.innNotice
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -170,7 +172,7 @@ class InnBuildsTest {
         assertFalse(work.collect(trees, WAIT, now = WAIT - 1))
         assertTrue(work.collect(trees, WAIT, now = WAIT))
         assertEquals(trees.makes!!.quantity, store.inventory.ingredientQty("hazelnuts"))
-        assertTrue(campNotice(state.home, land, now = 2 * WAIT).needsYou)
+        assertTrue(innNotice(Notice("Nobody waiting"), state, inn, land, now = 2 * WAIT).needsYou)
     }
 
     @Test
@@ -202,14 +204,21 @@ class InnBuildsTest {
     }
 
     @Test
-    fun `the camp's button says how the inn is coming along`() {
-        assertEquals("Two fires", campNotice(Household(landId = LONE_LANDS), land, 0).words)
-        assertEquals("1 of ${land.builds.size} fixed up", campNotice(Household(landId = LONE_LANDS, wins = mapOf(GOBLINS to 1), built = setOf(INN_OVEN)), land, 0).words)
+    fun `the inn's button says when something there is ready, and the camp's stays quiet`() {
+        val home = Household(landId = LONE_LANDS, wins = mapOf(GOBLINS to 1), built = setOf("inn_hives"), readyAt = mapOf("inn_hives" to WAIT))
+        fun notice(now: Long) = innNotice(Notice("Nobody waiting"), PlayerState(household = home.saved()), inn, land, now)
+        assertFalse(notice(WAIT - 1).needsYou)
+        assertEquals(Notice("The innkeeper's hives: ready", needsYou = true), notice(WAIT))
+        assertEquals(Notice("Two fires"), campNotice(home, WAIT))
     }
 
     @Test
     fun `each land's bees only make honey there`() = runBlocking {
         starting(Household(landId = LONE_LANDS, wins = mapOf(GOBLINS to 1), built = setOf("beehives"), readyAt = mapOf("beehives" to 0L)))
+        assertFalse("not before the heather", pay(build("inn_hives")))
+        store.inventory.addIngredient("heather_tips", 6)
+        assertTrue(work.bring(build("inn_hives")))
+        assertEquals(0, store.inventory.ingredientQty("heather_tips"))
         assertFalse("Bree's hives stayed in Bree", "inn_hives" in state.home.built)
         assertTrue(pay(build("inn_hives")))
         assertTrue(work.collect(build("inn_hives"), WAIT, now = WAIT))

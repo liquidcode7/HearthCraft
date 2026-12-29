@@ -55,6 +55,8 @@
 - What the house makes can take several ingredients.
 - **Honey isn't endless (Wes).** `staple` is gone. Hives are bought in Bree and again at the inn. A save with no hives has no honey until it gets some.
 
+**Ale at the Forsaken Inn (29 December, Wes).** Its own competition, barrels, orders and two new yeasts. `Brewery` is one inn's ale: Bree's is still in the save's old columns, and the others are in `Household.breweries`. `PlayerState.brewery` is the one where they are. The hives open with 6 heather tips now, and the inn's upgrades moved from the camp's page to the inn's.
+
 **A hobbit fetches pipe-weed from Bree (29 December, Wes).** At the Forsaken Inn, two jars a trip, from the ripe beds in Bree first. `Household.fetching` holds who's gone and when they're back. The rules are `fetching` in `pipeweed.json`, and the details are in `design/lone-lands.md`.
 
 **The goblins stay at 91,000 health (29 December, Wes).** The best setup with Fine food fell from 77 to about 55 wins in 100, because of the inspiration change. I offered 84,000 to bring it back, and Wes thinks it's fine as it is.

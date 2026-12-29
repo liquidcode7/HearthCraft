@@ -5,6 +5,13 @@ import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.Ale
 import com.liquidcode7.hearthcraft.data.model.AleStep
+import com.liquidcode7.hearthcraft.data.model.BREE_LAND
+import com.liquidcode7.hearthcraft.data.model.Brewery
+import com.liquidcode7.hearthcraft.data.model.Household
+import com.liquidcode7.hearthcraft.data.model.INN_OVEN
+import com.liquidcode7.hearthcraft.data.model.LONE_LANDS
+import com.liquidcode7.hearthcraft.data.model.aleStepHere
+import com.liquidcode7.hearthcraft.data.model.brewery
 import com.liquidcode7.hearthcraft.data.model.Cask
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import com.liquidcode7.hearthcraft.data.model.Land
@@ -12,6 +19,7 @@ import com.liquidcode7.hearthcraft.data.model.Stop
 import com.liquidcode7.hearthcraft.data.model.ageOf
 import com.liquidcode7.hearthcraft.data.model.aleCasks
 import com.liquidcode7.hearthcraft.data.model.aleStep
+import com.liquidcode7.hearthcraft.data.model.landsFrom
 import com.liquidcode7.hearthcraft.data.model.lookAtHome
 import com.liquidcode7.hearthcraft.data.model.lookForYeast
 import com.liquidcode7.hearthcraft.data.model.saved
@@ -35,7 +43,9 @@ class AleTest {
     )
 
     private val ale: Ale = read("ale")
-    private val land: Land = read("land")
+    private val lands = landsFrom(listOf("land", "lone_lands").map { javaClass.classLoader!!.getResourceAsStream("data/$it.json")!!.bufferedReader().readText() })
+    private val land: Land = lands.first()
+    private val loneLands: Land = lands.last()
     private val store = InMemoryStore()
     private val dao = FakePlayerStateDao()
     private val player = PlayerRepository(dao)
@@ -249,11 +259,73 @@ class AleTest {
     @Test
     fun `every place and ingredient the yeasts name is real`() {
         for (yeast in ale.yeasts.filter { it.findChance > 0 }) {
-            assertTrue(yeast.placeId.isEmpty() || land.places.any { it.id == yeast.placeId })
-            assertTrue(yeast.pickingId.isEmpty() || land.places.any { yeast.pickingId in it.ingredientIds })
+            val places = lands.first { it.id == yeast.landId }.places
+            assertTrue(yeast.placeId.isEmpty() || places.any { it.id == yeast.placeId })
+            assertTrue(yeast.pickingId.isEmpty() || places.any { yeast.pickingId in it.ingredientIds })
             assertTrue(yeast.found.isNotEmpty() && yeast.hint.isNotEmpty())
         }
         assertNotNull(ale.yeasts.find { it.findChance == 0 })
+    }
+
+    private fun atTheInn(home: Household = Household(), change: (PlayerState) -> PlayerState = { it }) {
+        dao.state = change(PlayerState(household = home.copy(landId = LONE_LANDS).saved()))
+    }
+
+    @Test
+    fun `the Forsaken Inn's competition is its own, and starts with the oven`() = runBlocking {
+        store.inventory.addIngredient(ale.ingredientId, ale.quantity * 2)
+        atTheInn { it.copy(aleProgress = AleStep.SELLS_ALE.ordinal, barrels = 3, yeastIds = "orchard,honey", money = 1000, casks = "honey:1") }
+        assertEquals("winning in Bree doesn't count", AleStep.NO_COMPETITION, state.aleStepHere)
+        assertFalse(brewery.enter())
+        player.changeHome { it.copy(built = setOf(INN_OVEN)) }
+        assertTrue(brewery.enter())
+        assertNull("the cask in Bree isn't here", brewery.judge(ale, Cask("honey", 1), LONG_AFTER))
+        assertTrue(brewery.brew(ale, now = 1))
+        assertFalse("one barrel to begin with", brewery.brew(ale, now = 1))
+        val cask = state.brewery.casks.single()
+        assertEquals("Bree's yeast is no use here", "bakers", cask.yeastId)
+        assertFalse(brewery.buyBarrel(ale))
+        val winning = (1..100).first { Random(it).nextInt(100) < ale.ageOf(cask, LONG_AFTER)!!.winChance }
+        assertTrue(brewery.judge(ale, cask, LONG_AFTER, Random(winning))!!.hasWon)
+        assertTrue(brewery.buyBarrel(ale))
+        assertEquals(AleStep.SELLS_ALE, state.aleStepHere)
+        assertEquals(2, state.brewery.barrels)
+
+        player.changeHome { it.copy(landId = BREE_LAND) }
+        assertEquals("Bree's ale is just as they left it", Brewery(AleStep.SELLS_ALE.ordinal, barrels = 3, casks = listOf(Cask("honey", 1))), state.brewery)
+    }
+
+    @Test
+    fun `an order filled in one place leaves the other waiting`() = runBlocking {
+        val cask = Cask("bakers", 1)
+        val now = 30L * 24 * HOUR_MS
+        atTheInn(Household(breweries = mapOf(LONE_LANDS to Brewery(AleStep.SELLS_ALE.ordinal, casks = listOf(cask))))) { it.copy(aleProgress = AleStep.SELLS_ALE.ordinal, casks = "bakers:1") }
+        assertNotNull(brewery.fillOrder(ale, cask, now))
+        assertNull(brewery.fillOrder(ale, cask, now))
+        player.changeHome { it.copy(landId = BREE_LAND) }
+        assertNotNull(brewery.fillOrder(ale, cask, now))
+    }
+
+    @Test
+    fun `the test button ages the ale at both inns, wherever they are`() = runBlocking {
+        atTheInn(Household(aleOrderFrom = 99, breweries = mapOf(LONE_LANDS to Brewery(barrels = 2, casks = listOf(Cask("juniper", 50)), orderFrom = 99)))) { it.copy(casks = "honey:50") }
+        player.changeEveryBrewery { ale -> ale.copy(casks = ale.casks.map { it.copy(filledAt = 1) }, orderFrom = 0) }
+        assertEquals(Brewery(barrels = 2, casks = listOf(Cask("juniper", 1))), state.brewery)
+        player.changeHome { it.copy(landId = BREE_LAND) }
+        assertEquals(Brewery(casks = listOf(Cask("honey", 1))), state.brewery)
+    }
+
+    @Test
+    fun `the Lone-lands have yeast of their own, on bilberries and then on juniper`() {
+        fun next(vararg found: String): String? {
+            atTheInn(Household(breweries = mapOf(LONE_LANDS to Brewery(AleStep.ENTERED.ordinal)))) { it.copy(yeastIds = found.joinToString(",")) }
+            val everywhere = loneLands.places.flatMap { place -> place.ingredientIds.map { Stop(place.id, it) } }
+            return (1..200).firstNotNullOfOrNull { ale.lookForYeast(state, everywhere, loneLands, TODAY, Random(it)).found?.id }
+        }
+        assertEquals("bilberry", next("orchard", "honey"))
+        assertEquals("juniper", next("bilberry"))
+        assertNull(next("bilberry", "juniper"))
+        assertEquals(listOf("bakers", "bilberry", "juniper"), ale.yeastsOf(state).map { it.id })
     }
 
     @Test

@@ -30,9 +30,10 @@ data class AleAge(val grade: Grade, val hours: Int, val gold: Int, val winChance
 @Serializable
 data class Yeast(
     val id: String, val name: String, val best: Grade,
-    val findChance: Int = 0, val pickingId: String = "", val placeId: String = "", val found: String = "", val hint: String = ""
+    val findChance: Int = 0, val pickingId: String = "", val placeId: String = "", val landId: String = BREE_LAND, val found: String = "", val hint: String = ""
 )
 
+@Serializable
 data class Cask(val yeastId: String, val filledAt: Long)
 
 /** How far the player has come with ale. Each step opens the next. */
@@ -45,15 +46,35 @@ val PlayerState.aleStep: AleStep get() = when {
     else            -> AleStep.NO_COMPETITION
 }
 
+/** One inn's competition, and the barrels and orders that go with it. What they do at one inn counts for nothing at another. */
+@Serializable
+data class Brewery(val progress: Int = 0, val barrels: Int = 1, val casks: List<Cask> = emptyList(), val orderFrom: Long = 0)
+
+/** The one where they are. Bree's is in the places it's always been saved. */
+val PlayerState.brewery: Brewery get() =
+    if (home.landId == BREE_LAND) Brewery(aleProgress, barrels, aleCasks, home.aleOrderFrom) else home.breweries[home.landId] ?: Brewery()
+
+fun PlayerState.with(now: Brewery): PlayerState =
+    if (home.landId == BREE_LAND) copy(aleProgress = now.progress, barrels = now.barrels, casks = now.casks.saved(), household = home.copy(aleOrderFrom = now.orderFrom).saved())
+    else copy(household = home.copy(breweries = home.breweries + (home.landId to now)).saved())
+
+/** How far they've come with ale where they are. Away from Bree, it starts with the inn's oven. */
+val PlayerState.aleStepHere: AleStep get() = when {
+    home.landId == BREE_LAND -> aleStep
+    brewery.progress > 0     -> AleStep.entries[brewery.progress]
+    INN_OVEN in home.built   -> AleStep.COMPETITION
+    else                     -> AleStep.NO_COMPETITION
+}
+
 val PlayerState.aleCasks: List<Cask> get() = casks.split(",").filter { it.isNotBlank() }
     .map { Cask(it.substringBefore(":"), it.substringAfter(":").toLong()) }
 
 fun List<Cask>.saved(): String = joinToString(",") { "${it.yeastId}:${it.filledAt}" }
 
-/** Every yeast they have, plainest first. */
+/** Every yeast they can brew with where they are, plainest first. A wild one only works in its own land's ale. */
 fun Ale.yeastsOf(state: PlayerState): List<Yeast> {
     val found = state.yeastIds.split(",")
-    return yeasts.filter { it.findChance == 0 || it.id in found }
+    return yeasts.filter { it.findChance == 0 || (it.landId == state.home.landId && it.id in found) }
 }
 
 private fun Ale.agesOf(cask: Cask): List<AleAge> {
@@ -85,12 +106,12 @@ fun Ale.lookForYeast(state: PlayerState, stops: List<Stop>, land: Land, today: L
 fun Ale.lookAtHome(state: PlayerState, pickedId: String, today: Long, random: Random = Random.Default): YeastSearch =
     look(state, today, random) { it.placeId.isEmpty() && it.pickingId == pickedId }
 
-/** The next yeast to find, or null when they have them all. */
-fun Ale.nextYeast(state: PlayerState): Yeast? = (yeasts - yeastsOf(state).toSet()).firstOrNull()
+/** The next yeast to find, in the land they're in, or null when they have them all. */
+fun Ale.nextYeast(state: PlayerState): Yeast? = (yeasts.filter { it.landId == state.home.landId } - yeastsOf(state).toSet()).firstOrNull()
 
 private fun Ale.look(state: PlayerState, today: Long, random: Random, couldBeHere: (Yeast) -> Boolean): YeastSearch {
     val next = nextYeast(state)
-    if (next == null || state.aleStep < AleStep.ENTERED || state.yeastLookedOn == today || !couldBeHere(next)) {
+    if (next == null || state.aleStepHere < AleStep.ENTERED || state.yeastLookedOn == today || !couldBeHere(next)) {
         return YeastSearch(null, didLook = false)
     }
     return YeastSearch(next.takeIf { random.nextInt(100) < it.findChance }, didLook = true)

@@ -298,7 +298,8 @@
       "needs": [
         "greycloaks_goblins"
       ],
-      "opensWith": "Beating the goblins",
+      "opensWith": "Bringing the innkeeper 6 heather tips",
+      "job": { "kind": "bring", "count": 6, "what": "heather_tips" },
       "makes": {
         "id": "honey",
         "quantity": 6,

@@ -25,6 +25,18 @@
       "findChance": 20, "placeId": "chetwood",
       "hint": "The best yeast comes from wild honey. There are bees in the Chetwood.",
       "found": "You found a wild bees' nest in the Chetwood, with honey yeast in the comb. It makes the best ale there is."
+    },
+    {
+      "id": "bilberry", "name": "Bilberry yeast", "best": "SUPERB", "landId": "lone_lands",
+      "findChance": 30, "pickingId": "bilberries",
+      "hint": "There's a pale bloom on the skins of bilberries, and better yeast in it. You might find some when you pick them.",
+      "found": "You found bilberry yeast, in the bloom on the berries. It makes better ale."
+    },
+    {
+      "id": "juniper", "name": "Juniper yeast", "best": "PRISTINE", "landId": "lone_lands",
+      "findChance": 20, "pickingId": "juniper",
+      "hint": "The best yeast out here grows on juniper, up among the old stones.",
+      "found": "You found juniper yeast on a bush among the old stones. It makes the best ale in the Lone-lands."
     }
   ]
 }
