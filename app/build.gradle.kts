@@ -63,6 +63,13 @@ android {
             versionNameSuffix = "-full"
             matchingFallbacks += "debug"
         }
+        // Only Weathertop, as its own app, "Weathertop Test", to try the fight before it goes in the game.
+        create("weathertop") {
+            initWith(getByName("full"))
+            applicationIdSuffix = ".weathertop"
+            versionNameSuffix = "-weathertop"
+            matchingFallbacks += "debug"
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

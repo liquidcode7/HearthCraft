@@ -19,6 +19,22 @@
 
 ---
 
+## Session 46 — 29 December 2026
+**Weathertop Test**
+
+**Built, on `weathertop-test` only,** a branch from `full-game`. It makes its own app, Weathertop Test, which has only the two fights at Weathertop, the way Barrow-downs Test had only the barrows. Wes asked for it that way, to try the fight at the right level with the right food. `./gradlew :app:assembleWeathertop` builds it.
+
+- **Dread** covers part of everyone's health from the far end of the bar. Past 24% they freeze. It never grows with time, only when Aldric is out or Gandalf is hurt.
+- **Gandalf** is a `guest` on the fight: a name and some health. Everyone who can act draws a fifth of the blows meant for him, and losing him loses the fight.
+- **A skill can have a `swap`,** a second one for the same place. Aldric's "Called back" is the first, in Avenged's place.
+- **The Hope draught** is only on the shelf in the test. Nobody can brew it yet.
+- The old parked Barrow-wight had a `dread` number that never did anything. It's 0 now in the recorded fights, or it would have started to matter. All the recorded fights play out exactly as before.
+- The campfire's button says "Go on" instead of "Go deeper", because Weathertop isn't a hole in the ground.
+
+**Before this goes in HearthCraft Full,** the fight needs something that opens it. On this branch its mark on the Lone-lands map replaces the closed Weathertop one, and opens at level 18.
+
+---
+
 ## Session 45 — 29 December 2026
 **Fixing up the Forsaken Inn**
 
