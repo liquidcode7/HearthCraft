@@ -190,7 +190,8 @@ class BalanceTest {
     fun `the Rhudaur Men can be beaten with good choices, and bad blood is a big help but not for everyone at once`() {
         val grades = listOf(Grade.FINE, Grade.SUPERB, Grade.PRISTINE).map { rhudaur(it) }
         assertNeverDrops("Better cooking", grades)
-        assertTrue("average choices $grades", grades.first() in 5f..30f)
+        // Average choices were winning 10 until inspiration skills only helped with the first one. The well-built company below is the one it's made for.
+        assertTrue("average choices $grades", grades.first() in 1f..30f)
         val built = mapOf(
             "warden" to setOf("rally", "wary", "blunted", "over_here", "hardy", "braced", "unmoved"),
             "fighter" to setOf("harder_hits", "bleeding", "deep_wounds", "finish_it", "tougher", "back_up", "back_strong"),
@@ -207,16 +208,16 @@ class BalanceTest {
     }
 
     @Test
-    fun `a well-built company with Fine food beats the goblins and the spiders about three times in four`() {
-        // The target Wes agreed to on 28 December 2026. These are the strongest skills the simulator found, with Agility food in front.
+    fun `a well-built company with Fine food beats the spiders about three times in four, and the goblins a bit over half the time`() {
+        // The target Wes agreed to on 28 December 2026. The goblins dropped to about 55 when inspiration skills only helped with the first one, and Wes is fine with that (29 December). These are the strongest skills the simulator found, with Agility food in front.
         fun wins(fight: String, grade: Grade, skills: Map<String, Set<String>>, potency: Map<String, Float> = emptyMap()): Float {
             val food = dishFor.keys.zip(listOf("hare_and_bilberries", "hare_and_bilberries", "hazelnut_dumplings", "hazelnut_dumplings")).associate { (role, dish) -> role to Meal(dish, grade) }
             return runMany(prepare(realData, FightSetup(fight, findFight(realData, fight).recLevel, food, skills = skills, potency = potency)), FIGHTS, seed = 0).winPct
         }
         val forGoblins = mapOf(
-            "warden" to setOf("rally", "shelter", "inspired", "hardy", "guard_all"),
-            "fighter" to setOf("opening", "wide_open", "inspired", "harder_hits", "lucky"),
-            "keeper" to setOf("heartened", "lasting", "inspired", "harder_hits", "lucky"),
+            "warden" to setOf("rally", "wary", "blunted", "hardy", "braced"),
+            "fighter" to setOf("harder_hits", "bleeding", "deep_wounds", "opening", "slowed"),
+            "keeper" to setOf("heartened", "lasting", "inspired", "harder_hits", "bright"),
             "captain" to setOf("lifted", "avenged", "inspiring", "better_heals", "shielded")
         )
         val forSpiders = mapOf(
@@ -228,7 +229,7 @@ class BalanceTest {
         val draughts = listOf("fighter", "warden", "captain").associateWith { FOCUS_DRAUGHT }
         val goblins = listOf(Grade.COMMON, Grade.FINE, Grade.SUPERB).map { wins("greycloaks_goblins", it, forGoblins, draughts) }
         val spiders = listOf(Grade.COMMON, Grade.FINE, Grade.SUPERB).map { wins("greycloaks_spiders", it, forSpiders) }
-        for (rates in listOf(goblins, spiders)) assertTrue("goblins $goblins, spiders $spiders", rates[1] in 65f..88f && rates[0] < rates[1] - 10f && rates[2] > rates[1])
+        for ((rates, target) in listOf(goblins to 45f..68f, spiders to 65f..88f)) assertTrue("goblins $goblins, spiders $spiders", rates[1] in target && rates[0] < rates[1] - 10f && rates[2] > rates[1])
     }
 
     /** Against the spiders at Fine, with these skills for Aldric or with everyone's. */
