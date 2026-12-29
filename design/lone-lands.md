@@ -215,7 +215,7 @@ Talked through on 29 December 2026. Part one has been tried in a throwaway copy 
 - Dread shows as a black part of the health bar, and it always does something to them **[Wes]**. It covers health they can't have or heal back, and each person's own Will keeps some of it off **[Rec]**.
 - Dread doesn't keep growing with time **[Wes]**. It jumps when Aldric falls or Gandalf gets hurt **[Rec]**.
 - When it reaches a mark on the bar, they freeze and can't act. That's close to a death sentence **[Wes]**. They stay frozen until someone helps them, and don't draw blows from Gandalf **[Rec]**.
-- Aldric may have a skill that gets people out of it **[Wes, as a maybe]**. Tried: when he heals someone frozen, they can act again, and can't freeze for the next 20 seconds. He can't free himself.
+- Aldric has a skill that gets people out of it. It's a second choice in Avenged's place in his yellow tree, so he uses one or the other **[Wes]**. As tried: when he heals someone frozen, they can act again, and can't freeze for the next 20 seconds. He can't free himself.
 - It doesn't drain Will **[Rec]**. Will is what holds it off, so it would feed itself. The older plan had it weaken damage and healing, which is what cold does.
 
 **Trial numbers for part one**
