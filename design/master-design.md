@@ -290,7 +290,9 @@ The goblins and Rhudaur Men move to the Lone-lands, levels 11–20, and are hidd
 
 **A fight opens when the company reaches its level.** Neekerbreekers 1, Wolves 3, Wolf-Master 7. It never depends on the cooking level.
 
-**Numbers in the game now**, from the simulator with Fine food at each fight's level. Measured on 27 December 2026, after food became flat:
+**The Wolf-Master and all three Barrow-downs fights hit 10% harder since 30 December 2026.** Extras made Bree-land easier, and Wes chose harder fights over weaker extras. The newest win rates are in `extras.md`, and they replace the ones below for those two.
+
+**Numbers from 27 December**, from the simulator with Fine food at each fight's level. Measured after food became flat:
 
 | Fight | Right plan | Stew for everyone | Watch time |
 |---|---|---|---|
@@ -446,6 +448,14 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 | Buttered Trout | Agility | Trout, wild leek, rosemary |
 | Spiced Mutton Roast | Vitality | Mutton, taters, caraway |
 | Mushroom Supper | Will | Mushrooms, barley, thyme |
+
+### Extras in the pot
+
+**[Wes, 30 December 2026]** Once the pedlar's spice box is on the shelf, put up to two extras in a pot and see what they do together. The whole batch gets them. This replaced choosing one for each person before a fight.
+
+- An extra does the same thing in every dish. Two together do something of their own, and it's a "?" until a pot of it is done.
+- Meals with different extras are kept apart in the pantry. Guests, errands and the slate get plain meals first.
+- What each one does, the win rates and the reasons are in `extras.md`. The words and numbers are in `addins.json` and `mixes.json`.
 
 ### The cooking level and care
 

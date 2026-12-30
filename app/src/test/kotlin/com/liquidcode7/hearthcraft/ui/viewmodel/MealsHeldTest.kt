@@ -1,6 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import com.liquidcode7.hearthcraft.data.db.PackedMeal
+import com.liquidcode7.hearthcraft.data.model.AddIn
+import com.liquidcode7.hearthcraft.data.model.AddInEffect
 import com.liquidcode7.hearthcraft.data.repository.InMemoryStore
 import com.liquidcode7.hearthcraft.data.repository.Serving
 import kotlinx.coroutines.flow.first
@@ -25,6 +27,24 @@ class MealsHeldTest {
     fun `a meal that's gone, or came out differently, isn't held any more`() {
         assertEquals(emptySet<String>(), mealsHeld(listOf(packed("aldric")), emptyList()).keys)
         assertEquals(emptySet<String>(), mealsHeld(listOf(packed("aldric", grade = 4)), listOf(boar(3))).keys)
+    }
+
+    @Test
+    fun `someone given a meal with something in it doesn't get the plain one instead`() {
+        val honey = AddIn("dark_honey", "Dark honey", "", AddInEffect.HEALED_MORE, 0.1f)
+        val pantry = listOf(boar(1), boar(1).copy(extra = honey))
+        val meal = packed("aldric").copy(extras = honey.id)
+        assertEquals(honey, mealsHeld(listOf(meal), pantry).getValue("aldric")!!.extra)
+        assertEquals(emptySet<String>(), mealsHeld(listOf(meal), listOf(boar(3))).keys)
+        assertEquals(listOf(null), notHeld(pantry, mealsHeld(listOf(meal), pantry)).map { it.extra })
+    }
+
+    @Test
+    fun `anyone else is given a plain meal first, however good it is`() {
+        val honey = AddIn("dark_honey", "Dark honey", "", AddInEffect.HEALED_MORE, 0.1f)
+        val fancy = boar(1, grade = 1).copy(extra = honey)
+        assertEquals(listOf(null, null, honey), plainestFirst(listOf(fancy, boar(1, grade = 4), boar(1))).map { it.extra })
+        assertEquals("one of each quality to choose from", listOf(boar(1, grade = 4), fancy), onePerQuality(listOf(fancy, boar(1, grade = 4).copy(extra = honey), boar(1, grade = 4))))
     }
 
     @Test

@@ -111,10 +111,6 @@ class HouseRepository @Inject constructor(
         true
     }
 
-    suspend fun pickAddIn(memberId: String, addInId: String?) = transactions.run {
-        player.changeHome { it.copy(packed = if (addInId == null) it.packed - memberId else it.packed + (memberId to addInId)) }
-    }
-
     /** Takes a skill or gives it up. [points] is how many they have to spend at their level. */
     suspend fun tapSkill(memberId: String, tree: SkillTree, skillId: String, points: Int, isLastOpen: Boolean) = transactions.run {
         player.changeHome { it.copy(skills = it.skills + (memberId to tree.tapped(skillId, it.skills[memberId].orEmpty(), points, isLastOpen))) }

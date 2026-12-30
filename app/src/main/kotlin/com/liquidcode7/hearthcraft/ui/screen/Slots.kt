@@ -1,13 +1,10 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
-import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.Draught
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.Leaf
 import com.liquidcode7.hearthcraft.data.model.Preparation
-import com.liquidcode7.hearthcraft.data.model.SPICE_SHELF
 import com.liquidcode7.hearthcraft.data.model.SkillTrees
-import com.liquidcode7.hearthcraft.data.model.addInsLeftFor
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 
 private const val NORMAL_WEAPON = "Normal weapon"
@@ -19,7 +16,6 @@ internal data class SlotChoice(val name: String, val text: String, val isPicked:
 
 /** What the slots can be filled with, and what to do when one is. */
 internal class SlotActions(
-    val onAddIn: (memberId: String, addInId: String?) -> Unit,
     val onSkill: (member: BandMemberWithState, skillId: String) -> Unit,
     val onPipe: (memberId: String, leafId: String?) -> Unit,
     val onDraught: (memberId: String, draughtId: String?) -> Unit,
@@ -28,13 +24,12 @@ internal class SlotActions(
 
 /** Everything someone can take besides a meal. A slot isn't there until they have something to put in it. */
 internal fun slotsFor(
-    member: BandMemberWithState, home: Household, prepared: Preparation, addIns: List<AddIn>, draughts: List<Draught>, trees: SkillTrees, leaves: Map<Leaf, Int>, actions: SlotActions
+    member: BandMemberWithState, home: Household, prepared: Preparation, draughts: List<Draught>, trees: SkillTrees, leaves: Map<Leaf, Int>, actions: SlotActions
 ): List<Slot> {
     val id = member.memberId
     return listOfNotNull(
         skillSlot(member, home, trees, actions),
         weaponSlot(member, actions),
-        addInSlot(id, home, addIns, prepared, actions),
         pipeSlot(id, member.role.lowercase(), prepared, leaves, actions),
         draughtSlot(id, home, draughts, prepared, actions)
     )
@@ -64,20 +59,6 @@ internal fun openTree(member: BandMemberWithState, home: Household, trees: Skill
         lastFromLevel = trees.lastFromLevel.takeUnless { trees.isLastOpenAt(member.level) }, isAtCampfire = home.trip != null,
         nextPointAt = trees.nextPointAfter(member.level)
     ) { onSkill(member, it) }
-}
-
-/** Goes in a new meal, so there has to be one. */
-private fun addInSlot(id: String, home: Household, all: List<AddIn>, prepared: Preparation, actions: SlotActions): Slot? {
-    if (SPICE_SHELF !in home.built || id !in prepared.newMeals) return null
-    val offered = all.filter { (home.addIns[it.id] ?: 0) > 0 }
-    if (offered.isEmpty()) return null
-    val picked = prepared.newAddIns[id]
-    return Slot("Extra", picked?.name ?: "none", isFilled = picked != null, listOf(nothing(picked == null) { actions.onAddIn(id, null) }) + offered.map { addIn ->
-        val left = home.addInsLeftFor(id, addIn.id, prepared.newAddIns)
-        val favorite = if (id in home.favorites && addIn.isLovedBy(id)) " Their favorite." else ""
-        // Shown even when there's none left, so nobody wonders where it went.
-        SlotChoice("${addIn.name} ×$left", if (left > 0) addIn.text + favorite else ALL_TAKEN, isPicked = addIn == picked, isOpen = left > 0) { actions.onAddIn(id, addIn.id) }
-    })
 }
 
 private fun pipeSlot(id: String, role: String, prepared: Preparation, leaves: Map<Leaf, Int>, actions: SlotActions): Slot? {

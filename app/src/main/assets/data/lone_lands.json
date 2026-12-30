@@ -419,7 +419,7 @@
     {
       "id": "inn_smoking_shed",
       "name": "The smoking shed",
-      "note": "It smells of juniper. Turn venison into smoked venison, an add-in.",
+      "note": "It smells of juniper. Turn venison into smoked venison, an extra for your pots.",
       "price": 0,
       "room": "OUTSIDE",
       "page": "cook",

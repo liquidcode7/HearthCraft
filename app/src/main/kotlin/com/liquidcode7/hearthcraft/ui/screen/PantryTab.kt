@@ -59,18 +59,28 @@ private fun Meals(plates: List<PreparedFoodDetail>, lands: Map<String, String>, 
     }
 }
 
-/** One dish, and how many there are at each quality. */
+/** One dish, and how many there are at each quality. Ones with something in them are listed apart. */
 @Composable
 private fun DishTile(dish: List<PreparedFoodDetail>) {
     Tile {
         Text(dish.first().name, style = MaterialTheme.typography.titleSmall)
         Text(dish.first().effect, style = MaterialTheme.typography.labelSmall, color = Sage)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
-            dish.forEach { food ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    GradeBadge(food.grade)
-                    Text("×${food.quantity}", style = MaterialTheme.typography.bodyMedium)
-                }
+        dish.groupBy { it.extra }.forEach { (extra, plates) ->
+            Column(modifier = Modifier.padding(top = 8.dp)) {
+                ExtraLine(extra)
+                Qualities(plates)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Qualities(plates: List<PreparedFoodDetail>) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 2.dp)) {
+        plates.forEach { food ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                GradeBadge(food.grade)
+                Text("×${food.quantity}", style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -118,6 +128,7 @@ internal fun PlateLine(food: PreparedFoodDetail, effect: String = food.effect) {
         Column(modifier = Modifier.weight(1f)) {
             Text(food.name, style = MaterialTheme.typography.titleSmall)
             Text(effect, style = MaterialTheme.typography.labelSmall, color = Sage)
+            ExtraLine(food.extra)
         }
         GradeBadge(food.grade)
         Text("×${food.quantity}", style = MaterialTheme.typography.bodyMedium)

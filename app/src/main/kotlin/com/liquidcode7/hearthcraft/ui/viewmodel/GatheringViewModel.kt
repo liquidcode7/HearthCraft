@@ -171,14 +171,14 @@ class GatheringViewModel @Inject constructor(
     }
 
     private fun spareMeals(stock: List<PreparedFood>, packed: List<PackedMeal>): List<PreparedFoodDetail> =
-        preparedMeals(stock, gameData.recipes).let { notHeld(it, mealsHeld(packed, it)) }
+        preparedMeals(stock, gameData.recipes, gameData.extras).let { notHeld(it, mealsHeld(packed, it)) }
 
     /** Takes the meal that's left at a place like the waystone. Without one there's no reason to go. */
     private suspend fun takesWhatItNeeds(land: Land, plan: StopPlan, home: Household, meals: List<PreparedFoodDetail>): Boolean {
         val place = land.hidden.find { it.id == plan.placeId } ?: return true
         if (!place.wantsMeal(home)) return true
-        val meal = meals.minByOrNull { it.grade } ?: return false
-        return inventory.takeServings(listOf(Serving(meal.recipeId, meal.grade)))
+        val meal = plainestFirst(meals).firstOrNull() ?: return false
+        return inventory.takeServings(listOf(meal.serving))
     }
 
     /** Lights a beacon, and tells what happened. */

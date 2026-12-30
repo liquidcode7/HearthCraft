@@ -1,5 +1,9 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.AddIn
+import com.liquidcode7.hearthcraft.data.model.extraFor
+import com.liquidcode7.hearthcraft.data.model.hasForThePot
+import com.liquidcode7.hearthcraft.data.model.takenForThePot
 import com.liquidcode7.hearthcraft.data.model.hasKitchenAt
 import com.liquidcode7.hearthcraft.data.model.cookingPlacesAt
 import com.liquidcode7.hearthcraft.data.model.Household
@@ -57,7 +61,8 @@ data class CampDetail(val places: List<Int>, val canUse: List<Int>, val gold: In
 data class PotChoice(
     val dishId: String? = null,   // null means the book is showing
     val withCare: Boolean = false,
-    val jarId: Int? = null      // what they're smoking while it cooks, or null for nothing
+    val jarId: Int? = null,     // what they're smoking while it cooks, or null for nothing
+    val extras: List<String> = emptyList()  // what goes in from the spice shelf
 )
 
 @HiltViewModel
@@ -106,10 +111,24 @@ class KitchenViewModel @Inject constructor(
         entries.find { it.dish.id == picked.dishId }?.let { potState(it, picked.withCare, state != null && hasKitchenAt(state, System.currentTimeMillis()), rules) }
     }.keep(null)
 
-    // Quick or careful stays picked, so cooking the same way again is one tap.
-    fun open(dish: Recipe) { choice.value = choice.value.copy(dishId = dish.id, jarId = null) }
+    // Quick or careful stays picked, so cooking the same way again is one tap. Extras don't, so none are used by accident.
+    fun open(dish: Recipe) { choice.value = choice.value.copy(dishId = dish.id, jarId = null, extras = emptyList()) }
     fun close() { choice.value = choice.value.copy(dishId = null) }
     fun chooseCare(withCare: Boolean) { choice.value = choice.value.copy(withCare = withCare) }
+
+    /** What could go in the open pot from the spice shelf. */
+    val extras: StateFlow<PotExtras?> = combine(choice, player.observe()) { picked, state ->
+        state?.let { extrasFor(it.home, picked.extras, gameData.extras) }
+    }.keep(null)
+
+    /** Puts one in, or takes it out again. */
+    fun tapExtra(id: String) {
+        val now = choice.value
+        if (id in now.extras) choice.value = now.copy(extras = now.extras - id)
+        else if (extras.value?.offered?.any { it.addIn.id == id && it.isOpen } == true) choice.value = now.copy(extras = now.extras + id)
+    }
+
+    fun extra(id: String): AddIn? = gameData.extras.find { it.id == id }
 
     fun choosePipe(jarId: Int?) { choice.value = choice.value.copy(jarId = jarId) }
 
@@ -138,23 +157,28 @@ class KitchenViewModel @Inject constructor(
         val dish = gameData.recipes.find { it.id == picked.dishId } ?: return
         close()
         viewModelScope.launch {
-            cookingMutex.withLock { transactions.run { cook(dish, picked.withCare, pipe) } }
+            cookingMutex.withLock { transactions.run { cook(dish, picked.withCare, pipe, picked.extras) } }
         }
     }
 
-    // Takes the ingredients, fills the slot and starts the timer as one save.
-    private suspend fun cook(dish: Recipe, withCare: Boolean, pipe: Pipe?) {
+    // Takes the ingredients and extras, fills the slot and starts the timer as one save.
+    private suspend fun cook(dish: Recipe, withCare: Boolean, pipe: Pipe?, extraIds: List<String>) {
         val state = player.get() ?: return
         val now = System.currentTimeMillis()
         val slot = cookingPlacesAt(state, now).firstOrNull { sessions.activeCookingSlot(it) == null } ?: return
         val lines = potLines(dish.ingredients, inventory.allIngredients())
         if (!lines.all { it.isEnough }) return
+        val extras = extraIds.mapNotNull(::extra)
+        if (!state.home.hasForThePot(extras)) return
+        val extra = extraFor(extras, gameData.extras)
+        if (extra == null && extras.isNotEmpty()) return      // they can't go in together
         val xp = state.cookingXp
         // Settled now, not when the pot is done, so restarting the app can't roll it again.
         val grade = cookPot(rules, skill(rules, xp, withCare, hasKitchenAt(state, now), dish.fromLevel))
         val durationMs = testMode.timer(cookMinutes(rules, withCare, xp, dish.fromLevel) * 60_000L)
 
         inventory.takeLines(lines)
+        if (extras.isNotEmpty()) player.changeHome { it.takenForThePot(extras) }
         val fromPipe = if (pipe != null && withCare && pipeWeed.smoke(pipe.jarId, 1)) pipe.age.extraXp else 0
         val learned = if (isTopLevel(rules, xp, dish.fromLevel)) 0 else xpFrom(rules, grade, withCare) + fromPipe
         val request = CookingWorker.buildRequest(
@@ -166,7 +190,8 @@ class KitchenViewModel @Inject constructor(
                 recipeId = dish.id,
                 startedAtMs = System.currentTimeMillis(),
                 durationMs = durationMs,
-                workRequestId = request.id.toString()
+                workRequestId = request.id.toString(),
+                extras = extra?.id.orEmpty()
             )
         )
         WorkManager.getInstance(context).enqueueAndWait(request)

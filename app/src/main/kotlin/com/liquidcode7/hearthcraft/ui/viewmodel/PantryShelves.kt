@@ -29,6 +29,6 @@ data class IngredientFilter(val shelf: Shelf? = null, val region: String? = null
     }
 }
 
-/** The same dish at each quality, together and best first. */
+/** The same dish at each quality, together. The plain ones, then each with something in it, and the best first. */
 fun byDish(meals: List<PreparedFoodDetail>): List<List<PreparedFoodDetail>> =
-    meals.groupBy { it.recipeId }.values.map { dish -> dish.sortedByDescending { it.grade } }
+    meals.groupBy { it.recipeId }.values.map { dish -> dish.sortedWith(compareBy<PreparedFoodDetail> { it.extra?.name.orEmpty() }.thenByDescending { it.grade }) }

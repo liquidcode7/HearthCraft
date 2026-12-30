@@ -32,6 +32,8 @@ import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.PantryViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
+import com.liquidcode7.hearthcraft.ui.viewmodel.onePerQuality
+import com.liquidcode7.hearthcraft.ui.viewmodel.plainestFirst
 
 /** The inn where they are: the Pony, or another. The hungry guest, then the common room, which buys anything. */
 @Composable
@@ -70,7 +72,7 @@ fun PonyTab(onGoTo: (Place) -> Unit, viewModel: PantryViewModel = hiltViewModel(
         GuestTile(
             inn, guest, visits = pony?.visits?.get(guest?.name) ?: 0,
             dishName = guest?.let { viewModel.dishName(it.dishId) }.orEmpty(),
-            plates = plates.filter { it.recipeId == guest?.dishId },
+            plates = onePerQuality(plates.filter { it.recipeId == guest?.dishId }),
             onServe = viewModel::serveGuest
         )
         if (pony?.errands.orEmpty().isNotEmpty() || pony?.oldSupper != null || pony?.puzzle != null || quests.isNotEmpty()) SectionHeading("People who need something")
@@ -92,7 +94,7 @@ fun PonyTab(onGoTo: (Place) -> Unit, viewModel: PantryViewModel = hiltViewModel(
         Text(inn.note, style = MaterialTheme.typography.bodySmall, color = Sage)
         if (plates.isEmpty()) Text("Nothing cooked yet.", style = MaterialTheme.typography.bodyMedium)
         else if (forSale.isEmpty()) Text("The company is taking every meal you have.", style = MaterialTheme.typography.bodyMedium)
-        forSale.forEach { food -> PlateForSale(inn, food, onServe = { viewModel.serve(food, it) }) {
+        plainestFirst(forSale).forEach { food -> PlateForSale(inn, food, onServe = { viewModel.serve(food, it) }) {
             if (slate != null && slate.on == null) OtherButton(onClick = { ponyViewModel.startSupper(food) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 Text("Tonight's supper: ${ponyViewModel.servingsFor(food)} for ${ponyViewModel.supperGold(food, slate.lastDish)} gold")
             }
@@ -133,6 +135,7 @@ private fun GuestTile(inn: Inn, guest: HungryGuest?, visits: Int, dishName: Stri
             style = MaterialTheme.typography.bodySmall, color = Milk
         )
         plates.forEach { food ->
+            WasteNote(food)
             Row(modifier = Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 GradeBadge(food.grade)
                 Button(onClick = { onServe(food) }, modifier = Modifier.weight(1f)) {
@@ -148,6 +151,7 @@ private fun PlateForSale(inn: Inn, food: PreparedFoodDetail, onServe: (count: In
     val gold = inn.gold[food.grade]
     Tile {
         PlateLine(food)
+        WasteNote(food)
         Row(modifier = Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ServeButton("Serve one", gold, Modifier.weight(1f)) { onServe(1) }
             if (food.quantity > 1) {

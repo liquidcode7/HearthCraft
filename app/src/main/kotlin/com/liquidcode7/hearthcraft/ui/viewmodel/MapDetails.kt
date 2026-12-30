@@ -65,7 +65,7 @@ data class HiddenSpot(val place: HiddenPlace, val wantsMeal: Boolean, val meal: 
 
 /** The hidden places they've been told of or found. The plainest meal to spare is the one that goes. */
 fun hiddenSpots(land: Land, state: PlayerState, spare: List<PreparedFoodDetail>): List<HiddenSpot> =
-    openHidden(land, state).map { HiddenSpot(it, it.wantsMeal(state.home), spare.minByOrNull { meal -> meal.grade }, canLight = it.lit(land, state.home) != null) }
+    openHidden(land, state).map { HiddenSpot(it, it.wantsMeal(state.home), plainestFirst(spare).firstOrNull(), canLight = it.lit(land, state.home) != null) }
 
 /** Mist, with something behind it. */
 data class MistySpot(val way: Direction, val tripsLeft: Int, val isPartway: Boolean, override val isWanted: Boolean) : GatherSpot {

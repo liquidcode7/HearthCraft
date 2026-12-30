@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.detail
+import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.SkillTrees
 import com.liquidcode7.hearthcraft.data.model.FIND_SIZE
 import com.liquidcode7.hearthcraft.data.model.FightType
@@ -40,6 +41,7 @@ import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.theme.Risky
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
+import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.bearerOf
 
 private const val AN_HOUR_MS = 60 * A_MINUTE_MS
@@ -53,6 +55,7 @@ internal fun ReportView(
     story: String,              // what the fight itself says about how it ended, if it does
     lines: List<String>,        // the cold, and any Dark Hour
     skills: SkillTrees,
+    extras: List<AddIn>,        // everything that can be in a meal
     canBleed: Boolean,          // not the dead
     keeper: String,             // his first name
     isAtCampfire: Boolean,      // between two fights, so nobody rests yet
@@ -96,11 +99,12 @@ internal fun ReportView(
                 Text("Fought for ${minutesAndSeconds(report.endedAtSec)}", style = MaterialTheme.typography.bodySmall, color = Sage)
             }
             // Tabs only when there's something on the second one.
-            if (report.detail.skills.values.any { it.isNotEmpty() }) TabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
-                listOf("Battle", "Skills").forEachIndexed { i, name -> Tab(selected = i == tab, onClick = { tab = i }, unselectedContentColor = Sage, text = { Text(name, style = MaterialTheme.typography.labelLarge) }) }
+            val hasPairs = report.detail.inMeals.isNotEmpty()
+            if (hasPairs || report.detail.skills.values.any { it.isNotEmpty() }) TabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
+                listOf("Battle", if (hasPairs) "Skills and meals" else "Skills").forEachIndexed { i, name -> Tab(selected = i == tab, onClick = { tab = i }, unselectedContentColor = Sage, text = { Text(name, style = MaterialTheme.typography.labelLarge) }) }
             }
             if (tab == 1) {
-                SkillReport(report.detail, members, skills, canBleed, damage = numbersById(report.dpsJson).values.sum(), healing = numbersById(report.healJson).values.sum())
+                SkillReport(report.detail, members, skills, extras, canBleed, damage = numbersById(report.dpsJson).values.sum(), healing = numbersById(report.healJson).values.sum())
                 return@Column
             }
             Text(story.ifEmpty { buildCombatNarrative(report, wounds.values.sum(), type) }, style = MaterialTheme.typography.bodyMedium)
@@ -140,14 +144,18 @@ internal fun ReportView(
     }
 }
 
-/** The table they share after a win, at the house or the inn. [hasMeals] is whether there are enough that nobody is taking. */
-internal data class LongTable(val name: String, val meals: Int, val xp: Int, val hasMeals: Boolean, val isDone: Boolean, val onShare: () -> Unit)
+/** The table they share after a win, at the house or the inn. [hasMeals] is whether there are enough that nobody is taking, and [fancy] is the ones that would go with something rare in them. */
+internal data class LongTable(val name: String, val meals: Int, val xp: Int, val hasMeals: Boolean, val fancy: List<PreparedFoodDetail>, val isDone: Boolean, val onShare: () -> Unit)
 
 @Composable
 private fun SitDown(report: CombatReport, table: LongTable) {
     if (table.isDone) Text("They sat down together at the ${table.name}.", style = MaterialTheme.typography.bodyMedium, color = Sage)
-    else if (report.outcome == "VICTORY" && report.xpGranted > 0) OutlinedButton(onClick = table.onShare, enabled = table.hasMeals, modifier = Modifier.fillMaxWidth()) {
+    else if (report.outcome == "VICTORY" && report.xpGranted > 0) Column {
+        // No spare plain ones are left, or those would go instead.
+        if (table.fancy.isNotEmpty()) Text("You have too few plain meals, so ${table.fancy.size} of these would have extras in ${if (table.fancy.size == 1) "it" else "them"}. That adds nothing here.", style = MaterialTheme.typography.bodySmall, color = Risky)
+        OutlinedButton(onClick = table.onShare, enabled = table.hasMeals, modifier = Modifier.fillMaxWidth()) {
         Text(if (table.hasMeals) "Sit down to ${table.meals} spare meals: +${table.xp} XP each" else "The ${table.name} needs ${table.meals} spare meals")
+        }
     }
 }
 

@@ -9,5 +9,6 @@ data class CookingSession(
     val recipeId: String,
     val startedAtMs: Long,
     val durationMs: Long,
-    val workRequestId: String
+    val workRequestId: String,
+    val extras: String = ""     // the same as in [PreparedFood]
 )

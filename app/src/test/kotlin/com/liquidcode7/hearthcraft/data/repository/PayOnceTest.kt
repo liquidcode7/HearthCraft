@@ -6,6 +6,7 @@ import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import com.liquidcode7.hearthcraft.data.db.HohCookingSession
 import com.liquidcode7.hearthcraft.data.model.HarvestItem
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -42,6 +43,13 @@ class PayOnceTest {
         assertTrue(store.sessions.finishCooking(0, JOB) { payADish() })
         assertFalse(store.sessions.finishCooking(0, JOB) { payADish() })
         assertEquals(1, dishes())
+    }
+
+    @Test
+    fun `what went in the pot is in the meals, however the job was started`() = runBlocking {
+        store.sessions.startCookingInSlot(CookingSession(0, DISH, 0L, 1L, JOB, extras = "honey_marrow"))
+        store.sessions.finishCooking(0, JOB) { store.inventory.addPreparedFood(DISH, 2, it.extras) }
+        assertEquals(listOf("honey_marrow"), store.inventory.observePreparedFood().first().map { it.extras })
     }
 
     @Test

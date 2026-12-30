@@ -139,10 +139,11 @@ class BalanceTest {
 
     private fun skilledWinRate(fight: String, vararg dishes: String): Float = skilledWinRate(fight, Grade.FINE, dishes.toList())
 
-    private fun skilledWinRate(fight: String, grade: Grade, dishes: List<String>, level: Int = findFight(realData, "greycloaks_$fight").recLevel, armor: Float? = null, potency: Map<String, Float> = emptyMap()): Float {
+    private fun skilledWinRate(fight: String, grade: Grade, dishes: List<String>, level: Int = findFight(realData, "greycloaks_$fight").recLevel, armor: Float? = null, potency: Map<String, Float> = emptyMap(), extra: String? = null): Float {
         val food = dishFor.keys.zip(dishes).associate { (role, dish) -> role to Meal(dish, grade) }
         return companies(level).map { skills ->
-            val setup = FightSetup("greycloaks_$fight", level, food, skills = skills, potency = potency, changes = EnemyChanges(physMitPct = armor))
+            val setup = FightSetup("greycloaks_$fight", level, food, skills = skills, potency = potency, changes = EnemyChanges(physMitPct = armor),
+                addIns = if (extra == null) emptyMap() else food.mapValues { extra })
             runMany(prepare(realData, setup), FIGHTS / COMPANIES, seed = 0).winPct
         }.average().toFloat()
     }
@@ -302,16 +303,19 @@ class BalanceTest {
         val might = "boar_with_apples"
         val agility = "buttered_trout"
         val will = "mushroom_supper"
-        val best = skilledWinRate("wolf_master", stew, agility, will, will)
-        val mixes = listOf(best, skilledWinRate("wolf_master", stew, agility, will, might), skilledWinRate("wolf_master", stew, agility, stew, will))
-        for (rate in mixes) assertTrue("good mixes won $mixes", rate in 58f..89f)
-        for (lazy in listOf(stewForAll, arrayOf(stew, stew, stew, will))) {
-            val rate = skilledWinRate("wolf_master", *lazy)
-            assertTrue("${lazy.toList()} won $rate against $best", rate < 57f && rate < best - 13f)
-        }
-        // A Warden on Might gets by now, about 66%. He used to need stew.
-        val warden = skilledWinRate("wolf_master", *fightsHard)
-        assertTrue("a Warden without stew won $warden against $best", warden < best - 5f)
+        fun wins(vararg dishes: String, extra: String? = null) = skilledWinRate("wolf_master", Grade.FINE, dishes.toList(), extra = extra)
+        // He hits 10% harder since extras went in the pot (Wes, 30 December 2026), so these are lower than they were.
+        val best = wins(stew, agility, will, will)
+        val mixes = listOf(best, wins(stew, agility, will, might), wins(stew, agility, stew, will))
+        val lazy = listOf(wins(*stewForAll), wins(stew, stew, stew, will))
+        // A Warden on Might gets by. He used to need stew.
+        val warden = wins(*fightsHard)
+        val withExtras = wins(stew, agility, will, will, extra = "honey_marrow")
+        val rates = "good mixes $mixes, lazy $lazy, Warden without stew $warden, with honey and marrow $withExtras"
+        assertTrue(rates, mixes.all { it in 40f..70f })
+        assertTrue(rates, lazy.all { it < best - 13f })
+        assertTrue(rates, warden < best - 5f)
+        assertTrue(rates, withExtras in 80f..97f)
     }
 
     @Test

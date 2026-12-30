@@ -126,7 +126,7 @@ class BandRepository @Inject constructor(
                 relic            = relicCarriedBy(member, gameData.relics, relicsWon, plainWeapons),
                 enemyCategory    = enemyCategory,
                 growth           = growth
-            ), gameData.addIns, gameData.skills, gameData.draughts)
+            ), gameData.extras, gameData.skills, gameData.draughts)
         }
     }
 

@@ -78,7 +78,7 @@ class PonyViewModel @Inject constructor(
     ) { state, pantry, stock, packed ->
         if (state == null) return@combine null
         val home = state.home
-        val meals = preparedMeals(stock, gameData.recipes)
+        val meals = preparedMeals(stock, gameData.recipes, gameData.extras)
         val spare = notHeld(meals, mealsHeld(packed, meals))
         val land = gameData.landOf(home)
         val inn = gameData.innIn(land)
@@ -93,7 +93,7 @@ class PonyViewModel @Inject constructor(
                 val given = home.given[errand.id].orEmpty()
                 val have = pantry.find { it.ingredientId == errand.ingredientId }?.quantity ?: 0
                 ErrandDetail(
-                    errand, given.map(::dishName), spare.filter { errand.takes(it.recipeId, it.grade, given) }, have, errand.isReady(home, have),
+                    errand, given.map(::dishName), onePerQuality(spare.filter { errand.takes(it.recipeId, it.grade, given) }), have, errand.isReady(home, have),
                     // The worst plate of each dish will do. It's going to be ruined.
                     canLeave = if (errand.heat.isEmpty() || given.isNotEmpty()) emptyList() else spare.worstOfEach(),
                     heat = errand.heat.map { id -> SpiceDetail(id, nameOf(id), (home.addIns[id] ?: 0) + (pantry.find { it.ingredientId == id }?.quantity ?: 0)) }.filter { it.have > 0 },
@@ -129,7 +129,7 @@ class PonyViewModel @Inject constructor(
         )
     }
 
-    private fun List<PreparedFoodDetail>.worstOfEach() = groupBy { it.recipeId }.values.map { same -> same.minBy { it.grade } }
+    private fun List<PreparedFoodDetail>.worstOfEach() = plainestFirst(this).distinctBy { it.recipeId }
     private fun nameOf(id: String): String = gameData.addIns.find { it.id == id }?.name ?: gameData.ingredients.find { it.id == id }?.name ?: id
     private fun spiceName(id: String): String = gameData.addIns.find { it.id == id }?.name ?: id
     private fun dishName(id: String): String = gameData.recipes.find { it.id == id }?.name ?: id
@@ -141,12 +141,12 @@ class PonyViewModel @Inject constructor(
 
     /** Hands over a meal. The last one finishes the errand. */
     fun give(errand: Errand, food: PreparedFoodDetail) {
-        viewModelScope.launch { if (errands.giveMeal(errand, Serving(food.recipeId, food.grade))) tryToFinish(errand) }
+        viewModelScope.launch { if (errands.giveMeal(errand, food.serving)) tryToFinish(errand) }
     }
 
     /** Leaves a meal out, with something hot in it. */
     fun leaveHot(errand: Errand, food: PreparedFoodDetail, heat: SpiceDetail) {
-        viewModelScope.launch { errands.leaveHot(errand, Serving(food.recipeId, food.grade), heat.id) }
+        viewModelScope.launch { errands.leaveHot(errand, food.serving, heat.id) }
     }
 
     fun showCoin() { viewModelScope.launch { houseWork.learn(COIN_SHOWN) } }
@@ -175,7 +175,7 @@ class PonyViewModel @Inject constructor(
 
     fun tryOldSupper(food: PreparedFoodDetail, spice: SpiceDetail) {
         val here = inn
-        viewModelScope.launch { if (guests.tryOldSupper(here, Serving(food.recipeId, food.grade), spice.id) == true) _remembered.value = here.oldSupper }
+        viewModelScope.launch { if (guests.tryOldSupper(here, food.serving, spice.id) == true) _remembered.value = here.oldSupper }
     }
 
     fun servingsFor(food: PreparedFoodDetail): Int = food.quantity.coerceAtMost(inn.supper.servings)
@@ -185,7 +185,7 @@ class PonyViewModel @Inject constructor(
 
     fun startSupper(food: PreparedFoodDetail) {
         viewModelScope.launch {
-            guests.startSupper(inn, Serving(food.recipeId, food.grade), servingsFor(food), testMode.timer(inn.supper.minutes * A_MINUTE_MS))
+            guests.startSupper(inn, food.serving, servingsFor(food), testMode.timer(inn.supper.minutes * A_MINUTE_MS))
         }
     }
     fun collectSupper() { viewModelScope.launch { guests.collectSupper(inn) } }

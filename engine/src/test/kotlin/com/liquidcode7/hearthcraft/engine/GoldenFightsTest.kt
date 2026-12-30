@@ -66,6 +66,7 @@ class GoldenFightsTest {
     // The list of what's on everyone is left out. It only describes the fight, and EffectsTest checks it.
     private fun describe(r: EncounterResult): String {
         val bare = r.copy(snapshots = r.snapshots.map { it.copy(effects = emptyMap()) }).toString().replace(", effects={}", "")
+            .replace(", fromMeals={}", "")      // newer than the recordings, and nobody in them has extras in a meal
         val hash = MessageDigest.getInstance("SHA-256").digest(bare.toByteArray())
             .take(8).joinToString("") { "%02x".format(it) }
         return "${r.outcome} at ${r.endedAtSec}s, ${r.resolveRemainingFraction} left, wounds ${r.woundsByMember.values}, $hash"

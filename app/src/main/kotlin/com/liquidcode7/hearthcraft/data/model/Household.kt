@@ -23,10 +23,10 @@ data class Household(
     val leaves: Set<String> = emptySet(),                   // the pipe-weed they've found, and can grow
     val soil: Map<String, Int> = emptyMap(),                // what they have for the pipe-weed patch, by the kind of soil
     val fetching: Fetch? = null,                            // whoever has gone to Bree for more of it
-    val packed: Map<String, String> = emptyMap(),           // the add-in picked for each person's next meal
+    val mixesKnown: Set<String> = emptySet(),               // the pairs they've cooked, so they know what each one does
     val favorites: Set<String> = emptySet(),                // the people whose favorite has been found
     val justFound: Set<String> = emptySet(),                // the ones found in the last fight
-    val foundWith: Map<String, String> = emptyMap(),        // and the add-in that gave each of them away
+    val foundWith: Map<String, String> = emptyMap(),        // and what was in the meal that gave each of them away
     val superbMeals: Map<String, Int> = emptyMap(),         // how many meals have come out Superb or better, by the land the dish is from
     val readyAt: Map<String, Long> = emptyMap(),            // when the smokehouse, orchard and cellar are done
     val supper: Supper? = null,                             // the Pony's

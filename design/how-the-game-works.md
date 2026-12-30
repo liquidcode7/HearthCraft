@@ -54,6 +54,8 @@ Then it goes round again, with more to work with.
 
 **[In the game]** Four dishes, one for each stat. One cooking level. Cooking with care gives better odds.
 
+**Changed on 30 December 2026: extras go in the pot, up to two of them, and pairs do something of their own. See `extras.md`.** What follows is how it was first planned.
+
 **New: a meal is a dish and one add-in.** The dish raises a stat. The add-in does one small extra thing for whoever eats it. Any add-in goes in any dish.
 
 | Add-in | What it might do | Good when |

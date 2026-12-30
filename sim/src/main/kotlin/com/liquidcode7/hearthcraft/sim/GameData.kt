@@ -43,7 +43,7 @@ class GameData(
             recipes = read(folder, "recipes.json"),
             inspirations = read(folder, "inspirations.json"),
             relics = read(folder, "relics.json"),
-            addIns = read(folder, "addins.json"),
+            addIns = read<List<AddIn>>(folder, "addins.json") + read<List<AddIn>>(folder, "mixes.json"),
             skills = read(folder, "skills.json")
         )
     }

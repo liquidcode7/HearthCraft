@@ -93,7 +93,7 @@ data class MemberInput(
     val grade: Grade? = null,           // how good their meal was. Null = hungry
     val hope: Float = 0f,               // how much of the dread a draught holds back, the same way
     val warmth: Float = 0f,             // how much of the cold they keep out. 0 = none, 1 = all
-    val healthTimes: Float = 1f,        // the next four are from an add-in. 1 = no difference
+    val healthTimes: Float = 1f,        // the next four are from an extra in their meal. 1 = no difference
     val startDamage: Float = 1f,        // how many times harder they hit at the start
     val firstBlow: Float = 1f,          // how much of the first blow gets through
     val steadyDamage: Float = 1f,       // how much of the damage that wears them down gets through
@@ -101,13 +101,26 @@ data class MemberInput(
     val startPoison: Float = 0f,        // share of their full health that's poisoned as they go in
     val woundPoison: Float = 0f,        // share of their full health that each blow poisons, whoever strikes it
     val skills: Map<SkillEffect, Float> = emptyMap(),   // what their skills do, and by how much
+    val fromMeal: Map<SkillEffect, Float> = emptyMap(), // what two extras in their meal do, which a skill can do too
     val startHealth: Float = 1f,        // share of full health they go in with. Less than 1 after an earlier fight on the same trip
     val startWounds: Int = 0,           // wounds from earlier in the trip
     val comfort: Comfort? = null,       // from what they smoked before the fight
     val relicBonus: Float = 1f          // how many times harder a relic makes their weapon hit this enemy, or the Keeper's light
 ) {
-    /** How much a skill of theirs does, or 0 without it. */
-    fun skill(effect: SkillEffect): Float = skills[effect] ?: 0f
+    /** How much of this they have, from a skill and from their meal, or 0 without either. */
+    fun skill(effect: SkillEffect): Float {
+        val own = skills[effect] ?: 0f
+        val meal = fromMeal[effect] ?: return own
+        // Nobody gets up twice, so there's nothing to add.
+        return if (effect == SkillEffect.GETS_UP) max(own, meal) else own + meal
+    }
+
+    /** How much of what [effect] did was the meal's doing. */
+    fun mealShare(effect: SkillEffect): Float {
+        val meal = fromMeal[effect] ?: return 0f
+        val own = skills[effect] ?: 0f
+        return if (effect == SkillEffect.GETS_UP) (if (meal > own) 1f else 0f) else meal / (meal + own)
+    }
 }
 
 data class EncounterResult(
@@ -145,7 +158,8 @@ data class EncounterResult(
     val guestLeft: Float? = null,       // share of the guest's health at the end. Null without one
     val damageLostToSteel: Float = 0f,  // what plain weapons would have done to the living
     // What each person's skills did, for the ones that can be counted: damage added, damage kept off, or times it happened.
-    val fromSkills: Map<String, Map<SkillEffect, Float>> = emptyMap()
+    val fromSkills: Map<String, Map<SkillEffect, Float>> = emptyMap(),
+    val fromMeals: Map<String, Map<SkillEffect, Float>> = emptyMap()    // the same, for two extras in a meal
 )
 
 /** What someone's stats are worth before a fight, for showing the player. [avoids] and [softens] are shares of 1. */
@@ -188,7 +202,7 @@ object EncounterEngine {
             val fullHp: Float = morale(input),
             var maxHp: Float = fullHp,          // the most they can have, which is less under dread
             var wounds: Int = input.startWounds,
-            var poison: Float = min(maxHp * input.startPoison, hp * MOST_START_POISON),
+            var poison: Float = min(maxHp / input.healthTimes * input.startPoison, hp * MOST_START_POISON),
             var poisonFalls: Int = 0,
             var poisonCleared: Float = 0f,      // from anyone, by them
             var grievous: Boolean = false,
@@ -222,8 +236,8 @@ object EncounterEngine {
         /** The health they have before they fall, which is less with poison in them. */
         fun spare(m: MS): Float = m.hp - m.poison
 
-        /** How much poison a blow would leave in them, from the enemy or from their own bad blood. What helps with slow damage helps with this, and what softens a blow doesn't. */
-        fun poisonFor(m: MS): Float = (stage.poison + m.maxHp * m.input.woundPoison) * m.input.steadyDamage
+        /** How much poison a blow would leave in them, from the enemy or from their own bad blood. What helps with slow damage helps with this, and what softens a blow doesn't. A meal that makes them healthier doesn't make their blood any worse. */
+        fun poisonFor(m: MS): Float = (stage.poison + m.maxHp / m.input.healthTimes * m.input.woundPoison) * m.input.steadyDamage
 
         /** Whether a blow this hard would bring them down. */
         fun wouldDown(m: MS, damage: Float): Boolean =
@@ -233,6 +247,10 @@ object EncounterEngine {
         fun countSkill(m: MS, effect: SkillEffect, amount: Float) {
             if (amount > 0f) m.fromSkills[effect] = (m.fromSkills[effect] ?: 0f) + amount
         }
+
+        /** Everyone's part of what was counted, leaving out whoever has none. */
+        fun List<MS>.sharesOf(share: (MS, SkillEffect) -> Float): Map<String, Map<SkillEffect, Float>> =
+            associate { m -> m.input.id to m.fromSkills.mapValues { (effect, amount) -> amount * share(m, effect) }.filterValues { it > 0f } }.filterValues { it.isNotEmpty() }
 
         fun fall(m: MS) {
             m.hp = min(m.hp, 0f)
@@ -688,7 +706,7 @@ object EncounterEngine {
 
         /** What a blow gives back to them, or to the others. Luck that was passed to them doesn't count as theirs. */
         fun afterBlow(m: MS, isLucky: Boolean) {
-            if (m.input.skills.isEmpty()) return
+            if (m.input.skills.isEmpty() && m.input.fromMeal.isEmpty()) return
             countSkill(m, SkillEffect.BLOWS_HEAL, applyHeal(m, m.maxHp * m.input.skill(SkillEffect.BLOWS_HEAL)))
             if (m === keeper) {
                 val given = min(lightAtStart - light, lightAtStart * m.input.skill(SkillEffect.BLOWS_GIVE_MANA))
@@ -854,7 +872,7 @@ object EncounterEngine {
         fun effectsOn(m: MS): List<Effect> = buildList {
             fun state(what: State, amount: Int = 0, until: Int = 0) { add(Effect(what.name, amount = amount, until = until)) }
             fun skill(from: MS?, effect: SkillEffect, until: Int = 0, amount: Int = 0) {
-                if (from != null && from.input.skill(effect) > 0f) add(Effect(effect.name, EffectSource.SKILL, from.input.id, until, amount))
+                if (from != null && effect in from.input.skills) add(Effect(effect.name, EffectSource.SKILL, from.input.id, until, amount))
             }
             fun percent(share: Float) = (share * 100).roundToInt()
 
@@ -915,6 +933,7 @@ object EncounterEngine {
             if (m.input.steadyDamage < 1f) state(State.STEADY)
             if (m.recoveryBuffMult > 1f) state(State.HEALED_MORE)
             if (m.input.healthTimes > 1f) state(State.HEALTHIER)
+            m.input.fromMeal.keys.filter { it != SkillEffect.GETS_UP || !m.hasRisen }.forEach { add(Effect(it.name, EffectSource.MEAL)) }
             if (newStrength) state(State.MOVED)
             m.input.comfort?.let { leaf ->
                 val until = firstFallAt?.let { it + ComfortEffect.COURAGE_SEC } ?: 0
@@ -1020,7 +1039,8 @@ object EncounterEngine {
             bloodTaken = bloodTaken, badBloodDamage = badBloodDamage,
             fellToPoison = party.filter { it.poisonFalls > 0 }.associate { it.input.id to it.poisonFalls },
             poisonCleared = party.filter { it.poisonCleared > 0f }.associate { it.input.id to it.poisonCleared },
-            fromSkills = party.filter { it.fromSkills.isNotEmpty() }.associate { it.input.id to it.fromSkills.toMap() },
+            fromSkills = party.sharesOf { m, effect -> 1f - m.input.mealShare(effect) },
+            fromMeals = party.sharesOf { m, effect -> m.input.mealShare(effect) },
             healthLeft = party.associate { it.input.id to if (it.grievous) 0f else max(0f, it.hp / it.fullHp) },
             frozenFor = party.filter { it.frozenFor > 0 }.associate { it.input.id to it.frozenFor },
             guestFell = guest != null && guestHp <= 0f, guestLeft = guest?.let { guestHp / it.health },

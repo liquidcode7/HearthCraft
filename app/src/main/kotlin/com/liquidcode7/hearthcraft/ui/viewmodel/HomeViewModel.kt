@@ -151,7 +151,7 @@ class HomeViewModel @Inject constructor(
         player.observe(), gardenNow, inventory.observePreparedFood(), band.observeMemberStates(), healing.observeTreated()
     ) { state, gardenNotice, stock, members, treated ->
         if (state == null) return@combine HomeStatus()
-        val plates = preparedMeals(stock, gameData.recipes)
+        val plates = preparedMeals(stock, gameData.recipes, gameData.extras)
         val company = chosenMembers(gameData.bandMembers, state.chosenBandId, state.fighterBuild).map { it.id }.toSet()
         val treatable = stock.filter { it.quantity > 0 }
             .flatMap { row -> gameData.recipes.find { it.id == row.recipeId }?.treatsWoundTypes.orEmpty() }

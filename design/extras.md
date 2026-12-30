@@ -1,6 +1,6 @@
 # Extras in the pot
 
-**Waiting for Wes to approve. Nothing here is built.** Written 30 December 2026. **[Wes]** is what Wes asked for or agreed to. **[Rec]** is Claude's suggestion, and Wes can change any of it.
+Approved by Wes on 30 December 2026. Built the same day, on the branch `line-up-the-lands`. **[Wes]** is what Wes asked for or agreed to. **[Rec]** is Claude's suggestion, and Wes can change any of it.
 
 ## Why
 
@@ -35,7 +35,7 @@ And once they have:
 
 Percentages are for someone who doesn't love either extra.
 
-| One extra | What it does | Now | New |
+| One extra | What it does | Before | Now |
 |---|---|---|---|
 | Dark honey | Healing does more for them | 20% | 7% |
 | Hot mustard | They hit harder for the first minute | 25% | 25% |
@@ -78,14 +78,14 @@ Wins out of 100. "Best" is everyone eating the best extras found for that fight.
 
 | Fight | Fine, none | Fine, best | Superb, none | Superb, best | Pristine, none | Pristine, best |
 |---|---|---|---|---|---|---|
-| Neekerbreekers | 89 | 100 | 98 | 100 | 100 | 100 |
-| Wolves | 68 | 99 | 97 | 100 | 100 | 100 |
+| Neekerbreekers | 90 | 100 | 99 | 100 | 100 | 100 |
+| Wolves | 70 | 99 | 97 | 100 | 100 | 100 |
 | Wolf-Master, harder | 49 | 89 | 67 | 98 | 83 | 99 |
 | Barrow-downs, harder | 24 | 84 | 51 | 97 | 81 | 99 |
-| Goblins | 28 | 56 | 45 | 76 | 71 | 93 |
-| Spiders | 14 | 30 | 31 | 54 | 54 | 79 |
-| Rhudaur Men | 48 | 76 | 61 | 85 | 74 | 92 |
-| Weathertop | 59 | 83 | 82 | 96 | 95 | 100 |
+| Goblins | 29 | 56 | 45 | 76 | 71 | 94 |
+| Spiders | 14 | 32 | 28 | 53 | 54 | 77 |
+| Rhudaur Men | 49 | 73 | 60 | 84 | 73 | 92 |
+| Weathertop | 57 | 83 | 81 | 96 | 94 | 100 |
 
 Giving each person different extras does a little better, which rewards more planning. With Fine food:
 
@@ -103,7 +103,8 @@ Giving each person different extras does a little better, which rewards more pla
 
 - The Wolves are nearly a sure win for anyone who has a pair by then. That's accepted, because making them harder is too rough on anyone who doesn't.
 - These use typical skills, except Weathertop, which uses a strong setup.
-- The smoked meat fix came after this table. The numbers get run again on the finished game.
+- The first table is from the finished game. The second is from the trial before it, and wasn't run again.
+- Smoked meat no longer hurts against the Rhudaur Men: 48 with it and 49 without.
 
 ## Old saves
 

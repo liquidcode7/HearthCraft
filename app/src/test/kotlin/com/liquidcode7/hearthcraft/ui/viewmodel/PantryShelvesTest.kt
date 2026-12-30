@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.AddIn
+import com.liquidcode7.hearthcraft.data.model.AddInEffect
 import com.liquidcode7.hearthcraft.data.model.Ingredient
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -45,5 +47,12 @@ class PantryShelvesTest {
         fun meal(id: String, grade: Int) = PreparedFoodDetail(recipeId = id, name = id, grade = grade, quantity = 1)
         val dishes = byDish(listOf(meal("roast", 1), meal("supper", 2), meal("roast", 3)))
         assertEquals(listOf(listOf("roast" to 3, "roast" to 1), listOf("supper" to 2)), dishes.map { dish -> dish.map { it.recipeId to it.grade } })
+    }
+
+    @Test
+    fun `meals with something in them come after the plain ones of the same dish`() {
+        fun meal(id: String, grade: Int, extra: String? = null) = PreparedFoodDetail(id, id, quantity = 1, grade, extra = extra?.let { AddIn(it, it, it, effect = AddInEffect.STRONG_START, amount = 1f) })
+        val dishes = byDish(listOf(meal("roast", 4, "mustard"), meal("roast", 1), meal("supper", 2), meal("roast", 2, "mustard"), meal("roast", 3)))
+        assertEquals(listOf(3 to null, 1 to null, 4 to "mustard", 2 to "mustard"), dishes.first().map { it.grade to it.extra?.name })
     }
 }

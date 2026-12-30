@@ -49,6 +49,7 @@ internal fun ErrandTile(detail: ErrandDetail, onGive: (PreparedFoodDetail) -> Un
             Bar(detail.given.size.toFloat() / errand.meals, Brass, Modifier.fillMaxWidth().padding(top = 10.dp))
             if (detail.given.isNotEmpty()) Text("So far: ${detail.given.joinToString(", ")}", style = MaterialTheme.typography.bodySmall, color = Sage)
             detail.canGive.forEach { food ->
+                WasteNote(food)
                 Row(modifier = Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     GradeBadge(food.grade)
                     OtherButton(onClick = { onGive(food) }, modifier = Modifier.weight(1f)) { Text("Give ${food.name}") }
@@ -76,6 +77,7 @@ private fun HotSupper(detail: ErrandDetail, onLeave: (PreparedFoodDetail, SpiceD
     val heat = detail.heat.find { it.id == heatId }
     Choices("The meal", detail.canLeave.map { it.recipeId to it.name }, dishId, "You have no meals to spare.") { dishId = it }
     Choices("What goes in it", detail.heat.map { it.id to "${it.name} ×${it.have}" }, heatId, "You have nothing hot enough.") { heatId = it }
+    WasteNote(dish)
     OtherButton(onClick = { if (dish != null && heat != null) onLeave(dish, heat) }, enabled = dish != null && heat != null, modifier = BUTTON) { Text("Leave it on the sill") }
 }
 

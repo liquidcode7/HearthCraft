@@ -12,8 +12,8 @@ import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** One exact plate of food: which dish and how good. */
-data class Serving(val recipeId: String, val grade: Int)
+/** One exact plate of food: which dish, how good, and what else went in the pot. */
+data class Serving(val recipeId: String, val grade: Int, val extras: String = "")
 
 @Singleton
 class InventoryRepository @Inject constructor(
@@ -41,12 +41,12 @@ class InventoryRepository @Inject constructor(
 
     // ── Prepared food ─────────────────────────────────────────────────────────
 
-    suspend fun addPreparedFood(recipeId: String, grade: Int = 0) {
-        val existing = preparedFoodDao.get(recipeId, grade)
+    suspend fun addPreparedFood(recipeId: String, grade: Int = 0, extras: String = "") {
+        val existing = preparedFoodDao.get(recipeId, grade, extras)
         if (existing == null) {
-            preparedFoodDao.upsert(PreparedFood(recipeId = recipeId, grade = grade, quantity = 1))
+            preparedFoodDao.upsert(PreparedFood(recipeId = recipeId, grade = grade, quantity = 1, extras = extras))
         } else {
-            preparedFoodDao.addOne(recipeId, grade)
+            preparedFoodDao.addOne(recipeId, grade, extras)
         }
     }
 
@@ -57,10 +57,10 @@ class InventoryRepository @Inject constructor(
     suspend fun takeServings(servings: List<Serving>): Boolean {
         val needed = servings.groupingBy { it }.eachCount()
         val hasEnough = needed.all { (plate, count) ->
-            (preparedFoodDao.get(plate.recipeId, plate.grade)?.quantity ?: 0) >= count
+            (preparedFoodDao.get(plate.recipeId, plate.grade, plate.extras)?.quantity ?: 0) >= count
         }
         if (!hasEnough) return false
-        servings.forEach { removePreparedFood(it.recipeId, it.grade) }
+        servings.forEach { removePreparedFood(it.recipeId, it.grade, it.extras) }
         return true
     }
 
@@ -68,14 +68,14 @@ class InventoryRepository @Inject constructor(
 
     fun observePacked(): Flow<List<PackedMeal>> = packedDao.observeAll()
 
-    suspend fun pack(memberId: String, meal: Serving) = packedDao.upsert(PackedMeal(memberId, meal.recipeId, meal.grade))
+    suspend fun pack(memberId: String, meal: Serving) = packedDao.upsert(PackedMeal(memberId, meal.recipeId, meal.grade, meal.extras))
 
     suspend fun unpack(memberIds: Collection<String>) = memberIds.forEach { packedDao.remove(it) }
 
-    /** Removes one serving of [recipeId] at the explicit [grade]. */
-    suspend fun removePreparedFood(recipeId: String, grade: Int) {
-        preparedFoodDao.removeOne(recipeId, grade)
-        preparedFoodDao.deleteIfEmpty(recipeId, grade)
+    /** Removes one serving of [recipeId] at the explicit [grade], with exactly [extras] in it. */
+    suspend fun removePreparedFood(recipeId: String, grade: Int, extras: String = "") {
+        preparedFoodDao.removeOne(recipeId, grade, extras)
+        preparedFoodDao.deleteIfEmpty(recipeId, grade, extras)
     }
 
     /** Total quantity of [recipeId] across all grades. */

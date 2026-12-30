@@ -32,17 +32,17 @@ internal fun Provisions(members: List<BandMemberWithState>, bandViewModel: BandV
     val prepared by bandViewModel.prepared.collectAsState()
     val leaves by bandViewModel.leaves.collectAsState()
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
-    val actions = remember(bandViewModel) { SlotActions(bandViewModel::pickAddIn, bandViewModel::tapSkill, bandViewModel::pickPipe, bandViewModel::pickDraught, bandViewModel::pickWeapon) }
+    val actions = remember(bandViewModel) { SlotActions(bandViewModel::tapSkill, bandViewModel::pickPipe, bandViewModel::pickDraught, bandViewModel::pickWeapon) }
 
     fun eatenBy(id: String) = home.trip?.meals?.get(id)?.let(bandViewModel::mealOf)
-    fun slotsOf(member: BandMemberWithState) = slotsFor(member, home, prepared, bandViewModel.addIns, bandViewModel.draughts, bandViewModel.skills, leaves, actions)
+    fun slotsOf(member: BandMemberWithState) = slotsFor(member, home, prepared, bandViewModel.draughts, bandViewModel.skills, leaves, actions)
 
     members.forEach { member ->
         val id = member.memberId
         val canGo = id in prepared.going
         PersonTile(
             member, canGo, plate = memberFood[id], eaten = eatenBy(id), slots = if (canGo) slotsOf(member) else emptyList(),
-            words = { meal -> mealWords(meal?.plate, bandViewModel.asFed(member, null), bandViewModel.asFed(member, meal?.plate)) },
+            words = { meal -> mealWords(meal?.plate, bandViewModel.asFed(member, null), bandViewModel.asFed(member, meal)) },
             onOpen = { openId = id }, condition = { condition(member) }
         )
     }
@@ -58,6 +58,7 @@ internal fun Provisions(members: List<BandMemberWithState>, bandViewModel: BandV
         eaten = eatenBy(id),
         meals = platesLeftFor(id, pantry, memberFood),
         asFed = { bandViewModel.asFed(open, it) },
+        isFavorite = { id in home.favorites && it.isLovedBy(id) },
         onGive = { bandViewModel.assignFoodToMember(id, it) },
         onTurnTo = { openId = it },
         onClose = { openId = null },
@@ -94,6 +95,7 @@ private fun PersonTile(
                     Text(meal.name, style = MaterialTheme.typography.labelLarge)
                     val effect = remember(member, meal) { words(meal) }
                     Text(if (plate == null) "$effect, from before" else effect, style = MaterialTheme.typography.bodySmall, color = Sage)
+                    meal.extra?.let { Text("With ${it.name.lowercase()}", style = MaterialTheme.typography.bodySmall, color = Sage) }
                 }
                 Row(modifier = Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     slots.firstNotNullOfOrNull { it.tree }?.let { PointDots(it) }

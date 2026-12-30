@@ -35,7 +35,7 @@ class TripTest {
     private val fights = read<List<Encounter>>("encounters")
     private val barrow = generateSequence(fights.first { it.id == FIRST }) { now -> fights.find { it.id == now.deeper } }.toList()
     private val recipes = read<List<Recipe>>("recipes")
-    private val addIns = read<List<AddIn>>("addins")
+    private val addIns = read<List<AddIn>>("addins") + read<List<AddIn>>("mixes")
     private val rules = read<PipeWeed>("pipeweed")
     private val draughts = read<List<Draught>>("draughts")
     private val trees = read<SkillTrees>("skills")
@@ -108,12 +108,13 @@ class TripTest {
     }
 
     @Test
-    fun `an extra goes in a new meal, and is still in it at the next fire`() {
-        val home = Household(built = setOf(SPICE_SHELF), addIns = mapOf("rosehips" to 1), packed = mapOf("mira" to "rosehips"))
-        val out = home.gone(mapOf("mira" to stew))
-        assertTrue(out.addIns.isEmpty())
+    fun `what's in a meal is still in it at the next fire, and only counts as eaten once`() {
+        val fed = mapOf("mira" to stew.copy(addInId = "rosehips"))
+        assertEquals(setOf("mira"), Household().ready(fed).newExtras.keys)
+        val out = Household().gone(fed)
         assertEquals("rosehips", out.ready().meals.getValue("mira").addInId)
-        assertTrue(home.ready().newAddIns.isEmpty())
+        assertTrue(out.ready().newExtras.isEmpty())
+        assertEquals("their favorite", setOf("mira"), out.favorites)
     }
 
     @Test
@@ -238,7 +239,7 @@ class TripTest {
     }
 
     /** One whole trip. Everyone is picked by role. [skills] are the Fighter's, and with none nobody has any. */
-    private data class Plan(val meals: Map<String, String>, val skills: Set<String> = emptySet(), val comfort: Comfort? = null, val isWarm: Boolean = true, val swaps: List<Map<String, String>> = emptyList())
+    private data class Plan(val meals: Map<String, String>, val skills: Set<String> = emptySet(), val comfort: Comfort? = null, val isWarm: Boolean = true, val swaps: List<Map<String, String>> = emptyList(), val extra: String = "")
 
     private val best = Plan(
         meals = mapOf("warden" to "mig", "fighter" to "agi", "keeper" to "wil", "captain" to "wil"),
@@ -248,7 +249,7 @@ class TripTest {
     private fun isCleared(plan: Plan, grade: Grade, build: String, seed: Long): Boolean {
         val company = company(build)
         fun idOf(role: String) = company.first { it.role.lowercase() == role }.id
-        fun plates(meals: Map<String, String>) = meals.entries.associate { (role, stat) -> idOf(role) to Eaten(recipes.first { it.points.isNotEmpty() && it.boosts == listOf(stat) }.id, grade.ordinal) }
+        fun plates(meals: Map<String, String>) = meals.entries.associate { (role, stat) -> idOf(role) to Eaten(recipes.first { it.points.isNotEmpty() && it.boosts == listOf(stat) }.id, grade.ordinal, plan.extra) }
         val leaf = rules.leaves.find { it.comfort != null && it.comfort == plan.comfort }
         var home = Household(
             pipes = if (leaf == null) emptyMap() else company.filter { leaf.comfort!!.suits(it.role.lowercase(), hasFireNext = true) }.associate { it.id to leaf.id },
@@ -279,10 +280,18 @@ class TripTest {
         val plans = mapOf("best" to cleared(best), "bleeding" to cleared(bleeding), "no skills" to cleared(best.copy(skills = emptySet())), "cold" to cleared(best.copy(isWarm = false)), "melee" to cleared(best.copy(meals = best.meals + ("fighter" to "mig")), "melee"))
         println("Cleared, Fine Superb Pristine: $plans")
         val (fine, superb, pristine) = plans.getValue("best")
-        // Pristine is meant to be close to certain (Wes, 28 December 2026), so there isn't much room above Superb.
-        assertTrue("$plans", pristine in 90f..99.5f && superb >= fine + 15 && pristine >= superb + 5)
+        // It hits 10% harder since extras went in the pot (Wes, 30 December 2026). Before that, Pristine alone won over 90.
+        assertTrue("$plans", pristine in 70f..90f && superb >= fine + 15 && pristine >= superb + 5)
         assertTrue("$plans", plans.getValue("cold").all { it <= 5 })
         assertTrue("$plans", plans.getValue("bleeding")[1] <= superb - 8)
+    }
+
+    @Test
+    fun `the right extras are worth more than better cooking, and with Pristine food it's close to certain`() {
+        val plain = cleared(best)
+        val withExtras = cleared(best.copy(extra = "honey_mustard"))
+        println("With honey and mustard, Fine Superb Pristine: $withExtras against $plain")
+        assertTrue("$withExtras against $plain", withExtras[0] in 70f..95f && withExtras[0] > plain[1] && withExtras[2] >= 95f)
     }
 
     @Test

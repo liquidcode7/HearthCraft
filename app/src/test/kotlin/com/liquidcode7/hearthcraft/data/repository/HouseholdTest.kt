@@ -45,7 +45,7 @@ class HouseholdTest {
 
     @Test
     fun `the household comes back from the save as it was`() {
-        val home = Household(built = setOf("house"), visits = mapOf("A dwarf" to 2), supper = Supper(STEW, 6, 27, 5L), packed = mapOf("mira" to "rosehips"))
+        val home = Household(built = setOf("house"), visits = mapOf("A dwarf" to 2), supper = Supper(STEW, 6, 27, 5L), mixesKnown = setOf("honey_marrow"))
         assertEquals(home, PlayerState(household = home.saved()).home)
         assertEquals(setOf(SECOND_HEARTH), PlayerState(hasSecondFire = true).home.built)
     }
@@ -207,22 +207,11 @@ class HouseholdTest {
     }
 
     @Test
-    fun `add-ins need a meal, a shelf and enough to go round`() {
-        val shelf = Household(built = setOf(SPICE_SHELF), addIns = mapOf("rosehips" to 1), packed = mapOf("mira" to "rosehips", "cael" to "rosehips", "aldric" to "dark_honey"))
-        assertEquals(setOf("mira"), shelf.addInsFor(listOf("mira", "cael", "aldric"), addIns).keys)
-        assertEquals(emptySet<String>(), shelf.addInsFor(emptyList(), addIns).keys)
-        assertEquals(emptySet<String>(), shelf.copy(built = emptySet()).addInsFor(listOf("mira"), addIns).keys)
-        assertEquals(0, shelf.addInsLeftFor("borin_ironmantle", "rosehips", shelf.addInsFor(listOf("aldric", "mira", "borin_ironmantle"), addIns)).coerceAtLeast(0))
-    }
-
-    @Test
-    fun `eating one uses it up, and a favorite is remembered`() {
+    fun `someone who eats their favorite shows it, once`() {
         val rosehips = addIns.first { it.id == "rosehips" }
-        val before = Household(built = setOf(SPICE_SHELF), addIns = mapOf("rosehips" to 2), packed = mapOf("mira" to "rosehips", "cael" to "rosehips"))
-        val after = before.eaten(mapOf("mira" to rosehips, "cael" to rosehips))
+        val after = Household().eaten(mapOf("mira" to rosehips, "cael" to rosehips))
         assertEquals(setOf("mira"), after.favorites)
         assertEquals(setOf("mira"), after.justFound)
-        assertTrue(after.addIns.isEmpty() && after.packed.isEmpty())
         assertTrue(after.eaten(mapOf("mira" to rosehips)).justFound.isEmpty())
     }
 

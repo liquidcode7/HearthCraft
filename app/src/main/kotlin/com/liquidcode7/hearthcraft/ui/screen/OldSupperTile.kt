@@ -45,6 +45,7 @@ internal fun OldSupperTile(detail: OldSupperDetail, onTry: (PreparedFoodDetail, 
         }
         Choices("The dish", detail.plates.map { it.recipeId to it.name }, dishId, "You have no Lone-lands meals to spare.") { dishId = it }
         Choices("What went in it", detail.spices.map { it.id to "${it.name} ×${it.have}" }, spiceId, "There's nothing for it on your spice shelf.") { spiceId = it }
+        WasteNote(dish)
         OtherButton(
             onClick = { if (dish != null && spice != null) onTry(dish, spice) },
             enabled = dish != null && spice != null && !wasTried, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)

@@ -17,7 +17,7 @@
   { "id": "pedlar", "who": "A pedlar with a lame pony", "isGuest": true,
     "story": "The pony can't go another mile. A poultice of sage would help the leg.",
     "wants": "4 sage", "ingredientId": "sage", "quantity": 4,
-    "reward": "The spice box. It holds the first add-ins for your meals.",
+    "reward": "The spice box. It holds the first extras for your pots.",
     "done": "The leg is healing. The pedlar leaves you the spice box, and the pony too, if you ever have somewhere to keep it.",
     "addIns": { "dark_honey": 2, "hot_mustard": 2, "marrow_bone": 2, "rosehips": 2 } },
 

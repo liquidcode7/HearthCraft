@@ -11,7 +11,7 @@ data class Preparation(
     val going: Set<String> = emptySet(),
     val meals: Map<String, Eaten> = emptyMap(),         // what each of them has eaten by then, new or not
     val newMeals: Set<String> = emptySet(),             // whose meal comes out of the pantry now
-    val newAddIns: Map<String, AddIn> = emptyMap(),     // what comes off the spice shelf now
+    val newExtras: Map<String, AddIn> = emptyMap(),     // what's in those meals, besides the dish
     val pipes: Map<String, Leaf> = emptyMap(),
     val hasFireNext: Boolean = false,                   // whether there's a campfire after the fight
     val newDrinks: Map<String, String> = emptyMap(),    // the draughts that come off the shelf now
@@ -21,10 +21,10 @@ data class Preparation(
     val conditions: Map<String, Condition> = emptyMap()
 ) {
     /** Someone as they go in. Their meal and level are already counted, but not what's in the meal. */
-    fun ready(member: MemberInput, addIns: List<AddIn>, trees: SkillTrees, draughts: List<Draught>): MemberInput {
+    fun ready(member: MemberInput, extras: List<AddIn>, trees: SkillTrees, draughts: List<Draught>): MemberInput {
         val draught = draughts.find { it.id == drunk[member.id] }
         val was = conditions[member.id] ?: Condition()
-        return member.with(addIns.find { it.id == meals[member.id]?.addInId }).copy(
+        return member.with(extras.find { it.id == meals[member.id]?.addInId }).copy(
             skills = trees.of(member.role)?.effectsOf(skills[member.id].orEmpty()).orEmpty(),
             startHealth = was.health,
             startWounds = was.wounds,
@@ -43,10 +43,9 @@ data class Preparation(
  * Works out what they really take. [fit] is everyone at home who could go, in the order they're served, and [plates] is
  * the new meal picked for each of them. On a trip, whoever is still standing goes on, with what they had before.
  */
-fun Household.prepare(fit: List<String>, plates: Map<String, Eaten>, jars: List<LeafJar>, rules: PipeWeed, addIns: List<AddIn>, draughts: List<Draught>, hasFireNext: Boolean): Preparation {
+fun Household.prepare(fit: List<String>, plates: Map<String, Eaten>, jars: List<LeafJar>, rules: PipeWeed, extras: List<AddIn>, draughts: List<Draught>, hasFireNext: Boolean): Preparation {
     val going = fit.filter { trip == null || it in trip.going }
     val fresh = plates.filterKeys { it in going }
-    val extras = addInsFor(going.filter { it in fresh }, addIns)
     val newDrinks = if (trip != null) emptyMap() else drinksFor(going, draughts)
     // They keep the leaf for a rest at the fire until there's a fire to come, so it's never wasted.
     val smokers = going.mapNotNull { id -> pipes[id]?.let(rules::leaf)?.takeIf { it.comfort != Comfort.GOOD_REST || hasFireNext }?.let { id to it } }
@@ -54,9 +53,9 @@ fun Household.prepare(fit: List<String>, plates: Map<String, Eaten>, jars: List<
     val unrested = trip?.skills.orEmpty().filter { (id, worn) -> id in going && !skills[id].orEmpty().containsAll(worn) }.keys
     return Preparation(
         going = going.toSet(),
-        meals = (trip?.meals.orEmpty() + fresh.mapValues { (id, meal) -> meal.copy(addInId = extras[id]?.id.orEmpty()) }).filterKeys { it in going },
+        meals = (trip?.meals.orEmpty() + fresh).filterKeys { it in going },
         newMeals = fresh.keys,
-        newAddIns = extras,
+        newExtras = fresh.mapNotNull { (id, meal) -> extras.find { it.id == meal.addInId }?.let { id to it } }.toMap(),
         pipes = smokers.groupBy { it.second }.flatMap { (leaf, who) -> who.take(pipefulsOf(leaf.id, jars)) }.toMap(),
         hasFireNext = hasFireNext,
         newDrinks = newDrinks,

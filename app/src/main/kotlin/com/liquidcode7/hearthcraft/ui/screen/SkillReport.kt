@@ -8,42 +8,57 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.FightDetail
 import com.liquidcode7.hearthcraft.data.db.detail
+import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.SkillTrees
 import com.liquidcode7.hearthcraft.engine.SkillEffect
+import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import kotlin.math.roundToInt
 
-/** The skills each of them had, and what each one did. [damage] and [healing] are what the whole company did, to show how much of it a skill was. */
+/** The skills each of them had and the two extras in their meal, and what each one did. [damage] and [healing] are what the whole company did, to show how much of it a skill was. */
 @Composable
-internal fun SkillReport(detail: FightDetail, members: List<BandMemberWithState>, trees: SkillTrees, canBleed: Boolean, damage: Float, healing: Float) {
+internal fun SkillReport(detail: FightDetail, members: List<BandMemberWithState>, trees: SkillTrees, extras: List<AddIn>, canBleed: Boolean, damage: Float, healing: Float) {
     members.forEach { member ->
         val chosen = detail.skills[member.memberId].orEmpty()
         val skills = trees.of(member.role)?.skills.orEmpty().filter { it.id in chosen }
-        if (skills.isEmpty()) return@forEach
+        val mix = extras.find { it.id == detail.inMeals[member.memberId] }
+        if (skills.isEmpty() && mix == null) return@forEach
         // Two skills can share an effect, and then only the better one did anything.
         val counted = skills.associate { it.effect to it.id }
         Column {
-            Text("${firstName(member.name)}'s skills", style = MaterialTheme.typography.titleSmall)
+            if (skills.isNotEmpty()) Text("${firstName(member.name)}'s skills", style = MaterialTheme.typography.titleSmall)
             skills.forEach { skill ->
                 val amount = detail.fromSkills[member.memberId]?.get(skill.effect) ?: 0f
                 val did = if (counted[skill.effect] == skill.id) skillWords(skill.effect, amount, canBleed) else "counted in the better one"
-                Row(modifier = Modifier.padding(top = 8.dp)) {
-                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(skill.name, style = MaterialTheme.typography.bodyMedium)
-                        Text(skill.words, style = MaterialTheme.typography.bodySmall, color = Sage)
-                    }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(did, style = MaterialTheme.typography.labelLarge, color = if (amount > 0f) skillColor(trees.of(member.role)!!, skill) else Sage)
-                        shareWords(did, amount, damage, healing)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Sage) }
-                    }
-                }
+                WhatItDid(skill.name, skill.words, did, shareWords(did, amount, damage, healing), if (amount > 0f) skillColor(trees.of(member.role)!!, skill) else Sage)
             }
+            if (mix != null) {
+                val amount = detail.fromMeals[member.memberId]?.get(mix.skill) ?: 0f
+                val did = skillWords(mix.skill!!, amount, canBleed)
+                Text("${firstName(member.name)}'s meal", style = MaterialTheme.typography.titleSmall, modifier = if (skills.isEmpty()) Modifier else Modifier.padding(top = 12.dp))
+                WhatItDid(mix.name, mix.text, did, shareWords(did, amount, damage, healing), if (amount > 0f) Brass else Sage)
+            }
+        }
+    }
+}
+
+@Composable
+private fun WhatItDid(name: String, words: String, did: String, share: String?, color: Color) {
+    Row(modifier = Modifier.padding(top = 8.dp)) {
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(name, style = MaterialTheme.typography.bodyMedium)
+            Text(words, style = MaterialTheme.typography.bodySmall, color = Sage)
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(did, style = MaterialTheme.typography.labelLarge, color = color)
+            if (share != null) Text(share, style = MaterialTheme.typography.bodySmall, color = Sage)
         }
     }
 }

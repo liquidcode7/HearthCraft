@@ -185,6 +185,7 @@ private fun HiddenPanel(spot: HiddenSpot, day: List<PartOfDay>, blocker: String?
         Text(spot.name, style = MaterialTheme.typography.headlineMedium)
         if (spot.place.asks.isNotEmpty()) Text(spot.place.asks, style = MaterialTheme.typography.bodyMedium)
         if (spot.wantsMeal && spot.meal != null) Text("You'll take a meal along: ${spot.meal.name}.", style = MaterialTheme.typography.bodySmall, color = Sage)
+        if (spot.wantsMeal) WasteNote(spot.meal)
         if (spot.canLight) OtherButton(onClick = onLight, modifier = Modifier.fillMaxWidth()) { Text("Light it") }
         WhenToGo(stop, day, parts, most = 1, onPick = { parts = it })
     }

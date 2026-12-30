@@ -88,13 +88,16 @@ class WeathertopViewModel @Inject constructor(
     private suspend fun getReadyAgain(was: Trip?) = transactions.run {
         band.observeMemberStates().first().forEach { band.healWound(it.memberId) }
         restock()
-        was?.meals?.forEach { (id, meal) -> inventory.pack(id, Serving(meal.dishId, meal.grade)) }
+        was?.meals?.forEach { (id, meal) ->
+            if (meal.addInId.isNotEmpty()) inventory.addPreparedFood(meal.dishId, meal.grade, meal.addInId)    // restocking only makes plain ones
+            inventory.pack(id, Serving(meal.dishId, meal.grade, meal.addInId))
+        }
         if (was != null) player.changeHome { it.copy(drinks = was.drunk) }
     }
 
     /** Tops everything up, with every dish, extra, draught and leaf in the game. */
     private suspend fun restock() {
-        val stock = inventory.observePreparedFood().first().associate { (it.recipeId to it.grade) to it.quantity }
+        val stock = inventory.observePreparedFood().first().filter { it.extras.isEmpty() }.associate { (it.recipeId to it.grade) to it.quantity }
         val dishes = gameData.recipes.filter { it.recipeClass == FOOD_CLASS }
         player.discoverRecipes(dishes.map { it.id })
         for (dish in dishes) for (grade in listOf(Grade.FINE, Grade.SUPERB, Grade.PRISTINE))

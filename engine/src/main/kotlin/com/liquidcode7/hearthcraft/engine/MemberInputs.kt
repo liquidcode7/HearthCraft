@@ -73,11 +73,13 @@ fun memberInput(
 /** The same person with something extra in their meal. */
 fun MemberInput.with(addIn: AddIn?): MemberInput {
     val amount = addIn?.amountFor(id) ?: return this
+    if (addIn.skill != null) return copy(fromMeal = mapOf(addIn.skill to amount))
     return when (addIn.effect) {
         AddInEffect.HEALED_MORE  -> copy(recoveryBuffMult = recoveryBuffMult * (1f + amount))
         AddInEffect.STRONG_START -> copy(startDamage = 1f + amount)
         AddInEffect.FIRST_BLOW   -> copy(firstBlow = 1f - amount)
         AddInEffect.STEADY       -> copy(steadyDamage = 1f - amount)
         AddInEffect.HEALTHIER    -> copy(healthTimes = 1f + amount)
+        null -> this
     }
 }

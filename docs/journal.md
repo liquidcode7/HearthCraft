@@ -10,17 +10,40 @@
 **Phase:** the Lone-lands. Bree-land, the Barrow-downs and the Lone-lands' four fights are all built. `design/what-to-build-next.md` set the order up to here.
 **One game (29 December, Wes):** `main` is now what was HearthCraft Full, from an empty house to Weathertop. Main's own work was already all in it. Sessions 36 to 46 say what it added, and where they say "on `full-game` only", that means main too now.
 **What version 0.42 did, before that:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Every dish cooked raises one cooking level, 1 to 10, which improves the odds of Fine, Superb and Pristine for all of them. Cooking with care takes longer and improves them more. There are no draughts, and ingredients have no quality. Food adds the same points whoever eats it: 8, 10, 13 or 16 from Common to Pristine. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. Bree-land is a map you tap. Known places show what grows there and let you gather. Unknown ones are a "?" in the mist to explore. You fill a morning, noon and evening from the map, with different places or the same one. New places are always in the same spots. Anything you can't do yet says what's missing, with a button to go and get it. The garden starts bare. Days out have a rare chance of a clipping, which goes up with the gathering level. The player plants them, and each bed has a 30-minute timer. Harvesting empties the bed, and replanting is free. Gold buys a second fire, garden beds and a proper kitchen. Somewhere beautiful gives the company new strength for one fight. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals once someone is below half health, until his mana runs out. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. Meals can be picked on the Company tab, which shows what each one does for that person. The pick is saved until they leave. The database is at version 39. Saves from 38 are kept, and older ones are wiped.
+**Extras in the pot (30 December):** up to two from the spice shelf go in when the pot goes on, and pairs do something of their own. Session 49 and `design/extras.md`. On the same branch.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Lined up (30 December):** Bree-land and the Lone-lands have the same pages and the same ways of opening things, on the branch `line-up-the-lands`. Session 48 says what changed. Where the long paragraph above says where something is, Session 48 is right.
 **Waiting on Wes:** approving 33 more guest lines and the words listed in Session 48. Also playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
-**Next:** Weathertop's special rewards need talking through with Wes. Changes to cooking are off the table until Wes brings them back. Burgling is for some point later (`future/wishlist.md`).
-**The apps:** the ordinary build is plain HearthCraft. HearthCraft Full is the same game with its own save, kept because Wes's progress is in it. Its save doesn't carry over to plain HearthCraft. The database is at version 52, and saves from 38 up are upgraded. That upgrade hasn't been tried on a phone with an old save.
+**Next:** Weathertop's special rewards need talking through with Wes. Wes also wants small-buff skill trees for cooking, gathering and gardening. They're only sketched. Burgling is for some point later (`future/wishlist.md`).
+**The apps:** the ordinary build is plain HearthCraft. HearthCraft Full is the same game with its own save, kept because Wes's progress is in it. Its save doesn't carry over to plain HearthCraft. The database is at version 53, and saves from 38 up are upgraded. That upgrade hasn't been tried on a phone with an old save.
 **Where we stopped (29 December):** Wes has HearthCraft-Full-26, Full-27 adds the clearer concoctions, Full-28 the bad blood that keeps poisoning, Full-29 the gold 2 on skills with a second choice, Full-30 the Rhudaur Men healing three times as much from good blood, Full-31 the sorted pantry, Full-32 its meals by land, Full-33 the relic pages, and Full-34 pipe-weed in the Lone-lands. New in 26: ale at the Forsaken Inn, the hobbit's trips to Bree, the heather quest for the hives, and the inn's upgrades on its own page. Not tried on a phone, only in tests: sending the hobbit, handing over the heather, and judging a cask at the Forsaken Inn.
 **Wes hasn't answered yet:** Whether running out of time in Weathertop's second part counts as a loss. Weathertop's special rewards still need talking through. Healing and the Houses of Healing are on hold until Wes brings them back.
 **Weathertop Test,** only the two fights at Weathertop (Session 46), is built with `:app:assembleWeathertop`.
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 49 — 30 December 2026
+**Extras in the pot**
+
+**Built from `design/extras.md`, which Wes approved.** Wes's idea: instead of choosing an extra for each person before a fight, put one or two in the pot and find out what they do together.
+
+- **Ten pairs, each with an effect of its own.** What a pair does is a "?" until a pot of it is done. The words and numbers are in `mixes.json`.
+- **Meals remember what's in them,** so the pantry keeps them apart. Guests, errands, the slate and the waystone take plain ones first, and the game says so when a meal isn't plain.
+- **Fight reports say an effect came from the meal,** not from a skill.
+- **Smoked meat no longer makes bad blood worse.** More health meant more poison against the Rhudaur Men.
+- **The Wolf-Master and all three Barrow-downs fights hit 10% harder.** Extras made Bree-land easier. Wes chose harder fights over weaker pairs. The win rates are in `design/extras.md`.
+- **Saves go from version 52 to 53.** Meals already cooked are plain, and an extra that was picked but not eaten is still on the shelf.
+
+**Tried on the virtual phone:** a version 51 save upgraded with all its meals and extras, a pair and a single cooked with the app force-closed halfway, the "?" turning into words, the pantry, giving a meal, a goblin fight and its report, and the note at the inn. Not tried by hand: the waystone, the old supper, the long table and a trip with campfires.
+
+**Test targets that changed with the harder fights:** the Wolf-Master's good plans win 40 to 70 with Fine food, and the Barrow-downs 70 to 90 with Pristine. New checks make sure a good pair brings both back up.
+
+**Left alone:** Weathertop can reach 97 with Fine food, but only with the best skills, all four relics, the Hope draught and four different pairs.
+
+**Still talk:** skill trees for cooking, gathering and gardening, and whether pipe-weed should only grow in Bree.
 
 ---
 

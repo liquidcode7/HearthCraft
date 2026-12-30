@@ -136,3 +136,16 @@ val ADD_LEAF_BED_LAND = object : Migration(51, 52) {
         db.execSQL("ALTER TABLE `leaf_beds` ADD COLUMN `landId` TEXT NOT NULL DEFAULT 'bree_land'")
     }
 }
+
+/** Extras go in the pot, so meals with different ones are kept apart. Everything cooked before this is plain. */
+val ADD_EXTRAS = object : Migration(52, 53) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `cooking_session` ADD COLUMN `extras` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `packed_meals` ADD COLUMN `extras` TEXT NOT NULL DEFAULT ''")
+        // SQLite can't add a column to a key, so the table is copied.
+        db.execSQL("CREATE TABLE `prepared_food_new` (`recipeId` TEXT NOT NULL, `grade` INTEGER NOT NULL, `quantity` INTEGER NOT NULL, `extras` TEXT NOT NULL, PRIMARY KEY(`recipeId`, `grade`, `extras`))")
+        db.execSQL("INSERT INTO `prepared_food_new` (`recipeId`, `grade`, `quantity`, `extras`) SELECT `recipeId`, `grade`, `quantity`, '' FROM `prepared_food`")
+        db.execSQL("DROP TABLE `prepared_food`")
+        db.execSQL("ALTER TABLE `prepared_food_new` RENAME TO `prepared_food`")
+    }
+}

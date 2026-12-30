@@ -1,0 +1,22 @@
+[
+  { "id": "honey_mustard", "name": "Dark honey and hot mustard", "of": ["healed_more", "strong_start"], "text": "Every blow they land heals them a little.",
+    "skill": "BLOWS_HEAL", "amount": 0.0025, "lovedBy": ["cael", "melee_fighter"] },
+  { "id": "honey_marrow", "name": "Dark honey and marrow bone", "of": ["healed_more", "first_blow"], "text": "The first time they fall, they get back up.",
+    "skill": "GETS_UP", "amount": 0.25, "lovedBy": ["cael", "aldric"] },
+  { "id": "honey_rosehips", "name": "Dark honey and rosehips", "of": ["healed_more", "steady"], "text": "They slowly heal all through the fight.",
+    "skill": "MENDS", "amount": 0.01, "lovedBy": ["cael", "mira"] },
+  { "id": "honey_smoked", "name": "Dark honey and smoked meat", "of": ["healed_more", "healthier"], "text": "They're likelier to be the first one inspired.",
+    "skill": "INSPIRED", "amount": 1, "lovedBy": ["cael", "borin_ironmantle"] },
+  { "id": "mustard_marrow", "name": "Hot mustard and marrow bone", "of": ["strong_start", "first_blow"], "text": "After taking a blow, their next one hits much harder.",
+    "skill": "ANSWERS_HIT", "amount": 1.4, "lovedBy": ["melee_fighter", "aldric"] },
+  { "id": "mustard_rosehips", "name": "Hot mustard and rosehips", "of": ["strong_start", "steady"], "text": "Lucky blows come more often.",
+    "skill": "LUCKIER", "amount": 0.9, "lovedBy": ["melee_fighter", "mira"] },
+  { "id": "mustard_smoked", "name": "Hot mustard and smoked meat", "of": ["strong_start", "healthier"], "text": "They hit harder while they're above half their health.",
+    "skill": "HARDER_WHILE_WELL", "amount": 0.19, "lovedBy": ["melee_fighter", "borin_ironmantle"] },
+  { "id": "marrow_rosehips", "name": "Marrow bone and rosehips", "of": ["first_blow", "steady"], "text": "Every blow hurts them a little less.",
+    "skill": "BLOWS_HURT_LESS", "amount": 0.09, "lovedBy": ["aldric", "mira"] },
+  { "id": "marrow_smoked", "name": "Marrow bone and smoked meat", "of": ["first_blow", "healthier"], "text": "They hit much harder once the enemy is nearly beaten.",
+    "skill": "HARDER_NEAR_END", "amount": 0.8, "lovedBy": ["aldric", "borin_ironmantle"] },
+  { "id": "rosehips_smoked", "name": "Rosehips and smoked meat", "of": ["steady", "healthier"], "text": "They dodge more blows.",
+    "skill": "DODGES", "amount": 0.07, "lovedBy": ["mira", "borin_ironmantle"] }
+]

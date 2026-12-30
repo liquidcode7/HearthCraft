@@ -19,6 +19,7 @@ import com.liquidcode7.hearthcraft.HearthCraftApp
 import com.liquidcode7.hearthcraft.MainActivity
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.ashFrom
+import com.liquidcode7.hearthcraft.data.model.cooked
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.withSoil
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
@@ -52,10 +53,12 @@ class CookingWorker @AssistedInject constructor(
         val dishGrade = inputData.getInt(KEY_DISH_GRADE, 0)
 
         val servings = inputData.getInt(KEY_SERVINGS, SERVINGS_BEFORE)
-        val paid = sessions.finishCooking(slot, id.toString()) {
-            repeat(servings) { inventory.addPreparedFood(dish.id, dishGrade) }
+        val paid = sessions.finishCooking(slot, id.toString()) { batch ->
+            repeat(servings) { inventory.addPreparedFood(dish.id, dishGrade, batch.extras) }
+            val extra = gameData.extras.find { it.id == batch.extras }
+            if (extra != null) player.changeHome { it.cooked(extra) }
             player.learn(dish.id, inputData.getInt(KEY_XP, xpFromOlderVersion()))
-            player.potIsDone(dish.id, dishGrade, servings)
+            player.potIsDone(dish.id, dishGrade, servings, batch.extras)
             if (dishGrade >= Grade.SUPERB.ordinal && dish.recipeClass == FOOD_CLASS) player.cookedSuperb(dish.landId, servings)
             player.get()?.home?.let { home ->
                 val ash = gameData.landOf(home).leafGround?.ashFrom(home).orEmpty()

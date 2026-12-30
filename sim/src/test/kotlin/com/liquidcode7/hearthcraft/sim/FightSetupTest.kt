@@ -41,7 +41,7 @@ class FightSetupTest {
         val fed = mapOf("keeper" to Meal("mushroom_supper"), "warden" to Meal("mushroom_supper"))
         val party = party(FightSetup("greycloaks_wolves", level = 3, food = fed, addIns = mapOf("keeper" to "smoked_bacon", "warden" to "smoked_bacon")))
         val health = party.map { it.healthTimes }.sorted()
-        assertEquals(listOf(1f, 1f, 1.06f, 1.09f), health.map { Math.round(it * 100) / 100f })
+        assertEquals(listOf(1f, 1f, 1.1f, 1.15f), health.map { Math.round(it * 100) / 100f })
     }
 
     @Test

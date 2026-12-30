@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.AddIn
+import com.liquidcode7.hearthcraft.data.repository.Serving
 import com.liquidcode7.hearthcraft.data.model.HiddenNews
 import com.liquidcode7.hearthcraft.data.model.HiddenPlace
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
@@ -31,16 +33,18 @@ data class PreparedFoodDetail(
     val quantity: Int,
     val grade: Int = 0,            // ordinal of Grade enum; 0=Crude
     val plate: Plate? = null,      // what eating it does
-    val landId: String = BREE_LAND // where the dish is from
+    val landId: String = BREE_LAND, // where the dish is from
+    val extra: AddIn? = null       // what else went in the pot. Null = plain
 ) {
+    val serving: Serving get() = Serving(recipeId, grade, extra?.id.orEmpty())
     val effect: String get() = plate?.let { raises(it.boosts) }.orEmpty()
 }
 
 /** Everything in the pantry someone can eat. Treatments share the same table, so they're left out. */
-fun preparedMeals(stock: List<PreparedFood>, recipes: List<Recipe>): List<PreparedFoodDetail> =
+fun preparedMeals(stock: List<PreparedFood>, recipes: List<Recipe>, extras: List<AddIn>): List<PreparedFoodDetail> =
     stock.mapNotNull { row ->
         val dish = recipes.find { it.id == row.recipeId && it.recipeClass == FOOD_CLASS } ?: return@mapNotNull null
-        PreparedFoodDetail(dish.id, dish.name, row.quantity, row.grade, dish.plate(Grade.fromOrdinal(row.grade)), dish.landId)
+        PreparedFoodDetail(dish.id, dish.name, row.quantity, row.grade, dish.plate(Grade.fromOrdinal(row.grade)), dish.landId, extras.find { it.id == row.extras })
     }
 
 data class PreparedHohItemDetail(
@@ -175,7 +179,7 @@ fun platesLeftFor(
 /** The meal each person is holding for the next mission. A meal that's gone from the pantry since isn't there to hold. */
 fun mealsHeld(packed: List<PackedMeal>, pantry: List<PreparedFoodDetail>): Map<String, PreparedFoodDetail?> =
     packed.fold(emptyMap()) { held, meal ->
-        val plate = platesLeftFor(meal.memberId, pantry, held).find { it.recipeId == meal.recipeId && it.grade == meal.grade }
+        val plate = platesLeftFor(meal.memberId, pantry, held).find { it.serving == Serving(meal.recipeId, meal.grade, meal.extras) }
         if (plate == null) held else held + (meal.memberId to plate.copy(quantity = 1))
     }
 
@@ -183,7 +187,15 @@ fun mealsHeld(packed: List<PackedMeal>, pantry: List<PreparedFoodDetail>): Map<S
 fun notHeld(pantry: List<PreparedFoodDetail>, held: Map<String, PreparedFoodDetail?>): List<PreparedFoodDetail> = platesLeftFor("", pantry, held)
 
 internal fun PreparedFoodDetail.isSamePlateAs(other: PreparedFoodDetail): Boolean =
-    recipeId == other.recipeId && grade == other.grade
+    serving == other.serving
+
+/** The order to give meals away in, so nothing from the spice shelf is wasted: plain ones, then the worst of the rest. */
+fun plainestFirst(meals: List<PreparedFoodDetail>): List<PreparedFoodDetail> =
+    meals.sortedWith(compareBy({ it.extra != null }, { it.grade }))
+
+/** One for each dish and quality, plain if there is one. The best first. */
+fun onePerQuality(meals: List<PreparedFoodDetail>): List<PreparedFoodDetail> =
+    plainestFirst(meals).distinctBy { it.recipeId to it.grade }.sortedByDescending { it.grade }
 
 fun bearerOf(relic: Relic, members: List<BandMemberWithState>): BandMemberWithState? =
     members.find { relic.canBeCarriedBy(it.role, it.fighterBuild) }

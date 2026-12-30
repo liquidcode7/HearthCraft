@@ -60,27 +60,27 @@ class InMemoryStore {
     }
 
     private val foodDao = object : PreparedFoodDao {
-        private fun matches(f: PreparedFood, id: String, grade: Int) =
-            f.recipeId == id && f.grade == grade
+        private fun matches(f: PreparedFood, id: String, grade: Int, extras: String) =
+            f.recipeId == id && f.grade == grade && f.extras == extras
 
-        private fun change(id: String, grade: Int, by: Int) {
+        private fun change(id: String, grade: Int, extras: String, by: Int) {
             saved = saved.copy(food = saved.food.map {
-                if (matches(it, id, grade)) it.copy(quantity = it.quantity + by) else it
+                if (matches(it, id, grade, extras)) it.copy(quantity = it.quantity + by) else it
             })
         }
 
         override fun observeAll(): Flow<List<PreparedFood>> = flowOf(saved.food)
-        override suspend fun get(id: String, grade: Int) = saved.food.find { matches(it, id, grade) }
+        override suspend fun get(id: String, grade: Int, extras: String) = saved.food.find { matches(it, id, grade, extras) }
         override suspend fun getAllGradesOf(id: String) =
             saved.food.filter { it.recipeId == id }.sortedBy { it.grade }
         override suspend fun upsert(food: PreparedFood) {
-            saved = saved.copy(food = saved.food.filterNot { matches(it, food.recipeId, food.grade) } + food)
+            saved = saved.copy(food = saved.food.filterNot { matches(it, food.recipeId, food.grade, food.extras) } + food)
         }
-        override suspend fun addOne(id: String, grade: Int) = change(id, grade, by = 1)
-        override suspend fun removeOne(id: String, grade: Int) = change(id, grade, by = -1)
+        override suspend fun addOne(id: String, grade: Int, extras: String) = change(id, grade, extras, by = 1)
+        override suspend fun removeOne(id: String, grade: Int, extras: String) = change(id, grade, extras, by = -1)
         override suspend fun totalQuantity(id: String) = saved.food.filter { it.recipeId == id }.sumOf { it.quantity }
-        override suspend fun deleteIfEmpty(id: String, grade: Int) {
-            saved = saved.copy(food = saved.food.filterNot { matches(it, id, grade) && it.quantity <= 0 })
+        override suspend fun deleteIfEmpty(id: String, grade: Int, extras: String) {
+            saved = saved.copy(food = saved.food.filterNot { matches(it, id, grade, extras) && it.quantity <= 0 })
         }
     }
 

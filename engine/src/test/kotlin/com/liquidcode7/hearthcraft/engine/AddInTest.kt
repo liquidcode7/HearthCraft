@@ -63,4 +63,58 @@ class AddInTest {
     @Test
     fun `a favorite does half as much again`() =
         assertEquals(1.3f, withAddIn(AddInEffect.HEALED_MORE, 0.2f, "fighter")[1].recoveryBuffMult, 0.001f)
+
+    /** The Fighter's meal has two things in it that do this together. */
+    private fun fedPair(skill: SkillEffect, amount: Float, vararg lovedBy: String, skills: Map<SkillEffect, Float> = emptyMap()) =
+        band.map { if (it.role == "fighter") it.with(AddIn("p", "P", "", skill = skill, amount = amount, lovedBy = lovedBy.toList())).copy(skills = skills) else it }
+
+    @Test
+    fun `a pair adds to a skill that does the same, and choosing skills doesn't take it away`() {
+        val fighter = fedPair(SkillEffect.DODGES, 0.07f, skills = mapOf(SkillEffect.DODGES to 0.05f))[1]
+        assertEquals(0.12f, fighter.skill(SkillEffect.DODGES), 0.0001f)
+        assertEquals(0.105f, fedPair(SkillEffect.DODGES, 0.07f, "fighter")[1].skill(SkillEffect.DODGES), 0.0001f)
+    }
+
+    @Test
+    fun `getting back up is once a fight, with the better of the two`() {
+        fun up(meal: Float, skill: Float) = fedPair(SkillEffect.GETS_UP, meal, skills = mapOf(SkillEffect.GETS_UP to skill))[1].skill(SkillEffect.GETS_UP)
+        assertEquals(0.4f, up(meal = 0.25f, skill = 0.4f), 0.0001f)
+        assertEquals(0.25f, up(meal = 0.25f, skill = 0.1f), 0.0001f)
+    }
+
+    @Test
+    fun `a blow that heals works from a meal alone, and is counted as the meal's`() {
+        val hurting = quiet.copy(spike = 20f, spikeIntervalSec = 5)
+        val result = fight(hurting, fedPair(SkillEffect.BLOWS_HEAL, 0.0025f))
+        assertTrue(result.fromMeals.getValue("fighter").getValue(SkillEffect.BLOWS_HEAL) > 0f)
+        assertTrue(result.fromSkills.isEmpty())
+    }
+
+    @Test
+    fun `when a skill and a meal do the same thing, each gets its share`() {
+        val hurting = quiet.copy(spike = 20f, spikeIntervalSec = 5)
+        val result = fight(hurting, fedPair(SkillEffect.BLOWS_HEAL, 0.001f, skills = mapOf(SkillEffect.BLOWS_HEAL to 0.003f)))
+        val fromSkill = result.fromSkills.getValue("fighter").getValue(SkillEffect.BLOWS_HEAL)
+        assertEquals(3f, fromSkill / result.fromMeals.getValue("fighter").getValue(SkillEffect.BLOWS_HEAL), 0.01f)
+    }
+
+    @Test
+    fun `health from a meal doesn't make bad blood any worse`() {
+        fun poisoned(addIn: AddIn?): Float {
+            val party = band.map { if (it.role == "fighter") it.with(addIn).copy(startPoison = 0.3f) else it }
+            return fight(quiet, party).snapshots.first().poison.getValue("fighter")
+        }
+        assertEquals(poisoned(null), poisoned(AddIn("a", "A", "", AddInEffect.HEALTHIER, 0.5f)), 0.5f)
+    }
+
+    @Test
+    fun `the fight shows what's in their meal until it's used up`() {
+        val deadly = quiet.copy(spike = 60f, spikeIntervalSec = 4)
+        val result = fight(deadly, fedPair(SkillEffect.GETS_UP, 0.25f))
+        val on = effectsOver(result.snapshots).map { all -> all["fighter"].orEmpty().any { it.source == EffectSource.MEAL && it.id == SkillEffect.GETS_UP.name } }
+        assertTrue(on.first())
+        val gotUp = result.fromMeals.getValue("fighter").getValue(SkillEffect.GETS_UP)
+        assertEquals("they did fall and get up", 1f, gotUp, 0f)
+        assertTrue(!on.last())
+    }
 }

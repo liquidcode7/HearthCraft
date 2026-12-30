@@ -1,14 +1,14 @@
 [
   { "id": "dark_honey", "name": "Dark honey", "text": "Healing does more for them.",
-    "effect": "healed_more", "amount": 0.2, "lovedBy": ["cael"] },
+    "effect": "healed_more", "amount": 0.07, "lovedBy": ["cael"] },
   { "id": "hot_mustard", "name": "Hot mustard", "text": "They hit harder for the first minute.",
     "effect": "strong_start", "amount": 0.25, "lovedBy": ["melee_fighter"] },
   { "id": "marrow_bone", "name": "Marrow bone", "text": "The first blow that lands on them hurts much less.",
-    "effect": "first_blow", "amount": 0.5, "lovedBy": ["aldric"] },
+    "effect": "first_blow", "amount": 0.8, "lovedBy": ["aldric"] },
   { "id": "rosehips", "name": "Rosehips", "text": "Damage that wears them down slowly hurts them less, and a bite leaves less poison.",
-    "effect": "steady", "amount": 0.2, "lovedBy": ["mira"] },
+    "effect": "steady", "amount": 0.13, "lovedBy": ["mira"] },
   { "id": "smoked_bacon", "name": "Smoked bacon", "text": "They go in with a little more health.",
-    "effect": "healthier", "amount": 0.06, "lovedBy": ["borin_ironmantle"] },
+    "effect": "healthier", "amount": 0.1, "lovedBy": ["borin_ironmantle"] },
   { "id": "smoked_venison", "name": "Smoked venison", "text": "They go in with a little more health.",
-    "effect": "healthier", "amount": 0.06, "lovedBy": ["borin_ironmantle"] }
+    "effect": "healthier", "amount": 0.1, "lovedBy": ["borin_ironmantle"] }
 ]

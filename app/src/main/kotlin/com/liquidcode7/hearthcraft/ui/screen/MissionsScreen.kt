@@ -165,6 +165,7 @@ fun MissionsScreen(
                 report = report,
                 story = if (report.outcome == "VICTORY") fought?.wonLine.orEmpty() else fought?.lostLine.orEmpty(),
                 skills = bandViewModel.skills,
+                extras = bandViewModel.extras,
                 canBleed = fought?.stage?.canBleed != false,
                 keeper = keeper,
                 isAtCampfire = isAtCampfire,
@@ -193,7 +194,7 @@ fun MissionsScreen(
                 onShareRound = bandViewModel::shareRound,
                 table = if (isAtCampfire || fought == null || tableIn(fought.landId) !in home.built) null else LongTable(
                     name = if (fought.landId == BREE_LAND) "long table" else "common room table",
-                    meals = bandViewModel.tableMeals, xp = bandViewModel.tableXp(report), hasMeals = tablePlates != null,
+                    meals = bandViewModel.tableMeals, xp = bandViewModel.tableXp(report), hasMeals = tablePlates != null, fancy = tablePlates.orEmpty().filter { it.extra != null },
                     isDone = home.tableSharedFor == report.createdAtMs, onShare = { bandViewModel.shareTable(report, fought.landId) }
                 ),
                 onWatchAgain = if (ticks != null) ({ replayStartedAtMs = System.currentTimeMillis() }) else null,

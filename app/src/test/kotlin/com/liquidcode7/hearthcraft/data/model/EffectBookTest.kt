@@ -21,7 +21,7 @@ class EffectBookTest {
         json.decodeFromString(javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText())
 
     private val trees = read<SkillTrees>("skills")
-    private val book = EffectBook(read("effects"), trees, read<PipeWeed>("pipeweed").leaves, read("inspirations"))
+    private val book = EffectBook(read("effects"), trees, read<PipeWeed>("pipeweed").leaves, read("inspirations"), read("mixes"))
     private val roles = trees.trees.associate { it.role to it.role }
     private fun about(id: String, source: EffectSource = EffectSource.STATE, by: String = "", until: Int = 0, amount: Int = 0) =
         book.about(Effect(id, source, by, until, amount), roles)
@@ -32,6 +32,7 @@ class EffectBookTest {
         Comfort.entries.forEach { assertNotNull(it.name, about(it.name, EffectSource.LEAF)) }
         Inspiration.entries.forEach { assertNotNull(it.name, about(it.id, EffectSource.INSPIRATION)) }
         for (tree in trees.trees) tree.skills.forEach { assertNotNull(it.id, about(it.effect.name, EffectSource.SKILL, by = tree.role)) }
+        read<List<AddIn>>("mixes").forEach { mix -> assertEquals(mix.name, about(mix.skill!!.name, EffectSource.MEAL)!!.name) }
         assertNull("gone from the game", about("OLD_THING"))
     }
 
@@ -42,6 +43,7 @@ class EffectBookTest {
         for (it in listOf("PRESENCE", "HOPE", "RELIC", "WARM", "HEALTHIER")) assertFalse(it, isShown(it))
         assertFalse(isShown("LIFTS", EffectSource.SKILL, "captain"))
         assertFalse(isShown("RALLIES", EffectSource.SKILL, "warden", until = 60))
+        assertFalse(isShown("GETS_UP", EffectSource.MEAL))
         assertTrue(isShown("BLEEDING", EffectSource.SKILL, "fighter"))
         assertTrue(isShown("FALL_RALLIES", EffectSource.SKILL, "captain", until = 60))
         assertTrue("a leaf is news once it's working", isShown("COURAGE", EffectSource.LEAF, until = 60) && !isShown("COURAGE", EffectSource.LEAF))

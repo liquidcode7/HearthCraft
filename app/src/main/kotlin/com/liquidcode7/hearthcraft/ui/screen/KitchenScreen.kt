@@ -1,6 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
 import com.liquidcode7.hearthcraft.ui.theme.Milk
+import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.BuildPage
 import com.liquidcode7.hearthcraft.data.model.campPlaceName
 import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
@@ -73,7 +74,7 @@ fun CookTab(
 
     KitchenBookPage(viewModel, aleViewModel, backdrop, stay, camp, cooking, onOpenPony)
     // Waits while a dish is open, so it never lands on top of what they're doing.
-    if (donePots.isNotEmpty() && pot == null) DonePotsDialog(donePots, viewModel::dishName, onDismiss = { viewModel.potsSeen(donePots.size) })
+    if (donePots.isNotEmpty() && pot == null) DonePotsDialog(donePots, viewModel::dishName, viewModel::extra, onDismiss = { viewModel.potsSeen(donePots.size) })
     pot?.let {
         ModalBottomSheet(
             onDismissRequest = viewModel::close,
@@ -87,7 +88,7 @@ fun CookTab(
 
 /** What came off the fire, and how well. */
 @Composable
-private fun DonePotsDialog(pots: List<DonePot>, dishName: (String) -> String, onDismiss: () -> Unit) {
+private fun DonePotsDialog(pots: List<DonePot>, dishName: (String) -> String, extra: (String) -> AddIn?, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Off the hearth") },
@@ -99,6 +100,7 @@ private fun DonePotsDialog(pots: List<DonePot>, dishName: (String) -> String, on
                         GradeBadge(pot.grade)
                         Text("×${pot.servings}", style = MaterialTheme.typography.titleMedium, color = Milk)
                     }
+                    ExtraLine(extra(pot.extras))
                 }
                 Text("In your pantry now.", style = MaterialTheme.typography.bodySmall, color = Sage)
             }
@@ -131,12 +133,12 @@ private fun KitchenBookPage(
     Column(modifier = Modifier.fillMaxSize().verticalScroll(backdrop.scroll).padding(horizontal = SCREEN_EDGE, vertical = 12.dp)) {
         // One above the other, so they stay clear of the inn on the right.
         Column(modifier = Modifier.fillMaxWidth(FIRES_WIDTH).heightIn(min = backdrop.room), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            hearths.forEach { place -> Fire(placeName(place, stay), cooking.find { it.id == place }, viewModel::dishName) }
+            hearths.forEach { place -> Fire(placeName(place, stay), cooking.find { it.id == place }, viewModel::dishName, viewModel::extra) }
             stay.journey?.let { OnTheWay(stay.land, it) }
         }
         // Below the picture, where there's room for both side by side.
         if (oven.isNotEmpty()) Row(modifier = Modifier.padding(top = 14.dp)) {
-            oven.forEach { place -> Fire(placeName(place, stay), cooking.find { it.id == place }, viewModel::dishName, Modifier.weight(1f)) }
+            oven.forEach { place -> Fire(placeName(place, stay), cooking.find { it.id == place }, viewModel::dishName, viewModel::extra, Modifier.weight(1f)) }
         }
 
         Spacer(Modifier.height(20.dp))
@@ -238,6 +240,7 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
     val sources by viewModel.sources.collectAsState()
     val pipes by viewModel.pipes.collectAsState()
     val pipe by viewModel.pickedPipe.collectAsState()
+    val extras by viewModel.extras.collectAsState()
     val entry = pot.entry
     val rules = viewModel.rules
     Column {
@@ -255,6 +258,7 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
                     else Missing(source.words, source.button, onGet = { onFind(Place.MAP, line.id) })
                 }
             }
+            ExtrasChoice(extras, viewModel::tapExtra)
             Spacer(Modifier.height(16.dp))
             SectionTitle("How will you cook it?")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -352,7 +356,7 @@ internal fun PotLineRow(line: PotLine, name: String) {
 }
 
 @Composable
-private fun Fire(label: String, session: CookingSession?, recipeName: (String) -> String, modifier: Modifier = Modifier) {
+private fun Fire(label: String, session: CookingSession?, recipeName: (String) -> String, extra: (String) -> AddIn?, modifier: Modifier = Modifier) {
     val now = rememberNow()
     val left = session?.let { (it.startedAtMs + it.durationMs - now).coerceAtLeast(0L) } ?: 0L
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -363,6 +367,7 @@ private fun Fire(label: String, session: CookingSession?, recipeName: (String) -
         Column {
             Text(label, style = MaterialTheme.typography.labelSmall)
             if (session != null) Text(recipeName(session.recipeId), style = MaterialTheme.typography.labelMedium, maxLines = 3)
+            session?.let { extra(it.extras) }?.let { Text("With ${it.name.lowercase()}", style = MaterialTheme.typography.labelSmall, color = Milk) }
         }
     }
 }

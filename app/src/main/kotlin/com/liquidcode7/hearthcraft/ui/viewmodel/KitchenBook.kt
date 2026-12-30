@@ -64,7 +64,7 @@ fun pagesOf(book: List<BookEntry>, lands: List<Land>): List<LandPage> =
     lands.map { land -> LandPage(land, book.filter { it.dish.landId == land.id }) }.filter { it.dishes.isNotEmpty() }
 
 private fun servingsByGrade(dishId: String, cooked: List<PreparedFood>): Map<Int, Int> =
-    cooked.filter { it.recipeId == dishId && it.quantity > 0 }.sortedByDescending { it.grade }.associate { it.grade to it.quantity }
+    cooked.filter { it.recipeId == dishId && it.quantity > 0 }.sortedByDescending { it.grade }.groupBy { it.grade }.mapValues { (_, same) -> same.sumOf { it.quantity } }
 
 fun potState(entry: BookEntry, withCare: Boolean, hasKitchen: Boolean, rules: Cooking): PotState {
     val skill = skill(rules, entry.xp, withCare, hasKitchen, entry.dish.fromLevel)

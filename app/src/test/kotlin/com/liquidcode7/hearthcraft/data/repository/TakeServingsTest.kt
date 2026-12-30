@@ -33,6 +33,15 @@ class TakeServingsTest {
     }
 
     @Test
+    fun `the same dish with something in it is a different meal`() = runBlocking {
+        inventory.addPreparedFood(STEW, PRISTINE)
+        repeat(2) { inventory.addPreparedFood(STEW, PRISTINE, "honey_marrow") }
+        assertFalse(inventory.takeServings(List(2) { Serving(STEW, PRISTINE) }))
+        assertTrue(inventory.takeServings(listOf(Serving(STEW, PRISTINE, "honey_marrow"))))
+        assertEquals(mapOf("" to 1, "honey_marrow" to 1), inventory.observePreparedFood().first().associate { it.extras to it.quantity })
+    }
+
+    @Test
     fun `sending nobody any food is allowed`() = runBlocking {
         assertTrue(inventory.takeServings(emptyList()))
     }

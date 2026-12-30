@@ -10,6 +10,8 @@ import kotlinx.serialization.json.Json
 data class FightDetail(
     val skills: Map<String, Set<String>> = emptyMap(),          // the ids of what they'd chosen
     val fromSkills: Map<String, Map<SkillEffect, Float>> = emptyMap(),
+    val inMeals: Map<String, String> = emptyMap(),              // the two things in each of their meals, by the id of the pair
+    val fromMeals: Map<String, Map<SkillEffect, Float>> = emptyMap(),   // and what those did
     val damageLostToCold: Float = 0f,
     val healingLostToCold: Float = 0f,
     val damageLostToSteel: Float = 0f,

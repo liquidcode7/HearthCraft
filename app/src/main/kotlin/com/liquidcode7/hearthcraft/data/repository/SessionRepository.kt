@@ -63,10 +63,10 @@ class SessionRepository @Inject constructor(
     // So each finish checks that its session is still waiting for that exact job, then
     // pays and closes the session as one save. Returns false if there was nothing to pay.
 
-    suspend fun finishCooking(slot: Int, workId: String, pay: suspend () -> Unit): Boolean =
+    suspend fun finishCooking(slot: Int, workId: String, pay: suspend (CookingSession) -> Unit): Boolean =
         transactions.run {
-            if (cookingDao.getSlot(slot)?.workRequestId != workId) return@run false
-            pay()
+            val batch = cookingDao.getSlot(slot)?.takeIf { it.workRequestId == workId } ?: return@run false
+            pay(batch)
             cookingDao.clearSlot(slot)
             true
         }

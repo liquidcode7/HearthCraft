@@ -14,7 +14,7 @@ fun bestMeals(recipes: List<Recipe>, known: Set<String>, cookingXp: Int, rules: 
     // One for each stat, or trying every way to share them out would take far too long.
     val best = meals.map { it to usualBest(rules, cookingXp, hasKitchen, it.fromLevel).ordinal }
         .groupBy { (dish, _) -> dish.boosts }.values.map { same -> same.maxBy { (dish, grade) -> dish.points[grade] } }
-    return preparedMeals(best.map { (dish, grade) -> PreparedFood(dish.id, grade, quantity = 1) }, recipes)
+    return preparedMeals(best.map { (dish, grade) -> PreparedFood(dish.id, grade, quantity = 1) }, recipes, extras = emptyList())
 }
 
 /** Who went into the cold with nothing to keep it out. */

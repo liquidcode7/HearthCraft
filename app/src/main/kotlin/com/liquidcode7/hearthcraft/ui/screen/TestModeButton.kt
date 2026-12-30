@@ -63,7 +63,7 @@ internal fun TestModeButton(
                     style = MaterialTheme.typography.bodySmall
                 )
                 Button(onClick = onStockUp, modifier = Modifier.fillMaxWidth()) { Text("Fill the purse and the pantry") }
-                Text("200 gold, ingredients, meals and a few add-ins and draughts.", style = MaterialTheme.typography.bodySmall)
+                Text("200 gold, ingredients, meals and a few extras and draughts.", style = MaterialTheme.typography.bodySmall)
                 Button(onClick = onTrain, modifier = Modifier.fillMaxWidth()) { Text("Give the company a level") }
                 Button(onClick = onRollAgain, modifier = Modifier.fillMaxWidth()) { Text("Roll everyone's levels again") }
                 Text("New luck for every level they've had. It replaces the stats they have now.", style = MaterialTheme.typography.bodySmall)

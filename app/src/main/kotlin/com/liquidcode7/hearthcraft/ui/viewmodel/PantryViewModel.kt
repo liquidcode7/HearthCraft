@@ -54,24 +54,24 @@ class PantryViewModel @Inject constructor(
         viewModelScope.launch {
             val home = player.get()?.home ?: return@launch
             val guest = player.get()?.at(here)?.guest?.name ?: return@launch
-            if (guests.serveGuest(here, gameData.errands, Serving(food.recipeId, food.grade))) _lastWords.value = GuestWords(here.id, guest, here.lineFrom(guest, home))
+            if (guests.serveGuest(here, gameData.errands, food.serving)) _lastWords.value = GuestWords(here.id, guest, here.lineFrom(guest, home))
         }
     }
 
     fun serve(food: PreparedFoodDetail, count: Int) {
-        viewModelScope.launch { guests.serve(inn.value, Serving(food.recipeId, food.grade), count) }
+        viewModelScope.launch { guests.serve(inn.value, food.serving, count) }
     }
 
     /** Every land's name by its id, in the order they travel through them. */
     val lands: Map<String, String> get() = gameData.lands.associate { it.id to it.name }
 
     val preparedFood: StateFlow<List<PreparedFoodDetail>> = inventory.observePreparedFood()
-        .map { preparedMeals(it, gameData.recipes) }
+        .map { preparedMeals(it, gameData.recipes, gameData.extras) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     /** What the common room can buy. It leaves the meals the company is taking. */
     val forSale: StateFlow<List<PreparedFoodDetail>> = combine(inventory.observePreparedFood(), inventory.observePacked()) { stock, packed ->
-        val pantry = preparedMeals(stock, gameData.recipes)
+        val pantry = preparedMeals(stock, gameData.recipes, gameData.extras)
         notHeld(pantry, mealsHeld(packed, pantry))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 

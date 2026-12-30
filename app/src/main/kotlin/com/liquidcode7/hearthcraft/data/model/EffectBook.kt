@@ -20,13 +20,15 @@ data class EffectInfo(
 
 /** Finds the words for anything that can be on someone in a fight. Each kind already has its own somewhere. */
 class EffectBook(
-    private val states: List<StateWords>, private val skills: SkillTrees, private val leaves: List<Leaf>, private val inspirations: List<InspirationInfo>
+    private val states: List<StateWords>, private val skills: SkillTrees, private val leaves: List<Leaf>, private val inspirations: List<InspirationInfo>,
+    private val extras: List<AddIn>
 ) {
     /** Null for one that's gone from the game, in an old recording. [roles] is everyone's, by id. */
     fun about(effect: Effect, roles: Map<String, String>, isOnEnemy: Boolean = false): EffectInfo? = when (effect.source) {
         EffectSource.STATE -> states.find { it.id == effect.id }?.let { EffectInfo(effect, it.name, it.text.replace("{}", "${effect.amount}%"), it.hurts, it.icon, isSteady = it.steady) }
         EffectSource.LEAF -> leaves.find { it.comfort?.name == effect.id }?.let { EffectInfo(effect, it.name, it.text, icon = "leaf", isSteady = effect.until == 0) }
         EffectSource.INSPIRATION -> inspirations.find { it.id == effect.id }?.let { EffectInfo(effect, it.name, it.text, icon = "inspired") }
+        EffectSource.MEAL -> extras.find { it.skill?.name == effect.id }?.let { EffectInfo(effect, it.name, it.text, icon = "food", isSteady = true) }
         EffectSource.SKILL -> {
             val role = roles[effect.by].orEmpty()
             skills.of(role)?.skills?.findLast { it.effect.name == effect.id }?.let { EffectInfo(effect, it.name, it.words, hurts = isOnEnemy, skill = it, byRole = role, isSteady = it.effect !in SKILLS_WORTH_SEEING) }

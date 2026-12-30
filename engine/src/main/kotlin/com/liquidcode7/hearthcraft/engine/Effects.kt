@@ -12,7 +12,8 @@ enum class EffectSource {
     @SerialName("s") STATE,         // a [State], named in effects.json
     @SerialName("k") SKILL,         // a [SkillEffect], named in skills.json
     @SerialName("l") LEAF,          // a [Comfort], named in pipeweed.json
-    @SerialName("i") INSPIRATION    // named in inspirations.json
+    @SerialName("i") INSPIRATION,   // named in inspirations.json
+    @SerialName("m") MEAL           // a [SkillEffect] from two extras in a meal, named in mixes.json
 }
 
 /** What can be helping or hurting someone, besides a skill, a leaf or an inspiration. */

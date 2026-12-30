@@ -58,6 +58,8 @@ class GameDataRepository @Inject constructor(
     val errands: List<Errand> by lazy { load("errands.json") }
     val skills: SkillTrees by lazy { json.decodeFromString(readData("skills.json")) }
     val addIns: List<AddIn> by lazy { load("addins.json") }
+    /** Everything that can be in a meal: one from the spice shelf, or two together. */
+    val extras: List<AddIn> by lazy { addIns + load<AddIn>("mixes.json") }
     val draughts: List<Draught> by lazy { load("draughts.json") }
     val cooking: Cooking by lazy { json.decodeFromString(readData("cooking.json")) }
     val garden: Garden by lazy { json.decodeFromString(readData("garden.json")) }

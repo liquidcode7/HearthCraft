@@ -51,9 +51,9 @@ class KitchenBookTest {
 
     @Test
     fun `a dish shows what's cooked already, the best first`() {
-        val cooked = listOf(PreparedFood("trout", 1, 4), PreparedFood("trout", 3, 2), PreparedFood("trout", 2, 0), PreparedFood("roast", 1, 9))
+        val cooked = listOf(PreparedFood("trout", 1, 4), PreparedFood("trout", 3, 2), PreparedFood("trout", 2, 0), PreparedFood("trout", 1, 3, "dark_honey"), PreparedFood("roast", 1, 9))
         val entry = kitchenBook(listOf(trout), setOf("trout"), emptyList(), 0, rules, cooked).single()
-        assertEquals(listOf(3 to 2, 1 to 4), entry.inStock.toList())
+        assertEquals("whatever is in it", listOf(3 to 2, 1 to 7), entry.inStock.toList())
     }
 
     @Test

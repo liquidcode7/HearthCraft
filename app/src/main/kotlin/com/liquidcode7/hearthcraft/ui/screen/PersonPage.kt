@@ -29,8 +29,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.engine.MemberInput
-import com.liquidcode7.hearthcraft.engine.Plate
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
@@ -48,7 +48,8 @@ internal fun PersonPage(
     held: PreparedFoodDetail?,
     eaten: PreparedFoodDetail?,             // what they've had already on this trip
     meals: List<PreparedFoodDetail>,
-    asFed: (Plate?) -> MemberInput,
+    asFed: (PreparedFoodDetail?) -> MemberInput,
+    isFavorite: (AddIn) -> Boolean,         // only once the player has found it out
     onGive: (PreparedFoodDetail?) -> Unit,  // null puts back what they have
     onTurnTo: (memberId: String) -> Unit,
     onClose: () -> Unit,
@@ -81,7 +82,7 @@ internal fun PersonPage(
                 when {
                     slot == null -> {
                         if (held == null && eaten != null) Text("Still full from the ${eaten.name}.", style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(bottom = 10.dp))
-                        MealPicker(member, held, meals, asFed, onGive)
+                        MealPicker(member, held, meals, asFed, isFavorite, onGive)
                     }
                     else -> SlotChoices(slot.choices)
                 }

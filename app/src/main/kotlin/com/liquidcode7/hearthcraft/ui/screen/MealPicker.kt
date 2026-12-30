@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.STAT_NAMES
 import com.liquidcode7.hearthcraft.engine.EncounterEngine
 import com.liquidcode7.hearthcraft.engine.MemberInput
@@ -28,6 +29,7 @@ import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import com.liquidcode7.hearthcraft.ui.viewmodel.MealFilter
 import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
+import com.liquidcode7.hearthcraft.ui.viewmodel.byDish
 import com.liquidcode7.hearthcraft.ui.viewmodel.isSamePlateAs
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -38,7 +40,8 @@ internal fun MealPicker(
     member: BandMemberWithState,
     held: PreparedFoodDetail?,
     meals: List<PreparedFoodDetail>,        // what's left for them once the others have theirs
-    asFed: (Plate?) -> MemberInput,
+    asFed: (PreparedFoodDetail?) -> MemberInput,
+    isFavorite: (AddIn) -> Boolean,
     onPick: (PreparedFoodDetail?) -> Unit   // null puts back what they have
 ) {
     var looking by remember(member.memberId, held) { mutableStateOf(held) }
@@ -46,13 +49,14 @@ internal fun MealPicker(
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // Above the meals, so the numbers are in view while they're tapped.
         val unfed = remember(member) { asFed(null) }
-        MealEffect(member, now = unfed, fed = remember(member, looking) { asFed(looking?.plate) })
+        MealEffect(member, now = unfed, fed = remember(member, looking) { asFed(looking) })
         if (held != null) OutlinedButton(onClick = { onPick(null) }, modifier = Modifier.fillMaxWidth()) { Text("Take back the ${held.name}") }
         MealFilters(meals, filter, onChange = { filter = it })
-        filter.of(meals).forEach { meal ->
+        byDish(filter.of(meals)).flatten().forEach { meal ->
             val isPicked = looking?.isSamePlateAs(meal) == true
             Tile(isMarked = isPicked, onClick = { looking = if (isPicked) null else meal }) {
-                PlateLine(meal, mealWords(meal.plate, unfed, asFed(meal.plate)))
+                PlateLine(meal, mealWords(meal.plate, unfed, asFed(meal)))
+                if (meal.extra?.let(isFavorite) == true) Text("There's something they love in it.", style = MaterialTheme.typography.bodySmall, color = Good)
                 // Inside the meal itself, so there's no scrolling back up to find it.
                 if (isPicked && held?.isSamePlateAs(meal) != true) Button(onClick = { onPick(meal) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Give to ${firstName(member.name)}") }
             }

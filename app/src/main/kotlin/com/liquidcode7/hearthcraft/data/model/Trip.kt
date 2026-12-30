@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 /** What opens the still-room. */
 const val BEATEN_BY_COLD = "beaten_by_cold"
 
-/** A meal someone has had. It lasts until they eat another, or they're home. */
+/** A meal someone has had. It lasts until they eat another, or they're home. [addInId] is what else was in it, one thing or two together. */
 @Serializable
 data class Eaten(val dishId: String, val grade: Int, val addInId: String = "")
 
@@ -29,7 +29,7 @@ fun Encounter.hasCampfire(): Boolean = deeper.isNotEmpty()
 /** Once they've left: what they took is gone, and a trip has begun or gone on. */
 fun Household.setOut(fight: Encounter, prepared: Preparation): Household {
     val isTrip = trip != null || fight.hasCampfire()
-    return eaten(prepared.newAddIns).copy(
+    return eaten(prepared.newExtras).copy(
         brewed = prepared.newDrinks.values.fold(brewed) { shelf, id -> shelf.plus(id, -1) },
         drinks = emptyMap(),
         trip = if (!isTrip) null else Trip(
