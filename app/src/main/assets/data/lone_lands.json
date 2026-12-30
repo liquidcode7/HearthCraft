@@ -378,7 +378,7 @@
       "id": "bad_blood_draught",
       "goesTo": "draughts",
       "verb": "Brew",
-      "quantity": 3,
+      "quantity": 4,
       "minutes": 30,
       "takes": { "spider_venom": 4 }
     }

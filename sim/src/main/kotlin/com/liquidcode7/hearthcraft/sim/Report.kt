@@ -29,7 +29,7 @@ private fun enemyLine(stage: Stage) =
         (if (stage.cold > 0) ", cold ${stage.cold}%" else "") +
         (if (stage.poison > 0f) ", poison ${number(stage.poison)} a blow, spreading ${number(stage.poisonSpreadsPct)}% a second" else "") +
         (if (stage.dread > 0) ", dread ${stage.dread}%" else "") + stage.guest?.let { ", beside ${it.name} with ${number(it.health)} health" }.orEmpty() +
-        (if (stage.takesBlood > 0f) ", gets back ${number(stage.takesBlood)} for each point a blow takes" else "")
+        (if (stage.takesBlood > 0f) ", gets back ${number(stage.takesBlood)} for each point a blow takes, or loses ${number(stage.badBloodCosts)} if the blood is bad" else "")
 
 /** The changed numbers, written the way encounters.json has them. */
 fun changesForDataFile(changes: EnemyChanges): String = listOfNotNull(

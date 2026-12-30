@@ -211,7 +211,8 @@
         "spike": 65,
         "spikeIntervalSec": 8,
         "physMitPct": 0,
-        "takesBlood": 20
+        "takesBlood": 60,
+        "badBloodCosts": 20
       }
     ]
   },

@@ -188,25 +188,30 @@ class BalanceTest {
     }
 
     @Test
-    fun `the Rhudaur Men can be beaten with good choices, and bad blood is a big help but not for everyone at once`() {
-        val grades = listOf(Grade.FINE, Grade.SUPERB, Grade.PRISTINE).map { rhudaur(it) }
+    fun `everyone should drink bad blood against the Rhudaur Men, and two going without takes a great company`() {
+        // Wes, 29 December 2026: with two people not drinking, it should take the best skills and food, or extra levels.
+        val agile = listOf("hare_and_bilberries", "hare_and_bilberries", "hazelnut_dumplings", "hazelnut_dumplings")
+        val everyone = dishFor.keys.toList()
+        val grades = listOf(Grade.FINE, Grade.SUPERB, Grade.PRISTINE).map { rhudaur(it, agile, drinkers = everyone) }
         assertNeverDrops("Better cooking", grades)
-        // Average choices were winning 10 until inspiration skills only helped with the first one. The well-built company below is the one it's made for.
-        assertTrue("average choices $grades", grades.first() in 1f..30f)
+        assertTrue("average skills, all of them drink $grades", grades.first() in 40f..75f)
         val built = mapOf(
             "warden" to setOf("rally", "wary", "blunted", "over_here", "hardy", "braced", "unmoved"),
             "fighter" to setOf("harder_hits", "bleeding", "deep_wounds", "finish_it", "tougher", "back_up", "back_strong"),
             "keeper" to setOf("harder_hits", "lucky", "lucky_twice", "rekindled", "heartened", "dazzled", "laid_bare"),
             "captain" to setOf("harder_hits", "lucky", "lucky_twice", "passes_it_on", "better_heals", "shielded", "steady")
         )
-        val agile = listOf("hare_and_bilberries", "hare_and_bilberries", "hazelnut_dumplings", "hazelnut_dumplings")
-        val wellBuilt = rhudaur(dishes = agile, built = built)
-        assertTrue("no draught, good choices $wellBuilt", wellBuilt in 40f..75f)
-        val one = rhudaur(drinkers = listOf("warden"))
-        // It was 28 before every blow left more poison (Wes, 29 December 2026), and the limit was 20 more.
-        assertTrue("Borin drinks $one", one > grades.first() + 10f)
-        val all = rhudaur(dishes = agile, built = built, drinkers = dishFor.keys.toList())
-        assertTrue("all of them drink $all", all < rhudaur(dishes = agile, built = built, drinkers = listOf("warden")))
+        fun without(skipping: Int, grade: Grade): Float = everyone.flatMap { a -> everyone.map { b -> setOf(a, b) } }.distinct().filter { it.size == skipping }
+            .map { rhudaur(grade, agile, built, drinkers = everyone - it) }.average().toFloat()
+        val all = rhudaur(dishes = agile, built = built, drinkers = everyone)
+        val oneWithout = without(1, Grade.FINE)
+        val twoWithout = without(2, Grade.FINE)
+        val twoWithoutBestFood = without(2, Grade.PRISTINE)
+        val wins = "all drink $all, one without $oneWithout, two without $twoWithout, two without and Pristine food $twoWithoutBestFood"
+        assertTrue(wins, all > oneWithout && oneWithout > twoWithout + 10f)
+        assertTrue(wins, twoWithout < 35f && twoWithoutBestFood in 30f..65f)
+        val nobody = rhudaur(Grade.PRISTINE, agile, built)
+        assertTrue("nobody drinks $nobody", nobody < 5f)
     }
 
     @Test
@@ -220,7 +225,7 @@ class BalanceTest {
         )
         val agile = listOf("hare_and_bilberries", "hare_and_bilberries", "hazelnut_dumplings", "hazelnut_dumplings")
         val without = rhudaur(dishes = agile, built = offense)
-        assertTrue("no draught $without", without < 20f)
+        assertTrue("no draught $without", without < 5f)
         val all = rhudaur(dishes = agile, built = offense, drinkers = dishFor.keys.toList())
         assertTrue("all of them drink $all", all in 60f..88f)
     }

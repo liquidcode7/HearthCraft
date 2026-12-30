@@ -140,38 +140,28 @@ Built on 28 December 2026.
 Agreed and built on 28 December 2026.
 
 - **They live in the blood swamp, and they take your blood [Wes].** When they wound you, they heal. Not vampires, but close. They're in the drowned ruin in the red marsh **[Rec]**, and the fight opens at level 15.
-- They heal 20 for each point of health a blow really takes. A dodged blow feeds them nothing and a softened one feeds them less, so taking less damage starves them and hitting hard outruns them.
-- **The bad blood draught [Wes's idea, my details].** When they wound whoever drank it, they're hurt by as much as they'd have healed.
+- They heal 60 for each point of health a blow really takes. It was 20 until 29 December 2026. A dodged blow feeds them nothing and a softened one feeds them less, so taking less damage starves them and hitting hard outruns them.
+- **The bad blood draught [Wes's idea, my details].** When they wound whoever drank it, they lose 20 health for each point instead.
+- **Everyone should drink it [Wes, 29 December 2026].** Good blood feeds them three times as much as bad blood hurts them. With two people going without, it takes the best skills and food, or extra levels.
 - **Its price is poison.** The drinker starts each fight with 70% of their health poisoned, and it spreads. It's the same green bar and the same rules as with the spiders. If they're already hurt, it starts at 80% of the health they have left at most, so nobody falls before the fight.
 - **Their blood stays bad, so every wound poisons them a little more [Wes, 29 December 2026].** Each blow that lands on whoever drank it poisons another 5% of their health. Before, the poison was gone for good once it was healed off, and Wes crushed the fight with all offense. Wes first thought of poison that ticks. In trials that hardly changed this fight, and it would have changed the spiders too.
-- **It's brewed from spider venom,** so one fight leads into the next. Every win over the spiders brings back 8, and a brew takes 4 and makes 3 draughts.
+- **It's brewed from spider venom,** so one fight leads into the next. Every win over the spiders brings back 8, and a brew takes 4 and makes 4 draughts, one for each of them.
 - **They find out what the venom is for by fighting the Rhudaur Men [Wes].** Seeing the recipe any sooner, nobody would know why they'd poison themselves. After the first fight with them, win or lose, the report tells how one of them cut someone with venom on their sleeve and staggered off sick. Then the recipe is in the Houses of Healing. It has to come after a win over the spiders.
 - No skill cuts the enemy's healing **[Rec]**. It would only matter in this one fight.
 - The game doesn't explain any of this beforehand. The report shows how much they healed, and what bad blood cost them.
 
-Wins in 100 at level 15:
+Wins in 100 at level 15, with Agility food for Borin and Mira, averaged over who goes without:
 
-| Company | No draught | Borin drinks it | All four drink it |
-|---|---|---|---|
-| Average skills, Fine food | 10 | 43 | |
-| The best skills, Common food | 25 | 93 | |
-| The best skills, Fine food | 61 | 98 | 86 |
-| The best skills, Superb food | 80 | | |
+| Company | Nobody drinks | Only Borin | Two go without | One goes without | All four |
+|---|---|---|---|---|---|
+| All offense, Fine food | 0 | 0 | 6 | 38 | 82 |
+| Offense, but Borin guards, Fine food | 0 | 11 | 18 | 55 | 94 |
+| The best skills, Fine food | 0 | 17 | 25 | 56 | 66 |
+| The best skills, Pristine food | 0 | 44 | 49 | 83 | 86 |
+| Average skills, Fine food | 0 | 2 | 9 | 33 | 63 |
+| Average skills, Pristine food | 0 | 9 | 22 | 60 | 88 |
 
-Since the inspiration skills only help with the first one, average skills win about 3 with no draught and 28 when Borin drinks it. The best skills still win about 62.
-
-"The best skills" are the strongest set the simulator found, with Agility food for Borin and Mira. So the draught is a big help and never the only way.
-
-The table is from before every wound added poison. Now, at level 15 with Fine food and Agility for Borin and Mira, wins in 100:
-
-| Company | No draught | Borin drinks it | All four drink it |
-|---|---|---|---|
-| All offense | 7 | 27 | 81 |
-| Offense, but Borin guards | 25 | 77 | 93 |
-| The best skills | 63 | 89 | 64 |
-| Average skills, with Vitality food for Borin | 3 | 17 | |
-
-For the best skills it's best for Borin alone. For offense it's best for everyone.
+"The best skills" are the strongest set the simulator found before this rule. Who goes without matters: with the best choice of two, great skills and Pristine food won about 83 in a trial. Before 29 December the best skills won 63 with no draught at all, and Borin drinking it alone was the best choice for them.
 
 ## The garden, and the old cook's supper
 

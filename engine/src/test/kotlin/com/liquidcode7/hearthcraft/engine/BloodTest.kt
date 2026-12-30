@@ -12,9 +12,9 @@ private const val ROOM = 0.03f      // the first blow can land while it's nearly
 
 /** Some enemies get their health back from the blood they draw, and bad blood hurts them instead. */
 class BloodTest {
-    private fun stage(blood: Float = 20f, spike: Float = 10f, objective: FightType = FightType.DEFEAT, seconds: Int = 200) = Stage(
+    private fun stage(blood: Float = 20f, badBlood: Float = blood, spike: Float = 10f, objective: FightType = FightType.DEFEAT, seconds: Int = 200) = Stage(
         stageId = "main", label = "test", type = "attrition", objective = objective, durationSec = seconds, resolve = if (objective == FightType.HOLD) 0 else HEALTH,
-        drain = 0f, spike = spike, spikeIntervalSec = 10, physMitPct = 0f, takesBlood = blood
+        drain = 0f, spike = spike, spikeIntervalSec = 10, physMitPct = 0f, takesBlood = blood, badBloodCosts = badBlood
     )
 
     // No fate, so no luck. No agility, so no dodging.
@@ -51,7 +51,15 @@ class BloodTest {
     }
 
     @Test
-    fun `bad blood hurts it instead, by as much`() {
+    fun `good blood can feed it more than bad blood hurts it`() {
+        val good = fight(stage(blood = 60f, badBlood = 20f))
+        val bad = fight(stage(blood = 60f, badBlood = 20f), person().copy(hasBadBlood = true))
+        assertEquals(fight(stage(blood = 60f)).bloodTaken, good.bloodTaken, 1f)
+        assertEquals(fight(stage(blood = 20f), person().copy(hasBadBlood = true)).badBloodDamage, bad.badBloodDamage, 1f)
+    }
+
+    @Test
+    fun `bad blood hurts it instead`() {
         val bad = fight(stage(), person().copy(hasBadBlood = true))
         assertEquals(0f, bad.bloodTaken, 0f)
         assertEquals(1f, fight(stage()).bloodTaken / bad.badBloodDamage, ROOM)

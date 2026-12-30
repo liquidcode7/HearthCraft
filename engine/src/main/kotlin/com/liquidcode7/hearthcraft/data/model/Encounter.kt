@@ -51,6 +51,7 @@ data class Stage(
     val heat: Int = 0,
     val wakefulness: Int = 0,
     val takesBlood: Float = 0f,        // how much health it gets back for each point a blow takes. Its health is counted in much bigger numbers
+    val badBloodCosts: Float = 0f,     // how much health it loses for each point instead, when the blood was bad
     val stageFlavor: String = ""
 ) {
     /** The living do. The dead don't. */

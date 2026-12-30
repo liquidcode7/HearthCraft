@@ -451,14 +451,13 @@ object EncounterEngine {
 
         /** An enemy that lives on blood gets some of its health back from what a blow took, or loses it if the blood was bad. */
         fun feedOn(target: MS, taken: Float) {
-            val worth = taken * stage.takesBlood
-            if (worth <= 0f || holding) return
+            if (taken <= 0f || stage.takesBlood <= 0f || holding) return
             if (target.input.hasBadBlood) {
-                val lost = min(boss, worth)
+                val lost = min(boss, taken * stage.badBloodCosts)
                 boss -= lost
                 badBloodDamage += lost
             } else {
-                val gained = min(stage.resolve - boss, worth)
+                val gained = min(stage.resolve - boss, taken * stage.takesBlood)
                 boss += gained
                 bloodTaken += gained
             }
