@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+import androidx.compose.material3.TabRowDefaults
+import com.liquidcode7.hearthcraft.ui.theme.Milk
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,7 +39,6 @@ fun TabbedSection(
     tab: Int,
     onTab: (Int) -> Unit,
     isWaiting: (Place) -> Boolean = { false },
-    nameOf: (Place) -> String = { it.label },       // an inn has a different name in each land
     beside: @Composable RowScope.() -> Unit = {},   // sits at the right of the section's name
     under: @Composable () -> Unit = {},             // between the name and the tabs
     backdrop: Backdrop? = null,
@@ -59,12 +61,13 @@ fun TabbedSection(
                 }
                 under()
             }
-            TabRow(selectedTabIndex = tab, containerColor = Color.Transparent, modifier = Modifier.padding(horizontal = SCREEN_EDGE)) {
+            TabRow(selectedTabIndex = tab, containerColor = Color.Transparent, contentColor = Milk, modifier = Modifier.padding(horizontal = SCREEN_EDGE),
+                indicator = { TabRowDefaults.SecondaryIndicator(Modifier.tabIndicatorOffset(it[tab]), color = Milk) }) {
                 places.forEachIndexed { i, place ->
-                    Tab(selected = i == tab, onClick = { onTab(i) }, unselectedContentColor = Sage, text = {
+                    Tab(selected = i == tab, onClick = { onTab(i) }, selectedContentColor = Milk, unselectedContentColor = Sage, text = {
                         // The dot sits beside the word, because a badge on top covers its last letter.
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(nameOf(place), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                            Text(place.label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
                             if (isWaiting(place)) WaitingDot()
                         }
                     })

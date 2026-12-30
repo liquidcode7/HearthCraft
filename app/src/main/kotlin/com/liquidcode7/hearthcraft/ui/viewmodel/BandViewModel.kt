@@ -470,9 +470,10 @@ class BandViewModel @Inject constructor(
         val isFirstWin = report.outcome == Outcome.VICTORY.name && home.wins[report.encounterId] == 1
         val places = if (isFirstWin) gameData.lands.flatMap { it.places }.filter { it.opensWith == report.encounterId } else emptyList()
         val doors = if (isFirstWin) gameData.lands.flatMap { it.closed }.filter { it.opensWith == report.encounterId } else emptyList()
+        val hidden = if (isFirstWin) gameData.lands.flatMap { it.hidden }.filter { it.opensWith == report.encounterId } else emptyList()
         val stillRoom = if (report.outcome == Outcome.DEFEAT.name && report.coldIds.isNotEmpty() && STILL_ROOM !in home.built) listOf("You can build a still-room at home now.") else emptyList()
         val cameAcross = if (isFirstWin) gameData.encounters.find { it.id == report.encounterId }?.firstWinLine.orEmpty() else ""
-        return listOf(cameAcross, report.detail.lesson).filter { it.isNotEmpty() } + favorites + places.map { "There's somewhere new to gather: ${it.name}." } + doors.map { "${it.name}: ${it.openNote}" } + stillRoom
+        return listOf(cameAcross, report.detail.lesson).filter { it.isNotEmpty() } + favorites + places.map { "There's somewhere new to gather: ${it.name}." } + doors.map { "${it.name}: ${it.openNote}" } + hidden.map { "There's somewhere new on your map: ${it.name}." } + stillRoom
     }
 
     /** Sends them, or shows the page that comes first. */

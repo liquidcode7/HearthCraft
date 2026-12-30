@@ -1,5 +1,13 @@
 package com.liquidcode7.hearthcraft.worker
 
+import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
+import kotlin.random.Random
+import com.liquidcode7.hearthcraft.data.model.stuckWithout
+import com.liquidcode7.hearthcraft.data.model.withGift
+import com.liquidcode7.hearthcraft.data.model.withVisits
+import com.liquidcode7.hearthcraft.data.model.visitAll
+import com.liquidcode7.hearthcraft.data.model.hiddenVisited
+import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.isOpen
 import com.liquidcode7.hearthcraft.data.model.leaf
 import com.liquidcode7.hearthcraft.data.model.leavesFound
@@ -53,12 +61,14 @@ class GatheringWorker @AssistedInject constructor(
     private val sessions: SessionRepository,
     private val fieldBook: FieldBookRepository,
     private val guests: InnRepository,
+    private val inventory: InventoryRepository,
     private val testMode: TestMode
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         val trip = sessions.activeGathering()?.takeIf { it.workRequestId == id.toString() } ?: return Result.success()
         val state = player.get() ?: return Result.success()
+        val pantry = inventory.allIngredients().associate { it.ingredientId to it.quantity }
         val stops = stopsOf(trip)
         val before = Travels(fieldBook.pages(), countsFrom(state.explored), state.cuttings)
         // The land they set out in. Nobody can leave it until this day is over.
@@ -66,15 +76,28 @@ class GatheringWorker @AssistedInject constructor(
         val canClip = gameData.ingredients.filter { it.cultivatable }.map { it.id }.toSet() + land.cuttingsWanted()
         val day = dayOut(land.withPony(gameData.house, state.home), stops, before, canClip, state.gatheringLevel)
         val today = testMode.today()
+        val hidden = hiddenVisited(land, stops, day)
+        val growable = gameData.ingredients.filter { it.cultivatable }.map { it.id }.toSet()
+        // The same luck twice: once for what's shown, and once for what's saved.
+        val luck = Random.nextLong()
+        fun visitsFrom(home: Household) = visitAll(hidden, land, home, day.travels.clippings, growable, isStruck = day.sightId != null, Random(luck))
+        val visits = visitsFrom(state.home)
+        val travels = day.travels.copy(clippings = day.travels.clippings + visits.mapNotNull { it.clipping })
+        val sightId = day.sightId ?: land.sights.first().id.takeIf { visits.any { visit -> visit.isBeautiful } }
+        val mustard = stuckWithout(gameData.errands, state.home) { id -> pantry[id] ?: 0 }
         val yeast = gameData.ale.lookForYeast(state, stops, land, today)
         val rare = if (SPICE_SHELF in state.home.built) addInsFound(land, stops) else emptyList()
         val leaves = leavesFound(land, stops, state.home.leaves, state.gatheringLevel)
         val soil = land.leafGround?.soilFrom(stops, state.home).orEmpty()
-        val home = homecoming(land, gameData.ingredients, day, before.clippings, yeast.found, rare.mapNotNull { id -> gameData.addIns.find { it.id == id } }, leaves.mapNotNull(gameData.pipeWeed::leaf), gameData.recipes, soil)
+        val home = homecoming(land, gameData.ingredients, day.copy(travels = travels, sightId = sightId), before.clippings, yeast.found, rare.mapNotNull { id -> gameData.addIns.find { it.id == id } }, leaves.mapNotNull(gameData.pipeWeed::leaf), gameData.recipes, soil)
             .copy(passingId = land.passingNow(state.home.done)?.id.orEmpty())
+            .withVisits(state.home, visits, gameData.ingredients, gameData.addIns)
+            .withGift(gameData.errands.find { it.broughtIfStuck == mustard && mustard != null })
         val paid = sessions.finishForage(id.toString(), Json.encodeToString(home)) {
             fieldBook.write(day.travels.pages.values)
-            player.remember(day.travels, sights = home.sightIds.size)
+            player.remember(travels, sights = home.sightIds.size)
+            player.changeHome { visitsFrom(it).lastOrNull()?.home ?: it }
+            if (mustard != null) player.changeHome { it.copy(addIns = it.addIns.plus(mustard, 1)) }
             player.changeHome { rare.fold(it) { now, id -> now.copy(addIns = now.addIns.plus(id, 1)) }.copy(leaves = it.leaves + leaves, learned = it.learned + setOf(home.passingId).filter(String::isNotEmpty)).withSoil(soil) }
             if (yeast.didLook) player.lookedForYeast(yeast.found?.id, today)
             player.learnFrom(land, day.discovered)

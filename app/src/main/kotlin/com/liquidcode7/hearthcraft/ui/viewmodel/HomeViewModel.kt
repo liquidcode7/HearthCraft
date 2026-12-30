@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.isOnTheRoad
 import com.liquidcode7.hearthcraft.data.model.stillsAt
 import com.liquidcode7.hearthcraft.data.model.campPlaceName
 import com.liquidcode7.hearthcraft.data.model.Inn
@@ -50,6 +51,9 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 private const val PATCHES_SHOWN = 3
+
+/** What's going on around them. [atTheInn] adds what the people there want. */
+private class Around(val house: Notice, val ready: List<Need>, val atTheInn: (Notice) -> Notice)
 
 /** What's running and what's waiting, for Home and for the dots on the bottom bar. */
 @HiltViewModel
@@ -105,7 +109,7 @@ class HomeViewModel @Inject constructor(
 
     val stay: StateFlow<Stay> = combine(player.observe(), ticking(1000)) { state, now ->
         val home = state?.home ?: Household()
-        stayOf(home, gameData.landOf(home), now)
+        stayOf(home, gameData.landOf(home), now, gameData.innOf(home))
     }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Stay(gameData.bree))
 
     /** The one in the land they're in, or walking to. */
@@ -155,7 +159,6 @@ class HomeViewModel @Inject constructor(
         HomeStatus(
             pony = ponyNotice(state.at(gameData.innOf(state.home)).guest?.dishId, plates),
             garden = gardenNotice,
-            pantry = pantryNotice(plates),
             healing = healingNotice(members.filter { it.memberId in company }, treatable, treated),
             doneDishes = state.donePots.map { dishName(it.recipeId) },
             hasSecondFire = state.hasSecondFire,
@@ -164,11 +167,13 @@ class HomeViewModel @Inject constructor(
         )
     }
 
-    /** What the house or camp and the people at the inn say on Home's buttons. */
-    private val household: Flow<Pair<Notice, (Notice) -> Notice>> = combine(player.observe(), ticking(1000)) { state, now ->
+    /** What the house and the people at the inn say, and what's ready there. */
+    private val household: Flow<Around> = combine(player.observe(), ticking(1000)) { state, now ->
         val home = state?.home ?: Household()
-        if (home.isAt(BREE_LAND, now)) houseNotice(home, gameData.house, state?.money ?: 0, now) to { pony: Notice -> withErrands(pony, home, now) }
-        else campNotice(home, now) to { guest: Notice -> state?.let { innNotice(guest, it, gameData.innOf(home), gameData.landOf(home), now) } ?: guest }
+        if (home.isAt(BREE_LAND, now)) Around(houseNotice(home, gameData.house, state?.money ?: 0), readyAtHome(gameData.house.builds, home, now)) { withErrands(it, home, now) }
+        else Around(Notice(), if (home.isOnTheRoad(now)) emptyList() else readyAtHome(gameData.landOf(home).builds, home, now)) { guest ->
+            state?.let { innNotice(guest, it, gameData.innOf(home), gameData.landOf(home), now) } ?: guest
+        }
     }
 
     private val brewing: Flow<(Notice) -> Notice> = combine(player.observe(), ticking(1000)) { state, now ->
@@ -179,10 +184,11 @@ class HomeViewModel @Inject constructor(
 
     private val outAndBack = combine(sessions.observeGathering(), fight, report, ::Triple)
 
-    val status: StateFlow<HomeStatus> = combine(combine(places, brewing) { places, withDraughts -> places.copy(healing = withDraughts(places.healing)) }, outAndBack, withAle, household, stay) { places, (outing, fight, report), withAle, (house, withErrands), stay ->
+    val status: StateFlow<HomeStatus> = combine(combine(places, brewing) { places, withDraughts -> places.copy(healing = withDraughts(places.healing)) }, outAndBack, withAle, household, stay) { places, (outing, fight, report), withAle, around, stay ->
         places.copy(
-            house = house,
-            pony = withErrands(withAle(places.pony)),
+            house = around.house,
+            ready = around.ready,
+            pony = around.atTheInn(withAle(places.pony)),
             garden = if (stay.journey == null) places.garden else Notice("On the Road"),
             hasSecondFire = places.hasSecondFire || !stay.isInBree,
             isHaulWaiting = outing?.pendingResultJson != null,

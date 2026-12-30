@@ -27,6 +27,14 @@
       "A dwarf bound for the Blue Mountains": "greycloaks_wolves",
       "A Ranger who won't give a name": "greycloaks_wolves"
     },
+    "lines": {
+      "A pedlar with a lame pony": ["\"The pony ate half my stock of ribbon. Blue, mostly.\"", "\"I sell the same pot in every town. Nobody has ever bought it. I'd miss it now.\""],
+      "A farmer with mud to the knees": ["\"My wife says don't bring the mud in. So I eat here.\"", "\"There's one ewe I can't count. She moves.\""],
+      "A hobbit from Staddle": ["\"My uncle has stopped speaking to my aunt. It's been lovely.\"", "\"They've moved on to arguing about breakfast.\""],
+      "A messenger off the Greenway": ["\"I've run past this inn forty times. First time I've sat down.\"", "\"The letter says it's urgent. It's said that since Tuesday.\""],
+      "A dwarf bound for the Blue Mountains": ["\"Your chimney leans. I've been trying not to look at it.\"", "\"I'd have left by now. You keep cooking.\""],
+      "A Ranger who won't give a name": ["He eats with his back to the wall and says thank you twice.", "He asks if the gate is still shut at dark. It is. He nods, and finishes his bread."]
+    },
     "visitsToTrust": 3,
     "supper": {
       "servings": 6,
@@ -78,7 +86,10 @@
       {
         "text": "Strangers on the Road, more every week, and none of them going home.",
         "after": "greycloaks_wolf_master"
-      }
+      },
+      { "text": "Bill Ferny says there was nothing wrong with the supper he never took.", "after": "supper_thief" },
+      { "text": "Bill Ferny has a sore nose and won't say why. There was an apple in his hedge.", "after": "four_hobbits" },
+      { "text": "Butterbur turned it over twice and gave it back. He didn't know the king.", "after": "coin_shown" }
     ]
   },
   {
@@ -97,8 +108,33 @@
       "A Ranger with a torn cloak",
       "A farmer who won't go home yet"
     ],
-    "arrives": {},
+    "arrives": {
+      "A dwarf heading east": "greycloaks_spiders",
+      "A Ranger with a torn cloak": "greycloaks_rhudaur_men"
+    },
+    "lines": {
+      "A trapper from the Weather Hills": ["\"There's a tower up north with half a stair. Deer sleep in it. I leave them be.\"", "\"My brother did the smoking. I did the talking. Now there's just the talking.\""],
+      "A carter with an empty cart": ["\"I had a full cart when the goblins came. I run faster than I thought.\"", "\"There's hazels down the Road, planted in rows. Who plants rows out here?\""],
+      "A farmer who won't go home yet": ["\"The roof's still on. I went as far as the gate and looked.\"", "\"Next week, I think. I said that last week.\""],
+      "A dwarf heading east": ["\"You smell of webs. Don't tell me why.\"", "\"I've got a cousin in the Iron Hills who owes me a hammer.\""],
+      "A Ranger with a torn cloak": ["She won't let anyone mend the cloak.", "She puts one bowl by the door before she eats. She doesn't say who it's for."]
+    },
     "visitsToTrust": 0,
+    "puzzle": {
+      "id": "smoked_over",
+      "who": "A trapper from the Weather Hills",
+      "name": "What was it smoked over?",
+      "story": "The trapper has a last piece of smoked venison from somebody who used to make it out here, and nobody remembers how.",
+      "answer": "juniper",
+      "reward": "The smoking shed, free.",
+      "tries": {
+        "nettles": "They chewed for a long time. 'No,' they said.",
+        "wild_garlic": "The whole inn had to go and stand outside.",
+        "heather_tips": "It tasted of a hillside. It was the wrong hillside.",
+        "hazelnuts": "'Close,' they said, and then had some water.",
+        "juniper": "That's it. That's the one. They saved you none of it."
+      }
+    },
     "oldSupper": {
       "name": "The old cook's supper",
       "story": "There used to be a cook here, and a field out back that fed the whole house. The cook left, and the field went to weeds. The innkeeper still thinks about one supper, but can't say what was in it. It was a dish from these parts, with one thing from the spice shelf.",
@@ -118,7 +154,7 @@
       "rightSpice": "That was in it. It was a different dish.",
       "neither": "They ate every bite, but that wasn't it at all.",
       "done": "The innkeeper takes one mouthful and has to sit down. That was it. When the plate is clean, there's a rusty key on the table, for the gate to the field.",
-      "reward": "The field behind the inn. You can buy more garden beds there.",
+      "reward": "The field behind the inn. There is room for two more garden beds, free.",
       "gives": "inn_field"
     },
     "supper": { "servings": 6, "minutes": 120, "changePercent": 50 },

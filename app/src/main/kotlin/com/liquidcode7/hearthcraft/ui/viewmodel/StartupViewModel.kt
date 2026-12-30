@@ -44,6 +44,7 @@ class StartupViewModel @Inject constructor(
                 restartLostTimers(state.chosenBandId)
                 garden.digFirstBed(state.home.landId)     // for anyone who walked there before there were beds
             }
+            house.lineUp(gameData.errands, gameData.inns.first().visitsToTrust)
             house.returnClearingDraughts()
             transactions.run { band.payWhatIsOwed() }
         }

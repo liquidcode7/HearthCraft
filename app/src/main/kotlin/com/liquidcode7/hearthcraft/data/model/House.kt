@@ -17,6 +17,7 @@ const val STABLE = "stable"
 const val INN_OVEN = "inn_oven"
 const val INN_KITCHEN = "inn_kitchen"
 const val INN_TABLE = "inn_table"
+const val INN_SHELF = "inn_shelf"
 const val PACKS = "wagon"      // what it was called when the first saves were made
 
 /** How many dishes can ever cook at once: two hearths, and two in the stone oven. */
@@ -29,9 +30,26 @@ data class House(
     val tableMeals: Int,                // what sitting down after a win takes
     val tableXpPercent: Int,            // and what it adds to the XP
     val stableHaul: Int,                // how much more each stop brings home with the pony
-    val keepsakes: Map<String, String>, // what goes on the mantelpiece, by the fight it came from
+    val keepsakes: Map<String, Keepsake>,   // what goes on the mantelpiece, by the fight it came from
     val builds: List<HomeBuild>
 )
+
+/** Something kept only for looking at. */
+@Serializable
+data class Keepsake(val name: String, val note: String)
+
+/** The page an upgrade is on: the one it improves. */
+@Serializable
+enum class BuildPage {
+    @SerialName("cook") COOK,
+    @SerialName("garden") GARDEN,
+    @SerialName("house") HOUSE,
+    @SerialName("healing") HEALING
+}
+
+/** What someone at the inn says about a job before it's done. [counts] is what's being counted. */
+@Serializable
+data class BuildQuest(val title: String, val words: List<String>, val counts: String)
 
 @Serializable
 enum class Room(val label: String) { INSIDE("Inside"), OUTSIDE("Outside") }
@@ -44,12 +62,17 @@ data class HomeBuild(
     val price: Int,
     val room: Room,
     val needs: List<String> = emptyList(),  // everything that has to be done first
-    val opensWith: String = "",             // the same, in words for the player
+    val page: BuildPage = BuildPage.HEALING,    // where stills are
+    val way: String = "",                   // how it's come by: bought, found, or earned from someone
+    val hints: Map<String, String> = emptyMap(),    // what to do about each need that's missing, and "job" for the job
     val picture: String = "",
     val x: Int = 0,                         // where it goes in the picture of the house, in the picture's own pixels
     val y: Int = 0,
     val makes: Makes? = null,
-    val job: Job? = null                    // what has to be done before it can be paid for, besides [needs]
+    val job: Job? = null,                   // what has to be done before it can be built, besides [needs]
+    val quest: BuildQuest? = null,          // the job, when someone at the inn asks for it
+    val builtWords: String = "",            // said once, when it's built
+    val isLent: Boolean = false             // it's just there as soon as it opens
 ) {
     /** Draughts are brewed in the Houses of Healing, wherever this was built. */
     val isStill: Boolean get() = makes?.goesTo == Shelf.DRAUGHTS
@@ -59,7 +82,6 @@ data class HomeBuild(
 enum class JobKind {
     @SerialName("cook_superb") COOK_SUPERB,     // meals from this land's dishes, Superb or better
     @SerialName("feed_guests") FEED_GUESTS,     // at this land's inn
-    @SerialName("bring") BRING,                 // [Job.count] of an ingredient, handed over all at once
     @SerialName("cutting") CUTTING              // found on a day out
 }
 
@@ -86,14 +108,20 @@ data class Makes(
     val ms: Long get() = minutes * 60_000L
 }
 
-/** Something that costs nothing was lent to them, so it's there as soon as it opens. */
-fun HomeBuild.isTheirs(home: Household): Boolean = id in home.built || (price == 0 && isOpen(home.done))
+fun HomeBuild.isTheirs(home: Household): Boolean = id in home.built || (isLent && isOpen(home.done))
 
 /** The draughts they can brew where they are: in the still-room in Bree, or with whatever they've been lent at a camp. */
 fun stillsAt(land: Land, house: House, home: Household): List<HomeBuild> =
     (if (land.id == BREE_LAND) house.builds.filter { it.isStill } else land.stills).filter { it.isTheirs(home) }
 
-fun HomeBuild.isOpen(done: Set<String>): Boolean = done.containsAll(needs)
+fun HomeBuild.isOpen(done: Set<String>): Boolean = wasForSale() in done || done.containsAll(needs)
+
+private const val JOB = "job"
+
+/** What to do next about something that can't be built yet. */
+fun HomeBuild.lockedWords(done: Set<String>, isJobDone: Boolean): String =
+    needs.firstOrNull { it !in done }?.let { if (it == OLD_HOUSE) "Buy the old house first." else hints[it].orEmpty() }
+        ?: if (isJobDone) "" else hints[JOB].orEmpty()
 
 /** The places they can cook, by number. The oven's come after the hearths'. */
 fun cookingPlaces(hasSecondHearth: Boolean, hasOven: Boolean): List<Int> =

@@ -17,7 +17,6 @@ import com.liquidcode7.hearthcraft.data.model.Travels
 import com.liquidcode7.hearthcraft.data.model.asText
 import com.liquidcode7.hearthcraft.data.model.countsFrom
 import com.liquidcode7.hearthcraft.data.model.cuttings
-import com.liquidcode7.hearthcraft.data.model.plusOne
 import com.liquidcode7.hearthcraft.data.model.saved
 import com.liquidcode7.hearthcraft.data.model.relics
 import com.liquidcode7.hearthcraft.data.db.PlayerState
@@ -41,7 +40,7 @@ class PlayerRepository @Inject constructor(
 
     suspend fun init(bandId: String, fighterBuild: String) {
         dao.upsert(PlayerState(
-            chosenBandId = bandId, fighterBuild = fighterBuild
+            chosenBandId = bandId, fighterBuild = fighterBuild, household = Household(isLinedUp = true).saved()
         ))
     }
 

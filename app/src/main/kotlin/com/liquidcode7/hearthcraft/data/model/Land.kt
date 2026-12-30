@@ -33,6 +33,8 @@ data class Land(
     val builds: List<HomeBuild> = emptyList(),  // what can be fixed up at the inn. Bree's are in house.json
     val bedsNeed: String = "",      // what has to be done before they can buy beds here. The first one is always free
     val bedsNote: String = "",      // what the garden says until then
+    val bedPrices: List<Int>? = null,   // for each bed after the first, where they aren't garden.json's
+    val hidden: List<HiddenPlace> = emptyList(),
     val passings: List<Passing> = emptyList(),
     val leafGround: LeafGround? = null,         // where pipe-weed could grow, once the soil is mended. Bree has good beds already
     val home: MapPoint              // the house or the camp, where every day out starts and ends
@@ -40,7 +42,10 @@ data class Land(
     /** For the middle of a sentence. */
     val nameInText: String get() = name.replaceFirst("The ", "the ")
 
-    fun has(stopId: String): Boolean = places.any { it.id == stopId } || directions.any { it.id == stopId }
+    fun has(stopId: String): Boolean = nameOf(stopId) != null
+
+    /** What the player calls somewhere a day can stop. */
+    fun nameOf(stopId: String): String? = places.find { it.id == stopId }?.name ?: directions.find { it.id == stopId }?.name ?: hidden.find { it.id == stopId }?.name
 }
 
 /** Somewhere on the map, as shares of its width and height. */
@@ -56,7 +61,8 @@ data class Direction(
     val brings: List<String>,       // what turns up along the way, so nobody comes home empty
     val finds: List<String>,        // a place's id, or empty for a trip that only gets further out
     val x: Float,                   // where it is on the map, from 0 at the left to 1 at the right
-    val y: Float                    // and from 0 at the top to 1 at the bottom
+    val y: Float,                   // and from 0 at the top to 1 at the bottom
+    val isExtra: Boolean = false    // the map table doesn't wait for this one
 )
 
 /** Being struck by the beauty of Middle-earth, very rarely. [line] says what it stirred in them. It gives the company new strength. */
@@ -140,7 +146,7 @@ fun tripsUntilQuicker(land: Land, note: FieldNote?): Int? =
 
 fun dayLengthMs(stops: List<Stop>): Long = stops.sumOf { it.minutes } * 60_000L
 
-private fun Land.foundBy(explored: Map<String, Int>): Set<String> =
+internal fun Land.foundBy(explored: Map<String, Int>): Set<String> =
     directions.flatMap { it.finds.take(explored[it.id] ?: 0) }.toSet()
 
 /**
@@ -177,6 +183,7 @@ fun dayOut(land: Land, stops: List<Stop>, before: Travels, canClip: Set<String>,
     val chance = clippingChance(land, gatheringLevel)
     val end = stops.fold(DayOut(emptyList(), emptyList(), before)) { day, stop ->
         val direction = land.directions.find { it.id == stop.placeId }
+        if (land.hidden.any { it.id == stop.placeId }) return@fold day      // something happens there, but nothing grows
         val after = if (direction != null) explore(land, direction, day, random) else gather(land, stop, day, random)
         val carried = after.finds.drop(day.finds.size)
         lookForClipping(after, carried, canClip, chance, random)

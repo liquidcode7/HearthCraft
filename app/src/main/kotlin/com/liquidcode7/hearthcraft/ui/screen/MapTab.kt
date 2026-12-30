@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.viewmodel.HiddenSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.ClosedSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
 import androidx.annotation.DrawableRes
@@ -103,6 +104,7 @@ fun MapTab(viewModel: GatheringViewModel, stay: Stay, wanted: String?, onSetOut:
         when (open) {
             is KnownSpot  -> KnownPanel(open, viewModel, day, wanted, blocker = blocker, onPlan = ::plan)
             is ClosedSpot -> Unit   // the only one here is the inn, and it has its own page
+            is HiddenSpot -> HiddenPanel(open, day, blocker = blocker, onLight = { openId = null; viewModel.light(open.place) }, onPlan = ::plan)
             is MistySpot  -> MistyPanel(open, day, blocker = blocker, onPlan = ::plan)
         }
     }
@@ -169,6 +171,22 @@ private fun KnownPanel(spot: KnownSpot, viewModel: GatheringViewModel, day: List
                 style = MaterialTheme.typography.bodyMedium
             )
         }
+    }
+}
+
+/** Somewhere they've been told of. It doesn't say what happens there. */
+@Composable
+private fun HiddenPanel(spot: HiddenSpot, day: List<PartOfDay>, blocker: String?, onLight: () -> Unit, onPlan: (StopPlan, Set<Int>) -> Unit) {
+    val stop = StopPlan(spot.id)
+    var parts by remember(stop) { mutableStateOf(partsFor(stop, day.map { it.plan })) }
+    val needsMeal = spot.wantsMeal && spot.meal == null
+
+    Panel(button = { PlanButton(parts, blocker ?: "You have no meal to spare".takeIf { needsMeal }, onPlan = { onPlan(stop, parts) }) }) {
+        Text(spot.name, style = MaterialTheme.typography.headlineMedium)
+        if (spot.place.asks.isNotEmpty()) Text(spot.place.asks, style = MaterialTheme.typography.bodyMedium)
+        if (spot.wantsMeal && spot.meal != null) Text("You'll take a meal along: ${spot.meal.name}.", style = MaterialTheme.typography.bodySmall, color = Sage)
+        if (spot.canLight) OtherButton(onClick = onLight, modifier = Modifier.fillMaxWidth()) { Text("Light it") }
+        WhenToGo(stop, day, parts, most = 1, onPick = { parts = it })
     }
 }
 

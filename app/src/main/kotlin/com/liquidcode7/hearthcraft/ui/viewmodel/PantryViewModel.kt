@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.lineFrom
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.at
@@ -23,6 +24,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** [words] is empty once they've said everything they had to say. */
+data class GuestWords(val innId: String, val guest: String, val words: String)
+
 @HiltViewModel
 class PantryViewModel @Inject constructor(
     private val inventory: InventoryRepository,
@@ -39,10 +43,19 @@ class PantryViewModel @Inject constructor(
         .map { state -> state?.at(gameData.innOf(state.home))?.guest }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    private val _lastWords = MutableStateFlow<GuestWords?>(null)
+    /** What the last guest they fed had to say. */
+    val lastWords: StateFlow<GuestWords?> = _lastWords.asStateFlow()
+
     fun dishName(id: String): String = gameData.recipes.find { it.id == id }?.name ?: id
 
     fun serveGuest(food: PreparedFoodDetail) {
-        viewModelScope.launch { guests.serveGuest(inn.value, gameData.errands, Serving(food.recipeId, food.grade)) }
+        val here = inn.value
+        viewModelScope.launch {
+            val home = player.get()?.home ?: return@launch
+            val guest = player.get()?.at(here)?.guest?.name ?: return@launch
+            if (guests.serveGuest(here, gameData.errands, Serving(food.recipeId, food.grade))) _lastWords.value = GuestWords(here.id, guest, here.lineFrom(guest, home))
+        }
     }
 
     fun serve(food: PreparedFoodDetail, count: Int) {

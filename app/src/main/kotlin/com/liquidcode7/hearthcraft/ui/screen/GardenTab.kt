@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.BuildPage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,16 +55,21 @@ fun GardenTab(
         backdrop?.let { Spacer(Modifier.height(it.room)) }
         Text("Clippings", style = MaterialTheme.typography.titleSmall)
         SmallNote(garden.toGrow.joinToString(", ") { it.name }.ifEmpty { "None yet." })
+        val firstReady = garden.beds.find { it.cropName != null && it.readyAtMs <= rememberNow() }
         garden.beds.forEach { bed ->
-            BedCard(bed, canChange = garden.toGrow.any { it.ingredientId != bed.cropId }, onPlant = { plantingBed = bed }, onHarvest = { onHarvest(bed.id) }, onGather = onGather)
-        }
-        garden.bedPrice?.let { price ->
-            Button(onClick = onBuyBed, enabled = garden.gold >= price, modifier = Modifier.fillMaxWidth()) { Text("New bed: $price gold") }
+            BedCard(bed, isMain = bed == firstReady, canChange = garden.toGrow.any { it.ingredientId != bed.cropId }, onPlant = { plantingBed = bed }, onHarvest = { onHarvest(bed.id) }, onGather = onGather)
         }
         if (garden.note.isNotEmpty()) SmallNote(garden.note)
         SmallNote("A bed takes ${garden.minutesToGrow} minutes and gives ${garden.harvest}. Plant something different from last time and it takes ${garden.minutesAfterAnotherCrop}. Then it's ready to plant again, and one clipping is all you ever need.")
         SmallNote("Each part of a day out has a ${garden.clippingChance}% chance of a clipping at gathering level ${garden.gatheringLevel}. It goes up with your level.")
-        PipeWeedSection(garden.gold)
+        PipeWeedSection()
+        WorkingHere(BuildPage.GARDEN, "Grows back by itself")
+        val price = garden.bedPrice
+        val leafPrice = leafBedPrice()
+        UpgradesHere(BuildPage.GARDEN, hasOthers = price != null || leafPrice != null, others = {
+            if (price != null) UpgradeCard("Another garden bed", "Grow one more thing at once.", "Buy it", price, garden.gold, verb = "Dig it", onBuild = onBuyBed)
+            if (leafPrice != null) LeafBedCard(leafPrice, garden.gold)
+        })
     }
 }
 
@@ -73,13 +79,13 @@ private fun SmallNote(text: String) {
 }
 
 @Composable
-private fun BedCard(bed: BedDetail, canChange: Boolean, onPlant: () -> Unit, onHarvest: () -> Unit, onGather: () -> Unit) {
+private fun BedCard(bed: BedDetail, isMain: Boolean, canChange: Boolean, onPlant: () -> Unit, onHarvest: () -> Unit, onGather: () -> Unit) {
     Entry {
         Column(modifier = Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (bed.cropName == null) {
                 Text("Bed ${bed.number}: bare earth", style = MaterialTheme.typography.titleSmall)
                 bed.lastCropName?.let { SmallNote("Last time: $it. Anything else will grow faster.") }
-                if (canChange) Button(onClick = onPlant, modifier = Modifier.fillMaxWidth()) { Text("Plant something") }
+                if (canChange) OtherButton(onClick = onPlant, modifier = Modifier.fillMaxWidth()) { Text("Plant something") }
                 else Missing("Nothing to plant yet. You'll find a clipping now and then on your days out.", "Go out", onGather)
                 return@Column
             }
@@ -93,8 +99,9 @@ private fun BedCard(bed: BedDetail, canChange: Boolean, onPlant: () -> Unit, onH
                     Text(bed.cropName, style = MaterialTheme.typography.titleMedium)
                 }
             }
-            if (left == 0L) Button(onClick = onHarvest, modifier = Modifier.fillMaxWidth()) { Text("Harvest") }
-            if (canChange) OutlinedButton(onClick = onPlant) { Text("Grow something else") }
+            if (left == 0L && isMain) Button(onClick = onHarvest, modifier = Modifier.fillMaxWidth()) { Text("Harvest") }
+            else if (left == 0L) OtherButton(onClick = onHarvest, modifier = Modifier.fillMaxWidth()) { Text("Harvest") }
+            if (canChange) OtherButton(onClick = onPlant) { Text("Grow something else") }
         }
     }
 }

@@ -56,7 +56,7 @@ class GardenRepository @Inject constructor(
     suspend fun buyBed(garden: Garden, land: Land): Boolean = transactions.run {
         val done = player.get()?.home?.done ?: return@run false
         val beds = dao.getAll()
-        val price = nextBedPrice(garden, beds.count { it.landId == land.id }) ?: return@run false
+        val price = nextBedPrice(garden, land, beds.count { it.landId == land.id }) ?: return@run false
         if (!land.sellsBeds(done) || !player.spendMoney(price)) return@run false
         dig(beds, land.id)
         true

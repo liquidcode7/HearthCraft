@@ -1,10 +1,9 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
-import com.liquidcode7.hearthcraft.data.model.BREE_LAND
+import com.liquidcode7.hearthcraft.ui.viewmodel.Need
 import com.liquidcode7.hearthcraft.data.model.campPlaceName
 import com.liquidcode7.hearthcraft.data.model.cookingPlaceName
 import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
-import androidx.compose.material.icons.filled.Cottage
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,12 +29,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Healing
-import androidx.compose.material.icons.filled.Inventory2
-import androidx.compose.material.icons.filled.SportsBar
-import androidx.compose.material.icons.filled.Yard
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,7 +40,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.imageResource
@@ -56,14 +48,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.liquidcode7.hearthcraft.BuildConfig
-import com.liquidcode7.hearthcraft.R
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
 import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.HomeStatus
 import com.liquidcode7.hearthcraft.ui.viewmodel.HomeViewModel
-import com.liquidcode7.hearthcraft.ui.viewmodel.Notice
 import com.liquidcode7.hearthcraft.ui.viewmodel.HearthOnHome
 import com.liquidcode7.hearthcraft.ui.viewmodel.Running
 import com.liquidcode7.hearthcraft.ui.viewmodel.bothHearths
@@ -71,13 +61,12 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.bothHearths
 private val CAULDRON_SIZE = 156.dp
 private val PAIR_SIZE = 148.dp                // two of these fit side by side on a narrow phone
 private const val HEARTH_ROWS = 230           // how tall the pictures are, in their own pixels
-internal const val CAMP = "The camp"
 private const val LONG_NAME = 16             // more letters than this and a name needs smaller lettering in the ring
 private val Iron = Color(0xFF17160F)          // the cauldron's own black
 
-/** The hearth and what's on it, then what else is running, then the four places. */
+/** The fire and what's on it, then what else is running, then whatever needs them now. It's the only page with shortcuts. */
 @Composable
-fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
+fun TodayTab(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
     val running by viewModel.running.collectAsState()
     val status by viewModel.status.collectAsState()
     val stay by viewModel.stay.collectAsState()
@@ -88,7 +77,7 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
     val main = running.firstOrNull()
     val isPair = status.hasSecondFire && main?.place != Place.MISSIONS    // a fight takes the big ring for itself
     val title = when (main?.place) {
-        null           -> if (status.doneDishes.isEmpty()) (if (stay.journey != null) "On the road" else if (stay.isInBree) "The hearth is quiet" else "The camp is quiet") else "The food is ready"
+        null           -> if (status.doneDishes.isEmpty()) (if (stay.journey != null) "On the road" else if (stay.isInBree) "The hearth is quiet" else if (stay.isAtInn) "The inn is quiet" else "The camp is quiet") else "The food is ready"
         Place.MISSIONS -> "The band is away"
         else           -> if (stay.isInBree) "Food is on the hearth" else "Food is on the fire"
     }
@@ -107,19 +96,27 @@ fun HomeScreen(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
                 }
             }
             val journey = stay.journey
-            val inn by viewModel.inn.collectAsState()
-            if (journey != null) OnTheWay(stay.land, journey) else DayCard(stay.land, route, mist, onOpenMap = { onGoTo(Place.MAP) })
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BigButton(Icons.Filled.SportsBar, Place.PONY, status.pony, onGoTo, Modifier.weight(1f), name = if (stay.land.id == BREE_LAND) Place.PONY.label else inn.name)
-                BigButton(Icons.Filled.Yard, Place.GARDEN, status.garden, onGoTo, Modifier.weight(1f))
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BigButton(Icons.Filled.Inventory2, Place.PANTRY, status.pantry, onGoTo, Modifier.weight(1f))
-                BigButton(Icons.Filled.Healing, Place.HEALING, status.healing, onGoTo, Modifier.weight(1f))
-            }
-            BigButton(Icons.Filled.Cottage, Place.HOUSE, status.house, onGoTo, Modifier, name = if (stay.isInBree) Place.HOUSE.label else CAMP)
+            NeedsYou(status.needs, onGoTo)
+            if (journey != null) OnTheWay(stay.land, journey) else DayCard(stay, route, mist, onOpenMap = { onGoTo(Place.MAP) })
             WhatsNew(viewModel.patchNotes)
             TestModeButton(isFast, saves, viewModel::setFast, viewModel::finishWaiting, viewModel::stockUp, viewModel::train, viewModel::rollLevelsAgain, viewModel::openSave, viewModel::clearSave)
+        }
+    }
+}
+
+/** Everything that's ready or waiting. Tapping one goes to its own page. */
+@Composable
+private fun NeedsYou(needs: List<Need>, onGoTo: (Place) -> Unit) = Tile {
+    Text("Needs you now", style = MaterialTheme.typography.titleSmall)
+    if (needs.isEmpty()) Text("Nothing just now.", style = MaterialTheme.typography.bodyMedium, color = Sage)
+    needs.forEach { need ->
+        Row(
+            modifier = Modifier.fillMaxWidth().clickable { onGoTo(need.place) }.heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            WaitingDot()
+            Text(need.words, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text("${need.place.label} ›", style = MaterialTheme.typography.labelLarge, color = Brass)
         }
     }
 }
@@ -140,7 +137,7 @@ private fun WhatsNew(patches: List<PatchNotes>) {
 private fun Hearth(stay: Stay, main: Running?, pair: List<HearthOnHome>?, isLit: Boolean, title: String, status: HomeStatus, onGoTo: (Place) -> Unit) {
     val doneDishes = status.doneDishes
     val canCook = stay.journey == null     // a cold fire is no use to someone who's walking
-    val look = stay.land.look
+    val look = stay.look
     val width = LocalConfiguration.current.screenWidthDp
     val height = backdropRoom(width, HEARTH_ROWS).dp
     val ring = @Composable { modifier: Modifier ->
@@ -159,7 +156,7 @@ private fun Hearth(stay: Stay, main: Running?, pair: List<HearthOnHome>?, isLit:
     }
     if (height == 0.dp) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = SCREEN_EDGE, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            TitleAndGold(title, status.gold)
+            ScreenTitle(title)
             ring(Modifier)
         }
         return
@@ -169,7 +166,7 @@ private fun Hearth(stay: Stay, main: Running?, pair: List<HearthOnHome>?, isLit:
             bitmap = ImageBitmap.imageResource(if (isLit) look.fire else look.fireOut), contentDescription = null,
             contentScale = ContentScale.FillBounds, filterQuality = FilterQuality.None, modifier = Modifier.fillMaxSize()
         )
-        TitleAndGold(title, status.gold, Modifier.padding(horizontal = SCREEN_EDGE, vertical = 12.dp))
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = SCREEN_EDGE, vertical = 12.dp))
         ring(Modifier.align(Alignment.TopCenter).padding(top = height * look.cauldronMiddle - (if (pair == null) CAULDRON_SIZE else PAIR_SIZE) / 2))
     }
 }
@@ -190,14 +187,6 @@ private fun HearthRing(name: String, hearth: HearthOnHome, onClick: () -> Unit) 
     }
 }
 
-@Composable
-private fun TitleAndGold(title: String, gold: Int, modifier: Modifier = Modifier) {
-    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { ScreenTitle(title) }
-        Purse(gold)
-    }
-}
-
 /** A timer that isn't one of the big ones. */
 @Composable
 private fun AlsoRunning(running: Running, modifier: Modifier, onClick: () -> Unit) {
@@ -213,20 +202,6 @@ private fun AlsoRunning(running: Running, modifier: Modifier, onClick: () -> Uni
                 Text(running.name, style = MaterialTheme.typography.labelMedium, maxLines = 3)
             }
         }
-    }
-}
-
-/** A way into one of the places, and what's going on there. */
-@Composable
-private fun BigButton(icon: ImageVector, place: Place, notice: Notice, onGoTo: (Place) -> Unit, modifier: Modifier, name: String = place.label) {
-    Tile(onClick = { onGoTo(place) }, modifier = modifier.heightIn(min = 104.dp)) {
-        Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-            Icon(icon, contentDescription = null, tint = Brass, modifier = Modifier.size(32.dp))
-            Box(Modifier.weight(1f))
-            if (notice.needsYou) WaitingDot()
-        }
-        Text(name, style = MaterialTheme.typography.titleSmall)
-        Text(notice.words, style = MaterialTheme.typography.labelSmall, color = if (notice.needsYou) Brass else Sage)
     }
 }
 

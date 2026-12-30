@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.BuildPage
 import com.liquidcode7.hearthcraft.data.model.HomeBuild
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.Inn
@@ -31,27 +32,39 @@ private const val NOBODY_WAITING = "Nobody waiting"
 /** What's going on somewhere, in a few words. */
 data class Notice(val words: String = "", val needsYou: Boolean = false)
 
+/** Something to do now, and where. */
+data class Need(val words: String, val place: Place)
+
 data class HomeStatus(
     val house: Notice = Notice(),
     val pony: Notice = Notice(),
     val garden: Notice = Notice(),
-    val pantry: Notice = Notice(),
     val healing: Notice = Notice(),
     val isHaulWaiting: Boolean = false,     // home from a day out, and not unpacked
     val isReportWaiting: Boolean = false,   // a fight is over, and the report hasn't been closed
     val isAtCampfire: Boolean = false,      // between two fights, waiting to be told what to do
+    val ready: List<Need> = emptyList(),    // what's been made at home and hasn't been taken
     val doneDishes: List<String> = emptyList(),   // what came off the fire and hasn't been seen yet
     val hasSecondFire: Boolean = false,
     val gold: Int = 0
 ) {
+    /** Everything that needs them, for Today. */
+    val needs: List<Need> get() = listOfNotNull(
+        Need("The fight is over", Place.MISSIONS).takeIf { isReportWaiting },
+        Need("The company is at the campfire", Place.MISSIONS).takeIf { isAtCampfire },
+        Need("You're home from your day out", Place.MAP).takeIf { isHaulWaiting },
+        doneDishes.singleOrNull()?.let { Need("$it: ready", Place.COOK) },
+        Need("${doneDishes.size} dishes are ready", Place.COOK).takeIf { doneDishes.size > 1 },
+        Need(pony.words, Place.INN).takeIf { pony.needsYou },
+        Need(garden.words, Place.GARDEN).takeIf { garden.needsYou },
+        Need(healing.words, Place.HEALING).takeIf { healing.needsYou },
+        Need(house.words, Place.HOUSE).takeIf { house.needsYou }
+    ) + ready
+
+    fun isWaiting(place: Place): Boolean = needs.any { it.place == place }
+
     /** Whether the bar shows a dot on [section]. */
-    fun isWaiting(section: Section): Boolean = when (section) {
-        Section.MAP   -> isHaulWaiting || garden.needsYou
-        Section.KITCHEN  -> pony.needsYou || doneDishes.isNotEmpty()
-        Section.HOME     -> false
-        Section.COMPANY  -> healing.needsYou
-        Section.MISSIONS -> isReportWaiting || isAtCampfire
-    }
+    fun isWaiting(section: Section): Boolean = needs.any { it.place.section == section }
 }
 
 /** Something with a timer: a pot, a remedy or a fight. A day out has its own card. */
@@ -128,31 +141,21 @@ fun innNotice(guest: Notice, state: PlayerState, inn: Inn, land: Land, now: Long
         guest.needsYou -> guest
         supper != null && supper.readyAt <= now -> Notice("Supper is over", needsYou = true)
         state.home.fetching?.let { it.backAt <= now } == true -> Notice("Pipe-weed is here", needsYou = true)
-        else -> readyIn(land.builds, state.home, now) ?: guest
+        else -> guest
     }
 }
 
-/** Something ready to bring in is worth a dot, and so is having the gold for the house itself. */
-fun houseNotice(home: Household, house: House, gold: Int, now: Long): Notice {
-    if (OLD_HOUSE !in home.built) return Notice("Standing empty", needsYou = gold >= house.builds.first { it.id == OLD_HOUSE }.price)
-    readyIn(house.builds, home, now)?.let { return it }
-    return Notice("${home.built.size} of ${house.builds.size} built")
+/** Having the gold for the house itself is worth a dot. */
+fun houseNotice(home: Household, house: House, gold: Int): Notice {
+    if (OLD_HOUSE in home.built) return Notice()
+    val canBuy = gold >= house.builds.first { it.id == OLD_HOUSE }.price
+    return if (canBuy) Notice("You can buy the old house", needsYou = true) else Notice("Standing empty")
 }
 
-/** The camp. What's fixed up at the inn is on the inn's own page. */
-fun campNotice(home: Household, now: Long): Notice {
-    if (home.isOnTheRoad(now)) return Notice("On the Road")
-    return Notice("Two fires")
-}
-
-private fun readyIn(builds: List<HomeBuild>, home: Household, now: Long): Notice? =
-    builds.filterNot { it.isStill }.firstOrNull { build -> home.readyAt[build.id]?.let { it <= now } == true }?.let { Notice("${it.name}: ready", needsYou = true) }
-
-fun pantryNotice(plates: List<PreparedFoodDetail>): Notice = when (val meals = plates.sumOf { it.quantity }) {
-    0    -> Notice("No meals")
-    1    -> Notice("1 meal")
-    else -> Notice("$meals meals")
-}
+/** What's been made at home and is waiting to be taken. */
+fun readyAtHome(builds: List<HomeBuild>, home: Household, now: Long): List<Need> =
+    builds.filterNot { it.isStill }.filter { build -> home.readyAt[build.id]?.let { it <= now } == true }
+        .map { Need("${it.name}: ready", if (it.page == BuildPage.COOK) Place.COOK else Place.GARDEN) }
 
 /** The Houses of Healing are where draughts are brewed too. Someone who can be treated comes first. */
 fun withDraughts(healing: Notice, stills: List<HomeBuild>, home: Household, now: Long): Notice {

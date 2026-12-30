@@ -16,8 +16,9 @@ Wes, 28 December 2026: "these are just suggestions and we just need to design as
 
 ## The camp
 
+- It's home until the goblins are beaten. Then the inn is.
 - Two fires from the first day **[Rec]**. One would make feeding four people a chore.
-- The proper kitchen's +20 doesn't count here. A camp kitchen could bring it back later.
+- The proper kitchen's +20 doesn't count here. The inn's kitchen has its own.
 
 ## Cooking past level 10
 
@@ -65,7 +66,7 @@ The "average" rows are from before the inspiration change, so they're a little h
 
 ## The Forsaken Inn takes over from the Pony
 
-- **The menus change when you travel [Wes, 28 December 2026].** In the Lone-lands, the Pony's tab and its button on Home are the Forsaken Inn. Back in Bree they're the Pony again.
+- **The menus change when you travel [Wes, 28 December 2026].** In the Lone-lands, the Inn page is the Forsaken Inn. Back in Bree they're the Pony again.
 - It's on both maps, and tapping it opens its page. Until the goblins are beaten that page is the barred door, with the still.
 - Then it has a hungry guest, news, a supper slate and a common room that buys spare meals. Its guests only want Lone-lands food **[Rec]**, and it pays what the Pony pays **[Rec]**.
 - Each inn keeps its own guest and supper while you're away. Errands stay at the Pony **[Rec]**.
@@ -168,7 +169,7 @@ Wins in 100 at level 15, with Agility food for Borin and Mira, averaged over who
 Built on 28 December 2026.
 
 - **One free bed at the camp from the day they arrive [Wes].** Bree's first bed is free too.
-- **More beds need the field behind the inn, and a quest from the innkeeper opens it [Wes].** Two more, at Bree's prices.
+- **More beds need the field behind the inn, and a quest from the innkeeper opens it [Wes].** Two more, free **[Wes, 30 December 2026]**.
 - **The quest is to work out a supper nobody can remember [Wes liked it, my idea].** It opens with the inn, after the goblins. It was one Lone-lands dish with one thing from the spice shelf. The innkeeper remembers one thing about each, and the map's own notes help with some of them.
 - Serve a guess and you find out whether the dish or the spice was right. Every plate is paid for, right or wrong, and the spice is used up. Any quality will do.
 - There are 16 answers, and each new game has its own.
@@ -213,33 +214,43 @@ Built on 29 December 2026.
 | Bilberry | 30%, once a day, picking bilberries | Superb |
 | Juniper | 20%, once a day, picking juniper, once you have bilberry. Juniper only grows in places you have to find | Pristine |
 
-## Fixing up the Forsaken Inn
+## The Forsaken Inn is home
 
-Agreed and built on 29 December 2026. The shelf waits for Weathertop.
+Lined up with Bree-land on 30 December 2026 **[Wes]**. The plan is `docs/line-up-the-lands.md`. It replaced the list on the inn's page, where every upgrade was a job and then a price.
 
-- **You left a good home behind, so you do the same kinds of upgrades again here [Wes].** They have different names, different words and different ways to get them.
-- **They cost gold [Wes].** Doing the job opens an upgrade, and then you pay for it.
-- The spice shelf, the map table and the pony already come along from Bree, so they aren't rebuilt. Garden beds are already in.
-- Wes agreed to the jobs and prices below. The three fights pay about 525 gold over five wins each, and these come to 660 with the hives. Selling meals covers the rest.
+- **The camp is where you start. Once the goblins are beaten, the inn is home,** and the camp's page goes away. The House page's picture goes from a ruin to a working inn as things are built.
+- The spice shelf, the map table and the pony come along from Bree, and the second fire is already here.
 
-| Upgrade | Like Bree's | The job | Gold |
+| Upgrade | Like Bree's | How it opens | Gold |
 |---|---|---|---|
 | The inn's old oven | Stone oven | Beat the goblins | 100 |
-| The inn's kitchen | Proper kitchen | Cook 3 Superb Lone-lands meals | 250 |
-| The common room table | Long table | Feed 5 hungry guests at the inn | 50 |
-| The smoking shed | Smokehouse | Bring the innkeeper 4 juniper | 60 |
-| Hazel trees | Orchard | Bring home a hazel cutting | 60 |
-| The bilberry patch | Mushroom cellar | Bring home a bilberry cutting | 60 |
-| The innkeeper's hives | Beehives | Bring the innkeeper 6 heather tips **[Wes agreed]** | 60 |
-| The shelf over the bar | Mantelpiece | Beat Weathertop | 20 |
+| The inn's kitchen | Proper kitchen | Earned: the old cook's kitchen | 250 |
+| The common room table | Long table | Earned: feed 5 guests | free |
+| The smoking shed | Smokehouse | Earned: what was it smoked over? | free |
+| Hazel trees | Orchard | Found: a hazel cutting | free |
+| The bilberry patch | Mushroom cellar | Found: a bilberry cutting | free |
+| The innkeeper's hives | Beehives | Bought | 60 |
+| The shelf over the bar | Mantelpiece | The first keepsake from out here | free |
 
-- They're on the inn's own page, once the goblins are beaten, because Wes couldn't find them on the camp's.
+- **The old cook's kitchen** comes after the old cook's supper. The innkeeper wants 3 Superb Lone-lands meals before he'll unlock it.
+- **What was it smoked over?** A trapper from the Weather Hills has a last piece of smoked venison. Try things you've gathered until one is right. Each try uses up one, and nothing is tried twice. An answer they aren't carrying isn't on the list.
+- **Guests arrive over three fights.** The goblins bring the trapper, the carter and the farmer. The spiders bring the dwarf, and the Rhudaur Men bring the Ranger.
+- The field's beds and the pipe-weed bed are free once their quests are done.
 - The shed smokes venison. It does the same as smoked bacon, and Borin loves both, so there's no new rule to learn.
-- One careful batch makes 3 meals, so a single Superb batch opens the kitchen. Guests already fed at the inn count, but only meals cooked from now on do.
-- The table adds 40% of what the win was worth, as in Bree. That's 80 XP after the goblins, so sitting down every time makes it four wins instead of five.
-- Cuttings turn up on days out like garden clippings do, and the map table lists them.
-- **Honey comes from hives, and they don't travel [Wes, 29 December 2026].** You buy them again in each land. 60 gold and 6 honey an hour, in Bree and here **[Rec]**. A poultice takes 1 honey, and so does a batch of the Hope draught. The honey itself comes along.
+- The table adds 40% of what the win was worth, as in Bree.
+- **Honey comes from hives, and they don't travel [Wes, 29 December 2026].** 60 gold and 6 honey an hour, in Bree and here **[Rec]**. The honey itself comes along.
 - Everything here stays here. The oven and kitchen only work in the Lone-lands.
+
+### Hidden places
+
+| Place | Opens with | What happens |
+|---|---|---|
+| The waystone | The pipe-weed patch | Leave a meal. Three times, 2 of an add-in are there on the next trip: dark honey, hot mustard, marrow bones. The meal after that is still there, and the trades stop |
+| The unlit beacon | Beating the spiders | It can be lit, once. It burns far off in the inn's picture from then on |
+| The garden with no house | The hives | Once: a clipping of something they can't grow yet, or 6 honey |
+| The two seats | Exploring every way out | The first visit is always beautiful |
+
+Each but the seats has a keepsake for the shelf over the bar, and they're only for looking at. The shelf has room for Gandalf's.
 
 ## Weathertop
 
@@ -342,4 +353,4 @@ All of these are built.
 
 ## Not built
 
-A camp kitchen, cold, and what winning Weathertop gives.
+Cold, and what winning Weathertop gives.

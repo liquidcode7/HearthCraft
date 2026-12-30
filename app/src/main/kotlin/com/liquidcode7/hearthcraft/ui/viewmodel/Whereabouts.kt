@@ -27,7 +27,8 @@ fun dayRoute(land: Land, outing: GatheringSession): DayRoute {
         val lengthMs = if (stop.minutes > 0) stop.minutes * 60_000L * outing.durationMs / plannedMs else outing.durationMs / saved.size
         val place = land.places.find { it.id == stop.placeId }
         if (place != null) RouteStop(place.name, MapPoint(place.x, place.y), lengthMs)
-        else land.directions.first { it.id == stop.placeId }.let { RouteStop(it.name, MapPoint(it.x, it.y), lengthMs) }
+        else land.hidden.find { it.id == stop.placeId }?.let { RouteStop(it.name, MapPoint(it.x, it.y), lengthMs) }
+            ?: land.directions.first { it.id == stop.placeId }.let { RouteStop(it.name, MapPoint(it.x, it.y), lengthMs) }
     }
     return DayRoute(stops, outing.startedAtMs, outing.durationMs, isBack = outing.pendingResultJson != null)
 }

@@ -26,7 +26,13 @@ data class Errand(
     val quantity: Int = 0,
     val fightId: String = "",
     val addIns: Map<String, Int> = emptyMap(),
-    val opensFight: String = ""
+    val opensFight: String = "",
+    val heat: List<String> = emptyList(),   // add-ins or ingredients, any one of which has to go in the meal
+    val broughtIfStuck: String = "",        // the add-in someone brings when they have none of those
+    val broughtWords: String = "",
+    val opensBuild: String = "",            // what the reward is, when it's something to build
+    val waiting: String = "",               // what's said once it has everything, and what the button says then
+    val finishButton: String = ""
 )
 
 /** The household with every errand that's come up since, as long as there's room for it. */
@@ -39,5 +45,14 @@ fun Household.askedNow(errands: List<Errand>, visitsToTrust: Int): Household {
 private fun Errand.comesUp(home: Household, visitsToTrust: Int): Boolean =
     home.done.containsAll(comesAfter) && (!isGuest || (home.visits[who] ?: 0) >= visitsToTrust)
 
+/** What they get for it, or nothing to say when an old save has built it already. */
+fun Errand.rewardFor(home: Household): String = if (opensBuild in home.built) "" else reward
+
 fun Errand.takes(dishId: String, grade: Int, given: List<String>): Boolean =
-    given.size < meals && grade >= minGrade.ordinal && !(mustDiffer && dishId in given)
+    heat.isEmpty() && given.size < meals && grade >= minGrade.ordinal && !(mustDiffer && dishId in given)
+
+/** The add-in to bring them when an errand can't be done without one, or null. [inPantry] is how much of an ingredient they have. */
+fun stuckWithout(errands: List<Errand>, home: Household, inPantry: (String) -> Int): String? = errands.find { errand ->
+    errand.heat.isNotEmpty() && errand.id in home.asked && home.given[errand.id].isNullOrEmpty() &&
+        errand.heat.none { it in home.addIns || inPantry(it) > 0 }
+}?.broughtIfStuck

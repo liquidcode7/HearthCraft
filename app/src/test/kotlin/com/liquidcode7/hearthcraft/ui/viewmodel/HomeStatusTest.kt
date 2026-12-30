@@ -41,13 +41,6 @@ class HomeStatusTest {
     }
 
     @Test
-    fun `the pantry counts plates, not dishes`() {
-        assertEquals(Notice("No meals"), pantryNotice(emptyList()))
-        assertEquals(Notice("1 meal"), pantryNotice(listOf(trout.copy(quantity = 1))))
-        assertEquals(Notice("5 meals"), pantryNotice(listOf(trout, boar)))
-    }
-
-    @Test
     fun `healing gets a dot only when a remedy would treat a wound that has not been treated`() {
         val rested = BandMemberState("mira")
         val hurt = BandMemberState("mira", woundStatus = "wounded")
@@ -87,13 +80,14 @@ class HomeStatusTest {
         assertTrue(Section.entries.none(quiet::isWaiting))
 
         val waiting = Notice("", needsYou = true)
-        assertTrue(quiet.copy(pony = waiting).isWaiting(Section.KITCHEN))
+        assertTrue(quiet.copy(pony = waiting).isWaiting(Section.HOME))
         assertTrue(quiet.copy(doneDishes = listOf("Buttered Trout")).isWaiting(Section.KITCHEN))
         assertTrue(quiet.copy(garden = waiting).isWaiting(Section.MAP))
         assertTrue(quiet.copy(isHaulWaiting = true).isWaiting(Section.MAP))
         assertTrue(quiet.copy(healing = waiting).isWaiting(Section.COMPANY))
         assertTrue(quiet.copy(isReportWaiting = true).isWaiting(Section.MISSIONS))
-        assertFalse(quiet.copy(pony = waiting).isWaiting(Section.HOME))
+        assertFalse(quiet.copy(pony = waiting).isWaiting(Section.KITCHEN))
+        assertTrue(quiet.copy(ready = listOf(Need("Orchard: ready", Place.GARDEN))).isWaiting(Section.MAP))
     }
 
     private fun batch(name: String, hearth: Int) = Running("Hearth ${hearth + 1}", name, 0, 100, Place.COOK, hearth)

@@ -27,4 +27,4 @@ fun plantable(ingredients: List<Ingredient>, cuttings: Set<String>): List<Ingred
 fun Land.sellsBeds(done: Set<String>): Boolean = bedsNeed.isEmpty() || bedsNeed in done
 
 /** What the next bed costs, or null when there's no room for one. */
-fun nextBedPrice(garden: Garden, beds: Int): Int? = garden.bedPrices.getOrNull(beds - 1)
+fun nextBedPrice(garden: Garden, land: Land, beds: Int): Int? = (land.bedPrices ?: garden.bedPrices).getOrNull(beds - 1)

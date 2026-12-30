@@ -1,7 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
-import com.liquidcode7.hearthcraft.data.model.Land
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,9 +31,11 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.whereabouts
 
 /** Where the player is on their day out, what's next, and how long until they get there. */
 @Composable
-fun DayCard(land: Land, route: DayRoute?, mist: List<MistySpot>, onOpenMap: () -> Unit) {
+fun DayCard(stay: Stay, route: DayRoute?, mist: List<MistySpot>, onOpenMap: () -> Unit) {
     val now = rememberNow()
+    val land = stay.land
     val home = land.home
+    val base = if (land.id == BREE_LAND) "at home" else if (stay.isAtInn) "at the inn" else "at camp"
     val where = route?.takeIf { !it.isBack }?.let { whereabouts(it, home, now) }
     Tile(isMarked = route?.isBack == true, onClick = onOpenMap) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -41,8 +43,8 @@ fun DayCard(land: Land, route: DayRoute?, mist: List<MistySpot>, onOpenMap: () -
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 when {
                     where != null -> OnTheRoad(where, homeIn = route.startedAtMs + route.durationMs - now)
-                    route != null -> Ready(if (land.id == BREE_LAND) "You're home." else "You're back at camp.", "See what you found", onOpenMap)
-                    else          -> Ready(if (land.id == BREE_LAND) "You're at home." else "You're at camp.", "Plan your day", onOpenMap)
+                    route != null -> Ready(if (land.id == BREE_LAND) "You're home." else "You're back $base.", "See what you found", onOpenMap)
+                    else          -> Ready("You're $base.", "Plan your day", onOpenMap)
                 }
             }
         }
@@ -57,7 +59,7 @@ private fun OnTheRoad(where: Whereabouts, homeIn: Long) {
     if (!where.isWalking) Text("Next: $next", style = MaterialTheme.typography.bodySmall)
     // "There" and "Back again", after Bilbo's book.
     val until = if (where.nextName == null) "Back again" else "There"
-    Text("$until: ${clock(where.msToNext)}", style = MaterialTheme.typography.titleSmall, color = Brass)
+    Text("$until: ${clock(where.msToNext)}", style = MaterialTheme.typography.titleSmall, color = Milk)
     // When home is what's next, this would say the same thing twice.
     if (where.nextName != null) Text("Back again: ${clock(homeIn.coerceAtLeast(0))}", style = MaterialTheme.typography.bodySmall, color = Sage)
 }

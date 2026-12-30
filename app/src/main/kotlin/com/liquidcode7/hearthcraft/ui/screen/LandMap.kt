@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.material.icons.filled.Place
+import com.liquidcode7.hearthcraft.ui.viewmodel.HiddenSpot
 import com.liquidcode7.hearthcraft.data.model.Land
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -174,6 +176,7 @@ private fun Mark(spot: MapSpot, onOpen: () -> Unit) {
 
 private fun iconFor(spot: MapSpot): ImageVector = when (spot) {
     is KnownSpot  -> Icons.Filled.Eco
+    is HiddenSpot -> Icons.Filled.Place
     is MistySpot  -> Icons.Filled.QuestionMark
     is FightSpot  -> if (spot.isLocked) Icons.Filled.Lock else Icons.Filled.Flag
     is ClosedSpot -> if (spot.isLocked) Icons.Filled.Lock else Icons.Filled.Home

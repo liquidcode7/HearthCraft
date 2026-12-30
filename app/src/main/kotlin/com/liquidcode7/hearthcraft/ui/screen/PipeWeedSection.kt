@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.theme.Milk
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -41,20 +41,30 @@ import com.liquidcode7.hearthcraft.data.model.ageOf
 import com.liquidcode7.hearthcraft.data.model.hasEmptyJar
 import com.liquidcode7.hearthcraft.data.model.leaf
 import com.liquidcode7.hearthcraft.data.model.nextAge
-import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.PipeWeedViewModel
 
+/** What the next pipe-weed bed costs, or null when there isn't one to buy here. */
+@Composable
+internal fun leafBedPrice(viewModel: PipeWeedViewModel = hiltViewModel()): Int? {
+    val beds by viewModel.beds.collectAsState()
+    val found by viewModel.found.collectAsState()
+    val land by viewModel.land.collectAsState()
+    return viewModel.rules.bedPrices.getOrNull(beds.size - 1)?.takeIf { land?.id == BREE_LAND && found.isNotEmpty() }
+}
+
+@Composable
+internal fun LeafBedCard(price: Int, gold: Int, viewModel: PipeWeedViewModel = hiltViewModel()) =
+    UpgradeCard("Another pipe-weed bed", "Grow two leaves at once.", "Buy it", price, gold, verb = "Dig it", onBuild = viewModel::buyBed)
+
 /** Pipe-weed has beds of its own, and jars to age it in, which go where the cook goes. Past Bree the ground has to be mended first. None of it is there until they've found a leaf. */
 @Composable
-internal fun PipeWeedSection(gold: Int, viewModel: PipeWeedViewModel = hiltViewModel()) {
+internal fun PipeWeedSection(viewModel: PipeWeedViewModel = hiltViewModel()) {
     val beds by viewModel.beds.collectAsState()
     val jars by viewModel.jars.collectAsState()
     val found by viewModel.found.collectAsState()
     val patch by viewModel.patch.collectAsState()
-    val land by viewModel.land.collectAsState()
-    val isBree = (land ?: return).id == BREE_LAND
     val rules = viewModel.rules
     // A save from before leaves had to be found can still have some growing, or in a jar.
     if (found.isEmpty() && jars.isEmpty() && beds.all { it.leafId == null }) return
@@ -67,10 +77,7 @@ internal fun PipeWeedSection(gold: Int, viewModel: PipeWeedViewModel = hiltViewM
     Text("Pipe-weed", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 20.dp))
     patch?.takeIf { it.isAsked }?.let { PatchTile(it, onDigIn = viewModel::digIn) }
     beds.forEachIndexed { i, bed ->
-        LeafBedCard(bed, number = i + 1, rules, hasRoom = rules.hasEmptyJar(jars), canPlant = found.isNotEmpty(), onPlant = { planting = bed.id }, onHarvest = { viewModel.harvest(bed.id) })
-    }
-    rules.bedPrices.getOrNull(beds.size - 1)?.takeIf { isBree && found.isNotEmpty() }?.let { price ->
-        Button(onClick = viewModel::buyBed, enabled = gold >= price, modifier = Modifier.fillMaxWidth()) { Text("New pipe-weed bed: $price gold") }
+        LeafBedEntry(bed, number = i + 1, rules, hasRoom = rules.hasEmptyJar(jars), canPlant = found.isNotEmpty(), onPlant = { planting = bed.id }, onHarvest = { viewModel.harvest(bed.id) })
     }
     Text("Jars", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
     jars.forEach { jar -> JarCard(jar, rules, onEmpty = { viewModel.emptyJar(jar.id) }) }
@@ -84,13 +91,13 @@ internal fun PipeWeedSection(gold: Int, viewModel: PipeWeedViewModel = hiltViewM
 }
 
 @Composable
-private fun LeafBedCard(bed: LeafBed, number: Int, rules: PipeWeed, hasRoom: Boolean, canPlant: Boolean, onPlant: () -> Unit, onHarvest: () -> Unit) {
+private fun LeafBedEntry(bed: LeafBed, number: Int, rules: PipeWeed, hasRoom: Boolean, canPlant: Boolean, onPlant: () -> Unit, onHarvest: () -> Unit) {
     Entry {
         Column(modifier = Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val leaf = bed.leafId?.let(rules::leaf)
             if (leaf == null) {
                 Text("Bed $number: bare earth", style = MaterialTheme.typography.titleSmall)
-                Button(onClick = onPlant, enabled = canPlant, modifier = Modifier.fillMaxWidth()) { Text("Plant pipe-weed") }
+                OtherButton(onClick = onPlant, enabled = canPlant, modifier = Modifier.fillMaxWidth()) { Text("Plant pipe-weed") }
                 return@Column
             }
             val left = (bed.readyAt - rememberNow()).coerceAtLeast(0)
@@ -104,7 +111,7 @@ private fun LeafBedCard(bed: LeafBed, number: Int, rules: PipeWeed, hasRoom: Boo
                 }
             }
             if (left > 0L) return@Column
-            Button(onClick = onHarvest, enabled = hasRoom, modifier = Modifier.fillMaxWidth()) { Text(if (hasRoom) "Fill a jar" else "No jar is empty") }
+            OtherButton(onClick = onHarvest, enabled = hasRoom, modifier = Modifier.fillMaxWidth()) { Text(if (hasRoom) "Fill a jar" else "No jar is empty") }
         }
     }
 }
@@ -126,7 +133,7 @@ private fun JarCard(jar: LeafJar, rules: PipeWeed, onEmpty: () -> Unit) {
         val isForTheCook = leaf.smokedBy == Smoker.COOK
         Text(if (isForTheCook) "${age.name} ${leaf.name}" else leaf.name, style = MaterialTheme.typography.titleSmall)
         Text("${pipefuls(jar.pipefuls)} left", style = MaterialTheme.typography.bodySmall, color = Sage)
-        Text(if (isForTheCook) practiceWords(age) else leaf.text, style = MaterialTheme.typography.labelMedium, color = Brass)
+        Text(if (isForTheCook) practiceWords(age) else leaf.text, style = MaterialTheme.typography.labelMedium, color = Milk)
         if (isForTheCook) rules.nextAge(jar.filledAt, now)?.let { next ->
             Text("${next.name} in ${clock(jar.filledAt + next.hours * HOUR_MS - now)}", style = MaterialTheme.typography.bodySmall, color = Sage)
         }
@@ -163,7 +170,7 @@ private fun LeafRow(leaf: Leaf, isOpen: Boolean, onTap: () -> Unit, onPlant: () 
         if (!isOpen) return@Tile
         Text(leafPurpose(leaf), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
         Text(leaf.note, style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(top = 4.dp))
-        Button(onClick = onPlant, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) { Text("Plant it") }
+        OtherButton(onClick = onPlant, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) { Text("Plant it") }
     }
 }
 

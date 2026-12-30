@@ -222,7 +222,7 @@ class GardenTest {
         assertEquals(listOf(1), shown(loneLands).beds.map { it.number })
         assertNull(shown(loneLands).bedPrice)
         assertEquals(loneLands.bedsNote, shown(loneLands).note)
-        assertEquals(rules.bedPrices.first() to "", shown(loneLands, Household(learned = setOf(loneLands.bedsNeed))).let { it.bedPrice to it.note })
+        assertEquals("the field is theirs, so digging there is free", 0 to "", shown(loneLands, Household(learned = setOf(loneLands.bedsNeed))).let { it.bedPrice to it.note })
         assertEquals(rules.bedPrices.first() to "", shown(bree).let { it.bedPrice to it.note })
     }
 

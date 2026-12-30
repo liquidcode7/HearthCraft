@@ -1,10 +1,18 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.lockedWords
+import com.liquidcode7.hearthcraft.data.model.hiddenHint
+import com.liquidcode7.hearthcraft.data.model.BEACON_LIT
+import com.liquidcode7.hearthcraft.data.model.MAP_TABLE
+import com.liquidcode7.hearthcraft.data.model.INN_SHELF
+import com.liquidcode7.hearthcraft.data.model.Inn
+import com.liquidcode7.hearthcraft.data.model.Land
+import com.liquidcode7.hearthcraft.data.model.Keepsake
+import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.Draught
 import com.liquidcode7.hearthcraft.data.model.stillsAt
 import com.liquidcode7.hearthcraft.data.model.jobSoFar
 import com.liquidcode7.hearthcraft.data.model.isJobDone
-import com.liquidcode7.hearthcraft.data.model.JobKind
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -37,22 +45,33 @@ data class WorkingBuild(val build: HomeBuild, val makesName: String, val takes: 
     val title: String get() = draught?.name ?: build.name
 }
 
-/** Something that can't be paid for yet. [soFar] of [of] is how much of its job is done, and [canBring] is whether they have what it asks for. */
-data class LaterBuild(val build: HomeBuild, val soFar: Int = 0, val of: Int = 0, val canBring: Boolean = false, val bringsName: String = "")
+/** Something that isn't built yet. [words] is what to do next when it isn't [isOpen], and [soFar] of [of] is how much of its job is done. */
+data class UpgradeDetail(val build: HomeBuild, val isOpen: Boolean, val words: String, val soFar: Int = 0, val of: Int = 0)
 
-/** Bree's house, or the inn they're fixing up. */
+/** Bree's house, or the inn out in the Lone-lands. */
 data class HouseDetail(
     val built: List<HomeBuild>,
-    val open: List<HomeBuild>,
-    val later: List<LaterBuild>,
+    val upgrades: List<UpgradeDetail>,
     val working: List<WorkingBuild>,
-    val keepsakes: List<String>,
+    val keepsakes: List<Keepsake>,
+    val inPocket: List<Keepsake>,       // found, with nowhere to put them yet
     val gold: Int,
     val draughts: List<WorkingBuild>,   // the ones they can brew where they are
-    val isInnOpen: Boolean = false      // whether there's an inn here to fix up
+    val isHome: Boolean,                // whether they have the house yet, or the inn has opened
+    val quests: List<UpgradeDetail>,    // the ones someone at the inn asked for
+    val hint: String? = null,           // what the map table says about somewhere nobody's told them of
+    val isBeaconLit: Boolean = false
 ) {
-    val isTheirs: Boolean get() = built.any { it.id == OLD_HOUSE }
     fun has(id: String): Boolean = built.any { it.id == id }
+}
+
+/** Everything that could still be built where they are. Before there's a house, only the house: the rest would be a wall of things they can't have. */
+fun upgradesIn(builds: List<HomeBuild>, isHome: Boolean, state: PlayerState, land: Land, inn: Inn): List<UpgradeDetail> {
+    val done = doneSoFar(state, land)
+    return builds.filter { it.id !in state.home.built && (isHome || it.id == OLD_HOUSE) }.map { build ->
+        val isJobDone = build.isJobDone(state, land, inn)
+        UpgradeDetail(build, build.isOpen(done) && isJobDone, build.lockedWords(done, isJobDone), build.jobSoFar(state, land, inn), build.job?.count ?: 0)
+    }
 }
 
 @HiltViewModel
@@ -71,26 +90,28 @@ class HouseViewModel @Inject constructor(
         val home = state.home
         val land = gameData.landOf(home)
         val inn = gameData.innIn(land)
-        val done = doneSoFar(state, land)
-        val (built, notYet) = (if (land.id == BREE_LAND) house.builds else land.builds).partition { it.id in home.built }
-        val (open, later) = notYet.partition { it.isOpen(done) && it.isJobDone(state, land, inn) }
-        fun waiting(build: HomeBuild): LaterBuild {
-            val job = build.job ?: return LaterBuild(build)
-            val canBring = job.kind == JobKind.BRING && (pantry.find { it.ingredientId == job.what }?.quantity ?: 0) >= job.count
-            return LaterBuild(build, build.jobSoFar(state, land, inn), job.count, canBring, nameOf(job.what))
-        }
+        val builds = if (land.id == BREE_LAND) house.builds else land.builds
+        val built = builds.filter { it.id in home.built }
+        val isHome = if (land.id == BREE_LAND) OLD_HOUSE in home.built else inn.isOpen(land, home.done)
+        val upgrades = upgradesIn(builds, isHome, state, land, inn)
+        val fromFights = if (land.id == BREE_LAND) house.keepsakes.filterKeys { it in home.wins }.values.toList() else emptyList()
+        val fromPlaces = home.kept.mapNotNull { id -> land.hidden.find { it.id == id }?.keepsake }
+        val hasShelf = (if (land.id == BREE_LAND) MANTELPIECE else INN_SHELF) in home.built
         fun atWork(build: HomeBuild): WorkingBuild? = build.makes?.let { makes ->
             WorkingBuild(build, nameOf(makes.id), makes.takes.map { (id, count) -> nameOf(id) to PotLine(id, count, pantry.find { it.ingredientId == id }?.quantity ?: 0) }.toMap(), home.readyAt[build.id], draught = gameData.draughts.find { it.id == makes.id })
         }
         HouseDetail(
             built = built,
-            open = open,
-            later = later.map(::waiting),
-            isInnOpen = land.builds.any { it.isOpen(done) },
+            upgrades = upgrades,
             working = built.filterNot { it.isStill }.mapNotNull(::atWork),
             draughts = stillsAt(land, house, home).mapNotNull(::atWork),
-            keepsakes = if (MANTELPIECE in home.built) house.keepsakes.filterKeys { it in home.wins }.values.toList() else emptyList(),
-            gold = state.money
+            keepsakes = if (hasShelf) fromFights + fromPlaces else emptyList(),
+            inPocket = if (hasShelf) emptyList() else fromPlaces,
+            gold = state.money,
+            isHome = isHome,
+            quests = upgrades.filter { it.build.quest != null && doneSoFar(state, land).containsAll(it.build.needs) },
+            hint = if (MAP_TABLE in home.built) hiddenHint(land, home) else null,
+            isBeaconLit = BEACON_LIT in home.done
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
@@ -101,9 +122,14 @@ class HouseViewModel @Inject constructor(
 
     fun build(build: HomeBuild) {
         val land = gameData.lands.firstOrNull { build in it.builds } ?: gameData.bree
-        viewModelScope.launch { work.build(build, land, gameData.innIn(land), waitFor(build)) }
+        viewModelScope.launch { if (work.build(build, land, gameData.innIn(land), waitFor(build)) && build.builtWords.isNotEmpty()) _justBuilt.value = build }
     }
-    fun bring(build: HomeBuild) { viewModelScope.launch { work.bring(build) } }
+
+    private val _justBuilt = MutableStateFlow<HomeBuild?>(null)
+    /** Something just built that there are words for, until the player has read them. */
+    val justBuilt: StateFlow<HomeBuild?> = _justBuilt.asStateFlow()
+    fun builtSeen() { _justBuilt.value = null }
+
     fun start(build: HomeBuild) { viewModelScope.launch { work.start(build, waitFor(build)) } }
 
     /** What turned up the last time something was brought in, or null. */

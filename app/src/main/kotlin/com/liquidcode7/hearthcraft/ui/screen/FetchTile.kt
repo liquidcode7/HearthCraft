@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -72,7 +71,7 @@ private fun Asking(rules: PipeWeed, found: List<Leaf>, beds: List<LeafBed>, gold
         }
     }
     val hasRoom = empty >= asked.jars
-    Button(
+    OtherButton(
         onClick = { onSend(picked) },
         enabled = hasRoom && gold >= price && picked.size == asked.jars,
         modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
@@ -85,7 +84,7 @@ private fun Waiting(rules: PipeWeed, gone: Fetch, empty: Int, onTake: () -> Unit
     if (gone.seedlingsFor.isNotEmpty()) Text(if (left > 0) "They'll bring seedlings for the patch too." else "They have the seedlings for the patch.", style = MaterialTheme.typography.bodyMedium)
     Text(gone.leaves.mapNotNull { rules.leaf(it)?.name }.joinToString(" and "), style = MaterialTheme.typography.bodyMedium)
     if (left > 0) Text("Back in ${clock(left)}", style = MaterialTheme.typography.bodyMedium)
-    else Button(onClick = onTake, enabled = empty > 0 || gone.seedlingsFor.isNotEmpty(), modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+    else OtherButton(onClick = onTake, enabled = empty > 0 || gone.seedlingsFor.isNotEmpty(), modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
         Text(when {
             gone.seedlingsFor.isNotEmpty() -> if (empty > 0) "Take the seedlings and fill your jars" else "Take the seedlings"
             empty > 0 -> "Fill your jars"

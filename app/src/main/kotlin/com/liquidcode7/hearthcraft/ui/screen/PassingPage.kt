@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.theme.Milk
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -24,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.data.model.Passing
-import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Dread
 import com.liquidcode7.hearthcraft.ui.theme.HealthGood
 
@@ -50,7 +50,7 @@ internal fun PassingPage(passing: Passing, company: List<String>, onDone: () -> 
                 }
             }
             Text(passing.words, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 6.dp))
-            Text(passing.opens, style = MaterialTheme.typography.titleSmall, color = Brass)
+            Text(passing.opens, style = MaterialTheme.typography.titleSmall, color = Milk)
         }
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) { Text("Go on") }
     }

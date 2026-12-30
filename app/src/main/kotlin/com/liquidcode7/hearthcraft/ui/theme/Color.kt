@@ -8,7 +8,8 @@ val DoorRaised = Color(0xFF1C3A2D)
 val DoorLine = Color(0xFF2E5142)
 val Milk = Color(0xFFEDF1E4)
 val Sage = Color(0xFFA9C0B1)
-val Brass = Color(0xFFE2B14C)      // what you can press, and what's on the fire
+val Brass = Color(0xFFE2B14C)      // what you can press, and gold
+val Ready = Color(0xFF7FD06F)      // a dot, for something that's ready
 val OnBrass = Color(0xFF1D1A0C)
 
 // A Dark Hour takes the green away.
@@ -40,3 +41,14 @@ val KeeperColor = Color(0xFF2F719C)
 val WardenColor = Color(0xFF6C5C92)
 
 val ManaBlue = Color(0xFF4DA3FF)
+
+// The strip across the top, for the land they're in.
+val BreeStrip = Color(0xFF3C7436)
+val LoneLandsStrip = Color(0xFF9A4F2C)
+
+// Grades have colors nothing else uses.
+val GradeCrude = Color(0xFF5D7068)
+val GradeCommon = Color(0xFF3F8A4B)
+val GradeFine = Color(0xFF1B7F78)
+val GradeSuperb = Color(0xFF8549A0)
+val GradePristine = Color(0xFFC2557A)

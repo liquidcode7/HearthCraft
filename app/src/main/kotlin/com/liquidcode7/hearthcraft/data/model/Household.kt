@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-/** Counts as done once every way out of Bree has been explored to its end. The rest are the ids of builds, errands and fights. */
+/** Counts as done once every way out of the land they're in has been explored to its end. The rest are the ids of builds, errands and fights. */
 const val EXPLORED_ALL = "explored_all"
 
 /** Everything the company has built, who they've helped, and what's going on at home. Saved as one piece of text. */
@@ -45,6 +45,10 @@ data class Household(
     val unveiled: Set<String> = emptySet(),                 // the relics they've seen being found
     val growth: Growth? = null,                             // how their luck with levels turns out. Null until the first XP after 0.42
     val trip: Trip? = null,                                 // somewhere with several fights in it, while they're there
+    val hiddenVisits: Map<String, Int> = emptyMap(),        // how many times they've been to each hidden place
+    val kept: List<String> = emptyList(),                   // the hidden places they've kept something from, oldest first
+    val heard: Map<String, Int> = emptyMap(),               // how many of each guest's lines they've been told
+    val isLinedUp: Boolean = false,                         // whether [linedUp] has seen this save
     val read: Set<String> = emptySet(),                     // the story pages they've seen
     val tableSharedFor: Long = 0                            // the win they last sat down after, by when it was fought
 ) {
@@ -73,8 +77,9 @@ fun Household.saved(): String = json.encodeToString(this)
 /** Everything that can open something else. */
 fun doneSoFar(state: PlayerState, land: Land): Set<String> {
     val explored = countsFrom(state.explored)
-    val hasSeenItAll = land.directions.none { hasMore(it, explored) }
-    return state.home.done + setOfNotNull(EXPLORED_ALL.takeIf { hasSeenItAll })
+    val hasSeenItAll = land.directions.none { !it.isExtra && hasMore(it, explored) }
+    val isGroundMended = land.leafGround?.isMended(state.home) == true
+    return state.home.done + setOfNotNull(EXPLORED_ALL.takeIf { hasSeenItAll }, land.leafGround?.mended?.takeIf { isGroundMended })
 }
 
 fun Map<String, Int>.plus(id: String, count: Int): Map<String, Int> =

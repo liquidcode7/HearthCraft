@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.theme.Milk
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -20,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.data.model.Guess
 import com.liquidcode7.hearthcraft.data.model.OldSupper
-import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.OldSupperDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
@@ -34,10 +34,10 @@ internal fun OldSupperTile(detail: OldSupperDetail, onTry: (PreparedFoodDetail, 
     val dish = detail.plates.find { it.recipeId == dishId }
     val spice = detail.spices.find { it.id == spiceId }
     val wasTried = Guess(dishId, spiceId) in detail.guesses
-    Tile(isMarked = detail.plates.isNotEmpty() && detail.spices.isNotEmpty()) {
+    Tile {
         Text(detail.supper.name, style = MaterialTheme.typography.titleSmall)
         Text(detail.supper.story, style = MaterialTheme.typography.bodyMedium)
-        detail.clues.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Brass, modifier = Modifier.padding(top = 6.dp)) }
+        detail.clues.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Milk, modifier = Modifier.padding(top = 6.dp)) }
         Text("You get: ${detail.supper.reward}", style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(top = 6.dp))
         detail.tried.forEach { (what, said) ->
             Text(what, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
@@ -45,7 +45,7 @@ internal fun OldSupperTile(detail: OldSupperDetail, onTry: (PreparedFoodDetail, 
         }
         Choices("The dish", detail.plates.map { it.recipeId to it.name }, dishId, "You have no Lone-lands meals to spare.") { dishId = it }
         Choices("What went in it", detail.spices.map { it.id to "${it.name} ×${it.have}" }, spiceId, "There's nothing for it on your spice shelf.") { spiceId = it }
-        Button(
+        OtherButton(
             onClick = { if (dish != null && spice != null) onTry(dish, spice) },
             enabled = dish != null && spice != null && !wasTried, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
         ) { Text(if (wasTried) "You've tried that" else "Serve it") }
@@ -54,7 +54,7 @@ internal fun OldSupperTile(detail: OldSupperDetail, onTry: (PreparedFoodDetail, 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Choices(title: String, choices: List<Pair<String, String>>, picked: String, none: String, onPick: (String) -> Unit) {
+internal fun Choices(title: String, choices: List<Pair<String, String>>, picked: String, none: String, onPick: (String) -> Unit) {
     Text(title, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
     if (choices.isEmpty()) Text(none, style = MaterialTheme.typography.bodySmall, color = Sage)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -69,7 +69,7 @@ internal fun RememberedDialog(supper: OldSupper, onDismiss: () -> Unit) = AlertD
     text = {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(supper.done)
-            Text(supper.reward, style = MaterialTheme.typography.titleSmall, color = Brass)
+            Text(supper.reward, style = MaterialTheme.typography.titleSmall, color = Milk)
         }
     },
     confirmButton = { Button(onClick = onDismiss) { Text("Done") } }

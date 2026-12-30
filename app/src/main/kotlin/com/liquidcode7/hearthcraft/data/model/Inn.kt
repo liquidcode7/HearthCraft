@@ -16,12 +16,21 @@ data class Inn(
     val guests: List<String>,   // who might come in hungry for one dish
     val guestGoldTimes: Int,    // the hungry guest pays this many times the usual
     val arrives: Map<String, String>,   // guests who only come once something is done. The rest come from the start
+    val lines: Map<String, List<String>>,   // what each guest says when they're fed, something new each time
     val visitsToTrust: Int,     // how many times to feed someone before they ask for help
     val supper: SupperRules,
     val news: List<News>,
     val landId: String = BREE_LAND,
-    val oldSupper: OldSupper? = null
+    val oldSupper: OldSupper? = null,
+    val puzzle: Puzzle? = null
 )
+
+/** Something a guest can't work out, from inns.json. [tries] is what they say about each ingredient, and [id] counts as done once it's the [answer]. */
+@Serializable
+data class Puzzle(val id: String, val who: String, val name: String, val story: String, val answer: String, val reward: String, val tries: Map<String, String>)
+
+/** What [guest] says this time, or empty once they've said it all. */
+fun Inn.lineFrom(guest: String, home: Household): String = lines[guest]?.getOrNull(home.heard[guest] ?: 0).orEmpty()
 
 /** Tonight's supper: one dish for the common room, while the player is away. */
 @Serializable
@@ -42,7 +51,9 @@ fun Inn.supperGold(dishId: String, grade: Int, servings: Int, lastDish: String):
 
 /** What's going on at one inn: who's hungry, and what's on the slate. A guest's dish is remembered after they've gone. */
 @Serializable
-data class InnState(val guestName: String = "", val guestDishId: String = "", val supper: Supper? = null, val lastSupper: String = "", val guesses: List<Guess> = emptyList()) {
+data class InnState(val guestName: String = "", val guestDishId: String = "", val supper: Supper? = null, val lastSupper: String = "", val guesses: List<Guess> = emptyList(),
+    val tried: List<String> = emptyList()       // the ingredients tried on the puzzle, oldest first
+) {
     val guest: HungryGuest? get() = if (guestName.isEmpty()) null else HungryGuest(guestName, guestDishId)
 }
 

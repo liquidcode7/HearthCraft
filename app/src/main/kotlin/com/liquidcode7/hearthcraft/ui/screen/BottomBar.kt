@@ -5,6 +5,8 @@
 // Changed for HearthCraft in December 2026: its own sections, look and dots.
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.theme.Door
+import com.liquidcode7.hearthcraft.ui.theme.Ready
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
@@ -25,10 +27,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.DoorLine
 import com.liquidcode7.hearthcraft.ui.theme.Milk
-import com.liquidcode7.hearthcraft.ui.theme.OnBrass
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 
 /** The five sections. It stays on screen everywhere. */
@@ -40,10 +40,10 @@ fun BottomBar(open: Section?, isWaiting: (Section) -> Boolean, ground: Color, on
             NavigationBarItem(
                 selected = isOpen,
                 onClick = { onTap(section) },
-                icon = { if (section == Section.HOME) HomeIcon(isOpen) else SectionIcon(section, isWaiting(section)) },
+                icon = { if (section == Section.HOME) HomeIcon(isOpen, isWaiting(section)) else SectionIcon(section, isWaiting(section)) },
                 label = { Text(section.label, style = MaterialTheme.typography.labelSmall, maxLines = 1) },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = Brass, selectedTextColor = Brass, indicatorColor = Color.Transparent,
+                    selectedIconColor = Milk, selectedTextColor = Milk, indicatorColor = Color.Transparent,
                     unselectedIconColor = Sage, unselectedTextColor = Sage
                 )
             )
@@ -52,20 +52,21 @@ fun BottomBar(open: Section?, isWaiting: (Section) -> Boolean, ground: Color, on
 }
 
 @Composable
-private fun HomeIcon(isOpen: Boolean) {
+private fun HomeIcon(isOpen: Boolean, isWaiting: Boolean) = Box {
     Box(
-        modifier = Modifier.size(46.dp).clip(CircleShape).background(if (isOpen) Brass else DoorLine),
+        modifier = Modifier.size(46.dp).clip(CircleShape).background(if (isOpen) Milk else DoorLine),
         contentAlignment = Alignment.Center
     ) {
-        Icon(Section.HOME.icon, contentDescription = null, tint = if (isOpen) OnBrass else Milk)
+        Icon(Section.HOME.icon, contentDescription = null, tint = if (isOpen) Door else Milk)
     }
+    if (isWaiting) WaitingDot(Modifier.align(Alignment.TopEnd))
 }
 
 @Composable
 private fun SectionIcon(section: Section, isWaiting: Boolean) {
     Box {
         Icon(section.icon, contentDescription = null)
-        // Clear of the icon, or the brass dot disappears into it when the section is open.
+        // Clear of the icon, or the dot disappears into it when the section is open.
         if (isWaiting) WaitingDot(Modifier.align(Alignment.TopEnd).offset(x = 11.dp, y = (-3).dp))
     }
 }
@@ -73,5 +74,5 @@ private fun SectionIcon(section: Section, isWaiting: Boolean) {
 /** Something here needs the player. */
 @Composable
 fun WaitingDot(modifier: Modifier = Modifier) {
-    Badge(modifier = modifier.size(10.dp).semantics { contentDescription = "Something is waiting" }, containerColor = Brass)
+    Badge(modifier = modifier.size(10.dp).semantics { contentDescription = "Something is waiting" }, containerColor = Ready)
 }

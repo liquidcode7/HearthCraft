@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.HiddenNews
+import com.liquidcode7.hearthcraft.data.model.HiddenPlace
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.model.Passing
 import com.liquidcode7.hearthcraft.data.model.Sight
@@ -115,6 +117,7 @@ data class HarvestReadout(
     val discoveryBonusXp: Int,  // total bonus XP for all new discoveries this session
     val news: List<String> = emptyList(),   // places found and clippings taken
     val sights: List<Sight> = emptyList(),
+    val hidden: List<Pair<HiddenPlace, HiddenNews>> = emptyList(),    // where something happened, and what
     val passing: Passing? = null,
     val company: List<String> = emptyList()     // who was there for it, by name
 )

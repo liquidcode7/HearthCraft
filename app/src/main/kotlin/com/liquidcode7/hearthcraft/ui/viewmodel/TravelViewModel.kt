@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.isOpen
+import com.liquidcode7.hearthcraft.data.model.Inn
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -31,8 +33,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** Where the company is. While there's a [journey], they're still on their way to [land]. */
-data class Stay(val land: Land, val journey: Journey? = null) {
+/** Where the company is. Past Bree they start at a camp, and [isAtInn] is once an inn is home instead. While there's a [journey], they're still on their way to [land]. */
+data class Stay(val land: Land, val journey: Journey? = null, val isAtInn: Boolean = false) {
     val isInBree: Boolean get() = land.id == BREE_LAND && journey == null
 }
 
@@ -42,7 +44,8 @@ data class Road(val to: Land, val minutes: Int)
 /** Where they can go from here. [isEveryoneHome] has to be true before they set off. */
 data class Roads(val roads: List<Road>, val isEveryoneHome: Boolean)
 
-fun stayOf(home: Household, land: Land, now: Long): Stay = Stay(land, home.journey?.takeIf { home.isOnTheRoad(now) })
+fun stayOf(home: Household, land: Land, now: Long, inn: Inn? = null): Stay =
+    Stay(land, home.journey?.takeIf { home.isOnTheRoad(now) }, isAtInn = land.id != BREE_LAND && inn?.isOpen(land, home.done) == true)
 
 @HiltViewModel
 class TravelViewModel @Inject constructor(
@@ -55,7 +58,7 @@ class TravelViewModel @Inject constructor(
 ) : ViewModel() {
     val stay: StateFlow<Stay> = combine(player.observe(), ticking(1000)) { state, now ->
         val home = state?.home ?: Household()
-        stayOf(home, gameData.landOf(home), now)
+        stayOf(home, gameData.landOf(home), now, gameData.innOf(home))
     }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Stay(gameData.bree))
 
     @OptIn(ExperimentalCoroutinesApi::class)

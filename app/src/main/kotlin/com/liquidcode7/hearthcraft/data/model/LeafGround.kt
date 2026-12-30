@@ -29,6 +29,9 @@ data class SoilPart(
 
 fun LeafGround.isAsked(home: Household): Boolean = id in home.learned
 
+/** Counts as done once the ground is mended. */
+val LeafGround.mended: String get() = "${id}_mended"
+
 fun LeafGround.isMended(home: Household): Boolean = isAsked(home) && soil.all { it.isDugIn(home) }
 
 fun SoilPart.isDugIn(home: Household): Boolean = id in home.learned

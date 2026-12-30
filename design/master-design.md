@@ -68,7 +68,20 @@ Rewritten 25 December 2026 from `docs/redesign.md`. The design it replaced is in
 - **Every one of those quests starts at the inn.** After that, it's followed and worked on where it belongs: the garden, the kitchen, the camp and so on.
 - **Relics aren't regular.** There are more in the Trollshaws, and none in Rivendell for now.
 - **Rivendell is different.** It has no fights except special ones the band is sent out on, and those are very hard. It's a place to learn new things, upgrade equipment and deepen skills and knowledge. Runic carving is there (`future/wishlist.md`).
-- Built so far: the pipe-weed patch works this way. The rest of the Lone-lands' upgrades start at the inn, but they're also worked on and paid for there.
+- **Bree-land and the Lone-lands are lined up (Wes, 30 December 2026).** Both have the same pages, and every upgrade in both opens one of three ways. The whole plan is `docs/line-up-the-lands.md`.
+
+| Way | Used for | Cost |
+|---|---|---|
+| Buy it | Small practical things | Gold only |
+| Find it | Things brought home from a trip | Free |
+| Earn it from a person | Things with a story behind them | Small ones are free. The ovens, the proper kitchens and the packs for the Road still cost gold |
+
+- What opens by winning a fight or exploring works, and costs, what it did before.
+- **A new quest has to be worth telling someone about.** If it's only "bring me some of this", it's bought or found instead.
+- **Guests are people.** They say something new each time they're fed. In the Lone-lands they arrive over three fights: the goblins, the spiders and the Rhudaur Men.
+- **Hidden places are where something happens, not somewhere to gather.** Only the map table hints at them. Who, why and what happened are never explained.
+- **Nothing a save has already built, opened or finished is taken back.** What an old save could already pay for stays for sale.
+- **What's added to a picture is painted as part of it (Wes, 30 December 2026).** Pieces drawn on their own and stuck on don't match.
 
 ### Zones
 
@@ -462,7 +475,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 - **The hungry guest.** One guest at a time is hungry for one dish. Serving it pays 3 times the gold.
   - They only ask for dishes the player knows, and never the same one twice running if there's a choice.
   - They wait as long as it takes. The next one comes in when the player gets home from a day out.
-  - It's there so the player has a reason to cook more than the few dishes that suit the company best. Keep it to one guest: no order board, reputation or guest quests.
+  - It's there so the player has a reason to cook more than the few dishes that suit the company best. Keep it to one guest: no order board or reputation.
 - Each zone has its own place to serve. The Forsaken Inn is the suggestion for the Lone-lands. The Trollshaws and Rivendell need theirs.
 
 ### The camp
@@ -475,6 +488,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 | Garden beds | 60, then 100 | Something else to grow. The first bed is free |
 | A proper kitchen | 400 | Adds 20 to every pot |
 
+- **The proper kitchen is Butterbur's second quest (Wes, 30 December 2026):** the supper thief. Bill Ferny steals a supper made far too hot. A save that already had it for sale still does.
 - **Guests pay for the camp, not fights.** A win pays 3 to 5 gold at the Neekerbreekers, 5 to 8 at the Wolves and 20 to 30 at the Wolf-Master. Before this the Wolf-Master paid 400 to 600.
 
 ### How long Bree-land takes
@@ -558,10 +572,11 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 ### Beautiful places
 
 **[PROPOSED, except where marked]** Wherever they go, there's a small chance they're inspired by the natural beauty around them, and it gives the company new strength to go on (DECIDED, Wes, 26 December 2026).
-- **It's never a place on the map.** It used to be one to find in the west, and then anyone could go there on purpose. Now nobody can go looking for it.
+- **It's never a place on the map, but for one below.** It used to be one to find in the west, and then anyone could go there on purpose. Now nobody can go looking for it.
 - Every part of a day out has a 3% chance (Wes, 28 December 2026), gathering or exploring, and one a day at most. That's about once in 33 stops. At 1%, Wes got through Bree-land without seeing one. Wes then set 5%, and brought it down to 3% the same day.
 - It has its own screen when they get home, before the harvest: a picture, that the beauty of Middle-earth reminded them there are still good things worth fighting for, and what it does. It gives no loot, XP or gold.
-- The west has nothing to find now, so it's off the map.
+- The west has a stone on the Greenway to find, and nothing grows there (Wes, 30 December 2026). The map table doesn't ask for it.
+- **The two seats in the Lone-lands are the one exception (Wes, 30 December 2026).** The first visit is always beautiful. After that it's 3%, like anywhere.
 - **+50% inspiration chance in their next fight (Wes).** It's added to every inspiration roll, so with Fine food 18% becomes 68%. It's spent on that fight even if no Dark Hour comes. The mission says they have it.
 - Still a stand-in: the picture.
 
@@ -683,12 +698,12 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 | Spiders | The Black Firs, Mirkwood | Fire |
 | Troll-kind | Stone-trolls, cave-trolls | Light, because the sun turns them to stone |
 | Wraiths | Wights, Ringwraiths | Westernesse |
-| Orc-kind | Goblins, Orcs, Uruks | Gondolin |
-| Ancient Evil | Balrogs, the Watcher in the Water | Gondolin |
+| Orc-kind | Goblins, Orcs, Uruks | Elven Steel |
+| Ancient Evil | Balrogs, the Watcher in the Water | Elven Steel |
 | Dragon-kind | Drakes, dragons | Star-iron |
 
 - **"The Dead" are the ones Aragorn calls at Dunharrow [Wes].** Wights and Ringwraiths are Wraiths. The relics and the barrow still say "the dead", and need to change.
-- **Star-iron** is named for Túrin's black sword, forged from a fallen star, which killed Glaurung. It takes the place of the old Mormegil type, and Gondolin takes the place of Beleriand.
+- **Star-iron** is named for Túrin's black sword, forged from a fallen star, which killed Glaurung. It takes the place of the old Mormegil type, and Elven Steel takes the place of Beleriand.
 
 ### Relics
 
@@ -805,14 +820,17 @@ Keep the code or data, hide it from the player, and don't design for it.
 
 - **The Market and gold.** The Market is parked (DECIDED). It will have a use later, but there's no plan for it yet. **[PROPOSED]** Gold stays visible, because guests pay in it (section 7). It's a coin at the top of Home, Cook, the Pony and the Garden, where gold is earned or spent (Wes asked for the coin, 26 December 2026). Seeds were the only thing it bought, and the garden no longer uses them. The hidden Market still sells them until it gets a new purpose.
 - **The Elf and Dwarf bands** (Mithlost and Undermarch), and the second-band unlock.
-- **Beleriand and Mormegil damage.** Gondolin and Star-iron are meant to replace them (section 9).
+- **Beleriand and Mormegil damage.** Elven Steel and Star-iron are meant to replace them (section 9).
 - **Despair, disease and other wound types,** with their Radiance and Hale draughts. No zone in this version uses them.
 
 ## 14. The look
 
 Wes approved this on 25 December 2026. It's Bag End's round green door at dusk, kept as plain as an MMO's fight screen.
 
-- Deep green, milk-white words and one brass color. Brass marks what you can press and what's running. The phone's own colors and light mode don't change it.
+- Deep green, milk-white words and one brass color. Brass marks what you can press. The phone's own colors and light mode don't change it.
+- **Each look means one thing (Wes, 30 December 2026):** solid gold is the main thing to do here, a gold outline is something else you can do, a cream line is the page you're on, a green dot is ready, orange is trouble, and gray with a reason is something you can't do yet. Fine is teal and Pristine is rose, and nothing else uses them. Fights and their reports keep their own colors.
+- **Five tabs, the same in every land (Wes, 30 December 2026):** Gather (Go out, Garden), Kitchen (Cook, Pantry), Home (Today, Inn, House), Company (People, Healing) and Missions. An upgrade is on the page it improves, on the same card everywhere. Today has the cooking rings, the day out and what needs the player now, and it's the only page with shortcuts.
+- **The land's name is on a strip across the top, in its own color.** Tapping it is the only way to set out for another land.
 - Circles are for people and for anything with a timer.
 - **Home shows cooking and gathering at once (Wes, 26 December 2026).** The ring is for a fight, or else the hearth. With two hearths there are two rings, the same size. Under it, a card has a small map of the day out: where the player is, where they're going next, and how long until they get there. The first third or so of each stop is drawn as walking. That's only for show, and doesn't change how long the day takes.
 - Things you can tap look like buttons.

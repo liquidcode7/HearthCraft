@@ -1,5 +1,14 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import kotlinx.coroutines.flow.first
+import com.liquidcode7.hearthcraft.data.repository.HouseRepository
+import com.liquidcode7.hearthcraft.data.db.PackedMeal
+import com.liquidcode7.hearthcraft.data.db.PreparedFood
+import com.liquidcode7.hearthcraft.data.model.Land
+import com.liquidcode7.hearthcraft.data.repository.Serving
+import com.liquidcode7.hearthcraft.data.model.BEACON_LIT
+import com.liquidcode7.hearthcraft.data.model.HiddenPlace
+import com.liquidcode7.hearthcraft.data.model.wantsMeal
 import kotlinx.coroutines.flow.distinctUntilChanged
 import com.liquidcode7.hearthcraft.data.model.isOnTheRoad
 import com.liquidcode7.hearthcraft.data.model.leaf
@@ -53,6 +62,7 @@ class GatheringViewModel @Inject constructor(
     private val beds: GardenRepository,
     private val gameData: GameDataRepository,
     private val fieldBook: FieldBookRepository,
+    private val house: HouseRepository,
     private val transactions: Transactions,
     private val testMode: TestMode
 ) : ViewModel() {
@@ -78,11 +88,6 @@ class GatheringViewModel @Inject constructor(
         .map { xpProgress(it?.gatheringXp ?: 0) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), XpProgress(1, 0, 100))
 
-    // Badge: forage session has a result waiting
-    val wildReady: StateFlow<Boolean> = forageSession
-        .map { it?.pendingResultJson != null }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
     private val land = gameData.bree        // for the rules, which are the same everywhere
     private val gardenRules = gameData.garden
 
@@ -91,10 +96,10 @@ class GatheringViewModel @Inject constructor(
 
     fun lookFor(ingredientId: String?) { lookingFor.value = ingredientId }
 
-    val spots: StateFlow<List<GatherSpot>> = combine(player.observe(), fieldBook.observe(), lookingFor) { state, pages, wanted ->
+    val spots: StateFlow<List<GatherSpot>> = combine(player.observe(), fieldBook.observe(), lookingFor, inventory.observePreparedFood(), inventory.observePacked()) { state, pages, wanted, stock, packed ->
         if (state == null) return@combine emptyList()
         val land = gameData.landOf(state.home)
-        mapSpots(land, countsFrom(state.explored), pages, wanted, ::ingredientName) + listOfNotNull(innSpot(land, gameData.innIn(land), state.home.done))
+        mapSpots(land, countsFrom(state.explored), pages, wanted, ::ingredientName) + hiddenSpots(land, state, spareMeals(stock, packed)) + listOfNotNull(innSpot(land, gameData.innIn(land), state.home.done))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // What's planned for each part of the day, or null while it's free.
@@ -115,7 +120,7 @@ class GatheringViewModel @Inject constructor(
         if (stop.goingFor.isEmpty()) placeName(stop.placeId) else "${ingredientName(stop.goingFor)}, ${placeName(stop.placeId)}"
 
     private fun placeName(id: String): String =
-        gameData.lands.first { it.has(id) }.let { land -> land.places.find { it.id == id }?.name ?: land.directions.first { it.id == id }.name }
+        gameData.lands.firstNotNullOf { it.nameOf(id) }
 
     fun planStop(stop: StopPlan, parts: Set<Int>) { plan.value = planFor(stop, parts, plan.value) }
 
@@ -145,7 +150,9 @@ class GatheringViewModel @Inject constructor(
                 if (sessions.activeGathering() != null || home.isOnTheRoad(System.currentTimeMillis())) return@run
                 val here = gameData.landOf(home)
                 val pages = fieldBook.pages()
-                val stops = planned.filterNotNull().filter { here.has(it.placeId) }.map { Stop(it.placeId, it.goingFor, stopMinutes(land, pages[it.placeId])) }
+                val meals = spareMeals(inventory.observePreparedFood().first(), inventory.observePacked().first())
+                val going = planned.filterNotNull().filter { plan -> here.has(plan.placeId) && takesWhatItNeeds(here, plan, home, meals) }
+                val stops = going.map { Stop(it.placeId, it.goingFor, stopMinutes(land, pages[it.placeId])) }
                 if (stops.isEmpty()) return@run
                 val duration = testMode.timer(dayLengthMs(stops))
                 val request = GatheringWorker.buildRequest(duration)
@@ -162,6 +169,25 @@ class GatheringViewModel @Inject constructor(
             plan.value = land.partsOfDay.map { null }
         }
     }
+
+    private fun spareMeals(stock: List<PreparedFood>, packed: List<PackedMeal>): List<PreparedFoodDetail> =
+        preparedMeals(stock, gameData.recipes).let { notHeld(it, mealsHeld(packed, it)) }
+
+    /** Takes the meal that's left at a place like the waystone. Without one there's no reason to go. */
+    private suspend fun takesWhatItNeeds(land: Land, plan: StopPlan, home: Household, meals: List<PreparedFoodDetail>): Boolean {
+        val place = land.hidden.find { it.id == plan.placeId } ?: return true
+        if (!place.wantsMeal(home)) return true
+        val meal = meals.minByOrNull { it.grade } ?: return false
+        return inventory.takeServings(listOf(Serving(meal.recipeId, meal.grade)))
+    }
+
+    /** Lights a beacon, and tells what happened. */
+    fun light(place: HiddenPlace) {
+        viewModelScope.launch { player.get()?.let { house.light(place, gameData.landOf(it.home)) } }
+    }
+
+    val isBeaconLit: StateFlow<Boolean> = player.observe().map { it != null && BEACON_LIT in it.home.done }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     /** "The Chetwood, then Streams near Staddle", for the card shown while they're out. */
     fun routeOf(outing: GatheringSession): String =
@@ -190,6 +216,7 @@ class GatheringViewModel @Inject constructor(
                 baseXp = PlayerRepository.XP_GATHER_STOP * stops.size,
                 discoveryBonusXp = PlayerRepository.XP_GATHER_DISCOVERY * newIds.size,
                 news = home.news,
+                hidden = home.hidden.mapNotNull { news -> gameData.lands.flatMap { it.hidden }.find { it.id == news.placeId }?.let { it to news } },
                 sights = land.sights.filter { it.id in home.sightIds },
                 passing = gameData.lands.flatMap { it.passings }.find { it.id == home.passingId },
                 company = player.get()?.let { chosenMembers(gameData.bandMembers, it.chosenBandId.orEmpty(), it.fighterBuild ?: "ranged") }.orEmpty().map { it.name }

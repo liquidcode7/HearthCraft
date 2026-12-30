@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -199,6 +202,17 @@ fun SkillBar(name: String, level: Int, earned: Int, needed: Int, modifier: Modif
         Bar(earned.toFloat() / needed.coerceAtLeast(1), Sage, Modifier.fillMaxWidth())
     }
 }
+
+/** Something else they can do. The solid gold button is for the main thing on a page. */
+@Composable
+internal fun OtherButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) = OutlinedButton(
+    onClick = onClick, modifier = modifier, enabled = enabled, content = content,
+    border = BorderStroke(1.dp, if (enabled) Brass else DoorLine), colors = ButtonDefaults.outlinedButtonColors(contentColor = Brass, disabledContentColor = Sage)
+)
+
+/** The name of a group of things on a page. */
+@Composable
+internal fun SectionHeading(text: String) = Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 14.dp))
 
 /** The name of a screen without tabs. */
 @Composable

@@ -173,7 +173,7 @@ class TravelTest {
         assertEquals(well, withDraughts(well, listOf(stillRoom), done, now = WAIT - 1))
         assertEquals(Notice("Draughts ready", needsYou = true), withDraughts(well, listOf(stillRoom), done, now = WAIT))
         assertEquals("someone hurt comes first", Notice("1 recovering", true), withDraughts(Notice("1 recovering", true), listOf(stillRoom), done, now = WAIT))
-        assertFalse("not the house's business", houseNotice(done, house, gold = 0, now = WAIT).needsYou)
+        assertFalse("not the house's business", houseNotice(done, house, gold = 0).needsYou)
     }
 
     @Test

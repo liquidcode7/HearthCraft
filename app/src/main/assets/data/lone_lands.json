@@ -253,7 +253,94 @@
     "ready": "The ground is ready. The hobbit will bring seedlings back from their next walk to Bree."
   },
   "bedsNeed": "inn_field",
-  "bedsNote": "There's only room for one bed at the camp. The field behind the Forsaken Inn has gone to weeds.",
+  "bedPrices": [0, 0],
+  "bedsNote": "There's only room for one bed at the camp. The field behind the Forsaken Inn has gone to weeds, and the innkeeper still thinks about one supper.",
+  "hidden": [
+    {
+      "id": "waystone",
+      "name": "The waystone",
+      "x": 0.3,
+      "y": 0.57,
+      "kind": "trade",
+      "opensWith": "lone_leaf_ground_mended",
+      "hint": "Someone used to stop by the Road, a little way on from the inn.",
+      "asks": "The hobbit asks you to leave a meal at a stone by the Road. They used to do it themselves.",
+      "words": [
+        "A flat stone by the Road, worn smooth on top."
+      ],
+      "later": [
+        "The bowl was empty. It had been washed.",
+        "The meal is where you left it. There is frost on it."
+      ],
+      "trades": [
+        {
+          "dark_honey": 2
+        },
+        {
+          "hot_mustard": 2
+        },
+        {
+          "marrow_bone": 2
+        }
+      ],
+      "keepsake": {
+        "name": "The washed bowl",
+        "note": "It was always left clean."
+      }
+    },
+    {
+      "id": "beacon",
+      "name": "The unlit beacon",
+      "x": 0.8,
+      "y": 0.2,
+      "kind": "light",
+      "opensWith": "greycloaks_spiders",
+      "hint": "There is a hill in the east with nothing drawn on it.",
+      "words": [
+        "The wood was stacked and kept dry. The word to light it never came."
+      ],
+      "later": [
+        "Far to the north, a light answered. It has not been seen since."
+      ],
+      "keepsake": {
+        "name": "The watchman's flint",
+        "note": "Still dry."
+      }
+    },
+    {
+      "id": "lost_garden",
+      "name": "The garden with no house",
+      "x": 0.1,
+      "y": 0.14,
+      "kind": "garden",
+      "opensWith": "inn_hives",
+      "hint": "The bees all leave by the same corner of the map.",
+      "words": [
+        "The herbs still come up in rows. There is a doorstep, and nothing behind it.",
+        "One row was dug and never planted."
+      ],
+      "honey": 6,
+      "keepsake": {
+        "name": "A row marker",
+        "note": "The name has worn off."
+      }
+    },
+    {
+      "id": "two_seats",
+      "name": "The two seats",
+      "x": 0.53,
+      "y": 0.86,
+      "kind": "seats",
+      "opensWith": "explored_all",
+      "hint": "Somebody once thought the view south was worth a mark.",
+      "words": [
+        "Two seats are cut into the rock, looking west. Only one is worn."
+      ],
+      "later": [
+        "They sat in the worn one. It did not seem right to take the other."
+      ]
+    }
+  ],
   "builds": [
     {
       "id": "inn_oven",
@@ -261,10 +348,14 @@
       "note": "Swept out and lit again. Cook two more dishes at once. With both fires, that's four.",
       "price": 100,
       "room": "INSIDE",
+      "page": "cook",
+      "way": "Beating the goblins",
+      "hints": {
+        "greycloaks_goblins": "Get the goblins off the Road."
+      },
       "needs": [
         "greycloaks_goblins"
-      ],
-      "opensWith": "Beating the goblins"
+      ]
     },
     {
       "id": "inn_kitchen",
@@ -272,52 +363,84 @@
       "note": "Scrubbed down, with a good table and sharp knives. Adds 20 to every batch, so everything turns out better.",
       "price": 250,
       "room": "INSIDE",
+      "page": "cook",
+      "way": "Earned from the innkeeper",
+      "hints": {
+        "greycloaks_goblins": "Get the goblins off the Road.",
+        "inn_field": "The innkeeper still thinks about one supper.",
+        "job": "The innkeeper keeps the kitchen locked."
+      },
       "needs": [
-        "greycloaks_goblins"
+        "greycloaks_goblins",
+        "inn_field"
       ],
-      "opensWith": "Cooking 3 Lone-lands meals that come out Superb or better",
       "job": {
         "kind": "cook_superb",
         "count": 3
-      }
+      },
+      "quest": {
+        "title": "The old cook's kitchen",
+        "words": [
+          "\"The key's on that nail. I walk around it.\"",
+          "The kitchen has been locked since the cook left, and the innkeeper won't open it for just anyone. He wants 3 Superb Lone-lands meals first."
+        ],
+        "counts": "Superb meals cooked"
+      },
+      "builtWords": "He held the door a while before he let you by. Her apron is still on the hook."
     },
     {
       "id": "inn_table",
       "name": "The common room table",
       "note": "Mended, with a bench down each side. After a win here, share 3 spare meals. Everyone learns more from the fight.",
-      "price": 50,
+      "price": 0,
       "room": "INSIDE",
+      "page": "house",
+      "way": "Earned from the innkeeper",
+      "hints": {
+        "greycloaks_goblins": "Get the goblins off the Road.",
+        "job": "Feed the guests at the inn."
+      },
       "needs": [
         "greycloaks_goblins"
       ],
-      "opensWith": "Feeding 5 hungry guests at the inn",
       "job": {
         "kind": "feed_guests",
         "count": 5
-      }
+      },
+      "quest": {
+        "title": "The common room table",
+        "words": [
+          "There's a table under all that rubble somewhere."
+        ],
+        "counts": "Guests fed"
+      },
+      "builtWords": "The innkeeper dragged it out himself."
     },
     {
       "id": "inn_smoking_shed",
       "name": "The smoking shed",
       "note": "It smells of juniper. Turn venison into smoked venison, an add-in.",
-      "price": 60,
+      "price": 0,
       "room": "OUTSIDE",
-      "needs": [
-        "greycloaks_goblins"
-      ],
-      "opensWith": "Bringing the innkeeper 4 juniper",
-      "job": {
-        "kind": "bring",
-        "count": 4,
-        "what": "juniper"
+      "page": "cook",
+      "picture": "inn_smoking_shed", "x": 285, "y": 90, "way": "Earned from the trapper",
+      "hints": {
+        "greycloaks_goblins": "Get the goblins off the Road.",
+        "smoked_over": "The trapper at the inn has a last piece of smoked venison."
       },
+      "needs": [
+        "greycloaks_goblins",
+        "smoked_over"
+      ],
       "makes": {
         "id": "smoked_venison",
         "goesTo": "spice_shelf",
         "verb": "Smoke",
         "quantity": 3,
         "minutes": 60,
-        "takes": { "venison": 1 }
+        "takes": {
+          "venison": 1
+        }
       }
     },
     {
@@ -326,11 +449,15 @@
       "note": "They stand in the heather, out of the wind. The bees fill the combs again on their own.",
       "price": 60,
       "room": "OUTSIDE",
+      "page": "garden",
+      "picture": "inn_hives", "x": 4, "y": 150, "way": "Buy it",
+      "hints": {
+        "greycloaks_goblins": "Get the goblins off the Road."
+      },
       "needs": [
         "greycloaks_goblins"
       ],
-      "opensWith": "Bringing the innkeeper 6 heather tips",
-      "job": { "kind": "bring", "count": 6, "what": "heather_tips" },
+      "builtWords": "The bees all fly off the same way each morning.",
       "makes": {
         "id": "honey",
         "quantity": 6,
@@ -341,12 +468,17 @@
       "id": "inn_hazels",
       "name": "Hazel trees",
       "note": "A row of them behind the inn, out of the wind. The nuts grow back on their own.",
-      "price": 60,
+      "price": 0,
       "room": "OUTSIDE",
+      "page": "garden",
+      "picture": "inn_hazels", "x": 112, "y": 124, "way": "Found on a day out",
+      "hints": {
+        "greycloaks_goblins": "Get the goblins off the Road.",
+        "job": "Bring home a hazel cutting from a day out."
+      },
       "needs": [
         "greycloaks_goblins"
       ],
-      "opensWith": "A hazel cutting, from a day out",
       "job": {
         "kind": "cutting",
         "what": "hazelnuts"
@@ -361,12 +493,17 @@
       "id": "inn_bilberries",
       "name": "The bilberry patch",
       "note": "Low and thick, by the back wall. The berries grow back on their own.",
-      "price": 60,
+      "price": 0,
       "room": "OUTSIDE",
+      "page": "garden",
+      "picture": "inn_bilberries", "x": 206, "y": 186, "way": "Found on a day out",
+      "hints": {
+        "greycloaks_goblins": "Get the goblins off the Road.",
+        "job": "Bring home a bilberry cutting from a day out."
+      },
       "needs": [
         "greycloaks_goblins"
       ],
-      "opensWith": "A bilberry cutting, from a day out",
       "job": {
         "kind": "cutting",
         "what": "bilberries"
@@ -376,12 +513,30 @@
         "quantity": 6,
         "minutes": 60
       }
+    },
+    {
+      "id": "inn_shelf",
+      "name": "The shelf over the bar",
+      "note": "Keeps the odd things you find out here. They're only for looking at.",
+      "price": 0,
+      "room": "INSIDE",
+      "page": "house",
+      "way": "Your first keepsake out here",
+      "hints": {
+        "greycloaks_goblins": "Get the goblins off the Road.",
+        "kept_lone_lands": "Find something worth keeping."
+      },
+      "needs": [
+        "greycloaks_goblins",
+        "kept_lone_lands"
+      ]
     }
   ],
   "stills": [{
     "id": "inn_still",
     "name": "The innkeeper's still",
     "price": 0,
+    "isLent": true,
     "room": "INSIDE",
     "needs": [
       "inn_still_lent"
@@ -399,6 +554,7 @@
     "id": "inn_still_bad_blood",
     "name": "The innkeeper's still",
     "price": 0,
+    "isLent": true,
     "room": "INSIDE",
     "needs": [
       "inn_still_lent",
@@ -418,6 +574,7 @@
       "id": "inn_still_hope",
       "name": "The innkeeper's still",
       "price": 0,
+    "isLent": true,
       "room": "INSIDE",
       "needs": [
         "inn_still_lent",

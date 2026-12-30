@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.foundation.layout.Column
+import com.liquidcode7.hearthcraft.ui.viewmodel.TravelViewModel
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.padding
@@ -24,7 +26,7 @@ import com.liquidcode7.hearthcraft.ui.theme.Night
 import com.liquidcode7.hearthcraft.ui.viewmodel.HomeViewModel
 
 @Composable
-fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel()) {
+fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel(), travel: TravelViewModel = hiltViewModel()) {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val openSection = Section.entries.find { it.route == backStack?.destination?.route }
@@ -34,7 +36,7 @@ fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel()) {
     var mapTab by rememberSaveable { mutableIntStateOf(0) }
     var kitchenTab by rememberSaveable { mutableIntStateOf(0) }
     var companyTab by rememberSaveable { mutableIntStateOf(0) }
-    var isInHouse by rememberSaveable { mutableStateOf(false) }     // the house is a page behind Home
+    var homeTab by rememberSaveable { mutableIntStateOf(0) }
     // One for each section. Goes up when its button is tapped, which builds it afresh from the top.
     val restarts = Section.entries.map { rememberSaveable { mutableIntStateOf(0) } }
 
@@ -43,7 +45,7 @@ fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel()) {
             Section.MAP     -> mapTab = tab
             Section.KITCHEN -> kitchenTab = tab
             Section.COMPANY -> companyTab = tab
-            Section.HOME     -> isInHouse = false
+            Section.HOME    -> homeTab = tab
             Section.MISSIONS -> Unit
         }
     }
@@ -60,7 +62,6 @@ fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel()) {
     fun goTo(place: Place, lookingFor: String? = null) {
         wanted = lookingFor.takeIf { place == Place.MAP }
         showTab(place.section, place.tab)
-        isInHouse = place == Place.HOUSE
         open(place.section)
     }
 
@@ -79,22 +80,21 @@ fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel()) {
             })
         }
     ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = Section.HOME.route,
-            modifier = Modifier.padding(innerPadding)
-        ) {
-            composable(Section.HOME.route) {
-                key(restarts[Section.HOME.ordinal].intValue) { if (isInHouse) HouseScreen(onBack = { isInHouse = false }) else HomeScreen(homeViewModel, onGoTo = { goTo(it) }) }
+        Column(Modifier.padding(innerPadding)) {
+            LandStrip(travel, dark = ground.takeIf { isDarkHour })
+            NavHost(navController = navController, startDestination = Section.HOME.route) {
+                composable(Section.HOME.route) {
+                    key(restarts[Section.HOME.ordinal].intValue) { HomeSection(homeTab, onTab = { homeTab = it }, homeViewModel, onGoTo = { goTo(it) }) }
+                }
+                composable(Section.MAP.route) { key(restarts[Section.MAP.ordinal].intValue) { GatheringScreen(mapTab, onTab = { mapTab = it }, isWaiting = status::isWaiting, gold = status.gold, wanted = wanted, onSetOut = { wanted = null }, onGoTo = { goTo(it) }) } }
+                composable(Section.KITCHEN.route) {
+                    key(restarts[Section.KITCHEN.ordinal].intValue) { KitchenSection(kitchenTab, onTab = { kitchenTab = it }, isWaiting = status::isWaiting, gold = status.gold, onFind = { place, id -> goTo(place, id) }, onOpenInn = { goTo(Place.INN) }) }
+                }
+                composable(Section.COMPANY.route) {
+                    key(restarts[Section.COMPANY.ordinal].intValue) { CompanyScreen(companyTab, onTab = { companyTab = it }, canTreat = status.healing.needsYou) }
+                }
+                composable(Section.MISSIONS.route) { key(restarts[Section.MISSIONS.ordinal].intValue) { MissionsScreen(onDarkHour = { isDarkHour = it }, onCook = { goTo(Place.COOK) }, onOpenInn = { goTo(Place.INN) }) } }
             }
-            composable(Section.MAP.route) { key(restarts[Section.MAP.ordinal].intValue) { GatheringScreen(mapTab, onTab = { mapTab = it }, isBedReady = status.garden.needsYou, gold = status.gold, wanted = wanted, onSetOut = { wanted = null }, onGoTo = { goTo(it) }) } }
-            composable(Section.KITCHEN.route) {
-                key(restarts[Section.KITCHEN.ordinal].intValue) { KitchenSection(kitchenTab, onTab = { kitchenTab = it }, isGuestServable = status.pony.needsYou, isPotDone = status.doneDishes.isNotEmpty(), gold = status.gold, onFind = { place, id -> goTo(place, id) }) }
-            }
-            composable(Section.COMPANY.route) {
-                key(restarts[Section.COMPANY.ordinal].intValue) { CompanyScreen(companyTab, onTab = { companyTab = it }, canTreat = status.healing.needsYou) }
-            }
-            composable(Section.MISSIONS.route) { key(restarts[Section.MISSIONS.ordinal].intValue) { MissionsScreen(onDarkHour = { isDarkHour = it }, onCook = { goTo(Place.COOK) }, onOpenInn = { goTo(Place.PONY) }) } }
         }
     }
 }

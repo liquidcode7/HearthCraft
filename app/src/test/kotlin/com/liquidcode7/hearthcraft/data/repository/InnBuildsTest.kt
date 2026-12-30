@@ -30,9 +30,12 @@ import com.liquidcode7.hearthcraft.data.model.jobSoFar
 import com.liquidcode7.hearthcraft.data.model.landsFrom
 import com.liquidcode7.hearthcraft.data.model.saved
 import com.liquidcode7.hearthcraft.data.model.tableIn
-import com.liquidcode7.hearthcraft.ui.viewmodel.Notice
-import com.liquidcode7.hearthcraft.ui.viewmodel.campNotice
-import com.liquidcode7.hearthcraft.ui.viewmodel.innNotice
+import com.liquidcode7.hearthcraft.ui.screen.Place
+import com.liquidcode7.hearthcraft.ui.viewmodel.Need
+import com.liquidcode7.hearthcraft.ui.viewmodel.readyAtHome
+import com.liquidcode7.hearthcraft.ui.viewmodel.stayOf
+import com.liquidcode7.hearthcraft.data.model.at
+import com.liquidcode7.hearthcraft.data.model.lineFrom
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -77,7 +80,6 @@ class InnBuildsTest {
             assertTrue(wild.containsAll(makes.takes.keys))
         }
         assertTrue("nothing shares a name with something in Bree", land.builds.none { build -> house.builds.any { it.id == build.id } })
-        assertTrue(land.builds.all { it.opensWith.isNotEmpty() })
     }
 
     @Test
@@ -111,7 +113,7 @@ class InnBuildsTest {
     fun `the kitchen waits for enough Superb meals from here`() = runBlocking {
         val kitchen = job(JobKind.COOK_SUPERB)
         val wanted = kitchen.job!!.count
-        starting()
+        starting(Household(landId = LONE_LANDS, wins = mapOf(GOBLINS to 1), learned = setOf("inn_field")))
         player.cookedSuperb(BREE_LAND, 9)
         player.cookedSuperb(LONE_LANDS, wanted - 1)
         assertEquals(wanted - 1, kitchen.jobSoFar(state, land, inn))
@@ -133,18 +135,20 @@ class InnBuildsTest {
     }
 
     @Test
-    fun `the shed takes the juniper once, and then smokes venison`() = runBlocking {
-        val shed = job(JobKind.BRING)
-        val (_, count, what) = shed.job!!
+    fun `the shed waits for the trapper's answer, and then smokes venison`() = runBlocking {
+        val shed = build("inn_smoking_shed")
+        val puzzle = inn.puzzle!!
         starting()
-        store.inventory.addIngredient(what, count - 1)
-        assertFalse("not enough", work.bring(shed))
-        assertEquals(count - 1, store.inventory.ingredientQty(what))
         assertFalse(pay(shed))
-        store.inventory.addIngredient(what, count + 1)
-        assertTrue(work.bring(shed))
-        assertFalse("already brought", work.bring(shed))
-        assertEquals(count, store.inventory.ingredientQty(what))
+        val guests = InnRepository(store.inventory, player, store.transactions)
+        store.inventory.addIngredient("nettles", 2)
+        store.inventory.addIngredient(puzzle.answer, 1)
+        assertTrue(guests.tryPuzzle(inn, "nettles"))
+        assertFalse("nobody has to taste it twice", guests.tryPuzzle(inn, "nettles"))
+        assertEquals("a guess costs one", 1, store.inventory.ingredientQty("nettles"))
+        assertEquals(listOf("nettles"), state.at(inn).tried)
+        assertFalse("it was only a guess", pay(shed))
+        assertTrue(guests.tryPuzzle(inn, puzzle.answer))
         assertTrue(pay(shed))
         store.inventory.addIngredient("venison", 1)
         assertTrue(work.start(shed, WAIT, now = 0))
@@ -154,12 +158,10 @@ class InnBuildsTest {
     }
 
     @Test
-    fun `nobody can hand over juniper before the inn is open`() = runBlocking {
-        val shed = job(JobKind.BRING)
-        starting(Household(landId = LONE_LANDS))
-        store.inventory.addIngredient(shed.job!!.what, 9)
-        assertFalse(work.bring(shed))
-        assertEquals(9, store.inventory.ingredientQty(shed.job!!.what))
+    fun `everything the trapper can taste grows here, and the answer is one of them`() {
+        val wild = land.places.flatMap { it.ingredientIds }
+        assertTrue(wild.containsAll(inn.puzzle!!.tries.keys))
+        assertTrue(inn.puzzle!!.answer in inn.puzzle!!.tries)
     }
 
     @Test
@@ -172,7 +174,7 @@ class InnBuildsTest {
         assertFalse(work.collect(trees, WAIT, now = WAIT - 1))
         assertTrue(work.collect(trees, WAIT, now = WAIT))
         assertEquals(trees.makes!!.quantity, store.inventory.ingredientQty("hazelnuts"))
-        assertTrue(innNotice(Notice("Nobody waiting"), state, inn, land, now = 2 * WAIT).needsYou)
+        assertEquals(listOf(Need("Hazel trees: ready", Place.GARDEN)), readyAtHome(land.builds, state.home, now = 2 * WAIT))
     }
 
     @Test
@@ -204,21 +206,30 @@ class InnBuildsTest {
     }
 
     @Test
-    fun `the inn's button says when something there is ready, and the camp's stays quiet`() {
-        val home = Household(landId = LONE_LANDS, wins = mapOf(GOBLINS to 1), built = setOf("inn_hives"), readyAt = mapOf("inn_hives" to WAIT))
-        fun notice(now: Long) = innNotice(Notice("Nobody waiting"), PlayerState(household = home.saved()), inn, land, now)
-        assertFalse(notice(WAIT - 1).needsYou)
-        assertEquals(Notice("The innkeeper's hives: ready", needsYou = true), notice(WAIT))
-        assertEquals(Notice("Two fires"), campNotice(home, WAIT))
+    fun `what's ready at the inn shows on the page it's on`() {
+        val home = Household(landId = LONE_LANDS, wins = mapOf(GOBLINS to 1), built = setOf("inn_hives", "inn_smoking_shed"), readyAt = mapOf("inn_hives" to WAIT, "inn_smoking_shed" to WAIT))
+        assertEquals(emptyList<Need>(), readyAtHome(land.builds, home, WAIT - 1))
+        assertEquals(setOf(Place.GARDEN, Place.COOK), readyAtHome(land.builds, home, WAIT).map { it.place }.toSet())
+    }
+
+    @Test
+    fun `the inn is home once the goblins are beaten, and the camp is until then`() {
+        assertFalse(stayOf(Household(landId = LONE_LANDS), land, 0, inn).isAtInn)
+        assertTrue(stayOf(Household(landId = LONE_LANDS, wins = mapOf(GOBLINS to 1)), land, 0, inn).isAtInn)
+    }
+
+    @Test
+    fun `a guest says something new each time, and then only nods`() = runBlocking {
+        val guest = inn.guests.first()
+        val said = inn.lines.getValue(guest)
+        assertTrue(said.size >= 2)
+        assertEquals(said + "", (0..said.size).map { inn.lineFrom(guest, Household(heard = mapOf(guest to it))) })
+        assertTrue("everyone has something to say", inn.guests.all { inn.lines.getValue(it).isNotEmpty() })
     }
 
     @Test
     fun `each land's bees only make honey there`() = runBlocking {
         starting(Household(landId = LONE_LANDS, wins = mapOf(GOBLINS to 1), built = setOf("beehives"), readyAt = mapOf("beehives" to 0L)))
-        assertFalse("not before the heather", pay(build("inn_hives")))
-        store.inventory.addIngredient("heather_tips", 6)
-        assertTrue(work.bring(build("inn_hives")))
-        assertEquals(0, store.inventory.ingredientQty("heather_tips"))
         assertFalse("Bree's hives stayed in Bree", "inn_hives" in state.home.built)
         assertTrue(pay(build("inn_hives")))
         assertTrue(work.collect(build("inn_hives"), WAIT, now = WAIT))
@@ -228,7 +239,7 @@ class InnBuildsTest {
 
     @Test
     fun `everything together costs what was agreed`() {
-        assertEquals(580, land.builds.filter { it.id != "inn_hives" }.sumOf { it.price })     // Weathertop's shelf is the other 20
+        assertEquals(350, land.builds.filter { it.id != "inn_hives" }.sumOf { it.price })     // the oven and the kitchen. The rest is free
         assertEquals("the hives came later, and cost the same as Bree's", house.builds.single { it.id == "beehives" }.price, build("inn_hives").price)
         starting()
         assertTrue(land.builds.filter { it.job == null }.all { it.isJobDone(state, land, inn) })

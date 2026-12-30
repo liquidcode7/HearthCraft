@@ -45,7 +45,7 @@ class InnRepository @Inject constructor(
         if (!inventory.takeServings(listOf(plate))) return@run false
         player.change { it.with(inn, here.copy(guestName = "")) }     // the dish stays, so the next one wants something else
         player.addMoney(inn.gold[plate.grade] * inn.guestGoldTimes)
-        player.changeHome { it.copy(visits = it.visits.plusOne(guest.name)).let { home -> if (inn.landId == BREE_LAND) home.askedNow(errands, inn.visitsToTrust) else home } }
+        player.changeHome { it.copy(visits = it.visits.plusOne(guest.name), heard = it.heard.plusOne(guest.name)).let { home -> if (inn.landId == BREE_LAND) home.askedNow(errands, inn.visitsToTrust) else home } }
         true
     }
 
@@ -80,6 +80,18 @@ class InnRepository @Inject constructor(
         player.change { it.with(inn, here.copy(supper = null)) }
         player.addMoney(supper.gold)
         supper.gold
+    }
+
+    /** Tries one [ingredientId] on the puzzle, and uses it up. The same one can't be tried twice. */
+    suspend fun tryPuzzle(inn: Inn, ingredientId: String): Boolean = transactions.run {
+        val puzzle = inn.puzzle ?: return@run false
+        val state = player.get() ?: return@run false
+        val here = state.at(inn)
+        if (puzzle.id in state.home.done || ingredientId !in puzzle.tries || ingredientId in here.tried || inventory.ingredientQty(ingredientId) == 0) return@run false
+        inventory.removeIngredient(ingredientId, 1)
+        player.change { it.with(inn, here.copy(tried = here.tried + ingredientId)) }
+        if (ingredientId == puzzle.answer) player.changeHome { it.copy(learned = it.learned + puzzle.id) }
+        true
     }
 
     /**

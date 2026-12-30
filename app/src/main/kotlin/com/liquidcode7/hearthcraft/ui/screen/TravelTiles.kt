@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.theme.Milk
+import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.R
@@ -33,6 +34,11 @@ internal class LandLook(@param:DrawableRes val map: Int, @param:DrawableRes val 
 private val BREE_LOOK = LandLook(R.drawable.bree_map, R.drawable.home_hearth, R.drawable.home_hearth_out, R.drawable.bree_inn, cauldronMiddle = 0.56f)
 private val LONE_LANDS_LOOK = LandLook(R.drawable.lone_lands_map, R.drawable.lone_lands_camp, R.drawable.lone_lands_camp_out, R.drawable.forsaken_inn, cauldronMiddle = 0.74f)
 
+private val INN_LOOK = LandLook(R.drawable.lone_lands_map, R.drawable.inn_hearth, R.drawable.inn_hearth_out, R.drawable.forsaken_inn, cauldronMiddle = 0.63f)
+
+/** The same, but once an inn is home its own fire is the one they cook on. */
+internal val Stay.look: LandLook get() = if (isAtInn) INN_LOOK else land.look
+
 internal val Land.look: LandLook get() = if (id == LONE_LANDS) LONE_LANDS_LOOK else BREE_LOOK
 
 /** The company on its way, and how long until it gets there. */
@@ -41,7 +47,7 @@ internal fun OnTheWay(to: Land, journey: Journey) {
     val left = (journey.arrivesAt - rememberNow()).coerceAtLeast(0)
     Tile {
         Text("On the way to ${to.nameInText}", style = MaterialTheme.typography.titleSmall)
-        Text(clock(left), style = MaterialTheme.typography.displaySmall, color = Brass)
+        Text(clock(left), style = MaterialTheme.typography.displaySmall, color = Milk)
         Bar(1f - left.toFloat() / (journey.arrivesAt - journey.leftAt).coerceAtLeast(1), Brass, Modifier.fillMaxWidth())
         Text("You can cook once they arrive.", style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(top = 8.dp))
     }
@@ -53,15 +59,15 @@ internal fun BackInBree(words: String) = ScrollingColumn { Tile { Text(words, st
 
 /** Where they can go from here. It's a long way, so it asks first. */
 @Composable
-internal fun RoadTile(viewModel: TravelViewModel) {
+internal fun RoadChoices(viewModel: TravelViewModel, onLeave: () -> Unit) {
     val roads by viewModel.roads.collectAsState()
     var asking by remember { mutableStateOf<Road?>(null) }
     val ready = roads ?: return
-    Tile(isMarked = true) {
-        Text("The Road", style = MaterialTheme.typography.titleSmall)
+    Column {
+        Text("The Road", style = MaterialTheme.typography.headlineMedium)
         if (!ready.isEveryoneHome) Text("You can set off once everyone is back and unpacked.", style = MaterialTheme.typography.bodyMedium, color = Sage)
         ready.roads.forEach { road ->
-            Button(onClick = { asking = road }, enabled = ready.isEveryoneHome, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+            OtherButton(onClick = { asking = road }, enabled = ready.isEveryoneHome, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 Text("Go to ${road.to.nameInText}: ${roadTime(road.minutes)}")
             }
         }
@@ -77,7 +83,7 @@ internal fun RoadTile(viewModel: TravelViewModel) {
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
-            confirmButton = { Button(onClick = { asking = null; viewModel.setOff(road) }) { Text("Set off") } },
+            confirmButton = { Button(onClick = { asking = null; onLeave(); viewModel.setOff(road) }) { Text("Set off") } },
             dismissButton = { TextButton(onClick = { asking = null }) { Text("Stay here") } }
         )
     }

@@ -27,7 +27,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.model.InspirationInfo
 import com.liquidcode7.hearthcraft.data.model.inWords
 import com.liquidcode7.hearthcraft.engine.MemberInput
-import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
 import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.ui.theme.Milk
@@ -103,7 +102,7 @@ private fun MemberTile(member: BandMemberWithState, relicWords: String?, isAway:
         Row(modifier = Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             STATS_SHOWN.forEach { (name, stat) -> StatFigure(name, stat(member)) }
         }
-        if (relicWords != null) Text("Carries $relicWords", style = MaterialTheme.typography.labelLarge, color = Brass, modifier = Modifier.padding(top = 10.dp))
+        if (relicWords != null) Text("Carries $relicWords", style = MaterialTheme.typography.labelLarge, color = Milk, modifier = Modifier.padding(top = 10.dp))
         if (unspent > 0) Text("$unspent skill ${if (unspent == 1) "point" else "points"} to spend", style = MaterialTheme.typography.labelLarge, color = Good, modifier = Modifier.padding(top = 10.dp))
     }
 }
@@ -178,7 +177,7 @@ private fun AboutMember(
         inspirations.forEach { inspiration ->
             HorizontalDivider()
             Column {
-                Text(inspiration.name, style = MaterialTheme.typography.titleSmall, color = Brass)
+                Text(inspiration.name, style = MaterialTheme.typography.titleSmall, color = Milk)
                 Text(inspiration.text, style = MaterialTheme.typography.bodySmall)
             }
         }

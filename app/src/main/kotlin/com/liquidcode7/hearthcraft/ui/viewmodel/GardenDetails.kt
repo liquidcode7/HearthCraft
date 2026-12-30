@@ -35,7 +35,7 @@ fun gardenDetail(garden: Garden, land: Land, state: PlayerState, allBeds: List<G
         harvest = garden.harvest,
         minutesToGrow = garden.minutesToGrow,
         minutesAfterAnotherCrop = garden.minutesAfterAnotherCrop,
-        bedPrice = nextBedPrice(garden, beds.size)?.takeIf { sellsBeds },
+        bedPrice = nextBedPrice(garden, land, beds.size)?.takeIf { sellsBeds },
         gold = state.money,
         gatheringLevel = state.gatheringLevel,
         clippingChance = clippingChance(land, state.gatheringLevel),

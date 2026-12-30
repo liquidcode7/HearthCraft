@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.theme.Milk
+import com.liquidcode7.hearthcraft.data.model.BuildPage
 import com.liquidcode7.hearthcraft.data.model.campPlaceName
 import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
 import com.liquidcode7.hearthcraft.data.model.cookingPlaceName
@@ -42,7 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.liquidcode7.hearthcraft.ui.viewmodel.AleDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.AleViewModel
 import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.repository.DonePot
@@ -97,7 +98,7 @@ private fun DonePotsDialog(pots: List<DonePot>, dishName: (String) -> String, on
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(dishName(pot.recipeId), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                         GradeBadge(pot.grade)
-                        Text("×${pot.servings}", style = MaterialTheme.typography.titleMedium, color = Brass)
+                        Text("×${pot.servings}", style = MaterialTheme.typography.titleMedium, color = Milk)
                     }
                 }
                 Text("In your pantry now.", style = MaterialTheme.typography.bodySmall, color = Sage)
@@ -159,7 +160,10 @@ private fun KitchenBookPage(
             SectionTitle("Your barrels")
             BarrelsTile(it, onOpenPony)
         }
-        ale?.takeIf { it.canBuyBarrel }?.let { BarrelUpgrade(it, onBuy = aleViewModel::buyBarrel) }
+        if (stay.journey != null) return@Column
+        WorkingHere(BuildPage.COOK, "Smoking")
+        val barrel = ale?.takeIf { it.canBuyBarrel }
+        UpgradesHere(BuildPage.COOK, others = { barrel?.let { BarrelUpgrade(it, onBuy = aleViewModel::buyBarrel) } }, hasOthers = barrel != null)
     }
 }
 
@@ -179,19 +183,6 @@ private fun CookingLevel(level: LevelProgress, asFarAs: String?) {
 }
 
 @Composable
-internal fun Upgrade(name: String, note: String, price: Int, gold: Int, onBuild: () -> Unit) {
-    Entry {
-        Row(modifier = Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                Text(name, style = MaterialTheme.typography.titleSmall)
-                Text(note, style = MaterialTheme.typography.bodySmall, color = Sage)
-            }
-            Button(onClick = onBuild, enabled = gold >= price) { Text("$price gold") }
-        }
-    }
-}
-
-@Composable
 private fun SectionTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 6.dp))
 }
@@ -204,7 +195,7 @@ private fun BookRow(entry: BookEntry, ingredientName: (String) -> String, onOpen
         Row(modifier = Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f).alpha(if (canMake) 1f else SHORT_ALPHA)) {
                 Text(entry.dish.name, style = MaterialTheme.typography.titleSmall)
-                Text(entry.effect, style = MaterialTheme.typography.labelMedium, color = Brass)
+                Text(entry.effect, style = MaterialTheme.typography.labelMedium, color = Milk)
                 InStock(entry.inStock)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     entry.lines.forEach { line ->
@@ -216,7 +207,7 @@ private fun BookRow(entry: BookEntry, ingredientName: (String) -> String, onOpen
                 }
             }
             if (canMake) Column(modifier = Modifier.padding(start = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("${entry.pots}", style = MaterialTheme.typography.titleMedium, color = Brass)
+                Text("${entry.pots}", style = MaterialTheme.typography.titleMedium, color = Milk)
                 Text(if (entry.pots == 1) "batch" else "batches", style = MaterialTheme.typography.labelSmall, color = Sage)
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Brass)
@@ -254,7 +245,7 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
         // Only takes the room it needs, so the button is never pushed off a small phone.
         Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = SCREEN_EDGE)) {
             Text(entry.dish.name, style = MaterialTheme.typography.headlineMedium)
-            Text(entry.effect, style = MaterialTheme.typography.labelMedium, color = Brass)
+            Text(entry.effect, style = MaterialTheme.typography.labelMedium, color = Milk)
             Text(entry.dish.description, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(16.dp))
             SectionTitle("What goes in")
@@ -315,14 +306,14 @@ private fun PipeChoice(pipes: List<Pipe>, picked: Pipe?, onPick: (Int?) -> Unit)
         CareChip("No pipe", isPicked = picked == null) { onPick(null) }
         pipes.forEach { CareChip(it.name, isPicked = it == picked) { onPick(it.jarId) } }
     }
-    picked?.let { Text("${practiceWords(it.age)}. Smokes 1 pipeful. You have ${it.pipefuls}.", style = MaterialTheme.typography.bodySmall, color = Brass) }
+    picked?.let { Text("${practiceWords(it.age)}. Smokes 1 pipeful. You have ${it.pipefuls}.", style = MaterialTheme.typography.bodySmall, color = Milk) }
 }
 
 /** The one number, what it's made of, and what it means for this pot. */
 @Composable
 private fun SkillMeter(pot: PotState, care: Int, kitchen: Int) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("${pot.skill}", style = MaterialTheme.typography.headlineMedium, color = Brass)
+        Text("${pot.skill}", style = MaterialTheme.typography.headlineMedium, color = Milk)
         Bar(pot.skill / 100f, Brass, Modifier.weight(1f))
     }
     Text(

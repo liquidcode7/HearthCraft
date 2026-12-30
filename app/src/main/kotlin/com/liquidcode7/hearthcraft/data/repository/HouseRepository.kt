@@ -1,17 +1,20 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.askedNow
+import com.liquidcode7.hearthcraft.data.model.Errand
 import com.liquidcode7.hearthcraft.data.db.Transactions
+import com.liquidcode7.hearthcraft.data.model.HiddenPlace
 import com.liquidcode7.hearthcraft.data.model.HomeBuild
 import com.liquidcode7.hearthcraft.data.model.naming
 import com.liquidcode7.hearthcraft.data.model.House
 import com.liquidcode7.hearthcraft.data.model.Inn
-import com.liquidcode7.hearthcraft.data.model.JobKind
-import com.liquidcode7.hearthcraft.data.model.brought
 import com.liquidcode7.hearthcraft.data.model.isJobDone
 import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.doneSoFar
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.isOpen
+import com.liquidcode7.hearthcraft.data.model.linedUp
+import com.liquidcode7.hearthcraft.data.model.lit
 import com.liquidcode7.hearthcraft.data.model.isTheirs
 import com.liquidcode7.hearthcraft.data.model.plus
 import com.liquidcode7.hearthcraft.data.model.Shelf
@@ -54,13 +57,16 @@ class HouseRepository @Inject constructor(
         player.changeHome { it.copy(brewed = it.brewed - OLD_DRAUGHT, readyAt = it.readyAt - OLD_STILL, drinks = it.drinks.filterValues { id -> id != OLD_DRAUGHT }) }
     }
 
-    /** Hands the innkeeper what a job asks for, once. */
-    suspend fun bring(build: HomeBuild): Boolean = transactions.run {
-        val job = build.job?.takeIf { it.kind == JobKind.BRING } ?: return@run false
-        val home = player.get()?.home ?: return@run false
-        if (!build.isOpen(home.done) || build.brought() in home.learned || inventory.ingredientQty(job.what) < job.count) return@run false
-        inventory.removeIngredient(job.what, job.count)
-        player.changeHome { it.copy(learned = it.learned + build.brought()) }
+    /** Keeps an old save's upgrades for sale, once, and asks it anything that's been added to the game since. */
+    suspend fun lineUp(errands: List<Errand>, visitsToTrust: Int) = transactions.run {
+        player.change { it.linedUp() }
+        player.changeHome { it.askedNow(errands, visitsToTrust) }
+    }
+
+    /** Lights a beacon they've been to. */
+    suspend fun light(place: HiddenPlace, land: Land): Boolean = transactions.run {
+        val lit = player.get()?.home?.let { place.lit(land, it) } ?: return@run false
+        player.changeHome { lit }
         true
     }
 

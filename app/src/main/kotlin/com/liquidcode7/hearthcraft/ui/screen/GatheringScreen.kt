@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.theme.Milk
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import com.liquidcode7.hearthcraft.ui.viewmodel.TravelViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,7 +33,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.R
 import com.liquidcode7.hearthcraft.data.model.Sight
 import com.liquidcode7.hearthcraft.engine.BEAUTY_CHANCE
-import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.viewmodel.GatheringViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.HarvestReadout
 import kotlin.math.roundToInt
@@ -43,30 +45,33 @@ private const val GARDEN_ROWS = 78   // down to the turned earth in front of the
 /** [wanted] is an ingredient they came here to find, or null when they're only looking. */
 @Composable
 fun GatheringScreen(
-    tab: Int, onTab: (Int) -> Unit, isBedReady: Boolean, gold: Int, wanted: String?, onSetOut: () -> Unit, onGoTo: (Place) -> Unit,
+    tab: Int, onTab: (Int) -> Unit, isWaiting: (Place) -> Boolean, gold: Int, wanted: String?, onSetOut: () -> Unit, onGoTo: (Place) -> Unit,
     viewModel: GatheringViewModel = hiltViewModel(), travel: TravelViewModel = hiltViewModel()
 ) {
     val garden by viewModel.garden.collectAsState()
     val stay by travel.stay.collectAsState()
     val lastHarvest by viewModel.lastHarvest.collectAsState()
     val gatheringXp by viewModel.gatheringXpProgress.collectAsState()
-    val wildReady by viewModel.wildReady.collectAsState()
     val gardenPicture = Backdrop(Place.GARDEN, R.drawable.bree_garden, GARDEN_ROWS, rememberScrollState())
     LaunchedEffect(wanted) { viewModel.lookFor(wanted) }
 
     lastHarvest?.let { harvest ->
         // What happened on the way comes first, then being struck by beauty, each on its own, and then what they carried home.
         var hasPassed by remember(harvest) { mutableStateOf(false) }
+        var pagesRead by remember(harvest) { mutableIntStateOf(0) }
+        val isLit by viewModel.isBeaconLit.collectAsState()
+        val visited = harvest.hidden.getOrNull(pagesRead)
         var hasLooked by remember(harvest) { mutableStateOf(false) }
         val sight = harvest.sights.firstOrNull()
         val passing = harvest.passing
         if (passing != null && !hasPassed) PassingPage(passing, harvest.company, onDone = { hasPassed = true })
+        else if (visited != null) key(pagesRead) { HiddenPage(visited.first, visited.second, isLit, onLight = { viewModel.light(visited.first) }, onDone = { pagesRead++ }) }
         else if (sight != null && !hasLooked) SightDialog(sight, onDismiss = { hasLooked = true })
         else HarvestResultDialog(readout = harvest, onDismiss = { viewModel.clearLastHarvest() })
     }
     TabbedSection(
         section = Section.MAP, tab = tab, onTab = onTab,
-        isWaiting = { (it == Place.MAP && wildReady) || (it == Place.GARDEN && isBedReady) },
+        isWaiting = isWaiting,
         beside = { if (tab == Place.GARDEN.tab && stay.journey == null) Purse(gold) },   // for buying beds
         under = { SkillBar("Gathering", gatheringXp.level, gatheringXp.earned, gatheringXp.needed) },
         backdrop = gardenPicture.takeIf { stay.isInBree }
@@ -80,7 +85,7 @@ fun GatheringScreen(
                 onBuyBed = { viewModel.buyBed() },
                 onGather = { onGoTo(Place.MAP) }
             )
-            else -> MapTab(viewModel, stay, wanted, onSetOut, onCook = { onGoTo(Place.COOK) }, onOpenInn = { onGoTo(Place.PONY) })
+            else -> MapTab(viewModel, stay, wanted, onSetOut, onCook = { onGoTo(Place.COOK) }, onOpenInn = { onGoTo(Place.INN) })
         }
     }
 }
@@ -92,7 +97,7 @@ private fun SightDialog(sight: Sight, onDismiss: () -> Unit) {
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SightPicture(sight)
-                Text(NEW_STRENGTH, style = MaterialTheme.typography.titleSmall, color = Brass)
+                Text(NEW_STRENGTH, style = MaterialTheme.typography.titleSmall, color = Milk)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Go on") } }

@@ -29,6 +29,20 @@ class ErrandRepository @Inject constructor(
         true
     }
 
+    /** Leaves a meal out with something hot in it. [heatId] is an add-in or an ingredient, and is used up. */
+    suspend fun leaveHot(errand: Errand, plate: Serving, heatId: String): Boolean = transactions.run {
+        val home = openHome(errand) ?: return@run false
+        val isOnShelf = (home.addIns[heatId] ?: 0) > 0
+        if (heatId !in errand.heat || home.given[errand.id].orEmpty().size >= errand.meals) return@run false
+        if (!isOnShelf && inventory.ingredientQty(heatId) == 0) return@run false
+        if (!inventory.takeServings(listOf(plate))) return@run false
+        if (!isOnShelf) inventory.removeIngredient(heatId, 1)
+        player.changeHome {
+            it.copy(given = it.given + (errand.id to listOf(plate.recipeId)), addIns = if (isOnShelf) it.addIns.plus(heatId, -1) else it.addIns)
+        }
+        true
+    }
+
     /** Finishes an errand that has everything it wants, and gives the reward. An ingredient is handed over now. */
     suspend fun finish(errand: Errand, errands: List<Errand>, land: Land, visitsToTrust: Int): Boolean = transactions.run {
         val home = openHome(errand) ?: return@run false

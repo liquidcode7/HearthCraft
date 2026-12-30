@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.theme.Milk
+import com.liquidcode7.hearthcraft.ui.theme.Risky
+import com.liquidcode7.hearthcraft.data.model.BuildPage
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import com.liquidcode7.hearthcraft.ui.viewmodel.TravelViewModel
@@ -14,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.Concoction
 import com.liquidcode7.hearthcraft.ui.viewmodel.HohViewModel
@@ -78,7 +79,7 @@ fun HealingTab(
                             Text(
                                 if (member.woundStatus == "grievously_wounded") "Grievous" else "Wounded",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.error
+                                color = Risky
                             )
                         }
                         val backAt = member.backAtMs
@@ -108,7 +109,7 @@ fun HealingTab(
                                     }
                                     GradeBadge(item.grade)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Button(onClick = { hohViewModel.applyToMember(member.memberId, item) }) {
+                                    OtherButton(onClick = { hohViewModel.applyToMember(member.memberId, item) }) {
                                         Text(if (treatsAnything) "Treat" else "Treat anyway")
                                     }
                                 }
@@ -151,6 +152,7 @@ fun HealingTab(
                 }
             }
         }
+        if (stay.journey == null) UpgradesHere(BuildPage.HEALING)
     }
 }
 
@@ -163,7 +165,7 @@ private fun BrewTimer(endsAtMs: Long) {
     Tile {
         Row {
             Text("Brewing a preparation…", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            Text(clock((endsAtMs - now).coerceAtLeast(0L)), style = MaterialTheme.typography.labelLarge, color = Brass)
+            Text(clock((endsAtMs - now).coerceAtLeast(0L)), style = MaterialTheme.typography.labelLarge, color = Milk)
         }
     }
 }
@@ -176,7 +178,7 @@ private fun ConcoctionCard(concoction: Concoction, ingredientName: (String) -> S
         Text(concoction.recipe.name, style = MaterialTheme.typography.titleSmall)
         Text(concoction.recipe.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.padding(top = 8.dp)) { concoction.lines.forEach { PotLineRow(it, ingredientName(it.id)) } }
-        Button(onClick = onBrew, enabled = hasEverything, modifier = Modifier.fillMaxWidth()) {
+        OtherButton(onClick = onBrew, enabled = hasEverything, modifier = Modifier.fillMaxWidth()) {
             Text(if (hasEverything) "Brew" else "Not enough ingredients")
         }
     }

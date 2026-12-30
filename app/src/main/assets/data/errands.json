@@ -5,6 +5,15 @@
     "reward": "The supper slate. Put a dish on it, and the whole common room eats it while you're away.",
     "done": "The common room is fed. Butterbur hands you the chalk: from now on, tonight's supper is yours to choose." },
 
+  { "id": "supper_thief", "who": "Barliman Butterbur", "comesAfter": ["butterbur"],
+    "story": "\"That's three suppers gone, or four. I'd have written it down, but I put the pencil somewhere.\"\n\nThey keep vanishing off the Pony's kitchen sill. Nob has seen Bill Ferny wiping his chin.",
+    "wants": "One meal, made far too hot, left on the sill", "meals": 1,
+    "heat": ["hot_mustard", "heartflame_pepper"], "broughtIfStuck": "hot_mustard",
+    "broughtWords": "The pedlar left you a pot of hot mustard at the Pony.",
+    "waiting": "The supper is on the sill, and it smells wonderful.", "finishButton": "Wait until morning",
+    "opensBuild": "proper_kitchen", "reward": "The proper kitchen, to build.",
+    "done": "\"He drank the horse trough, Mr. Butterbur. Bob had to fill it again.\"\n\nButterbur has decided that a kitchen worth robbing ought to be a proper one, with a latch." },
+
   { "id": "pedlar", "who": "A pedlar with a lame pony", "isGuest": true,
     "story": "The pony can't go another mile. A poultice of sage would help the leg.",
     "wants": "4 sage", "ingredientId": "sage", "quantity": 4,
@@ -34,7 +43,7 @@
   { "id": "dwarf", "who": "A dwarf bound for the Blue Mountains", "isGuest": true,
     "story": "It's a long walk to the mountains, and only the best food is worth carrying that far.",
     "wants": "4 meals, Superb or better", "meals": 4, "minGrade": "SUPERB",
-    "reward": "A stone oven, built by a dwarf.",
+    "reward": "A stone oven, to build.",
     "done": "The packs are full. Before leaving, the dwarf picks out the stones and shows you where the oven should go." },
 
   { "id": "ranger", "who": "A Ranger who won't give a name", "isGuest": true,

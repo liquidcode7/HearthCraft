@@ -1,5 +1,11 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.lit
+import com.liquidcode7.hearthcraft.data.db.PlayerState
+import com.liquidcode7.hearthcraft.data.model.home
+import com.liquidcode7.hearthcraft.data.model.wantsMeal
+import com.liquidcode7.hearthcraft.data.model.openHidden
+import com.liquidcode7.hearthcraft.data.model.HiddenPlace
 import com.liquidcode7.hearthcraft.data.model.doorOf
 import com.liquidcode7.hearthcraft.data.model.Inn
 import com.liquidcode7.hearthcraft.data.model.Leaf
@@ -48,6 +54,18 @@ data class KnownSpot(
     override val y get() = place.y
     val hasMoreToLearn get() = lines.size < place.lines.size
 }
+
+/** Somewhere nothing grows and something happens. [meal] is what they'd leave there, for one that takes a meal. */
+data class HiddenSpot(val place: HiddenPlace, val wantsMeal: Boolean, val meal: PreparedFoodDetail?, val canLight: Boolean = false) : GatherSpot {
+    override val id get() = place.id
+    override val name get() = place.name
+    override val x get() = place.x
+    override val y get() = place.y
+}
+
+/** The hidden places they've been told of or found. The plainest meal to spare is the one that goes. */
+fun hiddenSpots(land: Land, state: PlayerState, spare: List<PreparedFoodDetail>): List<HiddenSpot> =
+    openHidden(land, state).map { HiddenSpot(it, it.wantsMeal(state.home), spare.minByOrNull { meal -> meal.grade }, canLight = it.lit(land, state.home) != null) }
 
 /** Mist, with something behind it. */
 data class MistySpot(val way: Direction, val tripsLeft: Int, val isPartway: Boolean, override val isWanted: Boolean) : GatherSpot {
