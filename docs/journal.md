@@ -14,7 +14,7 @@
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Lined up (30 December):** Bree-land and the Lone-lands have the same pages and the same ways of opening things, on the branch `line-up-the-lands`. Session 48 says what changed. Where the long paragraph above says where something is, Session 48 is right.
 **Waiting on Wes:** approving 33 more guest lines and the words listed in Session 48. Also playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
-**Next:** Weathertop's special rewards need talking through with Wes. Wes also wants small-buff skill trees for cooking, gathering and gardening. They're only sketched. Burgling is for some point later (`future/wishlist.md`).
+**Next:** Weathertop's special rewards need talking through with Wes. Wes also wants small-buff skill trees for cooking, gathering and gardening. They're written up in `design/home-skills.md`, waiting for Wes. Burgling is for some point later (`future/wishlist.md`).
 **The apps:** the ordinary build is plain HearthCraft. HearthCraft Full is the same game with its own save, kept because Wes's progress is in it. Its save doesn't carry over to plain HearthCraft. The database is at version 53, and saves from 38 up are upgraded. That upgrade hasn't been tried on a phone with an old save.
 **Where we stopped (29 December):** Wes has HearthCraft-Full-26, Full-27 adds the clearer concoctions, Full-28 the bad blood that keeps poisoning, Full-29 the gold 2 on skills with a second choice, Full-30 the Rhudaur Men healing three times as much from good blood, Full-31 the sorted pantry, Full-32 its meals by land, Full-33 the relic pages, and Full-34 pipe-weed in the Lone-lands. New in 26: ale at the Forsaken Inn, the hobbit's trips to Bree, the heather quest for the hives, and the inn's upgrades on its own page. Not tried on a phone, only in tests: sending the hobbit, handing over the heather, and judging a cask at the Forsaken Inn.
 **Wes hasn't answered yet:** Whether running out of time in Weathertop's second part counts as a loss. Weathertop's special rewards still need talking through. Healing and the Houses of Healing are on hold until Wes brings them back.
@@ -43,7 +43,9 @@
 
 **Left alone:** Weathertop can reach 97 with Fine food, but only with the best skills, all four relics, the Hope draught and four different pairs.
 
-**Still talk:** skill trees for cooking, gathering and gardening, and whether pipe-weed should only grow in Bree.
+**Pipe-weed stays as it is (Wes):** the hobbit walks to Bree first, then helps grow it at the inn.
+
+**Written, waiting for Wes:** `design/home-skills.md`, skill trees for cooking, gathering and gardening. Nothing is built.
 
 ---
 
