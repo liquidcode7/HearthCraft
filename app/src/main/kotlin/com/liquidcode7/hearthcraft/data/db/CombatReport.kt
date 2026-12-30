@@ -27,7 +27,7 @@ data class CombatReport(
     val moneyGranted: Int = 0,
     val foundId: String = "",       // what they'll bring home if anything, settled when they were sent
     val foundCutting: Boolean = false,
-    val foundRelicId: String = "",  // a relic they'll bring home, settled the same way
+    val foundRelicId: String = "",  // the relics they'll bring home, separated by commas, settled the same way
     val grimoireIdsGrantedJson: String = "", // comma-separated, usually empty
     val xpGranted: Int = 0,
     @ColumnInfo(defaultValue = "0") val fateDamage: Float = 0f,  // how much of the damage came from Fate
@@ -36,3 +36,5 @@ data class CombatReport(
     @ColumnInfo(defaultValue = "0") val sharedRound: Boolean = false, // of ale. Its XP is in xpGranted already
     @ColumnInfo(defaultValue = "") val detailJson: String = ""      // read it as report.detail
 )
+
+val CombatReport.foundRelics: List<String> get() = foundRelicId.split(",").filter { it.isNotEmpty() }

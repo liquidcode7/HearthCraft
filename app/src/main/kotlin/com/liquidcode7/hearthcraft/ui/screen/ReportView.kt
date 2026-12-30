@@ -60,7 +60,7 @@ internal fun ReportView(
     fateHealing: Map<String, FateShare>,
     ingredientName: (String) -> String,
     grimoireName: (String) -> String,
-    relic: Relic?,              // what they won, if anything
+    relics: List<Relic>,        // the ones they won, if any
     gained: (memberId: String, fromLevel: Int, toLevel: Int) -> Grown,
     guide: List<GuideEntry>,    // how fights work, behind the "?"
     aleRounds: Int,             // how many rounds they could share
@@ -106,7 +106,7 @@ internal fun ReportView(
             Text(story.ifEmpty { buildCombatNarrative(report, wounds.values.sum(), type) }, style = MaterialTheme.typography.bodyMedium)
             lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Risky) }
 
-            Rewards(report, ingredientName, grimoireName, relic, members)
+            Rewards(report, ingredientName, grimoireName, relics, members)
             if (report.xpGranted > 0) XpGained(report.createdAtMs, report.xpGranted, members.filter { it.isAlive }, gained, skills)
             Round(report, aleRounds, roundXp, onShareRound)
             table?.let { SitDown(report, it) }
@@ -161,14 +161,14 @@ private fun Round(report: CombatReport, aleRounds: Int, roundXp: Int, onShare: (
 }
 
 @Composable
-private fun Rewards(report: CombatReport, ingredientName: (String) -> String, grimoireName: (String) -> String, relic: Relic?, members: List<BandMemberWithState>) {
+private fun Rewards(report: CombatReport, ingredientName: (String) -> String, grimoireName: (String) -> String, relics: List<Relic>, members: List<BandMemberWithState>) {
     if (report.outcome == "DEFEAT") return
     val earned = listOfNotNull(
         "+${readable(report.moneyGranted.toFloat())} gold".takeIf { report.moneyGranted > 0 }
     )
     Column {
         if (earned.isNotEmpty()) Text(earned.joinToString("   "), style = MaterialTheme.typography.titleMedium, color = Brass)
-        if (relic != null) {
+        relics.forEach { relic ->
             Text("They found the ${relic.name}.", style = MaterialTheme.typography.titleMedium, color = Brass)
             Text("${relic.text} ${bearerOf(relic, members)?.let { "${firstName(it.name)} carries it." }.orEmpty()}", style = MaterialTheme.typography.bodyMedium)
         }

@@ -5,17 +5,23 @@ import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.Encounter
 import com.liquidcode7.hearthcraft.data.model.canBeCarriedBy
 import com.liquidcode7.hearthcraft.data.model.chosenMembers
-import com.liquidcode7.hearthcraft.data.model.nextRelic
-import com.liquidcode7.hearthcraft.data.model.rollRelic
+import com.liquidcode7.hearthcraft.data.model.relicsLeft
+import com.liquidcode7.hearthcraft.data.model.rollRelics
 import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.data.model.relicCarriedBy
 import com.liquidcode7.hearthcraft.data.model.relics
+import com.liquidcode7.hearthcraft.data.model.Household
+import com.liquidcode7.hearthcraft.data.model.LONGEST_RELIC_NAME
+import com.liquidcode7.hearthcraft.data.model.called
+import com.liquidcode7.hearthcraft.data.model.home
+import com.liquidcode7.hearthcraft.data.model.inWords
+import com.liquidcode7.hearthcraft.data.model.naming
+import com.liquidcode7.hearthcraft.data.model.saved
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -33,7 +39,7 @@ class RelicsTest {
     private fun company(build: String) = chosenMembers(people, "greycloaks", build)
     private fun usersOf(relic: String, build: String) =
         company(build).filter { person -> all.single { it.id == relic }.canBeCarriedBy(person.role, person.fighterBuild) }.map { it.id }.toSet()
-    private fun next(vararg won: String, build: String = "ranged") = nextRelic(all, WIGHT, won.toSet(), company(build))?.id
+    private fun left(vararg won: String, build: String = "ranged") = relicsLeft(all, WIGHT, won.toSet(), company(build)).map { it.id }.toSet()
 
     @Test
     fun `the relics come from the Barrow-wight, and they bite him`() {
@@ -52,29 +58,40 @@ class RelicsTest {
     }
 
     @Test
-    fun `they come one at a time, and never twice`() {
-        assertEquals("barrow_blade", next())
-        assertEquals("barrow_blade_warden", next("barrow_blade"))
-        assertEquals("barrow_bow", next("barrow_blade", "barrow_blade_warden"))
-        assertEquals("barrow_runes", next("barrow_blade", "barrow_blade_warden", "barrow_bow"))
-        assertNull(next("barrow_blade", "barrow_blade_warden", "barrow_bow", "barrow_runes"))
-        assertNull(nextRelic(all, "greycloaks_wolves", emptySet(), company("ranged")))
+    fun `any they're missing could turn up, and never one they have`() {
+        assertEquals(setOf("barrow_blade", "barrow_blade_warden", "barrow_bow", "barrow_runes"), left())
+        assertEquals(setOf("barrow_blade", "barrow_runes"), left("barrow_bow", "barrow_blade_warden"))
+        assertEquals(emptySet<String>(), left("barrow_blade", "barrow_blade_warden", "barrow_bow", "barrow_runes"))
+        assertTrue(relicsLeft(all, "greycloaks_wolves", emptySet(), company("ranged")).isEmpty())
     }
 
     @Test
     fun `a company with no archer is never given the bow`() {
-        assertEquals("barrow_blade_fighter", next("barrow_blade", "barrow_blade_warden", build = "melee"))
-        assertNull(next("barrow_blade", "barrow_blade_warden", "barrow_blade_fighter", "barrow_runes", build = "melee"))
+        assertEquals(setOf("barrow_blade", "barrow_blade_warden", "barrow_blade_fighter", "barrow_runes"), left(build = "melee"))
     }
 
     @Test
-    fun `most wins bring none home`() {
-        val blade = all.first()
+    fun `each one left has a 1 in 3 chance, and a win brings home two at most`() {
         val random = Random(1)
-        val found = (1..8_000).count { rollRelic(blade, random) != null }
-        assertEquals(8_000f / blade.oneIn, found.toFloat(), 150f)
-        assertTrue(blade.oneIn > fights.single { it.id == WIGHT }.findOneIn)
-        assertNull(rollRelic(null))
+        val four = relicsLeft(all, WIGHT, emptySet(), company("ranged"))
+        val alone = (1..9_000).count { rollRelics(four.take(1), random).isNotEmpty() }
+        assertEquals(3_000f, alone.toFloat(), 150f)
+        val wins = (1..9_000).map { rollRelics(four, random) }
+        assertEquals(setOf(0, 1, 2), wins.map { it.size }.toSet())
+        assertTrue(wins.all { it.distinct() == it })
+        val each = four.map { relic -> wins.count { relic in it } }
+        assertTrue("nobody's is favored $each", each.max() - each.min() < 250)
+        assertTrue(rollRelics(emptyList()).isEmpty())
+    }
+
+    @Test
+    fun `finding all four takes some wins, but not too many`() {
+        val random = Random(2)
+        val wins = List(3_000) {
+            generateSequence(setOf<String>()) { won -> if (won.size == 4) null else won + rollRelics(relicsLeft(all, WIGHT, won, company("ranged")), random).map { it.id } }.count() - 1
+        }
+        println("Wins to find every relic: ${wins.average()} on average, 9 in 10 done by ${wins.sorted()[2_700]}. A given one: 3 or so")
+        assertTrue("${wins.average()}", wins.average() in 4.0..8.0)
     }
 
     @Test
@@ -85,6 +102,25 @@ class RelicsTest {
         player.addRelic("barrow_blade")
         assertEquals("being paid twice changes nothing", setOf("barrow_blade"), won)
         assertEquals(listOf("aldric"), company("ranged").filter { relicCarriedBy(it, all, won) != null }.map { it.id })
+    }
+
+    @Test
+    fun `a relic keeps the name it's given, and gets its old one back when that's cleared`() {
+        val bow = all.single { it.id == "barrow_bow" }
+        val named = Household().naming(bow.id, "  Star \n of  the North ")
+        assertEquals("Star of the North", bow.called(named.relicNames).name)
+        assertEquals("Star of the North", bow.inWords(named.relicNames))
+        assertEquals("the save remembers it", named, PlayerState(household = named.saved()).home)
+        val cleared = named.naming(bow.id, "   ")
+        assertEquals("Barrow bow", bow.called(cleared.relicNames).name)
+        assertEquals("the Barrow bow", bow.inWords(cleared.relicNames))
+        assertEquals(LONGEST_RELIC_NAME, Household().naming(bow.id, "x".repeat(200)).relicNames.getValue(bow.id).length)
+        assertEquals("only that one", "Barrow runes", all.single { it.id == "barrow_runes" }.called(named.relicNames).name)
+    }
+
+    @Test
+    fun `every relic has something to say when it's found, and until then`() {
+        assertTrue(all.all { it.found.isNotEmpty() && it.lookFor.isNotEmpty() })
     }
 
     @Test

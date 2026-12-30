@@ -54,9 +54,11 @@ import com.liquidcode7.hearthcraft.data.model.possibleFinds
 import com.liquidcode7.hearthcraft.data.model.rollFind
 import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.data.model.relicCarriedBy
-import com.liquidcode7.hearthcraft.data.model.nextRelic
-import com.liquidcode7.hearthcraft.data.model.rollRelic
+import com.liquidcode7.hearthcraft.data.model.relicsLeft
+import com.liquidcode7.hearthcraft.data.model.rollRelics
 import com.liquidcode7.hearthcraft.data.model.relics
+import com.liquidcode7.hearthcraft.data.model.called
+import com.liquidcode7.hearthcraft.data.model.canBeCarriedBy
 import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.EncounterSession
 import com.liquidcode7.hearthcraft.data.db.EncounterTicks
@@ -170,10 +172,14 @@ class BandViewModel @Inject constructor(
     fun ingredientName(id: String): String = gameData.ingredients.find { it.id == id }?.name ?: id
     /** What the player has won from hidden bosses. */
     val relics: StateFlow<List<Relic>> = playerState
-        .map { state -> gameData.relics.filter { it.id in state?.relics.orEmpty() } }
+        .map { state -> gameData.relics.filter { it.id in state?.relics.orEmpty() }.map { it.called(state?.home?.relicNames.orEmpty()) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    /** As it was made, whatever the player calls it. */
     fun relic(id: String): Relic? = gameData.relics.find { it.id == id }
+
+    /** The one made for them, found or not. */
+    fun relicFor(member: BandMemberWithState): Relic? = gameData.relics.find { it.canBeCarriedBy(member.role, member.fighterBuild) }
 
     fun grimoireName(id: String): String = gameData.grimoires.find { it.id == id }?.name ?: id
 
@@ -214,7 +220,7 @@ class BandViewModel @Inject constructor(
                     will = stats.will,
                     fate = stats.fate,
                     fighterBuild = member.fighterBuild ?: "ranged",
-                    wonRelic = relicCarriedBy(member, gameData.relics, pState?.relics.orEmpty()),
+                    wonRelic = relicCarriedBy(member, gameData.relics, pState?.relics.orEmpty())?.called(pState?.home?.relicNames.orEmpty()),
                     relicId = relicCarriedBy(member, gameData.relics, pState?.relics.orEmpty(), pState?.home?.plainWeapons.orEmpty())?.id
                 )
             }
@@ -239,7 +245,7 @@ class BandViewModel @Inject constructor(
                 rewardMoneyMax       = enc.rewardMoneyMax,
                 rewardMultiplier     = enc.rewardMultiplier,
                 findLine             = findLine(enc, possibleFinds(enc, grown), ::ingredientName),
-                relicLine            = nextRelic(gameData.relics, enc.id, state?.relics.orEmpty(), company)?.let { "1 in ${it.oneIn} chance of a relic" },
+                relicLine            = relicsLeft(gameData.relics, enc.id, state?.relics.orEmpty(), company).firstOrNull()?.let { "1 in ${it.oneIn} chance of each relic they don't have" },
                 stage                = enc.stages.first(),
                 enemyCategory        = enc.enemyCategory,
                 chargeLine           = enc.chargeLine,
@@ -401,6 +407,8 @@ class BandViewModel @Inject constructor(
     fun pickPipe(memberId: String, leafId: String?) { viewModelScope.launch { houseWork.pickPipe(memberId, leafId) } }
     fun pickDraught(memberId: String, draughtId: String?) { viewModelScope.launch { houseWork.pickDraught(memberId, draughtId) } }
     fun pickWeapon(memberId: String, isRelic: Boolean) { viewModelScope.launch { houseWork.pickWeapon(memberId, isRelic) } }
+    fun nameRelic(relicId: String, typed: String) { viewModelScope.launch { houseWork.nameRelic(relicId, typed) } }
+    fun unveil(relicId: String, typed: String) { viewModelScope.launch { houseWork.unveil(relicId, typed) } }
     fun goHome() { viewModelScope.launch { rests.goHome() } }
 
     /** A page of the story, in front of everything else until they go on. */
@@ -494,7 +502,7 @@ class BandViewModel @Inject constructor(
 
             // Store combat report so EncounterWorker can apply results and UI can show them.
             val find = if (result.outcome == Outcome.VICTORY) rollFind(enc, canGrow(saved)) else null
-            val relic = if (result.outcome == Outcome.VICTORY) rollRelic(nextRelic(gameData.relics, enc.id, saved?.relics.orEmpty(), band.membersOf(bandId))) else null
+            val relicsFound = if (result.outcome == Outcome.VICTORY) rollRelics(relicsLeft(gameData.relics, enc.id, saved?.relics.orEmpty(), band.membersOf(bandId))) else emptyList()
             val report = CombatReport(
                 bandId                   = bandId,
                 encounterId              = enc.id,
@@ -519,7 +527,7 @@ class BandViewModel @Inject constructor(
                 inspired                 = result.inspired.joinToString(","),
                 foundId                  = find?.ingredientId.orEmpty(),
                 foundCutting             = find?.isCutting == true,
-                foundRelicId             = relic?.id.orEmpty(),
+                foundRelicId             = relicsFound.joinToString(",") { it.id },
                 detailJson               = detailOf(result, prepared, saved?.home?.trip, enc, enc.lessonFor(saved?.home?.done.orEmpty())).saved()
             )
 

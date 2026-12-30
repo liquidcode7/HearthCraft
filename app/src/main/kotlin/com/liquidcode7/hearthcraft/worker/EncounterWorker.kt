@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.worker
 
+import com.liquidcode7.hearthcraft.data.db.foundRelics
 import com.liquidcode7.hearthcraft.data.model.xpForWinning
 import com.liquidcode7.hearthcraft.data.repository.ErrandRepository
 import java.util.UUID
@@ -121,7 +122,7 @@ class EncounterWorker @AssistedInject constructor(
 
     private suspend fun bringHomeFind(bandId: String) {
         val report = combatRepo.get(bandId) ?: return
-        if (report.foundRelicId.isNotEmpty()) player.addRelic(report.foundRelicId)
+        report.foundRelics.forEach { player.addRelic(it) }
         when {
             report.foundId.isEmpty() -> return
             report.foundCutting -> player.addCutting(report.foundId)

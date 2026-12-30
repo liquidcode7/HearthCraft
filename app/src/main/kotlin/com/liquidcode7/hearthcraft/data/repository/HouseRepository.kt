@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.data.repository
 
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.HomeBuild
+import com.liquidcode7.hearthcraft.data.model.naming
 import com.liquidcode7.hearthcraft.data.model.House
 import com.liquidcode7.hearthcraft.data.model.Inn
 import com.liquidcode7.hearthcraft.data.model.JobKind
@@ -125,6 +126,13 @@ class HouseRepository @Inject constructor(
     /** Their relic, or the normal weapon they had before it. */
     suspend fun pickWeapon(memberId: String, isRelic: Boolean) = transactions.run {
         player.changeHome { it.copy(plainWeapons = if (isRelic) it.plainWeapons - memberId else it.plainWeapons + memberId) }
+    }
+
+    suspend fun nameRelic(relicId: String, typed: String) = transactions.run { player.changeHome { it.naming(relicId, typed) } }
+
+    /** They've seen it being found, and it has whatever name they gave it there. */
+    suspend fun unveil(relicId: String, typed: String) = transactions.run {
+        player.changeHome { it.naming(relicId, typed).copy(unveiled = it.unveiled + relicId) }
     }
 
     /** Takes what they're given at a door. Once they have it, it opens things like winning a fight does. */

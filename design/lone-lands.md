@@ -233,7 +233,7 @@ Agreed and built on 29 December 2026. The shelf waits for Weathertop.
 
 Talked through on 29 December 2026. **It's all in the game now [Wes]:** the two fights, dread, the Hope draught, Aldric's new skill and the signs before it. Weathertop Test is still an app of its own with only the fights. Winning gives gold, XP and a chance at athelas, like any fight. The special rewards aren't built.
 
-In the built version, both fights together are won this often in 100, with the best skills found, everyone's relic, and Mira swapping to red at the fire: about Fine 59, Superb 82, Pristine 95. Without the draught, 0. Everyone in red and green, 4. Keeping the same skills for part two: 67 with Superb food. Without relics: 48. Aldric's skill is called "Called back" **[Rec]**, and the words on the fights are mine, for Wes to change.
+In the built version, both fights together are won this often in 100, with the best skills found, everyone's relic, and Mira swapping to red at the fire: about Fine 59, Superb 82, Pristine 95. Without the draught, 0. Everyone in red and green, 4. Keeping the same skills for part two: 67 with Superb food. Without relics it was 48, and it's 0 since plain weapons stopped working on them. Aldric's skill is called "Called back" **[Rec]**, and the words on the fights are mine, for Wes to change.
 
 - It's two fights **[Wes]**. In the first, the company helps Gandalf against the Ringwraiths on the hilltop. In the second, they slow the Ringwraiths down so they can't chase the travelers.
 - Nobody heals Gandalf, because that would change how Cael works. The company takes some of the blows meant for him instead, so he lasts long enough **[Wes]**.
@@ -301,7 +301,8 @@ Wes found it a little punishing that perfect preparation still lost so often **[
 | Everyone's relic, same skills | 20 | 19 | 41 |
 | No relics, Mira swaps to red | 18 | 23 | 41 |
 
-- An idea, not decided: ordinary weapons can't turn the Riders back, and losing gives a hint toward the Barrow-downs **[Wes, as an idea]**. Tried with the rule the barrow already has, where plain steel does half its damage: without relics 8, 9 and 9, and with them the same as above.
+- **Built on 29 December 2026 [Wes]:** plain weapons do 5% of their damage to the Riders. Both fights, best skills, Superb food, wins in 100: everyone's relic 82, only Mira's 23, everyone's but Mira's 4, none 0. Mira's matters most because she does most of the damage. Leaving out any one of the others costs only about 3.
+- The idea it came from: ordinary weapons can't turn the Riders back, and losing gives a hint toward the Barrow-downs **[Wes, as an idea]**. Tried with the rule the barrow already has, where plain steel does half its damage: without relics 8, 9 and 9, and with them the same as above.
 
 **The signs before it**
 

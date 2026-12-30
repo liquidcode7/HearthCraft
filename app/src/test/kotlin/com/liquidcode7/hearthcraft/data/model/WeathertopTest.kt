@@ -43,7 +43,7 @@ class WeathertopTest {
     private data class Plan(
         val skills: Map<String, Set<String>>, val meals: Map<String, String>, val drink: String, val atTheFire: Map<String, Set<String>>,
         val fireMeals: Map<String, String> = mapOf("warden" to "grouse_and_burdock", "fighter" to "hare_and_bilberries", "keeper" to "hazelnut_dumplings", "captain" to "hazelnut_dumplings"),
-        val hasRelics: Boolean = true
+        val relicsFor: Set<String> = setOf("warden", "fighter", "keeper", "captain")
     )
     private val best = Plan(start.skills, start.meals, start.drink, mapOf("fighter" to red))
 
@@ -57,7 +57,7 @@ class WeathertopTest {
             val prepared = home.prepare(company.map { it.id }, plates(if (number == 0) plan.meals else plan.fireMeals, grade), emptyList(), rules, addIns, draughts, hasFireNext = number == 0)
             val party = company.filter { it.id in prepared.going }.map { member ->
                 val plate = prepared.meals[member.id]?.let { eaten -> recipes.first { it.id == eaten.dishId }.plate(grade) }
-                prepared.ready(memberInput(member, curves, LEVEL, plate, enemyCategory = fight.enemyCategory, relic = relicCarriedBy(member, relics, if (plan.hasRelics) relics.map { it.id }.toSet() else emptySet())), addIns, trees, draughts)
+                prepared.ready(memberInput(member, curves, LEVEL, plate, enemyCategory = fight.enemyCategory, relic = relicCarriedBy(member, relics, if (member.role.lowercase() in plan.relicsFor) relics.map { it.id }.toSet() else emptySet())), addIns, trees, draughts)
             }
             home = home.setOut(fight, prepared)
             val result = EncounterEngine.resolve(fight.stages.first(), party, seed * 31 + number, recordTicks = false)
@@ -93,13 +93,16 @@ class WeathertopTest {
     }
 
     @Test
-    fun `the second fight needs the campfire, and the relics help`() {
+    fun `the second fight needs the campfire, and can't be won with plain weapons`() {
         val best = winsBoth(best, Grade.SUPERB)
         val asTheyWere = winsBoth(this.best.copy(atTheFire = emptyMap()), Grade.SUPERB)
-        val noRelics = winsBoth(this.best.copy(hasRelics = false), Grade.SUPERB)
-        println("Weathertop, Superb: $best, same skills $asTheyWere, no relics $noRelics")
-        // Both mattered twice as much before the strongest skills were the ones that weaken the enemy, which are good in both fights.
-        assertTrue(asTheyWere < best - 8f && noRelics < best - 20f && noRelics > 5f)
+        val noRelics = winsBoth(this.best.copy(relicsFor = emptySet()), Grade.SUPERB)
+        // Plain weapons barely touch the Riders (Wes, 29 December 2026).
+        val justMira = winsBoth(this.best.copy(relicsFor = setOf("fighter")), Grade.SUPERB)
+        val allButMira = winsBoth(this.best.copy(relicsFor = this.best.relicsFor - "fighter"), Grade.SUPERB)
+        println("Weathertop, Superb: $best, same skills $asTheyWere, no relics $noRelics, only Mira's $justMira, all but Mira's $allButMira")
+        assertTrue(asTheyWere < best - 8f && noRelics < 2f && justMira < best - 8f)
+        assertTrue("hers does the most, because she does most of the damage: $allButMira", allButMira < 15f)
     }
 
     @Test

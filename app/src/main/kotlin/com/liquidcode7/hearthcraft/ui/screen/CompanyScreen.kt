@@ -25,7 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.model.InspirationInfo
-import com.liquidcode7.hearthcraft.data.model.Relic
+import com.liquidcode7.hearthcraft.data.model.inWords
 import com.liquidcode7.hearthcraft.engine.MemberInput
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
@@ -37,7 +37,8 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
 
 private const val ABOUT = "About"
 private const val SKILLS = "Skills"
-private val MEMBER_TABS = listOf(ABOUT, SKILLS)
+private const val RELIC = "Relic"
+private val MEMBER_TABS = listOf(ABOUT, SKILLS, RELIC)
 
 private val STATS_SHOWN: List<Pair<String, (BandMemberWithState) -> Int>> = listOf(
     "Vitality" to { it.vitality }, "Might" to { it.might }, "Agility" to { it.agility }, "Will" to { it.will }, "Fate" to { it.fate }
@@ -66,7 +67,7 @@ private fun PeopleTab(viewModel: BandViewModel) {
 
     ScrollingColumn {
         members.forEach { member ->
-            MemberTile(member, relics.find { it.id == member.relicId }, isAway = isOut && member.isFit, unspent = openTree(member, home, viewModel.skills, viewModel::tapSkill)?.unspent ?: 0, onClick = { openId = member.memberId })
+            MemberTile(member, relics.find { it.id == member.relicId }?.inWords(home.relicNames), isAway = isOut && member.isFit, unspent = openTree(member, home, viewModel.skills, viewModel::tapSkill)?.unspent ?: 0, onClick = { openId = member.memberId })
         }
         if (!hasAliveMembers) {
             Text("The band has fallen.", style = MaterialTheme.typography.titleSmall, color = Danger)
@@ -80,14 +81,14 @@ private fun PeopleTab(viewModel: BandViewModel) {
         isAway = isOut && open.isFit,
         unfed = remember(open) { viewModel.asFed(open, null) },
         inspirations = viewModel.inspirationsOf(open),
-        relic = relics.find { it.id == open.relicId },
+        relicPage = { modifier -> RelicPage(open, viewModel.relicFor(open), onCarry = { viewModel.pickWeapon(open.memberId, it) }, onName = viewModel::nameRelic, modifier) },
         tree = openTree(open, home, viewModel.skills, viewModel::tapSkill),
         onClose = { openId = null }
     )
 }
 
 @Composable
-private fun MemberTile(member: BandMemberWithState, relic: Relic?, isAway: Boolean, unspent: Int, onClick: () -> Unit) {
+private fun MemberTile(member: BandMemberWithState, relicWords: String?, isAway: Boolean, unspent: Int, onClick: () -> Unit) {
     val (words, color) = conditionOf(member, isAway)
     Tile(onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -102,7 +103,7 @@ private fun MemberTile(member: BandMemberWithState, relic: Relic?, isAway: Boole
         Row(modifier = Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             STATS_SHOWN.forEach { (name, stat) -> StatFigure(name, stat(member)) }
         }
-        if (relic != null) Text("Carries the ${relic.name}", style = MaterialTheme.typography.labelLarge, color = Brass, modifier = Modifier.padding(top = 10.dp))
+        if (relicWords != null) Text("Carries $relicWords", style = MaterialTheme.typography.labelLarge, color = Brass, modifier = Modifier.padding(top = 10.dp))
         if (unspent > 0) Text("$unspent skill ${if (unspent == 1) "point" else "points"} to spend", style = MaterialTheme.typography.labelLarge, color = Good, modifier = Modifier.padding(top = 10.dp))
     }
 }
@@ -122,7 +123,7 @@ private fun MemberPage(
     isAway: Boolean,
     unfed: MemberInput,
     inspirations: List<InspirationInfo>,
-    relic: Relic?,
+    relicPage: @Composable (Modifier) -> Unit,
     tree: OpenTree?,
     onClose: () -> Unit
 ) {
@@ -154,24 +155,18 @@ private fun MemberPage(
             }
         }
         if (tree != null && tab == SKILLS) SkillTreeView(tree, Modifier.weight(1f).padding(vertical = 12.dp))
-        else AboutMember(member, unfed, inspirations, relic, tree)
+        else if (tree != null && tab == RELIC) relicPage(Modifier.weight(1f).padding(vertical = 12.dp))
+        else AboutMember(member, unfed, inspirations, tree)
     }
 }
 
-/** What they can do, what they carry, what they've learned and who they are. */
+/** What they can do, what they've learned and who they are. */
 @Composable
 private fun AboutMember(
-    member: BandMemberWithState, unfed: MemberInput, inspirations: List<InspirationInfo>, relic: Relic?, tree: OpenTree?
+    member: BandMemberWithState, unfed: MemberInput, inspirations: List<InspirationInfo>, tree: OpenTree?
 ) {
     Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         MealEffect(member, now = unfed, fed = unfed)
-        if (relic != null) {
-            HorizontalDivider()
-            Column {
-                Text(relic.name, style = MaterialTheme.typography.titleSmall, color = Brass)
-                Text(relic.text, style = MaterialTheme.typography.bodySmall)
-            }
-        }
         if (tree != null && tree.chosen.isNotEmpty()) {
             HorizontalDivider()
             LearnedSkills(tree)

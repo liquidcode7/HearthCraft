@@ -40,6 +40,8 @@ data class Household(
     val skills: Map<String, Set<String>> = emptyMap(),      // the skills each of them has chosen, until it's changed
     val pipes: Map<String, String> = emptyMap(),            // the leaf each of them smokes before a fight, until it's changed
     val plainWeapons: Set<String> = emptySet(),             // whoever takes their normal weapon, and leaves their relic at home
+    val relicNames: Map<String, String> = emptyMap(),       // what the player calls the relics they've named
+    val unveiled: Set<String> = emptySet(),                 // the relics they've seen being found
     val growth: Growth? = null,                             // how their luck with levels turns out. Null until the first XP after 0.42
     val trip: Trip? = null,                                 // somewhere with several fights in it, while they're there
     val read: Set<String> = emptySet(),                     // the story pages they've seen

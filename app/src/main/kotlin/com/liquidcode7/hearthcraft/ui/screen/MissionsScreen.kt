@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -50,6 +51,8 @@ import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.theme.Sure
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandMemberWithState
 import com.liquidcode7.hearthcraft.ui.viewmodel.BandViewModel
+import com.liquidcode7.hearthcraft.data.db.foundRelics
+import com.liquidcode7.hearthcraft.ui.viewmodel.bearerOf
 import com.liquidcode7.hearthcraft.ui.viewmodel.ClosedSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.EncounterDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.FightSpot
@@ -90,6 +93,7 @@ fun MissionsScreen(
     val trip = home.trip
     val next = nextFight
     val reading = page
+    val justFound = report?.foundRelics?.firstOrNull { it !in home.unveiled }?.let(bandViewModel::relic)
     when {
         reading != null -> StoryPageView(reading, bandViewModel::readOn, bandViewModel::closePage)
         underWay != null -> {
@@ -140,6 +144,10 @@ fun MissionsScreen(
                 onStopWatching = { replayStartedAtMs = null; replayPausedAtMs = 0 }
             ) }
         }
+        // A win can bring home two. The key starts the second one from the top.
+        report != null && justFound != null -> key(justFound.id) {
+            RelicReveal(justFound, bearerOf(justFound, members)?.let { firstName(it.name) }, onDone = { name -> bandViewModel.unveil(justFound.id, name) })
+        }
         report != null -> {
             val aleRounds by bandViewModel.aleRounds.collectAsState()
             val tablePlates by bandViewModel.tablePlates.collectAsState()
@@ -177,7 +185,7 @@ fun MissionsScreen(
                 fateHealing = fateShares(recording, isHealing = true),
                 ingredientName = bandViewModel::ingredientName,
                 grimoireName = bandViewModel::grimoireName,
-                relic = bandViewModel.relic(report.foundRelicId),
+                relics = report.foundRelics.mapNotNull(bandViewModel::relic),
                 gained = bandViewModel::gained,
                 guide = bandViewModel.fightGuide,
                 aleRounds = if (isInTheHouse) aleRounds else 0,
