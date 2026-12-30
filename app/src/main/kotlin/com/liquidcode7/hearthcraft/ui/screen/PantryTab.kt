@@ -2,9 +2,10 @@ package com.liquidcode7.hearthcraft.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -13,43 +14,72 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.ui.theme.Sage
+import com.liquidcode7.hearthcraft.ui.viewmodel.IngredientFilter
+import com.liquidcode7.hearthcraft.ui.viewmodel.IngredientStock
 import com.liquidcode7.hearthcraft.ui.viewmodel.MealFilter
 import com.liquidcode7.hearthcraft.ui.viewmodel.PantrySortMode
 import com.liquidcode7.hearthcraft.ui.viewmodel.PantryViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
+import com.liquidcode7.hearthcraft.ui.viewmodel.Shelf
+import com.liquidcode7.hearthcraft.ui.viewmodel.byDish
 
-/** What's cooked, then what there is to cook with. */
+/** What's cooked, and what there is to cook with, one at a time. */
 @Composable
 fun PantryTab(viewModel: PantryViewModel) {
-    val ingredients by viewModel.displayedIngredients.collectAsState()
+    val ingredients by viewModel.ingredients.collectAsState()
     val plates by viewModel.preparedFood.collectAsState()
-    val sortMode by viewModel.sortMode.collectAsState()
-    var filter by remember { mutableStateOf(MealFilter()) }
+    val ingredientFilter by viewModel.ingredientFilter.collectAsState()
+    var mealFilter by remember { mutableStateOf(MealFilter()) }
+    var isOnIngredients by rememberSaveable { mutableStateOf(false) }
 
     ScrollingColumn {
-        Text("Prepared Food", style = MaterialTheme.typography.titleSmall)
-        if (plates.isEmpty()) Text("Nothing cooked yet.", style = MaterialTheme.typography.bodySmall, color = Sage)
-        MealFilters(plates, filter, onChange = { filter = it })
-        filter.of(plates).forEach { Tile { PlateLine(it) } }
-
-        Text("Ingredients", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
-        if (ingredients.isEmpty()) {
-            Text("No ingredients gathered yet.", style = MaterialTheme.typography.bodySmall, color = Sage)
-            return@ScrollingColumn
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = !isOnIngredients, onClick = { isOnIngredients = false }, label = { Text("Meals, ${plates.sumOf { it.quantity }}") })
+            FilterChip(selected = isOnIngredients, onClick = { isOnIngredients = true }, label = { Text("Ingredients, ${ingredients.sumOf { it.quantity }}") })
         }
-        SortSelector(
-            options = listOf(PantrySortMode.QUANTITY to "Quantity", PantrySortMode.ALPHABETICAL to "Alphabetical"),
-            selectedOption = sortMode,
-            onSelect = { viewModel.setSortMode(it) },
-            modifier = Modifier.fillMaxWidth()
-        )
+        if (isOnIngredients) Ingredients(ingredients, ingredientFilter, viewModel::show) else Meals(plates, mealFilter, onFilter = { mealFilter = it })
+    }
+}
+
+@Composable
+private fun Meals(plates: List<PreparedFoodDetail>, filter: MealFilter, onFilter: (MealFilter) -> Unit) {
+    if (plates.isEmpty()) Text("Nothing cooked yet.", style = MaterialTheme.typography.bodySmall, color = Sage)
+    MealFilters(plates, filter, onFilter)
+    byDish(filter.of(plates)).forEach { dish ->
         Tile {
-            ingredients.forEachIndexed { i, stock ->
+            Text(dish.first().name, style = MaterialTheme.typography.titleSmall)
+            Text(dish.first().effect, style = MaterialTheme.typography.labelSmall, color = Sage)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
+                dish.forEach { food ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        GradeBadge(food.grade)
+                        Text("×${food.quantity}", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Ingredients(stocks: List<IngredientStock>, filter: IngredientFilter, onFilter: (IngredientFilter) -> Unit) {
+    if (stocks.isEmpty()) {
+        Text("No ingredients gathered yet.", style = MaterialTheme.typography.bodySmall, color = Sage)
+        return
+    }
+    IngredientFilters(stocks, filter, onFilter)
+    val shelves = filter.of(stocks)
+    if (shelves.isEmpty()) Text("Nothing like that.", style = MaterialTheme.typography.bodyMedium, color = Sage)
+    shelves.forEach { (shelf, onIt) ->
+        Text(shelf.label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
+        Tile {
+            onIt.forEachIndexed { i, stock ->
                 if (i > 0) HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
                 Row {
                     Text(stock.name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
@@ -57,6 +87,18 @@ fun PantryTab(viewModel: PantryViewModel) {
                 }
             }
         }
+    }
+}
+
+/** Buttons for one shelf, one land, and the order. Only what's in the pantry is offered, and a row with nothing to choose between isn't there. */
+@Composable
+private fun IngredientFilters(stocks: List<IngredientStock>, filter: IngredientFilter, onFilter: (IngredientFilter) -> Unit) {
+    val shelves = Shelf.entries.filter { shelf -> shelf == filter.shelf || stocks.any { it.shelf == shelf } }
+    val lands = (stocks.map { it.region } + filter.region.orEmpty()).filter { it.isNotEmpty() }.distinct().sorted()
+    Column {
+        if (shelves.size > 1) SortSelector(listOf(null to "Everything") + shelves.map { it to it.label }, filter.shelf, { onFilter(filter.copy(shelf = it)) })
+        if (lands.size > 1) SortSelector(listOf(null to "All lands") + lands.map { it to it }, filter.region, { onFilter(filter.copy(region = it)) })
+        SortSelector(listOf(PantrySortMode.ALPHABETICAL to "A to Z", PantrySortMode.QUANTITY to "Most first"), filter.sort, { onFilter(filter.copy(sort = it)) })
     }
 }
 

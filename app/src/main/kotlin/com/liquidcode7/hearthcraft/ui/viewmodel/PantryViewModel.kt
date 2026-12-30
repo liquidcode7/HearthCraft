@@ -23,14 +23,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-enum class PantrySortMode { QUANTITY, ALPHABETICAL }
-
-/** Reorders [stocks] according to [mode]. */
-fun sortIngredientStocks(stocks: List<IngredientStock>, mode: PantrySortMode): List<IngredientStock> = when (mode) {
-    PantrySortMode.QUANTITY -> stocks.sortedByDescending { it.quantity }
-    PantrySortMode.ALPHABETICAL -> stocks.sortedBy { it.name }
-}
-
 @HiltViewModel
 class PantryViewModel @Inject constructor(
     private val inventory: InventoryRepository,
@@ -67,22 +59,18 @@ class PantryViewModel @Inject constructor(
         notHeld(pantry, mealsHeld(packed, pantry))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    private val allIngredients: StateFlow<List<IngredientStock>> = inventory.observeIngredients()
+    val ingredients: StateFlow<List<IngredientStock>> = inventory.observeIngredients()
         .map { items ->
             items.filter { it.quantity > 0 }.map { item ->
-                val name = gameData.ingredients.find { it.id == item.ingredientId }?.name ?: item.ingredientId
-                IngredientStock(item.ingredientId, name, item.quantity)
+                val known = gameData.ingredients.find { it.id == item.ingredientId }
+                IngredientStock(item.ingredientId, known?.name ?: item.ingredientId, item.quantity, Shelf.of(known?.kind.orEmpty()), known?.region.orEmpty())
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    private val _sortMode = MutableStateFlow(PantrySortMode.ALPHABETICAL)
-    val sortMode: StateFlow<PantrySortMode> = _sortMode.asStateFlow()
+    private val _ingredientFilter = MutableStateFlow(IngredientFilter())
+    val ingredientFilter: StateFlow<IngredientFilter> = _ingredientFilter.asStateFlow()
 
-    fun setSortMode(mode: PantrySortMode) {
-        _sortMode.value = mode
+    fun show(filter: IngredientFilter) {
+        _ingredientFilter.value = filter
     }
-
-    val displayedIngredients: StateFlow<List<IngredientStock>> = combine(allIngredients, _sortMode) { stocks, sort ->
-        sortIngredientStocks(stocks, sort)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 }

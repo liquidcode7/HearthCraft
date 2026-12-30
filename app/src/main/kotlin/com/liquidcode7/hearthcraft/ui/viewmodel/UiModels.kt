@@ -121,7 +121,9 @@ data class HarvestReadout(
 data class IngredientStock(
     val ingredientId: String,
     val name: String,
-    val quantity: Int
+    val quantity: Int,
+    val shelf: Shelf = Shelf.BREWS,
+    val region: String = ""
 )
 
 data class EncounterDetail(
