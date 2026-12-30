@@ -221,6 +221,37 @@
       "opens": "Aldric can learn a new skill, Called back: his healing frees anyone frozen by dread. It takes a point, and he can have it instead of Avenged."
     }
   ],
+  "leafGround": {
+    "id": "lone_leaf_ground",
+    "name": "The pipe-weed patch",
+    "story": "The hobbit who walks to Bree is tired of walking. There's a strip of ground by the south wall of the inn that gets the sun all day, and they want to grow leaf on it. Pipe-weed comes from the West, and nobody has ever got it to grow this far out. The ground would need mending first.",
+    "button": "Help mend the ground",
+    "bare": "Thin, sour ground. Nothing grows here but moss.",
+    "soil": [
+      {
+        "id": "leaf_mould",
+        "name": "Leaf mould",
+        "from": "Dig it from under old trees, where the leaves have been falling for years.",
+        "after": "The ground is dark now, and it crumbles in your hand.",
+        "placeId": "hazel_copse"
+      },
+      {
+        "id": "black_silt",
+        "name": "Black silt",
+        "from": "It settles at the edge of a marsh.",
+        "after": "The rain stays in it now, and doesn't run straight through.",
+        "placeId": "red_marsh"
+      },
+      {
+        "id": "wood_ash",
+        "name": "Wood ash",
+        "from": "Save it from your own fires. Cook 3 batches while you're out here.",
+        "after": "The moss is dying off. The ground isn't sour anymore.",
+        "count": 3
+      }
+    ],
+    "ready": "The ground is ready. The hobbit will bring seedlings back from their next walk to Bree."
+  },
   "bedsNeed": "inn_field",
   "bedsNote": "There's only room for one bed at the camp. The field behind the Forsaken Inn has gone to weeds.",
   "builds": [

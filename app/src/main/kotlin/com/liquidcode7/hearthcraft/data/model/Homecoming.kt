@@ -11,7 +11,7 @@ data class Homecoming(
     val passingId: String = ""      // what happened on the way
 )
 
-fun homecoming(land: Land, ingredients: List<Ingredient>, day: DayOut, clippingsBefore: Set<String>, yeast: Yeast? = null, addIns: List<AddIn> = emptyList(), leaves: List<Leaf> = emptyList(), recipes: List<Recipe> = emptyList()): Homecoming {
+fun homecoming(land: Land, ingredients: List<Ingredient>, day: DayOut, clippingsBefore: Set<String>, yeast: Yeast? = null, addIns: List<AddIn> = emptyList(), leaves: List<Leaf> = emptyList(), recipes: List<Recipe> = emptyList(), soil: List<SoilPart> = emptyList()): Homecoming {
     fun ingredient(id: String) = ingredients.first { it.id == id }
     val places = land.places.filter { it.id in day.discovered }.map { "You found a new place: ${it.name}." }
     val taught = land.places.filter { it.id in day.discovered }.map { it.teaches }
@@ -20,7 +20,8 @@ fun homecoming(land: Land, ingredients: List<Ingredient>, day: DayOut, clippings
     return Homecoming(
         items = day.finds.map { HarvestItem(it.ingredientId, ingredient(it.ingredientId).name, it.quantity, ingredient(it.ingredientId).rarity) },
         news = places + dishes + clippings + listOfNotNull(yeast?.found) + addIns.map { "You found something for the spice shelf: ${it.name}." } +
-            leaves.map { "You found pipe-weed growing wild: ${it.name}. Now you can plant it." },
+            leaves.map { "You found pipe-weed growing wild: ${it.name}. Now you can plant it." } +
+            soil.map { "You brought something back for the pipe-weed patch: ${it.name.lowercase()}." },
         sightIds = listOfNotNull(day.sightId)
     )
 }

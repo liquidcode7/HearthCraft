@@ -172,7 +172,7 @@ Built on 28 December 2026.
 - **The quest is to work out a supper nobody can remember [Wes liked it, my idea].** It opens with the inn, after the goblins. It was one Lone-lands dish with one thing from the spice shelf. The innkeeper remembers one thing about each, and the map's own notes help with some of them.
 - Serve a guess and you find out whether the dish or the spice was right. Every plate is paid for, right or wrong, and the spice is used up. Any quality will do.
 - There are 16 answers, and each new game has its own.
-- **Sloes, burdock, wild garlic, wild oats and nettles can be grown [Rec].** Clippings turn up on days out, as in Bree. Anything can grow in either land. Pipe-weed beds are only in Bree **[Wes]**.
+- **Sloes, burdock, wild garlic, wild oats and nettles can be grown [Rec].** Clippings turn up on days out, as in Bree. Anything can grow in either land. Pipe-weed needs its ground mended first **[Wes, 29 December 2026]**. It's below.
 - The innkeeper doesn't say anything yet. **Those lines are Wes's to write.**
 
 ## Pipe-weed from Bree
@@ -183,8 +183,20 @@ Built on 29 December 2026.
 - **They bring two full jars [Wes],** of any leaf already found **[Wes]**. The two can be the same.
 - **They pick what's ripe in your own beds in Bree, and buy the rest for a little extra [Wes].** 30 gold for the walk and 10 for each jar they buy **[Rec]**. A bed they pick from is left bare.
 - Six hours there and back, one trip at a time, and nothing goes wrong on the way **[Rec]**. You need two empty jars to send them. If the jars have filled up since, what's left waits at the inn.
-- No new leaves, in the Lone-lands or from the Shire **[Wes, for now]**.
+- No new leaves out here. Pipe-weed only comes from the West **[Wes]**.
 - Who the hobbit is, and anything they say, is Wes's to write.
+
+## Growing pipe-weed out here
+
+Built on 30 December 2026.
+
+- **Pipe-weed only comes from the West [Wes].** So there's no new leaf out here. The hard part is getting western leaf to grow this far east.
+- **A hobbit wants help, and then helps you mend the soil [Wes].** It's the one who walks to Bree. They ask at the inn, once you've found a leaf.
+- **The ground needs three things [Wes wanted special things, Claude picked them]:** leaf mould from the hazel copse, black silt from the edge of the red marsh, and ash from 3 batches cooked out here. One stop at the right place always brings it home, and never by luck **[Rec]**.
+- Each one gets dug in, and the ground looks better for it.
+- Then the hobbit brings seedlings back from their next walk, at the usual price. After that there's one bed, for good. It grows any leaf already found **[Wes]**.
+- The walks still pick only from the beds in Bree.
+- Later lands can do the same, each with its own ground. Only `leafGround` in the land's file has to be written.
 
 ## Ale at the Forsaken Inn
 

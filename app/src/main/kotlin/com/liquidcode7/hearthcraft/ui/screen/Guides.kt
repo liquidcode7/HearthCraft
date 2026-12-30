@@ -50,7 +50,7 @@ internal val SKILLS_GUIDE = listOf(
 internal val FOOD_GUIDE = listOf(
     GuideEntry("Meals", "A meal adds points to one stat. It adds the same whoever eats it."),
     GuideEntry("Quality", "Better cooking adds more points. In Bree-land a Common meal adds 8, a Fine one 10, a Superb one 13 and a Pristine one 16. Food from further along the Road adds more."),
-    GuideEntry("Pipe-weed", "You have to find a leaf growing wild before you can plant it. Old Toby is for the cook: a pipe while you cook with care gives more XP. The others are for the company, and each does one small thing in a fight. Old Toby gets better in the jar. The others are as good fresh."),
+    GuideEntry("Pipe-weed", "You have to find a leaf growing wild before you can plant it. Old Toby is for the cook: a pipe while you cook with care gives more XP. The others are for the company, and each does one small thing in a fight. Old Toby gets better in the jar. The others are as good fresh. It comes from the West, so past Bree the ground has to be mended before it will grow."),
     GuideEntry("Ale", "Win the competition at the Pony, and they'll sell your ale. The yeast sets how good it can get, and time in the barrel gets it there. A round shared after a win gives a little more XP."),
     GuideEntry("Cooking level", "Every dish you cook raises it. A higher level means better food, and quicker cooking. Food from each new land is harder to cook, and has more to teach you."),
     GuideEntry("Cooking with care", "This is how you learn. It takes longer, gives better food, and better food gives more XP. Your first few batches are short ones."),

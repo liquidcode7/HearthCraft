@@ -24,9 +24,9 @@ data class PipeWeed(
 @Serializable
 data class FetchRules(val gold: Int, val goldToBuy: Int, val hours: Int, val jars: Int)
 
-/** Someone who's gone to Bree for pipe-weed. [leaves] is what's in each jar they're bringing. */
+/** Someone who's gone to Bree for pipe-weed. [leaves] is what's in each jar they're bringing, and [seedlingsFor] the land with a patch waiting for some. */
 @Serializable
-data class Fetch(val leaves: List<String>, val backAt: Long)
+data class Fetch(val leaves: List<String>, val backAt: Long, val seedlingsFor: String = "")
 
 enum class Smoker {
     @SerialName("cook") COOK,

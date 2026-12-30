@@ -410,5 +410,3 @@ What's known so far:
 - One idea from Claude, not agreed: drop the five falls rule, and let a poultice end anyone's rest right away. It would replace the older idea of a poultice halving a rest.
 - Lowering five to three would leave someone stuck without a poultice after 25 to 67 of every 100 losses, depending on the fight.
 - The healing level still doesn't do anything.
-
-- **Pipe-weed in the new lands (Wes, 29 December 2026).** Not designed yet. You do a quest for a hobbit, who then helps you prepare the soil. You need special things to make the ground fit for that land's special pipe-weed before you can grow it. It would change two earlier decisions in `design/lone-lands.md`: beds only in Bree, and no new leaves in the Lone-lands for now.

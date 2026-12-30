@@ -36,7 +36,7 @@ internal fun FetchTile(viewModel: PipeWeedViewModel = hiltViewModel()) {
     val jars by viewModel.jars.collectAsState()
     val gold by viewModel.gold.collectAsState()
     val fetching by viewModel.fetching.collectAsState()
-    val beds by viewModel.beds.collectAsState()
+    val beds by viewModel.breeBeds.collectAsState()
     val rules = viewModel.rules
     if (found.isEmpty()) return
     val empty = rules.emptyJars(jars)
@@ -82,9 +82,14 @@ private fun Asking(rules: PipeWeed, found: List<Leaf>, beds: List<LeafBed>, gold
 @Composable
 private fun Waiting(rules: PipeWeed, gone: Fetch, empty: Int, onTake: () -> Unit) {
     val left = gone.backAt - rememberNow()
+    if (gone.seedlingsFor.isNotEmpty()) Text(if (left > 0) "They'll bring seedlings for the patch too." else "They have the seedlings for the patch.", style = MaterialTheme.typography.bodyMedium)
     Text(gone.leaves.mapNotNull { rules.leaf(it)?.name }.joinToString(" and "), style = MaterialTheme.typography.bodyMedium)
     if (left > 0) Text("Back in ${clock(left)}", style = MaterialTheme.typography.bodyMedium)
-    else Button(onClick = onTake, enabled = empty > 0, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-        Text(if (empty > 0) "Fill your jars" else "No jar is empty")
+    else Button(onClick = onTake, enabled = empty > 0 || gone.seedlingsFor.isNotEmpty(), modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+        Text(when {
+            gone.seedlingsFor.isNotEmpty() -> if (empty > 0) "Take the seedlings and fill your jars" else "Take the seedlings"
+            empty > 0 -> "Fill your jars"
+            else -> "No jar is empty"
+        })
     }
 }

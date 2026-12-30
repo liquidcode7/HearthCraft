@@ -595,7 +595,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 
 - Wes set the Fate at 1 to 5%. In the simulator that changes the win rate by less than half a point. 20, 40 and 60% would add about 2, 5 and 7 points.
 - No Fate food still holds. This is a leaf, not a meal.
-- More leaves come with later regions. The numbers are in `pipeweed.json`.
+- **It only comes from the West (Wes, 29 December 2026).** Later lands don't have leaves of their own. Their ground has to be mended before western leaf will grow there, and `design/lone-lands.md` has the first one. The numbers are in `pipeweed.json`.
 
 ### Ale
 

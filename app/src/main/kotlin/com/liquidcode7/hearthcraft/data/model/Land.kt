@@ -34,6 +34,7 @@ data class Land(
     val bedsNeed: String = "",      // what has to be done before they can buy beds here. The first one is always free
     val bedsNote: String = "",      // what the garden says until then
     val passings: List<Passing> = emptyList(),
+    val leafGround: LeafGround? = null,         // where pipe-weed could grow, once the soil is mended. Bree has good beds already
     val home: MapPoint              // the house or the camp, where every day out starts and ends
 ) {
     /** For the middle of a sentence. */

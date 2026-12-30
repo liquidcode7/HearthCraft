@@ -129,3 +129,10 @@ val ADD_PAUSE = object : Migration(50, 51) {
         db.execSQL("ALTER TABLE `encounter_session` ADD COLUMN `pausedAtMs` INTEGER NOT NULL DEFAULT 0")
     }
 }
+
+/** Pipe-weed beds in more than one land. Every one there was is in Bree. */
+val ADD_LEAF_BED_LAND = object : Migration(51, 52) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `leaf_beds` ADD COLUMN `landId` TEXT NOT NULL DEFAULT 'bree_land'")
+    }
+}

@@ -66,6 +66,7 @@ fun PonyTab(viewModel: PantryViewModel, onOpenKitchen: () -> Unit, aleViewModel:
         pony?.oldSupper?.let { OldSupperTile(it, onTry = ponyViewModel::tryOldSupper) }
         slate?.let { SlateTile(it, onCollect = ponyViewModel::collectSupper) }
         if (inn.landId != BREE_LAND) FetchTile()
+        PatchOffer()
         NewsTile(pony?.news.orEmpty())
         ale?.let { PonyAleTile(it, aleViewModel, onOpenKitchen) }
         Text(inn.note, style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(top = 8.dp))

@@ -5,7 +5,14 @@ import com.liquidcode7.hearthcraft.data.db.LeafBed
 import com.liquidcode7.hearthcraft.data.db.LeafJar
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.db.dao.PipeWeedDao
+import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.model.Fetch
+import com.liquidcode7.hearthcraft.data.model.Land
+import com.liquidcode7.hearthcraft.data.model.LeafGround
+import com.liquidcode7.hearthcraft.data.model.isAsked
+import com.liquidcode7.hearthcraft.data.model.isDugIn
+import com.liquidcode7.hearthcraft.data.model.isEnough
+import com.liquidcode7.hearthcraft.data.model.isMended
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import com.liquidcode7.hearthcraft.data.model.PipeWeed
 import com.liquidcode7.hearthcraft.data.model.emptyJars
@@ -47,7 +54,7 @@ class PipeWeedRepository @Inject constructor(
         val jars = dao.jars()
         if (now < bed.readyAt || !rules.hasEmptyJar(jars)) return@run false
         fillJar(rules, leafId, now)
-        dao.saveBed(LeafBed(bedId))
+        dao.saveBed(bed.bare())
         true
     }
 
@@ -57,15 +64,21 @@ class PipeWeedRepository @Inject constructor(
         dao.saveJar(LeafJar(empty, leafId, rules.harvest, filledAt = now))
     }
 
-    /** Pays someone to walk to Bree for a jar of each of [leaves], which can be the same one twice. They pick what's ripe in the beds there, and buy the rest. One trip at a time, and only for leaves they've found. */
-    suspend fun sendForLeaf(rules: PipeWeed, leaves: List<String>, now: Long = System.currentTimeMillis(), timer: (Long) -> Long = { it }): Boolean = transactions.run {
+    /**
+     * Pays someone to walk to Bree for a jar of each of [leaves], which can be the same one twice. They pick what's ripe in the beds there, and buy the rest. One trip at a time, and only for leaves they've found.
+     * If the patch in [land] is mended and still bare, they bring seedlings for it too.
+     */
+    suspend fun sendForLeaf(rules: PipeWeed, leaves: List<String>, land: Land? = null, now: Long = System.currentTimeMillis(), timer: (Long) -> Long = { it }): Boolean = transactions.run {
         val home = player.get()?.home ?: return@run false
         val fetching = rules.fetching
         if (home.fetching != null || leaves.size != fetching.jars || !home.leaves.containsAll(leaves)) return@run false
-        val beds = dao.beds()
+        val allBeds = dao.beds()
+        val beds = allBeds.filter { it.landId == BREE_LAND }
         if (rules.emptyJars(dao.jars()) < fetching.jars || !player.spendMoney(rules.fetchPrice(leaves, beds, now))) return@run false
-        ripeBedsFor(leaves, beds, now).forEach { dao.saveBed(LeafBed(it.id)) }
-        player.changeHome { it.copy(fetching = Fetch(leaves, backAt = now + timer(fetching.hours * HOUR_MS))) }
+        ripeBedsFor(leaves, beds, now).forEach { dao.saveBed(it.bare()) }
+        val needsSeedlings = land?.leafGround?.isMended(home) == true && allBeds.none { it.landId == land.id }
+        val seedlingsFor = if (needsSeedlings) land?.id.orEmpty() else ""
+        player.changeHome { it.copy(fetching = Fetch(leaves, now + timer(fetching.hours * HOUR_MS), seedlingsFor)) }
         true
     }
 
@@ -73,18 +86,40 @@ class PipeWeedRepository @Inject constructor(
     suspend fun takeLeaf(rules: PipeWeed, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
         val brought = player.get()?.home?.fetching?.takeIf { it.backAt <= now } ?: return@run false
         val taken = brought.leaves.take(rules.emptyJars(dao.jars()))
-        if (taken.isEmpty()) return@run false
+        if (taken.isEmpty() && brought.seedlingsFor.isEmpty()) return@run false
+        if (brought.seedlingsFor.isNotEmpty()) digBed(brought.seedlingsFor)
         taken.forEach { fillJar(rules, it, now) }
         val left = brought.leaves.drop(taken.size)
-        player.changeHome { it.copy(fetching = if (left.isEmpty()) null else brought.copy(leaves = left)) }
+        player.changeHome { it.copy(fetching = if (left.isEmpty()) null else brought.copy(leaves = left, seedlingsFor = "")) }
         true
     }
 
     suspend fun buyBed(rules: PipeWeed): Boolean = transactions.run {
-        val beds = dao.beds().size
+        val beds = dao.beds().count { it.landId == BREE_LAND }
         val price = rules.bedPrices.getOrNull(beds - 1) ?: return@run false
         if (!player.spendMoney(price)) return@run false
-        dao.saveBed(LeafBed(id = beds))
+        digBed(BREE_LAND)
+        true
+    }
+
+    private suspend fun digBed(landId: String) = dao.saveBed(LeafBed(id = (dao.beds().maxOfOrNull { it.id } ?: -1) + 1, landId = landId))
+
+    private fun LeafBed.bare() = copy(leafId = null, readyAt = 0)
+
+    /** Says yes to mending the ground. From then on, what it needs turns up. */
+    suspend fun askAbout(ground: LeafGround): Boolean = transactions.run {
+        val home = player.get()?.home ?: return@run false
+        if (home.leaves.isEmpty() || ground.isAsked(home)) return@run false
+        player.changeHome { it.copy(learned = it.learned + ground.id) }
+        true
+    }
+
+    /** Digs one part of the soil in, for good. */
+    suspend fun digIn(ground: LeafGround, partId: String): Boolean = transactions.run {
+        val home = player.get()?.home ?: return@run false
+        val part = ground.soil.find { it.id == partId } ?: return@run false
+        if (!ground.isAsked(home) || part.isDugIn(home) || !part.isEnough(home)) return@run false
+        player.changeHome { it.copy(learned = it.learned + part.id) }
         true
     }
 

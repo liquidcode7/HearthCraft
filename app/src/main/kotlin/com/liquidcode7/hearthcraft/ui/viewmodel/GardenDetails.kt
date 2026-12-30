@@ -1,6 +1,5 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
-import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.sellsBeds
 import com.liquidcode7.hearthcraft.data.db.GardenBed
@@ -40,8 +39,7 @@ fun gardenDetail(garden: Garden, land: Land, state: PlayerState, allBeds: List<G
         gold = state.money,
         gatheringLevel = state.gatheringLevel,
         clippingChance = clippingChance(land, state.gatheringLevel),
-        note = if (sellsBeds) "" else land.bedsNote,
-        hasLeafBeds = land.id == BREE_LAND
+        note = if (sellsBeds) "" else land.bedsNote
     )
 }
 

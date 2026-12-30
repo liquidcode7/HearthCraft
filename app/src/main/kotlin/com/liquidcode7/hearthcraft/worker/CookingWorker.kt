@@ -18,6 +18,9 @@ import androidx.work.workDataOf
 import com.liquidcode7.hearthcraft.HearthCraftApp
 import com.liquidcode7.hearthcraft.MainActivity
 import com.liquidcode7.hearthcraft.data.model.Grade
+import com.liquidcode7.hearthcraft.data.model.ashFrom
+import com.liquidcode7.hearthcraft.data.model.home
+import com.liquidcode7.hearthcraft.data.model.withSoil
 import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
@@ -54,6 +57,10 @@ class CookingWorker @AssistedInject constructor(
             player.learn(dish.id, inputData.getInt(KEY_XP, xpFromOlderVersion()))
             player.potIsDone(dish.id, dishGrade, servings)
             if (dishGrade >= Grade.SUPERB.ordinal && dish.recipeClass == FOOD_CLASS) player.cookedSuperb(dish.landId, servings)
+            player.get()?.home?.let { home ->
+                val ash = gameData.landOf(home).leafGround?.ashFrom(home).orEmpty()
+                if (ash.isNotEmpty() && dish.recipeClass == FOOD_CLASS) player.changeHome { it.withSoil(ash) }
+            }
         }
         if (paid) {
             val quality = Grade.fromOrdinal(dishGrade).displayName

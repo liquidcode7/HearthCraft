@@ -224,7 +224,6 @@ class GardenTest {
         assertEquals(loneLands.bedsNote, shown(loneLands).note)
         assertEquals(rules.bedPrices.first() to "", shown(loneLands, Household(learned = setOf(loneLands.bedsNeed))).let { it.bedPrice to it.note })
         assertEquals(rules.bedPrices.first() to "", shown(bree).let { it.bedPrice to it.note })
-        assertTrue(shown(bree).hasLeafBeds && !shown(loneLands).hasLeafBeds)
     }
 
     @Test
