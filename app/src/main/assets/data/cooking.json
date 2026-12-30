@@ -1,10 +1,8 @@
 {
   "quickMinutes": 5,
-  "carefulMinutes": 45,
-  "firstCarefulMinutes": 15,
-  "firstXp": 100,
+  "carefulMinutes": 30,
   "quickMinutesAtTop": 3,
-  "carefulMinutesAtTop": 33,
+  "carefulMinutesAtTop": 20,
   "quickServings": 2,
   "carefulServings": 3,
   "firstLevelXp": 45,

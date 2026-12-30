@@ -24,6 +24,7 @@ Wes, 28 December 2026: "these are just suggestions and we just need to design as
 
 - Levels go on to 20. Each land's ten levels take about as long as Bree's did.
 - Lone-lands food counts your level from 10. At level 10 you cook it like a beginner, and at 20 like a master. Bree food stays easy.
+- Lone-lands food takes 5 minutes quick and 30 with care at level 10, going down to 3 and 20 at level 20.
 - Bree food has nothing more to teach a level 10 cook.
 
 | | Crude | Common | Fine | Superb | Pristine |
@@ -349,7 +350,6 @@ All of these are built.
 - Food that raises a second stat, probably late in the Lone-lands **[Wes]**.
 - Hidden places and secret ingredients for people who stay long enough, as in Bree-land **[Wes]**.
 
-- **Cooking takes too long [Wes, 28 December].** Now it's 5 minutes quick and 45 with care, going down to 3 and 33 at the top cooking level.
 
 ## Not built
 

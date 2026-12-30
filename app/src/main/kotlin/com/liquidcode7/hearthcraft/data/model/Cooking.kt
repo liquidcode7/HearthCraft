@@ -19,8 +19,6 @@ data class Cooking(
     val carefulMinutesAtTop: Int,
     val quickServings: Int,
     val carefulServings: Int,
-    val firstCarefulMinutes: Int,   // a new cook's first few careful batches, so nobody waits long on day one
-    val firstXp: Int,               // until they have this much XP
     val firstLevelXp: Int,          // from level 1 to 2
     val levelCurve: Double,         // how much more each level after that takes
     val topLevel: Int,              // as far as the game goes for now
@@ -74,12 +72,8 @@ fun isTopLevel(rules: Cooking, xp: Int, fromLevel: Int = 0): Boolean = levelsTha
 fun skill(rules: Cooking, xp: Int, withCare: Boolean, hasKitchen: Boolean, fromLevel: Int = 0): Int =
     skillFromLevel(rules, xp, fromLevel) + (if (withCare) rules.care else 0) + (if (hasKitchen) rules.kitchen else 0)
 
-/** Their first careful batches are short. */
-fun isNewCook(rules: Cooking, xp: Int): Boolean = xp < rules.firstXp
-
-/** How long a pot takes. Every level brings it down a little. */
+/** How long a pot takes. Every level brings it down a little, and nothing makes it longer. */
 fun cookMinutes(rules: Cooking, withCare: Boolean, xp: Int, fromLevel: Int = 0): Int {
-    if (withCare && isNewCook(rules, xp)) return rules.firstCarefulMinutes
     val first = if (withCare) rules.carefulMinutes else rules.quickMinutes
     val atTop = if (withCare) rules.carefulMinutesAtTop else rules.quickMinutesAtTop
     return first - (first - atTop) * (levelsThatHelp(rules, xp, fromLevel).coerceAtLeast(1) - 1) / (rules.levelsPerLand - 1)

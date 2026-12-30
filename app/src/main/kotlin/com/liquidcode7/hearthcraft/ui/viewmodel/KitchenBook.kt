@@ -3,7 +3,6 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.xpFrom
 import com.liquidcode7.hearthcraft.data.model.cookMinutes
-import com.liquidcode7.hearthcraft.data.model.isNewCook
 import com.liquidcode7.hearthcraft.data.model.isTopLevel
 import com.liquidcode7.hearthcraft.data.db.InventoryItem
 import com.liquidcode7.hearthcraft.data.db.PreparedFood
@@ -25,8 +24,7 @@ data class BookEntry(
     val isTopLevel: Boolean,        // nothing more to learn
     val quickMinutes: Int,
     val carefulMinutes: Int,
-    val inStock: Map<Int, Int> = emptyMap(),
-    val isNewCook: Boolean = false  // careful batches are still short
+    val inStock: Map<Int, Int> = emptyMap()
 ) {
     val effect: String get() = raises(dish.boosts)
 
@@ -54,7 +52,7 @@ fun kitchenBook(
         BookEntry(
             dish, potLines(dish.ingredients, pantry), cookingXp, skillFromLevel(rules, cookingXp, dish.fromLevel), isTopLevel(rules, cookingXp, dish.fromLevel),
             quickMinutes = cookMinutes(rules, withCare = false, cookingXp, dish.fromLevel), carefulMinutes = cookMinutes(rules, withCare = true, cookingXp, dish.fromLevel),
-            inStock = servingsByGrade(dish.id, cooked), isNewCook = isNewCook(rules, cookingXp)
+            inStock = servingsByGrade(dish.id, cooked)
         )
     }
 

@@ -8,7 +8,6 @@ import com.liquidcode7.hearthcraft.data.model.cookingPlaceName
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
-import com.liquidcode7.hearthcraft.data.model.cookMinutes
 import com.liquidcode7.hearthcraft.data.model.servingsFrom
 import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.data.model.LevelProgress
@@ -261,12 +260,6 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CareChip("Quickly, ${entry.quickMinutes} min", isPicked = !pot.withCare) { viewModel.chooseCare(false) }
                 CareChip("With care, ${entry.carefulMinutes} min", isPicked = pot.withCare) { viewModel.chooseCare(true) }
-            }
-            if (entry.isNewCook) {
-                Text(
-                    "Your first careful batches are short. After ${rules.firstXp} XP, they take ${cookMinutes(rules, withCare = true, xp = rules.firstXp)} min.",
-                    style = MaterialTheme.typography.bodySmall, color = Sage
-                )
             }
             XpNote(pot)
             PipeChoice(pipes, pipe, viewModel::choosePipe)

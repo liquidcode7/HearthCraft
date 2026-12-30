@@ -9,7 +9,7 @@
 ## Gameplay Systems
 
 - **Asked for by Wes, 28 December 2026. Nothing about them is decided yet:**
-  - A skill tree for the cook.
+  - A skill tree for the cook. If it cuts cooking time by enough, careful cooking could start at 45 minutes instead of 30 (Wes, 30 December 2026).
   - Burgling, at some point.
   - A look at the cooking times, which Wes finds too long.
 

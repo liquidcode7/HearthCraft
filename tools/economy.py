@@ -39,11 +39,11 @@ def read(name):
 
 LEAF, ALE = read("pipeweed"), read("ale")
 LAND, GARDEN, COOKING, PONY = read("land"), read("garden"), read("cooking"), read("inns")[0]
+TOP_LEVEL = COOKING["levelsPerLand"]     # Bree-land's food has nothing to teach past this
 PRICES = {build["id"]: build["price"] for build in read("house")["builds"]}
 GROWS = {i["id"] for i in read("ingredients") if i.get("cultivatable")}
 PLACES = {p["id"]: p for p in LAND["places"] if not p.get("opensWith")}   # the ones exploring finds
-FIGHTS = {e["id"]: e for e in read("encounters") if not e.get("parked")}
-DISHES = {r["id"]: {i["id"]: i["qty"] for i in r["ingredients"]} for r in read("recipes") if r["class"] == "food"}
+DISHES = {r["id"]: {i["id"]: i["qty"] for i in r["ingredients"]} for r in read("recipes") if r["class"] == "food" and not r.get("fromLevel")}
 STARTER = {i["id"]: i["qty"] for i in read("starter_inventory")["greycloaks"]}
 QUALITIES = ["CRUDE", "COMMON", "FINE", "SUPERB", "PRISTINE"]
 COMMON, FINE, SUPERB, PRISTINE = 1, 2, 3, 4
@@ -63,6 +63,8 @@ WIN_CHANCE = {
     "greycloaks_wolves": {3: (29, 43, 70, 89), 4: (37, 58, 83, 95), 5: (52, 71, 91, 97), 6: (69, 86, 97, 99)},
     "greycloaks_wolf_master": {7: (25, 40, 57, 71), 8: (36, 54, 67, 80), 9: (50, 63, 78, 88), 10: (65, 74, 86, 94)},
 }
+
+FIGHTS = {e["id"]: e for e in read("encounters") if e["id"] in WIN_CHANCE}      # Bree-land's three
 
 # --- THE PLAYER ---
 MEALS_TO_KEEP = 8           # two fights' worth. The rest go to the Pony
@@ -113,7 +115,7 @@ def win_chance(fight, company, plates):
 
 def cooking_level(xp):
     reached = 1
-    while reached < COOKING["topLevel"] and xp >= round(COOKING["firstLevelXp"] * reached ** COOKING["levelCurve"]):
+    while reached < TOP_LEVEL and xp >= round(COOKING["firstLevelXp"] * reached ** COOKING["levelCurve"]):
         xp -= round(COOKING["firstLevelXp"] * reached ** COOKING["levelCurve"])
         reached += 1
     return reached
@@ -133,10 +135,8 @@ def cook(rng, xp, care, kitchen):
 
 
 def cook_minutes(xp, care, speedups):
-    if care and xp < COOKING["firstXp"]:
-        return COOKING["firstCarefulMinutes"]
     first, at_top = (COOKING["carefulMinutes"], COOKING["carefulMinutesAtTop"]) if care else (COOKING["quickMinutes"], COOKING["quickMinutesAtTop"])
-    return first - (first - at_top) * (cooking_level(xp) - 1) // (COOKING["topLevel"] - 1) if "cooking" in speedups else first
+    return first - (first - at_top) * (cooking_level(xp) - 1) // (TOP_LEVEL - 1) if "cooking" in speedups else first
 
 
 def stop_minutes(trips, speedups):
@@ -296,7 +296,7 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
             for item, qty in DISHES[dish].items():
                 stock[item] -= qty
             quality, teaches = cook(rng, learned, care, kitchen), 0
-            if cooking_level(learned) < COOKING["topLevel"]:
+            if cooking_level(learned) < TOP_LEVEL:
                 teaches = COOKING["carefulXp"][quality] if care else COOKING["quickXp"]
                 if pipefuls and care:
                     pipefuls -= 1
@@ -338,7 +338,7 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
             "all places": len(known & set(PLACES)) == len(PLACES),
             "level 7": level(fight_xp) >= 7,
             "level 10": level(fight_xp) >= 10,
-            "cooking top": cooking_level(learned) >= COOKING["topLevel"],
+            "cooking top": cooking_level(learned) >= TOP_LEVEL,
         }.items():
             if is_done:
                 reached.setdefault(name, now)

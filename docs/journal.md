@@ -36,7 +36,9 @@
 - **The pictures were redrawn.** Wes said the add-ons didn't match. Each one is now painted into the whole scene and cut out of it.
 - **Guests talk.** Wes saw 22 of the lines in the mock and they're in. The other 33 wait for Wes. Until then guests run out sooner and give a nod.
 
-**Tests that went with their rules:** bringing the innkeeper juniper and heather, the camp's notice and the pantry's notice.
+**Careful cooking takes 30 minutes from the first batch, down to 20 at level 10 (Wes).** It was 15 minutes for the first 100 XP, then 44. By `tools/economy.py`, someone who looks in 3, 5 or 10 times a day finishes Bree-land in the same time as before (18.6, 11.6 and 6.2 days), because the pot is ready by their next look either way. Two hours each evening goes from 14.1 days to 11.0, and every half hour from 4.1 to 2.3. The tool had been broken since the Barrow-downs went in. It's fixed, and only plays Bree-land. Its win chances are from before skills, so use it to compare, not for exact days.
+
+**Tests that went with their rules:** a new cook's short batches and the note about them, bringing the innkeeper juniper and heather, the camp's notice and the pantry's notice.
 
 **Found by trying it on the virtual phone, and fixed with a test:**
 - The garden with no house sat under the inn on the map and couldn't be tapped. It's in the far corner now.

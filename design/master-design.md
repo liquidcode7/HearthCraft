@@ -453,8 +453,8 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 - **[PROPOSED]** Levels 1 to 10 in Bree-land. Each adds 6 to the number, so level 10 adds 60. Care adds 20, and the kitchen adds 20. The first level takes 45 XP and each one after takes more, about 3,800 in all. In the Lone-lands it goes on to 20: see `design/lone-lands.md`.
 - Older saves add up the XP from every dish to set the level.
 - **Cooking with care is how you learn.** It gives 15 XP for Common, 22 for Fine, 30 for Superb and 37 for Pristine. Cooking quickly gives 2, so doing it nonstop is never the fastest way to learn.
-- Quick takes 5 minutes and careful takes 45 minutes. **The better the cook, the faster it goes (Wes, 26 December 2026):** 3 and 33 at level 10.
-- A new cook's careful batches take 15 minutes until they have 100 XP, which is about the first five or six.
+- Quick takes 5 minutes and careful takes 30 minutes from the first batch **(Wes, 30 December 2026)**. **The better the cook, the faster it goes (Wes, 26 December 2026):** 3 and 20 at level 10. The 20 is Claude's number. It never gets longer. A new cook used to get 15 minutes and then jump to 44, and Wes said it felt terrible.
+- If a skill tree for the cook ever makes big enough cuts, careful could start at 45 (Wes, 30 December 2026).
 - **[PROPOSED]** The numbers are in `cooking.json`. By `tools/economy.py`, Bree-land is finished in about 12 days at 5 sittings a day, 18 at 3 and 6 at 10. It was about 19 at 5 sittings before the cooking level.
 - The dish shows the number, what it's made of, and the chance of each quality:
 

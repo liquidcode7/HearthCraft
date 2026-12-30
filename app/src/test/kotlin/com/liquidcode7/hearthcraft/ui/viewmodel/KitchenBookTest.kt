@@ -71,12 +71,6 @@ class KitchenBookTest {
     }
 
     @Test
-    fun `a new cook is told that careful batches won't stay this short`() {
-        assertEquals(true, book(setOf("trout"), xp = rules.firstXp - 1).single().isNewCook)
-        assertEquals(false, book(setOf("trout"), xp = rules.firstXp).single().isNewCook)
-    }
-
-    @Test
     fun `the book knows when there's nothing more to learn`() {
         assertFalse(book(setOf("trout"), xp = 0).single().isTopLevel)
         assertTrue(book(setOf("trout"), xp = 100_000).single().isTopLevel)

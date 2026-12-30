@@ -84,7 +84,7 @@ class CookingTest {
     @Test
     fun `a better cook is quicker, and care always takes longer`() {
         for (care in listOf(false, true)) {
-            val minutes = (rules.firstXp..toTop + 20).map { cookMinutes(rules, care, it) }
+            val minutes = (0..toTop + 20).map { cookMinutes(rules, care, it) }
             assertTrue(minutes.zipWithNext().all { (now, next) -> next <= now })
             assertEquals(if (care) rules.carefulMinutesAtTop else rules.quickMinutesAtTop, minutes.last())
         }
@@ -143,10 +143,11 @@ class CookingTest {
     }
 
     @Test
-    fun `a new cook's first careful batches are short`() {
-        assertEquals(rules.firstCarefulMinutes, cookMinutes(rules, withCare = true, xp = rules.firstXp - 1))
-        assertTrue(cookMinutes(rules, withCare = true, xp = rules.firstXp) > rules.carefulMinutesAtTop)
-        assertTrue(rules.firstCarefulMinutes in rules.quickMinutes + 1 until rules.carefulMinutes)
+    fun `a careful batch takes half an hour at the start, and never longer than the one before it`() {
+        assertEquals(30, cookMinutes(rules, withCare = true, xp = 0))
+        val minutes = (0..toTop).map { cookMinutes(rules, withCare = true, xp = it) }
+        assertTrue(minutes.zipWithNext().all { (now, next) -> next <= now })
+        assertEquals(20, minutes.last())
     }
 
     @Test
@@ -168,7 +169,7 @@ class CookingTest {
     @Test
     fun `care makes more servings, but quick cooking still feeds more in an hour`() {
         val (quick, careful) = listOf(false, true).map { care ->
-            servingsFrom(rules, care) to servingsFrom(rules, care).toFloat() / cookMinutes(rules, care, xp = rules.firstXp)
+            servingsFrom(rules, care) to servingsFrom(rules, care).toFloat() / cookMinutes(rules, care, xp = 0)
         }
         assertTrue(careful.first > quick.first)
         assertTrue(quick.second > careful.second)
