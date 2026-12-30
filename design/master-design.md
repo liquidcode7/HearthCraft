@@ -670,7 +670,25 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 **[PROPOSED, except where marked]**
 - Two answers to armor: brew Potency so weapons get through, or feed Will to the Captain and Keeper and lean on Light. Check in the simulator that both can win an armored fight and neither always wins.
 - The goblins' 90% armor is too high for that (DECIDED). Start around 50% and tune it. It's 70% since 28 December 2026, because Wes wants that fight hard without the draught.
-- Shadow creatures being weak to Light is left off until a zone has some.
+- Which kinds of enemy are weak to what is in the next section.
+
+### Kinds of enemy
+
+**[PROPOSED]** Talked through with Wes on 30 December 2026. It only sorts out who's who and what each kind is weak to. How much it matters in a fight isn't decided. Only Steel, Light and Westernesse are in the game so far.
+
+| Kind | Who | Weak to |
+|---|---|---|
+| Humanoid | Dunlendings, the Rhudaur Men, bandits | Nothing. No damage type goes with them **[Wes]** |
+| Beasts | Wolves, wargs, neekerbreekers | Fire |
+| Spiders | The Black Firs, Mirkwood | Fire |
+| Troll-kind | Stone-trolls, cave-trolls | Light, because the sun turns them to stone |
+| Wraiths | Wights, Ringwraiths | Westernesse |
+| Orc-kind | Goblins, Orcs, Uruks | Gondolin |
+| Ancient Evil | Balrogs, the Watcher in the Water | Gondolin |
+| Dragon-kind | Drakes, dragons | Star-iron |
+
+- **"The Dead" are the ones Aragorn calls at Dunharrow [Wes].** Wights and Ringwraiths are Wraiths. The relics and the barrow still say "the dead", and need to change.
+- **Star-iron** is named for Túrin's black sword, forged from a fallen star, which killed Glaurung. It takes the place of the old Mormegil type, and Gondolin takes the place of Beleriand.
 
 ### Relics
 
@@ -787,7 +805,7 @@ Keep the code or data, hide it from the player, and don't design for it.
 
 - **The Market and gold.** The Market is parked (DECIDED). It will have a use later, but there's no plan for it yet. **[PROPOSED]** Gold stays visible, because guests pay in it (section 7). It's a coin at the top of Home, Cook, the Pony and the Garden, where gold is earned or spent (Wes asked for the coin, 26 December 2026). Seeds were the only thing it bought, and the garden no longer uses them. The hidden Market still sells them until it gets a new purpose.
 - **The Elf and Dwarf bands** (Mithlost and Undermarch), and the second-band unlock.
-- **Beleriand and Mormegil damage,** and other weaknesses by enemy type.
+- **Beleriand and Mormegil damage.** Gondolin and Star-iron are meant to replace them (section 9).
 - **Despair, disease and other wound types,** with their Radiance and Hale draughts. No zone in this version uses them.
 
 ## 14. The look
