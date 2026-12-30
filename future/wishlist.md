@@ -413,6 +413,7 @@ What's known so far:
 
 - **Runic carving (Wes, 29 and 30 December 2026).** Runes carved into relics for special effects. Not designed yet.
   - Someone has to carve them, in places like Rivendell (Wes).
+  - It waits for Rivendell. Nobody carves a simpler rune before then (Wes, 30 December 2026).
   - It's expensive, but not crazy expensive (Wes).
   - Mostly offensive (Wes).
   - Claude's ideas, not agreed: one rune to a relic, and each does something unusual instead of a flat damage bonus. Cael's "Barrow runes" would need another name.
