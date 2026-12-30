@@ -231,14 +231,14 @@
       {
         "id": "leaf_mould",
         "name": "Leaf mould",
-        "from": "Dig it from under old trees, where the leaves have been falling for years.",
+        "from": "Dig it from under old trees. There aren't many in the Lone-lands.",
         "after": "The ground is dark now, and it crumbles in your hand.",
         "placeId": "hazel_copse"
       },
       {
         "id": "black_silt",
         "name": "Black silt",
-        "from": "It settles at the edge of a marsh.",
+        "from": "It settles at the edge of a marsh, here in the Lone-lands.",
         "after": "The rain stays in it now, and doesn't run straight through.",
         "placeId": "red_marsh"
       },
