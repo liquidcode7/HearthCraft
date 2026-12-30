@@ -50,8 +50,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
-private const val PATCHES_SHOWN = 3
-
 /** What's going on around them. [atTheInn] adds what the people there want. */
 private class Around(val house: Notice, val ready: List<Need>, val atTheInn: (Notice) -> Notice)
 
@@ -72,7 +70,7 @@ class HomeViewModel @Inject constructor(
 ) : ViewModel() {
 
     /** What changed in the last few versions, newest first. */
-    val patchNotes: List<PatchNotes> = gameData.changelog.take(PATCHES_SHOWN)
+    val patchNotes: List<PatchNotes> = gameData.changelog
 
     val isFast: StateFlow<Boolean> = testMode.isFast
     fun setFast(isOn: Boolean) { viewModelScope.launch { testMode.setFast(isOn) } }

@@ -41,6 +41,10 @@ tools/sim.sh serve
 
 The save is written by `app/src/playtest/`. Nothing in there goes into the real game.
 
+## HearthCraft Full: `full.sh`
+
+`tools/full.sh` runs every test, builds HearthCraft Full, and saves it as `build/HearthCraft-Full-<version>.apk`. First raise `versionCode` and `versionName` in `app/build.gradle.kts` and add the changes to `changelog.json`. It stops if that version was already built.
+
 ## Releases: `release.sh`
 
 `tools/release.sh` builds the signed app, checks it, and publishes it on GitHub, where Obtainium finds it. First raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit, and push. It needs `gh`, logged in.

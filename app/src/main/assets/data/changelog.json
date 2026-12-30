@@ -1,4 +1,65 @@
 [
+  { "version": "0.43",
+    "changes": [
+      "This list is up to date again. It had stopped at 0.42, so everything since then is below.",
+      "HearthCraft Full and the ordinary game share one version number now. The last one was called Full 40."
+    ] },
+  { "version": "Full 40",
+    "changes": [
+      "Cooking, gathering and gardening skills are drawn as trees, on a page of their own.",
+      "In every tree, a skill is faint until it could be learned next. Once you've seen it clearly, it stays clear, even if you give it up."
+    ] },
+  { "version": "Full 39",
+    "changes": [
+      "Tap a dish and a page opens with a big pot. Extras drop into it."
+    ] },
+  { "version": "Full 38",
+    "changes": [
+      "Cooking, gathering and gardening each have 12 skills. Every level up to 20 gives a point.",
+      "Gardening has a level, and harvests raise it.",
+      "You can take a tree's points back once a day, for free."
+    ] },
+  { "version": "Full 37",
+    "changes": [
+      "Extras go in the pot when you cook, up to two at a time. You no longer pick one for each person before a fight.",
+      "Every pair does something of its own. You find out what by cooking it.",
+      "The Wolf-Master and the Barrow-downs hit 10% harder."
+    ] },
+  { "version": "Full 36",
+    "changes": [
+      "Cooking with care takes 30 minutes from the start, and gets down to 20 as your cooking level goes up."
+    ] },
+  { "version": "Full 35",
+    "changes": [
+      "Bree-land and the Lone-lands work the same way now, with the same pages.",
+      "The inn and the house are on Home, and healing is on Company.",
+      "Every upgrade is on the page it improves.",
+      "New quests, and hidden places to find.",
+      "Guests talk, and the inns and the house have new pictures."
+    ] },
+  { "version": "Full 34",
+    "changes": [
+      "Pipe-weed can be grown in the Lone-lands, once the ground is ready for it."
+    ] },
+  { "version": "Full 33",
+    "changes": [
+      "Everyone has a Relic page. When you find a relic, you can name it."
+    ] },
+  { "version": "Full 27 to 32",
+    "changes": [
+      "The pantry is sorted, with meals and ingredients on their own pages.",
+      "Concoctions show what goes in them and have a Brew button.",
+      "A skill with a second choice has a gold 2 on it.",
+      "The Rhudaur Men are harder."
+    ] },
+  { "version": "Full 1 to 26",
+    "changes": [
+      "A house of your own to build up, and a garden where any plant can go in any bed.",
+      "The Barrow-downs, a trip of several fights with campfires between them.",
+      "Everyone in the company has a skill tree. Skills replace stances.",
+      "Draughts to brew, and pipe-weed to find, grow and smoke.",
+      "The road east to the Lone-lands, with an inn, new dishes and four fights, up to Weathertop."
+    ] },
   { "version": "0.42",
     "changes": [
       "One cooking level replaces the XP on each dish. Everything you cook raises it, and it improves every dish. Your old XP is added up to set it, so if you mostly cooked one dish, that dish may come out a little worse and the others better.",

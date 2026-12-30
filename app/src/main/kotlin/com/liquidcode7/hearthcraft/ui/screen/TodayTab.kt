@@ -121,14 +121,14 @@ private fun NeedsYou(needs: List<Need>, onGoTo: (Place) -> Unit) = Tile {
     }
 }
 
-/** Opens what changed in the last few versions. */
+/** Opens what changed in every version. */
 @Composable
 private fun WhatsNew(patches: List<PatchNotes>) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
     OutlinedButton(onClick = { isOpen = true }, modifier = Modifier.fillMaxWidth(), border = BorderStroke(1.dp, Brass)) {
         Text("What's new in version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelLarge, color = Brass)
     }
-    val entries = patches.map { patch -> GuideEntry("Version ${patch.version}", patch.changes.joinToString("\n") { "•  $it" }) }
+    val entries = patches.map { patch -> GuideEntry(patch.title, patch.changes.joinToString("\n") { "•  $it" }) }
     if (isOpen) GuideDialog("What's new", entries, onClose = { isOpen = false })
 }
 

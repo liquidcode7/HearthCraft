@@ -22,8 +22,20 @@
 **Wes hasn't answered yet:** Whether running out of time in Weathertop's second part counts as a loss. Weathertop's special rewards still need talking through. Healing and the Houses of Healing are on hold until Wes brings them back.
 **Weathertop Test,** only the two fights at Weathertop (Session 46), is built with `:app:assembleWeathertop`.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.43. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 53 — 30 December 2026
+**The update log works again. Version 0.43**
+
+**Wes found "What's new" still at 0.42.** The Full builds never raised the version or added notes, so the test that checks the two match kept passing.
+
+- **One number from now on.** HearthCraft Full 0.43 follows Full 40, and it's the same number the ordinary game uses.
+- **The missing notes are written,** one for each build since Full 33 and two for the ones before it.
+- **The log shows every version,** not only the last three.
+- **`tools/full.sh` builds Full** and stops if that version was already built, so a build can't go out without a new number. The test then asks for its notes.
 
 ---
 
