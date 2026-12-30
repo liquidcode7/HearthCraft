@@ -26,4 +26,11 @@ class MealFilterTest {
         assertEquals(listOf(betterBoar, feast), MealFilter(stat = "mig", grade = Grade.SUPERB.ordinal).of(all))
         assertEquals(emptyList<PreparedFoodDetail>(), MealFilter(stat = "agi", grade = Grade.SUPERB.ordinal).of(all))
     }
+
+    @Test
+    fun `one land's meals can be seen alone, or with a stat`() {
+        val hare = trout.copy(recipeId = "hare", landId = "lone_lands")
+        assertEquals(listOf(hare), MealFilter(landId = "lone_lands").of(all + hare))
+        assertEquals(listOf(trout), MealFilter(stat = "agi", landId = "bree_land").of(all + hare))
+    }
 }

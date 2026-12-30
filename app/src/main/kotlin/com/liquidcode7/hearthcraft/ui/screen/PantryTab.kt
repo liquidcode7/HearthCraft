@@ -43,24 +43,33 @@ fun PantryTab(viewModel: PantryViewModel) {
             FilterChip(selected = !isOnIngredients, onClick = { isOnIngredients = false }, label = { Text("Meals, ${plates.sumOf { it.quantity }}") })
             FilterChip(selected = isOnIngredients, onClick = { isOnIngredients = true }, label = { Text("Ingredients, ${ingredients.sumOf { it.quantity }}") })
         }
-        if (isOnIngredients) Ingredients(ingredients, ingredientFilter, viewModel::show) else Meals(plates, mealFilter, onFilter = { mealFilter = it })
+        if (isOnIngredients) Ingredients(ingredients, ingredientFilter, viewModel::show) else Meals(plates, viewModel.lands, mealFilter, onFilter = { mealFilter = it })
     }
 }
 
 @Composable
-private fun Meals(plates: List<PreparedFoodDetail>, filter: MealFilter, onFilter: (MealFilter) -> Unit) {
+private fun Meals(plates: List<PreparedFoodDetail>, lands: Map<String, String>, filter: MealFilter, onFilter: (MealFilter) -> Unit) {
     if (plates.isEmpty()) Text("Nothing cooked yet.", style = MaterialTheme.typography.bodySmall, color = Sage)
-    MealFilters(plates, filter, onFilter)
-    byDish(filter.of(plates)).forEach { dish ->
-        Tile {
-            Text(dish.first().name, style = MaterialTheme.typography.titleSmall)
-            Text(dish.first().effect, style = MaterialTheme.typography.labelSmall, color = Sage)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
-                dish.forEach { food ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        GradeBadge(food.grade)
-                        Text("×${food.quantity}", style = MaterialTheme.typography.bodyMedium)
-                    }
+    MealFilters(plates, filter, onFilter, lands)
+    val shown = filter.of(plates)
+    lands.forEach { (landId, name) ->
+        val dishes = byDish(shown.filter { it.landId == landId })
+        if (dishes.isNotEmpty()) Text(name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
+        dishes.forEach { DishTile(it) }
+    }
+}
+
+/** One dish, and how many there are at each quality. */
+@Composable
+private fun DishTile(dish: List<PreparedFoodDetail>) {
+    Tile {
+        Text(dish.first().name, style = MaterialTheme.typography.titleSmall)
+        Text(dish.first().effect, style = MaterialTheme.typography.labelSmall, color = Sage)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
+            dish.forEach { food ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    GradeBadge(food.grade)
+                    Text("×${food.quantity}", style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }

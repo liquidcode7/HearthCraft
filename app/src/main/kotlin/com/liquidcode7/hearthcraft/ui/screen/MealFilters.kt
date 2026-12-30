@@ -10,12 +10,16 @@ import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.MealFilter
 import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 
-/** Buttons for one stat or one quality. Only what's among [meals] is offered, and a row with nothing to choose between isn't there. */
+/** Buttons for one stat or one quality. With [lands], by id, there are buttons for those too. Only what's among [meals] is offered, and a row with nothing to choose between isn't there. */
 @Composable
-internal fun MealFilters(meals: List<PreparedFoodDetail>, filter: MealFilter, onChange: (MealFilter) -> Unit) {
+internal fun MealFilters(meals: List<PreparedFoodDetail>, filter: MealFilter, onChange: (MealFilter) -> Unit, lands: Map<String, String> = emptyMap()) {
     val stats = STAT_NAMES.filterKeys { stat -> meals.any { stat in it.plate?.boosts.orEmpty() } }
     val grades = meals.map { it.grade }.distinct().sorted()
+    val landsHere = lands.filterKeys { land -> land == filter.landId || meals.any { it.landId == land } }
     Column {
+        if (landsHere.size > 1) SortSelector(
+            listOf(null to "All lands") + landsHere.map { (id, name) -> id to name }, filter.landId, { onChange(filter.copy(landId = it)) }
+        )
         if (stats.size > 1 || filter.stat != null) SortSelector(
             listOf(null to "All stats") + stats.map { (stat, name) -> stat to name }, filter.stat, { onChange(filter.copy(stat = it)) }
         )

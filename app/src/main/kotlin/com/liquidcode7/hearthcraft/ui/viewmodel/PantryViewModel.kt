@@ -49,6 +49,9 @@ class PantryViewModel @Inject constructor(
         viewModelScope.launch { guests.serve(inn.value, Serving(food.recipeId, food.grade), count) }
     }
 
+    /** Every land's name by its id, in the order they travel through them. */
+    val lands: Map<String, String> get() = gameData.lands.associate { it.id to it.name }
+
     val preparedFood: StateFlow<List<PreparedFoodDetail>> = inventory.observePreparedFood()
         .map { preparedMeals(it, gameData.recipes) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

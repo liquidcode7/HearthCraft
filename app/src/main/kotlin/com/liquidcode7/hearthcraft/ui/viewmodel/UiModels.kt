@@ -28,7 +28,8 @@ data class PreparedFoodDetail(
     val name: String,
     val quantity: Int,
     val grade: Int = 0,            // ordinal of Grade enum; 0=Crude
-    val plate: Plate? = null       // what eating it does
+    val plate: Plate? = null,      // what eating it does
+    val landId: String = BREE_LAND // where the dish is from
 ) {
     val effect: String get() = plate?.let { raises(it.boosts) }.orEmpty()
 }
@@ -37,7 +38,7 @@ data class PreparedFoodDetail(
 fun preparedMeals(stock: List<PreparedFood>, recipes: List<Recipe>): List<PreparedFoodDetail> =
     stock.mapNotNull { row ->
         val dish = recipes.find { it.id == row.recipeId && it.recipeClass == FOOD_CLASS } ?: return@mapNotNull null
-        PreparedFoodDetail(dish.id, dish.name, row.quantity, row.grade, dish.plate(Grade.fromOrdinal(row.grade)))
+        PreparedFoodDetail(dish.id, dish.name, row.quantity, row.grade, dish.plate(Grade.fromOrdinal(row.grade)), dish.landId)
     }
 
 data class PreparedHohItemDetail(
