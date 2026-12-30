@@ -62,6 +62,14 @@ Rewritten 25 December 2026 from `docs/redesign.md`. The design it replaced is in
 
 **[PROPOSED]** At Rivendell they learn the truth and join Elrond's scouts, who search the land for about two months before the Fellowship leaves. That's what the raids are.
 
+### How every land works (Wes, 30 December 2026)
+
+- **Bree-land, the Lone-lands and the Trollshaws all have the same structure.** Each new land needs its kitchen and home base unlocked again: pipe-weed, garden beds, the smokehouse and the other small upgrades.
+- **Every one of those quests starts at the inn.** After that, it's followed and worked on where it belongs: the garden, the kitchen, the camp and so on.
+- **Relics aren't regular.** There are more in the Trollshaws, and none in Rivendell for now.
+- **Rivendell is different.** It has no fights except special ones the band is sent out on, and those are very hard. It's a place to learn new things, upgrade equipment and deepen skills and knowledge. Runic carving is there (`future/wishlist.md`).
+- Built so far: the pipe-weed patch works this way. The rest of the Lone-lands' upgrades start at the inn, but they're also worked on and paid for there.
+
 ### Zones
 
 **[PROPOSED]**

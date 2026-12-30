@@ -245,6 +245,9 @@ Agreed and built on 29 December 2026. The shelf waits for Weathertop.
 
 Talked through on 29 December 2026. **It's all in the game now [Wes]:** the two fights, dread, the Hope draught, Aldric's new skill and the signs before it. Weathertop Test is still an app of its own with only the fights. Winning gives gold, XP and a chance at athelas, like any fight. The special rewards aren't built.
 
+- **The first win gives each of the four a new skill to choose [Wes, 30 December 2026].** They keep it for good, the way the Rider on the Road gave Aldric Called back. Which skills isn't decided.
+- **And a keepsake from Gandalf, for helping him [Wes].** It's for the shelf over the bar, and only for looking at. What it is isn't decided.
+
 In the built version, both fights together are won this often in 100, with the best skills found, everyone's relic, and Mira swapping to red at the fire: about Fine 59, Superb 82, Pristine 95. Without the draught, 0. Everyone in red and green, 4. Keeping the same skills for part two: 67 with Superb food. Without relics it was 48, and it's 0 since plain weapons stopped working on them. Aldric's skill is called "Called back" **[Rec]**, and the words on the fights are mine, for Wes to change.
 
 - It's two fights **[Wes]**. In the first, the company helps Gandalf against the Ringwraiths on the hilltop. In the second, they slow the Ringwraiths down so they can't chase the travelers.
@@ -339,4 +342,4 @@ All of these are built.
 
 ## Not built
 
-A camp kitchen, cold, and what winning Weathertop gives. **Weathertop will never need the Barrow-blade [Rec]**: the barrow is hard to find, and a fight that needs it would be a locked door.
+A camp kitchen, cold, and what winning Weathertop gives.
