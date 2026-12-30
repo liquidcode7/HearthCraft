@@ -91,9 +91,19 @@ data class HomeSkills(
     fun canTakeBack(home: Household, craft: Craft, today: Long): Boolean =
         pointsSpent(home, craft) > 0 && home.pointsBackOn[craft] != today
 
+    /** Whether they know what a skill is. The first in a branch is never a secret, and a point in one shows the next. */
+    fun isFound(home: Household, branch: HomeBranch, skill: HomeSkill): Boolean {
+        val before = branch.skills.getOrNull(branch.skills.indexOf(skill) - 1)
+        return before == null || home.pointsIn(before.id) > 0 || skill.id in home.skillsFound
+    }
+
+    /** They keep what they've found out. */
     fun takenBack(home: Household, craft: Craft, today: Long): Household =
         if (!canTakeBack(home, craft, today)) home
-        else home.copy(craftPoints = home.craftPoints - tree(craft).skills.map { it.id }.toSet(), pointsBackOn = home.pointsBackOn + (craft to today))
+        else home.copy(
+            craftPoints = home.craftPoints - tree(craft).skills.map { it.id }.toSet(), pointsBackOn = home.pointsBackOn + (craft to today),
+            skillsFound = home.skillsFound + tree(craft).branches.flatMap { branch -> branch.skills.filter { isFound(home, branch, it) }.map { it.id } }
+        )
 
     fun perksOf(home: Household): Perks = Perks(
         trees.flatMap { it.skills }.filter { home.pointsIn(it.id) > 0 }.associate { it.perk to it.amounts[home.pointsIn(it.id) - 1] }

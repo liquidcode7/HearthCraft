@@ -50,6 +50,24 @@ data class SkillTree(val role: String, val colors: List<SkillColor>) {
         return after.map { worn[it] ?: it }.toSet()
     }
 
+    /** How many skills off this one is from being clear to them. Zero for any they've [found], or could learn next. */
+    fun stepsOff(id: String, chosen: Set<String>, found: Set<String>): Int = waysTo(id).minOf { way ->
+        way.indices.count { i -> !way[i].isIn(found) && !way.take(i).all { it.isIn(chosen) } }
+    }
+
+    /** Every skill they've seen clearly, now or before, so giving one up doesn't make them forget. */
+    fun found(chosen: Set<String>, before: Set<String>): Set<String> = before + skills.map { it.id }.filter { stepsOff(it, chosen, before) == 0 }
+
+    /** The places they'd climb through to get to this skill, and its own. Either side leads to the last one. */
+    private fun waysTo(id: String): List<List<Skill>> {
+        val color = colors.first { color -> color.places.any { it.isIn(setOf(id)) } }
+        val ways = listOf(color.left, color.right).map { listOf(color.first) + it + listOfNotNull(color.last) }
+        return ways.filter { way -> way.any { it.isIn(setOf(id)) } }.map { way -> way.take(way.indexOfFirst { it.isIn(setOf(id)) } + 1) }
+    }
+
+    /** Whether [ids] has either of the skills that can go in this place. */
+    private fun Skill.isIn(ids: Set<String>): Boolean = id in ids || swap?.id in ids
+
     private fun tappedPlace(id: String, chosen: Set<String>, points: Int, isLastOpen: Boolean): Set<String> {
         val color = colors.first { color -> color.places.any { it.id == id } }
         val isLast = id == color.last?.id

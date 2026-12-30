@@ -134,7 +134,13 @@ class HouseRepository @Inject constructor(
 
     /** Takes a skill or gives it up. [points] is how many they have to spend at their level. */
     suspend fun tapSkill(memberId: String, tree: SkillTree, skillId: String, points: Int, isLastOpen: Boolean) = transactions.run {
-        player.changeHome { it.copy(skills = it.skills + (memberId to tree.tapped(skillId, it.skills[memberId].orEmpty(), points, isLastOpen))) }
+        player.changeHome {
+            val chosen = it.skills[memberId].orEmpty()
+            it.copy(
+                skills = it.skills + (memberId to tree.tapped(skillId, chosen, points, isLastOpen)),
+                fightSkillsFound = it.fightSkillsFound + (memberId to tree.found(chosen, it.fightSkillsFound[memberId].orEmpty()))
+            )
+        }
     }
 
     /** Null puts the pipe away. */

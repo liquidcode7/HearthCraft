@@ -53,6 +53,8 @@ data class Household(
     val tableSharedFor: Long = 0,                           // the win they last sat down after, by when it was fought
     val craftPoints: Map<String, Int> = emptyMap(),         // how many points are in each skill for cooking, gathering and gardening
     val pointsBackOn: Map<Craft, Long> = emptyMap(),        // the last day each tree's points were taken back
+    val fightSkillsFound: Map<String, Set<String>> = emptyMap(),    // the skills each of them had seen before they last changed any
+    val skillsFound: Set<String> = emptySet(),              // skills for the home they'd found when they took points back, so those don't turn into secrets again
     val gardeningXp: Int = 0,
     val lastCooked: Map<Int, String> = emptyMap(),          // the last dish each fire cooked
     val picked: DayOf<Set<String>>? = null,                 // what they've harvested today

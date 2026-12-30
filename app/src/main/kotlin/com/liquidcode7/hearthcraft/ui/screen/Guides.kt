@@ -39,6 +39,7 @@ internal val STATS_GUIDE = listOf(
 
 internal val SKILLS_GUIDE = listOf(
     GuideEntry("Points", "They get a point at some levels, and each skill costs one. Tap a skill to read what it does, then learn it with the button under the tree."),
+    GuideEntry("Faint skills", "A skill gets clear once they learn the one before it, and stays clear after that."),
     GuideEntry("Colors", "Red is damage. Green is staying alive. Yellow helps the others and weakens the enemy."),
     GuideEntry("Left or right", "Each color starts with one skill, then splits. You can only climb one side at a time, and learning on the other side swaps to it. The sides mean the same for everyone. In red, left is lucky blows and right is steady damage. In green, left is healing and saving, and right is taking less damage. In yellow, left lifts friends and right weakens the enemy."),
     GuideEntry("A gold 2", "Two skills fit in that place, and they can have one or the other. Tap the circle to see both."),

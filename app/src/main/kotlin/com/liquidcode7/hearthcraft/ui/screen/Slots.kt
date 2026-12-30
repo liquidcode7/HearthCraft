@@ -57,7 +57,7 @@ internal fun openTree(member: BandMemberWithState, home: Household, trees: Skill
     return OpenTree(
         tree, home.skills[member.memberId].orEmpty(), points = trees.pointsAt(member.level),
         lastFromLevel = trees.lastFromLevel.takeUnless { trees.isLastOpenAt(member.level) }, isAtCampfire = home.trip != null,
-        nextPointAt = trees.nextPointAfter(member.level)
+        nextPointAt = trees.nextPointAfter(member.level), found = home.fightSkillsFound[member.memberId].orEmpty()
     ) { onSkill(member, it) }
 }
 

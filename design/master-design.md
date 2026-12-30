@@ -474,6 +474,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 - Each of the three has its own tree: three branches of four skills. Points come from levels 2 to 20, and you can take a tree's points back once a day.
 - Harvests give gardening XP, so gardening has a level too.
 - None of them make anyone stronger in a fight or change how well a dish turns out.
+- They look like the company's trees, and a skill is faint, with no name, until the one before it has a point (Wes, 30 December 2026).
 - What each one does, and how the numbers were checked, is in `home-skills.md`. The words and amounts are in `home_skills.json`.
 - **[PROPOSED]** The numbers are in `cooking.json`. By `tools/economy.py`, Bree-land is finished in about 12 days at 5 sittings a day, 18 at 3 and 6 at 10. It was about 19 at 5 sittings before the cooking level.
 - The dish shows the number, what it's made of, and the chance of each quality:

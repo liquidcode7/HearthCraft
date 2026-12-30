@@ -81,6 +81,17 @@ class SkillPagesTest {
     }
 
     @Test
+    fun `a skill stays a secret until the one before it has a point`() {
+        fun secret(home: Household) = craftDetail(skills, Craft.COOKING, PlayerState(household = home.saved()), cooking, DAY)
+            .branches.first().skills.filter { it.isSecret }.map { it.skill.id }
+        assertEquals(listOf("change_of_pot", "busy_hearth", "big_pot"), secret(Household()))
+        val spent = Household(craftPoints = mapOf("banked_coals" to 2, "change_of_pot" to 1))
+        assertEquals("the next one shows before it has any", listOf("big_pot"), secret(spent))
+        assertEquals("each one is a step further off", listOf(0, 1, 2, 3), craftDetail(skills, Craft.COOKING, PlayerState(), cooking, DAY).branches.first().skills.map { it.stepsOff })
+        assertEquals("taking points back doesn't make them forget", listOf("big_pot"), secret(skills.takenBack(spent, Craft.COOKING, DAY)))
+    }
+
+    @Test
     fun `the garden offers a hedge and a basket only with the skills`() {
         val state = PlayerState(cuttingIds = "taters", household = Household(built = setOf(SPICE_SHELF)).saved())
         val beds = listOf(GardenBed(0, "rosehips", readyAt = 0, lastCropId = "taters"))

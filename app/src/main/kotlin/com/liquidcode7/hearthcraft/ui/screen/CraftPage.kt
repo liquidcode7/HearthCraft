@@ -1,29 +1,19 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -32,15 +22,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.model.Craft
-import com.liquidcode7.hearthcraft.ui.theme.Brass
-import com.liquidcode7.hearthcraft.ui.theme.DoorLine
 import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.theme.Sage
@@ -48,7 +34,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.CraftDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.CraftSkill
 import com.liquidcode7.hearthcraft.ui.viewmodel.CraftViewModel
 
-private val SKILL_HEIGHT = 84.dp    // room for three lines of a name, so every row lines up
+private const val WORDS_LINES = 2       // room for most of them, so the trees don't change size with every tap
 
 /** How good they are at [craft], with the way to its skills beside it. */
 @Composable
@@ -62,7 +48,6 @@ internal fun CraftBar(craft: Craft, viewModel: CraftViewModel = hiltViewModel())
 }
 
 /** Opens the skills. A dot says there's a point to spend. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SkillsButton(craft: Craft, viewModel: CraftViewModel = hiltViewModel()) {
     val details by viewModel.details.collectAsState()
@@ -72,83 +57,59 @@ internal fun SkillsButton(craft: Craft, viewModel: CraftViewModel = hiltViewMode
         Text("Skills")
         if (detail.hasSomethingToSpend) WaitingDot(Modifier.padding(start = 6.dp))
     }
-    if (isOpen) ModalBottomSheet(onDismissRequest = { isOpen = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = DoorRaised) {
-        CraftPage(detail, onAdd = { viewModel.addPoint(craft, it) }, onTakeBack = { viewModel.takeBack(craft) })
+    if (isOpen) FullPage(onClose = { isOpen = false }, color = DoorRaised) {
+        CraftPage(detail, onBack = { isOpen = false }, onAdd = { viewModel.addPoint(craft, it) }, onTakeBack = { viewModel.takeBack(craft) })
     }
 }
 
+/** The three trees, with what the marked skill does always in view underneath. */
 @Composable
-private fun CraftPage(detail: CraftDetail, onAdd: (String) -> Unit, onTakeBack: () -> Unit) {
+private fun CraftPage(detail: CraftDetail, onBack: () -> Unit, onAdd: (String) -> Unit, onTakeBack: () -> Unit) {
     var pickedId by rememberSaveable(detail.craft) { mutableStateOf(detail.branches.first().skills.first().skill.id) }
-    val all = detail.branches.flatMap { it.skills }
-    val picked = all.first { it.skill.id == pickedId }
-    Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = SCREEN_EDGE).padding(bottom = 16.dp)) {
-        Text("${detail.craft.label} skills", style = MaterialTheme.typography.headlineMedium)
-        Text(
-            when (detail.pointsLeft) {
-                0    -> "Every level up to 20 gives you a point. You have none to spend now."
-                1    -> "You have 1 point to spend."
-                else -> "You have ${detail.pointsLeft} points to spend."
-            },
-            style = MaterialTheme.typography.bodyMedium, color = if (detail.pointsLeft > 0) Milk else Sage
-        )
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            detail.branches.forEach { branch ->
-                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(branch.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 6.dp))
-                    branch.skills.forEachIndexed { i, one ->
-                        if (i > 0) Box(Modifier.width(2.dp).height(10.dp).background(if (one.isLocked) DoorLine else Brass))
-                        SkillCell(one, isPicked = one.skill.id == pickedId, onTap = { pickedId = one.skill.id })
-                    }
-                }
+    val branch = detail.branches.first { it.skills.any { one -> one.skill.id == pickedId } }
+    val at = branch.skills.indexOfFirst { it.skill.id == pickedId }
+    Row(modifier = Modifier.padding(start = 6.dp, end = SCREEN_EDGE, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        BackArrow(onBack)
+        Column {
+            Text("${detail.craft.label} skills", style = MaterialTheme.typography.headlineMedium)
+            Text(
+                when (detail.pointsLeft) {
+                    0    -> "Every level up to 20 gives you a point. You have none to spend now."
+                    1    -> "You have 1 point to spend."
+                    else -> "You have ${detail.pointsLeft} points to spend."
+                },
+                style = MaterialTheme.typography.bodyMedium, color = if (detail.pointsLeft > 0) Milk else Sage
+            )
+        }
+    }
+    Column(modifier = Modifier.padding(horizontal = SCREEN_EDGE).padding(top = 8.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        BoxWithConstraints(Modifier.weight(1f)) {
+            val scale = ((maxHeight - COLOR_NAME) / TREE_HEIGHT).coerceIn(SMALLEST, 1f)
+            // It only scrolls on a phone too small for the smallest tree.
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                FixedTextSize { Row { detail.branches.forEach { CraftTree(it, pickedId, scale, onLook = { id -> pickedId = id }, Modifier.weight(1f)) } } }
             }
         }
-        Spacer(Modifier.height(16.dp))
-        SkillWords(picked, before = all.getOrNull(all.indexOf(picked) - 1)?.skill?.name.orEmpty(), hasPoints = detail.pointsLeft > 0, onAdd = { onAdd(picked.skill.id) })
-        Spacer(Modifier.height(16.dp))
-        if (detail.canTakeBack) OtherButton(onClick = onTakeBack, modifier = Modifier.fillMaxWidth()) { Text("Take all these points back") }
-        if (detail.canTakeBack || detail.isBackTomorrow) Text(
-            if (detail.canTakeBack) "It's free, once a day." else "You took your points back today. You can do it again tomorrow.",
-            style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(top = 4.dp)
-        )
-    }
-}
-
-/** Dim until the one before it has a point. Tapping it only shows what it does. */
-@Composable
-private fun SkillCell(one: CraftSkill, isPicked: Boolean, onTap: () -> Unit) {
-    Surface(
-        onClick = onTap, shape = RoundedCornerShape(10.dp), color = if (one.points > 0) Brass.copy(alpha = 0.18f) else DoorRaised,
-        border = BorderStroke(if (isPicked) 2.dp else 1.dp, if (isPicked) Milk else if (one.points > 0) Brass else DoorLine),
-        modifier = Modifier.fillMaxWidth().alpha(if (one.isLocked && !isPicked) SHORT_ALPHA else 1f)
-    ) {
-        Column(modifier = Modifier.heightIn(min = SKILL_HEIGHT).padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
-            Text(one.skill.name, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 3)
-            Pips(one.points, one.most)
-        }
-    }
-}
-
-@Composable
-private fun Pips(points: Int, most: Int) {
-    Row(modifier = Modifier.semantics { contentDescription = "$points of $most points" }, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        repeat(most) { Box(Modifier.size(9.dp).background(if (it < points) Brass else DoorLine, CircleShape)) }
+        SkillWords(branch.skills[at], branchColor(branch.name), before = branch.skills.getOrNull(at - 1)?.skill?.name.orEmpty(), hasPoints = detail.pointsLeft > 0, onAdd = { onAdd(pickedId) })
+        if (detail.canTakeBack) TextButton(onClick = onTakeBack, modifier = Modifier.fillMaxWidth()) { Text("Take all these points back. It's free, once a day.") }
+        if (detail.isBackTomorrow) Text("You took your points back today. You can do it again tomorrow.", style = MaterialTheme.typography.bodySmall, color = Sage, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }
 
 /** What one point does, what two do, and the button to add one. The line they have now is bright. */
 @Composable
-private fun SkillWords(one: CraftSkill, before: String, hasPoints: Boolean, onAdd: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(one.skill.name, style = MaterialTheme.typography.titleMedium)
+private fun SkillWords(one: CraftSkill, color: Color, before: String, hasPoints: Boolean, onAdd: () -> Unit) {
+    if (one.isSecret) return TooFar(color, "Put a point in the one before it first.", 2 * WORDS_LINES)
+    Tile {
+        Text(one.skill.name, style = MaterialTheme.typography.titleSmall, color = color)
         one.skill.words.forEachIndexed { i, words ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(if (i == 0) "1 point" else "${i + 1} points", style = MaterialTheme.typography.labelMedium, color = Brass, modifier = Modifier.width(56.dp))
-                Text(words, style = MaterialTheme.typography.bodyMedium, color = if (one.points == i + 1) Milk else Sage, modifier = Modifier.weight(1f))
+            val isNow = one.points == i + 1
+            Row(modifier = Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(if (i == 0) "1 point" else "${i + 1} points", style = MaterialTheme.typography.labelMedium, color = if (isNow) color else Sage, modifier = Modifier.width(56.dp))
+                Text(words, style = MaterialTheme.typography.bodyMedium, color = if (isNow || one.points == 0) Milk else Sage, minLines = WORDS_LINES, modifier = Modifier.weight(1f))
             }
         }
-        Button(onClick = onAdd, enabled = one.canAdd, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        Button(onClick = onAdd, enabled = one.canAdd, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
             Text(
                 when {
                     one.points == one.most -> "That's as far as it goes"

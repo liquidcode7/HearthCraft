@@ -26,6 +26,7 @@
 - Everyone keeps their inspiration at today's chance. Only yellow makes it likelier **[Wes]**, and only the first one of a fight (29 December 2026). When the skills helped with every one, they were the best plan or close to it in every fight, and won almost nothing without inspirations. Wes is trying it.
 - If two people weaken the enemy the same way, only the stronger one counts **[Rec]**.
 - Everyone's tree is on the Company page too, on a Skills tab, with what each skill does and a "?" that explains the rules **[Wes, 28 December 2026]**. It can be read there before the first point comes.
+- **You can't see what's coming [Wes, 30 December 2026].** Only skills they could learn next are clear. The rest are faint, fainter the further off they are, and have no name. Once they've seen a skill clearly it stays clear, even after giving it up. One tap still fills the way to a skill, as long as they've seen everything on the way.
 - Nothing in the game says which skills are best for a fight.
 
 ## After level 18

@@ -25,17 +25,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -66,8 +61,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.liquidcode7.hearthcraft.R
 import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.Pipe
@@ -119,16 +112,12 @@ internal fun spotsFor(before: List<String?>, picked: List<String>): List<String?
 @Composable
 internal fun PotPage(pot: PotState, viewModel: KitchenViewModel, isWalking: Boolean, hasFreeFire: Boolean, onFind: (Place, String) -> Unit) {
     val extras by viewModel.extras.collectAsState()
-    Dialog(onDismissRequest = viewModel::close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Surface(modifier = Modifier.fillMaxSize(), color = Door) {
-            Column(modifier = Modifier.safeDrawingPadding()) {
-                Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                    PotPicture(pot, extras, onTap = viewModel::tapExtra, onBack = viewModel::close)
-                    PotChoices(pot, extras, viewModel, onFind)
-                }
-                CookButton(pot, pot.servings, isWalking, hasFreeFire, onCook = { viewModel.startCooking() })
-            }
+    FullPage(onClose = viewModel::close) {
+        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            PotPicture(pot, extras, onTap = viewModel::tapExtra, onBack = viewModel::close)
+            PotChoices(pot, extras, viewModel, onFind)
         }
+        CookButton(pot, pot.servings, isWalking, hasFreeFire, onCook = { viewModel.startCooking() })
     }
 }
 
@@ -141,7 +130,7 @@ private fun PotPicture(pot: PotState, extras: PotExtras?, onTap: (String) -> Uni
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Door, 0.14f to Door.copy(alpha = 0.8f), 0.3f to Color.Transparent, 0.78f to Color.Transparent, 1f to Door)))
         if (extras != null) Spots(extras, width = maxWidth, height = maxHeight, onTap)
         Row(modifier = Modifier.padding(start = 6.dp, end = SCREEN_EDGE, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Back", tint = Brass, modifier = Modifier.size(32.dp)) }
+            BackArrow(onBack)
             Column {
                 Text(pot.entry.dish.name, style = MaterialTheme.typography.headlineMedium)
                 Text(pot.entry.effect, style = MaterialTheme.typography.labelMedium, color = Milk)

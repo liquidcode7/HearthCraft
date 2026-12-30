@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.home
+import com.liquidcode7.hearthcraft.data.model.SkillTrees
 import com.liquidcode7.hearthcraft.data.model.COIN_SHOWN
 import com.liquidcode7.hearthcraft.FakePlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.CombatReport
@@ -81,6 +83,18 @@ class HouseholdTest {
         assertFalse(homeRepo.build(build(STONE_OVEN), land, pony, 0))
         assertEquals(1000 - 25 - 40, dao.state!!.money)
         assertTrue(dao.state!!.hasSecondFire)
+    }
+
+    @Test
+    fun `giving up a skill doesn't make anyone forget what they've seen`() = runBlocking {
+        starting(Household())
+        val tree = Json.decodeFromString<SkillTrees>(javaClass.classLoader!!.getResourceAsStream("data/skills.json")!!.bufferedReader().readText()).of("fighter")!!
+        val (first, next) = tree.colors.first().let { it.first.id to it.left.first().id }
+        for (tapped in listOf(first, next, first)) homeRepo.tapSkill("mira", tree, tapped, points = 8, isLastOpen = false)
+        val home = dao.state!!.home
+        assertEquals(emptySet<String>(), home.skills["mira"])
+        assertEquals("it's still clear", 0, tree.stepsOff(next, emptySet(), home.fightSkillsFound["mira"].orEmpty()))
+        assertNull("and it's only theirs", home.fightSkillsFound["cael"])
     }
 
     @Test

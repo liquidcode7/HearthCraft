@@ -16,15 +16,17 @@ import com.liquidcode7.hearthcraft.data.repository.GameDataRepository
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.TestMode
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-/** One skill on the page. [isLocked] is while the one before it has no points. */
-data class CraftSkill(val skill: HomeSkill, val points: Int, val most: Int, val isLocked: Boolean, val canAdd: Boolean)
+/** One skill on the page. [isLocked] is while the one before it has no points, and [stepsOff] is how many skills off it is from one they know. */
+data class CraftSkill(val skill: HomeSkill, val points: Int, val most: Int, val isLocked: Boolean, val canAdd: Boolean, val stepsOff: Int) {
+    val isSecret: Boolean get() = stepsOff > 0
+}
 
 data class CraftBranch(val name: String, val skills: List<CraftSkill>)
 
@@ -47,7 +49,7 @@ fun craftDetail(skills: HomeSkills, craft: Craft, state: PlayerState, cooking: C
                 val before = branch.skills.getOrNull(i - 1)
                 CraftSkill(
                     skill, home.pointsIn(skill.id), skills.mostInASkill, isLocked = before != null && home.pointsIn(before.id) == 0,
-                    canAdd = skills.canAdd(home, craft, skill.id, level.level)
+                    canAdd = skills.canAdd(home, craft, skill.id, level.level), stepsOff = branch.skills.take(branch.skills.indexOf(skill) + 1).count { !skills.isFound(home, branch, it) }
                 )
             })
         },

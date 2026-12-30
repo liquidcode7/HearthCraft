@@ -118,7 +118,9 @@ This one is new: gardening doesn't have a level yet.
 ## On the screen
 
 - The Kitchen, Gather and Garden pages each get a Skills button beside the level, with a dot when there's a point to spend.
-- It opens the three branches. Tapping a skill says what one point does and what two do.
+- It opens a full page. Each branch is a tree like the ones the company has, with its own color and a picture for every skill **[Wes, 30 December 2026]**. A circle's ring has a half for each point, and light climbs the trunk as points go in.
+- **You can't see what's coming [Wes, 30 December 2026].** The first skill in each tree is clear, and a point in one makes the next one clear. The rest are faint, fainter the further off they are, with no name. Taking points back doesn't hide what you've found.
+- Tapping a skill says what one point does and what two do.
 
 ## Old saves
 
