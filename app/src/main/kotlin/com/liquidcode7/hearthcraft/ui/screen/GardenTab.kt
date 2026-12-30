@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.viewmodel.BasketDetail
 import com.liquidcode7.hearthcraft.data.model.BuildPage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,7 +39,8 @@ fun GardenTab(
     onPlant: (bedId: Int, ingredientId: String) -> Unit,
     onHarvest: (bedId: Int) -> Unit,
     onBuyBed: () -> Unit,
-    onGather: () -> Unit
+    onGather: () -> Unit,
+    onTrade: (ingredientId: String) -> Unit
 ) {
     if (garden == null) return
     var plantingBed by remember { mutableStateOf<BedDetail?>(null) }
@@ -54,7 +56,7 @@ fun GardenTab(
     ScrollingColumn(backdrop?.scroll ?: rememberScrollState()) {
         backdrop?.let { Spacer(Modifier.height(it.room)) }
         Text("Clippings", style = MaterialTheme.typography.titleSmall)
-        SmallNote(garden.toGrow.joinToString(", ") { it.name }.ifEmpty { "None yet." })
+        SmallNote(garden.clippings.joinToString(", ") { it.name }.ifEmpty { "None yet." })
         val firstReady = garden.beds.find { it.cropName != null && it.readyAtMs <= rememberNow() }
         garden.beds.forEach { bed ->
             BedCard(bed, isMain = bed == firstReady, canChange = garden.toGrow.any { it.ingredientId != bed.cropId }, onPlant = { plantingBed = bed }, onHarvest = { onHarvest(bed.id) }, onGather = onGather)
@@ -62,6 +64,7 @@ fun GardenTab(
         if (garden.note.isNotEmpty()) SmallNote(garden.note)
         SmallNote("A bed takes ${garden.minutesToGrow} minutes and gives ${garden.harvest}. Plant something different from last time and it takes ${garden.minutesAfterAnotherCrop}. Then it's ready to plant again, and one clipping is all you ever need.")
         SmallNote("Each part of a day out has a ${garden.clippingChance}% chance of a clipping at gathering level ${garden.gatheringLevel}. It goes up with your level.")
+        garden.baskets?.let { BasketTile(it, onTrade) }
         PipeWeedSection()
         WorkingHere(BuildPage.GARDEN, "Grows back by itself")
         val price = garden.bedPrice
@@ -71,6 +74,36 @@ fun GardenTab(
             if (leafPrice != null) LeafBedCard(leafPrice, garden.gold)
         })
     }
+}
+
+private fun lengthOf(minutes: Int): String = if (minutes >= 60 && minutes % 60 == 0) "${minutes / 60} hours" else "$minutes min"
+
+/** Something they grew, for the inn's kitchen. */
+@Composable
+private fun BasketTile(baskets: BasketDetail, onTrade: (String) -> Unit) = Tile {
+    Text("A basket for the inn", style = MaterialTheme.typography.titleSmall)
+    if (baskets.left == 0) {
+        SmallNote("They've had all they need for today.")
+        return@Tile
+    }
+    SmallNote("${baskets.takes} of something you can grow, for ${baskets.gold} gold. " + if (baskets.left == 1) "They'll take one more today." else "They'll take ${baskets.left} today.")
+    var isChoosing by remember { mutableStateOf(false) }
+    OtherButton(onClick = { isChoosing = true }, enabled = baskets.toTrade.isNotEmpty(), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Text(if (baskets.toTrade.isEmpty()) "You don't have ${baskets.takes} of anything yet" else "Fill a basket")
+    }
+    if (isChoosing) AlertDialog(
+        onDismissRequest = { isChoosing = false },
+        title = { Text("What goes in the basket?") },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                baskets.toTrade.forEach { (plant, have) ->
+                    OutlinedButton(onClick = { isChoosing = false; onTrade(plant.ingredientId) }, modifier = Modifier.fillMaxWidth()) { Text("${baskets.takes} ${plant.name.lowercase()}, of $have") }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = { isChoosing = false }) { Text("Cancel") } }
+    )
 }
 
 @Composable
@@ -114,7 +147,7 @@ private fun PlantDialog(plants: List<PlantDetail>, minutesFor: Map<String, Int>,
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 plants.forEach { plant ->
-                    OutlinedButton(onClick = { onChoose(plant.ingredientId) }, modifier = Modifier.fillMaxWidth()) { Text("${plant.name}, ${minutesFor.getValue(plant.ingredientId)} min") }
+                    OutlinedButton(onClick = { onChoose(plant.ingredientId) }, modifier = Modifier.fillMaxWidth()) { Text("${plant.name}, ${lengthOf(minutesFor.getValue(plant.ingredientId))}") }
                 }
             }
         },

@@ -106,8 +106,12 @@ data class BedDetail(
 /** [bedPrice] is what the next bed costs, or null when there's no room for one. [note] says why there isn't, when they could still get some. */
 data class GardenDetail(
     val beds: List<BedDetail>, val toGrow: List<PlantDetail>, val harvest: Int, val minutesToGrow: Int, val minutesAfterAnotherCrop: Int, val bedPrice: Int?, val gold: Int,
-    val gatheringLevel: Int, val clippingChance: Int, val note: String = ""
+    val gatheringLevel: Int, val clippingChance: Int, val note: String = "", val baskets: BasketDetail? = null,
+    val clippings: List<PlantDetail> = emptyList()      // what they can grow, without the hedge
 )
+
+/** What the inn will trade gold for. [left] is how many more baskets it takes today, and [toTrade] what there's enough of, with how many they have. */
+data class BasketDetail(val left: Int, val takes: Int, val gold: Int, val toTrade: Map<PlantDetail, Int>)
 
 /** Something the player can grow. */
 data class PlantDetail(val ingredientId: String, val name: String)
@@ -123,7 +127,8 @@ data class HarvestReadout(
     val sights: List<Sight> = emptyList(),
     val hidden: List<Pair<HiddenPlace, HiddenNews>> = emptyList(),    // where something happened, and what
     val passing: Passing? = null,
-    val company: List<String> = emptyList()     // who was there for it, by name
+    val company: List<String> = emptyList(),    // who was there for it, by name
+    val gardeningXp: Int = 0
 )
 
 data class IngredientStock(

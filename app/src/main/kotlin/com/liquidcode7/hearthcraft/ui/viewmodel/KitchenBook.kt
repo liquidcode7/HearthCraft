@@ -1,5 +1,11 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.FireNow
+import com.liquidcode7.hearthcraft.data.model.Perk
+import com.liquidcode7.hearthcraft.data.model.potMs
+import com.liquidcode7.hearthcraft.data.model.servingsFrom
+import com.liquidcode7.hearthcraft.data.model.DOUBLE_BATCH
+import kotlin.math.ceil
 import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.xpFrom
 import com.liquidcode7.hearthcraft.data.model.cookMinutes
@@ -22,8 +28,6 @@ data class BookEntry(
     val xp: Int,                    // all their cooking XP, the same for every dish
     val fromLevel: Int,             // what their cooking level adds to the number
     val isTopLevel: Boolean,        // nothing more to learn
-    val quickMinutes: Int,
-    val carefulMinutes: Int,
     val inStock: Map<Int, Int> = emptyMap()
 ) {
     val effect: String get() = raises(dish.boosts)
@@ -32,16 +36,22 @@ data class BookEntry(
     val pots: Int get() = lines.minOfOrNull { it.have / it.need } ?: 0
 }
 
-/** The open dish, with everything needed to cook it. */
+/** The open dish, with everything needed to cook it. [pots] is 2 for a double batch, and [canBeBig] whether they can cook one. */
 data class PotState(
     val entry: BookEntry,
     val withCare: Boolean,
     val hasKitchen: Boolean,
     val skill: Int,                 // their level, care and the kitchen, added up
     val odds: Map<Grade, Int>,      // the chance of each quality, out of 100
-    val xp: IntRange                // what the batch could give, from the plainest it could be to the best
+    val xp: IntRange,               // what the batch could give, from the plainest it could be to the best
+    val quickMinutes: Int,
+    val carefulMinutes: Int,
+    val servings: Int,
+    val pots: Int,
+    val canBeBig: Boolean
 ) {
-    val hasEverything: Boolean get() = entry.lines.all { it.isEnough }
+    val lines: List<PotLine> get() = entry.lines.forPots(pots)
+    val hasEverything: Boolean get() = lines.all { it.isEnough }
 }
 
 fun kitchenBook(
@@ -51,7 +61,6 @@ fun kitchenBook(
     recipes.filter { it.recipeClass == FOOD_CLASS && it.id in known }.map { dish ->
         BookEntry(
             dish, potLines(dish.ingredients, pantry), cookingXp, skillFromLevel(rules, cookingXp, dish.fromLevel), isTopLevel(rules, cookingXp, dish.fromLevel),
-            quickMinutes = cookMinutes(rules, withCare = false, cookingXp, dish.fromLevel), carefulMinutes = cookMinutes(rules, withCare = true, cookingXp, dish.fromLevel),
             inStock = servingsByGrade(dish.id, cooked)
         )
     }
@@ -66,10 +75,20 @@ fun pagesOf(book: List<BookEntry>, lands: List<Land>): List<LandPage> =
 private fun servingsByGrade(dishId: String, cooked: List<PreparedFood>): Map<Int, Int> =
     cooked.filter { it.recipeId == dishId && it.quantity > 0 }.sortedByDescending { it.grade }.groupBy { it.grade }.mapValues { (_, same) -> same.sumOf { it.quantity } }
 
-fun potState(entry: BookEntry, withCare: Boolean, hasKitchen: Boolean, rules: Cooking): PotState {
+/** [skillXp] is what the player's skills add to the XP from this one. */
+fun potState(
+    entry: BookEntry, withCare: Boolean, hasKitchen: Boolean, rules: Cooking,
+    fire: FireNow = FireNow(), isBig: Boolean = false, skillXp: Int = 0
+): PotState {
     val skill = skill(rules, entry.xp, withCare, hasKitchen, entry.dish.fromLevel)
     val odds = chanceOfEach(rules, skill)
-    return PotState(entry, withCare, hasKitchen, skill, odds, xpFrom(rules, odds.keys.min(), withCare)..xpFrom(rules, odds.keys.max(), withCare))
+    val canBeBig = fire.perks[Perk.BIG_POT] > 0
+    val pots = if (isBig && canBeBig) DOUBLE_BATCH else 1
+    fun minutes(withCare: Boolean) = ceil(potMs(rules, withCare, entry.xp, entry.dish, fire, isBig = pots > 1) / 60_000.0).toInt()
+    return PotState(
+        entry, withCare, hasKitchen, skill, odds, xpFrom(rules, odds.keys.min(), withCare) + skillXp..xpFrom(rules, odds.keys.max(), withCare) + skillXp,
+        quickMinutes = minutes(false), carefulMinutes = minutes(true), servings = servingsFrom(rules, withCare) * pots, pots = pots, canBeBig = canBeBig
+    )
 }
 
 /** What a dish does for anyone. How much depends on how well it's cooked. */

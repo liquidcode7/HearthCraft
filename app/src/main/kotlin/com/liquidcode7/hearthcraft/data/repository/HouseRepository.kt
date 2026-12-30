@@ -1,5 +1,9 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.AddIn
+import com.liquidcode7.hearthcraft.data.model.picking
+import com.liquidcode7.hearthcraft.data.model.hasForThePot
+import com.liquidcode7.hearthcraft.data.model.takenForThePot
 import com.liquidcode7.hearthcraft.data.model.askedNow
 import com.liquidcode7.hearthcraft.data.model.Errand
 import com.liquidcode7.hearthcraft.data.db.Transactions
@@ -80,8 +84,10 @@ class HouseRepository @Inject constructor(
         true
     }
 
-    /** Brings in what's ready, once. The orchard and the cellar start again by themselves. */
-    suspend fun collect(build: HomeBuild, nextWaitMs: Long, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
+    /** Brings in what's ready, once, and [alsoGives] for the spice shelf. The orchard and the cellar start again by themselves. */
+    suspend fun collect(
+        build: HomeBuild, nextWaitMs: Long, now: Long = System.currentTimeMillis(), alsoGives: String? = null, today: Long = dayNumber(now, isFast = false)
+    ): Boolean = transactions.run {
         val makes = build.makes ?: return@run false
         val readyAt = player.get()?.home?.readyAt?.get(build.id) ?: return@run false
         if (now < readyAt) return@run false
@@ -94,8 +100,23 @@ class HouseRepository @Inject constructor(
                 learned = if (makes.teaches.isEmpty()) it.learned else it.learned + makes.teaches
             )
         }
+        if (alsoGives != null) player.changeHome { it.copy(addIns = it.addIns.plus(alsoGives, 1)) }
+        if (makes.startsItself) player.changeHome { it.picking(makes.id, today) }
         if (build.isStill) player.addHohXp(PlayerRepository.XP_HOH_REPEAT)
         true
+    }
+
+    /**
+     * Puts one [addIn] on up to [most] cooked meals, all the same and all plain, and returns how many it did. [most] is 0 without the skill.
+     * The meals and the extra change together or not at all.
+     */
+    suspend fun addAtThePlate(addIn: AddIn, meal: Serving, most: Int): Int = transactions.run {
+        val home = player.get()?.home ?: return@run 0
+        if (addIn.isMix || meal.extras.isNotEmpty() || !home.hasForThePot(listOf(addIn))) return@run 0
+        val count = (most downTo 1).firstOrNull { inventory.takeServings(List(it) { meal }) } ?: return@run 0
+        repeat(count) { inventory.addPreparedFood(meal.recipeId, meal.grade, addIn.id) }
+        player.changeHome { it.takenForThePot(listOf(addIn)) }
+        count
     }
 
     /** Sits everyone down to [plates] after a win, once for each fight. [table] is the one in the land they fought in, and [giveXp] is what it adds for each of them. */

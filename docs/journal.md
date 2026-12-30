@@ -11,10 +11,11 @@
 **One game (29 December, Wes):** `main` is now what was HearthCraft Full, from an empty house to Weathertop. Main's own work was already all in it. Sessions 36 to 46 say what it added, and where they say "on `full-game` only", that means main too now.
 **What version 0.42 did, before that:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Every dish cooked raises one cooking level, 1 to 10, which improves the odds of Fine, Superb and Pristine for all of them. Cooking with care takes longer and improves them more. There are no draughts, and ingredients have no quality. Food adds the same points whoever eats it: 8, 10, 13 or 16 from Common to Pristine. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. Bree-land is a map you tap. Known places show what grows there and let you gather. Unknown ones are a "?" in the mist to explore. You fill a morning, noon and evening from the map, with different places or the same one. New places are always in the same spots. Anything you can't do yet says what's missing, with a button to go and get it. The garden starts bare. Days out have a rare chance of a clipping, which goes up with the gathering level. The player plants them, and each bed has a 30-minute timer. Harvesting empties the bed, and replanting is free. Gold buys a second fire, garden beds and a proper kitchen. Somewhere beautiful gives the company new strength for one fight. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals once someone is below half health, until his mana runs out. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. Meals can be picked on the Company tab, which shows what each one does for that person. The pick is saved until they leave. The database is at version 39. Saves from 38 are kept, and older ones are wiped.
 **Extras in the pot (30 December):** up to two from the spice shelf go in when the pot goes on, and pairs do something of their own. Session 49 and `design/extras.md`. On the same branch.
+**Skills for the cook, the gatherer and the gardener (30 December):** every level gives a point, and every skill takes up to two. Session 50 and `design/home-skills.md`. On the same branch, in HearthCraft Full 38.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Lined up (30 December):** Bree-land and the Lone-lands have the same pages and the same ways of opening things, on the branch `line-up-the-lands`. Session 48 says what changed. Where the long paragraph above says where something is, Session 48 is right.
 **Waiting on Wes:** approving 33 more guest lines and the words listed in Session 48. Also playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
-**Next:** Weathertop's special rewards need talking through with Wes. Wes also wants small-buff skill trees for cooking, gathering and gardening. They're written up in `design/home-skills.md`, waiting for Wes. Burgling is for some point later (`future/wishlist.md`).
+**Next:** Weathertop's special rewards need talking through with Wes. The skill trees for cooking, gathering and gardening are in to try, and Wes may change them after playing. Burgling is for some point later (`future/wishlist.md`).
 **The apps:** the ordinary build is plain HearthCraft. HearthCraft Full is the same game with its own save, kept because Wes's progress is in it. Its save doesn't carry over to plain HearthCraft. The database is at version 53, and saves from 38 up are upgraded. That upgrade hasn't been tried on a phone with an old save.
 **Where we stopped (29 December):** Wes has HearthCraft-Full-26, Full-27 adds the clearer concoctions, Full-28 the bad blood that keeps poisoning, Full-29 the gold 2 on skills with a second choice, Full-30 the Rhudaur Men healing three times as much from good blood, Full-31 the sorted pantry, Full-32 its meals by land, Full-33 the relic pages, and Full-34 pipe-weed in the Lone-lands. New in 26: ale at the Forsaken Inn, the hobbit's trips to Bree, the heather quest for the hives, and the inn's upgrades on its own page. Not tried on a phone, only in tests: sending the hobbit, handing over the heather, and judging a cask at the Forsaken Inn.
 **Wes hasn't answered yet:** Whether running out of time in Weathertop's second part counts as a loss. Weathertop's special rewards still need talking through. Healing and the Houses of Healing are on hold until Wes brings them back.
@@ -22,6 +23,26 @@
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 50 — 30 December 2026
+**Skills for cooking, gathering and gardening**
+
+**Built from `design/home-skills.md`.** Wes said to try it as written and change it later.
+
+- **Three trees of twelve skills,** each behind a Skills button beside the level on Kitchen, Gather and Garden. A dot says there's a point to spend. All the words and amounts are in `home_skills.json`.
+- **Gardening has a level now.** Harvests give the XP. It starts at 1 in old saves, while cooking and gathering give every point already earned.
+- **The rules come out already changed.** `PerkRules.kt` takes the land, the garden, the pipe-weed or the inn and gives back a copy with the player's skills in it, so the pages and the saves can't disagree. `PotSkills.kt` does the same for a pot.
+- **What a pot will give is still settled when it goes on,** the extra serving and the double batch included. Closing the app can't change it.
+- **The double batch doesn't shorten the game,** but it leaves more than twice the gold. The numbers are in the design.
+- **No change to the database.** The points live with the household.
+
+**Settled while building:** the list is in `design/home-skills.md`, under "How the loose ends were settled".
+
+**Tried on the virtual phone:** a version 51 save upgraded with all its points; adding points and taking them back; a double batch with an extra saved, and one with the app force-closed halfway, which paid out once; a hedge harvest; a basket; an extra added at the plate; choosing both surprises; a hungry guest paying 5 times and teaching 10; a leaf bed filling two jars of 10; and the 2-hour Road. The skills that go by chance were mostly left to the tests.
+
+**To watch:** two beds of rosehips or mustard bring in about 12 extras a day, which could end the shortage of extras by itself.
 
 ---
 

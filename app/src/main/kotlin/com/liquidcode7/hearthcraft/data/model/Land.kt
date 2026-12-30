@@ -3,6 +3,7 @@ package com.liquidcode7.hearthcraft.data.model
 import com.liquidcode7.hearthcraft.data.db.FieldNote
 import com.liquidcode7.hearthcraft.data.db.GatheringSession
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
 import kotlin.random.Random
 
@@ -37,7 +38,9 @@ data class Land(
     val hidden: List<HiddenPlace> = emptyList(),
     val passings: List<Passing> = emptyList(),
     val leafGround: LeafGround? = null,         // where pipe-weed could grow, once the soil is mended. Bree has good beds already
-    val home: MapPoint              // the house or the camp, where every day out starts and ends
+    val home: MapPoint,             // the house or the camp, where every day out starts and ends
+    val coins: Int = 0,             // how much gold turns up on the road at once, for someone with the eye for it
+    @Transient val perks: Perks = Perks()   // what the player's skills change here. See [with]
 ) {
     /** For the middle of a sentence. */
     val nameInText: String get() = name.replaceFirst("The ", "the ")
@@ -104,10 +107,11 @@ data class Place(
 /**
  * One stop in a day out: a place and what they went there for, or a direction to explore.
  * At a place, an empty [goingFor] means a bit of everything there.
+ * [chosen] is the surprises they picked themselves, for someone with the skill.
  * [minutes] is settled when they set out. It's 0 in a day saved by an older version.
  */
 @Serializable
-data class Stop(val placeId: String, val goingFor: String = "", val minutes: Int = 0)
+data class Stop(val placeId: String, val goingFor: String = "", val minutes: Int = 0, val chosen: List<String> = emptyList())
 
 // A day out saved by an older version can still have weather in it, which is gone now.
 private val savedStops = Json { ignoreUnknownKeys = true }
@@ -158,10 +162,24 @@ fun knownPlaces(land: Land, explored: Map<String, Int>): List<Place> {
     return land.places.filter { it.id in land.startingPlaces || it.id in found || it.id in explored }
 }
 
-/** The add-ins a day out turned up, one chance a stop. */
-fun addInsFound(land: Land, stops: List<Stop>, random: Random = Random.Default): List<String> =
-    stops.mapNotNull { stop -> land.places.find { it.id == stop.placeId }?.addInId?.ifEmpty { null } }
-        .filter { random.nextInt(100) < land.addInChance }
+/** The add-ins that turn up somewhere in this land. */
+val Land.addInsHere: List<String> get() = places.map { it.addInId }.filter { it.isNotEmpty() }.distinct()
+
+/** The add-ins a day out turned up, one chance a stop. Finding two of one, or any at all where there usually aren't, takes skill. */
+fun addInsFound(land: Land, stops: List<Stop>, random: Random = Random.Default): List<String> {
+    fun happens(chance: Int) = random.nextInt(100) < chance
+    val found = stops.mapNotNull { stop -> land.places.find { it.id == stop.placeId } }.mapNotNull { place ->
+        if (place.addInId.isEmpty()) land.addInsHere.random(random).takeIf { happens(land.perks[Perk.ODD_CORNERS]) }
+        else place.addInId.takeIf { happens(land.addInChance) }
+    }
+    val isWholeDay = stops.size >= land.partsOfDay.size
+    val last = if (found.isEmpty() && isWholeDay && happens(land.perks[Perk.NOT_EMPTY_HANDED])) listOf(land.addInsHere.random(random)) else emptyList()
+    return (found + last).flatMap { id -> if (happens(land.perks[Perk.ADD_IN_PAIR])) listOf(id, id) else listOf(id) }
+}
+
+/** The gold a day out turned up. */
+fun coinsFound(land: Land, stops: List<Stop>, random: Random = Random.Default): Int =
+    stops.count { random.nextInt(100) < land.perks[Perk.COINS] } * land.coins
 
 /** The pipe-weed a day out turned up. Each new leaf is as rare as a clipping, and is only found once. */
 fun leavesFound(land: Land, stops: List<Stop>, known: Set<String>, gatheringLevel: Int, random: Random = Random.Default): Set<String> =
@@ -225,7 +243,10 @@ private fun gather(land: Land, stop: Stop, day: DayOut, random: Random): DayOut 
     val travels = day.travels
     val others = place.ingredientIds - stop.goingFor
     val carried = if (stop.goingFor.isEmpty()) aBitOfEverything(land, place, random)
-        else listOf(Find(stop.goingFor, land.haul)) + List(land.surprises) { Find(others.random(random), 1) }
+        else {
+            val chosen = stop.chosen.filter { it in others }.take(land.surprises)
+            listOf(Find(stop.goingFor, land.haul)) + chosen.map { Find(it, 1) } + List(land.surprises - chosen.size) { Find(others.random(random), 1) }
+        }
     return day.copy(
         finds = day.finds + carried,
         travels = travels.copy(pages = travels.pages + (place.id to afterTrip(place, travels.pages[place.id])))

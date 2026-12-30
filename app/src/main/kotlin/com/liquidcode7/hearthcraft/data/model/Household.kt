@@ -50,10 +50,27 @@ data class Household(
     val heard: Map<String, Int> = emptyMap(),               // how many of each guest's lines they've been told
     val isLinedUp: Boolean = false,                         // whether [linedUp] has seen this save
     val read: Set<String> = emptySet(),                     // the story pages they've seen
-    val tableSharedFor: Long = 0                            // the win they last sat down after, by when it was fought
+    val tableSharedFor: Long = 0,                           // the win they last sat down after, by when it was fought
+    val craftPoints: Map<String, Int> = emptyMap(),         // how many points are in each skill for cooking, gathering and gardening
+    val pointsBackOn: Map<Craft, Long> = emptyMap(),        // the last day each tree's points were taken back
+    val gardeningXp: Int = 0,
+    val lastCooked: Map<Int, String> = emptyMap(),          // the last dish each fire cooked
+    val picked: DayOf<Set<String>>? = null,                 // what they've harvested today
+    val baskets: DayOf<Int>? = null                         // how many baskets the inn has had today
 ) {
     val done: Set<String> get() = built + helped + wins.keys + learned
 }
+
+/** Something that only counts for one [day]. */
+@Serializable
+data class DayOf<T>(val day: Long, val what: T)
+
+/** What they've harvested from their own beds and trees [today]. */
+fun Household.pickedOn(today: Long): Set<String> = picked?.takeIf { it.day == today }?.what.orEmpty()
+
+fun Household.picking(id: String, today: Long): Household = copy(picked = DayOf(today, pickedOn(today) + id))
+
+fun Household.basketsOn(today: Long): Int = baskets?.takeIf { it.day == today }?.what ?: 0
 
 /** From here on, levels roll. Everyone keeps what they had at [levels], from before levels rolled. Once it's set, it never changes. */
 fun Household.startRolling(levels: Map<String, Int>, newSeed: () -> Long): Household =

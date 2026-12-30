@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.GuestThanks
 import com.liquidcode7.hearthcraft.data.model.Guess
 import com.liquidcode7.hearthcraft.data.model.answer
 import com.liquidcode7.hearthcraft.data.model.plus
@@ -38,13 +39,15 @@ class InnRepository @Inject constructor(
      * Gives one plate to the hungry guest, who pays and leaves. Once they've been fed enough times they trust the
      * player, and may ask for something. Does nothing if it isn't what they wanted.
      */
-    suspend fun serveGuest(inn: Inn, errands: List<Errand>, plate: Serving): Boolean = transactions.run {
+    suspend fun serveGuest(inn: Inn, errands: List<Errand>, plate: Serving, thanks: GuestThanks = GuestThanks()): Boolean = transactions.run {
         val state = player.get() ?: return@run false
         val here = state.at(inn)
         val guest = here.guest?.takeIf { it.dishId == plate.recipeId } ?: return@run false
         if (!inventory.takeServings(listOf(plate))) return@run false
         player.change { it.with(inn, here.copy(guestName = "")) }     // the dish stays, so the next one wants something else
         player.addMoney(inn.gold[plate.grade] * inn.guestGoldTimes)
+        player.learn(plate.recipeId, thanks.xp)
+        if (thanks.addInId != null) player.changeHome { it.copy(addIns = it.addIns.plus(thanks.addInId, 1)) }
         player.changeHome { it.copy(visits = it.visits.plusOne(guest.name), heard = it.heard.plusOne(guest.name)).let { home -> if (inn.landId == BREE_LAND) home.askedNow(errands, inn.visitsToTrust) else home } }
         true
     }

@@ -100,7 +100,7 @@ data class YeastSearch(val found: Yeast?, val didLook: Boolean)
 
 /** They only look once they brew, only for the next yeast, and only once a day. That way going out more never makes it a chore. */
 fun Ale.lookForYeast(state: PlayerState, stops: List<Stop>, land: Land, today: Long, random: Random = Random.Default): YeastSearch =
-    look(state, today, random) { yeast -> stops.any { yeast.couldBeAt(it, land) } }
+    look(state, today, random, percent = land.perks.or(Perk.YEAST, SURE)) { yeast -> stops.any { yeast.couldBeAt(it, land) } }
 
 /** The same, for picking [pickedId] at home. Apples from their own orchard are still apples. */
 fun Ale.lookAtHome(state: PlayerState, pickedId: String, today: Long, random: Random = Random.Default): YeastSearch =
@@ -109,12 +109,15 @@ fun Ale.lookAtHome(state: PlayerState, pickedId: String, today: Long, random: Ra
 /** The next yeast to find, in the land they're in, or null when they have them all. */
 fun Ale.nextYeast(state: PlayerState): Yeast? = (yeasts.filter { it.landId == state.home.landId } - yeastsOf(state).toSet()).firstOrNull()
 
-private fun Ale.look(state: PlayerState, today: Long, random: Random, couldBeHere: (Yeast) -> Boolean): YeastSearch {
+private const val SURE = 100
+
+/** [percent] is how much of the usual chance there is. */
+private fun Ale.look(state: PlayerState, today: Long, random: Random, percent: Int = SURE, couldBeHere: (Yeast) -> Boolean): YeastSearch {
     val next = nextYeast(state)
     if (next == null || state.aleStepHere < AleStep.ENTERED || state.yeastLookedOn == today || !couldBeHere(next)) {
         return YeastSearch(null, didLook = false)
     }
-    return YeastSearch(next.takeIf { random.nextInt(100) < it.findChance }, didLook = true)
+    return YeastSearch(next.takeIf { random.nextInt(SURE) < it.findChance * percent / SURE }, didLook = true)
 }
 
 private fun Yeast.couldBeAt(stop: Stop, land: Land): Boolean {

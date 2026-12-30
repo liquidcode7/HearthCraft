@@ -139,7 +139,7 @@ class HomeViewModel @Inject constructor(
         player.observe(), garden.observeBeds(), pipeWeed.observeBeds(), pipeWeed.observeJars(), ticking(1000)
     ) { state, beds, leafBeds, jars, now ->
         val landId = state?.home?.landId ?: BREE_LAND
-        val leaves = leafBedsToWatch(leafBeds.filter { it.landId == landId }, gameData.pipeWeed.hasEmptyJar(jars), now)
+        val leaves = leafBedsToWatch(leafBeds.filter { it.landId == landId }, gameData.pipeWeedOf(state?.home ?: Household()).hasEmptyJar(jars), now)
         gardenNotice(beds.filter { it.landId == landId } + leaves, now)
     }.distinctUntilChanged()
 

@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.with
 import com.liquidcode7.hearthcraft.data.model.isOpen
 import com.liquidcode7.hearthcraft.data.model.Inn
 import android.content.Context
@@ -70,10 +71,10 @@ class TravelViewModel @Inject constructor(
     /** Null until they have their packs, and while they're on the way. */
     val roads: StateFlow<Roads?> = combine(player.observe(), stay, isAnyoneOut) { state, stay, isAnyoneOut ->
         if (state == null || PACKS !in state.home.built || stay.journey != null) null
-        else Roads(gameData.lands.filter { it != stay.land }.map { Road(it, minutesTo(it, stay.land.id)) }, isEveryoneHome = !isAnyoneOut)
+        else Roads(gameData.lands.filter { it.id != stay.land.id }.map { Road(it, minutesTo(it, stay.land)) }, isEveryoneHome = !isAnyoneOut)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    private fun minutesTo(land: Land, from: String): Int = roadMinutes(gameData.lands, from, land.id)
+    private fun minutesTo(land: Land, from: Land): Int = roadMinutes(gameData.lands.map { it.with(from.perks) }, from.id, land.id)
 
     fun setOff(road: Road) {
         viewModelScope.launch {

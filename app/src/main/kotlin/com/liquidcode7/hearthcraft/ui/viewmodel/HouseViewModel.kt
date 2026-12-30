@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.with
+import com.liquidcode7.hearthcraft.data.model.alsoGives
+import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.lockedWords
 import com.liquidcode7.hearthcraft.data.model.hiddenHint
 import com.liquidcode7.hearthcraft.data.model.BEACON_LIT
@@ -80,7 +83,7 @@ class HouseViewModel @Inject constructor(
     private val work: HouseRepository,
     private val brewery: AleRepository,
     private val testMode: TestMode,
-    player: PlayerRepository,
+    private val player: PlayerRepository,
     inventory: InventoryRepository
 ) : ViewModel() {
     private val house: House = gameData.house
@@ -97,9 +100,9 @@ class HouseViewModel @Inject constructor(
         val fromFights = if (land.id == BREE_LAND) house.keepsakes.filterKeys { it in home.wins }.values.toList() else emptyList()
         val fromPlaces = home.kept.mapNotNull { id -> land.hidden.find { it.id == id }?.keepsake }
         val hasShelf = (if (land.id == BREE_LAND) MANTELPIECE else INN_SHELF) in home.built
-        fun atWork(build: HomeBuild): WorkingBuild? = build.makes?.let { makes ->
+        fun atWork(plain: HomeBuild): WorkingBuild? = plain.with(land.perks).let { build -> build.makes?.let { makes ->
             WorkingBuild(build, nameOf(makes.id), makes.takes.map { (id, count) -> nameOf(id) to PotLine(id, count, pantry.find { it.ingredientId == id }?.quantity ?: 0) }.toMap(), home.readyAt[build.id], draught = gameData.draughts.find { it.id == makes.id })
-        }
+        } }
         HouseDetail(
             built = built,
             upgrades = upgrades,
@@ -118,11 +121,13 @@ class HouseViewModel @Inject constructor(
     private fun nameOf(id: String): String =
         gameData.addIns.find { it.id == id }?.name ?: gameData.ingredients.find { it.id == id }?.name ?: gameData.draughts.find { it.id == id }?.let { "${it.name}s" } ?: id
 
+    private suspend fun withSkills(build: HomeBuild): HomeBuild = build.with(gameData.perksOf(player.get()?.home ?: Household()))
+
     private fun waitFor(build: HomeBuild): Long = testMode.timer(build.makes?.ms ?: 0)
 
     fun build(build: HomeBuild) {
         val land = gameData.lands.firstOrNull { build in it.builds } ?: gameData.bree
-        viewModelScope.launch { if (work.build(build, land, gameData.innIn(land), waitFor(build)) && build.builtWords.isNotEmpty()) _justBuilt.value = build }
+        viewModelScope.launch { if (work.build(build, land, gameData.innIn(land), waitFor(withSkills(build))) && build.builtWords.isNotEmpty()) _justBuilt.value = build }
     }
 
     private val _justBuilt = MutableStateFlow<HomeBuild?>(null)
@@ -138,8 +143,11 @@ class HouseViewModel @Inject constructor(
 
     fun collect(build: HomeBuild) {
         viewModelScope.launch {
-            if (!work.collect(build, waitFor(build))) return@launch
-            _found.value = build.makes?.let { brewery.lookAtHome(gameData.ale, it.id, testMode.today())?.found }
+            val today = testMode.today()
+            val extra = player.get()?.home?.let { build.alsoGives(it) }
+            if (!work.collect(build, waitFor(build), alsoGives = extra, today = today)) return@launch
+            val yeast = build.makes?.let { brewery.lookAtHome(gameData.ale, it.id, today)?.found }
+            _found.value = listOfNotNull(yeast, extra?.let { "There was something for the spice shelf in there too: ${nameOf(it)}." }).joinToString(" ").ifEmpty { null }
         }
     }
 }

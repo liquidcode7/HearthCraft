@@ -3,12 +3,15 @@ package com.liquidcode7.hearthcraft.data.model
 /** How many things from the spice shelf fit in one pot. */
 const val EXTRAS_IN_A_POT = 2
 
-/** Whether there's one of each on the shelf. */
-fun Household.hasForThePot(picked: List<AddIn>): Boolean =
-    picked.isEmpty() || (SPICE_SHELF in built && picked.all { (addIns[it.id] ?: 0) > 0 })
+/** Whether there's enough of each on the shelf. A double batch is 2 [pots]. */
+fun Household.hasForThePot(picked: List<AddIn>, pots: Int = 1): Boolean =
+    picked.isEmpty() || (SPICE_SHELF in built && picked.all { (addIns[it.id] ?: 0) >= pots })
 
-fun Household.takenForThePot(picked: List<AddIn>): Household =
-    copy(addIns = picked.fold(addIns) { shelf, addIn -> shelf.plus(addIn.id, -1) })
+/** The ones in [kept] aren't used up. */
+fun Household.takenForThePot(picked: List<AddIn>, pots: Int = 1, kept: List<AddIn> = emptyList()): Household {
+    val left = picked.fold(addIns) { shelf, addIn -> shelf.plus(addIn.id, -pots) }
+    return copy(addIns = kept.fold(left) { shelf, addIn -> shelf.plus(addIn.id, 1) })
+}
 
 /** A pot with [extra] in it is done. If it was a pair, they know what it does now. */
 fun Household.cooked(extra: AddIn?): Household =

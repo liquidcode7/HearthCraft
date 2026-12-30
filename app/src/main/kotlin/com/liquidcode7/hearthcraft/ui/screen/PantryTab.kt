@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.AddIn
+import com.liquidcode7.hearthcraft.ui.viewmodel.AtThePlate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -35,6 +37,7 @@ fun PantryTab(viewModel: PantryViewModel) {
     val ingredients by viewModel.ingredients.collectAsState()
     val plates by viewModel.preparedFood.collectAsState()
     val ingredientFilter by viewModel.ingredientFilter.collectAsState()
+    val atThePlate by viewModel.atThePlate.collectAsState()
     var mealFilter by remember { mutableStateOf(MealFilter()) }
     var isOnIngredients by rememberSaveable { mutableStateOf(false) }
 
@@ -43,25 +46,28 @@ fun PantryTab(viewModel: PantryViewModel) {
             FilterChip(selected = !isOnIngredients, onClick = { isOnIngredients = false }, label = { Text("Meals, ${plates.sumOf { it.quantity }}") })
             FilterChip(selected = isOnIngredients, onClick = { isOnIngredients = true }, label = { Text("Ingredients, ${ingredients.sumOf { it.quantity }}") })
         }
-        if (isOnIngredients) Ingredients(ingredients, ingredientFilter, viewModel::show) else Meals(plates, viewModel.lands, mealFilter, onFilter = { mealFilter = it })
+        if (isOnIngredients) Ingredients(ingredients, ingredientFilter, viewModel::show) else Meals(plates, viewModel.lands, mealFilter, onFilter = { mealFilter = it }, atThePlate, viewModel::addAtThePlate)
     }
 }
 
 @Composable
-private fun Meals(plates: List<PreparedFoodDetail>, lands: Map<String, String>, filter: MealFilter, onFilter: (MealFilter) -> Unit) {
+private fun Meals(plates: List<PreparedFoodDetail>, lands: Map<String, String>, filter: MealFilter, onFilter: (MealFilter) -> Unit, atThePlate: AtThePlate?, onAdd: (AddIn, PreparedFoodDetail) -> Unit) {
     if (plates.isEmpty()) Text("Nothing cooked yet.", style = MaterialTheme.typography.bodySmall, color = Sage)
     MealFilters(plates, filter, onFilter, lands)
     val shown = filter.of(plates)
     lands.forEach { (landId, name) ->
         val dishes = byDish(shown.filter { it.landId == landId })
         if (dishes.isNotEmpty()) Text(name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
-        dishes.forEach { DishTile(it) }
+        dishes.forEach { DishTile(it, atThePlate, onAdd) }
     }
 }
 
 /** One dish, and how many there are at each quality. Ones with something in them are listed apart. */
 @Composable
-private fun DishTile(dish: List<PreparedFoodDetail>) {
+private fun DishTile(dish: List<PreparedFoodDetail>, atThePlate: AtThePlate?, onAdd: (AddIn, PreparedFoodDetail) -> Unit) {
+    val spare = atThePlate?.plain.orEmpty().filter { it.recipeId == dish.first().recipeId }
+    var isAdding by remember { mutableStateOf(false) }
+    if (isAdding && atThePlate != null) AtThePlateDialog(atThePlate, spare, onAdd = { addIn, meal -> isAdding = false; onAdd(addIn, meal) }, onDismiss = { isAdding = false })
     Tile {
         Text(dish.first().name, style = MaterialTheme.typography.titleSmall)
         Text(dish.first().effect, style = MaterialTheme.typography.labelSmall, color = Sage)
@@ -71,6 +77,7 @@ private fun DishTile(dish: List<PreparedFoodDetail>) {
                 Qualities(plates)
             }
         }
+        if (spare.isNotEmpty()) OtherButton(onClick = { isAdding = true }, modifier = Modifier.padding(top = 8.dp)) { Text("Add an extra") }
     }
 }
 

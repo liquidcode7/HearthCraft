@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.repository.PlayerRepository
 import com.liquidcode7.hearthcraft.data.repository.TestMode
 import com.liquidcode7.hearthcraft.data.model.home
@@ -27,7 +28,10 @@ import javax.inject.Inject
 /** The pipe-weed beds and jars in the Garden. */
 @HiltViewModel
 class PipeWeedViewModel @Inject constructor(private val pipeWeed: PipeWeedRepository, private val testMode: TestMode, private val player: PlayerRepository, private val gameData: GameDataRepository) : ViewModel() {
-    val rules: PipeWeed = gameData.pipeWeed
+    val rules: StateFlow<PipeWeed> = player.observe().map { gameData.pipeWeedOf(it?.home ?: Household()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), gameData.pipeWeed)
+
+    private suspend fun rulesNow(): PipeWeed = gameData.pipeWeedOf(player.get()?.home ?: Household())
 
     /** Where they are. */
     val land: StateFlow<Land?> = player.observe().map { state -> state?.let { gameData.landOf(it.home) } }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -46,15 +50,15 @@ class PipeWeedViewModel @Inject constructor(private val pipeWeed: PipeWeedReposi
     val jars: StateFlow<List<LeafJar>> = pipeWeed.observeJars().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     /** The leaves they've found out in the wild. The others can't be planted. */
-    val found: StateFlow<List<Leaf>> = player.observe().map { state -> rules.leaves.filter { it.id in state?.home?.leaves.orEmpty() } }
+    val found: StateFlow<List<Leaf>> = player.observe().map { state -> gameData.pipeWeed.leaves.filter { it.id in state?.home?.leaves.orEmpty() } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     /** Whoever has gone to Bree for more, or null when nobody has. */
     val fetching: StateFlow<Fetch?> = player.observe().map { it?.home?.fetching }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val gold: StateFlow<Int> = player.observe().map { it?.money ?: 0 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
-    fun sendForLeaf(leaves: List<String>) { viewModelScope.launch { pipeWeed.sendForLeaf(rules, leaves, player.get()?.let { gameData.landOf(it.home) }, timer = testMode::timer) } }
-    fun takeLeaf() { viewModelScope.launch { pipeWeed.takeLeaf(rules) } }
+    fun sendForLeaf(leaves: List<String>) { viewModelScope.launch { pipeWeed.sendForLeaf(rulesNow(), leaves, player.get()?.let { gameData.landOf(it.home) }, timer = testMode::timer) } }
+    fun takeLeaf() { viewModelScope.launch { pipeWeed.takeLeaf(rulesNow()) } }
 
     fun askAboutGround() { withGround { pipeWeed.askAbout(it) } }
     fun digIn(partId: String) { withGround { pipeWeed.digIn(it, partId) } }
@@ -62,8 +66,8 @@ class PipeWeedViewModel @Inject constructor(private val pipeWeed: PipeWeedReposi
         viewModelScope.launch { player.get()?.let { gameData.landOf(it.home).leafGround }?.let { work(it) } }
     }
 
-    fun plant(bedId: Int, leafId: String) { viewModelScope.launch { pipeWeed.plant(rules, bedId, leafId, timer = testMode::timer) } }
-    fun harvest(bedId: Int) { viewModelScope.launch { pipeWeed.harvest(rules, bedId) } }
-    fun buyBed() { viewModelScope.launch { pipeWeed.buyBed(rules) } }
+    fun plant(bedId: Int, leafId: String) { viewModelScope.launch { pipeWeed.plant(rulesNow(), bedId, leafId, timer = testMode::timer) } }
+    fun harvest(bedId: Int) { viewModelScope.launch { pipeWeed.harvest(rulesNow(), bedId) } }
+    fun buyBed() { viewModelScope.launch { pipeWeed.buyBed(rulesNow()) } }
     fun emptyJar(jarId: Int) { viewModelScope.launch { pipeWeed.emptyJar(jarId) } }
 }

@@ -51,7 +51,8 @@ internal fun leafBedPrice(viewModel: PipeWeedViewModel = hiltViewModel()): Int? 
     val beds by viewModel.beds.collectAsState()
     val found by viewModel.found.collectAsState()
     val land by viewModel.land.collectAsState()
-    return viewModel.rules.bedPrices.getOrNull(beds.size - 1)?.takeIf { land?.id == BREE_LAND && found.isNotEmpty() }
+    val rules by viewModel.rules.collectAsState()
+    return rules.bedPrices.getOrNull(beds.size - 1)?.takeIf { land?.id == BREE_LAND && found.isNotEmpty() }
 }
 
 @Composable
@@ -65,7 +66,7 @@ internal fun PipeWeedSection(viewModel: PipeWeedViewModel = hiltViewModel()) {
     val jars by viewModel.jars.collectAsState()
     val found by viewModel.found.collectAsState()
     val patch by viewModel.patch.collectAsState()
-    val rules = viewModel.rules
+    val rules by viewModel.rules.collectAsState()
     // A save from before leaves had to be found can still have some growing, or in a jar.
     if (found.isEmpty() && jars.isEmpty() && beds.all { it.leafId == null }) return
     var planting by remember { mutableStateOf<Int?>(null) }
@@ -85,9 +86,15 @@ internal fun PipeWeedSection(viewModel: PipeWeedViewModel = hiltViewModel()) {
     if (empty > 0) Text(if (empty == 1) "1 jar is empty." else "$empty jars are empty.", style = MaterialTheme.typography.bodyMedium, color = Sage)
     if (beds.isEmpty() && patch?.isAsked != true) Text("The beds are in Bree. The jars come along.", style = MaterialTheme.typography.bodySmall, color = Sage)
     if (beds.isNotEmpty()) Text(
-        "A bed takes ${rules.hoursToGrow} hours and fills one jar with ${rules.harvest} pipefuls. Old Toby gets better in the jar. The others are as good fresh.",
+        "A bed takes ${rules.hoursToGrow} hours and fills ${jarsFilled(rules)} with ${rules.ownHarvest} pipefuls${if (rules.secondJarChance > 0) " each" else ""}. Old Toby gets better in the jar. The others are as good fresh.",
         style = MaterialTheme.typography.bodySmall, color = Sage
     )
+}
+
+private fun jarsFilled(rules: PipeWeed): String = when (rules.secondJarChance) {
+    0 -> "one jar"
+    100 -> "two jars"
+    else -> "one jar, or sometimes two,"
 }
 
 @Composable

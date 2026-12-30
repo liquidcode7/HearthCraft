@@ -464,7 +464,16 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 - Older saves add up the XP from every dish to set the level.
 - **Cooking with care is how you learn.** It gives 15 XP for Common, 22 for Fine, 30 for Superb and 37 for Pristine. Cooking quickly gives 2, so doing it nonstop is never the fastest way to learn.
 - Quick takes 5 minutes and careful takes 30 minutes from the first batch **(Wes, 30 December 2026)**. **The better the cook, the faster it goes (Wes, 26 December 2026):** 3 and 20 at level 10. The 20 is Claude's number. It never gets longer. A new cook used to get 15 minutes and then jump to 44, and Wes said it felt terrible.
-- If a skill tree for the cook ever makes big enough cuts, careful could start at 45 (Wes, 30 December 2026).
+- Careful could start at 45 if the cook's skills cut enough off it (Wes, 30 December 2026). All of the Fire skills together take a level 20 pot from 20 minutes to 14.
+
+### Skills for cooking, gathering and gardening
+
+**[Wes, 30 December 2026]** Every level gives a point, and every skill takes up to two. Wes approved them to try as written and change later.
+
+- Each of the three has its own tree: three branches of four skills. Points come from levels 2 to 20, and you can take a tree's points back once a day.
+- Harvests give gardening XP, so gardening has a level too.
+- None of them make anyone stronger in a fight or change how well a dish turns out.
+- What each one does, and how the numbers were checked, is in `home-skills.md`. The words and amounts are in `home_skills.json`.
 - **[PROPOSED]** The numbers are in `cooking.json`. By `tools/economy.py`, Bree-land is finished in about 12 days at 5 sittings a day, 18 at 3 and 6 at 10. It was about 19 at 5 sittings before the cooking level.
 - The dish shows the number, what it's made of, and the chance of each quality:
 

@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.isOpen
+import com.liquidcode7.hearthcraft.data.model.Perk
+import com.liquidcode7.hearthcraft.data.model.Garden
 import kotlinx.coroutines.flow.first
 import com.liquidcode7.hearthcraft.data.repository.HouseRepository
 import com.liquidcode7.hearthcraft.data.db.PackedMeal
@@ -84,12 +87,7 @@ class GatheringViewModel @Inject constructor(
         viewModelScope.launch { player.markPostForageNudgeSeen() }
     }
 
-    val gatheringXpProgress: StateFlow<XpProgress> = player.observe()
-        .map { xpProgress(it?.gatheringXp ?: 0) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), XpProgress(1, 0, 100))
-
     private val land = gameData.bree        // for the rules, which are the same everywhere
-    private val gardenRules = gameData.garden
 
     // An ingredient the player came looking for, so the map can point to it.
     private val lookingFor = MutableStateFlow<String?>(null)
@@ -110,9 +108,10 @@ class GatheringViewModel @Inject constructor(
         viewModelScope.launch { player.observe().map { it?.home?.landId }.distinctUntilChanged().collect { plan.value = land.partsOfDay.map { null } } }
     }
 
-    val day: StateFlow<List<PartOfDay>> = combine(plan, fieldBook.observe()) { planned, pages ->
+    val day: StateFlow<List<PartOfDay>> = combine(plan, fieldBook.observe(), player.observe()) { planned, pages, state ->
+        val here = state?.let { gameData.landOf(it.home) } ?: land
         land.partsOfDay.zip(planned) { name, stop ->
-            PartOfDay(name, stop, stop?.let(::planName).orEmpty(), minutes = stop?.let { stopMinutes(land, pages[it.placeId]) } ?: 0)
+            PartOfDay(name, stop, stop?.let(::planName).orEmpty(), minutes = stop?.let { stopMinutes(here, pages[it.placeId]) } ?: 0)
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -126,9 +125,12 @@ class GatheringViewModel @Inject constructor(
 
     fun clearPart(part: Int) { plan.value = plan.value.mapIndexed { i, now -> now.takeIf { i != part } } }
 
-    fun haul(parts: Int): HaulDetail = haulFor(home.value?.let { land.withPony(gameData.house, it) } ?: land, parts)
+    fun haul(parts: Int): HaulDetail = haulFor(home.value?.let { gameData.landOf(it).withPony(gameData.house, it) } ?: land, parts)
 
     private val home: StateFlow<Household?> = player.observe().map { it?.home }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** How many of the surprises they can pick themselves. */
+    val canChoose: StateFlow<Int> = home.map { it?.let(gameData::perksOf)?.get(Perk.CHOSEN) ?: 0 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     /** What the map table says is still to find at [spot]. Nothing until there is one. */
     val stillToFind: StateFlow<(KnownSpot) -> List<String>> = player.observe().map { state ->
@@ -152,7 +154,7 @@ class GatheringViewModel @Inject constructor(
                 val pages = fieldBook.pages()
                 val meals = spareMeals(inventory.observePreparedFood().first(), inventory.observePacked().first())
                 val going = planned.filterNotNull().filter { plan -> here.has(plan.placeId) && takesWhatItNeeds(here, plan, home, meals) }
-                val stops = going.map { Stop(it.placeId, it.goingFor, stopMinutes(land, pages[it.placeId])) }
+                val stops = going.map { Stop(it.placeId, it.goingFor, stopMinutes(here, pages[it.placeId]), it.chosen.take(here.perks[Perk.CHOSEN])) }
                 if (stops.isEmpty()) return@run
                 val duration = testMode.timer(dayLengthMs(stops))
                 val request = GatheringWorker.buildRequest(duration)
@@ -227,8 +229,9 @@ class GatheringViewModel @Inject constructor(
     private suspend fun storeHarvest(items: List<HarvestItem>) =
         items.forEach { inventory.addIngredient(it.ingredientId, it.quantity) }
 
-    val garden: StateFlow<GardenDetail?> = combine(player.observe(), beds.observeBeds()) { state, dug ->
-        state?.let { gardenDetail(gardenRules, gameData.landOf(it.home), it, dug, gameData.ingredients) }
+    val garden: StateFlow<GardenDetail?> = combine(player.observe(), beds.observeBeds(), inventory.observeIngredients()) { state, dug, pantry ->
+        state?.let { gardenDetail(gameData.gardenOf(it.home), gameData.landOf(it.home), it, dug, gameData.ingredients, gameData.addIns, pantry, testMode.today(),
+            isInnOpen = gameData.innOf(it.home).isOpen(gameData.landOf(it.home), it.home.done)) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /** Whether a plant can be grown at home, for the player choosing what to go for. */
@@ -236,37 +239,35 @@ class GatheringViewModel @Inject constructor(
         { id: String -> growingOf(id, gameData.ingredients, state?.cuttings.orEmpty()) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000)) { Growing.NEVER }
 
+    private suspend fun gardenNow(): Garden = gameData.gardenOf(player.get()?.home ?: Household())
+
+    fun tradeBasket(ingredientId: String) {
+        viewModelScope.launch { beds.tradeBasket(gardenNow(), ingredientId, testMode.today()) }
+    }
+
     fun plant(bedId: Int, ingredientId: String) {
-        viewModelScope.launch { beds.plant(gardenRules, bedId, ingredientId, timer = testMode::timer) }
+        viewModelScope.launch { beds.plant(gardenNow(), bedId, ingredientId, timer = testMode::timer) }
     }
 
     fun buyBed() {
-        viewModelScope.launch { player.get()?.let { beds.buyBed(gardenRules, gameData.landOf(it.home)) } }
+        viewModelScope.launch { player.get()?.let { beds.buyBed(gardenNow(), gameData.landOf(it.home)) } }
     }
 
     fun harvestBed(bedId: Int) {
         viewModelScope.launch {
-            val id = beds.harvest(gardenRules, bedId) ?: return@launch
+            val rules = gardenNow()
+            val before = player.get()?.home?.gardeningXp ?: 0
+            val id = beds.harvest(rules, bedId, today = testMode.today(), timer = testMode::timer) ?: return@launch
             _lastHarvest.value = HarvestReadout(
-                items = listOf(HarvestItem(id, ingredientName(id), gardenRules.harvest, rarity = "")),
+                items = listOf(HarvestItem(id, gameData.addIns.find { it.id == id }?.name ?: ingredientName(id), rules.gives(id), rarity = "")),
                 baseXp = 0,
-                discoveryBonusXp = 0
+                discoveryBonusXp = 0,
+                gardeningXp = (player.get()?.home?.gardeningXp ?: 0) - before
             )
         }
     }
 
     fun clearLastHarvest() {
         _lastHarvest.value = null
-    }
-
-    private fun xpProgress(totalXp: Int): XpProgress {
-        val level = PlayerRepository.levelForTotalXp(totalXp, PlayerRepository.Track.GATHERING)
-        val levelStartXp = PlayerRepository.totalXpForLevel(level, PlayerRepository.Track.GATHERING)
-        val levelEndXp = PlayerRepository.totalXpForLevel(level + 1, PlayerRepository.Track.GATHERING)
-        return XpProgress(
-            level = level,
-            earned = totalXp - levelStartXp,
-            needed = (levelEndXp - levelStartXp).coerceAtLeast(1)
-        )
     }
 }

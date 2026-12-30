@@ -2,5 +2,9 @@
   "bedPrices": [60, 100],
   "minutesToGrow": 30,
   "minutesAfterAnotherCrop": 20,
-  "harvest": 10
+  "harvest": 10,
+  "harvestXp": 10,
+  "anotherCropXp": 5,
+  "hedgeHours": 8,
+  "basket": { "takes": 10, "gold": 5 }
 }

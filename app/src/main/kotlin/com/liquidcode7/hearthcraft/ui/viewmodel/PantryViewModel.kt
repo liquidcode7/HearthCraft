@@ -1,5 +1,11 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.AddIn
+import com.liquidcode7.hearthcraft.data.model.GuestThanks
+import com.liquidcode7.hearthcraft.data.model.Perk
+import com.liquidcode7.hearthcraft.data.model.thanksFrom
+import com.liquidcode7.hearthcraft.data.model.cookingXp
+import com.liquidcode7.hearthcraft.data.repository.HouseRepository
 import com.liquidcode7.hearthcraft.data.model.lineFrom
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.home
@@ -25,14 +31,18 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** [words] is empty once they've said everything they had to say. */
-data class GuestWords(val innId: String, val guest: String, val words: String)
+data class GuestWords(val innId: String, val guest: String, val words: String, val thanks: List<String> = emptyList())
+
+/** What can go on a meal that's cooked already. [mealsEach] is how many one extra does, and [plain] the meals nobody is holding. */
+data class AtThePlate(val mealsEach: Int, val shelf: Map<AddIn, Int>, val plain: List<PreparedFoodDetail>)
 
 @HiltViewModel
 class PantryViewModel @Inject constructor(
     private val inventory: InventoryRepository,
     private val player: PlayerRepository,
     private val gameData: GameDataRepository,
-    private val guests: InnRepository
+    private val guests: InnRepository,
+    private val house: HouseRepository
 ) : ViewModel() {
 
     /** The one in the land they're in. */
@@ -52,11 +62,19 @@ class PantryViewModel @Inject constructor(
     fun serveGuest(food: PreparedFoodDetail) {
         val here = inn.value
         viewModelScope.launch {
-            val home = player.get()?.home ?: return@launch
-            val guest = player.get()?.at(here)?.guest?.name ?: return@launch
-            if (guests.serveGuest(here, gameData.errands, food.serving)) _lastWords.value = GuestWords(here.id, guest, here.lineFrom(guest, home))
+            val state = player.get() ?: return@launch
+            val guest = state.at(here).guest?.name ?: return@launch
+            val dish = gameData.recipes.find { it.id == food.serving.recipeId } ?: return@launch
+            val thanks = gameData.landOf(state.home).thanksFrom(state.home, gameData.cooking, state.cookingXp, dish)
+            if (!guests.serveGuest(here, gameData.errands, food.serving, thanks)) return@launch
+            _lastWords.value = GuestWords(here.id, guest, here.lineFrom(guest, state.home), thanksWords(thanks))
         }
     }
+
+    private fun thanksWords(thanks: GuestThanks): List<String> = listOfNotNull(
+        if (thanks.xp > 0) "+${thanks.xp} cooking XP" else null,
+        thanks.addInId?.let { id -> "They left something for the spice shelf: ${gameData.addIns.first { it.id == id }.name}." }
+    )
 
     fun serve(food: PreparedFoodDetail, count: Int) {
         viewModelScope.launch { guests.serve(inn.value, food.serving, count) }
@@ -74,6 +92,23 @@ class PantryViewModel @Inject constructor(
         val pantry = preparedMeals(stock, gameData.recipes, gameData.extras)
         notHeld(pantry, mealsHeld(packed, pantry))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** Null without the skill, or with nothing on the shelf. */
+    val atThePlate: StateFlow<AtThePlate?> = combine(player.observe(), forSale) { state, meals ->
+        val home = state?.home ?: return@combine null
+        val mealsEach = gameData.perksOf(home)[Perk.PLATE_MEALS]
+        val shelf = gameData.addIns.associateWith { home.addIns[it.id] ?: 0 }.filterValues { it > 0 }
+        if (mealsEach == 0 || shelf.isEmpty()) null else AtThePlate(mealsEach, shelf, meals.filter { it.extra == null })
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    fun addAtThePlate(addIn: AddIn, food: PreparedFoodDetail) {
+        viewModelScope.launch {
+            val choice = atThePlate.value ?: return@launch
+            // No more than there are to spare, so nobody's packed meal is taken.
+            val spare = choice.plain.find { it.serving == food.serving }?.quantity ?: 0
+            house.addAtThePlate(addIn, food.serving, minOf(choice.mealsEach, spare))
+        }
+    }
 
     val ingredients: StateFlow<List<IngredientStock>> = inventory.observeIngredients()
         .map { items ->

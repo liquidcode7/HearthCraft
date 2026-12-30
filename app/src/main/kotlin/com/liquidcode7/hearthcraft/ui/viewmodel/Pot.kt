@@ -14,5 +14,7 @@ fun potLines(needed: List<RecipeIngredient>, pantry: List<InventoryItem>): List<
         PotLine(ingredient.id, ingredient.qty, have = pantry.find { it.ingredientId == ingredient.id }?.quantity ?: 0)
     }
 
+fun List<PotLine>.forPots(pots: Int): List<PotLine> = map { it.copy(need = it.need * pots) }
+
 /** Takes everything on the list out of the pantry. */
 suspend fun InventoryRepository.takeLines(lines: List<PotLine>) = lines.forEach { removeIngredient(it.id, it.need) }

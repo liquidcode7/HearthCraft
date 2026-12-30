@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.Craft
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.BuildPage
@@ -9,7 +10,6 @@ import com.liquidcode7.hearthcraft.data.model.cookingPlaceName
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
-import com.liquidcode7.hearthcraft.data.model.servingsFrom
 import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.data.model.LevelProgress
 import com.liquidcode7.hearthcraft.data.model.Pipe
@@ -141,6 +141,8 @@ private fun KitchenBookPage(
             oven.forEach { place -> Fire(placeName(place, stay), cooking.find { it.id == place }, viewModel::dishName, viewModel::extra, Modifier.weight(1f)) }
         }
 
+        val kept by viewModel.kept.collectAsState()
+        if (kept.isNotEmpty()) Text("Not used up after all, and back on the shelf: ${kept.joinToString(", ") { it.name.lowercase() }}.", style = MaterialTheme.typography.bodySmall, color = Milk, modifier = Modifier.padding(top = 14.dp))
         Spacer(Modifier.height(20.dp))
         CookingLevel(level, asFarAs = stay.land.nameInText.takeIf { book.isNotEmpty() && book.all { it.isTopLevel } })
         Spacer(Modifier.height(20.dp))
@@ -173,7 +175,10 @@ private fun placeName(place: Int, stay: Stay): String = if (stay.isInBree) cooki
 /** How good a cook they are. It counts for every dish. [asFarAs] is the land whose food has nothing left to teach, if they know no other. */
 @Composable
 private fun CookingLevel(level: LevelProgress, asFarAs: String?) {
-    SectionTitle("Cooking level ${level.level}")
+    Row(modifier = Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("Cooking level ${level.level}", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        SkillsButton(Craft.COOKING)
+    }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Bar(if (asFarAs != null) 1f else level.fraction, Brass, Modifier.weight(1f))
         Text(
@@ -251,7 +256,7 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
             Text(entry.dish.description, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(16.dp))
             SectionTitle("What goes in")
-            entry.lines.forEach { line ->
+            pot.lines.forEach { line ->
                 PotLineRow(line, viewModel.ingredientName(line.id))
                 sources[line.id]?.let { source ->
                     if (source.button.isEmpty()) Text(source.words, style = MaterialTheme.typography.bodySmall, color = Sage)
@@ -262,8 +267,12 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
             Spacer(Modifier.height(16.dp))
             SectionTitle("How will you cook it?")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CareChip("Quickly, ${entry.quickMinutes} min", isPicked = !pot.withCare) { viewModel.chooseCare(false) }
-                CareChip("With care, ${entry.carefulMinutes} min", isPicked = pot.withCare) { viewModel.chooseCare(true) }
+                CareChip("Quickly, ${pot.quickMinutes} min", isPicked = !pot.withCare) { viewModel.chooseCare(false) }
+                CareChip("With care, ${pot.carefulMinutes} min", isPicked = pot.withCare) { viewModel.chooseCare(true) }
+            }
+            if (pot.canBeBig) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CareChip("One batch", isPicked = pot.pots == 1) { viewModel.chooseSize(isBig = false) }
+                CareChip("A double batch", isPicked = pot.pots > 1) { viewModel.chooseSize(isBig = true) }
             }
             XpNote(pot)
             PipeChoice(pipes, pipe, viewModel::choosePipe)
@@ -271,7 +280,7 @@ private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place
             SkillMeter(pot, care = rules.care, kitchen = rules.kitchen)
             Spacer(Modifier.height(8.dp))
         }
-        CookButton(pot, servingsFrom(rules, pot.withCare), isWalking, hasFreeFire, onCook = { viewModel.startCooking() })
+        CookButton(pot, pot.servings, isWalking, hasFreeFire, onCook = { viewModel.startCooking() })
     }
 }
 

@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.HomeSkills
+import com.liquidcode7.hearthcraft.data.model.Perks
+import com.liquidcode7.hearthcraft.data.model.with
 import com.liquidcode7.hearthcraft.data.model.StateWords
 import com.liquidcode7.hearthcraft.data.model.TestStart
 import com.liquidcode7.hearthcraft.data.model.landsFrom
@@ -60,6 +63,7 @@ class GameDataRepository @Inject constructor(
     val addIns: List<AddIn> by lazy { load("addins.json") }
     /** Everything that can be in a meal: one from the spice shelf, or two together. */
     val extras: List<AddIn> by lazy { addIns + load<AddIn>("mixes.json") }
+    val homeSkills: HomeSkills by lazy { json.decodeFromString(readData("home_skills.json")) }
     val draughts: List<Draught> by lazy { load("draughts.json") }
     val cooking: Cooking by lazy { json.decodeFromString(readData("cooking.json")) }
     val garden: Garden by lazy { json.decodeFromString(readData("garden.json")) }
@@ -71,10 +75,15 @@ class GameDataRepository @Inject constructor(
     val lands: List<Land> by lazy { landsFrom(listOf("land.json", "lone_lands.json").map(::readData)) }
     val bree: Land get() = lands.first()
 
+    /** What the player's own skills change. The rules below come with that worked in already. */
+    fun perksOf(home: Household): Perks = homeSkills.perksOf(home)
+    fun gardenOf(home: Household): Garden = garden.with(perksOf(home))
+    fun pipeWeedOf(home: Household): PipeWeed = pipeWeed.with(perksOf(home))
+
     /** Where they are, or where they're going. */
-    fun landOf(home: Household): Land = land(home.landId)
+    fun landOf(home: Household): Land = land(home.landId).with(perksOf(home))
     fun innOf(home: Household): Inn = innIn(landOf(home))
-    fun innIn(land: Land): Inn = inns.first { it.landId == land.id }
+    fun innIn(land: Land): Inn = inns.first { it.landId == land.id }.with(land.perks)
     fun land(id: String): Land = lands.first { it.id == id }
 
     private val starterInventory: Map<String, List<StarterItem>> by lazy {

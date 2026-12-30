@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.tapped
 import com.liquidcode7.hearthcraft.ui.viewmodel.HiddenSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.ClosedSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
@@ -127,8 +128,12 @@ private fun KnownPanel(spot: KnownSpot, viewModel: GatheringViewModel, day: List
     var goingFor by remember(spot.id) { mutableStateOf(wanted?.takeIf { spot.isWanted } ?: spot.targets.first().ingredientId) }
     val growing by viewModel.growing.collectAsState()
     val stillToFind by viewModel.stillToFind.collectAsState()
-    val stop = StopPlan(spot.id, goingFor)
-    var parts by remember(stop) { mutableStateOf(partsFor(stop, day.map { it.plan })) }
+    val canChoose by viewModel.canChoose.collectAsState()
+    val others = spot.targets.filter { it.ingredientId != goingFor }
+    // Opening a trip that's planned already shows what they picked for it.
+    var chosen by remember(spot.id, goingFor) { mutableStateOf(day.firstNotNullOfOrNull { part -> part.plan?.takeIf { StopPlan(spot.id, goingFor).isLike(it) } }?.chosen.orEmpty()) }
+    val stop = StopPlan(spot.id, goingFor, chosen.take(canChoose))
+    var parts by remember(spot.id, goingFor) { mutableStateOf(partsFor(stop, day.map { it.plan })) }
 
     Panel(button = { PlanButton(parts, blocker, onPlan = { onPlan(stop, parts) }) }) {
         Text(spot.name, style = MaterialTheme.typography.headlineMedium)
@@ -161,6 +166,16 @@ private fun KnownPanel(spot: KnownSpot, viewModel: GatheringViewModel, day: List
             },
             style = MaterialTheme.typography.bodySmall, color = Sage
         )
+
+        if (canChoose > 0 && goingFor.isNotEmpty() && others.isNotEmpty()) {
+            Text(if (canChoose == 1) "Pick one of the two surprises, or leave it to luck." else "Pick the two surprises, or leave them to luck.", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                others.forEach { other ->
+                    val count = chosen.count { it == other.ingredientId }
+                    Pick(if (count > 1) "${other.name} ×$count" else other.name, isPicked = count > 0) { chosen = chosen.tapped(other.ingredientId, canChoose) }
+                }
+            }
+        }
 
         WhenToGo(stop, day, parts, most = day.size, onPick = { parts = it })
         if (parts.isNotEmpty()) {
@@ -216,7 +231,7 @@ private fun WhenToGo(stop: StopPlan, day: List<PartOfDay>, picked: Set<Int>, mos
         if (most >= day.size) Pick("All day", isPicked = picked.size == day.size) { onPick(day.indices.toSet()) }
     }
     day.forEachIndexed { i, part ->
-        if (part.plan != null && part.plan != stop) Text(
+        if (part.plan != null && !stop.isLike(part.plan)) Text(
             if (i in picked) "${part.name}: replaces ${part.planName}." else "${part.name}: ${part.planName}.",
             style = MaterialTheme.typography.bodySmall, color = Sage
         )

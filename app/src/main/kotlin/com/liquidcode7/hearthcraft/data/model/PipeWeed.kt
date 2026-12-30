@@ -5,6 +5,7 @@ import com.liquidcode7.hearthcraft.data.db.LeafJar
 import com.liquidcode7.hearthcraft.engine.Comfort
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 internal const val HOUR_MS = 3_600_000L
 
@@ -17,16 +18,20 @@ data class PipeWeed(
     val jars: Int,
     val fetching: FetchRules,
     val leaves: List<Leaf>,
-    val ages: List<LeafAge>     // youngest first
+    val ages: List<LeafAge>,    // youngest first
+    val harvestXp: Int = 0,
+    // These two come from the player's skills. See [with].
+    @Transient val ownHarvest: Int = harvest,   // pipefuls in a jar from their own beds. Bought ones never change
+    @Transient val secondJarChance: Int = 0
 )
 
 /** What it takes to have someone walk to Bree and back for full [jars] of it. A jar that isn't ripe in the player's own beds is bought, for [goldToBuy] more. */
 @Serializable
 data class FetchRules(val gold: Int, val goldToBuy: Int, val hours: Int, val jars: Int)
 
-/** Someone who's gone to Bree for pipe-weed. [leaves] is what's in each jar they're bringing, and [seedlingsFor] the land with a patch waiting for some. */
+/** Someone who's gone to Bree for pipe-weed. [leaves] is what's in each jar they're bringing, [own] the ones picked in the player's own beds, and [seedlingsFor] the land with a patch waiting for some. */
 @Serializable
-data class Fetch(val leaves: List<String>, val backAt: Long, val seedlingsFor: String = "")
+data class Fetch(val leaves: List<String>, val backAt: Long, val seedlingsFor: String = "", val own: List<String> = emptyList())
 
 enum class Smoker {
     @SerialName("cook") COOK,
@@ -54,7 +59,8 @@ fun PipeWeed.ageOf(filledAt: Long, now: Long): LeafAge = ages.last { it.hours ==
 /** What it turns into next, or null when it's as good as it gets. */
 fun PipeWeed.nextAge(filledAt: Long, now: Long): LeafAge? = ages.getOrNull(ages.indexOf(ageOf(filledAt, now)) + 1)
 
-fun PipeWeed.emptyJars(jars: List<LeafJar>): Int = this.jars - jars.size
+/** There can be more jars than there's room for, once the points for a longer shelf are taken back. */
+fun PipeWeed.emptyJars(jars: List<LeafJar>): Int = (this.jars - jars.size).coerceAtLeast(0)
 
 fun PipeWeed.hasEmptyJar(jars: List<LeafJar>): Boolean = emptyJars(jars) > 0
 

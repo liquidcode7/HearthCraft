@@ -23,6 +23,7 @@ import com.liquidcode7.hearthcraft.data.model.Leaf
 import com.liquidcode7.hearthcraft.data.model.pipefulsOf
 import com.liquidcode7.hearthcraft.data.model.ripeBedsFor
 import kotlinx.coroutines.flow.Flow
+import kotlin.random.Random
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -48,20 +49,22 @@ class PipeWeedRepository @Inject constructor(
     }
 
     /** Fills an empty jar from a ripe bed. Without an empty jar, it waits in the ground. */
-    suspend fun harvest(rules: PipeWeed, bedId: Int, now: Long = System.currentTimeMillis()): Boolean = transactions.run {
+    suspend fun harvest(rules: PipeWeed, bedId: Int, now: Long = System.currentTimeMillis(), random: Random = Random.Default): Boolean = transactions.run {
         val bed = dao.beds().find { it.id == bedId } ?: return@run false
         val leafId = bed.leafId ?: return@run false
         val jars = dao.jars()
         if (now < bed.readyAt || !rules.hasEmptyJar(jars)) return@run false
-        fillJar(rules, leafId, now)
+        fillJar(rules, leafId, rules.ownHarvest, now)
+        if (random.nextInt(100) < rules.secondJarChance && rules.hasEmptyJar(dao.jars())) fillJar(rules, leafId, rules.ownHarvest, now)
+        player.changeHome { it.copy(gardeningXp = it.gardeningXp + rules.harvestXp) }
         dao.saveBed(bed.bare())
         true
     }
 
-    private suspend fun fillJar(rules: PipeWeed, leafId: String, now: Long) {
+    private suspend fun fillJar(rules: PipeWeed, leafId: String, pipefuls: Int, now: Long) {
         val jars = dao.jars()
         val empty = (0 until rules.jars).first { id -> jars.none { it.id == id } }
-        dao.saveJar(LeafJar(empty, leafId, rules.harvest, filledAt = now))
+        dao.saveJar(LeafJar(empty, leafId, pipefuls, filledAt = now))
     }
 
     /**
@@ -75,10 +78,11 @@ class PipeWeedRepository @Inject constructor(
         val allBeds = dao.beds()
         val beds = allBeds.filter { it.landId == BREE_LAND }
         if (rules.emptyJars(dao.jars()) < fetching.jars || !player.spendMoney(rules.fetchPrice(leaves, beds, now))) return@run false
-        ripeBedsFor(leaves, beds, now).forEach { dao.saveBed(it.bare()) }
+        val picked = ripeBedsFor(leaves, beds, now)
+        picked.forEach { dao.saveBed(it.bare()) }
         val needsSeedlings = land?.leafGround?.isMended(home) == true && allBeds.none { it.landId == land.id }
         val seedlingsFor = if (needsSeedlings) land?.id.orEmpty() else ""
-        player.changeHome { it.copy(fetching = Fetch(leaves, now + timer(fetching.hours * HOUR_MS), seedlingsFor)) }
+        player.changeHome { it.copy(fetching = Fetch(leaves, now + timer(fetching.hours * HOUR_MS), seedlingsFor, own = picked.mapNotNull { bed -> bed.leafId })) }
         true
     }
 
@@ -88,9 +92,12 @@ class PipeWeedRepository @Inject constructor(
         val taken = brought.leaves.take(rules.emptyJars(dao.jars()))
         if (taken.isEmpty() && brought.seedlingsFor.isEmpty()) return@run false
         if (brought.seedlingsFor.isNotEmpty()) digBed(brought.seedlingsFor)
-        taken.forEach { fillJar(rules, it, now) }
+        val own = taken.fold(brought.own) { left, leafId ->
+            fillJar(rules, leafId, if (leafId in left) rules.ownHarvest else rules.harvest, now)
+            left - leafId       // one bed, one jar
+        }
         val left = brought.leaves.drop(taken.size)
-        player.changeHome { it.copy(fetching = if (left.isEmpty()) null else brought.copy(leaves = left, seedlingsFor = "")) }
+        player.changeHome { it.copy(fetching = if (left.isEmpty()) null else brought.copy(leaves = left, seedlingsFor = "", own = own)) }
         true
     }
 

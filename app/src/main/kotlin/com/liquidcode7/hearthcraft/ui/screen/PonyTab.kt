@@ -107,6 +107,7 @@ fun PonyTab(onGoTo: (Place) -> Unit, viewModel: PantryViewModel = hiltViewModel(
 private fun GuestWordsTile(said: GuestWords) = Tile {
     Text(said.guest, style = MaterialTheme.typography.titleSmall)
     Text(said.words.ifEmpty { "They eat, pay, and give you a nod." }, style = MaterialTheme.typography.bodyMedium)
+    said.thanks.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = Milk) }
 }
 
 /** An inn's door, with a button for anything the innkeeper has for them. */

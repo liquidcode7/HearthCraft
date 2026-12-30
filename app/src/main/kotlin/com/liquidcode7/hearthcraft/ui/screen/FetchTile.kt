@@ -36,7 +36,7 @@ internal fun FetchTile(viewModel: PipeWeedViewModel = hiltViewModel()) {
     val gold by viewModel.gold.collectAsState()
     val fetching by viewModel.fetching.collectAsState()
     val beds by viewModel.breeBeds.collectAsState()
-    val rules = viewModel.rules
+    val rules by viewModel.rules.collectAsState()
     if (found.isEmpty()) return
     val empty = rules.emptyJars(jars)
     val gone = fetching

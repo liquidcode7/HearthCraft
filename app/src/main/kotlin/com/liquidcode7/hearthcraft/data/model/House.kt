@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.data.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 // The builds the code has to know by name. The rest of what they are is in house.json.
 const val OLD_HOUSE = "house"
@@ -102,7 +103,8 @@ data class Makes(
     val id: String, val quantity: Int, val minutes: Int, val goesTo: Shelf = Shelf.PANTRY,
     val takes: Map<String, Int> = emptyMap(),   // how many of each ingredient
     val verb: String = "",      // what the button says: "Smoke", "Brew"
-    val teaches: String = ""    // counts as done once a batch is taken, so it can open something
+    val teaches: String = "",   // counts as done once a batch is taken, so it can open something
+    @Transient val darkCombChance: Int = 0      // for a dark honey too, for someone with the skill
 ) {
     val startsItself: Boolean get() = takes.isEmpty()
     val ms: Long get() = minutes * 60_000L

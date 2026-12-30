@@ -1,0 +1,102 @@
+{
+  "topLevel": 20,
+  "mostInASkill": 2,
+  "trees": [
+    { "craft": "cooking", "branches": [
+      { "name": "Fire", "skills": [
+        { "id": "banked_coals", "name": "Banked coals", "perk": "CAREFUL_FASTER", "amounts": [5, 10],
+          "words": ["Careful pots cook 5% faster.", "Careful pots cook 10% faster."] },
+        { "id": "change_of_pot", "name": "A change of pot", "perk": "CHANGE_FASTER", "amounts": [5, 10],
+          "words": ["A fire cooking something different from last time is 5% faster.", "A fire cooking something different from last time is 10% faster."] },
+        { "id": "busy_hearth", "name": "A busy hearth", "perk": "BUSY_FASTER", "amounts": [5, 10],
+          "words": ["Careful pots cook 5% faster while another fire is going.", "Careful pots cook 10% faster while another fire is going."] },
+        { "id": "big_pot", "name": "The big pot", "perk": "BIG_POT", "amounts": [200, 150],
+          "words": ["You can cook a double batch: twice the ingredients and extras, twice the meals. It takes twice as long.", "A double batch only takes one and a half times as long."] }
+      ] },
+      { "name": "Table", "skills": [
+        { "id": "one_for_the_road", "name": "One for the road", "perk": "EXTRA_MEAL", "amounts": [10, 20],
+          "words": ["1 careful pot in 10 makes an extra meal.", "1 careful pot in 5 makes an extra meal."] },
+        { "id": "good_company", "name": "Good company", "perk": "GUEST_GOLD", "amounts": [4, 5],
+          "words": ["The hungry guest pays 4 times the usual gold, not 3.", "The hungry guest pays 5 times the usual gold, not 3."] },
+        { "id": "table_talk", "name": "Table talk", "perk": "GUEST_XP", "amounts": [5, 10],
+          "words": ["Feeding the hungry guest teaches you 5 cooking XP.", "Feeding the hungry guest teaches you 10 cooking XP."] },
+        { "id": "something_for_the_cook", "name": "Something for the cook", "perk": "GUEST_GIFT", "amounts": [25, 50],
+          "words": ["1 time in 4, the hungry guest leaves something for the spice shelf.", "Every other time, the hungry guest leaves something for the spice shelf."] }
+      ] },
+      { "name": "Spice", "skills": [
+        { "id": "light_hand", "name": "A light hand", "perk": "EXTRA_KEPT", "amounts": [10, 20],
+          "words": ["1 time in 10, an extra isn't used up.", "1 time in 5, an extra isn't used up."] },
+        { "id": "learning_by_taste", "name": "Learning by taste", "perk": "TASTE_XP", "amounts": [3, 6],
+          "words": ["A careful pot with an extra in it teaches you 3 more XP.", "A careful pot with an extra in it teaches you 6 more XP."] },
+        { "id": "slow_smoke", "name": "Slow smoke", "perk": "SMOKED", "amounts": [4, 5],
+          "words": ["A batch in the smokehouse or the shed makes 4, not 3.", "A batch in the smokehouse or the shed makes 5, not 3."] },
+        { "id": "at_the_plate", "name": "At the plate", "perk": "PLATE_MEALS", "amounts": [1, 2],
+          "words": ["You can put one extra on a plain meal that's already cooked. It's in the pantry, under Meals.", "Each extra you put on a cooked meal does two of them."] }
+      ] }
+    ] },
+    { "craft": "gathering", "branches": [
+      { "name": "Paths", "skills": [
+        { "id": "knows_the_way", "name": "Knows the way", "perk": "TRIPS_TO_LEARN", "amounts": [4, 3],
+          "words": ["A place gets a minute quicker every 4 trips, not 5.", "A place gets a minute quicker every 3 trips, not 5."] },
+        { "id": "long_strides", "name": "Long strides", "perk": "NEW_PLACE_MINUTES", "amounts": [9, 8],
+          "words": ["Somewhere new takes 9 minutes, not 10.", "Somewhere new takes 8 minutes, not 10."] },
+        { "id": "short_cuts", "name": "Short cuts", "perk": "QUICKEST_STOP", "amounts": [5, 4],
+          "words": ["The quickest a stop can get is 5 minutes, not 6.", "The quickest a stop can get is 4 minutes, not 6."] },
+        { "id": "long_road", "name": "The long Road", "perk": "ROAD_MINUTES", "amounts": [150, 120],
+          "words": ["The Road between lands takes two and a half hours, not 3.", "The Road between lands takes 2 hours, not 3."] }
+      ] },
+      { "name": "Finds", "skills": [
+        { "id": "sharp_eyes", "name": "Sharp eyes", "perk": "ADD_IN_CHANCE", "amounts": [29, 33],
+          "words": ["Extras turn up 29 times in 100, not 25.", "Extras turn up 33 times in 100, not 25."] },
+        { "id": "handful", "name": "A handful", "perk": "ADD_IN_PAIR", "amounts": [15, 30],
+          "words": ["When you find an extra, 15 times in 100 there are two.", "When you find an extra, 30 times in 100 there are two."] },
+        { "id": "odd_corners", "name": "Odd corners", "perk": "ODD_CORNERS", "amounts": [5, 10],
+          "words": ["Places with no extra of their own have one 5 times in 100.", "Places with no extra of their own have one 10 times in 100."] },
+        { "id": "not_empty_handed", "name": "Not empty-handed", "perk": "NOT_EMPTY_HANDED", "amounts": [25, 50],
+          "words": ["If a whole day finds no extra, 1 time in 4 there's one after all.", "If a whole day finds no extra, every other time there's one after all."] }
+      ] },
+      { "name": "Lore", "skills": [
+        { "id": "green_eye", "name": "Green eye", "perk": "CLIPPINGS", "amounts": [4, 8],
+          "words": ["Clippings are likelier by 4 in 100.", "Clippings are likelier by 8 in 100."] },
+        { "id": "nose_for_yeast", "name": "A nose for yeast", "perk": "YEAST", "amounts": [150, 200],
+          "words": ["Wild yeast turns up half again as often.", "Wild yeast turns up twice as often."] },
+        { "id": "dropped_on_the_road", "name": "Dropped on the road", "perk": "COINS", "amounts": [10, 20],
+          "words": ["1 stop in 10 turns up 5 gold.", "1 stop in 5 turns up 5 gold."] },
+        { "id": "knows_what_grows", "name": "Knows what grows", "perk": "CHOSEN", "amounts": [1, 2],
+          "words": ["You pick one of the two surprises yourself.", "You pick both of the surprises yourself."] }
+      ] }
+    ] },
+    { "craft": "gardening", "branches": [
+      { "name": "Beds", "skills": [
+        { "id": "good_soil", "name": "Good soil", "perk": "GROWS_FASTER", "amounts": [10, 20],
+          "words": ["Garden beds, and whatever grows back by itself, are 10% faster.", "Garden beds, and whatever grows back by itself, are 20% faster."] },
+        { "id": "fresh_picked", "name": "Fresh picked", "perk": "FRESH_XP", "amounts": [3, 6],
+          "words": ["A careful pot with something you harvested today teaches you 3 more cooking XP.", "A careful pot with something you harvested today teaches you 6 more cooking XP."] },
+        { "id": "basket_for_the_inn", "name": "A basket for the inn", "perk": "BASKETS", "amounts": [1, 2],
+          "words": ["Once a day, you can trade 10 of something you can grow for 5 gold. It's on the Garden page.", "You can trade a basket twice a day."] },
+        { "id": "comes_again", "name": "Comes again", "perk": "COMES_AGAIN", "amounts": [25, 50],
+          "words": ["1 time in 4, a garden bed you pick starts growing the same thing again.", "Every other time, a garden bed you pick starts growing the same thing again."] }
+      ] },
+      { "name": "Leaf", "skills": [
+        { "id": "quick_leaf", "name": "Quick leaf", "perk": "LEAF_HOURS", "amounts": [7, 6],
+          "words": ["A pipe-weed bed takes 7 hours, not 8.", "A pipe-weed bed takes 6 hours, not 8."] },
+        { "id": "packed_tight", "name": "Packed tight", "perk": "JAR_PIPES", "amounts": [9, 10],
+          "words": ["A jar you grow holds 9 pipefuls, not 8.", "A jar you grow holds 10 pipefuls, not 8."] },
+        { "id": "longer_shelf", "name": "A longer shelf", "perk": "JARS", "amounts": [10, 12],
+          "words": ["There's room for 10 jars, not 8.", "There's room for 12 jars, not 8."] },
+        { "id": "second_jar", "name": "A second jar", "perk": "SECOND_JAR", "amounts": [50, 100],
+          "words": ["Every other time, a pipe-weed bed you pick fills two jars.", "A pipe-weed bed you pick always fills two jars."] }
+      ] },
+      { "name": "Hedgerow", "skills": [
+        { "id": "rosehip_hedge", "name": "Rosehip hedge", "perk": "ROSEHIPS", "amounts": [1, 2],
+          "words": ["A garden bed can grow rosehips: 1 in 8 hours.", "A garden bed of rosehips gives 2."] },
+        { "id": "mustard_row", "name": "Mustard row", "perk": "MUSTARD", "amounts": [1, 2],
+          "words": ["A garden bed can grow hot mustard: 1 in 8 hours.", "A garden bed of hot mustard gives 2."] },
+        { "id": "dark_comb", "name": "Dark comb", "perk": "DARK_COMB", "amounts": [10, 20],
+          "words": ["1 time in 10, the hives give a dark honey too.", "1 time in 5, the hives give a dark honey too."] },
+        { "id": "thick_hedge", "name": "A thick hedge", "perk": "HEDGE_HOURS", "amounts": [6, 4],
+          "words": ["Rosehips and hot mustard take 6 hours, not 8.", "Rosehips and hot mustard take 4 hours, not 8."] }
+      ] }
+    ] }
+  ]
+}

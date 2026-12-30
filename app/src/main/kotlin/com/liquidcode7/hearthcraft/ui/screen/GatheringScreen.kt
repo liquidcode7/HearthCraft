@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.Craft
+import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -51,7 +53,6 @@ fun GatheringScreen(
     val garden by viewModel.garden.collectAsState()
     val stay by travel.stay.collectAsState()
     val lastHarvest by viewModel.lastHarvest.collectAsState()
-    val gatheringXp by viewModel.gatheringXpProgress.collectAsState()
     val gardenPicture = Backdrop(Place.GARDEN, R.drawable.bree_garden, GARDEN_ROWS, rememberScrollState())
     LaunchedEffect(wanted) { viewModel.lookFor(wanted) }
 
@@ -73,7 +74,7 @@ fun GatheringScreen(
         section = Section.MAP, tab = tab, onTab = onTab,
         isWaiting = isWaiting,
         beside = { if (tab == Place.GARDEN.tab && stay.journey == null) Purse(gold) },   // for buying beds
-        under = { SkillBar("Gathering", gatheringXp.level, gatheringXp.earned, gatheringXp.needed) },
+        under = { CraftBar(if (tab == Place.GARDEN.tab) Craft.GARDENING else Craft.GATHERING) },
         backdrop = gardenPicture.takeIf { stay.isInBree }
     ) { place ->
         when (place) {
@@ -83,7 +84,8 @@ fun GatheringScreen(
                 onPlant = { bed, plant -> viewModel.plant(bed, plant) },
                 onHarvest = { viewModel.harvestBed(it) },
                 onBuyBed = { viewModel.buyBed() },
-                onGather = { onGoTo(Place.MAP) }
+                onGather = { onGoTo(Place.MAP) },
+                onTrade = { viewModel.tradeBasket(it) }
             )
             else -> MapTab(viewModel, stay, wanted, onSetOut, onCook = { onGoTo(Place.COOK) }, onOpenInn = { onGoTo(Place.INN) })
         }
@@ -138,6 +140,7 @@ private fun HarvestResultDialog(readout: HarvestReadout, onDismiss: () -> Unit) 
                     }
                 }
                 readout.news.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) }
+                if (readout.gardeningXp > 0) Text("+${readout.gardeningXp} gardening XP", style = MaterialTheme.typography.labelMedium, color = Good, modifier = Modifier.padding(top = 8.dp))
                 if (totalXp == 0) return@Column
                 Spacer(modifier = Modifier.height(10.dp))
                 HorizontalDivider()

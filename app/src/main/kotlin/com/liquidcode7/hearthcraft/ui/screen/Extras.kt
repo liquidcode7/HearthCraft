@@ -1,5 +1,17 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.Grade
+import com.liquidcode7.hearthcraft.ui.viewmodel.AtThePlate
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -55,4 +67,33 @@ internal fun ExtraLine(extra: AddIn?) {
 @Composable
 internal fun WasteNote(food: PreparedFoodDetail?) {
     if (food?.extra != null) Text("This one has ${food.extra.name.lowercase()} in it. You get the same for it as for a plain one.", style = MaterialTheme.typography.bodySmall, color = Risky)
+}
+
+/** Puts an extra on a meal that's cooked already: which quality, then which extra. [meals] are the plain ones to spare. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun AtThePlateDialog(choice: AtThePlate, meals: List<PreparedFoodDetail>, onAdd: (AddIn, PreparedFoodDetail) -> Unit, onDismiss: () -> Unit) {
+    var grade by remember { mutableStateOf(meals.firstOrNull()?.grade) }
+    var picked by remember { mutableStateOf<AddIn?>(null) }
+    val meal = meals.find { it.grade == grade } ?: return
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(meal.name) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (meals.size > 1) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    meals.forEach { FilterChip(selected = it.grade == grade, onClick = { grade = it.grade }, label = { Text("${Grade.fromOrdinal(it.grade).displayName} ×${it.quantity}") }) }
+                }
+                choice.shelf.forEach { (addIn, have) ->
+                    FilterChip(selected = addIn == picked, onClick = { picked = addIn }, label = { Text("${addIn.name} ×$have") })
+                }
+                Text(picked?.text ?: "Pick one from the spice shelf.", style = MaterialTheme.typography.bodyMedium, color = if (picked == null) Sage else Milk)
+            }
+        },
+        confirmButton = {
+            val count = minOf(choice.mealsEach, meal.quantity)
+            Button(onClick = { picked?.let { onAdd(it, meal) } }, enabled = picked != null) { Text(if (count == 1) "Add it to 1 meal" else "Add it to $count meals") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
 }

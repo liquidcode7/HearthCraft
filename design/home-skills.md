@@ -1,6 +1,6 @@
 # Skills for the cook, the gatherer and the gardener
 
-30 December 2026. **Not approved and not built.** **[Wes]** is what Wes asked for or decided. Everything else is Claude's suggestion, names and numbers included, and Wes can change any of it.
+30 December 2026. **Approved by Wes the same day, to try as written and change later. In the game since HearthCraft Full 38.** The skills, words and amounts are in `home_skills.json`. **[Wes]** is what Wes asked for or decided. Everything else is Claude's suggestion, names and numbers included, and Wes can change any of it.
 
 ## Why
 
@@ -24,6 +24,21 @@ Two things from `tools/economy.py` shaped this. They're for someone who looks in
 - You can take a tree's points back once a day, for free. If it were any time, the best way to play would be swapping before every pot, and that's a chore.
 - **None of them make anyone stronger in a fight,** and none change how well a dish turns out. The cooking level does that already.
 - Every skill is a gain with no drawback.
+
+### How the loose ends were settled
+
+Claude's calls while building. Any of them can change.
+
+- The first pot on a fire and the first crop in a bed have nothing to follow, so A change of pot and the 5 extra XP don't count for them.
+- Long strides lowers the starting time of every place, so a place you know never gets slower than a new one.
+- Most places only have two possible surprises. With two points in Knows what grows, you can pick the same one twice.
+- Not empty-handed needs all three parts of the day used.
+- What a guest leaves is something that turns up in that land. It needs the spice shelf.
+- Table talk stops teaching when the cooking level is at its top.
+- Good soil doesn't speed up rosehips and mustard. A thick hedge does that.
+- What the orchard, the cellar and the hives give counts as fresh picked too.
+- The basket needs an open inn, so there's none at the camp.
+- Leaf the hobbit picks from your own beds gets Packed tight, but no second jar and no gardening XP.
 
 ## Cooking
 
@@ -118,8 +133,17 @@ This one is new: gardening doesn't have a level yet.
 
 ## Worth watching
 
-- **The big pot is the strongest thing here.** Fires are what limit a player who looks in now and then, so doubling a pot could shorten the game a lot. It goes through `tools/economy.py` before it goes in. If it's too much, it makes half again as many meals, not double.
-- **More extras means more fights won with a pair.** Several skills bring extras in or save them. The fights are already balanced for everyone eating the best pair, so this makes that easier to keep up, not stronger. How many extras a day it comes to gets measured too.
+- **The big pot is the strongest thing here.** Fires are what limit a player who looks in now and then, so doubling a pot could have shortened the game a lot. **Tested, and it doesn't:** Bree-land takes 11.6 days at five looks a day without it and 11.4 with it, because levels and fights set the pace, not meals. Playing two hours every evening it's 11 days without and 14 with, since a double pot teaches the same as one. What it does change is gold: about 1,900 left at the end of Bree-land, not 700. It went in as written.
+- **More extras means more fights won with a pair.** Several skills bring extras in or save them. The fights are already balanced for everyone eating the best pair, so this makes that easier to keep up, not stronger. Worked out by hand for five looks a day, leaving out smoked meat, which is already plentiful:
+
+  | Skills | Extras a day |
+  |---|---|
+  | None | About 3 |
+  | All of Finds | About 7 |
+  | Finds and Something for the cook | About 9 |
+  | Those, plus all of Hedgerow and two beds growing nothing else | About 22 |
+
+  Ten careful pots with two extras each use 20. So the hedge is the one to watch: it can end the shortage by itself, for two beds and 8 points.
 - **36 small skills is a lot of rules.** If it feels that way on paper, each branch can lose one.
 
 ## Left out on purpose

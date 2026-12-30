@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.worker
 
+import com.liquidcode7.hearthcraft.data.model.coinsFound
 import com.liquidcode7.hearthcraft.data.repository.InventoryRepository
 import kotlin.random.Random
 import com.liquidcode7.hearthcraft.data.model.stuckWithout
@@ -87,9 +88,10 @@ class GatheringWorker @AssistedInject constructor(
         val mustard = stuckWithout(gameData.errands, state.home) { id -> pantry[id] ?: 0 }
         val yeast = gameData.ale.lookForYeast(state, stops, land, today)
         val rare = if (SPICE_SHELF in state.home.built) addInsFound(land, stops) else emptyList()
+        val coins = coinsFound(land, stops)
         val leaves = leavesFound(land, stops, state.home.leaves, state.gatheringLevel)
         val soil = land.leafGround?.soilFrom(stops, state.home).orEmpty()
-        val home = homecoming(land, gameData.ingredients, day.copy(travels = travels, sightId = sightId), before.clippings, yeast.found, rare.mapNotNull { id -> gameData.addIns.find { it.id == id } }, leaves.mapNotNull(gameData.pipeWeed::leaf), gameData.recipes, soil)
+        val home = homecoming(land, gameData.ingredients, day.copy(travels = travels, sightId = sightId), before.clippings, yeast.found, rare.mapNotNull { id -> gameData.addIns.find { it.id == id } }, leaves.mapNotNull(gameData.pipeWeed::leaf), gameData.recipes, soil, coins)
             .copy(passingId = land.passingNow(state.home.done)?.id.orEmpty())
             .withVisits(state.home, visits, gameData.ingredients, gameData.addIns)
             .withGift(gameData.errands.find { it.broughtIfStuck == mustard && mustard != null })
@@ -99,6 +101,7 @@ class GatheringWorker @AssistedInject constructor(
             player.changeHome { visitsFrom(it).lastOrNull()?.home ?: it }
             if (mustard != null) player.changeHome { it.copy(addIns = it.addIns.plus(mustard, 1)) }
             player.changeHome { rare.fold(it) { now, id -> now.copy(addIns = now.addIns.plus(id, 1)) }.copy(leaves = it.leaves + leaves, learned = it.learned + setOf(home.passingId).filter(String::isNotEmpty)).withSoil(soil) }
+            if (coins > 0) player.addMoney(coins)
             if (yeast.didLook) player.lookedForYeast(yeast.found?.id, today)
             player.learnFrom(land, day.discovered)
             val inn = gameData.innIn(land)
