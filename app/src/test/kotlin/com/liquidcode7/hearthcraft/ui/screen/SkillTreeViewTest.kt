@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.SkillTree
 import com.liquidcode7.hearthcraft.data.model.SkillTrees
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -34,6 +35,16 @@ class SkillTreeViewTest {
         assertEquals(0, left(1, 0))
         assertEquals(0, left(0))
         assertEquals(listOf(2, 4, 12, 18, null), listOf(1, 2, 8, 17, 18).map(trees::nextPointAfter))
+    }
+
+    @Test
+    fun `both skills for one place show together, and only once the second one can be learned`() {
+        val captain = trees.of("captain")!!
+        fun names(tree: SkillTree, id: String) = choicesAt(tree, id).map { it.name }
+        assertEquals(listOf("Avenged", "Called back"), names(captain, "avenged"))
+        assertEquals("the same order whichever they look at", names(captain, "avenged"), names(captain, "called_back"))
+        assertEquals(emptyList<String>(), names(captain, "lifted"))
+        assertEquals("before the Rider goes by", emptyList<String>(), names(captain.knownTo(emptySet()), "avenged"))
     }
 
     @Test

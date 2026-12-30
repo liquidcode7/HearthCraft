@@ -41,6 +41,7 @@ internal val SKILLS_GUIDE = listOf(
     GuideEntry("Points", "They get a point at some levels, and each skill costs one. Tap a skill to read what it does, then learn it with the button under the tree."),
     GuideEntry("Colors", "Red is damage. Green is staying alive. Yellow helps the others and weakens the enemy."),
     GuideEntry("Left or right", "Each color starts with one skill, then splits. You can only climb one side at a time, and learning on the other side swaps to it. The sides mean the same for everyone. In red, left is lucky blows and right is steady damage. In green, left is healing and saving, and right is taking less damage. In yellow, left lifts friends and right weakens the enemy."),
+    GuideEntry("A gold 2", "Two skills fit in that place, and they can have one or the other. Tap the circle to see both."),
     GuideEntry("The last skill", "The star at the top opens at level 12, and either side leads to it."),
     GuideEntry("Changing your mind", "It's free at home, as often as you like. At a campfire, whoever gives up a skill gets no rest there. A fight that's already going keeps the skills it started with."),
     GuideEntry("Two of the same", "If two of them make the enemy hit softer in the same way, only the stronger one counts.")

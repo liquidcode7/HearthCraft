@@ -218,7 +218,7 @@
       "after": "greycloaks_rhudaur_men",
       "title": "A Rider on the Road",
       "words": "There are hooves on the Road, one horse, walking. Aldric has everyone down in the ditch before anybody thinks to ask why.\n\nThe Rider is all in black. He stops right above them and sits there, and the horse doesn't so much as shake its head. Nobody breathes. It's hard to remember ever having been warm.\n\nThen he goes on. It's a long time before anyone can stand, and Aldric goes to each of them in turn until they can.",
-      "opens": "Aldric has another skill to choose from, Called back. It goes in the same place as Avenged."
+      "opens": "Aldric can learn a new skill, Called back: his healing frees anyone frozen by dread. It takes a point, and he can have it instead of Avenged."
     }
   ],
   "bedsNeed": "inn_field",

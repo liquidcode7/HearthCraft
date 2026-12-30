@@ -31,12 +31,14 @@ import androidx.compose.material.icons.filled.SouthEast
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.Whatshot
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -70,6 +72,7 @@ import com.liquidcode7.hearthcraft.data.model.Skill
 import com.liquidcode7.hearthcraft.data.model.SkillColor
 import com.liquidcode7.hearthcraft.data.model.SkillHue
 import com.liquidcode7.hearthcraft.data.model.SkillTree
+import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
 import com.liquidcode7.hearthcraft.ui.theme.Door
 import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
@@ -92,6 +95,7 @@ private val BRANCH = 8.dp
 private val TWIG = 5.dp
 private const val WORDS_LINES = 3                   // room for the longest, so the tree doesn't change size with every tap
 private const val GROW_MS = 450                     // how long a skill takes to fill, and its branch to light up
+private val TWO_BADGE = 20.dp                       // the 2 on a circle
 private const val LEAF_TINT = 0.12f                 // faint, because the circles and words sit on top
 private const val LEAF_TINT_LEARNED = 0.12f         // and this much more once a side is learned to the end
 private val LEAVES = listOf(
@@ -115,6 +119,10 @@ internal val SkillHue.shown: Color get() = when (this) {
 }
 
 internal fun skillColor(tree: SkillTree, skill: Skill): Color = tree.colors.first { skill in it.skills }.color.shown
+
+/** The two skills that can go in the same place as this one, always in the same order. Empty when there's only one. */
+internal fun choicesAt(tree: SkillTree, skillId: String): List<Skill> =
+    tree.colors.flatMap { it.places }.mapNotNull { place -> place.swap?.let { listOf(place, it) } }.find { pair -> pair.any { it.id == skillId } }.orEmpty()
 
 /** What the button under the tree says. Null when there's nothing it could do. */
 internal fun learnWords(open: OpenTree, skill: Skill): String? {
@@ -155,7 +163,7 @@ internal fun SkillTreeView(open: OpenTree, modifier: Modifier) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 FixedTextSize {
                     Row(modifier = Modifier.fillMaxWidth()) {
-                        open.tree.colors.forEach { ColorTree(it.asChosen(open.chosen), open.chosen, shownId, scale, onLook = { id -> lookingAt = id }, Modifier.weight(1f)) }
+                        open.tree.colors.forEach { ColorTree(it.asChosen(open.chosen), open.chosen, shownId, hasTwo = { id -> choicesAt(open.tree, id).isNotEmpty() }, scale, onLook = { id -> lookingAt = id }, Modifier.weight(1f)) }
                     }
                 }
             }
@@ -194,7 +202,7 @@ internal fun PointDots(open: OpenTree) {
 
 /** One color, drawn as a tree. Its branches light up in that color as far as they've learned. */
 @Composable
-private fun ColorTree(color: SkillColor, chosen: Set<String>, lookingAt: String?, scale: Float, onLook: (skillId: String) -> Unit, modifier: Modifier) {
+private fun ColorTree(color: SkillColor, chosen: Set<String>, lookingAt: String?, hasTwo: (skillId: String) -> Boolean, scale: Float, onLook: (skillId: String) -> Unit, modifier: Modifier) {
     val rows = ROWS.map { it * scale }
     val top = TOP * scale
     val shown = color.color.shown
@@ -229,13 +237,13 @@ private fun ColorTree(color: SkillColor, chosen: Set<String>, lookingAt: String?
         }) {
             val icons = iconsOf(color.color)
             val half = maxWidth / 2
-            Circle(color.first, icons[0], shown, trunk.value, lookingAt, onLook, behind = DoorRaised, width = maxWidth, left = 0.dp, middle = rows[0], size = CIRCLE)
+            Circle(color.first, icons[0], shown, trunk.value, lookingAt, hasTwo(color.first.id), onLook, behind = DoorRaised, width = maxWidth, left = 0.dp, middle = rows[0], size = CIRCLE)
             listOf(color.left, color.right).forEachIndexed { side, skills ->
                 skills.forEachIndexed { row, skill ->
-                    Circle(skill, icons[side + 1], shown, branches[side][row].value, lookingAt, onLook, behind = if (row == 1) leaves else DoorRaised, width = half, left = half * side, middle = rows[row + 1], size = CIRCLE)
+                    Circle(skill, icons[side + 1], shown, branches[side][row].value, lookingAt, hasTwo(skill.id), onLook, behind = if (row == 1) leaves else DoorRaised, width = half, left = half * side, middle = rows[row + 1], size = CIRCLE)
                 }
             }
-            if (lastSkill != null && last != null) Circle(lastSkill, Icons.Default.Star, shown, last.value, lookingAt, onLook, behind = leaves, width = maxWidth, left = 0.dp, middle = top, size = LAST_CIRCLE)
+            if (lastSkill != null && last != null) Circle(lastSkill, Icons.Default.Star, shown, last.value, lookingAt, hasTwo(lastSkill.id), onLook, behind = leaves, width = maxWidth, left = 0.dp, middle = top, size = LAST_CIRCLE)
         }
         Text(color.name, style = MaterialTheme.typography.labelMedium, color = shown, textAlign = TextAlign.Center)
     }
@@ -278,26 +286,32 @@ internal fun iconOf(tree: SkillTree, skill: Skill): ImageVector? {
     }
 }
 
-/** A skill. Learning it fills the circle from the middle and gives it a glow. */
+/** A skill. Learning it fills the circle from the middle and gives it a glow. A 2 on it means there are two to choose from. */
 @Composable
 private fun Circle(
-    skill: Skill, icon: ImageVector, color: Color, filled: Float, lookingAt: String?, onLook: (skillId: String) -> Unit,
+    skill: Skill, icon: ImageVector, color: Color, filled: Float, lookingAt: String?, hasTwo: Boolean, onLook: (skillId: String) -> Unit,
     behind: Color, width: Dp, left: Dp, middle: Dp, size: Dp
 ) {
     val isOpen = skill.id == lookingAt
     val isTaken = filled > 0.5f
     val bright = lerp(color, Color.White, 0.25f)
     Column(Modifier.offset(x = left, y = middle - size / 2).width(width), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.size(size).drawBehind {
-                val radius = this.size.minDimension / 2
-                if (filled > 0f) drawCircle(Brush.radialGradient(0.6f to color.copy(alpha = 0.55f * filled), 1f to Color.Transparent, radius = radius * 1.5f), radius * 1.5f)
-                drawCircle(Door)
-                if (filled > 0f) drawCircle(Brush.radialGradient(0f to bright, 1f to color, radius = radius), radius * filled)
-                drawCircle(if (isOpen) Milk else lerp(color.copy(alpha = 0.5f), bright, filled), radius - 1.dp.toPx(), style = Stroke((if (isOpen) 3.dp else 2.dp).toPx()))
-            }.clip(CircleShape).clickable { onLook(skill.id) }.semantics { selected = isTaken; contentDescription = skill.name }
-        ) { Icon(icon, contentDescription = null, tint = if (isTaken) Door else color.copy(alpha = 0.8f), modifier = Modifier.size(size / 2)) }
+        Box {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(size).drawBehind {
+                    val radius = this.size.minDimension / 2
+                    if (filled > 0f) drawCircle(Brush.radialGradient(0.6f to color.copy(alpha = 0.55f * filled), 1f to Color.Transparent, radius = radius * 1.5f), radius * 1.5f)
+                    drawCircle(Door)
+                    if (filled > 0f) drawCircle(Brush.radialGradient(0f to bright, 1f to color, radius = radius), radius * filled)
+                    drawCircle(if (isOpen) Milk else lerp(color.copy(alpha = 0.5f), bright, filled), radius - 1.dp.toPx(), style = Stroke((if (isOpen) 3.dp else 2.dp).toPx()))
+                }.clip(CircleShape).clickable { onLook(skill.id) }.semantics { selected = isTaken; contentDescription = if (hasTwo) "${skill.name}, one of two to choose from" else skill.name }
+            ) { Icon(icon, contentDescription = null, tint = if (isTaken) Door else color.copy(alpha = 0.8f), modifier = Modifier.size(size / 2)) }
+            if (hasTwo) Text(
+                "2", style = MaterialTheme.typography.labelMedium, color = Door, textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-4).dp).size(TWO_BADGE).border(2.dp, Door, CircleShape).padding(1.dp).background(Brass, CircleShape)
+            )
+        }
         Text(
             skill.name, style = MaterialTheme.typography.labelSmall, color = if (isTaken || isOpen) Milk else Sage, textAlign = TextAlign.Center, maxLines = 2,
             modifier = Modifier.padding(top = 4.dp).background(behind, RoundedCornerShape(4.dp)).padding(horizontal = 2.dp)    // so the wood doesn't run through the words
@@ -305,13 +319,27 @@ private fun Circle(
     }
 }
 
+/** One of two skills for the same place. Tapping it only shows what it does. */
+@Composable
+private fun ChoiceButton(skill: Skill, isShown: Boolean, color: Color, onLook: () -> Unit, modifier: Modifier) =
+    OutlinedButton(
+        onClick = onLook, modifier = modifier.semantics { selected = isShown }, contentPadding = PaddingValues(horizontal = 8.dp),
+        border = BorderStroke(if (isShown) 2.dp else 1.dp, if (isShown) color else Sage.copy(alpha = 0.5f)),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = if (isShown) color.copy(alpha = 0.18f) else Color.Transparent, contentColor = if (isShown) color else Milk)
+    ) { Text(skill.name, maxLines = 1) }
+
 @Composable
 private fun AboutSkill(skill: Skill, open: OpenTree, onLook: (skillId: String) -> Unit) {
-    val other = open.tree.otherChoice(skill.id)
+    val choices = choicesAt(open.tree, skill.id)
     Tile {
-        Text(skill.name, style = MaterialTheme.typography.titleSmall, color = skillColor(open.tree, skill))
+        if (choices.isEmpty()) Text(skill.name, style = MaterialTheme.typography.titleSmall, color = skillColor(open.tree, skill))
+        else {
+            Text("Two skills fit here. Choose one.", style = MaterialTheme.typography.bodySmall, color = Sage)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 4.dp)) {
+                choices.forEach { ChoiceButton(it, isShown = it.id == skill.id, skillColor(open.tree, it), onLook = { onLook(it.id) }, Modifier.weight(1f)) }
+            }
+        }
         Text(skill.words, style = MaterialTheme.typography.bodyMedium, minLines = WORDS_LINES)
-        if (other != null) TextButton(onClick = { onLook(other.id) }) { Text("Or ${other.name}, one or the other") }
         val words = learnWords(open, skill)
         val button = Modifier.fillMaxWidth().padding(top = 10.dp)
         if (skill.id in open.chosen) OutlinedButton(onClick = { open.onTap(skill.id) }, modifier = button) { Text(words.orEmpty()) }
