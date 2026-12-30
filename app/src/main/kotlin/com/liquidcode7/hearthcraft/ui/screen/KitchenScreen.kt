@@ -10,9 +10,7 @@ import com.liquidcode7.hearthcraft.data.model.cookingPlaceName
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
-import com.liquidcode7.hearthcraft.ui.theme.Good
 import com.liquidcode7.hearthcraft.data.model.LevelProgress
-import com.liquidcode7.hearthcraft.data.model.Pipe
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -30,7 +28,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -55,13 +52,11 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.BookEntry
 import com.liquidcode7.hearthcraft.ui.viewmodel.CampDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.KitchenViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.PotLine
-import com.liquidcode7.hearthcraft.ui.viewmodel.PotState
 
 private const val FIRES_WIDTH = 0.42f   // stops short of the Pony's sign
 internal const val SHORT_ALPHA = 0.55f   // dim enough to skip past, clear enough to read
 
-/** The book of dishes. Tapping one slides its panel up over the list. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The book of dishes. Tapping one opens its pot. */
 @Composable
 fun CookTab(
     backdrop: Backdrop, stay: Stay, onFind: (Place, String) -> Unit, onOpenPony: () -> Unit,
@@ -76,13 +71,10 @@ fun CookTab(
     // Waits while a dish is open, so it never lands on top of what they're doing.
     if (donePots.isNotEmpty() && pot == null) DonePotsDialog(donePots, viewModel::dishName, viewModel::extra, onDismiss = { viewModel.potsSeen(donePots.size) })
     pot?.let {
-        ModalBottomSheet(
-            onDismissRequest = viewModel::close,
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = DoorRaised
-        ) {
-            DishPanel(it, viewModel, onFind = { place, id -> viewModel.close(); onFind(place, id) }, isWalking = stay.journey != null, hasFreeFire = camp.canUse.any { place -> cooking.none { it.id == place } })
-        }
+        PotPage(
+            it, viewModel, isWalking = stay.journey != null, hasFreeFire = camp.canUse.any { place -> cooking.none { it.id == place } },
+            onFind = { place, id -> viewModel.close(); onFind(place, id) }
+        )
     }
 }
 
@@ -236,122 +228,6 @@ private fun InStock(servings: Map<Int, Int>) {
                 GradeBadge(grade)
             }
         }
-    }
-}
-
-/** One dish: what goes in, how to cook it, how it's likely to come out, then the button. */
-@Composable
-private fun DishPanel(pot: PotState, viewModel: KitchenViewModel, onFind: (Place, String) -> Unit, isWalking: Boolean, hasFreeFire: Boolean) {
-    val sources by viewModel.sources.collectAsState()
-    val pipes by viewModel.pipes.collectAsState()
-    val pipe by viewModel.pickedPipe.collectAsState()
-    val extras by viewModel.extras.collectAsState()
-    val entry = pot.entry
-    val rules = viewModel.rules
-    Column {
-        // Only takes the room it needs, so the button is never pushed off a small phone.
-        Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = SCREEN_EDGE)) {
-            Text(entry.dish.name, style = MaterialTheme.typography.headlineMedium)
-            Text(entry.effect, style = MaterialTheme.typography.labelMedium, color = Milk)
-            Text(entry.dish.description, style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(16.dp))
-            SectionTitle("What goes in")
-            pot.lines.forEach { line ->
-                PotLineRow(line, viewModel.ingredientName(line.id))
-                sources[line.id]?.let { source ->
-                    if (source.button.isEmpty()) Text(source.words, style = MaterialTheme.typography.bodySmall, color = Sage)
-                    else Missing(source.words, source.button, onGet = { onFind(Place.MAP, line.id) })
-                }
-            }
-            ExtrasChoice(extras, viewModel::tapExtra)
-            Spacer(Modifier.height(16.dp))
-            SectionTitle("How will you cook it?")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CareChip("Quickly, ${pot.quickMinutes} min", isPicked = !pot.withCare) { viewModel.chooseCare(false) }
-                CareChip("With care, ${pot.carefulMinutes} min", isPicked = pot.withCare) { viewModel.chooseCare(true) }
-            }
-            if (pot.canBeBig) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CareChip("One batch", isPicked = pot.pots == 1) { viewModel.chooseSize(isBig = false) }
-                CareChip("A double batch", isPicked = pot.pots > 1) { viewModel.chooseSize(isBig = true) }
-            }
-            XpNote(pot)
-            PipeChoice(pipes, pipe, viewModel::choosePipe)
-            Spacer(Modifier.height(8.dp))
-            SkillMeter(pot, care = rules.care, kitchen = rules.kitchen)
-            Spacer(Modifier.height(8.dp))
-        }
-        CookButton(pot, pot.servings, isWalking, hasFreeFire, onCook = { viewModel.startCooking() })
-    }
-}
-
-@Composable
-private fun CareChip(label: String, isPicked: Boolean, onPick: () -> Unit) {
-    FilterChip(selected = isPicked, onClick = onPick, label = { Text(label, style = MaterialTheme.typography.labelLarge) })
-}
-
-/** What the batch will teach them. */
-@Composable
-private fun XpNote(pot: PotState) {
-    if (pot.entry.isTopLevel) return
-    val xp = if (pot.xp.first == pot.xp.last) "+${pot.xp.first} XP" else "+${pot.xp.first} to ${pot.xp.last} XP"
-    Spacer(Modifier.height(12.dp))
-    Text(xp, style = MaterialTheme.typography.titleSmall, color = Good)
-    Text(
-        if (pot.withCare) "The better it turns out, the more you learn." else "Cook with care to learn much more.",
-        style = MaterialTheme.typography.bodySmall, color = Sage
-    )
-}
-
-/** A pipe while it cooks. Not there at all without anything to smoke. */
-@Composable
-private fun PipeChoice(pipes: List<Pipe>, picked: Pipe?, onPick: (Int?) -> Unit) {
-    if (pipes.isEmpty()) return
-    Spacer(Modifier.height(12.dp))
-    SectionTitle("Smoke a pipe while it cooks?")
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        CareChip("No pipe", isPicked = picked == null) { onPick(null) }
-        pipes.forEach { CareChip(it.name, isPicked = it == picked) { onPick(it.jarId) } }
-    }
-    picked?.let { Text("${practiceWords(it.age)}. Smokes 1 pipeful. You have ${it.pipefuls}.", style = MaterialTheme.typography.bodySmall, color = Milk) }
-}
-
-/** The one number, what it's made of, and what it means for this pot. */
-@Composable
-private fun SkillMeter(pot: PotState, care: Int, kitchen: Int) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("${pot.skill}", style = MaterialTheme.typography.headlineMedium, color = Milk)
-        Bar(pot.skill / 100f, Brass, Modifier.weight(1f))
-    }
-    Text(
-        "Your level adds ${pot.entry.fromLevel}" + (if (pot.withCare) ", care $care" else "") + (if (pot.hasKitchen) ", the kitchen $kitchen" else ""),
-        style = MaterialTheme.typography.bodySmall, color = Sage
-    )
-    FlowRow(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        pot.odds.forEach { (grade, chance) ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                GradeBadge(grade.ordinal)
-                Text("$chance%", style = MaterialTheme.typography.labelLarge)
-            }
-        }
-    }
-}
-
-/** It stays put while the rest scrolls. */
-@Composable
-private fun CookButton(pot: PotState, servings: Int, isWalking: Boolean, hasFreeFire: Boolean, onCook: () -> Unit) {
-    Button(
-        onClick = onCook,
-        enabled = pot.hasEverything && hasFreeFire,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = SCREEN_EDGE, vertical = 8.dp)
-    ) {
-        Text(
-            when {
-                !pot.hasEverything -> "Not enough ingredients"
-                isWalking -> "Not while they're walking"
-                !hasFreeFire -> "No fire is free"
-                else -> "Cook $servings servings"
-            }
-        )
     }
 }
 

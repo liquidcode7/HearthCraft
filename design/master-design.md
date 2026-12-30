@@ -453,6 +453,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 
 **[Wes, 30 December 2026]** Once the pedlar's spice box is on the shelf, put up to two extras in a pot and see what they do together. The whole batch gets them. This replaced choosing one for each person before a fight.
 
+- **Every dish opens its own page, with a big pot over the fire (Wes, 30 December 2026).** Tap something on the spice shelf and it drops into the stew. Tap it again and it comes out. It's tapping and not dragging, because a player cooks hundreds of pots.
 - An extra does the same thing in every dish. Two together do something of their own, and it's a "?" until a pot of it is done.
 - Meals with different extras are kept apart in the pantry. Guests, errands and the slate get plain meals first.
 - What each one does, the win rates and the reasons are in `extras.md`. The words and numbers are in `addins.json` and `mixes.json`.

@@ -12,6 +12,7 @@
 **What version 0.42 did, before that:** one company, with a Ranged or Melee Fighter. Four dishes, all known from the start, each with its own three ingredients and one stat. Every dish cooked raises one cooking level, 1 to 10, which improves the odds of Fine, Superb and Pristine for all of them. Cooking with care takes longer and improves them more. There are no draughts, and ingredients have no quality. Food adds the same points whoever eats it: 8, 10, 13 or 16 from Common to Pristine. Might softens hits, Agility dodges them, and the Captain lifts everyone while he stands. Bree-land is a map you tap. Known places show what grows there and let you gather. Unknown ones are a "?" in the mist to explore. You fill a morning, noon and evening from the map, with different places or the same one. New places are always in the same spots. Anything you can't do yet says what's missing, with a button to go and get it. The garden starts bare. Days out have a rare chance of a clipping, which goes up with the gathering level. The player plants them, and each bed has a 30-minute timer. Harvesting empties the bed, and replanting is free. Gold buys a second fire, garden beds and a proper kitchen. Somewhere beautiful gives the company new strength for one fight. Spare meals and one hungry guest are served at the Pony, for gold. Fights play at three times speed with live meters, and can be watched again. The Keeper heals once someone is below half health, until his mana runs out. When a fight is nearly lost, a Dark Hour comes and one of the company may answer it. The Barrow-wight is hidden until step 4. Meals can be picked on the Company tab, which shows what each one does for that person. The pick is saved until they leave. The database is at version 39. Saves from 38 are kept, and older ones are wiped.
 **Extras in the pot (30 December):** up to two from the spice shelf go in when the pot goes on, and pairs do something of their own. Session 49 and `design/extras.md`. On the same branch.
 **Skills for the cook, the gatherer and the gardener (30 December):** every level gives a point, and every skill takes up to two. Session 50 and `design/home-skills.md`. On the same branch, in HearthCraft Full 38.
+**The pot page (30 December):** each dish opens a page with a big pot, and extras drop into it. Session 51, in HearthCraft Full 39.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **Lined up (30 December):** Bree-land and the Lone-lands have the same pages and the same ways of opening things, on the branch `line-up-the-lands`. Session 48 says what changed. Where the long paragraph above says where something is, Session 48 is right.
 **Waiting on Wes:** approving 33 more guest lines and the words listed in Session 48. Also playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
@@ -23,6 +24,22 @@
 **Open questions:** section 13 of `design/master-design.md`.
 **Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.42.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 51 — 30 December 2026
+**A page for the pot**
+
+**Wes's idea:** pick a dish, and a new page opens where you put the extras in a cooking pot. Wes saw a mock first and liked it.
+
+- **The dish sheet is gone.** `PotPage.kt` is a full page: the pot, what the extras do, the ingredients, the spice shelf, how to cook it, then the button.
+- **New pictures from PixelLab:** the pot, and one for each of the six extras. They match the hearth on Home.
+- **No rules changed.** It's the same choices, drawn differently.
+- **The dish's description shows until an extra goes in.** Then the same place says what the extras do. That keeps "How will you cook it?" on the screen without scrolling.
+
+**Tried on the virtual phone:** putting extras in and taking them out, the drop itself, cooking, the page without a spice shelf, a dish that's short of something, and the back button.
+
+**The virtual phone crashes on this page when it draws in software,** its usual way here. It runs on the real graphics card with `-gpu host`. The crash is in the emulator, not the game, but which part of the page sets it off wasn't found.
 
 ---
 
