@@ -20,6 +20,7 @@ val STAT_NAMES = mapOf("mig" to "Might", "agi" to "Agility", "vit" to "Vitality"
 data class Recipe(
     val id: String,
     val name: String,
+    val short: String = "",        // for when it shares a pot with another
     val band: String = "all",
     @SerialName("class") val recipeClass: String = "food",
     val boosts: List<String> = emptyList(),   // the stats this food raises. The first gets all the points.
@@ -33,3 +34,30 @@ data class Recipe(
     val hohLevel: Int = 0,             // minimum HoH level to craft (only relevant when recipeClass == "hoh")
     val treatsWoundTypes: List<String> = emptyList(), // wound type ids this recipe treats, e.g. ["physical", "will"]
 )
+
+private const val BESIDE = "+"
+
+/** Two dishes in one pot. The first gives all its points and the second half of them: see Plate. */
+val Recipe.isPair: Boolean get() = BESIDE in id
+
+/** The dish that leads, for one of these or for a plain dish. */
+fun leadOf(dishId: String): String = dishId.substringBefore(BESIDE)
+
+private fun Recipe.with(beside: Recipe): Recipe = copy(
+    id = id + BESIDE + beside.id,
+    name = "$short with ${beside.short}",
+    boosts = boosts + beside.boosts,
+    ingredients = ingredients + beside.ingredients,
+    description = "Mostly ${short.lowercase()}, with ${beside.short.lowercase()} in the same pot. It takes what both take.",
+    knownAtStart = false
+)
+
+/** Every way to put two dishes from the same land together. */
+fun pairsOf(recipes: List<Recipe>): List<Recipe> {
+    val dishes = recipes.filter { it.recipeClass == FOOD_CLASS }
+    return dishes.flatMap { lead -> dishes.filter { it.landId == lead.landId && it.id != lead.id }.map { lead.with(it) } }
+}
+
+/** The ones someone who knows these dishes could cook. */
+fun pairsKnown(recipes: List<Recipe>, known: Set<String>): List<Recipe> =
+    recipes.filter { it.isPair && it.id.split(BESIDE).all { part -> part in known } }

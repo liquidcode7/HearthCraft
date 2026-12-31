@@ -86,4 +86,13 @@ The numbers are in `gear.json` and `forge.json`. How they tested is at the botto
 
 ## How it tested
 
-Filled in as each part is built.
+**Two dishes together.** Wins in 100 at level 30, Fine food, everyone's Elven relic, 1,000 fights each:
+
+| Meals | Cave troll | Troll band | Goblin bands | Wargs |
+|---|---|---|---|---|
+| The usual plan, one stat each | 76 | 54 | 100 | 100 |
+| The same, with Will or Vitality added | 96 | 92 | 100 | 100 |
+| Goose for everyone | 26 | 24 | 64 | 83 |
+| Goose and perch for everyone | 51 | 57 | 95 | 97 |
+
+It's a big step up. It makes winning the cave's gold a lot safer, and a poor plan still loses about half the time. The very hard fights will have to be built with it in mind.

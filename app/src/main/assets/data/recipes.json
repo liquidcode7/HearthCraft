@@ -2,6 +2,7 @@
   {
     "id": "boar_with_apples",
     "name": "Boar with Apples",
+    "short": "Boar",
     "class": "food",
     "boosts": [
       "mig"
@@ -27,6 +28,7 @@
   {
     "id": "buttered_trout",
     "name": "Buttered Trout",
+    "short": "Trout",
     "class": "food",
     "boosts": [
       "agi"
@@ -52,6 +54,7 @@
   {
     "id": "spiced_mutton_roast",
     "name": "Spiced Mutton Roast",
+    "short": "Mutton",
     "class": "food",
     "boosts": [
       "vit"
@@ -77,6 +80,7 @@
   {
     "id": "mushroom_supper",
     "name": "Mushroom Supper",
+    "short": "Mushrooms",
     "class": "food",
     "boosts": [
       "wil"
@@ -99,14 +103,14 @@
     "description": "Mushrooms and barley cooked thick with thyme. Best straight from the pan.",
     "knownAtStart": true
   },
-  {"id": "venison_with_sloes", "name": "Venison with Sloes", "class": "food", "boosts": ["mig"], "points": [12, 15, 20, 23, 27], "fromLevel": 10, "landId": "lone_lands", "ingredients": [{"id": "venison", "qty": 1}, {"id": "sloes", "qty": 1}, {"id": "juniper", "qty": 1}], "description": "Venison seared dark over a hot fire, with a sharp sauce of sloes and juniper."},
-  {"id": "hare_and_bilberries", "name": "Hare and Bilberries", "class": "food", "boosts": ["agi"], "points": [12, 15, 20, 23, 27], "fromLevel": 10, "landId": "lone_lands", "ingredients": [{"id": "hare", "qty": 1}, {"id": "bilberries", "qty": 1}, {"id": "wild_garlic", "qty": 1}], "description": "Hare roasted with wild garlic, and bilberries burst in the pan."},
-  {"id": "grouse_and_burdock", "name": "Grouse and Burdock Pot", "class": "food", "boosts": ["vit"], "points": [12, 15, 20, 23, 27], "fromLevel": 10, "landId": "lone_lands", "ingredients": [{"id": "grouse", "qty": 1}, {"id": "burdock", "qty": 1}, {"id": "heather_tips", "qty": 1}], "description": "Grouse and burdock left in the pot all afternoon, with heather for the scent."},
-  {"id": "hazelnut_dumplings", "name": "Hazelnut Dumplings", "class": "food", "boosts": ["wil"], "points": [12, 15, 20, 23, 27], "fromLevel": 10, "landId": "lone_lands", "ingredients": [{"id": "hazelnuts", "qty": 1}, {"id": "wild_oats", "qty": 1}, {"id": "nettles", "qty": 1}], "description": "Oat and hazelnut dumplings, fat as fists, in a green nettle broth."},
-  {"id": "goose_and_crab_apples", "name": "Wild Goose with Crab Apples", "class": "food", "boosts": ["mig"], "points": [18, 22, 30, 33, 38], "fromLevel": 20, "landId": "trollshaws", "ingredients": [{"id": "wild_goose", "qty": 1}, {"id": "crab_apples", "qty": 1}, {"id": "marjoram", "qty": 1}], "description": "Goose roasted until the skin cracks, with crab apples gone soft in the fat and marjoram over the top."},
-  {"id": "pigeon_and_elderberries", "name": "Wood Pigeon with Elderberries", "class": "food", "boosts": ["agi"], "points": [18, 22, 30, 33, 38], "fromLevel": 20, "landId": "trollshaws", "ingredients": [{"id": "wood_pigeon", "qty": 1}, {"id": "elderberries", "qty": 1}, {"id": "beech_nuts", "qty": 1}], "description": "Pigeon breasts, pink in the middle, with a dark elderberry sauce and toasted beech nuts."},
-  {"id": "goat_and_chestnut_stew", "name": "Goat and Chestnut Stew", "class": "food", "boosts": ["vit"], "points": [18, 22, 30, 33, 38], "fromLevel": 20, "landId": "trollshaws", "ingredients": [{"id": "wild_goat", "qty": 1}, {"id": "chestnuts", "qty": 1}, {"id": "wild_carrots", "qty": 1}], "description": "Goat stewed until it falls apart, thick with chestnuts and sweet wild carrots."},
-  {"id": "perch_in_sorrel_broth", "name": "Perch in Sorrel Broth", "class": "food", "boosts": ["wil"], "points": [18, 22, 30, 33, 38], "fromLevel": 20, "landId": "trollshaws", "ingredients": [{"id": "perch", "qty": 1}, {"id": "wood_sorrel", "qty": 1}, {"id": "wild_onions", "qty": 1}], "description": "River perch in a sharp green broth of sorrel and wild onions."},
+  {"id": "venison_with_sloes", "name": "Venison with Sloes", "short": "Venison", "class": "food", "boosts": ["mig"], "points": [12, 15, 20, 23, 27], "fromLevel": 10, "landId": "lone_lands", "ingredients": [{"id": "venison", "qty": 1}, {"id": "sloes", "qty": 1}, {"id": "juniper", "qty": 1}], "description": "Venison seared dark over a hot fire, with a sharp sauce of sloes and juniper."},
+  {"id": "hare_and_bilberries", "name": "Hare and Bilberries", "short": "Hare", "class": "food", "boosts": ["agi"], "points": [12, 15, 20, 23, 27], "fromLevel": 10, "landId": "lone_lands", "ingredients": [{"id": "hare", "qty": 1}, {"id": "bilberries", "qty": 1}, {"id": "wild_garlic", "qty": 1}], "description": "Hare roasted with wild garlic, and bilberries burst in the pan."},
+  {"id": "grouse_and_burdock", "name": "Grouse and Burdock Pot", "short": "Grouse", "class": "food", "boosts": ["vit"], "points": [12, 15, 20, 23, 27], "fromLevel": 10, "landId": "lone_lands", "ingredients": [{"id": "grouse", "qty": 1}, {"id": "burdock", "qty": 1}, {"id": "heather_tips", "qty": 1}], "description": "Grouse and burdock left in the pot all afternoon, with heather for the scent."},
+  {"id": "hazelnut_dumplings", "name": "Hazelnut Dumplings", "short": "Dumplings", "class": "food", "boosts": ["wil"], "points": [12, 15, 20, 23, 27], "fromLevel": 10, "landId": "lone_lands", "ingredients": [{"id": "hazelnuts", "qty": 1}, {"id": "wild_oats", "qty": 1}, {"id": "nettles", "qty": 1}], "description": "Oat and hazelnut dumplings, fat as fists, in a green nettle broth."},
+  {"id": "goose_and_crab_apples", "name": "Wild Goose with Crab Apples", "short": "Wild Goose", "class": "food", "boosts": ["mig"], "points": [18, 22, 30, 33, 38], "fromLevel": 20, "landId": "trollshaws", "ingredients": [{"id": "wild_goose", "qty": 1}, {"id": "crab_apples", "qty": 1}, {"id": "marjoram", "qty": 1}], "description": "Goose roasted until the skin cracks, with crab apples gone soft in the fat and marjoram over the top."},
+  {"id": "pigeon_and_elderberries", "name": "Wood Pigeon with Elderberries", "short": "Wood Pigeon", "class": "food", "boosts": ["agi"], "points": [18, 22, 30, 33, 38], "fromLevel": 20, "landId": "trollshaws", "ingredients": [{"id": "wood_pigeon", "qty": 1}, {"id": "elderberries", "qty": 1}, {"id": "beech_nuts", "qty": 1}], "description": "Pigeon breasts, pink in the middle, with a dark elderberry sauce and toasted beech nuts."},
+  {"id": "goat_and_chestnut_stew", "name": "Goat and Chestnut Stew", "short": "Goat", "class": "food", "boosts": ["vit"], "points": [18, 22, 30, 33, 38], "fromLevel": 20, "landId": "trollshaws", "ingredients": [{"id": "wild_goat", "qty": 1}, {"id": "chestnuts", "qty": 1}, {"id": "wild_carrots", "qty": 1}], "description": "Goat stewed until it falls apart, thick with chestnuts and sweet wild carrots."},
+  {"id": "perch_in_sorrel_broth", "name": "Perch in Sorrel Broth", "short": "Perch", "class": "food", "boosts": ["wil"], "points": [18, 22, 30, 33, 38], "fromLevel": 20, "landId": "trollshaws", "ingredients": [{"id": "perch", "qty": 1}, {"id": "wood_sorrel", "qty": 1}, {"id": "wild_onions", "qty": 1}], "description": "River perch in a sharp green broth of sorrel and wild onions."},
   {
     "id": "athelas_poultice",
     "name": "Athelas Poultice",

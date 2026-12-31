@@ -1,5 +1,9 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.pairsKnown
+import com.liquidcode7.hearthcraft.data.model.leadOf
+import com.liquidcode7.hearthcraft.data.model.TWO_DISHES
+import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.FireNow
 import com.liquidcode7.hearthcraft.data.model.Perk
 import com.liquidcode7.hearthcraft.data.model.potMs
@@ -66,6 +70,10 @@ fun kitchenBook(
         )
     }
 
+/** The dishes that could go in with the open one, as the two of them together. Empty until they've been shown how, and away from a proper kitchen. */
+fun besideThis(dishId: String, recipes: List<Recipe>, known: Set<String>, home: Household, hasKitchen: Boolean): List<Recipe> =
+    if (TWO_DISHES !in home.done || !hasKitchen) emptyList() else pairsKnown(recipes, known).filter { leadOf(it.id) == leadOf(dishId) }
+
 /** The dishes from one land, for its bar in the book. */
 data class LandPage(val land: Land, val dishes: List<BookEntry>)
 
@@ -93,4 +101,4 @@ fun potState(
 }
 
 /** What a dish does for anyone. How much depends on how well it's cooked. */
-fun raises(boosts: List<String>): String = "Raises " + boosts.joinToString(" and ") { STAT_NAMES[it] ?: it }
+fun raises(boosts: List<String>): String = "Raises " + boosts.joinToString(", and half as much ") { STAT_NAMES[it] ?: it }

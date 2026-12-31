@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.sim
 
+import com.liquidcode7.hearthcraft.data.model.pairsOf
 import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.inspirationName
@@ -69,7 +70,7 @@ private fun header(data: GameData, setup: FightSetup): List<String> {
 }
 
 private fun mealName(data: GameData, meal: Meal?): String =
-    if (meal == null) "hungry" else "${data.recipes.first { it.id == meal.dish }.name} (${meal.grade.displayName})"
+    if (meal == null) "hungry" else "${(data.recipes + pairsOf(data.recipes)).first { it.id == meal.dish }.name} (${meal.grade.displayName})"
 
 fun fightText(data: GameData, setup: FightSetup, summary: Summary, seed: Int): String = buildString {
     fun share(count: Int) = pct(100f * count / summary.fights)

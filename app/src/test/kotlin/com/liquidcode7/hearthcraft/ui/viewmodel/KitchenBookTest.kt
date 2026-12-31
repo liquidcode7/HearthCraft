@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.pairsOf
+import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.model.LONE_LANDS
 import com.liquidcode7.hearthcraft.data.model.landsFrom
@@ -81,5 +83,20 @@ class KitchenBookTest {
         val entry = book(setOf("trout")).single()
         assertEquals(rules.quickXp..rules.quickXp, potState(entry, withCare = false, hasKitchen = false, rules).xp)
         assertEquals(rules.carefulXp[Grade.COMMON.ordinal]..rules.carefulXp[Grade.SUPERB.ordinal], potState(entry, withCare = true, hasKitchen = false, rules).xp)
+    }
+
+    @Test
+    fun `another dish can share the pot once Rivendell's cook has shown them, in a proper kitchen`() {
+        val all: List<Recipe> = Json { ignoreUnknownKeys = true }
+            .decodeFromString(javaClass.classLoader!!.getResourceAsStream("data/recipes.json")!!.bufferedReader().readText())
+        val recipes = all + pairsOf(all)
+        val known = setOf("boar_with_apples", "buttered_trout", "goose_and_crab_apples")
+        val shown = Household(learned = setOf("two_dishes"))
+        fun beside(id: String, home: Household = shown, hasKitchen: Boolean = true) = besideThis(id, recipes, known, home, hasKitchen).map { it.name }
+        assertEquals(listOf("Boar with Trout"), beside("boar_with_apples"))
+        assertEquals("the same choices once one is picked", listOf("Boar with Trout"), beside("boar_with_apples+buttered_trout"))
+        assertEquals("the others from there aren't known", emptyList<String>(), beside("goose_and_crab_apples"))
+        assertEquals(emptyList<String>(), beside("boar_with_apples", hasKitchen = false))
+        assertEquals(emptyList<String>(), beside("boar_with_apples", home = Household()))
     }
 }

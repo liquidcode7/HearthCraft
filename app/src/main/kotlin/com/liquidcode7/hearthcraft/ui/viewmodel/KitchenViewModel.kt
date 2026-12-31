@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.pairsKnown
+import com.liquidcode7.hearthcraft.data.model.isPair
 import com.liquidcode7.hearthcraft.data.model.FireNow
 import com.liquidcode7.hearthcraft.data.model.Perk
 import com.liquidcode7.hearthcraft.data.model.Perks
@@ -109,18 +111,21 @@ class KitchenViewModel @Inject constructor(
 
     private val choice = MutableStateFlow(PotChoice())
 
-    val book: StateFlow<List<BookEntry>> = combine(
+    /** Every dish they know, and any two of them together. */
+    private val everything: StateFlow<List<BookEntry>> = combine(
         inventory.observeIngredients(), player.observeDiscoveredIds(), player.observe(), inventory.observePreparedFood()
     ) { pantry, known, state, cooked ->
-        kitchenBook(gameData.recipes, known, pantry, state?.cookingXp ?: 0, rules, cooked)
+        kitchenBook(gameData.recipes, known + pairsKnown(gameData.recipes, known).map { it.id }, pantry, state?.cookingXp ?: 0, rules, cooked)
     }.keep(emptyList())
+
+    val book: StateFlow<List<BookEntry>> = everything.map { entries -> entries.filterNot { it.dish.isPair } }.keep(emptyList())
 
     val pages: StateFlow<List<LandPage>> = book.map { pagesOf(it, gameData.lands) }.keep(emptyList())
 
     val level: StateFlow<LevelProgress> = player.observe().map { cookingLevel(rules, it?.cookingXp ?: 0) }.keep(cookingLevel(rules, xp = 0))
 
     /** The open dish, or null while the book is showing. */
-    val pot: StateFlow<PotState?> = combine(choice, book, player.observe(), cooking) { picked, entries, state, pots ->
+    val pot: StateFlow<PotState?> = combine(choice, everything, player.observe(), cooking) { picked, entries, state, pots ->
         val entry = entries.find { it.dish.id == picked.dishId } ?: return@combine null
         val now = System.currentTimeMillis()
         val perks = state?.let { gameData.perksOf(it.home) } ?: Perks()
@@ -139,6 +144,15 @@ class KitchenViewModel @Inject constructor(
 
     // Quick or careful stays picked, so cooking the same way again is one tap. Extras don't, so none are used by accident.
     fun open(dish: Recipe) { choice.value = choice.value.copy(dishId = dish.id, jarId = null, extras = emptyList(), isBig = false) }
+
+    /** What else could go in the open pot. */
+    val beside: StateFlow<List<Recipe>> = combine(choice, player.observeDiscoveredIds(), player.observe()) { picked, known, state ->
+        if (picked.dishId == null || state == null) emptyList()
+        else besideThis(picked.dishId, gameData.recipes, known, state.home, hasKitchenAt(state, System.currentTimeMillis()))
+    }.keep(emptyList())
+
+    /** One of those, or a plain dish again. Everything else about the pot stays as it was. */
+    fun chooseBeside(dishId: String) { choice.value = choice.value.copy(dishId = dishId) }
     fun close() { choice.value = choice.value.copy(dishId = null) }
     fun chooseCare(withCare: Boolean) { choice.value = choice.value.copy(withCare = withCare) }
 
@@ -201,6 +215,7 @@ class KitchenViewModel @Inject constructor(
         val withCare = picked.withCare
         val state = player.get() ?: return
         val now = System.currentTimeMillis()
+        if (dish.isPair && besideThis(dish.id, gameData.recipes, player.getDiscoveredRecipeIds(), state.home, hasKitchenAt(state, now)).none { it.id == dish.id }) return
         val slot = cookingPlacesAt(state, now).firstOrNull { sessions.activeCookingSlot(it) == null } ?: return
         val perks = gameData.perksOf(state.home)
         val isBig = picked.isBig && perks[Perk.BIG_POT] > 0

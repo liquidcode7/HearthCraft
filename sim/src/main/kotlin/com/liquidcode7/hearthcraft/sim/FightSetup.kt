@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.sim
 
+import com.liquidcode7.hearthcraft.data.model.pairsOf
 import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.COMBAT_MAX_LEVEL
@@ -88,7 +89,7 @@ fun dishesFor(data: GameData, bandId: String): List<Recipe> =
     data.recipes.filter { it.recipeClass == "food" && it.band in listOf("all", bandId) }
 
 private fun findDish(data: GameData, bandId: String, id: String): Recipe =
-    dishesFor(data, bandId).find { it.id == id } ?: throw BadSetup("This band has no dish called \"$id\".")
+    dishesFor(data, bandId).let { it + pairsOf(it) }.find { it.id == id } ?: throw BadSetup("This band has no dish called \"$id\".")
 
 private fun findRelic(data: GameData, id: String): Relic =
     data.relics.find { it.id == id } ?: throw BadSetup("There's no relic called \"$id\". There's: ${data.relics.joinToString { it.id }}.")

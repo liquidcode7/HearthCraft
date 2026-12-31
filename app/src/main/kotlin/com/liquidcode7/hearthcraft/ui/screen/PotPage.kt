@@ -61,6 +61,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.liquidcode7.hearthcraft.data.model.leadOf
+import com.liquidcode7.hearthcraft.data.model.isPair
+import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.R
 import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.Pipe
@@ -210,6 +213,7 @@ private fun PotChoices(pot: PotState, extras: PotExtras?, viewModel: KitchenView
                 else Missing(source.words, source.button, onGet = { onFind(Place.MAP, line.id) })
             }
         }
+        Beside(pot.entry.dish, viewModel)
         if (extras != null) Shelf(extras.offered, viewModel::tapExtra)
         Spacer(Modifier.height(16.dp))
         Heading("How will you cook it?")
@@ -227,6 +231,19 @@ private fun PotChoices(pot: PotState, extras: PotExtras?, viewModel: KitchenView
         Spacer(Modifier.height(8.dp))
         SkillMeter(pot, care = viewModel.rules.care, kitchen = viewModel.rules.kitchen)
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+/** Another dish in the same pot. Not there at all until Rivendell's cook has shown them. */
+@Composable
+private fun Beside(dish: Recipe, viewModel: KitchenViewModel) {
+    val offered by viewModel.beside.collectAsState()
+    if (offered.isEmpty()) return
+    Spacer(Modifier.height(16.dp))
+    Heading("Another dish in the same pot?")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        CareChip("Just this", isPicked = !dish.isPair) { viewModel.chooseBeside(leadOf(dish.id)) }
+        offered.forEach { two -> CareChip("With ${two.name.substringAfter(" with ").lowercase()}", isPicked = two.id == dish.id) { viewModel.chooseBeside(two.id) } }
     }
 }
 

@@ -47,6 +47,9 @@ fun HouseRoom.looksNow(done: Set<String>): List<String> = looks.now(done)
 
 fun HouseRoom.pictureNow(done: Set<String>): String = if (later.isNotEmpty() && later in done) laterPicture else picture
 
+/** What the head cook shows them: two dishes in one pot. */
+const val TWO_DISHES = "two_dishes"
+
 private fun HouseRoom.visitedId() = "room_$id"
 
 fun HouseRoom.isNewTo(home: Household): Boolean = visitedId() !in home.read

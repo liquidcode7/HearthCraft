@@ -6,6 +6,7 @@ import com.liquidcode7.hearthcraft.data.model.with
 import com.liquidcode7.hearthcraft.data.model.StateWords
 import com.liquidcode7.hearthcraft.data.model.TestStart
 import com.liquidcode7.hearthcraft.data.model.landsFrom
+import com.liquidcode7.hearthcraft.data.model.pairsOf
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.PatchNotes
 import android.content.Context
@@ -47,7 +48,8 @@ class GameDataRepository @Inject constructor(
     val bands: List<Band> by lazy { load("bands.json") }
     val bandMembers: List<BandMember> by lazy { load("band_members.json") }
     val ingredients: List<Ingredient> by lazy { load("ingredients.json") }
-    val recipes: List<Recipe> by lazy { load("recipes.json") }
+    /** Every dish and remedy, and every two dishes that go in one pot. */
+    val recipes: List<Recipe> by lazy { load<Recipe>("recipes.json").let { it + pairsOf(it) } }
     val encounters: List<Encounter> by lazy { load("encounters.json") }
     val grimoires: List<Grimoire> by lazy { load("grimoires.json") }
     val growthCurves: List<GrowthCurve> by lazy { load("growth_curves.json") }
