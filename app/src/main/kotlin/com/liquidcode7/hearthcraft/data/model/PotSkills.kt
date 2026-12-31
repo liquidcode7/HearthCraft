@@ -4,7 +4,6 @@ import kotlin.random.Random
 
 private const val SURE = 100
 const val DOUBLE_BATCH = 2     // pots' worth
-private const val MINUTE_MS = 60_000L
 
 /** The fire the next pot goes on: the skills behind it, the last dish it cooked, and whether another one is going. */
 data class FireNow(val perks: Perks = Perks(), val lastDish: String? = null, val isBusy: Boolean = false)

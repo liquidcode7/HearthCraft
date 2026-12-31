@@ -629,15 +629,15 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 ### Pipe-weed
 
 - **Each leaf has to be found in the wild first (Wes, 28 December 2026).** So far only in HearthCraft Home. Southlinch grows on the sheltered south slope and Old Toby at the old camps. A stop there has the same chance as a clipping, and once is enough. Until then the garden doesn't mention pipe-weed.
-- **Two beds of its own (Wes, 26 December 2026).** The first is free and the second costs 80 gold. A bed takes 8 hours and fills one jar with 8 pipefuls.
+- **Two beds of its own (Wes, 26 December 2026).** The first is free and the second costs 80 gold. A bed takes 4 hours and fills one jar with 8 pipefuls. It was 8 hours until 30 December 2026, when Wes halved it along with the jars and the ale.
 - **Old Toby is for the cook, and Southlinch, Bree's own leaf, is for the company (Wes chose the idea, Claude the leaves).** A pipeful while a batch cooks with care gives more XP. Quick batches get nothing from it. A pipeful each before a fight gives everyone more Fate, with one button.
 - **The longer it's in the jar, the stronger it is (Wes).** There are only two jars, and a full one can't take a new harvest.
 
 | Age | After | Old Toby: a careful batch gives | Southlinch |
 |---|---|---|---|
 | Fresh | 0 | 10 more XP | +1% Fate |
-| Cured | 1 day | 20 more | +3% Fate |
-| Aged | 3 days | 30 more | +5% Fate |
+| Cured | 12 hours | 20 more | +3% Fate |
+| Aged | 36 hours | 30 more | +5% Fate |
 
 - Wes set the Fate at 1 to 5%. In the simulator that changes the win rate by less than half a point. 20, 40 and 60% would add about 2, 5 and 7 points.
 - No Fate food still holds. This is a leaf, not a meal.
@@ -657,15 +657,15 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 
 | Yeast | Found | Best ale | Takes | Wins | Sells for |
 |---|---|---|---|---|---|
-| Baker's | from the start | Fine | 1 day | 25% | 20 gold |
-| Orchard | 30%, the first time they pick apples each day | Superb | 2 days | 60% | 45 |
-| Honey | 20%, the first time they gather in the Chetwood each day, once they have orchard | Pristine | 3 days | 90% | 75 |
+| Baker's | from the start | Fine | 12 hours | 25% | 20 gold |
+| Orchard | 30%, the first time they pick apples each day | Superb | 24 hours | 60% | 45 |
+| Honey | 20%, the first time they gather in the Chetwood each day, once they have orchard | Pristine | 36 hours | 90% | 75 |
 
 - **In HearthCraft Full, apples from their own orchard count as picking apples too.** Otherwise building the orchard made the yeast harder to find. The recipe says where to look for the next yeast.
 - **One chance a day, not one a trip.** With a chance on every trip, someone playing 3 times a day waited weeks for what a half-hour player found in 2 days. This way going out more never becomes a chore.
 - **A round shared after a win adds 10% to its XP, which is 3 for each of them.** Rounds come from casks they entered, or a cask they keep instead of selling. Once for each fight.
 - Ale never heals and never shortens a rest. That belongs to the Houses of Healing.
-- By `tools/economy.py`, someone checking every half hour has orchard yeast on day 2, wins on day 3 and has honey on day 5. At 3 visits a day it's days 6, 6 and 9.
+- By `tools/economy.py` with the halved times, someone playing 5 times a day first wins on day 3 (it was 4.4) and finishes Bree-land in 10.1 days (it was 11.3), with about 1,100 gold left (it was 930).
 - Wes agreed to all of these numbers. They're in `ale.json`.
 - **[PROPOSED] Still to build:** a regular order that pays more, and rare recipes found while exploring.
 

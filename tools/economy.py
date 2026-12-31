@@ -239,7 +239,7 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
             if leaf_ready is not None and leaf_ready <= now and not pipefuls:
                 leaf_ready, pipefuls, jar_filled = None, LEAF["harvest"], now
             if leaf_ready is None:
-                leaf_ready = now + LEAF["hoursToGrow"] * 60
+                leaf_ready = now + LEAF["minutesToGrow"]
             for cask in [c for c in casks if c[1] <= now]:
                 casks.remove(cask)
                 if has_won:

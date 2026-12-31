@@ -8,12 +8,13 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
 internal const val HOUR_MS = 3_600_000L
+internal const val MINUTE_MS = 60_000L
 
 /** The rules of pipe-weed, from pipeweed.json. A harvest goes straight into a jar and gets stronger there. */
 @Serializable
 data class PipeWeed(
     val bedPrices: List<Int>,   // for each bed after the first, which is free
-    val hoursToGrow: Int,
+    val minutesToGrow: Int,
     val harvest: Int,           // pipefuls from one bed. They fill one jar
     val jars: Int,
     val fetching: FetchRules,

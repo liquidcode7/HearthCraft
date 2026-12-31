@@ -35,7 +35,7 @@ enum class Perk {
     FRESH_XP,
     BASKETS,                                        // a day
     COMES_AGAIN,                                    // chance
-    LEAF_HOURS, JAR_PIPES, JARS,
+    LEAF_MINUTES, JAR_PIPES, JARS,
     SECOND_JAR,                                     // chance
     ROSEHIPS, MUSTARD,                              // how many a bed gives
     DARK_COMB,                                      // chance

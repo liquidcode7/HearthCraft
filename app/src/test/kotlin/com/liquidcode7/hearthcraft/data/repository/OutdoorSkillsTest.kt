@@ -245,7 +245,7 @@ class OutdoorSkillsTest {
     private suspend fun jars() = weed.observeJars().first()
     private suspend fun growLeaf(rules: PipeWeed, random: Random = Random(1)) {
         assertTrue(weed.plant(rules, 0, TOBY, now = 0))
-        assertTrue(weed.harvest(rules, 0, now = rules.hoursToGrow * HOUR_MS, random = random))
+        assertTrue(weed.harvest(rules, 0, now = rules.minutesToGrow * MINUTE_MS, random = random))
     }
 
     @Test
@@ -254,8 +254,8 @@ class OutdoorSkillsTest {
         growLeaf(leaf)
         assertEquals(listOf(8), jars().map { it.pipefuls })
         assertEquals(40, home.gardeningXp)
-        val best = leaf.with(perks(Perk.LEAF_HOURS to 6, Perk.JAR_PIPES to 10, Perk.JARS to 12, Perk.SECOND_JAR to 100))
-        assertEquals(6 to 12, best.hoursToGrow to best.jars)
+        val best = leaf.with(perks(Perk.LEAF_MINUTES to 180, Perk.JAR_PIPES to 10, Perk.JARS to 12, Perk.SECOND_JAR to 100))
+        assertEquals(180 to 12, best.minutesToGrow to best.jars)
         growLeaf(best)
         assertEquals(listOf(8, 10, 10), jars().map { it.pipefuls })
         assertEquals("one harvest, however many jars", 80, home.gardeningXp)
@@ -289,7 +289,7 @@ class OutdoorSkillsTest {
         val tight = leaf.with(perks(Perk.JAR_PIPES to 10))
         weed.plant(tight, 0, TOBY, now = 0)
         dao.state = dao.state!!.copy(money = 500)
-        val ripe = tight.hoursToGrow * HOUR_MS
+        val ripe = tight.minutesToGrow * MINUTE_MS
         assertTrue(weed.sendForLeaf(tight, listOf(TOBY, TOBY), now = ripe))
         assertTrue(weed.takeLeaf(tight, now = ripe + tight.fetching.hours * HOUR_MS))
         assertEquals(listOf(8, 10), jars().map { it.pipefuls }.sorted())

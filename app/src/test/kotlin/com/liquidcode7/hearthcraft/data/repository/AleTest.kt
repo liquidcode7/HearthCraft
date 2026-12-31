@@ -105,6 +105,9 @@ class AleTest {
     }
 
     @Test
+    fun `the best ale is ready in a day and a half`() = assertEquals(listOf(12, 24, 36), ale.ages.map { it.hours })
+
+    @Test
     fun `better ale always wins more often and sells for more`() {
         ale.ages.zipWithNext().forEach { (worse, better) ->
             assertTrue(better.winChance > worse.winChance && better.gold > worse.gold && better.hours > worse.hours)

@@ -76,7 +76,13 @@ fun GardenTab(
     }
 }
 
-private fun lengthOf(minutes: Int): String = if (minutes >= 60 && minutes % 60 == 0) "${minutes / 60} hours" else "$minutes min"
+/** How long something takes, the way a person would say it. */
+internal fun lengthOf(minutes: Int): String = when {
+    minutes == 60                      -> "1 hour"
+    minutes > 60 && minutes % 60 == 0  -> "${minutes / 60} hours"
+    minutes > 60 && minutes % 60 == 30 -> "${minutes / 60} and a half hours"
+    else                               -> "$minutes min"
+}
 
 /** Something they grew, for the inn's kitchen. */
 @Composable

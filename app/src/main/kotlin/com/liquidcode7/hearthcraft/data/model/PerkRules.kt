@@ -31,7 +31,7 @@ fun Garden.with(perks: Perks): Garden = copy(
 )
 
 fun PipeWeed.with(perks: Perks): PipeWeed = copy(
-    hoursToGrow = perks.or(Perk.LEAF_HOURS, hoursToGrow),
+    minutesToGrow = perks.or(Perk.LEAF_MINUTES, minutesToGrow),
     jars = perks.or(Perk.JARS, jars),
     ownHarvest = perks.or(Perk.JAR_PIPES, ownHarvest),
     secondJarChance = perks[Perk.SECOND_JAR]

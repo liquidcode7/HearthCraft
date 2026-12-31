@@ -144,7 +144,7 @@ internal fun AlePanel(detail: AleDetail, ingredientName: String, onBrew: () -> U
             Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(yeast.name, style = MaterialTheme.typography.bodyMedium)
-                    Note("Takes ${days(detail.ale.ages.first { it.grade == yeast.best }.hours)}")
+                    Note("Takes ${lengthOf(detail.ale.ages.first { it.grade == yeast.best }.hours * 60)}")
                 }
                 GradeBadge(yeast.best.ordinal)
             }
@@ -161,8 +161,6 @@ internal fun AlePanel(detail: AleDetail, ingredientName: String, onBrew: () -> U
         }
     }
 }
-
-private fun days(hours: Int): String = if (hours == 24) "1 day" else "${hours / 24} days"
 
 internal fun rounds(count: Int): String = if (count == 1) "1 round" else "$count rounds"
 

@@ -1,6 +1,6 @@
 {
   "bedPrices": [80],
-  "hoursToGrow": 8,
+  "minutesToGrow": 240,
   "harvest": 8,
   "jars": 8,
   "harvestXp": 40,
@@ -24,7 +24,7 @@
   ],
   "ages": [
     { "name": "Fresh", "hours": 0, "extraXp": 10 },
-    { "name": "Cured", "hours": 24, "extraXp": 20 },
-    { "name": "Aged", "hours": 72, "extraXp": 30 }
+    { "name": "Cured", "hours": 12, "extraXp": 20 },
+    { "name": "Aged", "hours": 36, "extraXp": 30 }
   ]
 }

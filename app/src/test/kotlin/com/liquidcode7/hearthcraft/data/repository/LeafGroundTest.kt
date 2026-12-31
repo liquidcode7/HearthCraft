@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.data.repository
 
 import com.liquidcode7.hearthcraft.FakePlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.PlayerState
+import com.liquidcode7.hearthcraft.data.model.MINUTE_MS
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import com.liquidcode7.hearthcraft.data.model.Household
@@ -103,7 +104,7 @@ class LeafGroundTest {
         val bed = bedsIn(LONE_LANDS).single()
         assertTrue("it doesn't take the place of the one in Bree", bedsIn(BREE_LAND).single().id != bed.id)
         assertTrue("any leaf they've found grows there", weed.plant(rules, bed.id, LEAF, now = 0))
-        assertTrue(weed.harvest(rules, bed.id, now = rules.hoursToGrow * HOUR_MS))
+        assertTrue(weed.harvest(rules, bed.id, now = rules.minutesToGrow * MINUTE_MS))
         assertEquals("a harvest leaves it where it was", listOf(bed), bedsIn(LONE_LANDS))
         assertTrue(send(now = walk))
         assertTrue(weed.takeLeaf(rules, now = walk * 2))
@@ -143,7 +144,7 @@ class LeafGroundTest {
         weed.digFirstBed()
         mend()
         assertTrue(send())
-        repeat(rules.jars) { weed.plant(rules, 0, LEAF, now = 0); weed.harvest(rules, 0, now = rules.hoursToGrow * HOUR_MS) }
+        repeat(rules.jars) { weed.plant(rules, 0, LEAF, now = 0); weed.harvest(rules, 0, now = rules.minutesToGrow * MINUTE_MS) }
         assertTrue(weed.takeLeaf(rules, now = walk))
         assertEquals(1, bedsIn(LONE_LANDS).size)
         assertEquals("the jars still wait", listOf(LEAF, LEAF), home.fetching!!.leaves)

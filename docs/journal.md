@@ -22,8 +22,21 @@
 **Wes hasn't answered yet:** Whether running out of time in Weathertop's second part counts as a loss. Weathertop's special rewards still need talking through. Healing and the Houses of Healing are on hold until Wes brings them back.
 **Weathertop Test,** only the two fights at Weathertop (Session 46), is built with `:app:assembleWeathertop`.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.45. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.46. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 56 — 30 December 2026
+**Pipe-weed and ale take half as long. Version 0.46**
+
+**Wes found both slow.** Garden beds take 30 minutes, but a leaf bed took 8 hours and the best ale 3 days.
+
+- **A leaf bed takes 4 hours.** Old Toby is cured after 12 hours and aged after 36.
+- **Ale takes 12, 24 or 36 hours.** Casks already filled count from when they were filled.
+- **Quick leaf** takes off half an hour a point, not an hour.
+- **Measured** at five looks a day: the first ale win on day 3 (was 4.4), Bree-land in 10.1 days (was 11.3), about 1,100 gold left (was 930). Prices weren't touched.
+- **Decided:** no Tobacconist tree, because the garden's Leaf branch already is one. Brewing gets a tree of its own, with a more involved way to brew and more uses for ale. That isn't designed yet.
 
 ---
 

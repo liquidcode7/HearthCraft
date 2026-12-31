@@ -85,7 +85,7 @@ Claude's calls while building. Any of them can change.
 
 This one is new: gardening doesn't have a level yet.
 
-- **A harvest gives 10 XP,** and 5 more when it's not what that bed grew last. Pipe-weed gives 40, because it takes 8 hours.
+- **A harvest gives 10 XP,** and 5 more when it's not what that bed grew last. Pipe-weed gives 40, because it takes 4 hours.
 - It uses the gathering level's costs. That puts most players near level 10 by the end of Bree-land, from about 140 harvests.
 - Gathering XP stays the same.
 
@@ -95,7 +95,7 @@ This one is new: gardening doesn't have a level yet.
 | | Fresh picked | A careful pot with something you harvested that day teaches 3 more XP | 6 |
 | | A basket for the inn | Once a day, trade 10 spare of something you grew for 5 gold | Twice a day |
 | | **Comes again** | 1 time in 4, a picked bed starts growing the same thing again | 1 in 2 |
-| **Leaf** | Quick leaf | A leaf bed takes 7 hours, not 8 | 6 |
+| **Leaf** | Quick leaf | A leaf bed takes 3 and a half hours, not 4 | 3 |
 | | Packed tight | A jar you grow holds 9 pipes, not 8 | 10 |
 | | A longer shelf | Room for 10 jars, not 8 | 12 |
 | | **A second jar** | 1 time in 2, a leaf bed fills two jars | Every time |
@@ -105,7 +105,7 @@ This one is new: gardening doesn't have a level yet.
 | | **A thick hedge** | Rosehips and mustard take 6 hours | 4 |
 
 - A bed growing rosehips or mustard isn't growing anything else, so it's a real choice.
-- All of Leaf together gives 20 pipes every 6 hours from one bed, where today it's 8 every 8.
+- All of Leaf together gives 20 pipes every 3 hours from one bed, where without it it's 8 every 4.
 
 ## Pipe-weed
 

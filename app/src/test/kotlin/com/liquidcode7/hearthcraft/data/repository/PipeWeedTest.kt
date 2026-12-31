@@ -3,6 +3,7 @@ package com.liquidcode7.hearthcraft.data.repository
 import com.liquidcode7.hearthcraft.FakePlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.LeafJar
 import com.liquidcode7.hearthcraft.data.db.PlayerState
+import com.liquidcode7.hearthcraft.data.model.MINUTE_MS
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.PipeWeed
@@ -31,7 +32,7 @@ class PipeWeedTest {
     private val rules: PipeWeed = Json.decodeFromString(
         javaClass.classLoader!!.getResourceAsStream("data/pipeweed.json")!!.bufferedReader().readText()
     )
-    private val ripe = rules.hoursToGrow * HOUR_MS
+    private val ripe = rules.minutesToGrow * MINUTE_MS
     private val dao = FakePlayerStateDao().apply { state = PlayerState(household = Household(leaves = setOf(TOBY, SOUTHLINCH)).saved()) }
     private val weed = InMemoryStore().pipeWeed(PlayerRepository(dao))
 
@@ -176,6 +177,12 @@ class PipeWeedTest {
         assertTrue(weed.smoke(0, 1))
         assertTrue(jars().isEmpty())
         assertFalse(weed.smoke(0, 1))
+    }
+
+    @Test
+    fun `a bed takes 4 hours, and a jar is at its best in a day and a half`() {
+        assertEquals(4 * 60, rules.minutesToGrow)
+        assertEquals(listOf(0, 12, 36), rules.ages.map { it.hours })
     }
 
     @Test

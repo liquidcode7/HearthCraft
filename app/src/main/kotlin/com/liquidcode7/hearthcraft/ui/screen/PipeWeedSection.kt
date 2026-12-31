@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.data.db.LeafBed
 import com.liquidcode7.hearthcraft.data.db.LeafJar
+import com.liquidcode7.hearthcraft.data.model.MINUTE_MS
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import com.liquidcode7.hearthcraft.data.model.Leaf
@@ -86,7 +87,7 @@ internal fun PipeWeedSection(viewModel: PipeWeedViewModel = hiltViewModel()) {
     if (empty > 0) Text(if (empty == 1) "1 jar is empty." else "$empty jars are empty.", style = MaterialTheme.typography.bodyMedium, color = Sage)
     if (beds.isEmpty() && patch?.isAsked != true) Text("The beds are in Bree. The jars come along.", style = MaterialTheme.typography.bodySmall, color = Sage)
     if (beds.isNotEmpty()) Text(
-        "A bed takes ${rules.hoursToGrow} hours and fills ${jarsFilled(rules)} with ${rules.ownHarvest} pipefuls${if (rules.secondJarChance > 0) " each" else ""}. Old Toby gets better in the jar. The others are as good fresh.",
+        "A bed takes ${lengthOf(rules.minutesToGrow)} and fills ${jarsFilled(rules)} with ${rules.ownHarvest} pipefuls${if (rules.secondJarChance > 0) " each" else ""}. Old Toby gets better in the jar. The others are as good fresh.",
         style = MaterialTheme.typography.bodySmall, color = Sage
     )
 }
@@ -109,7 +110,7 @@ private fun LeafBedEntry(bed: LeafBed, number: Int, rules: PipeWeed, hasRoom: Bo
             }
             val left = (bed.readyAt - rememberNow()).coerceAtLeast(0)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Ring(fraction = 1f - left.toFloat() / (rules.hoursToGrow * HOUR_MS), color = Good, size = 64.dp, stroke = 5.dp) {
+                Ring(fraction = 1f - left.toFloat() / (rules.minutesToGrow * MINUTE_MS), color = Good, size = 64.dp, stroke = 5.dp) {
                     Text(if (left == 0L) "Ready" else clock(left), style = MaterialTheme.typography.labelMedium)
                 }
                 Column {
@@ -127,7 +128,7 @@ private fun LeafBedEntry(bed: LeafBed, number: Int, rules: PipeWeed, hasRoom: Bo
 private fun JarCard(jar: LeafJar, rules: PipeWeed, onEmpty: () -> Unit) {
     val leaf = rules.leaf(jar.leafId) ?: return
     var isAsking by remember(jar.filledAt) { mutableStateOf(false) }
-    // It can take three days to fill one again, so one slip of the thumb shouldn't lose it.
+    // It can take a day and a half to fill one again, so one slip of the thumb shouldn't lose it.
     if (isAsking) AlertDialog(
         onDismissRequest = { isAsking = false },
         title = { Text("Throw out ${pipefuls(jar.pipefuls)}?") },

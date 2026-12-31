@@ -14,6 +14,7 @@ import com.liquidcode7.hearthcraft.data.model.isDugIn
 import com.liquidcode7.hearthcraft.data.model.isEnough
 import com.liquidcode7.hearthcraft.data.model.isMended
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
+import com.liquidcode7.hearthcraft.data.model.MINUTE_MS
 import com.liquidcode7.hearthcraft.data.model.PipeWeed
 import com.liquidcode7.hearthcraft.data.model.emptyJars
 import com.liquidcode7.hearthcraft.data.model.fetchPrice
@@ -44,7 +45,7 @@ class PipeWeedRepository @Inject constructor(
     suspend fun plant(rules: PipeWeed, bedId: Int, leafId: String, now: Long = System.currentTimeMillis(), timer: (Long) -> Long = { it }): Boolean = transactions.run {
         val bed = dao.beds().find { it.id == bedId } ?: return@run false
         if (bed.leafId != null || rules.leaf(leafId) == null || leafId !in player.get()?.home?.leaves.orEmpty()) return@run false
-        dao.saveBed(bed.copy(leafId = leafId, readyAt = now + timer(rules.hoursToGrow * HOUR_MS)))
+        dao.saveBed(bed.copy(leafId = leafId, readyAt = now + timer(rules.minutesToGrow * MINUTE_MS)))
         true
     }
 

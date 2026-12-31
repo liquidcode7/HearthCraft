@@ -1,4 +1,10 @@
 [
+  { "version": "0.46",
+    "changes": [
+      "Pipe-weed grows in 4 hours, down from 8. Old Toby is cured after 12 hours in the jar and aged after 36, down from 1 day and 3 days.",
+      "Ale is ready in half the time: 12, 24 or 36 hours, depending on the yeast. Casks already in the barrel count too.",
+      "The Quick leaf skill now takes half an hour off for each point."
+    ] },
   { "version": "0.45",
     "changes": [
       "The stone on the Greenway is gone for now, and so is its coin. There was no reason to go back to it."

@@ -8,9 +8,9 @@
   "orderPercent": 50,
   "roundXpPercent": 10,
   "ages": [
-    { "grade": "FINE", "hours": 24, "gold": 20, "winChance": 25 },
-    { "grade": "SUPERB", "hours": 48, "gold": 45, "winChance": 60 },
-    { "grade": "PRISTINE", "hours": 72, "gold": 75, "winChance": 90 }
+    { "grade": "FINE", "hours": 12, "gold": 20, "winChance": 25 },
+    { "grade": "SUPERB", "hours": 24, "gold": 45, "winChance": 60 },
+    { "grade": "PRISTINE", "hours": 36, "gold": 75, "winChance": 90 }
   ],
   "yeasts": [
     { "id": "bakers", "name": "Baker's yeast", "best": "FINE" },

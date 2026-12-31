@@ -78,8 +78,8 @@
           "words": ["1 time in 4, a garden bed you pick starts growing the same thing again.", "Every other time, a garden bed you pick starts growing the same thing again."] }
       ] },
       { "name": "Leaf", "skills": [
-        { "id": "quick_leaf", "name": "Quick leaf", "perk": "LEAF_HOURS", "amounts": [7, 6],
-          "words": ["A pipe-weed bed takes 7 hours, not 8.", "A pipe-weed bed takes 6 hours, not 8."] },
+        { "id": "quick_leaf", "name": "Quick leaf", "perk": "LEAF_MINUTES", "amounts": [210, 180],
+          "words": ["A pipe-weed bed takes 3 and a half hours, not 4.", "A pipe-weed bed takes 3 hours, not 4."] },
         { "id": "packed_tight", "name": "Packed tight", "perk": "JAR_PIPES", "amounts": [9, 10],
           "words": ["A jar you grow holds 9 pipefuls, not 8.", "A jar you grow holds 10 pipefuls, not 8."] },
         { "id": "longer_shelf", "name": "A longer shelf", "perk": "JARS", "amounts": [10, 12],
