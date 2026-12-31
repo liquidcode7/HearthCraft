@@ -19,7 +19,7 @@ class TestStartTest {
     private val cooking: Cooking = json.decodeFromString(read("cooking"))
     private val people = chosenMembers(json.decodeFromString(read("band_members")), "greycloaks", "ranged")
     private val world = TestWorld(
-        landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws"))), cooking, json.decodeFromString(read("encounters")), json.decodeFromString(read("relics")),
+        landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws"), read("rivendell"))), cooking, json.decodeFromString(read("encounters")), json.decodeFromString(read("relics")),
         json.decodeFromString(read("ingredients")), json.decodeFromString(read("errands")), json.decodeFromString(read("house")), visitsToTrust = 3, company = people
     )
     private val bree = world.lands.first()
@@ -70,7 +70,7 @@ class TestStartTest {
 
     @Test
     fun `the map table says nothing of a hidden place that has nothing left to tell`() {
-        val shaws = world.lands.last()
+        val shaws = world.lands.first { it.id == TROLLSHAWS }
         assertEquals(null, hiddenHint(shaws, begun(starts.last()).home))
         assertTrue(hiddenHint(shaws, begun(starts.first { it.landId == shaws.id }).home) != null)
     }

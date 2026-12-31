@@ -28,7 +28,7 @@ class WatchHouseTest {
     private fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
     private val lands = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws")))
     private val land = lands.last()
-    private val inn = json.decodeFromString<List<Inn>>(read("inns")).last()
+    private val inn = json.decodeFromString<List<Inn>>(read("inns")).first { it.landId == TROLLSHAWS }
     private val lamp = inn.lamp!!
     private val house: House = json.decodeFromString(read("house"))
     private val ingredients: List<Ingredient> = json.decodeFromString(read("ingredients"))

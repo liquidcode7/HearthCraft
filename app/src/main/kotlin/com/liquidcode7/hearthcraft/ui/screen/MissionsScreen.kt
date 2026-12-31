@@ -234,7 +234,7 @@ private fun ChooseMission(
                 OnTheWay(stay.land, journey)
                 return@ScrollingColumn
             }
-            Text("Tap a fight on the map.", style = MaterialTheme.typography.titleSmall)
+            Text(if (spots.any { it is FightSpot }) "Tap a fight on the map." else "It's peaceful here. For a fight, go back down the Road.", style = MaterialTheme.typography.titleSmall)
             LandMap(stay.land, spots, onOpen = { spot ->
                 if (spot is FightSpot && !spot.isLocked) bandViewModel.openFight(spot.fight) else if (spot is ClosedSpot && spot.isInn) onOpenInn() else lockedId = spot.id
             })

@@ -18,7 +18,7 @@ private const val SPIDERS = "greycloaks_spiders"
 class HiddenPlacesTest {
     private val json = Json { ignoreUnknownKeys = true }
     private fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
-    private val lands = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws")))
+    private val lands = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws"), read("rivendell")))
     private val bree = lands.first()
     private val loneLands = lands[1]
     private val ingredients: List<Ingredient> = json.decodeFromString(read("ingredients"))
@@ -32,7 +32,7 @@ class HiddenPlacesTest {
 
     @Test
     fun `there are four in the Lone-lands and one in the Trollshaws, and nothing in the game explains them`() {
-        assertEquals(listOf(0, 4, 1), lands.map { it.hidden.size })
+        assertEquals(listOf(0, 4, 1, 0), lands.map { it.hidden.size })
         val lore = lands.flatMap { it.hidden }.flatMap { it.words + it.later }
         for (line in listOf("The bowl was empty. It had been washed.", "The meal is where you left it. There is frost on it.",
             "The wood was stacked and kept dry. The word to light it never came.", "Far to the north, a light answered. It has not been seen since.",

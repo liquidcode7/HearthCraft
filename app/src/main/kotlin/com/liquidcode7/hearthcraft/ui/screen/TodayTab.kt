@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.RIVENDELL
 import com.liquidcode7.hearthcraft.ui.viewmodel.Need
 import com.liquidcode7.hearthcraft.data.model.campPlaceName
 import com.liquidcode7.hearthcraft.data.model.cookingPlaceName
@@ -77,7 +78,7 @@ fun TodayTab(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
     val main = running.firstOrNull()
     val isPair = status.hasSecondFire && main?.place != Place.MISSIONS    // a fight takes the big ring for itself
     val title = when (main?.place) {
-        null           -> if (status.doneDishes.isEmpty()) (if (stay.journey != null) "On the road" else if (stay.isInBree) "The hearth is quiet" else if (stay.isAtInn) (stay.inn?.takeIf { it.lamp != null }?.name ?: "The inn") + " is quiet" else "The camp is quiet") else "The food is ready"
+        null           -> if (status.doneDishes.isEmpty()) (if (stay.journey != null) "On the road" else if (stay.isInBree) "The hearth is quiet" else if (stay.land.id == RIVENDELL) "The house is quiet" else if (stay.isAtInn) (stay.inn?.takeIf { it.lamp != null }?.name ?: "The inn") + " is quiet" else "The camp is quiet") else "The food is ready"
         Place.MISSIONS -> "The band is away"
         else           -> if (stay.isInBree) "Food is on the hearth" else "Food is on the fire"
     }

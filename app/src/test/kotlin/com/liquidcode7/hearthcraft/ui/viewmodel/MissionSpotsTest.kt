@@ -16,7 +16,7 @@ import kotlin.math.abs
 class MissionSpotsTest {
     private val json = Json { ignoreUnknownKeys = true }
     private fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
-    private val lands = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws")))
+    private val lands = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws"), read("rivendell")))
     private val fights = json.decodeFromString<List<Encounter>>(read("encounters")).filterNot { it.parked }
 
     private fun detail(fight: Encounter, bandLevel: Int) = EncounterDetail(

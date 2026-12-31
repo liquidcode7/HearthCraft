@@ -32,7 +32,7 @@ class GardenTest {
     private val rules: Garden = json.decodeFromString(read("garden"))
     private val ingredients: List<Ingredient> = json.decodeFromString(read("ingredients"))
 
-    private val lands = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws")))
+    private val lands = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws"), read("rivendell")))
     private val bree = lands.first()
     private val loneLands = lands[1]
 

@@ -1,0 +1,176 @@
+{
+  "landId": "rivendell",
+  "rooms": [
+    {
+      "id": "forge",
+      "name": "The forges",
+      "picture": "riv_forge",
+      "laterPicture": "riv_forge_bare",
+      "later": "anvil_bare",
+      "area": {
+        "left": 0.06,
+        "top": 0.52,
+        "right": 0.36,
+        "bottom": 0.79
+      },
+      "guide": [
+        {
+          "name": "What it's for",
+          "text": "Armor and cloaks are made here. The smith works with you, and you choose every blow."
+        },
+        {
+          "name": "What it costs",
+          "text": "Gold, metal and hides from outside, and a meal for the smith. It's expensive, and it stays expensive."
+        },
+        {
+          "name": "First",
+          "text": "Smiths here don't work for strangers. Help this one out, and you won't be one."
+        }
+      ],
+      "looks": [
+        {
+          "text": "It's hot, dark and very old. One smith is working. There's a second anvil at the far end with a cloth over it, and nobody goes near it.",
+          "until": "first_piece"
+        },
+        {
+          "text": "There's fresh ash round the anvil at the far end, and the cloth has been put back a little crooked.",
+          "after": "first_piece",
+          "until": "anvil_bare"
+        },
+        {
+          "text": "The cloth is folded on the floor, and the anvil under it is bare. Whatever was there has gone.",
+          "after": "anvil_bare"
+        }
+      ],
+      "quests": [
+        {
+          "id": "smith_fed",
+          "who": "The smith",
+          "title": "A supper at the forge",
+          "words": "\"I missed supper. I missed yesterday's too. Bring me something hot and good, and I'll have time to talk.\"",
+          "meals": 1,
+          "grade": 3,
+          "thanks": "He eats it standing up, and wipes the bowl with his thumb. \"Now, then. What did you want made?\"",
+          "gives": "He'll work with you, once he has iron.",
+          "wants": "A Superb meal, or better"
+        },
+        {
+          "id": "armor_open",
+          "who": "The smith",
+          "title": "Iron from the old mine",
+          "words": "\"There's a Dwarf mine up past the moor. The iron they left is better than anything we dig. Bring me 6 bars, and I'll show you what it's for.\"",
+          "takes": {
+            "dwarf_iron": 6
+          },
+          "needs": "smith_fed",
+          "thanks": "He taps a bar with one knuckle, and listens to it. \"Yes. Roll your sleeves up.\"",
+          "gives": "You can make armor now."
+        },
+        {
+          "id": "cloaks_open",
+          "who": "The smith",
+          "title": "Wool for the weavers",
+          "words": "\"Armor's half of it. My sister weaves, and she's out of mountain wool. Bring 8, and she'll set up the loom.\"",
+          "takes": {
+            "mountain_wool": 8
+          },
+          "needs": "first_piece",
+          "thanks": "She holds it up to the light, says one word in Elvish, and starts at once.",
+          "gives": "You can make cloaks now."
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "name": "The library",
+      "picture": "riv_library",
+      "area": {
+        "left": 0.2,
+        "top": 0.17,
+        "right": 0.38,
+        "bottom": 0.5
+      },
+      "guide": [
+        {
+          "name": "What it's for",
+          "text": "Everything anyone here has ever thought worth keeping. For now, it's a good place to sit."
+        }
+      ],
+      "looks": [
+        {
+          "text": "Books to the ceiling, and a table by the window. Someone has been taking rubbings of old carved stones. They've left a note under the lamp: back when the passes are clear."
+        },
+        {
+          "text": "One shelf has been emptied in a hurry. All the maps of the south are out on the table.",
+          "until": "anvil_bare"
+        },
+        {
+          "text": "The maps are back on their shelf. One is missing.",
+          "after": "anvil_bare"
+        }
+      ]
+    },
+    {
+      "id": "kitchens",
+      "name": "The kitchens",
+      "picture": "riv_kitchen",
+      "goesTo": "COOK",
+      "button": "Cook here",
+      "area": {
+        "left": 0.68,
+        "top": 0.55,
+        "right": 0.98,
+        "bottom": 0.8
+      },
+      "guide": [
+        {
+          "name": "What it's for",
+          "text": "This is where you cook while you're here. Everything you could want is in it already: two fires, an oven and a proper kitchen."
+        }
+      ],
+      "looks": [
+        {
+          "text": "Warm, busy and very clean. Somebody has cleared you a table, and found you a stool to stand on."
+        }
+      ],
+      "quests": [
+        {
+          "id": "two_dishes",
+          "who": "The head cook",
+          "title": "Two good dishes",
+          "words": "\"I've cooked for a very long time, and never with a hobbit. Bring me two different dishes from the Trollshaws, Fine or better. I want to see something.\"",
+          "meals": 2,
+          "grade": 2,
+          "landId": "trollshaws",
+          "thanks": "The cook tastes one, then the other, then puts them on the same plate. \"There. Why does nobody ever do that?\"",
+          "gives": "You can cook two dishes together now, in any proper kitchen.",
+          "wants": "Two different Trollshaws dishes, Fine or better"
+        }
+      ]
+    },
+    {
+      "id": "hall",
+      "name": "The Hall of Fire",
+      "picture": "riv_hall",
+      "goesTo": "INN",
+      "button": "Sit down",
+      "area": {
+        "left": 0.46,
+        "top": 0.32,
+        "right": 0.83,
+        "bottom": 0.54
+      },
+      "guide": [
+        {
+          "name": "What it's for",
+          "text": "Somebody here is always hungry for something. You can serve a supper, sell your spare meals, and hear what people are saying."
+        }
+      ],
+      "looks": [
+        {
+          "text": "The fire is never out, summer or winter. People come here to sing, or to listen, or to be left alone."
+        }
+      ]
+    }
+  ]
+}

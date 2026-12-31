@@ -25,7 +25,8 @@ data class Inn(
     val puzzle: Puzzle? = null,
     val lamp: Lamp? = null,     // where nobody lives, this takes the place of the hungry guest, the slate and the common room
     val newsTitle: String = "Heard at the bar",
-    val tab: String = "Inn"     // what its tab on the Home page is called
+    val tab: String = "Inn",    // what its tab on the Home page is called
+    val dishesFrom: String = "" // the land whose dishes people ask for, where it isn't this one
 )
 
 /** Something a guest can't work out, from inns.json. [tries] is what they say about each ingredient, and [id] counts as done once it's the [answer]. */
@@ -43,8 +44,9 @@ data class SupperRules(val servings: Int, val minutes: Int, val changePercent: I
 @Serializable
 data class News(val text: String, val after: String = "", val until: String = "")
 
-fun Inn.newsNow(done: Set<String>): List<String> =
-    news.filter { (it.after.isEmpty() || it.after in done) && it.until !in done }.map { it.text }
+fun Inn.newsNow(done: Set<String>): List<String> = news.now(done)
+
+fun List<News>.now(done: Set<String>): List<String> = filter { (it.after.isEmpty() || it.after in done) && it.until !in done }.map { it.text }
 
 /** What the hungry guest pays for a plate, with [morePercent] from what's on tap. Halves round up. */
 fun Inn.guestGold(grade: Int, morePercent: Int = 0): Int = (gold[grade] * guestGoldTimes * (100 + morePercent) + 50) / 100

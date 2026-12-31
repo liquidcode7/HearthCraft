@@ -69,7 +69,7 @@ class MapSpotsTest {
     @Test
     fun `every hidden place can be tapped, clear of the inn and everything that grows`() {
         fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
-        for (land in landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws")))) {
+        for (land in landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws"), read("rivendell")))) {
             val marks = land.hidden.map { Triple(it.id, it.x, it.y) } + land.places.map { Triple(it.id, it.x, it.y) } + land.closed.map { Triple(it.id, it.x, it.y) }
             for (hidden in land.hidden) {
                 assertTrue(hidden.id, hidden.x in 0.05f..0.95f && hidden.y in 0.05f..0.95f)

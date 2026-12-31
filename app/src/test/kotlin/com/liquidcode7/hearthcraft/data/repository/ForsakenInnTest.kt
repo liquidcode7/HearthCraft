@@ -45,7 +45,7 @@ class ForsakenInnTest {
     private val inns: List<Inn> = json.decodeFromString(read("inns"))
     private val pony = inns.first()
     private val forsaken = inns[1]
-    private val lands = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws")))
+    private val lands = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws"), read("rivendell")))
     private val loneLands = lands[1]
     private val recipes: List<Recipe> = json.decodeFromString(read("recipes"))
     private val errands: List<Errand> = json.decodeFromString(read("errands"))

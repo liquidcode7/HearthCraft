@@ -50,5 +50,8 @@ private val PARTS = mapOf(
 
 fun partsIn(landId: String): HomeParts = PARTS[landId] ?: BREE_PARTS
 
+/** Whether they have this part of a home where they are. Rivendell had all of it long before they came. */
+fun Household.hasPart(part: (HomeParts) -> String): Boolean = landId == RIVENDELL || part(partsIn(landId)) in built
+
 /** The table they can sit down to after a win in this land. */
 fun tableIn(landId: String): String = partsIn(landId).table

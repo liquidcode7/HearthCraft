@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.LONE_LANDS
 import com.liquidcode7.hearthcraft.data.model.TapPerk
 import com.liquidcode7.hearthcraft.data.model.guestGold
 import com.liquidcode7.hearthcraft.data.model.hintsHeard
@@ -8,7 +9,6 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.AleDetail
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.viewmodel.HouseViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.GuestWords
-import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.data.model.ClosedPlace
 import com.liquidcode7.hearthcraft.ui.viewmodel.PonyViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -68,7 +68,6 @@ fun PonyTab(onGoTo: (Place) -> Unit, viewModel: PantryViewModel = hiltViewModel(
     val lastWords by viewModel.lastWords.collectAsState()
     val house by houseViewModel.detail.collectAsState()
     val quests = house?.quests.orEmpty()
-    val isAway = inn.landId != BREE_LAND
     val morning by ponyViewModel.morning.collectAsState()
     morning?.let { MorningDialog(it, onDismiss = ponyViewModel::morningSeen) }
     pony?.lamp?.let { lamp ->
@@ -105,7 +104,7 @@ fun PonyTab(onGoTo: (Place) -> Unit, viewModel: PantryViewModel = hiltViewModel(
         slate?.let { SlateTile(it, onCollect = ponyViewModel::collectSupper) }
         NewsTile(inn.newsTitle, pony?.news.orEmpty() + ale?.takeIf { it.hasRecipe }?.let { it.ale.hintsHeard(it.home, rememberNow()) }.orEmpty())
         ale?.let { PonyAleTile(it, aleViewModel, onOpenKitchen = { onGoTo(Place.COOK) }) }
-        if (isAway) FetchTile()
+        if (inn.landId == LONE_LANDS) FetchTile()     // the only one with a patch of its own to mend
 
         SectionHeading("Sell your spare meals")
         Text(inn.note, style = MaterialTheme.typography.bodySmall, color = Sage)

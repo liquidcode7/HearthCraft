@@ -82,7 +82,7 @@ class FoodDataTest {
 
     @Test
     fun `what every win brings home exists, and one win is enough to brew with`() {
-        val stills = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws"))).flatMap { it.stills }.mapNotNull { it.makes }
+        val stills = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws"), read("rivendell"))).flatMap { it.stills }.mapNotNull { it.makes }
         for ((id, quantity) in load<Encounter>("encounters").flatMap { it.spoils.entries }) {
             assertTrue(id, ingredients.any { it.id == id })
             assertTrue(id, quantity >= stills.firstNotNullOf { it.takes[id] })

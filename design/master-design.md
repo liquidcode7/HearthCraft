@@ -56,18 +56,18 @@ Rewritten 25 December 2026 from `docs/redesign.md`. The design it replaced is in
 - The hobbit cooks at the Prancing Pony in Bree, and the company lodges there. The Bree-land chapter is ordinary trouble around town in the summer and autumn before Frodo arrives.
 - The chapter ends on the night Frodo's party stays at the inn. The hobbit cooks their supper without knowing who they are. In the night the Black Riders come.
 - By morning, Strider has left with four hobbits. Butterbur is sick with guilt, because he forgot to send on a letter Gandalf left with him months ago. He asks the company to look out for them on the road.
-- So they go because someone asked, and because it was right. They don't know about the Ring until Rivendell.
+- So they go because someone asked, and because it was right. They're never told about the Ring (Wes, 31 December 2026). At Rivendell they learn that a fellowship set out and that it matters most of all. They may suspect the rest.
 - Strider's party keeps off the road and goes through the wild. The company takes the road, which is why they're sometimes ahead and sometimes behind.
 - Each has a reason to say yes. Aldric is kin to the Rangers. Cael was sent from Rivendell to watch the road. Borin has heard that a messenger from Mordor came to the Dwarves asking about a hobbit and a ring. Mira's home is Bree. The melee Fighter's reason isn't written yet.
 
-**[PROPOSED]** At Rivendell they learn the truth and join Elrond's scouts, who search the land for about two months before the Fellowship leaves. That's what the raids are.
+**[PROPOSED]** At Rivendell, Elrond's scouts are searching the land for about two months before the Fellowship leaves. The hard fights there could be the band helping them. They aren't designed yet.
 
 ### How every land works (Wes, 30 December 2026)
 
 - **Bree-land, the Lone-lands and the Trollshaws all have the same structure.** Each new land needs its kitchen and home base unlocked again: pipe-weed, garden beds, the smokehouse and the other small upgrades.
 - **Every one of those quests starts at the inn.** After that, it's followed and worked on where it belongs: the garden, the kitchen, the camp and so on. The Trollshaws have no inn, so there they start at the watch-house by the Last Bridge (Wes, 31 December 2026).
 - **Relics aren't regular.** There are more in the Trollshaws, and none in Rivendell for now.
-- **Rivendell is different.** It has no fights except special ones the band is sent out on, and those are very hard. It's a place to learn new things, upgrade equipment and deepen skills and knowledge. Runic carving is there (`future/wishlist.md`).
+- **Rivendell is different.** It has no fights except special ones the band is sent out on, and those are very hard. It's a place to learn new things, make armor and cloaks, and deepen skills and knowledge. Songs and runes come later. The whole design is `rivendell.md`.
 - **Bree-land and the Lone-lands are lined up (Wes, 30 December 2026).** Both have the same pages, and every upgrade in both opens one of three ways. The whole plan is `docs/line-up-the-lands.md`.
 
 | Way | Used for | Cost |
@@ -92,7 +92,7 @@ Rewritten 25 December 2026 from `docs/redesign.md`. The design it replaced is in
 | Bree-land | 1–10 | Feeding the band well | Wolf-Master |
 | Lone-lands | 11–20 | Armor, and dread around Weathertop | Rhudaur Men |
 | Trollshaws (`trollshaws.md`) | 21–30 | Huge hits | Troll band |
-| Rivendell | 30 | Raids that mix everything | To design |
+| Rivendell (`rivendell.md`) | 30 | Crafting, not fights. Very hard ones come later | To design |
 
 ---
 
@@ -423,7 +423,7 @@ Wes settled Aldric's and Cael's on 25 December 2026. The numbers are first setti
 5. **XP:** early levels in a zone come fast, and the last few are slow.
 6. **Recipe Rank is removed,** and cooking grimoires too.
 7. **Sweeping old dungeons is allowed,** with reduced XP and loot.
-8. **Two-stat food starts at Rivendell,** using the dishes the player already knows. The lead stat gets all the points and the second gets half. Third and fourth stats come well after Moria, so don't design them now. Store a dish's boosts as a list so they can be added later.
+8. **Two-stat food starts at Rivendell,** using the dishes the player already knows. The lead stat gets all the points and the second gets half. Third and fourth stats come well after Moria, so don't design them now. Store a dish's boosts as a list so they can be added later. Any two dishes from the same land go in one pot (`rivendell.md`).
 
 ---
 
@@ -498,7 +498,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
   - They only ask for dishes the player knows, and never the same one twice running if there's a choice.
   - They wait as long as it takes. The next one comes in when the player gets home from a day out.
   - It's there so the player has a reason to cook more than the few dishes that suit the company best. Keep it to one guest: no order board or reputation.
-- Each zone has its own place to serve. The Forsaken Inn is the suggestion for the Lone-lands. The Trollshaws have a watch-house instead of an inn (`trollshaws.md`). Rivendell needs its own.
+- Each zone has its own place to serve. The Forsaken Inn is the suggestion for the Lone-lands. The Trollshaws have a watch-house instead of an inn (`trollshaws.md`). Rivendell has the Hall of Fire (`rivendell.md`).
 
 ### The camp
 
@@ -764,7 +764,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 **[PROPOSED]** Wes's idea, and the scope isn't final. Hidden bosses drop rare gear.
 - A relic is a named, one-of-a-kind item. Everyone can have one of their own (Wes, 29 December 2026), and carries it from the moment it's won. When they prepare, the player can pick their normal weapon instead (Wes, 29 December 2026).
 - It does one unusual thing. It is not a flat stat boost, because the band's strength should come from food.
-- No common gear, upgrades, crafting or gear shop.
+- There's no gear but relics until Rivendell, and never a gear shop. There, armor and cloaks are made at the forge (Wes, 31 December 2026). They make food work better and never replace it. See `rivendell.md`.
 - Build only the Barrow-wight's for now. They all deal Westernesse damage, which is why they hit wights and wraiths harder. Each belongs to certain people:
   - **Barrow-blade:** there's one each for Aldric, Borin and a melee Fighter. Armor still reduces its damage.
   - **Barrow bow:** a ranged Fighter only. It never turns up for a company without one.
@@ -877,7 +877,7 @@ Don't build this until Wes has played Bree-land and said it's fun.
 | What the player character is called. Use "the provisioner" until then | Any time |
 | What gold is for | Before Phase 8 |
 | A real name for Dawnwort | Lone-lands |
-| Rivendell's raids and boss | Rivendell |
+| Rivendell's very hard fights | After the rest of Rivendell |
 
 ### Parked
 

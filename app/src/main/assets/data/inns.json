@@ -305,5 +305,91 @@
         "after": "pale_stone"
       }
     ]
+  },
+  {
+    "id": "hall_of_fire",
+    "landId": "rivendell",
+    "dishesFrom": "trollshaws",
+    "name": "The Hall of Fire",
+    "short": "The Hall",
+    "tab": "Hall",
+    "region": "Rivendell",
+    "note": "Nobody here goes hungry, but they'll try anything once. They insist on paying.",
+    "gold": [
+      1,
+      2,
+      3,
+      5,
+      8
+    ],
+    "guestGoldTimes": 3,
+    "newsTitle": "Said by the fire",
+    "guests": [
+      "A harper",
+      "A smith with burnt sleeves",
+      "A very old Elf",
+      "A scout in from the snow",
+      "A Dwarf who is waiting to go home"
+    ],
+    "arrives": {},
+    "lines": {
+      "A harper": [
+        "\"I have a song about bread. It's eleven hundred years old, and it's mostly about butter.\"",
+        "\"Hum the one your mother sang while she cooked. No, go on. I want to write it down.\"",
+        "\"I played your mother's tune last night. Nobody left early.\""
+      ],
+      "A smith with burnt sleeves": [
+        "He eats with his left hand. The right one is still holding tongs that aren't there.",
+        "\"The fire was up all night again. It isn't my work. I only carry the coal.\"",
+        "\"Don't ask me what's under the cloth. I'd like to know too.\""
+      ],
+      "A very old Elf": [
+        "\"I knew the people who planted the tree these came from. They argued about where to put it.\"",
+        "\"You're in a hurry. It's all right. Hobbits always are, and then they stop for lunch.\"",
+        "\"I've eaten here every night since the house was built. This is new. Thank you.\""
+      ],
+      "A scout in from the snow": [
+        "\"Three weeks out, and nothing. No tracks, no birds. I'd rather have found something.\"",
+        "\"They keep sending us further. Nobody says what we're looking for.\"",
+        "\"We found a black horse in the river, a long way down. Then another.\""
+      ],
+      "A Dwarf who is waiting to go home": [
+        "\"We came with a question and we've had an answer. I liked it better before.\"",
+        "\"My son has gone very quiet. That isn't like him. He's been sharpening the same axe for two days.\"",
+        "\"If you're ever in Dale, say my name at any door. I'll tell it to you when I'm sure who's listening.\""
+      ]
+    },
+    "visitsToTrust": 0,
+    "supper": {
+      "servings": 6,
+      "minutes": 120,
+      "changePercent": 50
+    },
+    "news": [
+      {
+        "text": "Four hobbits came in with a Ranger. One of them was carried. He's up now, and he's been seen at second breakfast.",
+        "until": "first_piece"
+      },
+      {
+        "text": "There was a council out on the porch. It went on past noon. Nobody who was there will say a word about it."
+      },
+      {
+        "text": "The scouts have gone out again, every way there is. They were told to look for nothing, and make sure of it.",
+        "until": "anvil_bare"
+      },
+      {
+        "text": "Somebody was hammering in the forge long after midnight. It wasn't the smiths. They were all in here, listening.",
+        "after": "first_piece",
+        "until": "anvil_bare"
+      },
+      {
+        "text": "A small company left at dusk, going south. No horns and no songs. One of them was leading a pony.",
+        "after": "anvil_bare"
+      },
+      {
+        "text": "The house has been very quiet since. People keep looking at the door.",
+        "after": "anvil_bare"
+      }
+    ]
   }
 ]

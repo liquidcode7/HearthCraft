@@ -16,6 +16,7 @@ import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.SkillTrees
 import com.liquidcode7.hearthcraft.data.model.Draught
 import com.liquidcode7.hearthcraft.data.model.Errand
+import com.liquidcode7.hearthcraft.data.model.GreatHouse
 import com.liquidcode7.hearthcraft.data.model.House
 import com.liquidcode7.hearthcraft.data.model.PipeWeed
 import com.liquidcode7.hearthcraft.data.model.Cooking
@@ -57,6 +58,7 @@ class GameDataRepository @Inject constructor(
     val effectWords: List<StateWords> by lazy { load("effects.json") }
     val changelog: List<PatchNotes> by lazy { load("changelog.json") }
     val relics: List<Relic> by lazy { load("relics.json") }
+    val greatHouse: GreatHouse by lazy { json.decodeFromString(readData("rivendell_house.json")) }
     val house: House by lazy { json.decodeFromString(readData("house.json")) }
     val errands: List<Errand> by lazy { load("errands.json") }
     val skills: SkillTrees by lazy { json.decodeFromString(readData("skills.json")) }
@@ -72,7 +74,7 @@ class GameDataRepository @Inject constructor(
     val testStarts: List<TestStart> by lazy { load("test_starts.json") }
     val oddsGuide: OddsGuide by lazy { json.decodeFromString(readData("odds.json")) }
     /** Every land, in the order the Road goes. */
-    val lands: List<Land> by lazy { landsFrom(listOf("land.json", "lone_lands.json", "trollshaws.json").map(::readData)) }
+    val lands: List<Land> by lazy { landsFrom(listOf("land.json", "lone_lands.json", "trollshaws.json", "rivendell.json").map(::readData)) }
     val bree: Land get() = lands.first()
 
     /** What the player's own skills change. The rules below come with that worked in already. */

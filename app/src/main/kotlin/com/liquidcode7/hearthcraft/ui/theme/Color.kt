@@ -46,6 +46,7 @@ val ManaBlue = Color(0xFF4DA3FF)
 val BreeStrip = Color(0xFF3C7436)
 val LoneLandsStrip = Color(0xFF9A4F2C)
 val TrollshawsStrip = Color(0xFF2F5560)
+val RivendellStrip = Color(0xFF6B5524)
 
 // Grades have colors nothing else uses.
 val GradeCrude = Color(0xFF5D7068)

@@ -7,7 +7,8 @@ enum class Shelf(val label: String, private vararg val kinds: String) {
     GRAINS("Grains and nuts", "grain", "nut"),
     FRUIT("Fruit", "fruit"),
     HERBS("Herbs", "herb"),
-    BREWS("For remedies and brews", "remedy", "honey", "venom");
+    BREWS("For remedies and brews", "remedy", "honey", "venom"),
+    FORGE("For the forge", "metal", "hide", "gem");
 
     companion object {
         /** Anything of a new kind goes on the last shelf, so it's never missing from the pantry. */

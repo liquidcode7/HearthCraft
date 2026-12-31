@@ -73,7 +73,7 @@ class InnRepository @Inject constructor(
         if (here.guest != null || inn.lamp != null) return
         // People ask for what's cooked where they are. Nobody in Bree has heard of anything from further along the Road.
         val known = player.getDiscoveredRecipeIds()
-        val dishes = recipes.filter { it.id in known && it.recipeClass == FOOD_CLASS && it.landId == inn.landId }.map { it.id }
+        val dishes = recipes.filter { it.id in known && it.recipeClass == FOOD_CLASS && it.landId == inn.dishesFrom.ifEmpty { inn.landId } }.map { it.id }
         nextGuest(inn, state.home, dishes, lastDish = here.guestDishId)?.let { guest ->
             player.change { it.with(inn, here.copy(guestName = guest.name, guestDishId = guest.dishId)) }
         }

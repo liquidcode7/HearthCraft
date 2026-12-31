@@ -411,7 +411,7 @@ What's known so far:
 - Lowering five to three would leave someone stuck without a poultice after 25 to 67 of every 100 losses, depending on the fight.
 - The healing level still doesn't do anything.
 
-- **Runic carving (Wes, 29 and 30 December 2026).** Runes carved into relics for special effects. Not designed yet.
+- **Runic carving (Wes, 29 and 30 December 2026).** Runes for special effects. How they're found and carved is settled in `design/rivendell.md`. Not built yet.
   - Someone has to carve them, in places like Rivendell (Wes).
   - It waits for Rivendell. Nobody carves a simpler rune before then (Wes, 30 December 2026).
   - It's expensive, but not crazy expensive (Wes).

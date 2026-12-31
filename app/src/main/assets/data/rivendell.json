@@ -1,0 +1,212 @@
+{
+  "id": "rivendell",
+  "name": "Rivendell",
+  "roadMinutes": 60,
+  "opensWith": "greycloaks_troll_band",
+  "startingPlaces": [
+    "ford",
+    "birch_woods",
+    "shaws_edge"
+  ],
+  "places": [
+    {
+      "id": "ford",
+      "name": "The Ford",
+      "note": "Shallow water over white stones. The bank is torn up on both sides, and a good way back.",
+      "ingredientIds": [
+        "perch",
+        "wood_sorrel",
+        "wild_onions"
+      ],
+      "x": 0.195,
+      "y": 0.24,
+      "lines": [
+        "Perch hold still behind the big stones. Everything else is swept through.",
+        "Wood sorrel grows down to the high water mark, and the mark is very high.",
+        "Pull the onions from the near bank. The far one is all hoofprints."
+      ],
+      "addInId": "rosehips"
+    },
+    {
+      "id": "birch_woods",
+      "name": "The birch woods",
+      "note": "White trunks, yellow leaves, and deer that don't run.",
+      "ingredientIds": [
+        "stag_hide",
+        "wood_pigeon",
+        "marjoram",
+        "crab_apples"
+      ],
+      "x": 0.37,
+      "y": 0.73,
+      "lines": [
+        "The hunters here leave the hides to dry on a line. Take one, and leave something for it.",
+        "Marjoram comes up wherever the sun gets through.",
+        "The apples fall in the grass. The deer leave you about half."
+      ],
+      "addInId": "dark_honey"
+    },
+    {
+      "id": "shaws_edge",
+      "name": "The edge of the Trollshaws",
+      "note": "The last of the dark trees. You know the way from here.",
+      "ingredientIds": [
+        "wild_goose",
+        "elderberries",
+        "chestnuts",
+        "beech_nuts"
+      ],
+      "x": 0.09,
+      "y": 0.55,
+      "lines": [
+        "Geese cut across the corner of the wood in the evening.",
+        "The chestnuts here are smaller, and nobody has to share them with a troll.",
+        "You can hear the river the whole time. It helps, going home."
+      ],
+      "addInId": "marrow_bone"
+    },
+    {
+      "id": "heather_moor",
+      "name": "The heather moor",
+      "note": "Purple as far as you can see, and wind all day.",
+      "ingredientIds": [
+        "mountain_wool",
+        "wild_goat",
+        "wild_carrots"
+      ],
+      "x": 0.515,
+      "y": 0.13,
+      "lines": [
+        "The wild sheep leave wool on the heather. You only have to walk behind them.",
+        "Goats stay on the high side of the wind.",
+        "The carrots are no longer than your finger. They're worth it."
+      ],
+      "addInId": "dark_honey"
+    },
+    {
+      "id": "old_mine",
+      "name": "The old mine",
+      "note": "A square door in the hill, cut by Dwarves who left before anyone here can remember. That's saying something.",
+      "ingredientIds": [
+        "dwarf_iron",
+        "old_silver"
+      ],
+      "x": 0.645,
+      "y": 0.3,
+      "lines": [
+        "There's iron stacked by the door, as if they were coming back for it.",
+        "The silver is thin here, and it runs down. Don't follow it.",
+        "Borin put his hand on the door frame, and stood there a while."
+      ]
+    },
+    {
+      "id": "high_pass",
+      "name": "The way to the high pass",
+      "note": "A goat path, and then not even that.",
+      "ingredientIds": [
+        "mountain_wool",
+        "stag_hide"
+      ],
+      "x": 0.82,
+      "y": 0.25,
+      "lines": [
+        "Wool catches on the rocks where the path is narrow.",
+        "Stags come up here to get away from the flies.",
+        "There's snow above you, and it's lower than it was last week."
+      ],
+      "addInId": "hot_mustard"
+    },
+    {
+      "id": "mountain_lake",
+      "name": "The mountain lake",
+      "note": "So still that there are two of every mountain.",
+      "ingredientIds": [
+        "green_beryl",
+        "perch"
+      ],
+      "x": 0.945,
+      "y": 0.345,
+      "lines": [
+        "The green stones are in the gravel. Look for them with your feet.",
+        "The perch here have never seen a hook.",
+        "Nobody throws stones into it. Nobody can say why not."
+      ],
+      "addInId": "rosehips"
+    },
+    {
+      "id": "crystal_scree",
+      "name": "The bright scree",
+      "note": "A slope of broken stone, with something shining all through it.",
+      "ingredientIds": [
+        "white_crystal",
+        "sloes"
+      ],
+      "x": 0.845,
+      "y": 0.65,
+      "lines": [
+        "Go across it, not up it. It moves.",
+        "The best ones are where the slope came down last winter.",
+        "On a clear night you can see it from the house."
+      ],
+      "addInId": "hot_mustard"
+    }
+  ],
+  "directions": [
+    {
+      "id": "riv_north",
+      "name": "North, up onto the moor",
+      "note": "The ground opens out, and the wind finds you.",
+      "brings": [
+        "wild_goat",
+        "wild_carrots",
+        "wood_sorrel"
+      ],
+      "finds": [
+        "heather_moor",
+        "old_mine"
+      ],
+      "x": 0.645,
+      "y": 0.3
+    },
+    {
+      "id": "riv_east",
+      "name": "East, toward the mountains",
+      "note": "The path climbs until the birches give up.",
+      "brings": [
+        "stag_hide",
+        "wild_goat",
+        "beech_nuts"
+      ],
+      "finds": [
+        "high_pass",
+        "",
+        "mountain_lake"
+      ],
+      "x": 0.945,
+      "y": 0.345
+    },
+    {
+      "id": "riv_south",
+      "name": "South, up the little stream",
+      "note": "It comes down from somewhere bright.",
+      "brings": [
+        "marjoram",
+        "crab_apples",
+        "perch"
+      ],
+      "finds": [
+        "",
+        "crystal_scree"
+      ],
+      "x": 0.845,
+      "y": 0.65
+    }
+  ],
+  "home": {
+    "x": 0.424,
+    "y": 0.4
+  },
+  "closed": [],
+  "bedPrices": [],
+  "bedsNote": "The gardens here have been full for longer than Bree has had a name. They found you one bed."
+}

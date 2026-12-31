@@ -240,5 +240,53 @@
     "gatheringMode": "forage",
     "cultivatable": true,
     "notes": "Small and strong. They grow in the damp."
+  },
+  {
+    "id": "dwarf_iron",
+    "name": "Dwarf-Iron",
+    "kind": "metal",
+    "region": "Rivendell",
+    "gatheringMode": "forage",
+    "notes": "Old bars from the mine, without a speck of rust on them."
+  },
+  {
+    "id": "old_silver",
+    "name": "Old Silver",
+    "kind": "metal",
+    "region": "Rivendell",
+    "gatheringMode": "forage",
+    "notes": "It never goes black."
+  },
+  {
+    "id": "stag_hide",
+    "name": "Stag Hide",
+    "kind": "hide",
+    "region": "Rivendell",
+    "gatheringMode": "forage",
+    "notes": "Thick, soft and quiet when it bends."
+  },
+  {
+    "id": "mountain_wool",
+    "name": "Mountain Wool",
+    "kind": "hide",
+    "region": "Rivendell",
+    "gatheringMode": "forage",
+    "notes": "Rain runs straight off it."
+  },
+  {
+    "id": "white_crystal",
+    "name": "White Crystal",
+    "kind": "gem",
+    "region": "Rivendell",
+    "gatheringMode": "forage",
+    "notes": "Clear all the way through, and always cold."
+  },
+  {
+    "id": "green_beryl",
+    "name": "Green Beryl",
+    "kind": "gem",
+    "region": "Rivendell",
+    "gatheringMode": "forage",
+    "notes": "A pale green stone. You've seen one like it before."
   }
 ]

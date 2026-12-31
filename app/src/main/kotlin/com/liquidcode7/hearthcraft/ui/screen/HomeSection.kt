@@ -3,6 +3,7 @@ package com.liquidcode7.hearthcraft.ui.screen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.liquidcode7.hearthcraft.data.model.RIVENDELL
 import com.liquidcode7.hearthcraft.ui.viewmodel.HomeViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
 
@@ -17,7 +18,7 @@ fun HomeSection(tab: Int, onTab: (Int) -> Unit, viewModel: HomeViewModel, onGoTo
     TabbedSection(section = Section.HOME, tab = tab, onTab = onTab, isWaiting = status::isWaiting, beside = { Purse(status.gold) }, nameOf = { nameIn(it, stay) }) { place ->
         when (place) {
             Place.INN   -> if (stay.journey != null) BackInBree("There's no inn on this stretch of the Road.") else PonyTab(onGoTo)
-            Place.HOUSE -> HouseTab(stay)
+            Place.HOUSE -> if (stay.land.id == RIVENDELL && stay.journey == null) GreatHouseTab(onGoTo) else HouseTab(stay)
             else        -> TodayTab(viewModel, onGoTo)
         }
     }

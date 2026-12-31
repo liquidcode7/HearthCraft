@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.RIVENDELL
 import com.liquidcode7.hearthcraft.data.model.TROLLSHAWS
 import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
@@ -36,7 +37,7 @@ fun DayCard(stay: Stay, route: DayRoute?, mist: List<MistySpot>, onOpenMap: () -
     val now = rememberNow()
     val land = stay.land
     val home = land.home
-    val base = if (land.id == BREE_LAND) "at home" else if (!stay.isAtInn) "at camp" else if (land.id == TROLLSHAWS) "at the watch-house" else "at the inn"
+    val base = if (land.id == BREE_LAND) "at home" else if (!stay.isAtInn) "at camp" else if (land.id == TROLLSHAWS) "at the watch-house" else if (land.id == RIVENDELL) "at the house" else "at the inn"
     val where = route?.takeIf { !it.isBack }?.let { whereabouts(it, home, now) }
     Tile(isMarked = route?.isBack == true, onClick = onOpenMap) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {

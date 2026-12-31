@@ -9,6 +9,7 @@ import kotlin.math.abs
 
 const val LONE_LANDS = "lone_lands"
 const val TROLLSHAWS = "trollshaws"
+const val RIVENDELL = "rivendell"
 
 /** The road between two lands. The household belongs to the land they're going to from the moment they set off. */
 @Serializable
@@ -38,12 +39,12 @@ fun Household.isAt(id: String, now: Long): Boolean = landId == id && !isOnTheRoa
 
 /** A kitchen stays where it was built. */
 fun hasKitchenAt(state: PlayerState, now: Long): Boolean =
-    state.home.let { partsIn(it.landId).kitchen in it.built && !it.isOnTheRoad(now) }
+    state.home.let { it.hasPart { parts -> parts.kitchen } && !it.isOnTheRoad(now) }
 
 /** The places they can cook, wherever they are. Away from Bree that's the camp's fires and the oven they've built there, and there are none while they're walking. */
 fun cookingPlacesAt(state: PlayerState, now: Long): List<Int> =
     when {
         state.home.isOnTheRoad(now) -> emptyList()
         state.home.landId == BREE_LAND -> cookingPlaces(state.hasSecondFire, STONE_OVEN in state.home.built)
-        else -> cookingPlaces(hasSecondHearth = true, hasOven = partsIn(state.home.landId).oven in state.home.built)     // two fires, always
+        else -> cookingPlaces(hasSecondHearth = true, hasOven = state.home.hasPart { it.oven })     // two fires, always
     }

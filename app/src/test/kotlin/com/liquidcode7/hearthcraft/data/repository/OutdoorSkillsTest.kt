@@ -23,7 +23,7 @@ private const val DAY = 9L
 class OutdoorSkillsTest {
     private val json = Json { ignoreUnknownKeys = true }
     private fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
-    private val lands = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws")))
+    private val lands = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws"), read("rivendell")))
     private val land = lands.first()
     private val beds: Garden = json.decodeFromString(read("garden"))
     private val leaf: PipeWeed = json.decodeFromString(read("pipeweed"))

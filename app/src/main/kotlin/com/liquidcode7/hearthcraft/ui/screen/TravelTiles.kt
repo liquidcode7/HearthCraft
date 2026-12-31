@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.RIVENDELL
 import com.liquidcode7.hearthcraft.data.model.TROLLSHAWS
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
@@ -37,13 +38,14 @@ private val LONE_LANDS_LOOK = LandLook(R.drawable.lone_lands_map, R.drawable.lon
 
 private val TROLLSHAWS_LOOK = LandLook(R.drawable.trollshaws_map, R.drawable.trollshaws_camp, R.drawable.trollshaws_camp, R.drawable.watch_cook, cauldronMiddle = 0.74f)
 
+private val RIVENDELL_LOOK = LandLook(R.drawable.rivendell_map, R.drawable.riv_hearth, R.drawable.riv_hearth_out, R.drawable.riv_cook, cauldronMiddle = 0.64f)
 private val WATCH_LOOK = LandLook(R.drawable.trollshaws_map, R.drawable.watch_hearth, R.drawable.watch_hearth_out, R.drawable.watch_cook, cauldronMiddle = 0.60f)
 private val INN_LOOK = LandLook(R.drawable.lone_lands_map, R.drawable.inn_hearth, R.drawable.inn_hearth_out, R.drawable.forsaken_inn, cauldronMiddle = 0.63f)
 
 /** The same, but once an inn is home its own fire is the one they cook on. */
-internal val Stay.look: LandLook get() = if (!isAtInn) land.look else if (land.id == TROLLSHAWS) WATCH_LOOK else INN_LOOK
+internal val Stay.look: LandLook get() = if (!isAtInn || land.id == RIVENDELL) land.look else if (land.id == TROLLSHAWS) WATCH_LOOK else INN_LOOK
 
-internal val Land.look: LandLook get() = when (id) { LONE_LANDS -> LONE_LANDS_LOOK; TROLLSHAWS -> TROLLSHAWS_LOOK; else -> BREE_LOOK }
+internal val Land.look: LandLook get() = when (id) { LONE_LANDS -> LONE_LANDS_LOOK; TROLLSHAWS -> TROLLSHAWS_LOOK; RIVENDELL -> RIVENDELL_LOOK; else -> BREE_LOOK }
 
 /** The company on its way, and how long until it gets there. */
 @Composable
@@ -93,4 +95,4 @@ internal fun RoadChoices(viewModel: TravelViewModel, onLeave: () -> Unit) {
     }
 }
 
-private fun roadTime(minutes: Int): String = if (minutes % 60 == 0) "${minutes / 60} hours" else "${minutes / 60}h ${minutes % 60}m"
+private fun roadTime(minutes: Int): String = if (minutes == 60) "1 hour" else if (minutes % 60 == 0) "${minutes / 60} hours" else "${minutes / 60}h ${minutes % 60}m"
