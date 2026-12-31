@@ -37,7 +37,7 @@ class UpgradesTest {
     fun `only the big things still cost gold once someone has opened them`() {
         val free = setOf("spice_shelf", "stable", "smokehouse", "orchard", "inn_table", "inn_smoking_shed", "inn_hazels", "inn_bilberries", "inn_shelf")
         assertEquals(free, builds.filter { it.price == 0 }.map { it.id }.toSet())
-        val kept = mapOf("house" to 25, "second_hearth" to 40, "stone_oven" to 150, "still_room" to 80, "long_table" to 50, "map_table" to 40,
+        val kept = mapOf("house" to 15, "second_hearth" to 25, "stone_oven" to 150, "still_room" to 80, "long_table" to 50, "map_table" to 40,
             "mantelpiece" to 20, "proper_kitchen" to 400, "mushroom_cellar" to 60, "beehives" to 60, "wagon" to 200, "inn_oven" to 100, "inn_kitchen" to 250, "inn_hives" to 60)
         assertEquals(kept, builds.filter { it.price > 0 }.associate { it.id to it.price })
     }

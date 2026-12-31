@@ -9,7 +9,7 @@ in whatever is ready and start everything again: a day out, the pots, the beds a
 What it assumes, so don't trust it for exact numbers:
 - A day out always has three stops. The first explores until there's nothing left to find. The
   rest go for whatever they're shortest of, and so does the garden.
-- Gold goes on the second fire first, then beds, then the kitchen.
+- Gold goes on the house first, then the second fire, then beds, then the kitchen.
 - One pipe-weed bed always grows Old Toby, and they smoke it as soon as there is any.
 - Every barrel always has ale in it, with their best yeast. It goes to the competition, or is sold, once it's
   as good as it gets. They never go looking for yeast on purpose. Rounds are shared after a win while they last.
@@ -158,6 +158,7 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
     wanted, waiting = rng.choice(list(DISHES)), True
     known, explored, trips = set(LAND["startingPlaces"]), dict.fromkeys((d["id"] for d in LAND["directions"]), 0), dict.fromkeys(PLACES, 0)
     clippings, seen, gather_xp = set(), set(), 0
+    has_house = False
     beds, last_crop = [None], [None]        # beds hold (crop, when it's ready)
     fires, kitchen = [None], False          # fires hold (dish, quality, when it's done, the XP it gives)
     leaf_ready, pipefuls, jar_filled = None, 0, 0
@@ -266,8 +267,10 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
             else:
                 fit_at = now + WOUND_MINUTES
 
-        if len(fires) == 1 and gold >= PRICES["second_hearth"]:
-            gold -= PRICES["second_hearth"]
+        if not has_house and gold >= PRICES["house"]:
+            gold, has_house, reached["house"] = gold - PRICES["house"], True, now
+        if has_house and len(fires) == 1 and gold >= PRICES["second_hearth"]:
+            gold, reached["2nd hearth"] = gold - PRICES["second_hearth"], now
             fires.append(None)
         if has_won and barrels <= len(ALE["barrelPrices"]) and gold >= ALE["barrelPrices"][barrels - 1]:
             gold, barrels = gold - ALE["barrelPrices"][barrels - 1], barrels + 1
@@ -354,7 +357,7 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
             "raw left": sum(stock.values()), "1st boss %": boss_chance, "superb+ %": superb_by_boss, "pristine %": 100 * eaten[PRISTINE] / max(sum(eaten), 1)}
 
 
-MILESTONES = ("all places", "level 7", "boss beaten", "boss reliable", "level 10", "orchard yeast", "honey yeast", "ale wins", "3 barrels", "kitchen", "cooking 6", "cooking top", "DONE")
+MILESTONES = ("house", "2nd hearth", "all places", "level 7", "boss beaten", "boss reliable", "level 10", "orchard yeast", "honey yeast", "ale wins", "3 barrels", "kitchen", "cooking 6", "cooking top", "DONE")
 COUNTS = ("looks", "batches", "fights", "gold", "raw left", "1st boss %", "superb+ %", "pristine %")
 ALL_SPEEDUPS = ("cooking", "gathering", "garden")
 

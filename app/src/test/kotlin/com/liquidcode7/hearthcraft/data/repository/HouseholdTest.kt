@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.SkillTrees
 import com.liquidcode7.hearthcraft.data.model.COIN_SHOWN
@@ -75,13 +76,19 @@ class HouseholdTest {
     }
 
     @Test
+    fun `winning a fight pays at least what four Common meals would have sold for`() {
+        val fourMeals = 4 * pony.gold[Grade.COMMON.ordinal]
+        json.decodeFromString<List<Encounter>>(read("encounters")).filter { !it.parked }.forEach { assertTrue(it.id, it.rewardMoneyMin >= fourMeals) }
+    }
+
+    @Test
     fun `nothing is built before the house, without the gold, or twice`() = runBlocking {
         assertFalse(homeRepo.build(build(SECOND_HEARTH), land, pony, 0))
         assertTrue(homeRepo.build(build(OLD_HOUSE), land, pony, 0))
         assertTrue(homeRepo.build(build(SECOND_HEARTH), land, pony, 0))
         assertFalse(homeRepo.build(build(SECOND_HEARTH), land, pony, 0))
         assertFalse(homeRepo.build(build(STONE_OVEN), land, pony, 0))
-        assertEquals(1000 - 25 - 40, dao.state!!.money)
+        assertEquals(1000 - build(OLD_HOUSE).price - build(SECOND_HEARTH).price, dao.state!!.money)
         assertTrue(dao.state!!.hasSecondFire)
     }
 

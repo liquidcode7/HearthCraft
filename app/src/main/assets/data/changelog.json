@@ -1,4 +1,9 @@
 [
+  { "version": "0.44",
+    "changes": [
+      "The start of the game is quicker. The Neekerbreekers pay 8 to 12 gold, up from 3 to 5, and the Wolves pay 12 to 16, up from 5 to 8.",
+      "The old house costs 15 gold, down from 25, and the second hearth costs 25, down from 40."
+    ] },
   { "version": "0.43",
     "changes": [
       "This list is up to date again. It had stopped at 0.42, so everything since then is below.",

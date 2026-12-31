@@ -505,18 +505,20 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 
 | Upgrade | Gold | What it does |
 |---|---|---|
-| A second hearth | 40 | Two dishes at once. The player starts with one |
+| The old house | 15 | Everything else in Bree is built there |
+| A second hearth | 25 | Two dishes at once. The player starts with one |
 | Garden beds | 60, then 100 | Something else to grow. The first bed is free |
 | A proper kitchen | 400 | Adds 20 to every pot |
 
 - **The proper kitchen is Butterbur's second quest (Wes, 30 December 2026):** the supper thief. Bill Ferny steals a supper made far too hot. A save that already had it for sale still does.
-- **Guests pay for the camp, not fights.** A win pays 3 to 5 gold at the Neekerbreekers, 5 to 8 at the Wolves and 20 to 30 at the Wolf-Master. Before this the Wolf-Master paid 400 to 600.
+- **Fighting pays about as well as selling the food (Wes, 30 December 2026).** A win never pays less than four Common meals sell for, which is 8 gold. Four Fine ones sell for 12. The Neekerbreekers pay 8 to 12 gold, the Wolves 12 to 16 and the Wolf-Master 20 to 30. They paid 3 to 5 and 5 to 8 before, so early on it was safer to sell the food than to fight. Guests and spare meals pay the same as they did.
 
 ### How long Bree-land takes
 
 **[PROPOSED]** From `tools/economy.py`. About 60 visits, or two weeks at four a day. A visit is one full day out, about three pots and one fight.
 - Every place is found by about visit 8, exploring once a day.
 - The second fire comes at about visit 9, all the beds by 18, and the kitchen at about 35.
+- Those visits are from before 30 December 2026. With the new pay and prices, someone who looks in five times a day has the house after about 7 hours, not 28, and the second fire after about 28 hours, not 62. All of Bree-land takes about 11 days, not 12.
 - The Wolf-Master opens at about visit 30, after about 100 pots.
 - Someone who only cooks two pots a visit gets there at about 44, and the kitchen at about 64.
 - About 950 ingredients are still left over by the end, so nobody runs short.

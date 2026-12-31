@@ -5,11 +5,11 @@
   "keepsakes": { "greycloaks_wolf_master": { "name": "The Wolf-Master's horn", "note": "He won't be calling them again." },
     "greycloaks_barrow_chamber": { "name": "A brooch set with blue stones", "note": "Out of the barrow. Nobody knows whose it was." } },
   "builds": [
-    { "id": "house", "name": "The old house", "price": 25, "room": "OUTSIDE",
+    { "id": "house", "name": "The old house", "price": 15, "room": "OUTSIDE",
       "page": "house", "way": "Buy it",
       "note": "An empty house on the edge of Bree. The roof leaks, but the hearth is good. Everything else gets built here." },
 
-    { "id": "second_hearth", "name": "Second hearth", "price": 40, "room": "INSIDE", "needs": ["house"],
+    { "id": "second_hearth", "name": "Second hearth", "price": 25, "room": "INSIDE", "needs": ["house"],
       "page": "cook", "way": "Buy it",
       "note": "Cook two dishes at once." },
     { "id": "spice_shelf", "name": "Spice shelf", "price": 0, "room": "INSIDE", "needs": ["house", "pedlar"],

@@ -22,8 +22,21 @@
 **Wes hasn't answered yet:** Whether running out of time in Weathertop's second part counts as a loss. Weathertop's special rewards still need talking through. Healing and the Houses of Healing are on hold until Wes brings them back.
 **Weathertop Test,** only the two fights at Weathertop (Session 46), is built with `:app:assembleWeathertop`.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.43. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.44. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 54 — 30 December 2026
+**A quicker start. Version 0.44**
+
+**Wes found the start too slow:** gold only came from selling food, so there was none left to fight with. A win against the Neekerbreekers paid 3 to 5, and the four meals would have sold for 8 to 12.
+
+- **Neekerbreekers pay 8 to 12 gold,** up from 3 to 5. **Wolves pay 12 to 16,** up from 5 to 8.
+- **The old house costs 15,** down from 25. **The second hearth costs 25,** down from 40.
+- **Measured** at five looks a day: the house goes from 28 hours to 7, the second hearth from 62 to 28, the kitchen from 9.3 days to 7, and all of Bree-land from 12.3 to 11.3. About 900 gold is left at the end, up from 600.
+- **A test keeps it that way:** no fight may pay less than four Common meals sell for.
+- **`tools/economy.py` buys the house now.** It skipped it before, so its early times were too short.
 
 ---
 
