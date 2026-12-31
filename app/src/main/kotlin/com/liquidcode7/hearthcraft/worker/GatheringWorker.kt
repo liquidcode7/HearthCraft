@@ -77,7 +77,7 @@ class GatheringWorker @AssistedInject constructor(
         val canClip = gameData.ingredients.filter { it.cultivatable }.map { it.id }.toSet() + land.cuttingsWanted()
         val day = dayOut(land.withPony(gameData.house, state.home), stops, before, canClip, state.gatheringLevel)
         val today = testMode.today()
-        val hidden = hiddenVisited(land, stops, day)
+        val hidden = hiddenVisited(land, stops)
         val growable = gameData.ingredients.filter { it.cultivatable }.map { it.id }.toSet()
         // The same luck twice: once for what's shown, and once for what's saved.
         val luck = Random.nextLong()

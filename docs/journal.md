@@ -22,8 +22,20 @@
 **Wes hasn't answered yet:** Whether running out of time in Weathertop's second part counts as a loss. Weathertop's special rewards still need talking through. Healing and the Houses of Healing are on hold until Wes brings them back.
 **Weathertop Test,** only the two fights at Weathertop (Session 46), is built with `:app:assembleWeathertop`.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.44. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.45. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 55 — 30 December 2026
+**The stone on the Greenway comes out. Version 0.45**
+
+**Wes didn't see the point of it:** you found it once, got a coin nobody would take, and never went back.
+
+- **Taken out:** the stone, the coin, its button at the Pony and Butterbur's line about it. West of Bree has nothing to find again, so it isn't on the map.
+- **Old saves are fine.** One that had the coin just doesn't show it any more, and someone walking to the stone when the update lands still brings home the rest of their day.
+- **Runes, proposed (Wes's idea):** each hidden place holds a rune for runic carving, and a carving uses one up, so there's a reason to go back. They go in together with carving, and the stone comes back then. Section 9 of the design.
+- **The four places in the Lone-lands stay as they are** until then. None of them has much to go back for either.
 
 ---
 

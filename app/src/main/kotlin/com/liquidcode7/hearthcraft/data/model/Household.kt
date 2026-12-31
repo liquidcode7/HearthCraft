@@ -96,7 +96,7 @@ fun Household.saved(): String = json.encodeToString(this)
 /** Everything that can open something else. */
 fun doneSoFar(state: PlayerState, land: Land): Set<String> {
     val explored = countsFrom(state.explored)
-    val hasSeenItAll = land.directions.none { !it.isExtra && hasMore(it, explored) }
+    val hasSeenItAll = land.directions.none { hasMore(it, explored) }
     val isGroundMended = land.leafGround?.isMended(state.home) == true
     return state.home.done + setOfNotNull(EXPLORED_ALL.takeIf { hasSeenItAll }, land.leafGround?.mended?.takeIf { isGroundMended })
 }

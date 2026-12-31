@@ -3,7 +3,6 @@ package com.liquidcode7.hearthcraft.data.repository
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.model.SkillTrees
-import com.liquidcode7.hearthcraft.data.model.COIN_SHOWN
 import com.liquidcode7.hearthcraft.FakePlayerStateDao
 import com.liquidcode7.hearthcraft.data.db.CombatReport
 import com.liquidcode7.hearthcraft.data.db.PlayerState
@@ -60,7 +59,7 @@ class HouseholdTest {
         assertTrue(house.builds.flatMap { it.needs }.all { it in ids + EXPLORED_ALL })
         assertTrue(errands.flatMap { it.comesAfter + listOf(it.opensFight, it.fightId).filter(String::isNotEmpty) }.all { it in ids })
         assertTrue(land.places.map { it.opensWith }.filter { it.isNotEmpty() }.all { it in ids })
-        assertTrue((pony.news.flatMap { listOf(it.after, it.until) }.filter { it.isNotEmpty() } + pony.arrives.values + house.keepsakes.keys).all { it in ids + COIN_SHOWN })
+        assertTrue((pony.news.flatMap { listOf(it.after, it.until) }.filter { it.isNotEmpty() } + pony.arrives.values + house.keepsakes.keys).all { it in ids })
         assertTrue(errands.filter { it.isGuest }.all { it.who in pony.guests } && pony.arrives.keys.all { it in pony.guests })
         val shelf = addIns.map { it.id }
         assertTrue((errands.flatMap { it.addIns.keys } + land.places.map { it.addInId }.filter { it.isNotEmpty() } + house.builds.mapNotNull { it.makes }.filter { it.goesTo == Shelf.SPICE_SHELF }.map { it.id }).all { it in shelf })

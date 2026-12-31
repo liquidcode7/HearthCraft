@@ -598,7 +598,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 - **It's never a place on the map, but for one below.** It used to be one to find in the west, and then anyone could go there on purpose. Now nobody can go looking for it.
 - Every part of a day out has a 3% chance (Wes, 28 December 2026), gathering or exploring, and one a day at most. That's about once in 33 stops. At 1%, Wes got through Bree-land without seeing one. Wes then set 5%, and brought it down to 3% the same day.
 - It has its own screen when they get home, before the harvest: a picture, that the beauty of Middle-earth reminded them there are still good things worth fighting for, and what it does. It gives no loot, XP or gold.
-- The west has a stone on the Greenway to find, and nothing grows there (Wes, 30 December 2026). The map table doesn't ask for it.
+- West of Bree has nothing to find, so it isn't on the map. It had a stone with an old coin, and Wes took it out: there's no sense in finding a place you never go back to (30 December 2026). It's meant to return with a rune (section 9).
 - **The two seats in the Lone-lands are the one exception (Wes, 30 December 2026).** The first visit is always beautiful. After that it's 3%, like anywhere.
 - **+50% inspiration chance in their next fight (Wes).** It's added to every inspiration roll, so with Fine food 18% becomes 68%. It's spent on that fight even if no Dark Hour comes. The mission says they have it.
 - Still a stand-in: the picture.
@@ -744,6 +744,18 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 - **They're farmed (Wes, 29 December 2026).** Every win over the last barrow has a 1 in 3 chance for each relic they don't have, and brings home two at most. They're never free.
 - **Each person has a Relic page,** next to About and Skills: its picture, what it does, and whether they carry it. Finding one is a moment of its own, and the player can name it there or later (Wes, 29 December 2026). The pictures are from PixelLab, and Wes wants them to look like The Lord of the Rings and not a cartoon.
 - Built.
+
+### Runes for carving
+
+**[PROPOSED]** Wes had the idea on 30 December 2026: hidden places hold runes for runic carving. Not built.
+
+- **A hidden place should be worth going back to (Wes).** The runes are how.
+- **Each place has its own rune, and every carving uses one up.** Another weapon with the same rune means another trip.
+- A visit takes one stop of a day out, and brings home one rune and no food.
+- The places are the waystone, the beacon, the garden with no house and the two seats. The stone on the Greenway comes back as Bree-land's.
+- What happens at each one now stays.
+- **Runes and carving go in together, not before.** A rune with no use yet would be the old coin again. Carving waits for Rivendell (`future/wishlist.md`).
+- Not decided: what each rune does, and what a carving costs.
 
 ---
 

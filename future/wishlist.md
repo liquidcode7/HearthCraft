@@ -416,6 +416,7 @@ What's known so far:
   - It waits for Rivendell. Nobody carves a simpler rune before then (Wes, 30 December 2026).
   - It's expensive, but not crazy expensive (Wes).
   - Mostly offensive (Wes).
+  - The runes come from the hidden places, and a carving uses one up. See "Runes for carving" in section 9 of `design/master-design.md` (proposed).
   - Claude's ideas, not agreed: one rune to a relic, and each does something unusual instead of a flat damage bonus. Cael's "Barrow runes" would need another name.
 
 - **New relics in the Trollshaws (Wes, 30 December 2026).** Weathertop doesn't give any. Not designed yet.

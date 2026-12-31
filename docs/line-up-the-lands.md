@@ -169,6 +169,8 @@ These are places where something happens, not more gathering spots. Each has one
 
 #### The stone on the Greenway (Bree-land)
 
+**Taken out on 30 December 2026 (Wes).** It's meant to come back with a rune, once there's carving.
+
 - **Opens:** exploring west, which finds nothing today.
 - **What it does:** you find an old coin. Show it at the Pony and there is a new piece of news at the bar.
 - **First visit:** "The stone gives the miles to a city. Someone has scratched out the number."

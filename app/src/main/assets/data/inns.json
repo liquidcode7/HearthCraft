@@ -88,8 +88,7 @@
         "after": "greycloaks_wolf_master"
       },
       { "text": "Bill Ferny says there was nothing wrong with the supper he never took.", "after": "supper_thief" },
-      { "text": "Bill Ferny has a sore nose and won't say why. There was an apple in his hedge.", "after": "four_hobbits" },
-      { "text": "Butterbur turned it over twice and gave it back. He didn't know the king.", "after": "coin_shown" }
+      { "text": "Bill Ferny has a sore nose and won't say why. There was an apple in his hedge.", "after": "four_hobbits" }
     ]
   },
   {

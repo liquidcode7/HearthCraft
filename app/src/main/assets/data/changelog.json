@@ -1,4 +1,8 @@
 [
+  { "version": "0.45",
+    "changes": [
+      "The stone on the Greenway is gone for now, and so is its coin. There was no reason to go back to it."
+    ] },
   { "version": "0.44",
     "changes": [
       "The start of the game is quicker. The Neekerbreekers pay 8 to 12 gold, up from 3 to 5, and the Wolves pay 12 to 16, up from 5 to 8.",

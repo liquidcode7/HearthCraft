@@ -251,10 +251,7 @@
         "sage",
         "apples"
       ],
-      "finds": [
-        "greenway_stone"
-      ],
-      "isExtra": true,
+      "finds": [],
       "x": 0.12,
       "y": 0.545
     }
@@ -271,23 +268,6 @@
     "x": 0.4,
     "y": 0.57
   },
-  "hidden": [
-    {
-      "id": "greenway_stone",
-      "name": "The stone on the Greenway",
-      "x": 0.15,
-      "y": 0.5,
-      "kind": "look",
-      "hint": "The old road crosses west of the gate, and nobody has walked that way in years.",
-      "words": [
-        "The stone gives the miles to a city. Someone has scratched out the number."
-      ],
-      "keepsake": {
-        "name": "An old coin",
-        "note": "Nobody will take it."
-      }
-    }
-  ],
   "closed": [],
   "addInChance": 25,
   "coins": 5

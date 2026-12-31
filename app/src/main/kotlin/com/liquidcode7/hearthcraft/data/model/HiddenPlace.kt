@@ -5,13 +5,11 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.random.Random
 
-/** Count as done once they've happened. */
+/** Counts as done once it's happened. */
 const val BEACON_LIT = "beacon_lit"
-const val COIN_SHOWN = "coin_shown"
 
 @Serializable
 enum class HiddenKind {
-    @SerialName("look") LOOK,       // there's something to pick up
     @SerialName("trade") TRADE,     // leave a meal, and something is there in its place next time
     @SerialName("light") LIGHT,     // it can be lit, once
     @SerialName("garden") GARDEN,   // a clipping
@@ -29,7 +27,7 @@ data class HiddenPlace(
     val hint: String,
     val words: List<String>,
     val later: List<String> = emptyList(),
-    val opensWith: String = "",     // empty when exploring finds it
+    val opensWith: String,
     val asks: String = "",          // what someone at the inn says about it
     val trades: List<Map<String, Int>> = emptyList(),   // the add-ins left in place of each meal
     val honey: Int = 0,             // for someone with nothing left to find a clipping of
@@ -45,13 +43,12 @@ data class HiddenVisit(
 /** The hidden places on the map. */
 fun openHidden(land: Land, state: PlayerState): List<HiddenPlace> {
     val done = doneSoFar(state, land)
-    val found = land.foundBy(countsFrom(state.explored))
-    return land.hidden.filter { it.opensWith in done || it.id in found }
+    return land.hidden.filter { it.opensWith in done }
 }
 
-/** Where a day out went that something happens, once each. Finding one is being there. */
-fun hiddenVisited(land: Land, stops: List<Stop>, day: DayOut): List<HiddenPlace> =
-    land.hidden.filter { place -> place.id in day.discovered || stops.any { it.placeId == place.id } }
+/** Where a day out went that something happens, once each. */
+fun hiddenVisited(land: Land, stops: List<Stop>): List<HiddenPlace> =
+    land.hidden.filter { place -> stops.any { it.placeId == place.id } }
 
 /** What the map table says about a place they haven't been to, or null when there are none left. */
 fun hiddenHint(land: Land, home: Household): String? = land.hidden.find { it.id !in home.hiddenVisits }?.hint
@@ -69,8 +66,7 @@ fun visit(place: HiddenPlace, land: Land, home: Household, cuttings: Set<String>
     val before = home.timesAt(place)
     val been = home.copy(hiddenVisits = home.hiddenVisits.plus(place.id, 1))
     return when (place.kind) {
-        HiddenKind.LOOK, HiddenKind.LIGHT -> HiddenVisit(place, if (BEACON_LIT in home.done && place.kind == HiddenKind.LIGHT) place.later else place.words,
-            if (place.kind == HiddenKind.LOOK) been.keeping(place, land) else been)
+        HiddenKind.LIGHT -> HiddenVisit(place, if (BEACON_LIT in home.done) place.later else place.words, been)
         HiddenKind.TRADE -> trade(place, land, been, before)
         HiddenKind.GARDEN -> {
             if (before > 0) return HiddenVisit(place, place.words, been)

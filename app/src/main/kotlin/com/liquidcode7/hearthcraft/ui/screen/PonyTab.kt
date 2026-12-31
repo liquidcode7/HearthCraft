@@ -86,7 +86,7 @@ fun PonyTab(onGoTo: (Place) -> Unit, viewModel: PantryViewModel = hiltViewModel(
 
         SectionHeading("The common room")
         slate?.let { SlateTile(it, onCollect = ponyViewModel::collectSupper) }
-        NewsTile(pony?.news.orEmpty(), canShowCoin = pony?.canShowCoin == true, onShowCoin = ponyViewModel::showCoin)
+        NewsTile(pony?.news.orEmpty())
         ale?.let { PonyAleTile(it, aleViewModel, onOpenKitchen = { onGoTo(Place.COOK) }) }
         if (isAway) FetchTile()
 

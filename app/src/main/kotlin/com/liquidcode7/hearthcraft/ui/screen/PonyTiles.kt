@@ -158,11 +158,10 @@ internal fun SlateTile(slate: SlateDetail, onCollect: () -> Unit) {
 
 /** What they're saying at the bar. */
 @Composable
-internal fun NewsTile(news: List<String>, canShowCoin: Boolean, onShowCoin: () -> Unit) {
-    if (news.isEmpty() && !canShowCoin) return
+internal fun NewsTile(news: List<String>) {
+    if (news.isEmpty()) return
     Tile {
         Text("Heard at the bar", style = MaterialTheme.typography.titleSmall)
         news.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp)) }
-        if (canShowCoin) OtherButton(onClick = onShowCoin, modifier = BUTTON) { Text("Show the old coin") }
     }
 }

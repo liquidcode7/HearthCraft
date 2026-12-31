@@ -1,7 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import com.liquidcode7.hearthcraft.data.model.rewardFor
-import com.liquidcode7.hearthcraft.data.model.COIN_SHOWN
 import com.liquidcode7.hearthcraft.data.model.Puzzle
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.OldSupper
@@ -57,7 +56,7 @@ data class OldSupperDetail(val supper: OldSupper, val clues: List<String>, val t
 data class PuzzleDetail(val puzzle: Puzzle, val tried: List<Pair<String, String>>, val canTry: List<SpiceDetail>)
 
 /** [shut] is the door, while the inn hasn't opened, and [gift] is the same door while there's something to take from it. */
-data class InnDetail(val inn: Inn, val shut: ClosedPlace?, val gift: ClosedPlace?, val errands: List<ErrandDetail>, val slate: SlateDetail?, val news: List<String>, val visits: Map<String, Int>, val oldSupper: OldSupperDetail? = null, val puzzle: PuzzleDetail? = null, val canShowCoin: Boolean = false)
+data class InnDetail(val inn: Inn, val shut: ClosedPlace?, val gift: ClosedPlace?, val errands: List<ErrandDetail>, val slate: SlateDetail?, val news: List<String>, val visits: Map<String, Int>, val oldSupper: OldSupperDetail? = null, val puzzle: PuzzleDetail? = null)
 
 /** The people at the inn where they are, the Pony or another: what they need, what they've heard, and what they're having for supper. */
 @HiltViewModel
@@ -110,8 +109,7 @@ class PonyViewModel @Inject constructor(
                     puzzle, tried.map { nameOf(it) to puzzle.tries.getValue(it) },
                     pantry.filter { it.ingredientId in puzzle.tries && it.ingredientId !in tried && it.quantity > 0 }.map { SpiceDetail(it.ingredientId, nameOf(it.ingredientId), it.quantity) }
                 )
-            },
-            canShowCoin = inn == pony && home.kept.isNotEmpty() && COIN_SHOWN !in home.done && land.hidden.any { it.id in home.kept }
+            }
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
@@ -148,8 +146,6 @@ class PonyViewModel @Inject constructor(
     fun leaveHot(errand: Errand, food: PreparedFoodDetail, heat: SpiceDetail) {
         viewModelScope.launch { errands.leaveHot(errand, food.serving, heat.id) }
     }
-
-    fun showCoin() { viewModelScope.launch { houseWork.learn(COIN_SHOWN) } }
 
     private val _solved = MutableStateFlow<Puzzle?>(null)
     /** The puzzle, once it's been worked out, until the player has read how it went. */

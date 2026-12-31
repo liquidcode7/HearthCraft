@@ -64,8 +64,7 @@ data class Direction(
     val brings: List<String>,       // what turns up along the way, so nobody comes home empty
     val finds: List<String>,        // a place's id, or empty for a trip that only gets further out
     val x: Float,                   // where it is on the map, from 0 at the left to 1 at the right
-    val y: Float,                   // and from 0 at the top to 1 at the bottom
-    val isExtra: Boolean = false    // the map table doesn't wait for this one
+    val y: Float                    // and from 0 at the top to 1 at the bottom
 )
 
 /** Being struck by the beauty of Middle-earth, very rarely. [line] says what it stirred in them. It gives the company new strength. */
@@ -239,7 +238,7 @@ private fun aBitOfEverything(land: Land, place: Place, random: Random): List<Fin
 }
 
 private fun gather(land: Land, stop: Stop, day: DayOut, random: Random): DayOut {
-    val place = land.places.first { it.id == stop.placeId }
+    val place = land.places.find { it.id == stop.placeId } ?: return day    // an update took it away while they were out
     val travels = day.travels
     val others = place.ingredientIds - stop.goingFor
     val carried = if (stop.goingFor.isEmpty()) aBitOfEverything(land, place, random)

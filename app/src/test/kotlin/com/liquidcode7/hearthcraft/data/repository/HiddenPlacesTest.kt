@@ -14,32 +14,30 @@ import kotlin.random.Random
 private const val GOBLINS = "greycloaks_goblins"
 private const val SPIDERS = "greycloaks_spiders"
 
-/** The five places where something happens. */
+/** The four places where something happens. */
 class HiddenPlacesTest {
     private val json = Json { ignoreUnknownKeys = true }
     private fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
     private val lands = landsFrom(listOf(read("land"), read("lone_lands")))
     private val bree = lands.first()
     private val loneLands = lands.last()
-    private val pony = json.decodeFromString<List<Inn>>(read("inns")).first()
     private val ingredients: List<Ingredient> = json.decodeFromString(read("ingredients"))
     private val addIns: List<AddIn> = json.decodeFromString(read("addins"))
     private val growable = ingredients.filter { it.cultivatable }.map { it.id }.toSet()
     private fun place(id: String) = lands.flatMap { it.hidden }.first { it.id == id }
     private val stone get() = place("waystone")
     private fun go(place: HiddenPlace, home: Household, cuttings: Set<String> = emptySet(), isStruck: Boolean = false) =
-        visit(place, if (place in bree.hidden) bree else loneLands, home, cuttings, growable, isStruck, Random(1))
+        visit(place, loneLands, home, cuttings, growable, isStruck, Random(1))
     private val explored = loneLands.directions.associate { it.id to it.finds.size }
 
     @Test
-    fun `there are five, one in Bree and four in the Lone-lands, and nothing in the game explains them`() {
-        assertEquals(listOf(1, 4), lands.map { it.hidden.size })
+    fun `there are four, all in the Lone-lands, and nothing in the game explains them`() {
+        assertEquals(listOf(0, 4), lands.map { it.hidden.size })
         val lore = lands.flatMap { it.hidden }.flatMap { it.words + it.later }
         for (line in listOf("The bowl was empty. It had been washed.", "The meal is where you left it. There is frost on it.",
             "The wood was stacked and kept dry. The word to light it never came.", "Far to the north, a light answered. It has not been seen since.",
             "The herbs still come up in rows. There is a doorstep, and nothing behind it.", "One row was dug and never planted.",
-            "Two seats are cut into the rock, looking west. Only one is worn.", "They sat in the worn one. It did not seem right to take the other.",
-            "The stone gives the miles to a city. Someone has scratched out the number.")) assertTrue(line, line in lore)
+            "Two seats are cut into the rock, looking west. Only one is worn.", "They sat in the worn one. It did not seem right to take the other.")) assertTrue(line, line in lore)
         assertTrue(lands.flatMap { it.hidden }.all { it.hint.isNotEmpty() })
     }
 
@@ -54,23 +52,21 @@ class HiddenPlacesTest {
     }
 
     @Test
-    fun `west of Bree has a stone on it, and doesn't lock the map table again`() {
-        val others = bree.directions.filter { it.id != "west" }.associate { it.id to it.finds.size }
-        assertTrue(EXPLORED_ALL in doneSoFar(PlayerState(explored = others.asText()), bree))
-        assertTrue(openHidden(bree, PlayerState(explored = others.asText())).isEmpty())
-        val day = dayOut(bree, listOf(Stop("west")), Travels(explored = others), growable, 1, Random(1))
-        assertEquals(listOf("greenway_stone"), day.discovered)
-        assertEquals(listOf("greenway_stone"), openHidden(bree, PlayerState(explored = day.travels.explored.asText())).map { it.id })
-        assertEquals("finding it is being there", listOf("greenway_stone"), hiddenVisited(bree, listOf(Stop("west")), day).map { it.id })
+    fun `there's nothing to find west of Bree, and a save that has been to the stone still works`() {
+        val west = bree.directions.first { it.id == "west" }
+        assertFalse(hasMore(west, emptyMap()))
+        val been = PlayerState(
+            explored = bree.directions.associate { it.id to maxOf(it.finds.size, 1) }.asText(),
+            household = Household(kept = listOf("greenway_stone"), hiddenVisits = mapOf("greenway_stone" to 1), learned = setOf("coin_shown")).saved()
+        )
+        assertTrue(EXPLORED_ALL in doneSoFar(been, bree))
+        assertTrue(openHidden(bree, been).isEmpty())
     }
 
     @Test
-    fun `the coin is kept, and the bar has something to say once they've seen it`() {
-        val home = go(place("greenway_stone"), Household()).home
-        assertEquals(listOf("greenway_stone"), home.kept)
-        val said = "Butterbur turned it over twice and gave it back. He didn't know the king."
-        assertFalse(said in pony.newsNow(home.done))
-        assertTrue(said in pony.newsNow(home.done + COIN_SHOWN))
+    fun `someone on their way to the stone when it goes still comes home with the rest of the day`() {
+        val day = dayOut(bree, listOf(Stop("greenway_stone"), Stop("chetwood", "boar")), Travels(), growable, 1, Random(1))
+        assertEquals(bree.haul + bree.surprises, day.finds.sumOf { it.quantity })
     }
 
     @Test
@@ -139,11 +135,11 @@ class HiddenPlacesTest {
     }
 
     @Test
-    fun `the first thing kept out here opens the shelf over the bar, and Bree's coin doesn't`() {
+    fun `the first thing kept out here opens the shelf over the bar`() {
         val shelf = loneLands.builds.first { it.id == INN_SHELF }
-        val withCoin = go(place("greenway_stone"), Household(wins = mapOf(GOBLINS to 1))).home
-        assertFalse(shelf.isOpen(withCoin.done))
-        assertTrue(shelf.isOpen(go(place("lost_garden"), withCoin).home.done))
+        val before = Household(wins = mapOf(GOBLINS to 1))
+        assertFalse(shelf.isOpen(before.done))
+        assertTrue(shelf.isOpen(go(place("lost_garden"), before).home.done))
     }
 
     @Test
@@ -151,7 +147,7 @@ class HiddenPlacesTest {
         assertTrue(loneLands.has("beacon"))
         val day = dayOut(loneLands, listOf(Stop("beacon")), Travels(), growable, 1, Random(3))
         assertTrue(day.finds.isEmpty())
-        assertEquals(listOf("beacon"), hiddenVisited(loneLands, listOf(Stop("beacon"), Stop("beacon")), day).map { it.id })
+        assertEquals(listOf("beacon"), hiddenVisited(loneLands, listOf(Stop("beacon"), Stop("beacon"))).map { it.id })
     }
 
     @Test
