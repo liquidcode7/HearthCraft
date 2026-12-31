@@ -70,7 +70,8 @@ private const val LUCK_CAP     = 5      // in a row. After that their luck start
 // Dread covers some of everyone's health. Their Will, the Captain's, a draught and a friend's courage each hold back a share of it.
 private const val DREAD_SCALE     = 60f   // Will holds back will / (will + this). They have about 10 to 60 when they first meet it
 private const val CAPTAIN_COURAGE = 0.4f  // the Captain's Will counts this much as much for everyone. Small, so it doesn't all rest on him
-const val FROZEN_AT               = 0.24f // of their health. A prepared company starts just under it
+const val FROZEN_AT               = 0.4f  // of their health. A prepared company starts far below it, and blows push them past it now and then
+private const val MOST_DREAD      = 0.95f // of anyone's health
 private const val SHAKEN_FOR      = 60    // seconds until someone freed can freeze again. That's twenty to the player
 private const val GUEST_DRAW      = 0.2f  // the share of blows each of them draws away from a guest. All four leave one in five
 
@@ -213,6 +214,7 @@ object EncounterEngine {
             var luckyLeft: Int = if (input.comfort == Comfort.LUCKY_START) ComfortEffect.LUCKY_BLOWS else 0,
             var luckFollows: Boolean = false,   // the blow after a lucky one, with the skill for it
             var hasDodged: Boolean = false,     // and not struck since
+            var shaken: Float = 0f,             // the dread that blows have left on them, on top of what's always there
             var isFrozen: Boolean = false,      // by dread, so they can't do anything
             var braveUntil: Int = 0,            // and can't be again until then
             var frozenFor: Int = 0,             // seconds so far
@@ -351,22 +353,23 @@ object EncounterEngine {
         val guest = stage.guest
         var guestHp = guest?.health ?: 0f
 
-        /** How much of the dread is held back for everyone, by the Captain while he can and by a friend's courage. A guest's fades as they're hurt. */
+        /** The share of the dread that gets past the Captain, while he can hold it back, and a friend's courage. A guest's fades as they're hurt. */
         fun dreadLetThrough(): Float {
             val held = stage.dreadHeldPct / 100f * (if (guest == null) 1f else max(0f, guestHp / guest.health))
             val led = if (captain != null && canAct(captain)) CAPTAIN_COURAGE * share(captain.input.will, DREAD_SCALE) else 0f
-            return stage.dread / 100f * (1f - held) * (1f - led)
+            return (1f - held) * (1f - led)
         }
 
-        /** Covers as much of their health as the dread can now. Whoever it covers too much of freezes until someone frees them. */
+        /** Covers as much of their health as the dread can now. Whoever it covers too much of freezes until it fades or someone frees them. */
         fun feelDread() {
             if (stage.dread <= 0) return
             val through = dreadLetThrough()
             for (m in party) {
-                val covered = through * (1f - m.input.hope) * (1f - share(m.input.will, DREAD_SCALE))
+                m.shaken *= max(0f, 1f - stage.dreadFades * m.input.will / DREAD_SCALE)
+                val covered = min(MOST_DREAD, (stage.dread + m.shaken) / 100f * through * (1f - m.input.hope) * (1f - share(m.input.will, DREAD_SCALE)))
                 m.maxHp = m.fullHp * (1f - covered)
                 m.hp = min(m.hp, m.maxHp)
-                m.isFrozen = isUp(m) && now > m.braveUntil && (m.isFrozen || covered > FROZEN_AT)
+                m.isFrozen = isUp(m) && now > m.braveUntil && covered > FROZEN_AT
                 if (m.isFrozen) m.frozenFor++
             }
         }
@@ -492,6 +495,7 @@ object EncounterEngine {
             addPoison(target, poisonFor(target))
             target.wasHit = true
             target.hitsTaken++
+            target.shaken += stage.dreadPerBlow
             if (target.input.skill(SkillEffect.BLUNTS) > 0f) willBeBlunted = true
             if (target.input.skill(SkillEffect.RALLIES) > 0f) ralliedUntil = now + SkillRules.A_WHILE
         }

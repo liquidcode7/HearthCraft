@@ -10,9 +10,9 @@ import org.junit.Test
 
 /** Dread covers some of their health, and whoever it covers too much of freezes. */
 class DreadTest {
-    private fun stage(dread: Int = 95, heldPct: Float = 0f, guest: Guest? = null, spike: Float = 0f, every: Int = 6, seconds: Int = 240) = Stage(
+    private fun stage(dread: Int = 95, heldPct: Float = 0f, guest: Guest? = null, spike: Float = 0f, every: Int = 6, seconds: Int = 240, perBlow: Float = 0f, fades: Float = 0f) = Stage(
         stageId = "main", label = "test", type = "attrition", objective = FightType.HOLD, durationSec = seconds,
-        drain = 0f, spike = spike, spikeIntervalSec = every, physMitPct = 0f, dread = dread, dreadHeldPct = heldPct, guest = guest
+        drain = 0f, spike = spike, spikeIntervalSec = every, physMitPct = 0f, dread = dread, dreadHeldPct = heldPct, dreadPerBlow = perBlow, dreadFades = fades, guest = guest
     )
 
     // No fate, so no luck. No agility, so no dodging.
@@ -64,6 +64,34 @@ class DreadTest {
         val brave = fight(stage(), company(hope = 0.7f))
         assertTrue(brave.snapshots.all { it.frozen.isEmpty() })
         assertTrue(brave.damageByMember.values.all { it > 0f })
+    }
+
+    @Test
+    fun `every blow that lands leaves more of it, and it never covers all of them`() {
+        val calm = fight(stage(dread = 20, spike = 1f), listOf(person("fighter")))
+        val struck = fight(stage(dread = 20, spike = 1f, perBlow = 40f), listOf(person("fighter")))
+        assertEquals("it starts the same", calm.covered("fighter"), struck.covered("fighter"), 0.01f)
+        assertEquals("and stays the same without it", calm.covered("fighter"), calm.covered("fighter", 200), 0.01f)
+        assertTrue(struck.covered("fighter", 100) > struck.covered("fighter"))
+        assertTrue(struck.snapshots.all { it.dread.getValue("fighter") < struck.memberMaxHp.getValue("fighter") })
+    }
+
+    @Test
+    fun `what a blow leaves fades by itself, sooner with more Will, and they can move again`() {
+        // Blows far enough apart to fade between them.
+        fun once(will: Float) = fight(stage(dread = 20, spike = 1f, every = 120, perBlow = 90f, fades = 0.05f, seconds = 600), listOf(person("fighter", will)), seed = 3L)
+        val result = once(30f)
+        val wasFrozen = result.snapshots.indexOfFirst { it.frozen.isNotEmpty() }
+        assertTrue(wasFrozen >= 0)
+        assertTrue("nobody had to free them", result.snapshots.drop(wasFrozen).any { it.frozen.isEmpty() })
+        fun average(will: Float) = once(will).let { r -> r.snapshots.map { it.dread.getValue("fighter") / r.memberMaxHp.getValue("fighter") }.average() }
+        assertTrue(average(60f) < average(10f) / 2)
+    }
+
+    @Test
+    fun `the draught makes each blow leave less`() {
+        fun most(hope: Float) = fight(stage(dread = 20, spike = 1f, perBlow = 10f, fades = 0.05f), listOf(person("fighter", hope = hope))).let { r -> r.snapshots.maxOf { it.dread.getValue("fighter") } - r.covered("fighter") }
+        assertTrue(most(0.67f) < most(0f) * 0.4f)
     }
 
     @Test

@@ -278,8 +278,8 @@ In the built version, both fights together are won this often in 100, with the b
 - Aldric's Will helps everyone else against it. It's a small extra, and he isn't the linchpin **[Wes]**.
 - Gandalf gives the company some kind of aura or boon **[Wes]**. It holds some of the dread back, and it fades as he gets hurt **[Rec]**.
 - Dread shows as a black part of the health bar, and it always does something to them **[Wes]**. It covers health they can't have or heal back, and each person's own Will keeps some of it off **[Rec]**.
-- Dread doesn't keep growing with time **[Wes]**. It jumps when Aldric falls or Gandalf gets hurt **[Rec]**.
-- When it reaches a mark on the bar, they freeze and can't act. That's close to a death sentence **[Wes]**. They stay frozen until someone helps them, and don't draw blows from Gandalf **[Rec]**.
+- **Dread moves [Wes, 30 December 2026].** Every blow that lands on someone adds to it, and it fades by itself, sooner with more Will. Before, it sat still all fight and Wes never noticed it. It still doesn't grow with time **[Wes]**, and it still jumps when Aldric falls or Gandalf gets hurt.
+- When it reaches a mark on the bar, they freeze and can't act. That's close to a death sentence **[Wes]**. They stay frozen until it fades back under the mark or someone helps them, and don't draw blows from Gandalf. The mark is at 40% of the bar, up from 24%.
 - Aldric has a skill that gets people out of it. It's a second choice in Avenged's place in his yellow tree, so he uses one or the other **[Wes]**. As tried: when he heals someone frozen, they can act again, and can't freeze for the next 20 seconds. He can't free himself.
 - It doesn't drain Will **[Rec]**. Will is what holds it off, so it would feed itself. The older plan had it weaken damage and healing, which is what cold does.
 
@@ -330,6 +330,16 @@ Wes found it a little punishing that perfect preparation still lost so often **[
 
 - **Built on 29 December 2026 [Wes]:** plain weapons do 5% of their damage to the Riders. Both fights, best skills, Superb food, wins in 100: everyone's relic 82, only Mira's 23, everyone's but Mira's 4, none 0. Mira's matters most because she does most of the damage. Leaving out any one of the others costs only about 3.
 - The idea it came from: ordinary weapons can't turn the Riders back, and losing gives a hint toward the Barrow-downs **[Wes, as an idea]**. Tried with the rule the barrow already has, where plain steel does half its damage: without relics 8, 9 and 9, and with them the same as above.
+
+**Dread that moves (30 December 2026)**
+
+- It starts from 40, not 95, before anything holds it back. Each blow that lands adds 6 on the hilltop and 20 on the Road, and 5% of what blows added fades each second for someone with 60 Will. These replace the dread numbers above.
+- Measured with the best plan and Superb food: it starts at 8% of the bar, where it was 19%. On whoever has the most, it usually gets to 52% on the hill and 59% on the Road, where it was 24 and 19.
+- Someone freezes in nearly every fight, for about 6 or 7% of it. Before, nobody ever froze on the Road.
+- Wins in 100 for both fights: Fine 55, Superb 77, Pristine 92. They were 60, 82 and 95. Without the draught it's still 0.
+- Careless skills, all damage, win about 6 in 100, up from 5, because the fights start calmer. Stronger dread per blow didn't bring it down without covering up to 88% of Borin's health on the Road, so it stays, and the test allows up to 8 **[Wes, 31 December 2026]**.
+- Borin gets most of it, because Over here draws the blows. Fed for Will at the campfire, he freezes in fewer than half the fights on the Road, and they win about as often.
+- Called back helps, and isn't needed: 78 with it and 72 with Avenged.
 
 **The signs before it**
 

@@ -44,6 +44,8 @@ data class Stage(
     val breaksAtPct: Float = 0f,       // Fend off only: it gives up at this share of its health
     val dread: Int = 0,                // how much of their health it could cover, in percent, with nothing to hold it back
     val dreadHeldPct: Float = 0f,      // how much of that someone else's courage holds back: the guest's, or what they left behind
+    val dreadPerBlow: Float = 0f,      // how much more of it each blow that lands on someone leaves on them, counted the same way
+    val dreadFades: Float = 0f,        // the share of that which goes each second, for someone with 60 Will. Less Will, less of it
     val guest: Guest? = null,          // someone fighting beside them who has to last until the end
     val shadow: Int = 0,
     val disease: Int = 0,

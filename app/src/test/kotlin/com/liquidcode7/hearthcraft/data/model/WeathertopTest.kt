@@ -89,7 +89,9 @@ class WeathertopTest {
         val allRed = trees.trees.associate { tree -> tree.role to (tree.colors[0].let { listOf(it.first) + it.left + listOfNotNull(it.last) } + tree.colors[1].let { listOf(it.first) + it.left + listOfNotNull(it.last) }).map { it.id }.toSet() }
         val rate = winsBoth(best.copy(skills = allRed, atTheFire = emptyMap()), Grade.SUPERB)
         println("Weathertop, red and green for everyone, Superb: $rate")
-        assertTrue("$rate", rate < 5f)
+        // Was 5. Dread that moves starts the fight calmer, so a careless company gets a little further
+        // and wins about 6 in 100. Wes agreed the new limit (31 December 2026).
+        assertTrue("$rate", rate < 8f)
     }
 
     @Test

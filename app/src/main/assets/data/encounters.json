@@ -496,7 +496,9 @@
         "growthPctPerMin": 6,
         "hasNoBlood": true,
         "steelLostPct": 95,
-        "dread": 95,
+        "dread": 40,
+        "dreadPerBlow": 6,
+        "dreadFades": 0.05,
         "dreadHeldPct": 30,
         "guest": {
           "name": "Gandalf",
@@ -551,7 +553,9 @@
         "breaksAtPct": 40,
         "hasNoBlood": true,
         "steelLostPct": 95,
-        "dread": 95,
+        "dread": 40,
+        "dreadPerBlow": 20,
+        "dreadFades": 0.05,
         "dreadHeldPct": 30
       }
     ]

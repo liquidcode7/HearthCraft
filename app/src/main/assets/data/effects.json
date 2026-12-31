@@ -1,7 +1,7 @@
 [
-  { "id": "FROZEN", "name": "Frozen", "hurts": true, "icon": "stopped", "text": "Dread has them. They can't do anything." },
+  { "id": "FROZEN", "name": "Frozen", "hurts": true, "icon": "stopped", "text": "Dread has them. They can't do anything until it fades." },
   { "id": "FREED", "name": "Shaken free", "icon": "free", "text": "Someone got them moving again. Dread can't freeze them until this runs out, even past the mark." },
-  { "id": "DREAD", "name": "Dread", "hurts": true, "icon": "dark", "text": "It covers {} of their health. Past the mark on their health bar, they freeze." },
+  { "id": "DREAD", "name": "Dread", "hurts": true, "icon": "dark", "text": "It covers {} of their health. Blows add to it, and it fades. Past the mark on their health bar, they freeze." },
   { "id": "POISONED", "name": "Poisoned", "hurts": true, "icon": "poison", "text": "{} of their health is poisoned, and it spreads. They fall when it meets the health they have left." },
   { "id": "COLD", "name": "Cold", "hurts": true, "icon": "cold", "text": "They hit and heal {} weaker." },
   { "id": "WOUNDS", "name": "Wounds", "hurts": true, "icon": "wound", "text": "One for each time they've fallen. Each makes them hit and heal 5% weaker." },

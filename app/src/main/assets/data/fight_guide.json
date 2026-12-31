@@ -20,7 +20,7 @@
   { "name": "What's on them",
     "text": "Under each person is what's happening to them, green if it's good for them and red if it's bad. The enemy's work the same way, so green on the enemy is good for the enemy. Tap anyone to read what it means, and what their skills are doing. You can pause a fight for as long as you like." },
   { "name": "Dread",
-    "text": "Dread shows in black at the far end of the health bar. It covers health they can't have or heal back. Past the mark on the bar they freeze, and can't do anything." },
+    "text": "Dread shows in black at the far end of the health bar. It covers health they can't have or heal back. Every blow that lands adds more of it, and it fades by itself, sooner for someone with more Will. Past the mark on the bar they freeze, and can't do anything until it fades." },
   { "name": "Shielding",
     "text": "When a hit would bring the Keeper down, the Warden takes it instead, as long as he's standing. He can do it three times in a fight." },
   { "name": "Mana",

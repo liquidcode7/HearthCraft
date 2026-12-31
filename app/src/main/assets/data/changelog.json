@@ -1,4 +1,9 @@
 [
+  { "version": "0.47",
+    "changes": [
+      "Dread moves now. It starts lower, every blow that lands on someone adds to it, and it fades by itself, sooner for someone with more Will.",
+      "People freeze at 40% of the health bar, up from 24%, and they can move again once the dread fades back under the mark."
+    ] },
   { "version": "0.46",
     "changes": [
       "Pipe-weed grows in 4 hours, down from 8. Old Toby is cured after 12 hours in the jar and aged after 36, down from 1 day and 3 days.",

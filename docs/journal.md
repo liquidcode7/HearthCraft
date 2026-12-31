@@ -22,8 +22,22 @@
 **Wes hasn't answered yet:** Whether running out of time in Weathertop's second part counts as a loss. Weathertop's special rewards still need talking through. Healing and the Houses of Healing are on hold until Wes brings them back.
 **Weathertop Test,** only the two fights at Weathertop (Session 46), is built with `:app:assembleWeathertop`.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.46. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.47. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
+
+---
+
+## Session 57 — 30 December 2026
+**Dread moves. Version 0.47**
+
+**Wes had never seen dread become a problem.** They were right: it sat at 19% all through the second fight, and only rose in the first when Gandalf was hurt.
+
+- **Every blow that lands adds dread, and it fades by itself,** sooner with more Will. They freeze at 40% of the bar, not 24%, and move again once it fades.
+- **Tried first in the simulator.** `design/lone-lands.md` has the numbers. Both fights together went from 60, 82 and 95 wins in 100 to 55, 77 and 92.
+- **One limit moved, with Wes's OK (31 December):** careless skills at Weathertop must win under 8 in 100 (was 5). They win about 6.
+- **Agreed next, as 0.48:** the first version of real brewing, from Wes's page: apple and sage ale, pale or brown malt, warm or cool, one cask on tap, a jug, a brewing book and one famous ale. The Brewer tree comes after Wes has played it.
+- **Also agreed:** only caraway ale will give XP after a win, once it's in, and what's left of a cask is kept when the tap changes.
+- **Wes wants rarer yeasts to come from quests,** such as a hobbit with a secret recipe. Not designed yet.
 
 ---
 
