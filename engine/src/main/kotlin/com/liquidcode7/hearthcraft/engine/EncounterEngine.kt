@@ -111,6 +111,8 @@ data class MemberInput(
     val startHealth: Float = 1f,        // share of full health they go in with. Less than 1 after an earlier fight on the same trip
     val startWounds: Int = 0,           // wounds from earlier in the trip
     val comfort: Comfort? = null,       // from what they smoked before the fight
+    val armorHealth: Float = 1f,        // how many times more health their armor gives them
+    val cloakSteady: Float = 1f,        // how much of what wears them down gets through their cloak
     val relicBonus: Float = 1f          // how many times harder a relic makes their weapon hit this enemy, or the Keeper's light
 ) {
     /** How much of this they have, from a skill and from their meal, or 0 without either. */
@@ -249,7 +251,7 @@ object EncounterEngine {
         fun spare(m: MS): Float = m.hp - m.poison
 
         /** How much poison a blow would leave in them, from the enemy or from their own bad blood. What helps with slow damage helps with this, and what softens a blow doesn't. A meal that makes them healthier doesn't make their blood any worse. */
-        fun poisonFor(m: MS): Float = (stage.poison + m.maxHp / m.input.healthTimes * m.input.woundPoison) * m.input.steadyDamage
+        fun poisonFor(m: MS): Float = (stage.poison + m.maxHp / m.input.healthTimes * m.input.woundPoison) * m.input.steadyDamage * m.input.cloakSteady
 
         /** Whether a blow this hard would bring them down. */
         fun wouldDown(m: MS, damage: Float): Boolean =
@@ -1186,7 +1188,7 @@ object EncounterEngine {
                 if (t <= m.safeUntil) continue
                 val eased = easer?.input?.skill(SkillEffect.WEARS_LESS) ?: 0f
                 val sheltered = if (m === shelterer) 0f else shelterer?.input?.skill(SkillEffect.SHELTERS) ?: 0f
-                val worn = drainPerMember * m.input.steadyDamage * takes(m.input) * (1f - eased) * (1f - sheltered)
+                val worn = drainPerMember * m.input.steadyDamage * m.input.cloakSteady * takes(m.input) * (1f - eased) * (1f - sheltered)
                 countLess(m, worn)
                 if (easer != null) countSkill(easer, SkillEffect.WEARS_LESS, worn / (1f - eased) - worn)
                 if (shelterer != null) countSkill(shelterer, SkillEffect.SHELTERS, worn / (1f - sheltered) - worn)
@@ -1386,7 +1388,7 @@ object EncounterEngine {
     // ── Top-level helpers (no MS dependency) ─────────────────────────────────
 
     private fun morale(m: MemberInput): Float =
-        ((m.baseHealth + m.vitality * HEALTH_PER_VITALITY) * m.healthTimes * (1f + m.skill(SkillEffect.MORE_HEALTH))).roundToInt().toFloat()
+        ((m.baseHealth + m.vitality * HEALTH_PER_VITALITY) * m.healthTimes * m.armorHealth * (1f + m.skill(SkillEffect.MORE_HEALTH))).roundToInt().toFloat()
 
     private fun share(stat: Float, scale: Float) = stat / (stat + scale)
 

@@ -1,0 +1,37 @@
+{
+  "shape": 22,
+  "refine": 14,
+  "refinePerLevel": 0.04,
+  "bestHeat": 1.5,
+  "worstHeat": 0.5,
+  "drawOut": 0.667,
+  "movesByMeal": [5, 5, 6, 7, 8],
+  "grades": [20, 40, 65, 90],
+  "nextHeat": {
+    "GLOWING": { "GLOWING": 30, "WARM": 45, "COOLING": 25 },
+    "WARM": { "GLOWING": 25, "WARM": 25, "COOLING": 50 },
+    "COOLING": { "GLOWING": 50, "WARM": 20, "COOLING": 30 }
+  },
+  "opensAt": { "REHEAT": 3, "DRAW_OUT": 6 },
+  "opensWith": { "ARMOR": "armor_open", "CLOAK": "cloaks_open" },
+  "xp": [10, 14, 20, 28, 36],
+  "quickXp": 10,
+  "firstLevelXp": 20,
+  "moreEachLevel": 8,
+  "topLevel": 10,
+  "anvilBareAfter": 4,
+  "moves": {
+    "SHAPE": { "name": "Shape", "text": "Closer to finished. Best while it's glowing." },
+    "REFINE": { "name": "Refine", "text": "Better quality. Best while it's cooling." },
+    "STEADY": { "name": "Steady", "text": "Your next move does twice as much." },
+    "REHEAT": { "name": "Reheat", "text": "It glows again. Free, once for each piece." },
+    "DRAW_OUT": { "name": "Draw out", "text": "Some of both, whatever the heat." }
+  },
+  "guide": [
+    { "name": "Two bars", "text": "Finished is how near it is to done. Quality is how good it is. You want both full before the smith tires." },
+    { "name": "The heat", "text": "It changes after every move. Glowing is best for shaping, and cooling is best for refining." },
+    { "name": "How it comes out", "text": "Quality counts as far as the piece is finished. Half finished, and half of it counts. You always get something." },
+    { "name": "The smith's meal", "text": "The better they eat, the more moves you have." },
+    { "name": "Getting better", "text": "Every piece teaches you. New patterns and moves open, and your refining does more. It never costs less." }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "meal": [0.04, 0.06, 0.08, 0.10, 0.13],
+  "bothMeal": 0.05,
+  "health": [0.02, 0.03, 0.04, 0.05, 0.07],
+  "steady": [0.03, 0.05, 0.07, 0.09, 0.12],
+  "patterns": [
+    {
+      "id": "mountain_armor", "name": "Mountain armor", "set": "Mountain", "stat": "vit", "slot": "ARMOR", "level": 1,
+      "text": "Heavy plates over thick hide. It's made for standing still while something hits you.",
+      "gold": 600, "takes": { "dwarf_iron": 8, "stag_hide": 4, "white_crystal": 1 }
+    },
+    {
+      "id": "river_armor", "name": "River armor", "set": "River", "stat": "wil", "slot": "ARMOR", "level": 1,
+      "text": "Fine silver rings that move like water. It hardly makes a sound.",
+      "gold": 600, "takes": { "old_silver": 6, "dwarf_iron": 4, "white_crystal": 2 }
+    },
+    {
+      "id": "wood_armor", "name": "Wood armor", "set": "Wood", "stat": "agi", "slot": "ARMOR", "level": 2,
+      "text": "Soft hide, cut to run in. There are leaves tooled along the edges.",
+      "gold": 600, "takes": { "stag_hide": 8, "dwarf_iron": 3, "green_beryl": 1 }
+    },
+    {
+      "id": "forge_armor", "name": "Forge armor", "set": "Forge", "stat": "mig", "slot": "ARMOR", "level": 3,
+      "text": "Dark iron with the hammer marks left in. Nothing about it is pretty, and all of it is good.",
+      "gold": 600, "takes": { "dwarf_iron": 10, "old_silver": 2, "green_beryl": 1 }
+    },
+    {
+      "id": "mountain_cloak", "name": "Mountain cloak", "set": "Mountain", "stat": "vit", "slot": "CLOAK", "level": 1,
+      "text": "Wool as thick as a rug, with an iron pin.",
+      "gold": 450, "takes": { "mountain_wool": 8, "dwarf_iron": 2 }
+    },
+    {
+      "id": "river_cloak", "name": "River cloak", "set": "River", "stat": "wil", "slot": "CLOAK", "level": 1,
+      "text": "Gray in the shade and blue in the sun. Rain runs straight off it.",
+      "gold": 450, "takes": { "mountain_wool": 6, "old_silver": 2, "white_crystal": 1 }
+    },
+    {
+      "id": "wood_cloak", "name": "Wood cloak", "set": "Wood", "stat": "agi", "slot": "CLOAK", "level": 2,
+      "text": "Put it down in the grass and you'll have trouble finding it again.",
+      "gold": 450, "takes": { "mountain_wool": 6, "stag_hide": 2, "green_beryl": 1 }
+    },
+    {
+      "id": "forge_cloak", "name": "Forge cloak", "set": "Forge", "stat": "mig", "slot": "CLOAK", "level": 3,
+      "text": "Dark red, and lined with hide. Sparks don't mark it.",
+      "gold": 450, "takes": { "mountain_wool": 6, "stag_hide": 3, "old_silver": 1 }
+    }
+  ]
+}

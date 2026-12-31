@@ -10,7 +10,7 @@ private const val DEFAULT_GRID_FIGHTS = 200   // about 7 points either way, enou
 private const val DEFAULT_TOP = 15
 
 private val SETUP_OPTIONS = setOf(
-    "level", "luck", "food", "warmth", "relic", "add-in", "potency", "hope", "bad-blood", "wound-poison", "pipe", "skills", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "poison", "poison-spreads", "blood", "charge", "charge-at", "charge-every", "seconds", "fights", "seed"
+    "level", "luck", "food", "warmth", "relic", "gear", "add-in", "potency", "hope", "bad-blood", "wound-poison", "pipe", "skills", "missing", "fighter", "health", "drain", "hit", "hit-every", "armor", "growth", "breaks-at", "cold", "poison", "poison-spreads", "blood", "charge", "charge-at", "charge-every", "seconds", "fights", "seed"
 )
 private val GRID_OPTIONS = SETUP_OPTIONS - "food" + setOf("grade", "top")
 
@@ -31,6 +31,8 @@ val HELP = """
                            --warmth keeper=fine,captain=pristine
       --relic warden=barrow_blade_warden,fighter=barrow_bow,keeper=barrow_runes,captain=barrow_blade
                            Who carries a relic
+      --gear warden=mountain:superb,fighter=wood:fine
+                           Who wears both pieces of a set
       --add-in keeper=dark_honey,captain=marrow_bone
                            What's in their meals from the spice shelf
       --potency 80         Everyone drank a draught against armor. 80 gets through all of it. For some of them:
@@ -135,6 +137,7 @@ fun readSetup(data: GameData, options: Options): FightSetup {
         food = meals.toMap(),
         warmth = readWarmth(options.list("warmth"), rolesIn(data, fight.bandId) - missing),
         relics = options.list("relic").associate(::readRelic),
+        gear = options.list("gear").associate(::readMeal),
         addIns = options.list("add-in").associate(::readAddIn),
         potency = readStrengths(options.list("potency"), rolesIn(data, fight.bandId) - missing),
         hope = readStrengths(options.list("hope"), rolesIn(data, fight.bandId) - missing),

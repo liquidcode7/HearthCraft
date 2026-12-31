@@ -63,7 +63,10 @@ data class Household(
     val tap: Keg? = null,                                   // the ale that's on now. Wherever they are, it's one tap
     val kegs: List<Keg> = emptyList(),                      // the rest of what they've kept
     val aleBook: List<Brewed> = emptyList(),                // every ale they've made since 0.48, oldest first
-    val famousAle: Mix? = null                              // null until their first cask since then
+    val famousAle: Mix? = null,                             // null until their first cask since then
+    val gear: List<Gear> = emptyList(),                     // all they've made at the forge, worn or not
+    val forging: Forging? = null,                           // what's on the anvil
+    val smithingXp: Int = 0
 ) {
     val done: Set<String> get() = built + helped + wins.keys + learned
 }

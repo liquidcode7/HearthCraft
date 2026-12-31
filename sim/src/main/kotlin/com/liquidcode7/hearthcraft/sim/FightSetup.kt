@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.sim
 
+import com.liquidcode7.hearthcraft.data.model.outfit
+import com.liquidcode7.hearthcraft.data.model.Worn
+import com.liquidcode7.hearthcraft.data.model.Outfit
 import com.liquidcode7.hearthcraft.data.model.pairsOf
 import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.BandMember
@@ -60,6 +63,7 @@ data class FightSetup(
     val food: Map<String, Meal> = emptyMap(),
     val warmth: Map<String, Grade> = emptyMap(),   // who has Warmth against the cold, and how good it is
     val relics: Map<String, String> = emptyMap(),  // who carries which relic
+    val gear: Map<String, Meal> = emptyMap(),      // who wears both pieces of which set, and how good they are
     val addIns: Map<String, String> = emptyMap(),  // what's in whose meal from the spice shelf
     val potency: Map<String, Float> = emptyMap(),  // who drank a draught against armor, and how strong it is
     val hope: Map<String, Float> = emptyMap(),     // who drank a draught against dread, and the share of it that holds back
@@ -102,6 +106,12 @@ private fun relicFor(member: BandMember, data: GameData, id: String): Relic {
     return relic
 }
 
+private fun outfitFor(data: GameData, both: Meal): Outfit {
+    val pieces = data.gear.patterns.filter { it.set.lowercase() == both.dish }
+    check(pieces.isNotEmpty()) { "There's no gear called \"${both.dish}\". There's: ${data.gear.patterns.map { it.set.lowercase() }.distinct().joinToString()}." }
+    return data.gear.outfit(pieces.map { Worn(it, both.grade) })
+}
+
 private fun findAddIn(data: GameData, id: String): AddIn =
     data.addIns.find { it.id == id } ?: throw BadSetup("There's no add-in called \"$id\". There's: ${data.addIns.joinToString { it.id }}.")
 
@@ -129,7 +139,8 @@ fun prepare(data: GameData, setup: FightSetup): PreparedFight {
                 warmth = setup.warmth[member.role.lowercase()]?.let(::coldKeptOut) ?: 0f,
                 relic = setup.relics[member.role.lowercase()]?.let { relicFor(member, data, it) },
                 enemyCategory = fight.enemyCategory,
-                growth = setup.luck?.let(::Growth)
+                growth = setup.luck?.let(::Growth),
+                outfit = setup.gear[member.role.lowercase()]?.let { outfitFor(data, it) } ?: Outfit()
             ).with(setup.addIns[member.role.lowercase()]?.let { findAddIn(data, it) }).copy(
                 skills = setup.skills[member.role.lowercase()]?.let { treeFor(data, member.role).effectsOf(it) }.orEmpty(),
                 comfort = setup.pipes[member.role.lowercase()],

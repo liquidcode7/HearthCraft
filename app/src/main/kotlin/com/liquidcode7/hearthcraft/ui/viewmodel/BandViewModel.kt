@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.wornBy
+import com.liquidcode7.hearthcraft.data.model.outfitOf
 import com.liquidcode7.hearthcraft.data.model.relicsOf
 import com.liquidcode7.hearthcraft.data.db.detail
 import com.liquidcode7.hearthcraft.data.model.favoriteOf
@@ -224,7 +226,8 @@ class BandViewModel @Inject constructor(
                     fate = stats.fate,
                     fighterBuild = member.fighterBuild ?: "ranged",
                     wonRelics = relicsOf(member, gameData.relics, pState?.relics.orEmpty()).map { it.called(pState?.home?.relicNames.orEmpty()) },
-                    relicId = relicCarriedBy(member, gameData.relics, pState?.relics.orEmpty(), pState?.home?.plainWeapons.orEmpty(), pState?.home?.carrying.orEmpty())?.id
+                    relicId = relicCarriedBy(member, gameData.relics, pState?.relics.orEmpty(), pState?.home?.plainWeapons.orEmpty(), pState?.home?.carrying.orEmpty())?.id,
+                    worn = pState?.home?.wornBy(member.id).orEmpty()
                 )
             }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -348,7 +351,7 @@ class BandViewModel @Inject constructor(
 
     /** Someone's stats and strengths if they ate this. Null means going hungry. */
     fun asFed(member: BandMemberWithState, meal: PreparedFoodDetail?): MemberInput =
-        memberInput(gameData.bandMembers.first { it.id == member.memberId }, gameData.growthCurves, member.level, meal?.plate, growth = growth).with(meal?.extra)
+        memberInput(gameData.bandMembers.first { it.id == member.memberId }, gameData.growthCurves, member.level, meal?.plate, growth = growth, outfit = gameData.gear.outfitOf(member.worn)).with(meal?.extra)
 
     private val _selectedEncounter = MutableStateFlow<EncounterDetail?>(null)
     val selectedEncounter: StateFlow<EncounterDetail?> = _selectedEncounter.asStateFlow()

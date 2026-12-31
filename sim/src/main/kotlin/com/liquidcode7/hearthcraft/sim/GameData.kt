@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.sim
 
+import com.liquidcode7.hearthcraft.data.model.GearRules
 import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.Encounter
@@ -21,7 +22,8 @@ class GameData(
     val inspirations: List<InspirationInfo>,
     val relics: List<Relic>,
     val addIns: List<AddIn>,
-    val skills: SkillTrees
+    val skills: SkillTrees,
+    val gear: GearRules
 ) {
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
@@ -44,7 +46,8 @@ class GameData(
             inspirations = read(folder, "inspirations.json"),
             relics = read(folder, "relics.json"),
             addIns = read<List<AddIn>>(folder, "addins.json") + read<List<AddIn>>(folder, "mixes.json"),
-            skills = read(folder, "skills.json")
+            skills = read(folder, "skills.json"),
+            gear = read(folder, "gear.json")
         )
     }
 }

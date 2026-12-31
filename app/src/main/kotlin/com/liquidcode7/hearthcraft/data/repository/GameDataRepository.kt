@@ -6,6 +6,8 @@ import com.liquidcode7.hearthcraft.data.model.with
 import com.liquidcode7.hearthcraft.data.model.StateWords
 import com.liquidcode7.hearthcraft.data.model.TestStart
 import com.liquidcode7.hearthcraft.data.model.landsFrom
+import com.liquidcode7.hearthcraft.data.model.ForgeRules
+import com.liquidcode7.hearthcraft.data.model.GearRules
 import com.liquidcode7.hearthcraft.data.model.pairsOf
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.PatchNotes
@@ -61,6 +63,8 @@ class GameDataRepository @Inject constructor(
     val changelog: List<PatchNotes> by lazy { load("changelog.json") }
     val relics: List<Relic> by lazy { load("relics.json") }
     val greatHouse: GreatHouse by lazy { json.decodeFromString(readData("rivendell_house.json")) }
+    val gear: GearRules by lazy { json.decodeFromString(readData("gear.json")) }
+    val forge: ForgeRules by lazy { json.decodeFromString(readData("forge.json")) }
     val house: House by lazy { json.decodeFromString(readData("house.json")) }
     val errands: List<Errand> by lazy { load("errands.json") }
     val skills: SkillTrees by lazy { json.decodeFromString(readData("skills.json")) }

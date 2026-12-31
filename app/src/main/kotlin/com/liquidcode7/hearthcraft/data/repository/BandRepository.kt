@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.wornBy
+import com.liquidcode7.hearthcraft.data.model.outfitOf
+import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.xpOwed
 import com.liquidcode7.hearthcraft.data.model.Eaten
 import com.liquidcode7.hearthcraft.data.model.Grade
@@ -114,6 +117,7 @@ class BandRepository @Inject constructor(
         val plainWeapons = state?.home?.plainWeapons.orEmpty()
         val carrying = state?.home?.carrying.orEmpty()
         val growth = state?.home?.growth
+        val home = state?.home ?: Household()
         return partyOrder(membersOf(bandId)).filter { it.id in prepared.going }.map { member ->
             val state = dao.get(member.id)
             prepared.ready(memberInput(
@@ -126,7 +130,8 @@ class BandRepository @Inject constructor(
                 else 1.0f,
                 relic            = relicCarriedBy(member, gameData.relics, relicsWon, plainWeapons, carrying),
                 enemyCategory    = enemyCategory,
-                growth           = growth
+                growth           = growth,
+                outfit           = gameData.gear.outfitOf(home.wornBy(member.id))
             ), gameData.extras, gameData.skills, gameData.draughts)
         }
     }

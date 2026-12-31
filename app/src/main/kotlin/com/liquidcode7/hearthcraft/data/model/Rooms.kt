@@ -50,6 +50,10 @@ fun HouseRoom.pictureNow(done: Set<String>): String = if (later.isNotEmpty() && 
 /** What the head cook shows them: two dishes in one pot. */
 const val TWO_DISHES = "two_dishes"
 
+/** After their first piece from the forge, and after enough of them that the covered anvil is empty. */
+const val FIRST_PIECE = "first_piece"
+const val ANVIL_BARE = "anvil_bare"
+
 private fun HouseRoom.visitedId() = "room_$id"
 
 fun HouseRoom.isNewTo(home: Household): Boolean = visitedId() !in home.read

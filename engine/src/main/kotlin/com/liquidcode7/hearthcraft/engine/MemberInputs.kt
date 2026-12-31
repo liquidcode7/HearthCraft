@@ -6,6 +6,7 @@ import com.liquidcode7.hearthcraft.data.model.BandMember
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.Growth
 import com.liquidcode7.hearthcraft.data.model.GrowthCurve
+import com.liquidcode7.hearthcraft.data.model.Outfit
 import com.liquidcode7.hearthcraft.data.model.Recipe
 import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.data.model.POINT_WORTH
@@ -48,10 +49,11 @@ fun memberInput(
     warmth: Float = 0f,
     relic: Relic? = null,
     enemyCategory: String? = null,
-    growth: Growth? = null
+    growth: Growth? = null,
+    outfit: Outfit = Outfit()
 ): MemberInput {
     val stats = grownTo(level, member, curves, growth).stats
-    fun fed(stat: String, starting: Int, points: Int) = fightValue(starting, points) + (plate?.boostFor(stat) ?: 0f)
+    fun fed(stat: String, starting: Int, points: Int) = fightValue(starting, points) + (plate?.boostFor(stat) ?: 0f) * outfit.mealTimes(stat)
     return MemberInput(
         id               = member.id,
         role             = member.role.lowercase(),
@@ -66,7 +68,9 @@ fun memberInput(
         unfedVitality    = fightValue(member.startingVitality, stats.vitality),
         grade            = plate?.grade,
         warmth           = warmth,
-        relicBonus       = relic?.against(enemyCategory) ?: 1f
+        relicBonus       = relic?.against(enemyCategory) ?: 1f,
+        armorHealth      = 1f + outfit.health,
+        cloakSteady      = 1f - outfit.steady
     )
 }
 
