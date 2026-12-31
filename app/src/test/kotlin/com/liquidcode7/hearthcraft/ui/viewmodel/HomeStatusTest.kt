@@ -5,6 +5,8 @@ import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.db.PlayerState
 import com.liquidcode7.hearthcraft.data.model.Ale
 import com.liquidcode7.hearthcraft.data.model.AleAge
+import com.liquidcode7.hearthcraft.data.model.BrewWay
+import com.liquidcode7.hearthcraft.data.model.FamousAle
 import com.liquidcode7.hearthcraft.data.model.AleStep
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import com.liquidcode7.hearthcraft.data.db.BandMemberState
@@ -108,7 +110,9 @@ class HomeStatusTest {
 
     private val ale = Ale(
         "barley", quantity = 6, barrelPrices = listOf(1), prize = 1, roundsInACask = 1, orderDays = 3, orderPercent = 50, roundXpPercent = 10,
-        ages = listOf(AleAge(Grade.FINE, 1, 5, 25), AleAge(Grade.PRISTINE, 3, 9, 90)),
+        jugHours = 1, weak = AleAge(Grade.COMMON, 1, 1, 1, tapPercent = 100),
+        ages = listOf(AleAge(Grade.FINE, 1, 5, 25, tapPercent = 100), AleAge(Grade.PRISTINE, 3, 9, 90, tapPercent = 100)),
+        flavors = emptyList(), malts = emptyList(), brews = listOf(BrewWay("cool", "Cool", "")), famous = FamousAle("", "bree_land", orderTimes = 1, hints = emptyList()),
         yeasts = listOf(Yeast("bakers", "Baker's yeast", Grade.FINE), Yeast("honey", "Honey yeast", Grade.PRISTINE, findChance = 1))
     )
 

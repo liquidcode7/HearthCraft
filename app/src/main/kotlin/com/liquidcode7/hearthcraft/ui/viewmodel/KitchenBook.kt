@@ -48,7 +48,8 @@ data class PotState(
     val carefulMinutes: Int,
     val servings: Int,
     val pots: Int,
-    val canBeBig: Boolean
+    val canBeBig: Boolean,
+    val aleFaster: Int = 0          // what the ale on tap takes off a careful pot, in percent
 ) {
     val lines: List<PotLine> get() = entry.lines.forPots(pots)
     val hasEverything: Boolean get() = lines.all { it.isEnough }
@@ -87,7 +88,7 @@ fun potState(
     fun minutes(withCare: Boolean) = ceil(potMs(rules, withCare, entry.xp, entry.dish, fire, isBig = pots > 1) / 60_000.0).toInt()
     return PotState(
         entry, withCare, hasKitchen, skill, odds, xpFrom(rules, odds.keys.min(), withCare) + skillXp..xpFrom(rules, odds.keys.max(), withCare) + skillXp,
-        quickMinutes = minutes(false), carefulMinutes = minutes(true), servings = servingsFrom(rules, withCare) * pots, pots = pots, canBeBig = canBeBig
+        quickMinutes = minutes(false), carefulMinutes = minutes(true), servings = servingsFrom(rules, withCare) * pots, pots = pots, canBeBig = canBeBig, aleFaster = fire.aleFaster
     )
 }
 

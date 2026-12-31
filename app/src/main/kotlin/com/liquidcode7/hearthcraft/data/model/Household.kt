@@ -58,7 +58,11 @@ data class Household(
     val gardeningXp: Int = 0,
     val lastCooked: Map<Int, String> = emptyMap(),          // the last dish each fire cooked
     val picked: DayOf<Set<String>>? = null,                 // what they've harvested today
-    val baskets: DayOf<Int>? = null                         // how many baskets the inn has had today
+    val baskets: DayOf<Int>? = null,                        // how many baskets the inn has had today
+    val tap: Keg? = null,                                   // the ale that's on now. Wherever they are, it's one tap
+    val kegs: List<Keg> = emptyList(),                      // the rest of what they've kept
+    val aleBook: List<Brewed> = emptyList(),                // every ale they've made since 0.48, oldest first
+    val famousAle: Mix? = null                              // null until their first cask since then
 ) {
     val done: Set<String> get() = built + helped + wins.keys + learned
 }

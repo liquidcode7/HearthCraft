@@ -1,5 +1,10 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.TapPerk
+import com.liquidcode7.hearthcraft.data.model.guestGold
+import com.liquidcode7.hearthcraft.data.model.hintsHeard
+import com.liquidcode7.hearthcraft.data.model.tapPercent
+import com.liquidcode7.hearthcraft.ui.viewmodel.AleDetail
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.viewmodel.HouseViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.GuestWords
@@ -73,7 +78,7 @@ fun PonyTab(onGoTo: (Place) -> Unit, viewModel: PantryViewModel = hiltViewModel(
             inn, guest, visits = pony?.visits?.get(guest?.name) ?: 0,
             dishName = guest?.let { viewModel.dishName(it.dishId) }.orEmpty(),
             plates = onePerQuality(plates.filter { it.recipeId == guest?.dishId }),
-            onServe = viewModel::serveGuest
+            ale = ale, onServe = viewModel::serveGuest
         )
         if (pony?.errands.orEmpty().isNotEmpty() || pony?.oldSupper != null || pony?.puzzle != null || quests.isNotEmpty()) SectionHeading("People who need something")
         pony?.errands.orEmpty().forEach { errand ->
@@ -86,7 +91,7 @@ fun PonyTab(onGoTo: (Place) -> Unit, viewModel: PantryViewModel = hiltViewModel(
 
         SectionHeading("The common room")
         slate?.let { SlateTile(it, onCollect = ponyViewModel::collectSupper) }
-        NewsTile(pony?.news.orEmpty())
+        NewsTile(pony?.news.orEmpty() + ale?.takeIf { it.hasRecipe }?.let { it.ale.hintsHeard(it.home, rememberNow()) }.orEmpty())
         ale?.let { PonyAleTile(it, aleViewModel, onOpenKitchen = { onGoTo(Place.COOK) }) }
         if (isAway) FetchTile()
 
@@ -122,7 +127,8 @@ private fun DoorTile(door: ClosedPlace, words: String, gift: ClosedPlace?, onTak
 
 /** Who's hungry, with a button for each quality of their dish you could give them. */
 @Composable
-private fun GuestTile(inn: Inn, guest: HungryGuest?, visits: Int, dishName: String, plates: List<PreparedFoodDetail>, onServe: (PreparedFoodDetail) -> Unit) {
+private fun GuestTile(inn: Inn, guest: HungryGuest?, visits: Int, dishName: String, plates: List<PreparedFoodDetail>, ale: AleDetail?, onServe: (PreparedFoodDetail) -> Unit) {
+    val morePercent = ale?.let { it.ale.tapPercent(it.home, TapPerk.GUESTS_PAY) } ?: 0
     Tile(isMarked = plates.isNotEmpty()) {
         if (guest == null) {
             Text("Nobody's waiting. Someone new will be in when you're back from a day out.", style = MaterialTheme.typography.bodyMedium)
@@ -130,6 +136,7 @@ private fun GuestTile(inn: Inn, guest: HungryGuest?, visits: Int, dishName: Stri
         }
         Text("${guest.name} is hungry for $dishName.", style = MaterialTheme.typography.titleSmall)
         Text("Pays ${inn.guestGoldTimes} times the usual gold. No hurry.", style = MaterialTheme.typography.bodySmall, color = Sage)
+        if (morePercent > 0) Text("Your ale on tap adds $morePercent%.", style = MaterialTheme.typography.bodySmall, color = Milk)
         val left = inn.visitsToTrust - visits
         if (left > 0) Text(
             if (left == 1) "Once they've eaten, they'll trust you enough to ask for something." else "They don't know you well yet. You've fed them $visits of ${inn.visitsToTrust} times.",
@@ -140,7 +147,7 @@ private fun GuestTile(inn: Inn, guest: HungryGuest?, visits: Int, dishName: Stri
             Row(modifier = Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 GradeBadge(food.grade)
                 Button(onClick = { onServe(food) }, modifier = Modifier.weight(1f)) {
-                    Text("Serve the hungry guest: ${inn.gold[food.grade] * inn.guestGoldTimes} gold")
+                    Text("Serve the hungry guest: ${inn.guestGold(food.grade, morePercent)} gold")
                 }
             }
         }

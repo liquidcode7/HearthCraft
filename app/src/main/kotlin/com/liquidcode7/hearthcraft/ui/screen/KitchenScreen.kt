@@ -27,12 +27,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -46,7 +43,6 @@ import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.repository.DonePot
 import com.liquidcode7.hearthcraft.ui.theme.Brass
 import com.liquidcode7.hearthcraft.ui.theme.Danger
-import com.liquidcode7.hearthcraft.ui.theme.DoorRaised
 import com.liquidcode7.hearthcraft.ui.theme.Sage
 import com.liquidcode7.hearthcraft.ui.viewmodel.BookEntry
 import com.liquidcode7.hearthcraft.ui.viewmodel.CampDetail
@@ -101,7 +97,6 @@ private fun DonePotsDialog(pots: List<DonePot>, dishName: (String) -> String, ex
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun KitchenBookPage(
     viewModel: KitchenViewModel, aleViewModel: AleViewModel, backdrop: Backdrop, stay: Stay, camp: CampDetail,
@@ -116,9 +111,7 @@ private fun KitchenBookPage(
     val level by viewModel.level.collectAsState()
     var isAleOpen by rememberSaveable { mutableStateOf(false) }
     ale?.takeIf { isAleOpen }?.let {
-        ModalBottomSheet(onDismissRequest = { isAleOpen = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = DoorRaised) {
-            AlePanel(it, aleViewModel.ingredientName, onBrew = { aleViewModel.brew(); isAleOpen = false })
-        }
+        AlePage(it, aleViewModel::ingredientName, onClose = { isAleOpen = false }, onBrew = { mix -> aleViewModel.brew(mix); isAleOpen = false })
     }
 
     val (hearths, oven) = camp.places.partition { it <= 1 }
@@ -146,7 +139,7 @@ private fun KitchenBookPage(
             if (pages.size > 1) DropBar(page.land.name, if (page.dishes.size == 1) "1 recipe" else "${page.dishes.size} recipes", isOpen, onTap = { openLands = if (isOpen) openLands - id else openLands + id })
             if (isOpen) {
                 page.dishes.forEach { BookRow(it, viewModel::ingredientName, onOpen = { viewModel.open(it.dish) }) }
-                ale?.takeIf { it.hasRecipe && id == stay.land.id }?.let { AleRow(it, aleViewModel.ingredientName, onOpen = { isAleOpen = true }) }
+                ale?.takeIf { it.hasRecipe && id == stay.land.id }?.let { AleRow(it, aleViewModel.ingredientName(it.ale.ingredientId), onOpen = { isAleOpen = true }) }
             }
             if (pages.size > 1) Spacer(Modifier.height(10.dp))
         }
@@ -154,6 +147,15 @@ private fun KitchenBookPage(
             Spacer(Modifier.height(20.dp))
             SectionTitle("Your barrels")
             BarrelsTile(it, onOpenPony)
+            if (it.home.tap != null || it.home.kegs.isNotEmpty()) {
+                Spacer(Modifier.height(20.dp))
+                SectionTitle("On tap")
+                TapTile(it, onTap = aleViewModel::putOnTap)
+            }
+            if (it.home.aleBook.isNotEmpty()) {
+                Spacer(Modifier.height(20.dp))
+                BrewingBook(it)
+            }
         }
         if (stay.journey != null) return@Column
         WorkingHere(BuildPage.COOK, "Smoking")

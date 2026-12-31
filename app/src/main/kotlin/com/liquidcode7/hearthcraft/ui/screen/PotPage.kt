@@ -217,6 +217,7 @@ private fun PotChoices(pot: PotState, extras: PotExtras?, viewModel: KitchenView
             CareChip("Quickly, ${pot.quickMinutes} min", isPicked = !pot.withCare) { viewModel.chooseCare(false) }
             CareChip("With care, ${pot.carefulMinutes} min", isPicked = pot.withCare) { viewModel.chooseCare(true) }
         }
+        if (pot.withCare && pot.aleFaster > 0) Text("Your ale on tap takes ${pot.aleFaster}% off.", style = MaterialTheme.typography.bodySmall, color = Milk)
         if (pot.canBeBig) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CareChip("One batch", isPicked = pot.pots == 1) { viewModel.chooseSize(isBig = false) }
             CareChip("A double batch", isPicked = pot.pots > 1) { viewModel.chooseSize(isBig = true) }

@@ -667,7 +667,35 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 - Ale never heals and never shortens a rest. That belongs to the Houses of Healing.
 - By `tools/economy.py` with the halved times, someone playing 5 times a day first wins on day 3 (it was 4.4) and finishes Bree-land in 10.1 days (it was 11.3), with about 1,100 gold left (it was 930).
 - Wes agreed to all of these numbers. They're in `ale.json`.
-- **[PROPOSED] Still to build:** a regular order that pays more, and rare recipes found while exploring.
+- **[PROPOSED] Still to build:** rare recipes found while exploring.
+
+**Four choices make an ale (Wes, 30 December 2026).** Built in 0.48 as a first version to try. The idea is Wes's, and the numbers are **[Rec]**.
+
+| Choice | Options | What it decides |
+|---|---|---|
+| Flavor | Apple, sage, or none | What it helps with on tap. It takes 4 apples or 4 sage |
+| Malt | Pale or brown | Pale helps less and lasts longer. Brown helps more and runs out sooner |
+| Brew | Cool or warm | Warm takes half the time, and stops one grade lower |
+| Yeast | Any they've found | The best grade it can reach |
+
+| On tap | Pale | Brown |
+|---|---|---|
+| Apple: hungry guests pay more | 30%, for 8 guests | 60%, for 3 |
+| Sage: careful pots take less time | 10%, for 16 pots | 20%, for 6 |
+
+- Those are for Fine ale. Common lasts three quarters as long, Superb half as long again, and Pristine twice as long.
+- **Common ale is only what warm baker's yeast makes:** 3 hours, 10 gold, and 10% to win.
+- **One ale is on tap at a time, and it only runs out by being used.** Changing it keeps the rest of the old one. It's one tap wherever they are.
+- A cask that's kept goes to the tap, and still gives its 5 rounds. A cask that's judged leaves half as much for the tap.
+- **No ale helps in a fight, heals anyone or shortens a rest.**
+- **Plain ale is what there was before.** It needs no apples or sage, because neither grows in the Lone-lands. It does nothing on tap.
+- **One famous ale, only in Bree-land,** with an exact flavor, malt, brew and yeast. It differs from game to game, and never uses baker's yeast. It's saved with their first cask, so adding flavors later can't change it.
+- **A small jug from each cask is ready after 2 hours** and says how many of the 4 choices are right. The brewing book keeps that for every ale they've made.
+- Hints at the bar come after 1, 3, 5 and 7 different ales, one for each choice.
+- The Pony's regular order pays double for the famous ale. The competition's odds don't change for it.
+- In the pace simulator, someone playing 5 times a day who brews everything warm, sells the famous ale and always has apple on tap still takes 10 days over Bree-land. They end with about 1,590 gold, where it was 1,170.
+- **Agreed for later:** honey ale (rare finds come more often) and caraway ale (more XP from a win). Once caraway is in, only it gives that XP. The Brewer skill tree comes after Wes has played this.
+- **Wes writes** the famous ale's name and the hints. They're placeholders in `ale.json`, marked "[Wes: ...]".
 
 ---
 

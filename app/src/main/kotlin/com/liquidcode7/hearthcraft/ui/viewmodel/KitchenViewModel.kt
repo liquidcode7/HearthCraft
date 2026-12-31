@@ -38,6 +38,9 @@ import com.liquidcode7.hearthcraft.data.db.CookingSession
 import com.liquidcode7.hearthcraft.data.db.Transactions
 import com.liquidcode7.hearthcraft.data.model.Cooking
 import com.liquidcode7.hearthcraft.data.model.Recipe
+import com.liquidcode7.hearthcraft.data.model.TapPerk
+import com.liquidcode7.hearthcraft.data.model.tapPercent
+import com.liquidcode7.hearthcraft.data.model.tapUsed
 import com.liquidcode7.hearthcraft.data.model.countsFrom
 import com.liquidcode7.hearthcraft.data.model.cookPot
 import com.liquidcode7.hearthcraft.data.model.skill
@@ -125,7 +128,7 @@ class KitchenViewModel @Inject constructor(
         val next = state?.let { cookingPlacesAt(it, now).firstOrNull { place -> place !in busy } }
         potState(
             entry, picked.withCare, state != null && hasKitchenAt(state, now), rules,
-            FireNow(perks, next?.let { state.home.lastCooked[it] }, isBusy = busy.isNotEmpty()), picked.isBig,
+            FireNow(perks, next?.let { state.home.lastCooked[it] }, isBusy = busy.isNotEmpty(), aleFaster = gameData.ale.tapPercent(state?.home ?: Household(), TapPerk.CAREFUL_FASTER)), picked.isBig,
             skillXp = if (state == null) 0 else xpFromSkills(perks, picked.withCare, picked.extras.isNotEmpty(), entry.dish.isFresh(state.home, testMode.today()))
         )
     }.keep(null)
@@ -210,7 +213,7 @@ class KitchenViewModel @Inject constructor(
         if (extra == null && extras.isNotEmpty()) return      // they can't go in together
         val xp = state.cookingXp
         val isBusy = (0 until COOKING_PLACES).any { sessions.activeCookingSlot(it) != null }
-        val fire = FireNow(perks, state.home.lastCooked[slot], isBusy)
+        val fire = FireNow(perks, state.home.lastCooked[slot], isBusy, gameData.ale.tapPercent(state.home, TapPerk.CAREFUL_FASTER))
         // Settled now, not when the pot is done, so restarting the app can't roll it again.
         val grade = cookPot(rules, skill(rules, xp, withCare, hasKitchenAt(state, now), dish.fromLevel))
         val durationMs = testMode.timer(potMs(rules, withCare, xp, dish, fire, isBig))
@@ -218,6 +221,7 @@ class KitchenViewModel @Inject constructor(
         inventory.takeLines(lines)
         val kept = extrasKept(extras, pots, perks)
         player.changeHome { it.takenForThePot(extras, pots, kept).copy(lastCooked = it.lastCooked + (slot to dish.id)) }
+        if (withCare) player.changeHome { it.tapUsed(gameData.ale, TapPerk.CAREFUL_FASTER) }
         _kept.value = kept
         val fromPipe = if (pipe != null && withCare && pipeWeed.smoke(pipe.jarId, 1)) pipe.age.extraXp else 0
         val learned = if (isTopLevel(rules, xp, dish.fromLevel)) 0 else xpFrom(rules, grade, withCare) + fromPipe + xpFromSkills(perks, withCare, extras.isNotEmpty(), dish.isFresh(state.home, testMode.today()))

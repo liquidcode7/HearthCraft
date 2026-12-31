@@ -7,11 +7,46 @@
   "orderDays": 3,
   "orderPercent": 50,
   "roundXpPercent": 10,
+  "jugHours": 2,
+  "weak": { "grade": "COMMON", "hours": 6, "gold": 10, "winChance": 10, "tapPercent": 75 },
   "ages": [
-    { "grade": "FINE", "hours": 12, "gold": 20, "winChance": 25 },
-    { "grade": "SUPERB", "hours": 24, "gold": 45, "winChance": 60 },
-    { "grade": "PRISTINE", "hours": 36, "gold": 75, "winChance": 90 }
+    { "grade": "FINE", "hours": 12, "gold": 20, "winChance": 25, "tapPercent": 100 },
+    { "grade": "SUPERB", "hours": 24, "gold": 45, "winChance": 60, "tapPercent": 150 },
+    { "grade": "PRISTINE", "hours": 36, "gold": 75, "winChance": 90, "tapPercent": 200 }
   ],
+  "flavors": [
+    { "id": "apple", "name": "Apple", "ingredientId": "apples", "quantity": 4, "perk": "GUESTS_PAY", "does": "Hungry guests pay # more", "unit": "guest",
+      "onTap": { "pale": { "percent": 30, "uses": 8 }, "brown": { "percent": 60, "uses": 3 } } },
+    { "id": "sage", "name": "Sage", "ingredientId": "sage", "quantity": 4, "perk": "CAREFUL_FASTER", "does": "Careful pots take # less time", "unit": "careful pot",
+      "onTap": { "pale": { "percent": 10, "uses": 16 }, "brown": { "percent": 20, "uses": 6 } } }
+  ],
+  "malts": [
+    { "id": "pale", "name": "Pale", "about": "It helps a little, and lasts longer on tap." },
+    { "id": "brown", "name": "Brown", "about": "It helps more, and runs out sooner." }
+  ],
+  "brews": [
+    { "id": "cool", "name": "Cool", "about": "As good as your yeast can make it." },
+    { "id": "warm", "name": "Warm", "about": "Half the time, and one grade lower at its best.", "timePercent": 50, "gradesLower": 1 }
+  ],
+  "famous": {
+    "name": "[Wes: the famous ale's name]",
+    "landId": "bree_land",
+    "orderTimes": 2,
+    "hints": [
+      { "afterAles": 1, "says": {
+        "apple": "[Wes: a hint that the famous ale has apples in it]",
+        "sage": "[Wes: a hint that the famous ale has sage in it]" } },
+      { "afterAles": 3, "says": {
+        "pale": "[Wes: a hint that the famous ale is made with pale malt]",
+        "brown": "[Wes: a hint that the famous ale is made with brown malt]" } },
+      { "afterAles": 5, "says": {
+        "cool": "[Wes: a hint that the famous ale is brewed cool]",
+        "warm": "[Wes: a hint that the famous ale is brewed warm]" } },
+      { "afterAles": 7, "says": {
+        "orchard": "[Wes: a hint that the famous ale is made with orchard yeast]",
+        "honey": "[Wes: a hint that the famous ale is made with honey yeast]" } }
+    ]
+  },
   "yeasts": [
     { "id": "bakers", "name": "Baker's yeast", "best": "FINE" },
     {

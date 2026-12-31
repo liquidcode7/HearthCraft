@@ -9,6 +9,6 @@ apk="build/HearthCraft-Full-$version.apk"
 
 if [ -e "$apk" ]; then echo "$apk is already there. Raise versionCode and versionName, and add the changes to changelog.json."; exit 1; fi
 
-./gradlew build -q
+./gradlew build -q "$@"      # anything extra goes to Gradle
 cp app/build/outputs/apk/full/app-full.apk "$apk"
 echo "Built $apk"

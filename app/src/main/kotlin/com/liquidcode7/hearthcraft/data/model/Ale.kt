@@ -15,13 +15,19 @@ data class Ale(
     val orderDays: Int,             // how often the Pony wants a cask, once it sells the player's ale
     val orderPercent: Int,          // and how much more it pays for that one
     val roundXpPercent: Int,        // what sharing a round adds to the XP from a win
+    val jugHours: Int,              // when the small jug from each cask is ready to taste
+    val weak: AleAge,               // only for a cask that can't get to the first of [ages]
     val ages: List<AleAge>,         // youngest first
+    val flavors: List<Flavor>,
+    val malts: List<Malt>,
+    val brews: List<BrewWay>,
+    val famous: FamousAle,
     val yeasts: List<Yeast>         // plainest first. The next one can't be found before the last
 )
 
-/** What ale is worth once it's been in the barrel for [hours]. [winChance] is out of 100. */
+/** What ale is worth once it's been in the barrel for [hours]. [winChance] is out of 100, and [tapPercent] is how long it lasts on tap. */
 @Serializable
-data class AleAge(val grade: Grade, val hours: Int, val gold: Int, val winChance: Int)
+data class AleAge(val grade: Grade, val hours: Int, val gold: Int, val winChance: Int, val tapPercent: Int)
 
 /**
  * [findChance] is out of 100, once a day, for picking [pickingId] or going to [placeId].
@@ -33,8 +39,13 @@ data class Yeast(
     val findChance: Int = 0, val pickingId: String = "", val placeId: String = "", val landId: String = BREE_LAND, val found: String = "", val hint: String = ""
 )
 
+/** A cask from before 0.48 has no choices in it. That's plain ale, brewed cool. */
 @Serializable
-data class Cask(val yeastId: String, val filledAt: Long)
+data class Cask(val yeastId: String, val filledAt: Long, val flavorId: String = "", val maltId: String = "", val brewId: String = "") {
+    constructor(mix: Mix, filledAt: Long) : this(mix.yeastId, filledAt, mix.flavorId, mix.maltId, mix.brewId)
+
+    val mix: Mix get() = Mix(flavorId, maltId, brewId, yeastId)
+}
 
 /** How far the player has come with ale. Each step opens the next. */
 enum class AleStep { NO_COMPETITION, COMPETITION, ENTERED, SELLS_ALE }
@@ -67,9 +78,10 @@ val PlayerState.aleStepHere: AleStep get() = when {
 }
 
 val PlayerState.aleCasks: List<Cask> get() = casks.split(",").filter { it.isNotBlank() }
-    .map { Cask(it.substringBefore(":"), it.substringAfter(":").toLong()) }
+    .map { it.split(":") }
+    .map { Cask(it[0], it[1].toLong(), it.getOrElse(2) { "" }, it.getOrElse(3) { "" }, it.getOrElse(4) { "" }) }
 
-fun List<Cask>.saved(): String = joinToString(",") { "${it.yeastId}:${it.filledAt}" }
+fun List<Cask>.saved(): String = joinToString(",") { "${it.yeastId}:${it.filledAt}:${it.flavorId}:${it.maltId}:${it.brewId}" }
 
 /** Every yeast they can brew with where they are, plainest first. A wild one only works in its own land's ale. */
 fun Ale.yeastsOf(state: PlayerState): List<Yeast> {
@@ -77,20 +89,24 @@ fun Ale.yeastsOf(state: PlayerState): List<Yeast> {
     return yeasts.filter { it.findChance == 0 || (it.landId == state.home.landId && it.id in found) }
 }
 
-private fun Ale.agesOf(cask: Cask): List<AleAge> {
-    val best = yeasts.find { it.id == cask.yeastId }?.best ?: yeasts.first().best
-    return ages.filter { it.grade <= best }
+/** Everything this mix turns into, soonest first. */
+fun Ale.agesOf(mix: Mix): List<AleAge> {
+    val best = yeasts.find { it.id == mix.yeastId }?.best ?: yeasts.first().best
+    val way = brews.find { it.id == mix.brewId } ?: brews.first()
+    val reached = ages.filter { it.grade <= best }.dropLast(way.gradesLower).ifEmpty { listOf(weak) }
+    return reached.map { it.copy(hours = it.hours * way.timePercent / 100) }
 }
 
 /** What the cask has become by now, or null while it isn't fit to drink. */
-fun Ale.ageOf(cask: Cask, now: Long): AleAge? = agesOf(cask).lastOrNull { now >= cask.filledAt + it.hours * HOUR_MS }
+fun Ale.ageOf(cask: Cask, now: Long): AleAge? = agesOf(cask.mix).lastOrNull { now >= cask.filledAt + it.hours * HOUR_MS }
 
 /** What it turns into next, or null when it's as good as its yeast can make it. */
-fun Ale.nextAge(cask: Cask, now: Long): AleAge? = agesOf(cask).firstOrNull { now < cask.filledAt + it.hours * HOUR_MS }
+fun Ale.nextAge(cask: Cask, now: Long): AleAge? = agesOf(cask.mix).firstOrNull { now < cask.filledAt + it.hours * HOUR_MS }
 
 fun Ale.nextBarrelPrice(barrels: Int): Int? = barrelPrices.getOrNull(barrels - 1)
 
-fun Ale.orderGold(age: AleAge): Int = age.gold * (100 + orderPercent) / 100
+/** What the inn pays for the cask it's waiting for. It pays more again for the famous one. */
+fun Ale.orderGold(age: AleAge, isFamous: Boolean = false): Int = age.gold * (100 + orderPercent) / 100 * if (isFamous) famous.orderTimes else 1
 
 /** What a round adds for each of them, rounded up. */
 fun Ale.roundXp(xpFromWin: Int): Int = (xpFromWin * roundXpPercent + 99) / 100

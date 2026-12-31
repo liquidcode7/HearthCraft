@@ -15,6 +15,7 @@ import com.liquidcode7.hearthcraft.data.model.brewery
 import com.liquidcode7.hearthcraft.data.model.Cask
 import com.liquidcode7.hearthcraft.data.model.HOUR_MS
 import com.liquidcode7.hearthcraft.data.model.Land
+import com.liquidcode7.hearthcraft.data.model.Mix
 import com.liquidcode7.hearthcraft.data.model.Stop
 import com.liquidcode7.hearthcraft.data.model.ageOf
 import com.liquidcode7.hearthcraft.data.model.aleCasks
@@ -36,6 +37,7 @@ import kotlin.random.Random
 
 private const val LONG_AFTER = Long.MAX_VALUE / 2
 private const val TODAY = 20_000L
+private val PLAIN = Mix(brewId = "cool", yeastId = "bakers")
 
 class AleTest {
     private inline fun <reified T> read(name: String): T = Json { ignoreUnknownKeys = true }.decodeFromString(
@@ -71,27 +73,27 @@ class AleTest {
     fun `there's no brewing without the recipe, the barley and an empty barrel`() = runBlocking {
         begin(AleStep.COMPETITION)
         store.inventory.addIngredient(ale.ingredientId, ale.quantity * 3 - 1)
-        assertFalse(brewery.brew(ale, now = 1))
+        assertFalse(brewery.brew(ale, PLAIN, now = 1))
         begin(AleStep.ENTERED, barrels = 3)
-        assertTrue(brewery.brew(ale, now = 1))
-        assertTrue(brewery.brew(ale, now = 1))
-        assertFalse("not enough barley", brewery.brew(ale, now = 1))
+        assertTrue(brewery.brew(ale, PLAIN, now = 1))
+        assertTrue(brewery.brew(ale, PLAIN, now = 1))
+        assertFalse("not enough barley", brewery.brew(ale, PLAIN, now = 1))
         store.inventory.addIngredient(ale.ingredientId, ale.quantity * 2)
-        assertTrue(brewery.brew(ale, now = 1))
-        assertFalse("no empty barrel", brewery.brew(ale, now = 1))
+        assertTrue(brewery.brew(ale, PLAIN, now = 1))
+        assertFalse("no empty barrel", brewery.brew(ale, PLAIN, now = 1))
         assertEquals(ale.quantity * 2 - 1, store.inventory.ingredientQty(ale.ingredientId))
         assertEquals(3, state.aleCasks.size)
     }
 
     @Test
-    fun `they brew with the best yeast they have`() = runBlocking {
+    fun `they brew with the yeast they pick, and only one they've found`() = runBlocking {
         store.inventory.addIngredient(ale.ingredientId, ale.quantity * 2)
-        begin(AleStep.ENTERED)
-        brewery.brew(ale, now = 1)
-        assertEquals("bakers", state.aleCasks.single().yeastId)
-        begin(AleStep.ENTERED, yeasts = "orchard")
-        brewery.brew(ale, now = 1)
-        assertEquals("orchard", state.aleCasks.single().yeastId)
+        begin(AleStep.ENTERED, barrels = 2)
+        assertFalse(brewery.brew(ale, PLAIN.copy(yeastId = "orchard"), now = 1))
+        begin(AleStep.ENTERED, barrels = 2, yeasts = "orchard")
+        assertTrue(brewery.brew(ale, PLAIN.copy(yeastId = "orchard"), now = 1))
+        assertTrue(brewery.brew(ale, PLAIN, now = 1))
+        assertEquals(listOf("orchard", "bakers"), state.aleCasks.map { it.yeastId })
     }
 
     @Test
@@ -283,10 +285,10 @@ class AleTest {
         player.changeHome { it.copy(built = setOf(INN_OVEN)) }
         assertTrue(brewery.enter())
         assertNull("the cask in Bree isn't here", brewery.judge(ale, Cask("honey", 1), LONG_AFTER))
-        assertTrue(brewery.brew(ale, now = 1))
-        assertFalse("one barrel to begin with", brewery.brew(ale, now = 1))
+        assertFalse("Bree's yeast is no use here", brewery.brew(ale, PLAIN.copy(yeastId = "honey"), now = 1))
+        assertTrue(brewery.brew(ale, PLAIN, now = 1))
+        assertFalse("one barrel to begin with", brewery.brew(ale, PLAIN, now = 1))
         val cask = state.brewery.casks.single()
-        assertEquals("Bree's yeast is no use here", "bakers", cask.yeastId)
         assertFalse(brewery.buyBarrel(ale))
         val winning = (1..100).first { Random(it).nextInt(100) < ale.ageOf(cask, LONG_AFTER)!!.winChance }
         assertTrue(brewery.judge(ale, cask, LONG_AFTER, Random(winning))!!.hasWon)

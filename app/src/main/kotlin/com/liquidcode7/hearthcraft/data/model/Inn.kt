@@ -43,6 +43,9 @@ data class News(val text: String, val after: String = "", val until: String = ""
 fun Inn.newsNow(done: Set<String>): List<String> =
     news.filter { (it.after.isEmpty() || it.after in done) && it.until !in done }.map { it.text }
 
+/** What the hungry guest pays for a plate, with [morePercent] from what's on tap. Halves round up. */
+fun Inn.guestGold(grade: Int, morePercent: Int = 0): Int = (gold[grade] * guestGoldTimes * (100 + morePercent) + 50) / 100
+
 /** What a supper pays. A change from last time pays more. */
 fun Inn.supperGold(dishId: String, grade: Int, servings: Int, lastDish: String): Int {
     val usual = gold[grade] * servings

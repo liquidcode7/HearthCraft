@@ -66,7 +66,7 @@ class PantryViewModel @Inject constructor(
             val guest = state.at(here).guest?.name ?: return@launch
             val dish = gameData.recipes.find { it.id == food.serving.recipeId } ?: return@launch
             val thanks = gameData.landOf(state.home).thanksFrom(state.home, gameData.cooking, state.cookingXp, dish)
-            if (!guests.serveGuest(here, gameData.errands, food.serving, thanks)) return@launch
+            if (!guests.serveGuest(here, gameData.errands, food.serving, thanks, gameData.ale)) return@launch
             _lastWords.value = GuestWords(here.id, guest, here.lineFrom(guest, state.home), thanksWords(thanks))
         }
     }

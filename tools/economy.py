@@ -11,7 +11,7 @@ What it assumes, so don't trust it for exact numbers:
   rest go for whatever they're shortest of, and so does the garden.
 - Gold goes on the house first, then the second fire, then beds, then the kitchen.
 - One pipe-weed bed always grows Old Toby, and they smoke it as soon as there is any.
-- Every barrel always has ale in it, with their best yeast. It goes to the competition, or is sold, once it's
+- Every barrel always has plain ale in it, brewed cool with their best yeast, and nothing is kept for the tap. It goes to the competition, or is sold, once it's
   as good as it gets. They never go looking for yeast on purpose. Rounds are shared after a win while they last.
 - They cook with care, whichever dish they have the fewest meals of, and what the guest wants if they can.
 - They take the hardest fight they have an even chance in, with a good plan for the plates but
