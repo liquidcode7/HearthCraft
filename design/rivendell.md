@@ -96,3 +96,21 @@ The numbers are in `gear.json` and `forge.json`. How they tested is at the botto
 | Goose and perch for everyone | 51 | 57 | 95 | 97 |
 
 It's a big step up. It makes winning the cave's gold a lot safer, and a poor plan still loses about half the time. The very hard fights will have to be built with it in mind.
+
+**Gear.** The same fights and the same Fine food, one stat each, with everyone in a matching pair:
+
+| Gear | Cave troll | Troll band |
+|---|---|---|
+| None | 76 | 54 |
+| Crude | 86 | 76 |
+| Fine | 90 | 86 |
+| Superb | 91 | 89 |
+| Pristine | 94 | 93 |
+| Goose for everyone, best gear for it | 49 | 54 |
+| No food at all, Pristine gear | 0 | 1 |
+
+It was first tried at twice this, and even Crude gear settled both fights. At this strength the best gear on a poor plan still does worse in the cave than the right food with no gear.
+
+**Smithing.** Out of 100 tries, for someone who watches the metal and gives the smith a Superb meal: a beginner gets Fine or better 90 times and Superb 32. At level 10, it's Superb 80 times. Tapping anything gets a beginner Fine 22 times. A Pristine meal gives one more move, and a beginner who watches the metal gets Pristine 27 times with it.
+
+**Gold.** Armor costs 600 and a cloak 450. The cave pays 280 to 320 (it was 70 to 80), and the trolls around the fire 130 to 150 (it was 60 to 70). The other three fights pay what they did. Two wins in the cave pay for about one piece, so dressing all four takes around 14.

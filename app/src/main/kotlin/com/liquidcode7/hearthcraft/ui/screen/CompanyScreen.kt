@@ -82,6 +82,7 @@ private fun PeopleTab(viewModel: BandViewModel) {
         inspirations = viewModel.inspirationsOf(open),
         relicPage = { modifier -> RelicPage(open, viewModel.relicsFor(open), onCarry = { viewModel.pickWeapon(open.memberId, it) }, onName = viewModel::nameRelic, modifier) },
         tree = openTree(open, home, viewModel.skills, viewModel::tapSkill),
+        wardrobe = Wardrobe(viewModel.gear, home.gear, nameOf = { id -> firstName(members.find { it.memberId == id }?.name ?: id) }, onWear = viewModel::wear, onTakeOff = viewModel::takeOff),
         onClose = { openId = null }
     )
 }
@@ -124,6 +125,7 @@ private fun MemberPage(
     inspirations: List<InspirationInfo>,
     relicPage: @Composable (Modifier) -> Unit,
     tree: OpenTree?,
+    wardrobe: Wardrobe,
     onClose: () -> Unit
 ) {
     val (words, color) = conditionOf(member, isAway)
@@ -155,16 +157,17 @@ private fun MemberPage(
         }
         if (tree != null && tab == SKILLS) SkillTreeView(tree, Modifier.weight(1f).padding(vertical = 12.dp))
         else if (tree != null && tab == RELIC) relicPage(Modifier.weight(1f).padding(vertical = 12.dp))
-        else AboutMember(member, unfed, inspirations, tree)
+        else AboutMember(member, unfed, inspirations, tree, wardrobe, onRelic = { tab = RELIC })
     }
 }
 
 /** What they can do, what they've learned and who they are. */
 @Composable
 private fun AboutMember(
-    member: BandMemberWithState, unfed: MemberInput, inspirations: List<InspirationInfo>, tree: OpenTree?
+    member: BandMemberWithState, unfed: MemberInput, inspirations: List<InspirationInfo>, tree: OpenTree?, wardrobe: Wardrobe, onRelic: () -> Unit
 ) {
     Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        WhatTheyWear(member, wardrobe, onRelic)
         MealEffect(member, now = unfed, fed = unfed)
         if (tree != null && tree.chosen.isNotEmpty()) {
             HorizontalDivider()

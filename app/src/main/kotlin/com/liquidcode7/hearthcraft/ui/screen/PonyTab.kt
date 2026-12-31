@@ -1,5 +1,15 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.viewmodel.mealsByLand
+import com.liquidcode7.hearthcraft.ui.viewmodel.MealFilter
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
 import com.liquidcode7.hearthcraft.data.model.LONE_LANDS
 import com.liquidcode7.hearthcraft.data.model.TapPerk
 import com.liquidcode7.hearthcraft.data.model.guestGold
@@ -81,6 +91,7 @@ fun PonyTab(onGoTo: (Place) -> Unit, viewModel: PantryViewModel = hiltViewModel(
         return
     }
 
+    var filter by remember { mutableStateOf(MealFilter()) }
     ScrollingColumn {
         ScreenTitle(inn.name)
         pony?.gift?.let { DoorTile(it, it.openNote, gift = it, onTake = ponyViewModel::takeFrom) }
@@ -110,11 +121,15 @@ fun PonyTab(onGoTo: (Place) -> Unit, viewModel: PantryViewModel = hiltViewModel(
         Text(inn.note, style = MaterialTheme.typography.bodySmall, color = Sage)
         if (plates.isEmpty()) Text("Nothing cooked yet.", style = MaterialTheme.typography.bodyMedium)
         else if (forSale.isEmpty()) Text("The company is taking every meal you have.", style = MaterialTheme.typography.bodyMedium)
-        plainestFirst(forSale).forEach { food -> PlateForSale(inn, food, onServe = { viewModel.serve(food, it) }) {
+        else MealFilters(forSale, filter, onChange = { filter = it }, viewModel.lands)
+        mealsByLand(filter.of(forSale), viewModel.lands).forEach { (land, dishes) ->
+            Text(land, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
+            dishes.forEach { dish -> DishForSale(dish) { food -> PlateForSale(inn, food, onServe = { viewModel.serve(food, it) }) {
             if (slate != null && slate.on == null) OtherButton(onClick = { ponyViewModel.startSupper(food) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 Text("Tonight's supper: ${ponyViewModel.servingsFor(food)} for ${ponyViewModel.supperGold(food, slate.lastDish)} gold")
             }
-        } }
+            } } }
+        }
     }
 }
 
@@ -165,11 +180,27 @@ private fun GuestTile(inn: Inn, guest: HungryGuest?, visits: Int, dishName: Stri
     }
 }
 
+/** One line for a dish, however many ways it's been cooked. Tapping it brings out what can be done with each. */
+@Composable
+private fun DishForSale(dish: List<PreparedFoodDetail>, plate: @Composable (PreparedFoodDetail) -> Unit) {
+    var isOpen by rememberSaveable(dish.first().recipeId) { mutableStateOf(false) }
+    Tile(onClick = { isOpen = !isOpen }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(dish.first().name, style = MaterialTheme.typography.titleSmall)
+                if (!isOpen) Qualities(onePerQuality(dish).map { one -> one.copy(quantity = dish.filter { it.grade == one.grade }.sumOf { it.quantity }) })
+            }
+            Icon(if (isOpen) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = if (isOpen) "Close" else "Open", tint = Brass)
+        }
+        if (isOpen) plainestFirst(dish).forEach { plate(it) }
+    }
+}
+
 @Composable
 private fun PlateForSale(inn: Inn, food: PreparedFoodDetail, onServe: (count: Int) -> Unit, slate: @Composable () -> Unit) {
     val gold = inn.gold[food.grade]
-    Tile {
-        PlateLine(food)
+    Column(Modifier.padding(top = 14.dp)) {
+        Qualities(listOf(food))
         WasteNote(food)
         Row(modifier = Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ServeButton("Serve one", gold, Modifier.weight(1f)) { onServe(1) }

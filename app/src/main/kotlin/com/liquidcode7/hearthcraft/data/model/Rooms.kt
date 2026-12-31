@@ -47,6 +47,9 @@ fun HouseRoom.looksNow(done: Set<String>): List<String> = looks.now(done)
 
 fun HouseRoom.pictureNow(done: Set<String>): String = if (later.isNotEmpty() && later in done) laterPicture else picture
 
+/** The room where gear is made. */
+const val FORGE_ROOM = "forge"
+
 /** What the head cook shows them: two dishes in one pot. */
 const val TWO_DISHES = "two_dishes"
 

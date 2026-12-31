@@ -33,3 +33,7 @@ data class IngredientFilter(val shelf: Shelf? = null, val region: String? = null
 /** The same dish at each quality, together. The plain ones, then each with something in it, and the best first. */
 fun byDish(meals: List<PreparedFoodDetail>): List<List<PreparedFoodDetail>> =
     meals.groupBy { it.recipeId }.values.map { dish -> dish.sortedWith(compareBy<PreparedFoodDetail> { it.extra?.name.orEmpty() }.thenByDescending { it.grade }) }
+
+/** Meals under the name of the land they're from, one entry for each dish. A land with none of them isn't there. */
+fun mealsByLand(meals: List<PreparedFoodDetail>, lands: Map<String, String>): Map<String, List<List<PreparedFoodDetail>>> =
+    lands.entries.associate { (landId, name) -> name to byDish(meals.filter { it.landId == landId }) }.filterValues { it.isNotEmpty() }

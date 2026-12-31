@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.liquidcode7.hearthcraft.R
 import com.liquidcode7.hearthcraft.data.model.BuildPage
+import com.liquidcode7.hearthcraft.data.model.FORGE_ROOM
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.RoomQuest
 import com.liquidcode7.hearthcraft.ui.theme.Brass
@@ -103,6 +104,7 @@ private fun RoomPage(detail: RoomDetail, viewModel: RoomViewModel, onClose: () -
             detail.looks.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
             if (room.goesTo.isNotEmpty()) Button(onClick = { onGoTo(Place.valueOf(room.goesTo)) }, modifier = Modifier.fillMaxWidth()) { Text(room.button) }
             detail.quests.forEach { quest -> RoomQuestTile(quest, onGive = { viewModel.give(quest) }) }
+            if (room.id == FORGE_ROOM) ForgeSection()
         }
         if (isNew) GuideDialog(room.name, room.guide, onClose = { isNew = false; viewModel.visit(room) })
         thanks?.let { RoomThanks(it, onDismiss = viewModel::thanksSeen) }

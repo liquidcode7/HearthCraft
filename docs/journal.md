@@ -15,6 +15,7 @@
 **The pot page (30 December):** each dish opens a page with a big pot, and extras drop into it. Session 51, in HearthCraft Full 39.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **The Trollshaws (31 December):** the whole land is built, on the branch `trollshaws`, version 0.51. Session 61 and `design/trollshaws.md`. Wes hasn't played it.
+**Rivendell (31 December):** the house, two dishes in one pot, and the forge are built, on the branch `rivendell`, version 0.52. Session 62 and `design/rivendell.md`. Songs, runes and the great skills wait until Wes has played it.
 **Lined up (30 December):** Bree-land and the Lone-lands have the same pages and the same ways of opening things, on the branch `line-up-the-lands`. Session 48 says what changed. Where the long paragraph above says where something is, Session 48 is right.
 **Waiting on Wes:** approving 33 more guest lines and the words listed in Session 48. Also playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Weathertop's special rewards need talking through with Wes. The skill trees for cooking, gathering and gardening are in to try, and Wes may change them after playing. Burgling is for some point later (`future/wishlist.md`).
@@ -23,10 +24,25 @@
 **Wes hasn't answered yet:** Whether running out of time in Weathertop's second part counts as a loss. Weathertop's special rewards still need talking through. Healing and the Houses of Healing are on hold until Wes brings them back.
 **Weathertop Test,** only the two fights at Weathertop (Session 46), is built with `:app:assembleWeathertop`.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.51. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.52. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
+
+## Session 62 — 31 December 2026
+**Rivendell opens: the house, two-stat meals and the forge. Version 0.52**
+
+- **Built:** a painting of the house to tap, four rooms with someone to help in two of them, the Hall of Fire as its inn, a map with six materials for the forge, two dishes in one pot, smithing, eight patterns of armor and cloaks, and a picture with gear places on each person's page.
+- **Decided by Wes:** rooms instead of a list, everyone stays level 30, smithing like Final Fantasy XIV but much simpler, gear before runes, armor and a cloak only, always expensive, more gold from the troll cave, and that the company is never told about the Ring. All of it is marked in `design/rivendell.md`.
+- **Decided by Claude, for Wes to change:** every number, four sets by stat, that smithing has its own level (1 to 10), that Quality only counts as far as the piece is finished, and that the trolls around the fire pay more too.
+- **Asked for by Wes:** the meals for sale at an inn are filtered, sorted by land and folded up, like the pantry.
+- **Heard from Wes:** Bree-land is probably too slow. It waits until Wes brings it up.
+- **Changes in the older lands:** the two payouts, the pictures on the Company page, and the meals for sale.
+- **Tested:** win rates and smithing odds are at the bottom of `design/rivendell.md`.
+- **Played on the virtual phone:** every room, the Hall, the map, making a piece from start to finish, putting gear on, the two-dish pot, handing the smith his supper and iron, making a Fine one right away, and the inn's new meal list. Only in tests: the head cook's quest and the wool for the cloaks.
+- **Test starts:** one new one, for Rivendell.
+- **Words:** all in `docs/rivendell-lines-to-approve.md`.
+- **Next:** Wes plays the forge. Songs and a mild Black Breath come after that, then runes, then the great skills.
 
 ## Session 61 — 31 December 2026
 **The Trollshaws are built. Version 0.51**

@@ -2,6 +2,9 @@ package com.liquidcode7.hearthcraft.ui.viewmodel
 
 import com.liquidcode7.hearthcraft.data.model.wornBy
 import com.liquidcode7.hearthcraft.data.model.outfitOf
+import com.liquidcode7.hearthcraft.data.model.GearRules
+import com.liquidcode7.hearthcraft.data.model.GearSlot
+import com.liquidcode7.hearthcraft.data.repository.ForgeRepository
 import com.liquidcode7.hearthcraft.data.model.relicsOf
 import com.liquidcode7.hearthcraft.data.db.detail
 import com.liquidcode7.hearthcraft.data.model.favoriteOf
@@ -137,6 +140,7 @@ class BandViewModel @Inject constructor(
     private val testMode: TestMode,
     private val brewery: AleRepository,
     private val houseWork: HouseRepository,
+    private val forge: ForgeRepository,
     private val rests: RestRepository,
     private val fightPause: FightPause
 ) : ViewModel() {
@@ -412,6 +416,9 @@ class BandViewModel @Inject constructor(
     fun pickPipe(memberId: String, leafId: String?) { viewModelScope.launch { houseWork.pickPipe(memberId, leafId) } }
     fun pickDraught(memberId: String, draughtId: String?) { viewModelScope.launch { houseWork.pickDraught(memberId, draughtId) } }
     fun pickWeapon(memberId: String, relicId: String?) { viewModelScope.launch { houseWork.pickWeapon(memberId, relicId) } }
+    val gear: GearRules get() = gameData.gear
+    fun wear(memberId: String, gearId: Int) { viewModelScope.launch { forge.wear(memberId, gearId, gear) } }
+    fun takeOff(memberId: String, slot: GearSlot) { viewModelScope.launch { forge.takeOff(memberId, slot, gear) } }
     fun nameRelic(relicId: String, typed: String) { viewModelScope.launch { houseWork.nameRelic(relicId, typed) } }
     fun unveil(relicId: String, typed: String, bearerId: String?) { viewModelScope.launch { houseWork.unveil(relicId, typed, bearerId) } }
     fun goHome() { viewModelScope.launch { rests.goHome() } }

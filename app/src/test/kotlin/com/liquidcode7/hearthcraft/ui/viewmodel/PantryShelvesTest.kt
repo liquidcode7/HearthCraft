@@ -55,4 +55,12 @@ class PantryShelvesTest {
         val dishes = byDish(listOf(meal("roast", 4, "mustard"), meal("roast", 1), meal("supper", 2), meal("roast", 2, "mustard"), meal("roast", 3)))
         assertEquals(listOf(3 to null, 1 to null, 4 to "mustard", 2 to "mustard"), dishes.first().map { it.grade to it.extra?.name })
     }
+
+    @Test
+    fun `meals are together by land, in the order the Road goes, and a land with none isn't there`() {
+        fun meal(id: String, land: String) = PreparedFoodDetail(recipeId = id, name = id, grade = 1, quantity = 1, landId = land)
+        val lands = mapOf("bree" to "Bree-land", "lone" to "The Lone-lands", "trolls" to "The Trollshaws")
+        val shown = mealsByLand(listOf(meal("goose", "trolls"), meal("boar", "bree"), meal("perch", "trolls")), lands)
+        assertEquals(listOf("Bree-land" to listOf("boar"), "The Trollshaws" to listOf("goose", "perch")), shown.map { (land, dishes) -> land to dishes.map { it.first().name } })
+    }
 }

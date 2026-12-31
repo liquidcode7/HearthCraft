@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.liquidcode7.hearthcraft.R
 import com.liquidcode7.hearthcraft.data.model.Relic
@@ -45,14 +46,14 @@ private fun pictureOf(relic: Relic): Int = when (relic.id) {
 
 /** The relic itself. [light] is how brightly it shines, 0 to 1, and [turn] moves the light behind it, in degrees. */
 @Composable
-internal fun RelicPicture(relic: Relic, modifier: Modifier = Modifier, light: Float = 0.5f, turn: Float = 0f) {
+internal fun RelicPicture(relic: Relic, modifier: Modifier = Modifier, light: Float = 0.5f, turn: Float = 0f, edge: Dp = 20.dp) {
     Box(modifier.aspectRatio(1f).drawBehind {
         drawCircle(Brush.radialGradient(0f to MoonLight.copy(alpha = 0.34f * light), 0.6f to MoonLight.copy(alpha = 0.10f * light), 1f to Color.Transparent, center = center, radius = size.minDimension / 2))
         rotate(turn) { rays(light) }
     }) {
         Image(
             ImageBitmap.imageResource(pictureOf(relic)), contentDescription = relic.name,
-            modifier = Modifier.fillMaxSize().padding(20.dp), filterQuality = FilterQuality.None
+            modifier = Modifier.fillMaxSize().padding(edge), filterQuality = FilterQuality.None
         )
     }
 }

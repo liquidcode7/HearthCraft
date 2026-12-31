@@ -1,4 +1,13 @@
 [
+  { "version": "0.52",
+    "changes": [
+      "Rivendell is open, an hour past the Trollshaws, once the trolls' fire is out. Tap a part of the house to go in, and see who needs help.",
+      "Make armor and cloaks at the forge. You choose every move while the metal is hot. It's expensive.",
+      "Everyone has a picture on their page now, with places for their armor, cloak and relic.",
+      "The head cook in Rivendell can show you how to cook two dishes in one pot, for meals that raise two stats.",
+      "The troll in the deep cave pays about 300 gold now, and the trolls around the fire about 140.",
+      "Selling meals at an inn is tidier. They're sorted by land, you can filter them, and each dish is one line until you tap it."
+    ] },
   { "version": "0.51",
     "changes": [
       "The Trollshaws are open, past Weathertop. Beat the Riders on the Road and you can go. That win now brings everyone up to level 20.",

@@ -29,7 +29,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.PantrySortMode
 import com.liquidcode7.hearthcraft.ui.viewmodel.PantryViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.Shelf
-import com.liquidcode7.hearthcraft.ui.viewmodel.byDish
+import com.liquidcode7.hearthcraft.ui.viewmodel.mealsByLand
 
 /** What's cooked, and what there is to cook with, one at a time. */
 @Composable
@@ -54,10 +54,8 @@ fun PantryTab(viewModel: PantryViewModel) {
 private fun Meals(plates: List<PreparedFoodDetail>, lands: Map<String, String>, filter: MealFilter, onFilter: (MealFilter) -> Unit, atThePlate: AtThePlate?, onAdd: (AddIn, PreparedFoodDetail) -> Unit) {
     if (plates.isEmpty()) Text("Nothing cooked yet.", style = MaterialTheme.typography.bodySmall, color = Sage)
     MealFilters(plates, filter, onFilter, lands)
-    val shown = filter.of(plates)
-    lands.forEach { (landId, name) ->
-        val dishes = byDish(shown.filter { it.landId == landId })
-        if (dishes.isNotEmpty()) Text(name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
+    mealsByLand(filter.of(plates), lands).forEach { (name, dishes) ->
+        Text(name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
         dishes.forEach { DishTile(it, atThePlate, onAdd) }
     }
 }
@@ -82,7 +80,7 @@ private fun DishTile(dish: List<PreparedFoodDetail>, atThePlate: AtThePlate?, on
 }
 
 @Composable
-private fun Qualities(plates: List<PreparedFoodDetail>) {
+internal fun Qualities(plates: List<PreparedFoodDetail>) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 2.dp)) {
         plates.forEach { food ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

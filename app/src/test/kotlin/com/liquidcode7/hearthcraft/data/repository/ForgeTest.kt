@@ -50,6 +50,12 @@ class ForgeTest {
     }
 
     @Test
+    fun `it's expensive, but a win or two in the troll's cave always goes a good way toward a piece`() {
+        val cave = json.decodeFromString<List<Encounter>>(read("encounters")).first { it.id == "greycloaks_old_troll" }
+        for (pattern in gear.patterns) assertTrue(pattern.id, pattern.gold in cave.rewardMoneyMax + 1..cave.rewardMoneyMin * 5 / 2)
+    }
+
+    @Test
     fun `a piece is paid for once, all of it, or not at all`() = runBlocking {
         starting(gold = armor.gold - 1)
         assertFalse("not enough gold", forge.start(armor, supper, rules, seed = 1))
