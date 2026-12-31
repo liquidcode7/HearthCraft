@@ -38,7 +38,7 @@ The first line is their first visit, the second comes next, and the third is for
 2. "The fire was up all night again. It isn't my work. I only carry the coal."
 3. "Don't ask me what's under the cloth. I'd like to know too."
 
-**A very old Elf**
+**A fair Elf with ancient eyes**
 1. "I knew the people who planted the tree these came from. They argued about where to put it."
 2. "You're in a hurry. It's all right. Hobbits always are, and then they stop for lunch."
 3. "I've eaten here every night since the house was built. This is new. Thank you."

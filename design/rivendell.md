@@ -27,6 +27,7 @@ The endgame of part one. Wes and Claude worked it out on 31 December 2026, and W
 | The kitchens | Cooking. Two fires, an oven and a proper kitchen from the start | |
 
 - There are no new recipes. People ask for dishes from the Trollshaws.
+- **How Elves look [Wes].** They're ancient, yet beautiful and preserved. Never describe one as old or aged. Their age shows in what they say and remember.
 - **The covered anvil.** One anvil always has a cloth over it. After your first piece, there's hammering at night. After your fourth, the cloth is folded, the anvil is bare, and a small company has left. Nobody explains it.
 - Bilbo only comes in if he teaches a song **[Wes]**.
 
