@@ -65,7 +65,7 @@ Rewritten 25 December 2026 from `docs/redesign.md`. The design it replaced is in
 ### How every land works (Wes, 30 December 2026)
 
 - **Bree-land, the Lone-lands and the Trollshaws all have the same structure.** Each new land needs its kitchen and home base unlocked again: pipe-weed, garden beds, the smokehouse and the other small upgrades.
-- **Every one of those quests starts at the inn.** After that, it's followed and worked on where it belongs: the garden, the kitchen, the camp and so on.
+- **Every one of those quests starts at the inn.** After that, it's followed and worked on where it belongs: the garden, the kitchen, the camp and so on. The Trollshaws have no inn, so there they start at the watch-house by the Last Bridge (Wes, 31 December 2026).
 - **Relics aren't regular.** There are more in the Trollshaws, and none in Rivendell for now.
 - **Rivendell is different.** It has no fights except special ones the band is sent out on, and those are very hard. It's a place to learn new things, upgrade equipment and deepen skills and knowledge. Runic carving is there (`future/wishlist.md`).
 - **Bree-land and the Lone-lands are lined up (Wes, 30 December 2026).** Both have the same pages, and every upgrade in both opens one of three ways. The whole plan is `docs/line-up-the-lands.md`.
@@ -91,7 +91,7 @@ Rewritten 25 December 2026 from `docs/redesign.md`. The design it replaced is in
 |---|---|---|---|
 | Bree-land | 1–10 | Feeding the band well | Wolf-Master |
 | Lone-lands | 11–20 | Armor, and dread around Weathertop | Rhudaur Men |
-| Trollshaws | 21–30 | Huge hits and fatigue | Troll band |
+| Trollshaws (`trollshaws.md`) | 21–30 | Huge hits | Troll band |
 | Rivendell | 30 | Raids that mix everything | To design |
 
 ---
@@ -244,7 +244,7 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 
 - The test for a new type: it must need a different food plan. If two types want the same meals, they are the same type.
 - The mission screen names the type and how to win, in one plain line, before the player picks food.
-- The troll fight is a Hold until dawn, when they turn to stone.
+- The troll band turns to stone at dawn, but only if they've been hurt enough by then. See `trollshaws.md`.
 - **The mission you tap takes a color for how it looks for the band as they are (Wes, 25 December 2026).** Red is danger, orange is risky, yellow is possible, green is good, and blue is all but won. It counts their level, food and who has to stay home. There is no percentage.
 - Under it, one line says whether they're as ready as they can be for now or could be better prepared. "As ready as they can be" means the best quality the player gets at least half the time when they cook each dish with care. It never says what would help. The color cut-offs and the wording are in `odds.json`.
 
@@ -497,7 +497,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
   - They only ask for dishes the player knows, and never the same one twice running if there's a choice.
   - They wait as long as it takes. The next one comes in when the player gets home from a day out.
   - It's there so the player has a reason to cook more than the few dishes that suit the company best. Keep it to one guest: no order board or reputation.
-- Each zone has its own place to serve. The Forsaken Inn is the suggestion for the Lone-lands. The Trollshaws and Rivendell need theirs.
+- Each zone has its own place to serve. The Forsaken Inn is the suggestion for the Lone-lands. The Trollshaws have a watch-house instead of an inn (`trollshaws.md`). Rivendell needs its own.
 
 ### The camp
 
@@ -719,7 +719,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 |---|---|
 | Bree-land | Warmth (cold), only for the hidden boss |
 | Lone-lands | Potency (armor), Hope (dread) |
-| Trollshaws | Alert (fatigue) |
+| Trollshaws | Not decided. Alert went with fatigue |
 
 - **Built in HearthCraft Full (28 December 2026):** the focus draught, against armor. Anyone can have it, and armor takes half as much off their steel. The Forsaken Inn gives the recipe before the goblins. See `lone-lands.md`.
 - Each member gets one draught, made in the kitchen and used up by the mission. It protects only that member, for the whole fight. Built for Warmth. Draughts can be handed out before any fight, and the Missions screen never says which fight wants one (Wes, 25 December 2026). In a fight that isn't cold it stays in the pantry, so none is wasted. Harder fights mix two problems to force a split.
@@ -731,7 +731,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 - **Cold** slows both damage and healing. Built: 45% in the barrow, for anyone without Warmth. A warming draught keeps out all of it. Draughts have no quality in HearthCraft Full.
 - **Dread:** a newer version is being tried for Weathertop, where it lowers health instead. See `lone-lands.md`. The older plan: it cuts what each member does, both damage and healing. That member's own Will decides how big the cut is.
   - Work it out once at the start of the fight from their fed Will. Dread never lowers Will itself, or the two would feed each other in a loop.
-- **Fatigue** isn't designed yet. It belongs to the Trollshaws.
+- **Fatigue** was planned for the Trollshaws. The new plan leaves it out (`trollshaws.md`).
 
 ### Damage types
 
@@ -876,7 +876,7 @@ Don't build this until Wes has played Bree-land and said it's fun.
 | What the player character is called. Use "the provisioner" until then | Any time |
 | What gold is for | Before Phase 8 |
 | A real name for Dawnwort | Lone-lands |
-| What fatigue does | Trollshaws |
+| How hard a huge hit lands, and what helps against it | Trollshaws |
 | Rivendell's raids and boss | Rivendell |
 
 ### Parked

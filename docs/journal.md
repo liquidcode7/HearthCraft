@@ -27,6 +27,13 @@
 
 ---
 
+## Session 60 — 31 December 2026
+**Designing the Trollshaws. Nothing built**
+
+- **Decided by Wes:** huge hits are the heart of the land. It's extremely lonely and has no inn. The company builds up a ruined watch-house by the Last Bridge, and the few who come by are mostly Elves and Rangers. The third fight is goblin bands from the Misty Mountains.
+- **Written down in** `design/trollshaws.md`, with what's still open.
+- **Next:** how hard a huge hit lands.
+
 ## Session 59 — 31 December 2026
 **The old hobbit's yeast. Version 0.50**
 
