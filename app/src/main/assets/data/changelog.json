@@ -1,4 +1,8 @@
 [
+  { "version": "0.49",
+    "changes": [
+      "The famous ale has a name now, and the hints about it at the Pony are real ones."
+    ] },
   { "version": "0.48",
     "changes": [
       "Brewing has choices now: a flavor, pale or brown malt, a warm or cool brew, and which yeast. Apple ale makes hungry guests pay more, and sage ale makes careful pots quicker.",

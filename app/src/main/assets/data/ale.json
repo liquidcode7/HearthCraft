@@ -29,22 +29,22 @@
     { "id": "warm", "name": "Warm", "about": "Half the time, and one grade lower at its best.", "timePercent": 50, "gradesLower": 1 }
   ],
   "famous": {
-    "name": "[Wes: the famous ale's name]",
+    "name": "Bree-hill Best",
     "landId": "bree_land",
     "orderTimes": 2,
     "hints": [
       { "afterAles": 1, "says": {
-        "apple": "[Wes: a hint that the famous ale has apples in it]",
-        "sage": "[Wes: a hint that the famous ale has sage in it]" } },
+        "apple": "Folk still talk about an old ale called Bree-hill Best. Nobody has the recipe, but it was only ever made once the apples were in.",
+        "sage": "Folk still talk about an old ale called Bree-hill Best. Nobody has the recipe, but the whole room smelled of sage when a cask was opened." } },
       { "afterAles": 3, "says": {
-        "pale": "[Wes: a hint that the famous ale is made with pale malt]",
-        "brown": "[Wes: a hint that the famous ale is made with brown malt]" } },
+        "pale": "Bree-hill Best was so light in the glass that you could see the fire through it.",
+        "brown": "Bree-hill Best was as dark as a plowed field after rain." } },
       { "afterAles": 5, "says": {
-        "cool": "[Wes: a hint that the famous ale is brewed cool]",
-        "warm": "[Wes: a hint that the famous ale is brewed warm]" } },
+        "cool": "Bree-hill Best was left down in a cold cellar, and nobody was allowed to hurry it.",
+        "warm": "Bree-hill Best was brewed right beside the kitchen fire, and it was ready before anyone expected." } },
       { "afterAles": 7, "says": {
-        "orchard": "[Wes: a hint that the famous ale is made with orchard yeast]",
-        "honey": "[Wes: a hint that the famous ale is made with honey yeast]" } }
+        "orchard": "Whoever brewed Bree-hill Best got the yeast off the skins of apples, never from the baker.",
+        "honey": "Whoever brewed Bree-hill Best came home covered in bee stings every time the yeast ran low." } }
     ]
   },
   "yeasts": [

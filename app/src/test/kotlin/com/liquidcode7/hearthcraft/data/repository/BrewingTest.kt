@@ -236,6 +236,13 @@ class BrewingTest {
     }
 
     @Test
+    fun `the famous ale has a name and real hints, not notes to ourselves`() {
+        val words = ale.famous.hints.flatMap { it.says.values } + ale.famous.name
+        assertTrue(words.filter { "[" in it || it.isBlank() }.toString(), words.none { "[" in it || it.isBlank() })
+        assertEquals("every hint is different", words.size, words.toSet().size)
+    }
+
+    @Test
     fun `there's a hint for every answer`() {
         val said = ale.famous.hints.map { it.says.keys }
         val yeasts = ale.yeasts.filter { it.landId == BREE_LAND && it.findChance > 0 }.map { it.id }

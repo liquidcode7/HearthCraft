@@ -22,7 +22,7 @@
 **Wes hasn't answered yet:** Whether running out of time in Weathertop's second part counts as a loss. Weathertop's special rewards still need talking through. Healing and the Houses of Healing are on hold until Wes brings them back.
 **Weathertop Test,** only the two fights at Weathertop (Session 46), is built with `:app:assembleWeathertop`.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.48. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.49. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -35,7 +35,7 @@ The first version of real brewing, from Wes's page. The rules and numbers are un
 - **Built:** apple and sage, pale and brown malt, warm and cool, the choice of yeast, one ale on tap, the jug, the brewing book, and one famous ale with hints at the bar.
 - **Old saves:** casks from before are plain ale, and rounds they've saved still work.
 - **Played on the virtual phone:** brewing, the jug, the order, keeping a cask, changing the tap, a guest, a careful pot and the competition.
-- **Wes has words to write:** the famous ale's name, and 8 hints (one for each choice it could be). They show as "[Wes: ...]" in the game until then.
+- **Stand-in words, added in 0.49:** Wes asked Claude to make up the famous ale's name (Bree-hill Best) and its 8 hints for now. Wes can still rewrite them.
 - **Not answered yet:** the old hobbit's yeast. Whether the barn-raising is only cooking, or cooking and one trip for timber.
 - **Next:** Wes plays it. Honey, caraway and the Brewer tree come after that.
 

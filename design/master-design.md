@@ -695,7 +695,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 - The Pony's regular order pays double for the famous ale. The competition's odds don't change for it.
 - In the pace simulator, someone playing 5 times a day who brews everything warm, sells the famous ale and always has apple on tap still takes 10 days over Bree-land. They end with about 1,590 gold, where it was 1,170.
 - **Agreed for later:** honey ale (rare finds come more often) and caraway ale (more XP from a win). Once caraway is in, only it gives that XP. The Brewer skill tree comes after Wes has played this.
-- **Wes writes** the famous ale's name and the hints. They're placeholders in `ale.json`, marked "[Wes: ...]".
+- **The famous ale's name (Bree-hill Best) and its 8 hints are stand-ins.** Wes asked Claude to make them up for now (31 December 2026) and can rewrite them in `ale.json`.
 
 ---
 
