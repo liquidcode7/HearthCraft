@@ -53,20 +53,25 @@ private fun Mix.choices(): List<String> = listOf(flavorId, maltId, brewId, yeast
  * The famous mix in this game. It's saved with their first cask, so an update that adds a flavor can't change it.
  * It's never made with the yeast everyone starts with.
  */
-fun Ale.famousMix(home: Household): Mix = home.famousAle ?: Random(home.growth?.seed ?: 0).let { luck ->
+fun Ale.famousMix(home: Household): Mix = home.famousAle?.let(::asMadeNow) ?: Random(home.growth?.seed ?: 0).let { luck ->
     Mix(
         flavors.random(luck).id, malts.random(luck).id, brews.random(luck).id,
-        yeasts.filter { it.landId == famous.landId && it.findChance > 0 }.random(luck).id
+        yeasts.filter { it.landId == famous.landId && !it.isFromStart && it.sameAs.isEmpty() }.random(luck).id
     )
 }
 
-/** How many of the four choices are the famous ale's. */
-fun Ale.choicesRight(mix: Mix, home: Household): Int = mix.choices().zip(famousMix(home).choices()).count { (one, right) -> one == right }
+/** The same mix, with the yeast that took the place of one that's only in old saves. */
+private fun Ale.asMadeNow(mix: Mix): Mix = mix.copy(yeastId = yeasts.find { it.id == mix.yeastId }?.sameAs?.ifEmpty { null } ?: mix.yeastId)
 
-fun Ale.isFamous(mix: Mix, home: Household): Boolean = home.landId == famous.landId && mix == famousMix(home)
+private fun Ale.isTheMix(mix: Mix, home: Household): Boolean = asMadeNow(mix) == famousMix(home)
+
+/** How many of the four choices are the famous ale's. */
+fun Ale.choicesRight(mix: Mix, home: Household): Int = asMadeNow(mix).choices().zip(famousMix(home).choices()).count { (one, right) -> one == right }
+
+fun Ale.isFamous(mix: Mix, home: Household): Boolean = home.landId == famous.landId && isTheMix(mix, home)
 
 /** Whether a jug of the famous ale has been tasted. */
-fun Ale.hasFoundFamous(home: Household, now: Long): Boolean = home.aleBook.any { it.landId == famous.landId && it.jugAt <= now && it.mix == famousMix(home) }
+fun Ale.hasFoundFamous(home: Household, now: Long): Boolean = home.aleBook.any { it.landId == famous.landId && it.jugAt <= now && isTheMix(it.mix, home) }
 
 /** What they've heard about it at the bar so far. */
 fun Ale.hintsHeard(home: Household, now: Long): List<String> {
@@ -135,7 +140,7 @@ fun Ale.kindOf(mix: Mix): String {
 
 /** What to call it. The famous one gets its own name once its jug has been tasted. */
 fun Ale.nameOf(mix: Mix, home: Household, now: Long): String =
-    if (hasFoundFamous(home, now) && mix == famousMix(home)) famous.name else kindOf(mix)
+    if (hasFoundFamous(home, now) && isTheMix(mix, home)) famous.name else kindOf(mix)
 
 /** What it does on tap, or null for plain ale. */
 fun Ale.doesOnTap(mix: Mix): String? {

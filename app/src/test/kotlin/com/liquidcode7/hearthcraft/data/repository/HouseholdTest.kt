@@ -61,6 +61,8 @@ class HouseholdTest {
         assertTrue(land.places.map { it.opensWith }.filter { it.isNotEmpty() }.all { it in ids })
         assertTrue((pony.news.flatMap { listOf(it.after, it.until) }.filter { it.isNotEmpty() } + pony.arrives.values + house.keepsakes.keys).all { it in ids })
         assertTrue(errands.filter { it.isGuest }.all { it.who in pony.guests } && pony.arrives.keys.all { it in pony.guests })
+        val yeasts = json.decodeFromString<Ale>(read("ale")).yeasts.map { it.id }
+        assertTrue(errands.map { it.yeastId }.filter { it.isNotEmpty() }.all { it in yeasts })
         val shelf = addIns.map { it.id }
         assertTrue((errands.flatMap { it.addIns.keys } + land.places.map { it.addInId }.filter { it.isNotEmpty() } + house.builds.mapNotNull { it.makes }.filter { it.goesTo == Shelf.SPICE_SHELF }.map { it.id }).all { it in shelf })
     }

@@ -31,7 +31,7 @@ class BrewingTest {
 
     private val paleApple = Mix("apple", "pale", "cool", "orchard")
     private val brownSage = Mix("sage", "brown", "warm", "bakers")
-    private val everyMix = ale.flavors.flatMap { f -> ale.malts.flatMap { m -> ale.brews.flatMap { b -> ale.yeasts.filter { it.landId == BREE_LAND }.map { Mix(f.id, m.id, b.id, it.id) } } } }
+    private val everyMix = ale.flavors.flatMap { f -> ale.malts.flatMap { m -> ale.brews.flatMap { b -> ale.yeasts.filter { it.landId == BREE_LAND && it.sameAs.isEmpty() }.map { Mix(f.id, m.id, b.id, it.id) } } } }
 
     private fun begin(step: AleStep = AleStep.SELLS_ALE, home: Household = Household(), casks: List<Cask> = emptyList()) {
         dao.state = PlayerState(aleProgress = step.ordinal, barrels = 3, yeastIds = "orchard,honey", casks = casks.saved(), household = home.saved())
@@ -245,7 +245,7 @@ class BrewingTest {
     @Test
     fun `there's a hint for every answer`() {
         val said = ale.famous.hints.map { it.says.keys }
-        val yeasts = ale.yeasts.filter { it.landId == BREE_LAND && it.findChance > 0 }.map { it.id }
+        val yeasts = ale.yeasts.filter { it.landId == BREE_LAND && !it.isFromStart && it.sameAs.isEmpty() }.map { it.id }
         assertEquals(listOf(ale.flavors.map { it.id }, ale.malts.map { it.id }, ale.brews.map { it.id }, yeasts).map { it.toSet() }, said)
     }
 

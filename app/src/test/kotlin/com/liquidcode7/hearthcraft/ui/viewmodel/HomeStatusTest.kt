@@ -113,7 +113,7 @@ class HomeStatusTest {
         jugHours = 1, weak = AleAge(Grade.COMMON, 1, 1, 1, tapPercent = 100),
         ages = listOf(AleAge(Grade.FINE, 1, 5, 25, tapPercent = 100), AleAge(Grade.PRISTINE, 3, 9, 90, tapPercent = 100)),
         flavors = emptyList(), malts = emptyList(), brews = listOf(BrewWay("cool", "Cool", "")), famous = FamousAle("", "bree_land", orderTimes = 1, hints = emptyList()),
-        yeasts = listOf(Yeast("bakers", "Baker's yeast", Grade.FINE), Yeast("honey", "Honey yeast", Grade.PRISTINE, findChance = 1))
+        yeasts = listOf(Yeast("bakers", "Baker's yeast", Grade.FINE, isFromStart = true), Yeast("honey", "Honey yeast", Grade.PRISTINE, findChance = 1))
     )
 
     @Test fun `the Pony gets a dot for the competition, but a guest comes first`() {

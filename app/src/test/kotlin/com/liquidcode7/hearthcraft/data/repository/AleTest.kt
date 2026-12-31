@@ -216,12 +216,10 @@ class AleTest {
     }
 
     @Test
-    fun `yeast turns up as often as ale json says, orchard first and then honey`() {
+    fun `yeast turns up as often as ale json says, and only the next one to find`() {
         assertEquals(30f, findsIn(apples).getValue("orchard") / 50f, 3f)
-        assertEquals(20f, findsIn(chetwood, yeasts = "orchard").getValue("honey") / 50f, 3f)
         assertEquals("a bit of everything has apples in it", setOf("orchard", null), findsIn(listOf(Stop("hedgerows"))).keys)
-        assertEquals("no honey before orchard", setOf(null), findsIn(chetwood).keys)
-        assertEquals("nothing left to find", setOf(null), findsIn(apples + chetwood, yeasts = "orchard,honey").keys)
+        assertEquals("the best one isn't found, it's given", setOf(null), findsIn(apples + chetwood, yeasts = "orchard").keys)
     }
 
     @Test
@@ -232,15 +230,16 @@ class AleTest {
     }
 
     @Test
-    fun `a day's look is used up, and finding one lets them look for the next`() = runBlocking {
+    fun `a day's look is used up, and finding one frees it again`() = runBlocking {
         begin(AleStep.ENTERED)
         assertTrue(ale.lookForYeast(state, apples, land, TODAY).didLook)
         assertFalse(ale.lookForYeast(state, chetwood, land, TODAY).didLook)
         player.lookedForYeast(null, TODAY)
         assertEquals(TODAY, state.yeastLookedOn)
         player.lookedForYeast("orchard", TODAY)
+        assertEquals(0L, state.yeastLookedOn)
         assertEquals(listOf("bakers", "orchard"), ale.yeastsOf(state).map { it.id })
-        assertTrue(ale.lookForYeast(state, chetwood, land, TODAY).didLook)
+        assertFalse("there's nothing more to look for", ale.lookForYeast(state, apples + chetwood, land, TODAY).didLook)
     }
 
     @Test
@@ -251,7 +250,7 @@ class AleTest {
         }
         assertEquals(30f, found("apples") / 50f, 3f)
         assertEquals("not in the mushroom cellar", 0, found("mushrooms"))
-        assertEquals("honey is only in the Chetwood", 0, found("apples", yeasts = "orchard"))
+        assertEquals("once is enough", 0, found("apples", yeasts = "orchard"))
 
         begin(AleStep.ENTERED)
         val (lucky, unlucky) = listOf(true, false).map { isFound -> (1..100).first { (ale.lookAtHome(state, "apples", TODAY, Random(it)).found != null) == isFound } }
@@ -265,11 +264,10 @@ class AleTest {
     fun `every place and ingredient the yeasts name is real`() {
         for (yeast in ale.yeasts.filter { it.findChance > 0 }) {
             val places = lands.first { it.id == yeast.landId }.places
-            assertTrue(yeast.placeId.isEmpty() || places.any { it.id == yeast.placeId })
-            assertTrue(yeast.pickingId.isEmpty() || places.any { yeast.pickingId in it.ingredientIds })
+            assertTrue(places.any { yeast.pickingId in it.ingredientIds })
             assertTrue(yeast.found.isNotEmpty() && yeast.hint.isNotEmpty())
         }
-        assertNotNull(ale.yeasts.find { it.findChance == 0 })
+        assertNotNull(ale.yeasts.find { it.isFromStart })
     }
 
     private fun atTheInn(home: Household = Household(), change: (PlayerState) -> PlayerState = { it }) {

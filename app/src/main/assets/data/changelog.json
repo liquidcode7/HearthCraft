@@ -1,4 +1,9 @@
 [
+  { "version": "0.50",
+    "changes": [
+      "An old hobbit comes to the Pony once the wolves at Andrath are beaten. Help him get his barn back, and he'll give you the best yeast in Bree-land.",
+      "Honey yeast can't be found in the Chetwood any more. If you have it, you keep it, and it still counts for the famous ale."
+    ] },
   { "version": "0.49",
     "changes": [
       "The famous ale has a name now, and the hints about it at the Pony are real ones."

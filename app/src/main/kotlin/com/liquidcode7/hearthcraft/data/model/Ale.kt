@@ -22,7 +22,7 @@ data class Ale(
     val malts: List<Malt>,
     val brews: List<BrewWay>,
     val famous: FamousAle,
-    val yeasts: List<Yeast>         // plainest first. The next one can't be found before the last
+    val yeasts: List<Yeast>         // plainest first. They only ever look for the first one they don't have
 )
 
 /** What ale is worth once it's been in the barrel for [hours]. [winChance] is out of 100, and [tapPercent] is how long it lasts on tap. */
@@ -30,13 +30,15 @@ data class Ale(
 data class AleAge(val grade: Grade, val hours: Int, val gold: Int, val winChance: Int, val tapPercent: Int)
 
 /**
- * [findChance] is out of 100, once a day, for picking [pickingId] or going to [placeId].
- * It's 0 for the yeast everyone has. [hint] says where to look, once it's the next one to find.
+ * [findChance] is out of 100, once a day, for picking [pickingId]. It's 0 for one that can't be found, because it [isFromStart]
+ * or an errand gives it. [hint] says how to get it, once it's the next one.
+ * One with [sameAs] is only in old saves. It's as good as the yeast that took its place, and counts as that one in the famous ale.
  */
 @Serializable
 data class Yeast(
     val id: String, val name: String, val best: Grade,
-    val findChance: Int = 0, val pickingId: String = "", val placeId: String = "", val landId: String = BREE_LAND, val found: String = "", val hint: String = ""
+    val isFromStart: Boolean = false, val findChance: Int = 0, val pickingId: String = "", val landId: String = BREE_LAND,
+    val found: String = "", val hint: String = "", val sameAs: String = ""
 )
 
 /** A cask from before 0.48 has no choices in it. That's plain ale, brewed cool. */
@@ -86,7 +88,7 @@ fun List<Cask>.saved(): String = joinToString(",") { "${it.yeastId}:${it.filledA
 /** Every yeast they can brew with where they are, plainest first. A wild one only works in its own land's ale. */
 fun Ale.yeastsOf(state: PlayerState): List<Yeast> {
     val found = state.yeastIds.split(",")
-    return yeasts.filter { it.findChance == 0 || (it.landId == state.home.landId && it.id in found) }
+    return yeasts.filter { it.isFromStart || (it.landId == state.home.landId && it.id in found) }
 }
 
 /** Everything this mix turns into, soonest first. */
@@ -120,17 +122,20 @@ fun Ale.lookForYeast(state: PlayerState, stops: List<Stop>, land: Land, today: L
 
 /** The same, for picking [pickedId] at home. Apples from their own orchard are still apples. */
 fun Ale.lookAtHome(state: PlayerState, pickedId: String, today: Long, random: Random = Random.Default): YeastSearch =
-    look(state, today, random) { it.placeId.isEmpty() && it.pickingId == pickedId }
+    look(state, today, random) { it.pickingId == pickedId }
 
-/** The next yeast to find, in the land they're in, or null when they have them all. */
-fun Ale.nextYeast(state: PlayerState): Yeast? = (yeasts.filter { it.landId == state.home.landId } - yeastsOf(state).toSet()).firstOrNull()
+/** The next yeast to get, in the land they're in, or null when they have them all. */
+fun Ale.nextYeast(state: PlayerState): Yeast? {
+    val have = yeastsOf(state).flatMap { listOf(it.id, it.sameAs) }
+    return yeasts.firstOrNull { it.landId == state.home.landId && it.sameAs.isEmpty() && it.id !in have }
+}
 
 private const val SURE = 100
 
 /** [percent] is how much of the usual chance there is. */
 private fun Ale.look(state: PlayerState, today: Long, random: Random, percent: Int = SURE, couldBeHere: (Yeast) -> Boolean): YeastSearch {
     val next = nextYeast(state)
-    if (next == null || state.aleStepHere < AleStep.ENTERED || state.yeastLookedOn == today || !couldBeHere(next)) {
+    if (next == null || next.findChance == 0 || state.aleStepHere < AleStep.ENTERED || state.yeastLookedOn == today || !couldBeHere(next)) {
         return YeastSearch(null, didLook = false)
     }
     return YeastSearch(next.takeIf { random.nextInt(SURE) < it.findChance * percent / SURE }, didLook = true)
@@ -138,6 +143,5 @@ private fun Ale.look(state: PlayerState, today: Long, random: Random, percent: I
 
 private fun Yeast.couldBeAt(stop: Stop, land: Land): Boolean {
     val place = land.places.find { it.id == stop.placeId } ?: return false     // exploring
-    val isPicking = stop.goingFor == pickingId || (stop.goingFor.isEmpty() && pickingId in place.ingredientIds)
-    return (placeId.isEmpty() || place.id == placeId) && (pickingId.isEmpty() || isPicking)
+    return stop.goingFor == pickingId || (stop.goingFor.isEmpty() && pickingId in place.ingredientIds)
 }

@@ -54,6 +54,7 @@ class ErrandRepository @Inject constructor(
                 addIns = errand.addIns.entries.fold(it.addIns) { shelf, (id, count) -> shelf.plus(id, count) }
             ).askedNow(errands, visitsToTrust)
         }
+        if (errand.yeastId.isNotEmpty()) player.giveYeast(errand.yeastId)
         openPlaces(land, errand.id)
         true
     }

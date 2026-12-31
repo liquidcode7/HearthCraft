@@ -115,6 +115,7 @@ This is how you earn a living, and how trouble finds you.
 | **The Ranger who won't give a name** | Meals left at the old camps on the East Road. No questions | Someone has been watching over your trips. Places you couldn't reach open up |
 | **The hobbit from Staddle** | Three different suppers, to settle an argument at home | A cutting from a very old apple tree |
 | **The messenger off the Greenway** | A hot meal, and someone to believe what he saw in the Chetwood | The way to the Wolf-Master |
+| **The old hobbit by the Chetwood** | The Wolf-Master beaten, then 6 meals for everyone raising his new barn | His family's yeast, the best in Bree-land |
 | **Butterbur** | A supper for a full house: all four dishes in one night | The slate for tonight's supper is yours |
 
 **The Barrow-downs isn't an errand.** Nobody asks the company to go **[Wes]**.

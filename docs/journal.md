@@ -22,10 +22,19 @@
 **Wes hasn't answered yet:** Whether running out of time in Weathertop's second part counts as a loss. Weathertop's special rewards still need talking through. Healing and the Houses of Healing are on hold until Wes brings them back.
 **Weathertop Test,** only the two fights at Weathertop (Session 46), is built with `:app:assembleWeathertop`.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.49. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.50. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
+
+## Session 59 — 31 December 2026
+**The old hobbit's yeast. Version 0.50**
+
+- **Built:** two errands at the Pony. The old hobbit comes in after the first win against the wolves and wants the Wolf-Master beaten. Then his neighbors raise a new barn, and the player feeds them: 6 meals, Fine or better. He gives them the Pristine yeast.
+- **Decided by Wes:** the quest itself, that it's only cooking with no trip for timber, and stand-in words from Claude for now.
+- **Old saves:** honey yeast can't be found any more, but whoever has it keeps it. It counts as the old hobbit's yeast for the famous ale, because 0.48 could already have settled on honey.
+- **Pace** (`tools/economy.py`): Bree-land takes as long as before. Playing 5 times a day, the best yeast comes on day 7 (it was 8). Playing 3 times a day, it's day 11 (it was 9).
+- **Next:** Wes plays it. Honey ale, caraway ale and the Brewer tree come after Wes has played with the tap.
 
 ## Session 58 — 31 December 2026
 **Brewing has choices in it. Version 0.48**
@@ -36,7 +45,6 @@ The first version of real brewing, from Wes's page. The rules and numbers are un
 - **Old saves:** casks from before are plain ale, and rounds they've saved still work.
 - **Played on the virtual phone:** brewing, the jug, the order, keeping a cask, changing the tap, a guest, a careful pot and the competition.
 - **Stand-in words, added in 0.49:** Wes asked Claude to make up the famous ale's name (Bree-hill Best) and its 8 hints for now. Wes can still rewrite them.
-- **Not answered yet:** the old hobbit's yeast. Whether the barn-raising is only cooking, or cooking and one trip for timber.
 - **Next:** Wes plays it. Honey, caraway and the Brewer tree come after that.
 
 ---

@@ -12,7 +12,8 @@ What it assumes, so don't trust it for exact numbers:
 - Gold goes on the house first, then the second fire, then beds, then the kitchen.
 - One pipe-weed bed always grows Old Toby, and they smoke it as soon as there is any.
 - Every barrel always has plain ale in it, brewed cool with their best yeast, and nothing is kept for the tap. It goes to the competition, or is sold, once it's
-  as good as it gets. They never go looking for yeast on purpose. Rounds are shared after a win while they last.
+  as good as it gets. They never go looking for yeast on purpose. Once the Wolf-Master is beaten they feed the barn-raising
+  with whatever they have past the next fight's four meals, and that gives them the best yeast. Rounds are shared after a win while they last.
 - They cook with care, whichever dish they have the fewest meals of, and what the guest wants if they can.
 - They take the hardest fight they have an even chance in, with a good plan for the plates but
   not the best one.
@@ -38,6 +39,8 @@ def read(name):
 
 
 LEAF, ALE = read("pipeweed"), read("ale")
+BARN = next(e for e in read("errands") if e.get("yeastId"))
+BARN_GRADE = ["CRUDE", "COMMON", "FINE", "SUPERB", "PRISTINE"].index(BARN["minGrade"])
 LAND, GARDEN, COOKING, PONY = read("land"), read("garden"), read("cooking"), read("inns")[0]
 TOP_LEVEL = COOKING["levelsPerLand"]     # Bree-land's food has nothing to teach past this
 PRICES = {build["id"]: build["price"] for build in read("house")["builds"]}
@@ -147,7 +150,7 @@ def stop_minutes(trips, speedups):
 
 def best_ale(found):
     """What a cask of their best yeast ends up as."""
-    best = [y for y in ALE["yeasts"] if not y.get("findChance") or y["id"] in found][-1]["best"]
+    best = [y for y in ALE["yeasts"] if y.get("isFromStart") or y["id"] in found][-1]["best"]
     return next(a for a in ALE["ages"] if a["grade"] == best)
 
 
@@ -164,6 +167,7 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
     leaf_ready, pipefuls, jar_filled = None, 0, 0
     casks, barrels, has_won, rounds = [], 1, False, 0       # casks hold (what it ends up as, when that is)
     yeasts, looked_on = set(), None
+    barn_meals = BARN["meals"]
     outing, fight = None, None              # (haul, when they're home) and (won, gold, name, when it ends)
     fit_at = 0
     fight_xp = fights = gold = looks = 0
@@ -332,6 +336,17 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
             if pick["id"] == "greycloaks_wolf_master" and win_chance(pick["id"], company, plates) >= RELIABLE:
                 reached.setdefault("boss reliable", now)
 
+        while leaf_and_ale and "boss beaten" in reached and barn_meals and total() > 4:
+            good = [(q, d) for q in range(BARN_GRADE, 5) for d in DISHES if meals[d][q]]
+            if not good:
+                break
+            quality, dish = good[0]
+            meals[dish][quality] -= 1
+            barn_meals -= 1
+            if not barn_meals:
+                yeasts.add(BARN["yeastId"])
+                reached["best yeast"] = now
+
         while total() > MEALS_TO_KEEP:
             quality, dish = next((q, d) for q in range(5) for d in DISHES if meals[d][q])
             meals[dish][quality] -= 1
@@ -357,7 +372,7 @@ def play(rng, habit, care, speedups, leaf_and_ale=True):
             "raw left": sum(stock.values()), "1st boss %": boss_chance, "superb+ %": superb_by_boss, "pristine %": 100 * eaten[PRISTINE] / max(sum(eaten), 1)}
 
 
-MILESTONES = ("house", "2nd hearth", "all places", "level 7", "boss beaten", "boss reliable", "level 10", "orchard yeast", "honey yeast", "ale wins", "3 barrels", "kitchen", "cooking 6", "cooking top", "DONE")
+MILESTONES = ("house", "2nd hearth", "all places", "level 7", "boss beaten", "boss reliable", "level 10", "orchard yeast", "best yeast", "ale wins", "3 barrels", "kitchen", "cooking 6", "cooking top", "DONE")
 COUNTS = ("looks", "batches", "fights", "gold", "raw left", "1st boss %", "superb+ %", "pristine %")
 ALL_SPEEDUPS = ("cooking", "gathering", "garden")
 

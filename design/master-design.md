@@ -659,8 +659,10 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 |---|---|---|---|---|---|
 | Baker's | from the start | Fine | 12 hours | 25% | 20 gold |
 | Orchard | 30%, the first time they pick apples each day | Superb | 24 hours | 60% | 45 |
-| Honey | 20%, the first time they gather in the Chetwood each day, once they have orchard | Pristine | 36 hours | 90% | 75 |
+| The old hobbit's | he gives it to them, once they've fed his barn-raising | Pristine | 36 hours | 90% | 75 |
 
+- **The old hobbit's yeast is a quest (Wes, 31 December 2026).** He comes to the Pony after the first win against the wolves. They beat the Wolf-Master, and then feed everyone who comes to raise his new barn: 6 meals, Fine or better **[Rec]**. There's no wood or stone to fetch. His words are stand-ins by Claude, in `errands.json`, and Wes can rewrite them.
+- **It took the place of honey yeast from the Chetwood.** Old saves keep their honey yeast. For the famous ale, the two count as the same.
 - **In HearthCraft Full, apples from their own orchard count as picking apples too.** Otherwise building the orchard made the yeast harder to find. The recipe says where to look for the next yeast.
 - **One chance a day, not one a trip.** With a chance on every trip, someone playing 3 times a day waited weeks for what a half-hour player found in 2 days. This way going out more never becomes a chore.
 - **A round shared after a win adds 10% to its XP, which is 3 for each of them.** Rounds come from casks they entered, or a cask they keep instead of selling. Once for each fight.

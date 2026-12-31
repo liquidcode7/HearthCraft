@@ -44,22 +44,21 @@
         "warm": "Bree-hill Best was brewed right beside the kitchen fire, and it was ready before anyone expected." } },
       { "afterAles": 7, "says": {
         "orchard": "Whoever brewed Bree-hill Best got the yeast off the skins of apples, never from the baker.",
-        "honey": "Whoever brewed Bree-hill Best came home covered in bee stings every time the yeast ran low." } }
+        "old_hobbit": "The yeast in Bree-hill Best didn't come from the baker, and it didn't grow on a tree. It was an old hobbit's, and he wouldn't share it." } }
     ]
   },
   "yeasts": [
-    { "id": "bakers", "name": "Baker's yeast", "best": "FINE" },
+    { "id": "bakers", "name": "Baker's yeast", "best": "FINE", "isFromStart": true },
     {
       "id": "orchard", "name": "Orchard yeast", "best": "SUPERB",
       "findChance": 30, "pickingId": "apples",
-      "hint": "Better yeast grows on the skins of apples. You might find some when you pick them.",
-      "found": "You found orchard yeast on the skins of the apples. It makes better ale."
+      "hint": "There's a better yeast than the baker's on the skins of apples. You might find some when you pick them.",
+      "found": "You found orchard yeast on the skins of the apples. It makes better ale than the baker's."
     },
+    { "id": "honey", "name": "Honey yeast", "best": "PRISTINE", "sameAs": "old_hobbit" },
     {
-      "id": "honey", "name": "Honey yeast", "best": "PRISTINE",
-      "findChance": 20, "placeId": "chetwood",
-      "hint": "The best yeast comes from wild honey. There are bees in the Chetwood.",
-      "found": "You found a wild bees' nest in the Chetwood, with honey yeast in the comb. It makes the best ale there is."
+      "id": "old_hobbit", "name": "The old hobbit's yeast", "best": "PRISTINE",
+      "hint": "The best yeast in Bree-land belongs to an old hobbit with a farm by the Chetwood. He comes to the Pony once the wolves at Andrath are beaten."
     },
     {
       "id": "bilberry", "name": "Bilberry yeast", "best": "SUPERB", "landId": "lone_lands",

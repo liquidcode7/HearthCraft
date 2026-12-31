@@ -154,11 +154,15 @@ class PlayerRepository @Inject constructor(
     /** Remembers the day's one look for yeast. Finding one frees them to look for the next. */
     suspend fun lookedForYeast(foundId: String?, today: Long) {
         val state = dao.get() ?: return
-        dao.upsert(
-            if (foundId == null) state.copy(yeastLookedOn = today)
-            else state.copy(yeastIds = (state.yeastIds.split(",").filter { it.isNotBlank() } + foundId).joinToString(","), yeastLookedOn = 0)
-        )
+        dao.upsert(if (foundId == null) state.copy(yeastLookedOn = today) else state.withYeast(foundId).copy(yeastLookedOn = 0))
     }
+
+    suspend fun giveYeast(id: String) {
+        val state = dao.get() ?: return
+        dao.upsert(state.withYeast(id))
+    }
+
+    private fun PlayerState.withYeast(id: String) = copy(yeastIds = (yeastIds.split(",").filter { it.isNotBlank() } + id).distinct().joinToString(","))
 
     /** For Test mode: yesterday's look doesn't count today. */
     suspend fun canLookForYeast() {

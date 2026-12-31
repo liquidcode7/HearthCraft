@@ -26,6 +26,7 @@ data class Errand(
     val quantity: Int = 0,
     val fightId: String = "",
     val addIns: Map<String, Int> = emptyMap(),
+    val yeastId: String = "",               // the yeast that comes with the reward
     val opensFight: String = "",
     val heat: List<String> = emptyList(),   // add-ins or ingredients, any one of which has to go in the meal
     val broughtIfStuck: String = "",        // the add-in someone brings when they have none of those
