@@ -81,7 +81,7 @@ class GatheringWorker @AssistedInject constructor(
         val growable = gameData.ingredients.filter { it.cultivatable }.map { it.id }.toSet()
         // The same luck twice: once for what's shown, and once for what's saved.
         val luck = Random.nextLong()
-        fun visitsFrom(home: Household) = visitAll(hidden, land, home, day.travels.clippings, growable, isStruck = day.sightId != null, Random(luck))
+        fun visitsFrom(home: Household) = visitAll(hidden, land, home, day.travels.clippings, growable, isStruck = day.sightId != null, Random(luck), stops)
         val visits = visitsFrom(state.home)
         val travels = day.travels.copy(clippings = day.travels.clippings + visits.mapNotNull { it.clipping })
         val sightId = day.sightId ?: land.sights.first().id.takeIf { visits.any { visit -> visit.isBeautiful } }

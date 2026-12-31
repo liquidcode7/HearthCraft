@@ -45,6 +45,7 @@ val ManaBlue = Color(0xFF4DA3FF)
 // The strip across the top, for the land they're in.
 val BreeStrip = Color(0xFF3C7436)
 val LoneLandsStrip = Color(0xFF9A4F2C)
+val TrollshawsStrip = Color(0xFF2F5560)
 
 // Grades have colors nothing else uses.
 val GradeCrude = Color(0xFF5D7068)

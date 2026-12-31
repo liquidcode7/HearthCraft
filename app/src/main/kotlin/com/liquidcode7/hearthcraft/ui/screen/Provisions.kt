@@ -2,6 +2,7 @@ package com.liquidcode7.hearthcraft.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -97,7 +98,8 @@ private fun PersonTile(
                     Text(if (plate == null) "$effect, from before" else effect, style = MaterialTheme.typography.bodySmall, color = Sage)
                     meal.extra?.let { Text("With ${it.name.lowercase()}", style = MaterialTheme.typography.bodySmall, color = Sage) }
                 }
-                Row(modifier = Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                // The words go under the dots when there are too many dots to share a line.
+                FlowRow(modifier = Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                     slots.firstNotNullOfOrNull { it.tree }?.let { PointDots(it) }
                     val taking = slots.filter { it.tree == null && it.isFilled }.joinToString(", ") { it.words }
                     if (taking.isNotEmpty()) Text(taking, style = MaterialTheme.typography.bodySmall, color = Sage)

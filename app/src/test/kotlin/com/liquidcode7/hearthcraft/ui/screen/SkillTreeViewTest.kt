@@ -68,7 +68,7 @@ class SkillTreeViewTest {
         assertEquals(3, left(5, 0, 1))
         assertEquals(0, left(1, 0))
         assertEquals(0, left(0))
-        assertEquals(listOf(2, 4, 12, 18, null), listOf(1, 2, 8, 17, 18).map(trees::nextPointAfter))
+        assertEquals(listOf(2, 4, 12, 18, 22, 25, 28, null), listOf(1, 2, 8, 17, 18, 22, 25, 28).map(trees::nextPointAfter))
     }
 
     @Test

@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.LONE_LANDS
+import com.liquidcode7.hearthcraft.data.model.TROLLSHAWS
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +42,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.HouseDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.HouseViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
 
-private const val BUILDS_TO_MEND_THE_INN = 4    // from then on its picture has a whole roof
+private const val BUILDS_TO_MEND_THE_INN = 4    // from then on its picture has a whole roof. The watch-house's too
 
 // A small fire, far off on the hill in the inn's picture, in the picture's own pixels.
 private val BEACON = listOf(
@@ -57,14 +59,21 @@ fun HouseTab(stay: Stay, viewModel: HouseViewModel = hiltViewModel()) {
     ScrollingColumn {
         when {
             stay.land.id == BREE_LAND -> BreeHouse(house)
-            house.isHome -> HousePicture(if (house.built.size < BUILDS_TO_MEND_THE_INN) R.drawable.inn_ruin else R.drawable.inn_mended, Room.OUTSIDE, house.built, house.isBeaconLit)
+            house.isHome -> HousePicture(awayPicture(stay.land.id, isMended = house.built.size >= BUILDS_TO_MEND_THE_INN), Room.OUTSIDE, house.built, house.isBeaconLit && stay.land.id == LONE_LANDS)
             else -> Camp()
         }
-        Keepsakes(house, isBree = stay.land.id == BREE_LAND)
+        Keepsakes(house, landId = stay.land.id)
         house.hint?.let { Tile { Text("The map table", style = MaterialTheme.typography.titleSmall); Text(it, style = MaterialTheme.typography.bodyMedium) } }
         UpgradesHere(BuildPage.HOUSE)
     }
 }
+
+private val SHELF_NAMES = mapOf(LONE_LANDS to "On the shelf over the bar", TROLLSHAWS to "On the sill over the door")
+
+@DrawableRes
+private fun awayPicture(landId: String, isMended: Boolean): Int =
+    if (landId == TROLLSHAWS) (if (isMended) R.drawable.watch_mended else R.drawable.watch_ruin)
+    else (if (isMended) R.drawable.inn_mended else R.drawable.inn_ruin)
 
 @Composable
 private fun BreeHouse(house: HouseDetail) {
@@ -85,11 +94,11 @@ private fun Camp() = Tile {
 
 /** What they've kept, or what's in their pocket until there's somewhere to put it. */
 @Composable
-private fun Keepsakes(house: HouseDetail, isBree: Boolean) {
+private fun Keepsakes(house: HouseDetail, landId: String) {
     if (house.keepsakes.isNotEmpty()) Tile {
-        Text(if (isBree) "On the mantelpiece" else "On the shelf over the bar", style = MaterialTheme.typography.titleSmall)
+        Text(SHELF_NAMES[landId] ?: "On the mantelpiece", style = MaterialTheme.typography.titleSmall)
         house.keepsakes.forEach { KeepsakeLine(it) }
-        if (!isBree) Text("There's room for one more at the end.", style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(top = 6.dp))
+        if (landId == LONE_LANDS) Text("There's room for one more at the end.", style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(top = 6.dp))
     }
     if (house.inPocket.isNotEmpty()) Tile {
         Text("In your pocket", style = MaterialTheme.typography.titleSmall)
@@ -135,6 +144,10 @@ private fun pictureOf(build: HomeBuild): Int = when (build.picture) {
     "inn_hazels"            -> R.drawable.inn_hazels
     "inn_bilberries"        -> R.drawable.inn_bilberries
     "inn_smoking_shed"      -> R.drawable.inn_smoking_shed
+    "watch_chestnut"        -> R.drawable.watch_chestnut
+    "watch_hives"           -> R.drawable.watch_hives
+    "watch_shed"            -> R.drawable.watch_shed
+    "watch_elder"           -> R.drawable.watch_elder
     "house_stable"          -> R.drawable.house_stable
     "house_packs"           -> R.drawable.house_packs
     else -> error("No picture called ${build.picture}")

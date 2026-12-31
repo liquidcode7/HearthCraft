@@ -23,7 +23,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.SoilDetail
 @Composable
 internal fun PatchOffer(viewModel: PipeWeedViewModel = hiltViewModel()) {
     val patch by viewModel.patch.collectAsState()
-    val offered = patch?.takeIf { !it.isAsked } ?: return
+    val offered = patch?.takeIf { !it.isAsked && it.isOffered } ?: return
     Tile {
         Text(offered.ground.name, style = MaterialTheme.typography.titleSmall)
         Text(offered.ground.story, style = MaterialTheme.typography.bodyMedium)

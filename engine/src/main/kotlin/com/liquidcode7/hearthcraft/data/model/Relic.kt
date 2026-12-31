@@ -15,7 +15,8 @@ data class Relic(
     val bane: String,               // the kind of enemy it was made for. See Encounter.enemyCategory
     val baneDamage: Float,          // how many times harder its bearer hits that kind
     val found: String = "",         // what they see when they find it
-    val lookFor: String = ""        // what its bearer's page says until then
+    val lookFor: String = "",       // what its bearer's page says until then
+    val foe: String = "the dead"    // [bane], for the middle of a sentence
 )
 
 /** How many times harder the bearer hits this enemy. 1 means no difference. */

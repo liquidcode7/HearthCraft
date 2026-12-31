@@ -14,6 +14,7 @@
 **Skills for the cook, the gatherer and the gardener (30 December):** every level gives a point, and every skill takes up to two. Session 50 and `design/home-skills.md`. On the same branch, in HearthCraft Full 38. They became trees that fade the further off a skill is in Full 40, and so did the company's (Session 52).
 **The pot page (30 December):** each dish opens a page with a big pot, and extras drop into it. Session 51, in HearthCraft Full 39.
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
+**The Trollshaws (31 December):** the whole land is built, on the branch `trollshaws`, version 0.51. Session 61 and `design/trollshaws.md`. Wes hasn't played it.
 **Lined up (30 December):** Bree-land and the Lone-lands have the same pages and the same ways of opening things, on the branch `line-up-the-lands`. Session 48 says what changed. Where the long paragraph above says where something is, Session 48 is right.
 **Waiting on Wes:** approving 33 more guest lines and the words listed in Session 48. Also playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Weathertop's special rewards need talking through with Wes. The skill trees for cooking, gathering and gardening are in to try, and Wes may change them after playing. Burgling is for some point later (`future/wishlist.md`).
@@ -22,10 +23,23 @@
 **Wes hasn't answered yet:** Whether running out of time in Weathertop's second part counts as a loss. Weathertop's special rewards still need talking through. Healing and the Houses of Healing are on hold until Wes brings them back.
 **Weathertop Test,** only the two fights at Weathertop (Session 46), is built with `:app:assembleWeathertop`.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.50. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.51. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
+
+## Session 61 — 31 December 2026
+**The Trollshaws are built. Version 0.51**
+
+- **Built:** the map, eight places, four dishes, the watch-house and its lamp, five visitors, the pipe-weed patch, a hidden place, five fights and five Elven relics. Rules and win rates are in `design/trollshaws.md`.
+- **New in the fight rules:** huge blows, enemies that go for whoever is hurt worst, enemies that light hurts more, bands on a timer, quarreling, and the "Until dawn" type.
+- **Decided by Wes:** the land is piny, rainy and green but desolate, so the first golden autumn pictures were repainted. Also relics farmed like the barrow's, no new draught, stand-in words for now, and a lamp that sometimes brings nobody.
+- **Decided by Claude, for Wes to change:** the win against the Riders on the Road raises everyone to level 20, craft skills give points up to level 25, and the cave is found by the stones' evening shadows.
+- **Changes in the older lands:** Weathertop's second win gives more XP, as above. Nothing else there changed.
+- **Played on the virtual phone:** the bridge troll (lost at 4%), goblins, troll band and cave troll, the lamp, taking up a relic, the evening at the stones, and an early save, where the Road doesn't mention the Trollshaws. Not played there, only in tests: the wargs, the patch and the stone on the bridge.
+- **Test starts:** three new ones, for the start, the troll band and the cave.
+- **Words:** all in `docs/trollshaws-lines-to-approve.md`.
+- **Next:** Wes plays it and goes through the words.
 
 ## Session 60 — 31 December 2026
 **Designing the Trollshaws. Nothing built**

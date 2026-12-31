@@ -18,7 +18,7 @@
   { "id": "FOCUSED", "steady": true, "name": "Focus draught", "icon": "draught", "text": "Armor takes less off their steel." },
   { "id": "BAD_BLOOD", "steady": true, "name": "Bad blood draught", "icon": "draught", "text": "Anything that feeds on their blood is hurt by it. Every wound poisons them a little more." },
   { "id": "HOPE", "steady": true, "name": "Hope draught", "icon": "draught", "text": "Dread covers much less of their health." },
-  { "id": "RELIC", "steady": true, "name": "Barrow relic", "icon": "relic", "text": "They hit this enemy {} harder." },
+  { "id": "RELIC", "steady": true, "name": "Relic", "icon": "relic", "text": "They hit this enemy {} harder." },
   { "id": "STRONG_START", "name": "Hot mustard", "icon": "food", "text": "They hit harder for the first minute." },
   { "id": "FIRST_BLOW", "steady": true, "name": "Marrow bone", "icon": "food", "text": "The first blow that lands on them hurts much less." },
   { "id": "STEADY", "steady": true, "name": "Rosehips", "icon": "food", "text": "What wears them down slowly hurts them less, and a bite leaves less poison." },
@@ -30,5 +30,10 @@
   { "id": "FEEDS", "name": "Feeds on blood", "icon": "blood", "text": "Its blows give it some of its health back." },
   { "id": "BITES", "name": "Poison bite", "icon": "poison", "text": "Its blows leave poison." },
   { "id": "DREADFUL", "name": "Dreadful", "icon": "dark", "text": "Dread covers some of everyone's health." },
-  { "id": "CHILLING", "name": "Bitter cold", "icon": "cold", "text": "It slows anyone who isn't warm." }
+  { "id": "CHILLING", "name": "Bitter cold", "icon": "cold", "text": "It slows anyone who isn't warm." },
+  { "id": "HUGE_BLOWS", "name": "Huge blows", "icon": "blow", "text": "It hits hard enough to drop anyone who's already hurt. Someone close to full health is left standing, just." },
+  { "id": "HUNTS", "name": "Hunts the hurt", "icon": "hunt", "text": "It goes for whoever is hurt worst." },
+  { "id": "FEARS_LIGHT", "name": "Hates the light", "hurts": true, "icon": "sun", "text": "Light does {} more to it." },
+  { "id": "QUARRELING", "name": "Quarreling", "hurts": true, "icon": "quarrel", "text": "They're shouting at each other. Nobody's getting hit." },
+  { "id": "BAND", "name": "Another band", "icon": "banner", "text": "They come in bands, and the next one won't wait for this one to fall." }
 ]

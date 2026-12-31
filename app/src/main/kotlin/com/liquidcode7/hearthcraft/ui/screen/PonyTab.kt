@@ -69,6 +69,18 @@ fun PonyTab(onGoTo: (Place) -> Unit, viewModel: PantryViewModel = hiltViewModel(
     val house by houseViewModel.detail.collectAsState()
     val quests = house?.quests.orEmpty()
     val isAway = inn.landId != BREE_LAND
+    val morning by ponyViewModel.morning.collectAsState()
+    morning?.let { MorningDialog(it, onDismiss = ponyViewModel::morningSeen) }
+    pony?.lamp?.let { lamp ->
+        ScrollingColumn {
+            ScreenTitle(inn.name)
+            LampTile(lamp, onLight = ponyViewModel::lightLamp, onAnswer = ponyViewModel::answerLamp)
+            quests.forEach { quest -> BuildQuestTile(quest, onGoTo) }
+            PatchOffer()
+            NewsTile(inn.newsTitle, pony?.news.orEmpty())
+        }
+        return
+    }
 
     ScrollingColumn {
         ScreenTitle(inn.name)
@@ -91,7 +103,7 @@ fun PonyTab(onGoTo: (Place) -> Unit, viewModel: PantryViewModel = hiltViewModel(
 
         SectionHeading("The common room")
         slate?.let { SlateTile(it, onCollect = ponyViewModel::collectSupper) }
-        NewsTile(pony?.news.orEmpty() + ale?.takeIf { it.hasRecipe }?.let { it.ale.hintsHeard(it.home, rememberNow()) }.orEmpty())
+        NewsTile(inn.newsTitle, pony?.news.orEmpty() + ale?.takeIf { it.hasRecipe }?.let { it.ale.hintsHeard(it.home, rememberNow()) }.orEmpty())
         ale?.let { PonyAleTile(it, aleViewModel, onOpenKitchen = { onGoTo(Place.COOK) }) }
         if (isAway) FetchTile()
 

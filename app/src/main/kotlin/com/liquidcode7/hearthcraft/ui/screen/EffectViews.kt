@@ -25,6 +25,9 @@ import androidx.compose.material.icons.filled.Coronavirus
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Healing
 import androidx.compose.material.icons.filled.HeartBroken
 import androidx.compose.material.icons.filled.LocalDrink
@@ -69,7 +72,7 @@ private val CHIP_HEIGHT = 32.dp
 private val CHIP_GAP = 3.dp
 
 // These say how many there are. The other amounts are percentages.
-private val COUNTED = setOf(State.WOUNDS.name, State.LUCKY_NEXT.name, SkillEffect.HARDER_EACH_HIT.name)
+private val COUNTED = setOf(State.WOUNDS.name, State.LUCKY_NEXT.name, SkillEffect.HARDER_EACH_HIT.name, "BAND")
 
 /** What hurts comes first, then what's running out, then what just stays. */
 internal fun inReadingOrder(effects: List<EffectInfo>): List<EffectInfo> =
@@ -187,6 +190,9 @@ private fun iconFor(info: EffectInfo, trees: SkillTrees): ImageVector =
         "growing" -> Icons.Default.TrendingUp
         "armor" -> Icons.Default.Security
         "blood" -> Icons.Default.Bloodtype
+        "blow" -> Icons.Default.Gavel
+        "hunt" -> Icons.Default.Pets
+        "quarrel" -> Icons.Default.Forum
         "leaf" -> Icons.Default.SmokingRooms
         else -> Icons.Default.AutoAwesome
     }

@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.canGoThere
 import com.liquidcode7.hearthcraft.data.model.with
 import com.liquidcode7.hearthcraft.data.model.isOpen
 import com.liquidcode7.hearthcraft.data.model.Inn
@@ -35,7 +36,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** Where the company is. Past Bree they start at a camp, and [isAtInn] is once an inn is home instead. While there's a [journey], they're still on their way to [land]. */
-data class Stay(val land: Land, val journey: Journey? = null, val isAtInn: Boolean = false) {
+data class Stay(val land: Land, val journey: Journey? = null, val isAtInn: Boolean = false, val inn: Inn? = null) {
+    /** What the Inn page is called here. */
+    val innTab: String get() = inn?.tab ?: "Inn"
     val isInBree: Boolean get() = land.id == BREE_LAND && journey == null
 }
 
@@ -46,7 +49,7 @@ data class Road(val to: Land, val minutes: Int)
 data class Roads(val roads: List<Road>, val isEveryoneHome: Boolean)
 
 fun stayOf(home: Household, land: Land, now: Long, inn: Inn? = null): Stay =
-    Stay(land, home.journey?.takeIf { home.isOnTheRoad(now) }, isAtInn = land.id != BREE_LAND && inn?.isOpen(land, home.done) == true)
+    Stay(land, home.journey?.takeIf { home.isOnTheRoad(now) }, isAtInn = land.id != BREE_LAND && inn?.isOpen(land, home.done) == true, inn)
 
 @HiltViewModel
 class TravelViewModel @Inject constructor(
@@ -71,7 +74,7 @@ class TravelViewModel @Inject constructor(
     /** Null until they have their packs, and while they're on the way. */
     val roads: StateFlow<Roads?> = combine(player.observe(), stay, isAnyoneOut) { state, stay, isAnyoneOut ->
         if (state == null || PACKS !in state.home.built || stay.journey != null) null
-        else Roads(gameData.lands.filter { it.id != stay.land.id }.map { Road(it, minutesTo(it, stay.land)) }, isEveryoneHome = !isAnyoneOut)
+        else Roads(gameData.lands.filter { it.id != stay.land.id && it.canGoThere(state.home.done) }.map { Road(it, minutesTo(it, stay.land)) }, isEveryoneHome = !isAnyoneOut)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     private fun minutesTo(land: Land, from: Land): Int = roadMinutes(gameData.lands.map { it.with(from.perks) }, from.id, land.id)

@@ -140,5 +140,105 @@
   {"id": "hazelnuts", "name": "Hazelnuts", "kind": "nut", "region": "The Lone-lands", "gatheringMode": "forage", "notes": "Sweet, and good for a long walk."},
   {"id": "wild_oats", "name": "Wild Oats", "kind": "grain", "region": "The Lone-lands", "gatheringMode": "forage", "cultivatable": true, "notes": "Thin in the ear, but there are plenty of them."},
   {"id": "nettles", "name": "Nettles", "kind": "green", "region": "The Lone-lands", "gatheringMode": "forage", "cultivatable": true, "notes": "They stop stinging once they're in the pot."},
-  {"id": "spider_venom", "name": "Spider Venom", "kind": "venom", "region": "The Lone-lands", "gatheringMode": "battle", "notes": "Black, and thick as treacle. Keep it well away from the kitchen."}
+  {"id": "spider_venom", "name": "Spider Venom", "kind": "venom", "region": "The Lone-lands", "gatheringMode": "battle", "notes": "Black, and thick as treacle. Keep it well away from the kitchen."},
+  {
+    "id": "wild_goose",
+    "name": "Wild Goose",
+    "kind": "meat",
+    "region": "The Trollshaws",
+    "gatheringMode": "forage",
+    "notes": "Fat from the autumn stubble. It cooks in its own dripping."
+  },
+  {
+    "id": "crab_apples",
+    "name": "Crab Apples",
+    "kind": "fruit",
+    "region": "The Trollshaws",
+    "gatheringMode": "forage",
+    "notes": "Too sour to eat raw. Beside something fat, they're perfect."
+  },
+  {
+    "id": "marjoram",
+    "name": "Marjoram",
+    "kind": "herb",
+    "region": "The Trollshaws",
+    "gatheringMode": "forage",
+    "cultivatable": true,
+    "notes": "Sweet and warm. It smells like someone else's kitchen."
+  },
+  {
+    "id": "wood_pigeon",
+    "name": "Wood Pigeon",
+    "kind": "meat",
+    "region": "The Trollshaws",
+    "gatheringMode": "forage",
+    "notes": "Small and dark. One each, and don't share."
+  },
+  {
+    "id": "elderberries",
+    "name": "Elderberries",
+    "kind": "fruit",
+    "region": "The Trollshaws",
+    "gatheringMode": "forage",
+    "notes": "Always cook them first. Then they taste of plums and smoke."
+  },
+  {
+    "id": "beech_nuts",
+    "name": "Beech Nuts",
+    "kind": "nut",
+    "region": "The Trollshaws",
+    "gatheringMode": "forage",
+    "notes": "Tiny, and a nuisance to peel. Toast them."
+  },
+  {
+    "id": "wild_goat",
+    "name": "Wild Goat",
+    "kind": "meat",
+    "region": "The Trollshaws",
+    "gatheringMode": "forage",
+    "notes": "Tough. It wants a slow pot and a whole afternoon."
+  },
+  {
+    "id": "chestnuts",
+    "name": "Chestnuts",
+    "kind": "nut",
+    "region": "The Trollshaws",
+    "gatheringMode": "forage",
+    "notes": "Floury and sweet. They'll thicken any stew."
+  },
+  {
+    "id": "wild_carrots",
+    "name": "Wild Carrots",
+    "kind": "root",
+    "region": "The Trollshaws",
+    "gatheringMode": "forage",
+    "cultivatable": true,
+    "notes": "Thin and white. Smell them before you pick them, to be sure."
+  },
+  {
+    "id": "perch",
+    "name": "Perch",
+    "kind": "fish",
+    "region": "The Trollshaws",
+    "gatheringMode": "forage",
+    "notes": "Firm and sweet, from cold water. Mind the fins."
+  },
+  {
+    "id": "wood_sorrel",
+    "name": "Wood Sorrel",
+    "kind": "green",
+    "region": "The Trollshaws",
+    "gatheringMode": "forage",
+    "cultivatable": true,
+    "notes": "Leaves like clover, sharp as a lemon."
+  },
+  {
+    "id": "wild_onions",
+    "name": "Wild Onions",
+    "kind": "root",
+    "region": "The Trollshaws",
+    "gatheringMode": "forage",
+    "cultivatable": true,
+    "notes": "Small and strong. They grow in the damp."
+  }
 ]

@@ -13,6 +13,7 @@ data class Land(
     val id: String,
     val name: String,
     val roadMinutes: Int = 0,       // how long the Road takes from the land before this one
+    val opensWith: String = "",     // what has to be done before the Road is open this far
     val teaches: List<String> = emptyList(),    // the dishes they learn on the way here
     val partsOfDay: List<String>,   // the player can make one stop in each
     val minutesPerStop: Int,        // somewhere new
@@ -108,9 +109,10 @@ data class Place(
  * At a place, an empty [goingFor] means a bit of everything there.
  * [chosen] is the surprises they picked themselves, for someone with the skill.
  * [minutes] is settled when they set out. It's 0 in a day saved by an older version.
+ * [part] is which of the land's parts of the day it is, from 0, or -1 in a day saved before anything needed it.
  */
 @Serializable
-data class Stop(val placeId: String, val goingFor: String = "", val minutes: Int = 0, val chosen: List<String> = emptyList())
+data class Stop(val placeId: String, val goingFor: String = "", val minutes: Int = 0, val chosen: List<String> = emptyList(), val part: Int = -1)
 
 // A day out saved by an older version can still have weather in it, which is gone now.
 private val savedStops = Json { ignoreUnknownKeys = true }

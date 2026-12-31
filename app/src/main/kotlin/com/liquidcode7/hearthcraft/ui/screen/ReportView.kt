@@ -235,6 +235,7 @@ internal fun buildCombatNarrative(report: CombatReport, totalWounds: Int, type: 
             type == FightType.HOLD -> "They held. When it was over, the band was still standing."
             type == FightType.FEND_OFF && isCloseCall -> "A close call. The band was nearly broken when the enemy lost heart and fled."
             type == FightType.FEND_OFF -> "Hurt too badly to go on, the enemy lost heart and fled."
+            type == FightType.UNTIL_DAWN && report.endedAtSec >= fullDuration -> "The sun came up and caught them where they stood."
             isCloseCall -> "A close call — the band nearly broke before the enemy did. Victory, but a near thing."
             report.endedAtSec < fullDuration / 2 -> "The fight was swift — victory, and hardly tested."
             else -> "A hard-fought victory. The band held until the enemy could hold no longer."

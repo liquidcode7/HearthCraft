@@ -14,7 +14,9 @@ data class LeafGround(
     val button: String,
     val bare: String,               // how the ground looks before anything is done to it
     val soil: List<SoilPart>,
-    val ready: String               // once it's mended, until the seedlings come
+    val ready: String,              // once it's mended, until the seedlings come
+    val needs: String = "",         // what has to be done before anyone offers
+    val hasSeedlings: Boolean = false   // whoever offered has them already, so it's a bed as soon as it's mended
 )
 
 /** Something the ground needs. It's a sure find at [placeId], or it comes from cooking at the camp when that's empty. */
@@ -26,6 +28,8 @@ data class SoilPart(
     val placeId: String = "",
     val count: Int = 1              // how many stops or batches it takes
 )
+
+fun LeafGround.isOffered(home: Household): Boolean = needs.isEmpty() || needs in home.done
 
 fun LeafGround.isAsked(home: Household): Boolean = id in home.learned
 

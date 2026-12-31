@@ -164,5 +164,146 @@
       { "text": "An old man in a gray cloak came through and wouldn't stay the night. He was going toward Weathertop.", "after": "rider_passed", "until": "greycloaks_weathertop_chase" },
       { "text": "There was a light on Weathertop last night. Nobody wants to say whose.", "after": "hope_brewed", "until": "greycloaks_weathertop_chase" }
     ]
+  },
+  {
+    "id": "watch_house",
+    "landId": "trollshaws",
+    "name": "The watch-house",
+    "short": "The Lamp",
+    "tab": "Lamp",
+    "region": "The Trollshaws",
+    "note": "",
+    "gold": [
+      1,
+      2,
+      3,
+      5,
+      8
+    ],
+    "guestGoldTimes": 3,
+    "newsTitle": "The watchman's log",
+    "guests": [
+      "The Ranger from the Pony",
+      "An older Ranger with a pipe",
+      "A singer from Rivendell",
+      "An Elf bound for the Havens",
+      "Two Elven riders"
+    ],
+    "arrives": {
+      "A singer from Rivendell": "greycloaks_wargs",
+      "An Elf bound for the Havens": "greycloaks_wargs",
+      "Two Elven riders": "greycloaks_goblin_bands"
+    },
+    "lines": {
+      "The Ranger from the Pony": [
+        "\"I saw the light from the far bank. I sat there an hour, sure it was a trick.\"",
+        "\"The watch used to smoke their own meat. The shed's still there, under the brambles. I'll show you.\"",
+        "\"I sleep better knowing there's one window lit.\""
+      ],
+      "An older Ranger with a pipe": [
+        "\"Forty years I've walked this Road, and nobody has ever once asked me in.\"",
+        "\"I've brought you something. Don't laugh. They've been in my hat since Bree.\"",
+        "\"How's my leaf?\""
+      ],
+      "A singer from Rivendell": [
+        "She asks who lived here before. Nobody knows, so she makes up a song about them.",
+        "\"The watchmen kept bees. They never left, you know. They only moved up the bank. I could ask them back.\"",
+        "\"I put you in the song. You're the one with the ladle.\""
+      ],
+      "An Elf bound for the Havens": [
+        "He looks at the fire for a long time. \"I'd forgotten how small they are,\" he says.",
+        "\"There's a place we used to stop, on the way. I won't be needing it again. Someone should know where it is.\"",
+        "\"One more night, and then I'll go.\" He said that last time."
+      ],
+      "Two Elven riders": [
+        "\"We followed goblins as far as your bridge. You seem to have run out of them.\"",
+        "\"One of our own left a stone on this bridge, to say the way was safe. It isn't there now. If you find it, put it back.\"",
+        "They eat standing up. The horses won't come in, and won't go far."
+      ]
+    },
+    "visitsToTrust": 0,
+    "supper": {
+      "servings": 6,
+      "minutes": 120,
+      "changePercent": 50
+    },
+    "lamp": {
+      "minutes": 60,
+      "comesPercent": 67,
+      "first": "The Ranger from the Pony",
+      "alwaysAfter": "pale_stone",
+      "story": "There's nobody for miles. Leave a meal by the lamp, and somebody might see the light. If nobody comes, you keep the meal.",
+      "nobody": [
+        "Nobody came. The lamp burned all night.",
+        "Something walked around the house once, and went away. The meal is still there.",
+        "Nobody. An owl sat on the sill for a while.",
+        "It rained, and nobody was out in it."
+      ],
+      "gives": {
+        "The Ranger from the Pony": {
+          "id": "shed_shown",
+          "visits": 2,
+          "words": "You can open up the smoking shed now."
+        },
+        "An older Ranger with a pipe": {
+          "id": "leaf_offered",
+          "visits": 2,
+          "words": "Pipe-weed seedlings. He wants to help you make a place for them."
+        },
+        "A singer from Rivendell": {
+          "id": "hives_shown",
+          "visits": 2,
+          "words": "You can set out the straw hives now."
+        },
+        "An Elf bound for the Havens": {
+          "id": "glade_shown",
+          "visits": 2,
+          "words": "There's a new place on your map: the glade off the path."
+        },
+        "Two Elven riders": {
+          "id": "stone_told",
+          "visits": 2,
+          "words": "Somewhere near the bridge there's a pale green stone. You might see it on your way home."
+        }
+      }
+    },
+    "news": [
+      {
+        "text": "\"Rain again. Two carts, both going west. Neither stopped.\""
+      },
+      {
+        "text": "\"Heard the big ones again last night, up by the three pines. They were arguing about supper.\"",
+        "until": "greycloaks_troll_band"
+      },
+      {
+        "text": "\"Wargs on the hill. They followed the lame pony, not the others.\"",
+        "after": "greycloaks_bridge_troll",
+        "until": "greycloaks_wargs"
+      },
+      {
+        "text": "\"They come down from the mountains in bands. The runners first, then the iron ones, then the chief. They don't wait for each other.\"",
+        "after": "greycloaks_wargs",
+        "until": "greycloaks_goblin_bands"
+      },
+      {
+        "text": "\"Trolls are never out at dawn. They're always home a good while before it.\"",
+        "after": "greycloaks_goblin_bands",
+        "until": "greycloaks_troll_band"
+      },
+      {
+        "text": "\"The old ones used to say there was one troll too big to go out at all. The others brought him his supper.\"",
+        "after": "greycloaks_troll_band",
+        "until": "greycloaks_old_troll"
+      },
+      {
+        "text": "\"The rain stopped, and there was sun until dark. The shadows were so long that I could see where every one of them ended.\"",
+        "after": "greycloaks_troll_band",
+        "until": "old_troll_found"
+      },
+      {
+        "text": "The last page isn't in the watchman's hand. It says, \"Light seen in the window. Someone's home.\"",
+        "after": "pale_stone"
+      }
+    ]
   }
 ]

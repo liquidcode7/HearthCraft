@@ -44,9 +44,9 @@ class ForsakenInnTest {
     private fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
     private val inns: List<Inn> = json.decodeFromString(read("inns"))
     private val pony = inns.first()
-    private val forsaken = inns.last()
-    private val lands = landsFrom(listOf(read("land"), read("lone_lands")))
-    private val loneLands = lands.last()
+    private val forsaken = inns[1]
+    private val lands = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws")))
+    private val loneLands = lands[1]
     private val recipes: List<Recipe> = json.decodeFromString(read("recipes"))
     private val errands: List<Errand> = json.decodeFromString(read("errands"))
 
@@ -63,7 +63,7 @@ class ForsakenInnTest {
     @Test
     fun `every land has one inn`() {
         assertEquals(lands.map { it.id }, inns.map { it.landId })
-        assertTrue(inns.all { it.gold.size == Grade.entries.size && it.note.isNotEmpty() && it.short.length <= 10 })
+        assertTrue(inns.all { it.gold.size == Grade.entries.size && (it.lamp != null || it.note.isNotEmpty()) && it.short.length <= 10 })
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.partsIn
 import com.liquidcode7.hearthcraft.data.model.with
 import com.liquidcode7.hearthcraft.data.model.alsoGives
 import com.liquidcode7.hearthcraft.data.model.Household
@@ -7,7 +8,6 @@ import com.liquidcode7.hearthcraft.data.model.lockedWords
 import com.liquidcode7.hearthcraft.data.model.hiddenHint
 import com.liquidcode7.hearthcraft.data.model.BEACON_LIT
 import com.liquidcode7.hearthcraft.data.model.MAP_TABLE
-import com.liquidcode7.hearthcraft.data.model.INN_SHELF
 import com.liquidcode7.hearthcraft.data.model.Inn
 import com.liquidcode7.hearthcraft.data.model.Land
 import com.liquidcode7.hearthcraft.data.model.Keepsake
@@ -21,7 +21,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liquidcode7.hearthcraft.data.model.HomeBuild
 import com.liquidcode7.hearthcraft.data.model.House
-import com.liquidcode7.hearthcraft.data.model.MANTELPIECE
 import com.liquidcode7.hearthcraft.data.model.OLD_HOUSE
 import com.liquidcode7.hearthcraft.data.model.doneSoFar
 import com.liquidcode7.hearthcraft.data.model.home
@@ -99,7 +98,7 @@ class HouseViewModel @Inject constructor(
         val upgrades = upgradesIn(builds, isHome, state, land, inn)
         val fromFights = if (land.id == BREE_LAND) house.keepsakes.filterKeys { it in home.wins }.values.toList() else emptyList()
         val fromPlaces = home.kept.mapNotNull { id -> land.hidden.find { it.id == id }?.keepsake }
-        val hasShelf = (if (land.id == BREE_LAND) MANTELPIECE else INN_SHELF) in home.built
+        val hasShelf = partsIn(land.id).shelf in home.built
         fun atWork(plain: HomeBuild): WorkingBuild? = plain.with(land.perks).let { build -> build.makes?.let { makes ->
             WorkingBuild(build, nameOf(makes.id), makes.takes.map { (id, count) -> nameOf(id) to PotLine(id, count, pantry.find { it.ingredientId == id }?.quantity ?: 0) }.toMap(), home.readyAt[build.id], draught = gameData.draughts.find { it.id == makes.id })
         } }

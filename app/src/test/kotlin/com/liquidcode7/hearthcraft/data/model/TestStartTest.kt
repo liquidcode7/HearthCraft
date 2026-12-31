@@ -19,7 +19,7 @@ class TestStartTest {
     private val cooking: Cooking = json.decodeFromString(read("cooking"))
     private val people = chosenMembers(json.decodeFromString(read("band_members")), "greycloaks", "ranged")
     private val world = TestWorld(
-        landsFrom(listOf(read("land"), read("lone_lands"))), cooking, json.decodeFromString(read("encounters")), json.decodeFromString(read("relics")),
+        landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws"))), cooking, json.decodeFromString(read("encounters")), json.decodeFromString(read("relics")),
         json.decodeFromString(read("ingredients")), json.decodeFromString(read("errands")), json.decodeFromString(read("house")), visitsToTrust = 3, company = people
     )
     private val bree = world.lands.first()
@@ -29,7 +29,7 @@ class TestStartTest {
     fun `every name in the starts is something in the game`() {
         for (start in starts) {
             assertEquals(start.id, emptySet<String>(), start.wins.toSet() - world.fights.filter { !it.parked }.map { it.id }.toSet())
-            assertEquals(start.id, emptySet<String>(), start.built - house.builds.map { it.id }.toSet())
+            assertEquals(start.id, emptySet<String>(), start.built - world.lands.flatMap { it.builds }.map { it.id }.toSet() - house.builds.map { it.id }.toSet())
             assertEquals(start.id, emptySet<String>(), start.helped - world.errands.map { it.id }.toSet())
             assertEquals(start.id, emptySet<String>(), start.leaves - pipeWeed.leaves.map { it.id }.toSet())
             assertEquals(start.id, emptySet<String>(), start.yeasts.toSet() - ale.yeasts.map { it.id }.toSet())
@@ -43,6 +43,36 @@ class TestStartTest {
             val done = doneSoFar(begun(start), bree)
             for (build in house.builds.filter { it.id in start.built }) assertTrue("${start.id}: ${build.id}", build.isOpen(done))
         }
+    }
+
+    @Test
+    fun `everything in the lands behind them has been found`() {
+        for (start in starts.filter { it.landId != BREE_LAND }) {
+            val state = begun(start)
+            val found = state.discoveredIngredientIds.split(",").toSet()
+            for (land in world.lands.takeWhile { it.id != start.landId }) {
+                val shown = land.directions.flatMap { it.finds }.toSet()
+                val missing = land.places.filter { it.id in shown }.flatMap { it.ingredientIds }.toSet() - found
+                assertEquals("${start.id}: ${land.id}", emptySet<String>(), missing)
+            }
+        }
+    }
+
+    @Test
+    fun `they know the dishes of every land behind them`() {
+        val recipes: List<Recipe> = json.decodeFromString(read("recipes"))
+        val lastStart = starts.last()
+        val known = lastStart.dishesLearned(begun(lastStart), world)
+        val learned = recipes.filter { it.recipeClass == FOOD_CLASS && !it.knownAtStart }
+        assertEquals(emptySet<String>(), learned.filter { it.landId != lastStart.landId }.map { it.id }.toSet() - known)
+        assertEquals("nothing from further on", emptySet<String>(), starts.first().dishesLearned(begun(starts.first()), world))
+    }
+
+    @Test
+    fun `the map table says nothing of a hidden place that has nothing left to tell`() {
+        val shaws = world.lands.last()
+        assertEquals(null, hiddenHint(shaws, begun(starts.last()).home))
+        assertTrue(hiddenHint(shaws, begun(starts.first { it.landId == shaws.id }).home) != null)
     }
 
     @Test

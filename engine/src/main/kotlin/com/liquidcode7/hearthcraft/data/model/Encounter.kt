@@ -18,8 +18,14 @@ enum class FightType {
     /** Still be standing when time runs out. It can't be beaten. */
     @SerialName("hold") HOLD,
     /** Hurt it enough and it gives up, with health to spare. */
-    @SerialName("fend_off") FEND_OFF
+    @SerialName("fend_off") FEND_OFF,
+    /** Last the night, and have it hurt enough by the end that the sun catches it. */
+    @SerialName("until_dawn") UNTIL_DAWN
 }
+
+/** One band of several that come in turn, finished with the last one or not. */
+@Serializable
+data class Wave(val name: String, val resolve: Int, val spike: Float, val spikeIntervalSec: Int, val physMitPct: Float = 0f, val arrivesAtSec: Int = 0, val isHuge: Boolean = false)
 
 @Serializable
 data class Stage(
@@ -41,7 +47,13 @@ data class Stage(
     val chargeEverySec: Int = 0,       // and how long until each one after it. 0 = there's only one
     val poison: Float = 0f,            // how much of it each blow that lands leaves in them. It takes no health, but they fall when it meets what they have left
     val poisonSpreadsPct: Float = 2f,  // how much more of it there is each second until it's healed, in percent
-    val breaksAtPct: Float = 0f,       // Fend off only: it gives up at this share of its health
+    val breaksAtPct: Float = 0f,       // Fend off: it gives up at this share of its health. Until dawn: it's caught at this or less
+    val isHuge: Boolean = false,       // its blows drop anyone who's hurt, but never someone fed and nearly at full health
+    val huntsHurt: Float = 0f,         // the share of its blows that go for whoever is worst off
+    val lightHurtsPct: Float = 0f,     // how much more Light does to it
+    val quarrelEverySec: Int = 0,      // how often they fall to arguing, and hit nobody. 0 = never
+    val quarrelForSec: Int = 0,
+    val waves: List<Wave> = emptyList(),    // bands that come in turn. Their health adds up to [resolve], and they have their own blows and armor
     val dread: Int = 0,                // how much of their health it could cover, in percent, with nothing to hold it back
     val dreadHeldPct: Float = 0f,      // how much of that someone else's courage holds back: the guest's, or what they left behind
     val dreadPerBlow: Float = 0f,      // how much more of it each blow that lands on someone leaves on them, counted the same way
@@ -58,6 +70,8 @@ data class Stage(
 ) {
     /** The living do. The dead don't. */
     val canBleed: Boolean get() = !hasNoBlood && steelLostPct <= 0f
+
+    fun isQuarrelingAt(second: Int): Boolean = quarrelEverySec > 0 && second >= quarrelEverySec && second % quarrelEverySec < quarrelForSec
 
     /** Whether it charges at this second of the fight. */
     fun chargesAt(second: Int): Boolean {

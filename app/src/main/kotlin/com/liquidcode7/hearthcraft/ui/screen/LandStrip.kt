@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.TROLLSHAWS
+import com.liquidcode7.hearthcraft.ui.theme.TrollshawsStrip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -36,7 +38,7 @@ fun LandStrip(travel: TravelViewModel, dark: Color?) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
     val canTravel = roads != null
     Row(
-        modifier = Modifier.fillMaxWidth().background(dark ?: if (stay.land.id == LONE_LANDS) LoneLandsStrip else BreeStrip)
+        modifier = Modifier.fillMaxWidth().background(dark ?: when (stay.land.id) { LONE_LANDS -> LoneLandsStrip; TROLLSHAWS -> TrollshawsStrip; else -> BreeStrip })
             .clickable(enabled = canTravel) { isOpen = true }.heightIn(min = 40.dp).padding(horizontal = SCREEN_EDGE, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

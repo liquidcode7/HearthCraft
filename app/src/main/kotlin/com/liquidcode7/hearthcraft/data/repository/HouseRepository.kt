@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.AddIn
 import com.liquidcode7.hearthcraft.data.model.picking
 import com.liquidcode7.hearthcraft.data.model.hasForThePot
@@ -152,16 +153,18 @@ class HouseRepository @Inject constructor(
         player.changeHome { it.copy(drinks = if (draughtId == null) it.drinks - memberId else it.drinks + (memberId to draughtId)) }
     }
 
-    /** Their relic, or the normal weapon they had before it. */
-    suspend fun pickWeapon(memberId: String, isRelic: Boolean) = transactions.run {
-        player.changeHome { it.copy(plainWeapons = if (isRelic) it.plainWeapons - memberId else it.plainWeapons + memberId) }
+    /** One of their relics, or null for the normal weapon they had before any of them. */
+    suspend fun pickWeapon(memberId: String, relicId: String?) = transactions.run {
+        player.changeHome { if (relicId == null) it.copy(plainWeapons = it.plainWeapons + memberId) else it.taking(memberId, relicId) }
     }
+
+    private fun Household.taking(memberId: String, relicId: String) = copy(plainWeapons = plainWeapons - memberId, carrying = carrying + (memberId to relicId))
 
     suspend fun nameRelic(relicId: String, typed: String) = transactions.run { player.changeHome { it.naming(relicId, typed) } }
 
-    /** They've seen it being found, and it has whatever name they gave it there. */
-    suspend fun unveil(relicId: String, typed: String) = transactions.run {
-        player.changeHome { it.naming(relicId, typed).copy(unveiled = it.unveiled + relicId) }
+    /** They've seen it being found, and it has whatever name they gave it there. Its [bearerId] takes it up. */
+    suspend fun unveil(relicId: String, typed: String, bearerId: String?) = transactions.run {
+        player.changeHome { it.naming(relicId, typed).copy(unveiled = it.unveiled + relicId).let { home -> if (bearerId == null) home else home.taking(bearerId, relicId) } }
     }
 
     /** Takes what they're given at a door. Once they have it, it opens things like winning a fight does. */

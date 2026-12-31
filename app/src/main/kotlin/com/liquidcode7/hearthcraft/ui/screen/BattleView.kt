@@ -141,7 +141,8 @@ internal fun BattleView(
             // The planned length, not when this fight really ends, so a loss isn't given away.
             HoldClock((stage.durationSec - snapshot.tick).coerceAtLeast(0), stage.durationSec)
         } else {
-            EnemyBar(snapshots[damageTick].bossResolve, ticks.bossMaxResolve, givesUpAt = stage?.takeIf { it.objective == FightType.FEND_OFF }?.let { it.breaksAtPct / 100f })
+            EnemyBar(snapshots[damageTick].bossResolve, ticks.bossMaxResolve, givesUpAt = stage?.takeIf { it.breaksAtPct > 0f }?.let { it.breaksAtPct / 100f },
+                markWords = stage?.let { markWords(it, snapshot.tick) }.orEmpty())
         }
         Column(Modifier.clip(RoundedCornerShape(8.dp)).clickable { reading = ENEMY }) {
             Text(stage?.label ?: "The enemy", style = MaterialTheme.typography.labelMedium, color = Sage, modifier = Modifier.padding(bottom = 4.dp))
@@ -359,9 +360,14 @@ private fun HoldClock(secondsLeft: Int, outOf: Int) {
     }
 }
 
+/** What the mark on the enemy's health bar means. */
+internal fun markWords(stage: Stage, tick: Int): String =
+    if (stage.objective != FightType.UNTIL_DAWN) "It gives up at the mark."
+    else "Sunrise in ${minutesAndSeconds((stage.durationSec - tick).coerceAtLeast(0))}. It has to be past the mark by then."
+
 /** The enemy's health. [givesUpAt] is how far down the bar has to go to win, when that isn't all the way. */
 @Composable
-private fun EnemyBar(health: Float, maxHealth: Float, givesUpAt: Float?) {
+private fun EnemyBar(health: Float, maxHealth: Float, givesUpAt: Float?, markWords: String) {
     val fraction by animateFloatAsState((health / maxHealth).coerceIn(0f, 1f), label = "enemy")
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth().height(34.dp).clip(RoundedCornerShape(8.dp)).background(HealthBad.copy(alpha = 0.3f))) {
@@ -372,6 +378,6 @@ private fun EnemyBar(health: Float, maxHealth: Float, givesUpAt: Float?) {
                 Text("${(100 * health / maxHealth).toInt().coerceAtLeast(0)}%", style = MaterialTheme.typography.labelLarge)
             }
         }
-        if (givesUpAt != null) Text("It gives up at the mark.", style = MaterialTheme.typography.labelSmall, color = Sage)
+        if (givesUpAt != null) Text(markWords, style = MaterialTheme.typography.labelSmall, color = Sage)
     }
 }

@@ -9,6 +9,7 @@ import com.liquidcode7.hearthcraft.data.model.relicsLeft
 import com.liquidcode7.hearthcraft.data.model.rollRelics
 import com.liquidcode7.hearthcraft.data.model.Relic
 import com.liquidcode7.hearthcraft.data.model.relicCarriedBy
+import com.liquidcode7.hearthcraft.data.model.relicsOf
 import com.liquidcode7.hearthcraft.data.model.relics
 import com.liquidcode7.hearthcraft.data.model.Household
 import com.liquidcode7.hearthcraft.data.model.LONGEST_RELIC_NAME
@@ -28,7 +29,9 @@ import org.junit.Test
 class RelicsTest {
     private val json = Json { ignoreUnknownKeys = true }
     private fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name")!!.bufferedReader().readText()
-    private val all: List<Relic> = json.decodeFromString(read("relics.json"))
+    private val everyRelic: List<Relic> = json.decodeFromString(read("relics.json"))
+    private val all = everyRelic.filter { it.foundIn == WIGHT }
+    private val elven = everyRelic.filter { it.foundIn == OLD_TROLL }
     private val fights: List<Encounter> = json.decodeFromString(read("encounters.json"))
 
     private val dao = FakePlayerStateDao().apply { state = PlayerState() }
@@ -134,5 +137,35 @@ class RelicsTest {
         assertEquals(setOf("barrow_blade", "barrow_bow"), PlayerState(relicBearers = "barrow_blade:,barrow_bow:mira").relics)
     }
 
-    private companion object { const val WIGHT = "greycloaks_barrow_chamber" }
+    private companion object { const val WIGHT = "greycloaks_barrow_chamber"; const val OLD_TROLL = "greycloaks_old_troll" }
+
+    @Test
+    fun `the old troll's hoard has one for each of them, and they're for goblins`() {
+        assertEquals(5, elven.size)
+        assertEquals(everyRelic.size, all.size + elven.size)
+        elven.forEach { assertEquals("orc", it.bane); assertEquals(3, it.oneIn); assertEquals("goblins", it.foe) }
+        assertEquals(fights.single { it.id == "greycloaks_goblin_bands" }.enemyCategory, elven.first().bane)
+        for (build in listOf("ranged", "melee")) assertEquals(4, company(build).count { person -> elven.any { it.canBeCarriedBy(person.role, person.fighterBuild) } })
+    }
+
+    @Test
+    fun `someone with two relics carries the one they were given last, until the player picks`() = runBlocking {
+        val everything = everyRelic.map { it.id }.toSet()
+        val aldric = company("ranged").first { it.id == "aldric" }
+        val elvenBlade = elven.first { it.canBeCarriedBy(aldric.role, aldric.fighterBuild) }
+        dao.state = PlayerState(relicBearers = everything.joinToString(","))
+        val store = com.liquidcode7.hearthcraft.data.repository.InMemoryStore()
+        val work = com.liquidcode7.hearthcraft.data.repository.HouseRepository(store.inventory, player, store.combat, store.transactions)
+        fun carried() = dao.state!!.home.let { relicCarriedBy(aldric, everyRelic, won, it.plainWeapons, it.carrying)?.id }
+        assertEquals("an old save carries on as it was", "barrow_blade", carried())
+        work.unveil(elvenBlade.id, "Glimmer", aldric.id)
+        assertEquals(elvenBlade.id, carried())
+        work.pickWeapon(aldric.id, "barrow_blade")
+        assertEquals("barrow_blade", carried())
+        work.pickWeapon(aldric.id, null)
+        assertEquals(null, carried())
+        work.pickWeapon(aldric.id, elvenBlade.id)
+        assertEquals(elvenBlade.id, carried())
+        assertEquals(listOf("barrow_blade", elvenBlade.id), relicsOf(aldric, everyRelic, won).map { it.id })
+    }
 }

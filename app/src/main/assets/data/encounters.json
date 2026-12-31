@@ -509,7 +509,7 @@
     ]
   },
   {
-    "id": "greycloaks_weathertop_chase",
+    "id": "greycloaks_weathertop_chase", "raisesToLevel": 20,
     "landId": "lone_lands",
     "bandId": "greycloaks",
     "name": "The Riders on the Road",
@@ -557,6 +557,273 @@
         "dreadPerBlow": 20,
         "dreadFades": 0.05,
         "dreadHeldPct": 30
+      }
+    ]
+  },
+  {
+    "id": "greycloaks_bridge_troll",
+    "landId": "trollshaws",
+    "x": 0.13,
+    "y": 0.52,
+    "bandId": "greycloaks",
+    "name": "The Troll at the Last Bridge",
+    "region": "The Last Bridge",
+    "difficulty": "medium",
+    "recLevel": 20,
+    "flavorIntro": "The Last Bridge crosses the Mitheithel on three arches, and there's something big under the middle one. It has eaten a horse. It hasn't finished the cart.",
+    "flavorLine": "It's slow. You can see every blow coming.\nIt doesn't need to hit anyone twice.",
+    "rewardMoneyMin": 40,
+    "rewardMoneyMax": 50,
+    "rewardMultiplier": 1,
+    "winXp": 700,
+    "enemyCategory": "troll",
+    "finds": [
+      "athelas"
+    ],
+    "cuttings": [
+      "athelas"
+    ],
+    "findOneIn": 3,
+    "grievousWoundSpecs": [
+      {
+        "woundType": "physical",
+        "guaranteed": true
+      }
+    ],
+    "stages": [
+      {
+        "stageId": "main",
+        "type": "attrition",
+        "physMitPct": 0,
+        "drain": 0,
+        "label": "Bridge troll",
+        "objective": "kill",
+        "durationSec": 900,
+        "resolve": 135000,
+        "spike": 225,
+        "spikeIntervalSec": 20,
+        "isHuge": true,
+        "lightHurtsPct": 25
+      }
+    ]
+  },
+  {
+    "id": "greycloaks_wargs",
+    "landId": "trollshaws",
+    "x": 0.5,
+    "y": 0.39,
+    "bandId": "greycloaks",
+    "name": "Wargs in the Beeches",
+    "region": "The beech woods",
+    "difficulty": "hard",
+    "recLevel": 23,
+    "flavorIntro": "The wargs came over the Mountains with the first frost. They don't hunt like wolves do. They pick someone, and then all of them have picked him.",
+    "flavorLine": "They bite whoever is limping.\nLet one of the company get hurt, and they'll all turn on them.",
+    "rewardMoneyMin": 45,
+    "rewardMoneyMax": 55,
+    "rewardMultiplier": 1,
+    "winXp": 900,
+    "enemyCategory": "nature",
+    "finds": [
+      "athelas"
+    ],
+    "cuttings": [
+      "athelas"
+    ],
+    "findOneIn": 3,
+    "grievousWoundSpecs": [
+      {
+        "woundType": "physical",
+        "guaranteed": true
+      }
+    ],
+    "stages": [
+      {
+        "stageId": "main",
+        "type": "attrition",
+        "physMitPct": 0,
+        "drain": 0,
+        "label": "Wargs",
+        "objective": "kill",
+        "durationSec": 900,
+        "resolve": 150000,
+        "spike": 68,
+        "spikeIntervalSec": 5,
+        "huntsHurt": 0.75
+      }
+    ]
+  },
+  {
+    "id": "greycloaks_goblin_bands",
+    "landId": "trollshaws",
+    "x": 0.9,
+    "y": 0.6,
+    "bandId": "greycloaks",
+    "name": "Goblins of the Misty Mountains",
+    "region": "The old road",
+    "difficulty": "hard",
+    "recLevel": 26,
+    "flavorIntro": "There are drums on the hill, and other drums farther off, answering. These aren't raiders. They came down out of the High Pass in companies, and each company has its orders.",
+    "flavorLine": "They come in bands, one after another.\nThe next one won't wait for you to finish with the last.",
+    "rewardMoneyMin": 50,
+    "rewardMoneyMax": 60,
+    "rewardMultiplier": 1,
+    "winXp": 1100,
+    "enemyCategory": "orc",
+    "finds": [
+      "athelas"
+    ],
+    "cuttings": [
+      "athelas"
+    ],
+    "findOneIn": 3,
+    "grievousWoundSpecs": [
+      {
+        "woundType": "physical",
+        "guaranteed": true
+      }
+    ],
+    "stages": [
+      {
+        "stageId": "main",
+        "type": "attrition",
+        "physMitPct": 0,
+        "drain": 0,
+        "label": "Goblin bands",
+        "objective": "kill",
+        "durationSec": 1200,
+        "resolve": 175000,
+        "spike": 0,
+        "spikeIntervalSec": 10,
+        "waves": [
+          {
+            "name": "Runners",
+            "resolve": 47000,
+            "spike": 62,
+            "spikeIntervalSec": 5,
+            "arrivesAtSec": 0
+          },
+          {
+            "name": "The iron band",
+            "resolve": 54000,
+            "spike": 97,
+            "spikeIntervalSec": 9,
+            "physMitPct": 70,
+            "arrivesAtSec": 300
+          },
+          {
+            "name": "The chief and his guard",
+            "resolve": 74000,
+            "spike": 138,
+            "spikeIntervalSec": 10,
+            "physMitPct": 35,
+            "arrivesAtSec": 620
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "greycloaks_troll_band",
+    "landId": "trollshaws",
+    "x": 0.77,
+    "y": 0.405,
+    "bandId": "greycloaks",
+    "name": "The Trolls Around the Fire",
+    "region": "The high woods",
+    "difficulty": "boss",
+    "recLevel": 28,
+    "flavorIntro": "Three of them, around a fire as big as a haystack, arguing about how to cook a pony. It's a long time until morning.",
+    "flavorLine": "Any one of them could end this with a single blow.\nThey can't agree on anything. Sometimes they forget you're there.\nThey have to be under the ground before the sun comes up.",
+    "rewardMoneyMin": 60,
+    "rewardMoneyMax": 70,
+    "rewardMultiplier": 1,
+    "winXp": 1300,
+    "enemyCategory": "troll",
+    "raisesToLevel": 30,
+    "finds": [
+      "athelas"
+    ],
+    "cuttings": [
+      "athelas"
+    ],
+    "findOneIn": 3,
+    "grievousWoundSpecs": [
+      {
+        "woundType": "physical",
+        "guaranteed": true
+      }
+    ],
+    "stages": [
+      {
+        "stageId": "main",
+        "type": "attrition",
+        "physMitPct": 0,
+        "drain": 0,
+        "label": "Trolls",
+        "objective": "until_dawn",
+        "durationSec": 720,
+        "resolve": 310000,
+        "spike": 200,
+        "spikeIntervalSec": 14,
+        "isHuge": true,
+        "lightHurtsPct": 25,
+        "breaksAtPct": 35,
+        "quarrelEverySec": 120,
+        "quarrelForSec": 20
+      }
+    ]
+  },
+  {
+    "id": "greycloaks_old_troll",
+    "landId": "trollshaws",
+    "x": 0.83,
+    "y": 0.19,
+    "bandId": "greycloaks",
+    "name": "The Troll in the Deep Cave",
+    "region": "Under the hills",
+    "difficulty": "boss",
+    "recLevel": 30,
+    "flavorIntro": "It has been down here since before there were kings in Rhudaur, and it has never seen the sun. There are swords on the floor, under the bones. Some of them are still bright.",
+    "flavorLine": "It doesn't sleep, and no morning is coming to help you.\nWhen it hits the wall, the roof comes down on everyone.",
+    "rewardMoneyMin": 70,
+    "rewardMoneyMax": 80,
+    "rewardMultiplier": 1,
+    "winXp": 1500,
+    "enemyCategory": "troll",
+    "chargeLine": "The roof is coming down.",
+    "overrunLine": "the roof came down on them",
+    "needs": "old_troll_found",
+    "finds": [
+      "athelas"
+    ],
+    "cuttings": [
+      "athelas"
+    ],
+    "findOneIn": 3,
+    "grievousWoundSpecs": [
+      {
+        "woundType": "physical",
+        "guaranteed": true
+      }
+    ],
+    "stages": [
+      {
+        "stageId": "main",
+        "type": "attrition",
+        "physMitPct": 0,
+        "drain": 0,
+        "label": "The old troll",
+        "objective": "kill",
+        "durationSec": 900,
+        "resolve": 187000,
+        "spike": 218,
+        "spikeIntervalSec": 16,
+        "isHuge": true,
+        "lightHurtsPct": 25,
+        "charge": 60,
+        "chargeAtSec": 90,
+        "chargeEverySec": 90
       }
     ]
   }

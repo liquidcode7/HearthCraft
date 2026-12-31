@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.LitLamp
 import com.liquidcode7.hearthcraft.data.model.BuildPage
 import com.liquidcode7.hearthcraft.data.model.HomeBuild
 import com.liquidcode7.hearthcraft.data.model.home
@@ -131,12 +132,21 @@ fun withErrands(pony: Notice, home: Household, now: Long): Notice = when {
     else -> pony
 }
 
+/** The watch-house. Somebody at the door, or a meal to take back, is worth a dot. */
+private fun lampNotice(lamp: LitLamp?, isOpen: Boolean, now: Long): Notice = when {
+    !isOpen            -> Notice("There's a troll in the way")
+    lamp == null       -> Notice("The lamp is out")
+    lamp.readyAt > now -> Notice("The lamp is lit")
+    else               -> Notice("Morning", needsYou = true)
+}
+
 /** An inn away from Bree. While it's shut, only something to take at the door is worth a dot. */
 fun innNotice(guest: Notice, state: PlayerState, inn: Inn, land: Land, now: Long): Notice {
     val done = state.home.done
     val supper = state.at(inn).supper
     return when {
         state.home.isOnTheRoad(now) -> Notice("On the Road")
+        inn.lamp != null -> lampNotice(state.at(inn).lamp, isOpen = inn.isOpen(land, done), now)
         !inn.isOpen(land, done) -> Notice("The door is barred", needsYou = inn.doorOf(land)?.let { it.gives.isNotEmpty() && it.gives !in done } == true)
         guest.needsYou -> guest
         supper != null && supper.readyAt <= now -> Notice("Supper is over", needsYou = true)

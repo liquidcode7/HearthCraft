@@ -22,7 +22,10 @@ data class Inn(
     val news: List<News>,
     val landId: String = BREE_LAND,
     val oldSupper: OldSupper? = null,
-    val puzzle: Puzzle? = null
+    val puzzle: Puzzle? = null,
+    val lamp: Lamp? = null,     // where nobody lives, this takes the place of the hungry guest, the slate and the common room
+    val newsTitle: String = "Heard at the bar",
+    val tab: String = "Inn"     // what its tab on the Home page is called
 )
 
 /** Something a guest can't work out, from inns.json. [tries] is what they say about each ingredient, and [id] counts as done once it's the [answer]. */
@@ -55,7 +58,8 @@ fun Inn.supperGold(dishId: String, grade: Int, servings: Int, lastDish: String):
 /** What's going on at one inn: who's hungry, and what's on the slate. A guest's dish is remembered after they've gone. */
 @Serializable
 data class InnState(val guestName: String = "", val guestDishId: String = "", val supper: Supper? = null, val lastSupper: String = "", val guesses: List<Guess> = emptyList(),
-    val tried: List<String> = emptyList()       // the ingredients tried on the puzzle, oldest first
+    val tried: List<String> = emptyList(),      // the ingredients tried on the puzzle, oldest first
+    val lamp: LitLamp? = null
 ) {
     val guest: HungryGuest? get() = if (guestName.isEmpty()) null else HungryGuest(guestName, guestDishId)
 }

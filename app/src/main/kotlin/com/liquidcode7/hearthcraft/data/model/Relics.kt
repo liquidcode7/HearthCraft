@@ -6,9 +6,16 @@ import com.liquidcode7.hearthcraft.data.db.PlayerState
 val PlayerState.relics: Set<String>
     get() = relicBearers.split(",").filter { it.isNotBlank() }.map { it.substringBefore(":") }.toSet()
 
-/** What they carry: the one that's theirs, once it's won, unless they're in [plainWeapons] and take their normal weapon. */
-fun relicCarriedBy(member: BandMember, all: List<Relic>, won: Set<String>, plainWeapons: Set<String> = emptySet()): Relic? =
-    if (member.id in plainWeapons) null else all.find { it.id in won && it.canBeCarriedBy(member.role, member.fighterBuild) }
+/** The relics that are theirs, in the order the lands go. */
+fun relicsOf(member: BandMember, all: List<Relic>, won: Set<String>): List<Relic> =
+    all.filter { it.id in won && it.canBeCarriedBy(member.role, member.fighterBuild) }
+
+/** What they carry: the one picked for them in [carrying], or the first that's theirs, unless they're in [plainWeapons] and take their normal weapon. */
+fun relicCarriedBy(member: BandMember, all: List<Relic>, won: Set<String>, plainWeapons: Set<String> = emptySet(), carrying: Map<String, String> = emptyMap()): Relic? {
+    if (member.id in plainWeapons) return null
+    val theirs = relicsOf(member, all, won)
+    return theirs.find { it.id == carrying[member.id] } ?: theirs.firstOrNull()
+}
 
 const val LONGEST_RELIC_NAME = 24       // fits on one line of a person's tile
 

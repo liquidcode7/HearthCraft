@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.data.repository
 
+import com.liquidcode7.hearthcraft.data.model.isOffered
 import com.liquidcode7.hearthcraft.data.model.home
 import com.liquidcode7.hearthcraft.data.db.LeafBed
 import com.liquidcode7.hearthcraft.data.db.LeafJar
@@ -117,17 +118,19 @@ class PipeWeedRepository @Inject constructor(
     /** Says yes to mending the ground. From then on, what it needs turns up. */
     suspend fun askAbout(ground: LeafGround): Boolean = transactions.run {
         val home = player.get()?.home ?: return@run false
-        if (home.leaves.isEmpty() || ground.isAsked(home)) return@run false
+        if (home.leaves.isEmpty() || !ground.isOffered(home) || ground.isAsked(home)) return@run false
         player.changeHome { it.copy(learned = it.learned + ground.id) }
         true
     }
 
-    /** Digs one part of the soil in, for good. */
-    suspend fun digIn(ground: LeafGround, partId: String): Boolean = transactions.run {
+    /** Digs one part of the soil in, for good. The last one makes it a bed, if the seedlings are here already. */
+    suspend fun digIn(ground: LeafGround, partId: String, landId: String): Boolean = transactions.run {
         val home = player.get()?.home ?: return@run false
         val part = ground.soil.find { it.id == partId } ?: return@run false
         if (!ground.isAsked(home) || part.isDugIn(home) || !part.isEnough(home)) return@run false
         player.changeHome { it.copy(learned = it.learned + part.id) }
+        val isMended = player.get()?.home?.let { ground.isMended(it) } == true
+        if (isMended && ground.hasSeedlings && dao.beds().none { it.landId == landId }) digBed(landId)
         true
     }
 

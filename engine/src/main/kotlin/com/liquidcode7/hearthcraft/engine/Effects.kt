@@ -23,7 +23,7 @@ enum class State {
     WARM, FOCUSED, BAD_BLOOD, HOPE, RELIC, STRONG_START, FIRST_BLOW, STEADY, HEALED_MORE, HEALTHIER,
 
     // On the enemy
-    GROWN, ARMORED, DEAD, FEEDS, BITES, DREADFUL, CHILLING
+    GROWN, ARMORED, DEAD, FEEDS, BITES, DREADFUL, CHILLING, HUGE_BLOWS, HUNTS, FEARS_LIGHT, QUARRELING, BAND
 }
 
 /** One thing helping or hurting someone. The names are short because a fight saves thousands of these. */

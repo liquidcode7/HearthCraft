@@ -77,7 +77,7 @@ fun TodayTab(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
     val main = running.firstOrNull()
     val isPair = status.hasSecondFire && main?.place != Place.MISSIONS    // a fight takes the big ring for itself
     val title = when (main?.place) {
-        null           -> if (status.doneDishes.isEmpty()) (if (stay.journey != null) "On the road" else if (stay.isInBree) "The hearth is quiet" else if (stay.isAtInn) "The inn is quiet" else "The camp is quiet") else "The food is ready"
+        null           -> if (status.doneDishes.isEmpty()) (if (stay.journey != null) "On the road" else if (stay.isInBree) "The hearth is quiet" else if (stay.isAtInn) (stay.inn?.takeIf { it.lamp != null }?.name ?: "The inn") + " is quiet" else "The camp is quiet") else "The food is ready"
         Place.MISSIONS -> "The band is away"
         else           -> if (stay.isInBree) "Food is on the hearth" else "Food is on the fire"
     }
@@ -96,7 +96,7 @@ fun TodayTab(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
                 }
             }
             val journey = stay.journey
-            NeedsYou(status.needs, onGoTo)
+            NeedsYou(status.needs, stay, onGoTo)
             if (journey != null) OnTheWay(stay.land, journey) else DayCard(stay, route, mist, onOpenMap = { onGoTo(Place.MAP) })
             WhatsNew(viewModel.patchNotes)
             TestModeButton(isFast, saves, viewModel::setFast, viewModel::finishWaiting, viewModel::stockUp, viewModel::train, viewModel::rollLevelsAgain, viewModel::openSave, viewModel::clearSave)
@@ -106,7 +106,7 @@ fun TodayTab(viewModel: HomeViewModel, onGoTo: (Place) -> Unit) {
 
 /** Everything that's ready or waiting. Tapping one goes to its own page. */
 @Composable
-private fun NeedsYou(needs: List<Need>, onGoTo: (Place) -> Unit) = Tile {
+private fun NeedsYou(needs: List<Need>, stay: Stay, onGoTo: (Place) -> Unit) = Tile {
     Text("Needs you now", style = MaterialTheme.typography.titleSmall)
     if (needs.isEmpty()) Text("Nothing just now.", style = MaterialTheme.typography.bodyMedium, color = Sage)
     needs.forEach { need ->
@@ -116,7 +116,7 @@ private fun NeedsYou(needs: List<Need>, onGoTo: (Place) -> Unit) = Tile {
         ) {
             WaitingDot()
             Text(need.words, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Text("${need.place.label} ›", style = MaterialTheme.typography.labelLarge, color = Brass)
+            Text("${nameIn(need.place, stay)} ›", style = MaterialTheme.typography.labelLarge, color = Brass)
         }
     }
 }

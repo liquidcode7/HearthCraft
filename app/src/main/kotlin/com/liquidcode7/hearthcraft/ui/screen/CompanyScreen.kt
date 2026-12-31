@@ -80,7 +80,7 @@ private fun PeopleTab(viewModel: BandViewModel) {
         isAway = isOut && open.isFit,
         unfed = remember(open) { viewModel.asFed(open, null) },
         inspirations = viewModel.inspirationsOf(open),
-        relicPage = { modifier -> RelicPage(open, viewModel.relicFor(open), onCarry = { viewModel.pickWeapon(open.memberId, it) }, onName = viewModel::nameRelic, modifier) },
+        relicPage = { modifier -> RelicPage(open, viewModel.relicsFor(open), onCarry = { viewModel.pickWeapon(open.memberId, it) }, onName = viewModel::nameRelic, modifier) },
         tree = openTree(open, home, viewModel.skills, viewModel::tapSkill),
         onClose = { openId = null }
     )

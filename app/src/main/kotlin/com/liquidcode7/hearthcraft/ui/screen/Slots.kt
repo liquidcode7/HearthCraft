@@ -19,7 +19,7 @@ internal class SlotActions(
     val onSkill: (member: BandMemberWithState, skillId: String) -> Unit,
     val onPipe: (memberId: String, leafId: String?) -> Unit,
     val onDraught: (memberId: String, draughtId: String?) -> Unit,
-    val onWeapon: (memberId: String, isRelic: Boolean) -> Unit
+    val onWeapon: (memberId: String, relicId: String?) -> Unit
 )
 
 /** Everything someone can take besides a meal. A slot isn't there until they have something to put in it. */
@@ -41,14 +41,14 @@ private fun skillSlot(member: BandMemberWithState, home: Household, trees: Skill
     return Slot("Skills", if (open.unspent > 0) "${open.unspent} to choose" else "${open.chosen.size} of ${open.points}", isFilled = open.chosen.isNotEmpty(), tree = open)
 }
 
-/** Not there until they've won a relic. From then on they carry it, unless the player picks their normal weapon. */
+/** Not there until they've won a relic. From then on they carry one, unless the player picks their normal weapon. */
 private fun weaponSlot(member: BandMemberWithState, actions: SlotActions): Slot? {
-    val relic = member.wonRelic ?: return null
-    val isCarried = member.relicId != null
-    return Slot("Weapon", if (isCarried) relic.name else NORMAL_WEAPON, isFilled = isCarried, listOf(
-        SlotChoice(NORMAL_WEAPON, "What they've always fought with.", isPicked = !isCarried) { actions.onWeapon(member.memberId, false) },
-        SlotChoice(relic.name, relic.text, isPicked = isCarried) { actions.onWeapon(member.memberId, true) }
-    ))
+    if (member.wonRelics.isEmpty()) return null
+    val carried = member.wonRelics.find { it.id == member.relicId }
+    val normal = SlotChoice(NORMAL_WEAPON, "What they've always fought with.", isPicked = carried == null) { actions.onWeapon(member.memberId, null) }
+    return Slot("Weapon", carried?.name ?: NORMAL_WEAPON, isFilled = carried != null, listOf(normal) + member.wonRelics.map { relic ->
+        SlotChoice(relic.name, relic.text, isPicked = relic == carried) { actions.onWeapon(member.memberId, relic.id) }
+    })
 }
 
 /** Someone's tree, even before they have a point for it. The same one opens from Missions and from the Company page. */

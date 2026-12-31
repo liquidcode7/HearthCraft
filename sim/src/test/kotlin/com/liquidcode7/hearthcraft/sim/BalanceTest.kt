@@ -343,4 +343,53 @@ class BalanceTest {
             assertEquals(35f, share("warden"), 3f)
         }
     }
+
+    // ── The Trollshaws ──
+
+    private val shawsDish = mapOf('m' to "goose_and_crab_apples", 'a' to "pigeon_and_elderberries", 'v' to "goat_and_chestnut_stew", 'w' to "perch_in_sorrel_broth")
+    // The trolls' band has to be hurt badly by dawn, so the Captain can't be spared to only last.
+    private val bestPlan = mapOf("bridge_troll" to "vavw", "wargs" to "vavw", "goblin_bands" to "vavw", "troll_band" to "vaww", "old_troll" to "vavw")
+    private fun shaws(fight: String, plan: String, grade: Grade = Grade.FINE, hasDraught: Boolean = false, skills: Map<String, Set<String>> = wellBuilt(fight)): Float {
+        val food = dishFor.keys.zip(plan.toList()).associate { (role, dish) -> role to Meal(shawsDish.getValue(dish), grade) }
+        val data = findFight(realData, "greycloaks_$fight")
+        val setup = FightSetup(data.id, data.recLevel, food, skills = skills, potency = dishFor.keys.associateWith { if (hasDraught) FOCUS_DRAUGHT else 0f })
+        return runMany(prepare(realData, setup), FIGHTS / 2, seed = 0).winPct
+    }
+
+    /** Skills picked with care, as many as they have at that level. */
+    private fun wellBuilt(fight: String): Map<String, Set<String>> {
+        val points = realData.skills.pointsAt(findFight(realData, "greycloaks_$fight").recLevel)
+        return mapOf(
+            "warden" to listOf("rally", "wary", "blunted", "over_here", "hardy", "braced", "unmoved", "like_stone", "harder_hits", "lucky", "lucky_twice"),
+            "fighter" to listOf("opening", "wide_open", "inspired", "take_heart", "harder_hits", "lucky", "lucky_twice", "finish_it", "tougher", "back_up", "back_strong"),
+            "keeper" to listOf("better_heals", "deep_well", "just_in_time", "heartened", "dazzled", "laid_bare", "light_for_all", "harder_hits", "lucky", "lucky_twice", "rekindled"),
+            "captain" to listOf("better_heals", "shielded", "steady", "calm", "harder_hits", "grim", "in_step", "lifted", "passes_it_on", "avenged", "inspiring")
+        ).mapValues { it.value.take(points).toSet() }
+    }
+
+    @Test
+    fun `in the Trollshaws good skills and the right meals usually win, and the wrong meals usually don't`() {
+        val rates = bestPlan.mapValues { (fight, best) -> listOf(best, "aaaa").map { shaws(fight, it, hasDraught = fight == "goblin_bands") } }
+        println("The Trollshaws, Fine food, good skills (the best plan, a bad one): $rates")
+        for ((fight, won) in rates) {
+            assertTrue("$fight $won", won.first() in 50f..90f)
+            assertTrue("$fight $won", won.last() < 35f && won.last() < won.first() - 20f)
+        }
+    }
+
+    @Test
+    fun `better cooking helps in every Trollshaws fight, and even the best is never a sure thing`() {
+        for ((fight, best) in bestPlan) {
+            val rates = Grade.entries.map { shaws(fight, best, it, hasDraught = true) }
+            println("$fight by quality: $rates")
+            assertNeverDrops("Better cooking against $fight", rates)
+            assertTrue("$fight $rates", rates.first() < 45f && rates.last() in 80f..100f)
+        }
+    }
+
+    @Test
+    fun `the iron band makes the focus draught matter again`() {
+        val (without, with) = listOf(false, true).map { shaws("goblin_bands", "vavw", hasDraught = it) }
+        assertTrue("$without without, $with with", with > without + 20f)
+    }
 }

@@ -1,0 +1,528 @@
+{
+  "id": "trollshaws",
+  "name": "The Trollshaws",
+  "roadMinutes": 180,
+  "opensWith": "greycloaks_weathertop_chase",
+  "teaches": [
+    "perch_in_sorrel_broth",
+    "pigeon_and_elderberries"
+  ],
+  "startingPlaces": [
+    "shaws_riverbank",
+    "beech_wood",
+    "stony_hillside"
+  ],
+  "places": [
+    {
+      "id": "shaws_riverbank",
+      "name": "The riverbank",
+      "note": "Reeds, gray water, and nobody's footprints but yours.",
+      "ingredientIds": [
+        "perch",
+        "wood_sorrel",
+        "wild_onions"
+      ],
+      "x": 0.2,
+      "y": 0.77,
+      "addInId": "rosehips",
+      "lines": [
+        "Perch lie in the slack water under the bank. Go quietly.",
+        "Wood sorrel likes the shade. It folds its leaves up before rain.",
+        "You'll smell the onions when you step on them."
+      ]
+    },
+    {
+      "id": "beech_wood",
+      "name": "The beech wood",
+      "note": "Rain in the leaves, and no other sound for miles.",
+      "ingredientIds": [
+        "wood_pigeon",
+        "beech_nuts",
+        "elderberries"
+      ],
+      "x": 0.306,
+      "y": 0.17,
+      "addInId": "dark_honey",
+      "lines": [
+        "Pigeons come in to roost just before dark.",
+        "The nuts are small. You need a lot of them, and some patience.",
+        "Elder grows along the edge, where the light gets in."
+      ]
+    },
+    {
+      "id": "stony_hillside",
+      "name": "The stony hillside",
+      "note": "Loose stones and thin grass. Something bigger than you made these paths.",
+      "ingredientIds": [
+        "wild_goat",
+        "wild_carrots",
+        "sloes"
+      ],
+      "x": 0.5,
+      "y": 0.39,
+      "addInId": "marrow_bone",
+      "lines": [
+        "The goats always go up. Get above them first.",
+        "Wild carrots are thin and pale, and sweeter than you'd think.",
+        "Blackthorn grows in the gaps between the stones."
+      ]
+    },
+    {
+      "id": "chestnut_dell",
+      "name": "The chestnut dell",
+      "note": "A ring of old trees, with the ground between them thick with husks.",
+      "ingredientIds": [
+        "chestnuts",
+        "wild_carrots",
+        "wild_goose"
+      ],
+      "x": 0.748,
+      "y": 0.69,
+      "teaches": "goat_and_chestnut_stew",
+      "lines": [
+        "Roll the husks under your boot. Don't use your fingers.",
+        "Geese come down to eat what the pigs left. There are no pigs now.",
+        "Somebody cut these trees back once, to make them bear. That was a long time ago."
+      ]
+    },
+    {
+      "id": "ruined_walls",
+      "name": "The ruined walls",
+      "note": "A castle that belonged to nobody good. An apple tree has grown up through the gate.",
+      "ingredientIds": [
+        "crab_apples",
+        "marjoram",
+        "venison",
+        "athelas"
+      ],
+      "x": 0.557,
+      "y": 0.157,
+      "addInId": "hot_mustard",
+      "teaches": "goose_and_crab_apples",
+      "lines": [
+        "The apples are sour, and there are hundreds.",
+        "Marjoram has seeded itself along the top of the wall.",
+        "Athelas grows by the well. Someone planted it before the walls went up."
+      ]
+    },
+    {
+      "id": "alder_pool",
+      "name": "The pine pool",
+      "note": "Black water with trees all the way round it.",
+      "ingredientIds": [
+        "wild_goose",
+        "wood_sorrel",
+        "elderberries"
+      ],
+      "x": 0.51,
+      "y": 0.83,
+      "addInId": "rosehips",
+      "lines": [
+        "The geese spend the night out in the middle, where nothing can reach them.",
+        "Everything here grows on the north side. The south side never gets the sun.",
+        "It's deeper than it looks. Aldric dropped a stone in and counted."
+      ]
+    },
+    {
+      "id": "elven_glade",
+      "name": "The glade off the path",
+      "note": "You'd never find it without being told. The grass is short, and nothing grazes it.",
+      "ingredientIds": [
+        "athelas",
+        "marjoram",
+        "wild_onions",
+        "wood_sorrel"
+      ],
+      "x": 0.91,
+      "y": 0.77,
+      "addInId": "dark_honey",
+      "opensWith": "glade_shown",
+      "lines": [
+        "The herbs grow in a circle. Take from the outside.",
+        "There's a ring of ash here, a year old, with every stone put back.",
+        "It's warmer here than on the path. Nobody can say why."
+      ]
+    },
+    {
+      "id": "trolls_camp",
+      "name": "Where the trolls camped",
+      "note": "Bones, a burst barrel, and a sheep's bell.",
+      "ingredientIds": [
+        "venison",
+        "sloes",
+        "chestnuts"
+      ],
+      "x": 0.7,
+      "y": 0.27,
+      "addInId": "marrow_bone",
+      "opensWith": "greycloaks_troll_band",
+      "lines": [
+        "Deer walk through here now as if nothing ever happened.",
+        "They'd cooked over the same fire for years. The ash is knee deep.",
+        "They never ate anything green, so there's plenty left."
+      ]
+    }
+  ],
+  "directions": [
+    {
+      "id": "shaws_north",
+      "name": "North, toward the ruined walls",
+      "note": "You can see broken towers over the trees.",
+      "brings": [
+        "wood_pigeon",
+        "sloes",
+        "beech_nuts"
+      ],
+      "finds": [
+        "",
+        "ruined_walls"
+      ],
+      "x": 0.557,
+      "y": 0.157
+    },
+    {
+      "id": "shaws_east",
+      "name": "East, up the Road",
+      "note": "The Road climbs, and the hills come in close on both sides.",
+      "brings": [
+        "wild_goat",
+        "wild_carrots",
+        "sloes"
+      ],
+      "finds": [
+        "chestnut_dell"
+      ],
+      "x": 0.748,
+      "y": 0.69
+    },
+    {
+      "id": "shaws_south",
+      "name": "South, into the dark trees",
+      "note": "The trees grow close enough to touch both sides at once.",
+      "brings": [
+        "elderberries",
+        "wild_onions",
+        "wood_sorrel"
+      ],
+      "finds": [
+        "",
+        "alder_pool"
+      ],
+      "x": 0.51,
+      "y": 0.83
+    }
+  ],
+  "home": {
+    "x": 0.36,
+    "y": 0.565
+  },
+  "closed": [
+    {
+      "id": "watch_house",
+      "name": "The watch-house",
+      "note": "A tower and half a house, by the Last Bridge. The roof has fallen in, and there's a troll between you and the door. You're camped down the Road until it's gone.",
+      "x": 0.262,
+      "y": 0.42,
+      "opensWith": "greycloaks_bridge_troll",
+      "openNote": "It's cold, wet, and yours. There's a lamp on the window sill."
+    }
+  ],
+  "passings": [
+    {
+      "id": "pale_stone",
+      "after": "stone_told",
+      "title": "A stone on the bridge",
+      "words": "It's in the mud at the end of the bridge, and Aldric sees it first. A pale green stone, no bigger than a thumbnail.\n\nIt was left in the middle of the bridge, where anyone running from the Riders would find it. It meant that the bridge was safe to cross. The troll must have kicked it aside.\n\nAldric wipes it clean. He walks out to the middle, and puts it back.",
+      "opens": "Word gets around. Somebody will knock every night you light the lamp."
+    }
+  ],
+  "leafGround": {
+    "id": "watch_leaf_ground",
+    "name": "The pipe-weed patch",
+    "needs": "leaf_offered",
+    "hasSeedlings": true,
+    "story": "The older Ranger carried a dozen seedlings from Bree in his hat. Pipe-weed comes from the West, and nothing from there has ever grown by this river. There's a strip by the tower wall that gets the sun. It needs mending first.",
+    "button": "Help mend the ground",
+    "bare": "River stones and hard clay.",
+    "soil": [
+      {
+        "id": "watch_beech_mould",
+        "name": "Beech mould",
+        "from": "Dig it from under the beeches.",
+        "after": "The clay breaks up when you push a spade in.",
+        "placeId": "beech_wood"
+      },
+      {
+        "id": "watch_river_silt",
+        "name": "River silt",
+        "from": "The river leaves it along the bank.",
+        "after": "It's dark all the way down now.",
+        "placeId": "shaws_riverbank"
+      },
+      {
+        "id": "watch_wood_ash",
+        "name": "Wood ash",
+        "from": "Save it from your own fires. Cook 3 batches while you're out here.",
+        "after": "The slugs don't care for it at all.",
+        "count": 3
+      }
+    ],
+    "ready": "The ground is ready, and the seedlings are in."
+  },
+  "bedsNeed": "greycloaks_wargs",
+  "bedPrices": [
+    0,
+    0
+  ],
+  "bedsNote": "Wargs dig up anything you plant further from the door than this.",
+  "hidden": [
+    {
+      "id": "stone_trolls",
+      "name": "The standing stones",
+      "x": 0.83,
+      "y": 0.19,
+      "kind": "shadows",
+      "opensWith": "greycloaks_troll_band",
+      "gives": "old_troll_found",
+      "hint": "Three stones stand in a clearing, and they weren't put there.",
+      "words": [
+        "Three trolls, turned to stone. One of them still has his hand out for something.",
+        "They're all facing the same way. There's nothing there to look at but the hillside."
+      ],
+      "later": [
+        "The sun goes down behind them, and their shadows run out across the grass.",
+        "All three end at the same place on the hill. There's a hole there, behind the bracken. It goes down a long way, and it smells of troll."
+      ],
+      "keepsake": {
+        "name": "A purse that doesn't talk",
+        "note": "One of them had it in his pocket. You asked it, to be sure."
+      }
+    }
+  ],
+  "builds": [
+    {
+      "id": "watch_oven",
+      "name": "The bread oven",
+      "note": "It's built into the tower wall, with a bird's nest in it. Cook two more dishes at once. With both fires, that's four.",
+      "price": 0,
+      "room": "INSIDE",
+      "page": "cook",
+      "way": "Beating the troll at the bridge",
+      "hints": {
+        "greycloaks_bridge_troll": "Get the troll off the bridge."
+      },
+      "needs": [
+        "greycloaks_bridge_troll"
+      ]
+    },
+    {
+      "id": "watch_kitchen",
+      "name": "The watch-house kitchen",
+      "note": "A dry room, a good table and a rack for the knives. Adds 20 to every batch, so everything turns out better.",
+      "price": 0,
+      "room": "INSIDE",
+      "page": "cook",
+      "way": "Earned by cooking",
+      "hints": {
+        "greycloaks_bridge_troll": "Get the troll off the bridge.",
+        "job": "Show them what you can cook with what grows here."
+      },
+      "needs": [
+        "greycloaks_bridge_troll"
+      ],
+      "job": {
+        "kind": "cook_superb",
+        "count": 3
+      },
+      "quest": {
+        "title": "The room behind the hearth",
+        "words": [
+          "There's another room back there, with the roof lying in it. It would make a kitchen.",
+          "Clearing it will take all five of you a day. Cook 3 Superb meals from these parts first, and nobody will complain."
+        ],
+        "counts": "Superb meals cooked"
+      },
+      "builtWords": "Borin carried the last beam out by himself. Then he asked what was for supper."
+    },
+    {
+      "id": "watch_table",
+      "name": "The watchmen's table",
+      "note": "Long enough for twelve. After a win here, share 3 spare meals. Everyone learns more from the fight.",
+      "price": 0,
+      "room": "INSIDE",
+      "page": "house",
+      "way": "Earned by feeding whoever knocks",
+      "hints": {
+        "greycloaks_bridge_troll": "Get the troll off the bridge.",
+        "job": "Light the lamp, and feed whoever knocks."
+      },
+      "needs": [
+        "greycloaks_bridge_troll"
+      ],
+      "job": {
+        "kind": "feed_guests",
+        "count": 5
+      },
+      "quest": {
+        "title": "A table for twelve",
+        "words": [
+          "Half of it is holding up the stairs, and the other half is in the river.",
+          "Nobody will mend it for four fighters and a cook. Feed 5 visitors, and there'll be a reason to."
+        ],
+        "counts": "Visitors fed"
+      },
+      "builtWords": "It wobbles. Somebody has already put a folded page of the log under one leg."
+    },
+    {
+      "id": "watch_shed",
+      "name": "The smoking shed",
+      "note": "Turn venison into smoked venison, an extra for your pots.",
+      "price": 0,
+      "room": "OUTSIDE",
+      "page": "cook",
+      "way": "Shown to you by a visitor",
+      "hints": {
+        "greycloaks_bridge_troll": "Get the troll off the bridge.",
+        "shed_shown": "The Ranger from the Pony knows how the watchmen kept their meat."
+      },
+      "needs": [
+        "greycloaks_bridge_troll",
+        "shed_shown"
+      ],
+      "makes": {
+        "id": "smoked_venison",
+        "goesTo": "spice_shelf",
+        "verb": "Smoke",
+        "quantity": 3,
+        "minutes": 60,
+        "takes": {
+          "venison": 1
+        }
+      },
+      "picture": "watch_shed",
+      "x": 279,
+      "y": 105
+    },
+    {
+      "id": "watch_hives",
+      "name": "The straw hives",
+      "note": "They stand by the water, facing the morning. The bees fill the combs again on their own.",
+      "price": 0,
+      "room": "OUTSIDE",
+      "page": "garden",
+      "way": "Shown to you by a visitor",
+      "hints": {
+        "greycloaks_bridge_troll": "Get the troll off the bridge.",
+        "hives_shown": "Someone from Rivendell knows where the bees went."
+      },
+      "needs": [
+        "greycloaks_bridge_troll",
+        "hives_shown"
+      ],
+      "makes": {
+        "id": "honey",
+        "quantity": 6,
+        "minutes": 60
+      },
+      "picture": "watch_hives",
+      "x": 5,
+      "y": 175
+    },
+    {
+      "id": "watch_chestnut",
+      "name": "The young chestnut",
+      "note": "It's in a hurry. The nuts grow back on their own.",
+      "price": 0,
+      "room": "OUTSIDE",
+      "page": "garden",
+      "way": "Found on a day out",
+      "hints": {
+        "greycloaks_bridge_troll": "Get the troll off the bridge.",
+        "job": "Bring home a chestnut cutting from a day out."
+      },
+      "needs": [
+        "greycloaks_bridge_troll"
+      ],
+      "job": {
+        "kind": "cutting",
+        "what": "chestnuts"
+      },
+      "makes": {
+        "id": "chestnuts",
+        "quantity": 6,
+        "minutes": 60
+      },
+      "picture": "watch_chestnut",
+      "x": 18,
+      "y": 86
+    },
+    {
+      "id": "watch_elder",
+      "name": "The elder bush",
+      "note": "It grows anywhere, and it's growing here. The berries come back on their own.",
+      "price": 0,
+      "room": "OUTSIDE",
+      "page": "garden",
+      "way": "Found on a day out",
+      "hints": {
+        "greycloaks_bridge_troll": "Get the troll off the bridge.",
+        "job": "Bring home an elder cutting from a day out."
+      },
+      "needs": [
+        "greycloaks_bridge_troll"
+      ],
+      "job": {
+        "kind": "cutting",
+        "what": "elderberries"
+      },
+      "makes": {
+        "id": "elderberries",
+        "quantity": 6,
+        "minutes": 60
+      },
+      "picture": "watch_elder",
+      "x": 266,
+      "y": 191
+    },
+    {
+      "id": "watch_shelf",
+      "name": "The sill over the door",
+      "note": "Keeps the odd things you find out here. They're only for looking at.",
+      "price": 0,
+      "room": "INSIDE",
+      "page": "house",
+      "way": "Your first keepsake out here",
+      "hints": {
+        "greycloaks_bridge_troll": "Get the troll off the bridge.",
+        "kept_trollshaws": "Find something worth keeping."
+      },
+      "needs": [
+        "greycloaks_bridge_troll",
+        "kept_trollshaws"
+      ]
+    }
+  ],
+  "stills": [
+    {
+      "id": "watch_still",
+      "name": "The still",
+      "price": 0,
+      "isLent": true,
+      "room": "INSIDE",
+      "needs": [
+        "greycloaks_bridge_troll"
+      ],
+      "note": "A kettle, a jug and some pipe. It isn't pretty, but it works.",
+      "makes": {
+        "id": "sloe_draught",
+        "goesTo": "draughts",
+        "verb": "Brew",
+        "quantity": 3,
+        "minutes": 30,
+        "takes": {
+          "sloes": 4
+        }
+      }
+    }
+  ]
+}

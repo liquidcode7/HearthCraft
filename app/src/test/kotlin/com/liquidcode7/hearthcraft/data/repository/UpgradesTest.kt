@@ -16,9 +16,9 @@ private const val GOBLINS = "greycloaks_goblins"
 class UpgradesTest {
     private val json = Json { ignoreUnknownKeys = true }
     private fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
-    private val lands = landsFrom(listOf(read("land"), read("lone_lands")))
+    private val lands = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws")))
     private val bree = lands.first()
-    private val loneLands = lands.last()
+    private val loneLands = lands[1]
     private val house: House = json.decodeFromString(read("house"))
     private val inns: List<Inn> = json.decodeFromString(read("inns"))
     private val builds = house.builds + loneLands.builds

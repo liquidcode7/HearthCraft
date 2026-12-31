@@ -16,7 +16,7 @@ import kotlin.math.abs
 class MissionSpotsTest {
     private val json = Json { ignoreUnknownKeys = true }
     private fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
-    private val lands = landsFrom(listOf(read("land"), read("lone_lands")))
+    private val lands = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws")))
     private val fights = json.decodeFromString<List<Encounter>>(read("encounters")).filterNot { it.parked }
 
     private fun detail(fight: Encounter, bandLevel: Int) = EncounterDetail(
@@ -29,7 +29,7 @@ class MissionSpotsTest {
 
     @Test
     fun `the Forsaken Inn opens its door once the goblins are beaten, and Weathertop doesn't`() {
-        fun closed(vararg done: String) = spots(bandLevel = 1, land = lands.last(), done = done.toSet()).filterIsInstance<ClosedSpot>()
+        fun closed(vararg done: String) = spots(bandLevel = 1, land = lands[1], done = done.toSet()).filterIsInstance<ClosedSpot>()
         fun open(vararg done: String) = closed(*done).filter { it.isOpen }.map { it.id }
         fun gifts(vararg done: String) = closed(*done).filter { it.hasGift }.map { it.id }
         assertEquals(emptyList<String>(), open())
@@ -40,7 +40,7 @@ class MissionSpotsTest {
 
     @Test
     fun `there's only a fight at Weathertop once the light shows, and it takes the old watchtower's place`() {
-        fun there(vararg done: String) = spots(bandLevel = 18, land = lands.last(), done = done.toSet()).filter { "weathertop" in it.id }
+        fun there(vararg done: String) = spots(bandLevel = 18, land = lands[1], done = done.toSet()).filter { "weathertop" in it.id }
         assertTrue(there().single() is ClosedSpot)
         assertTrue(there("greycloaks_rhudaur_men").single() is ClosedSpot)
         assertEquals(false, (there("hope_brewed").single() as FightSpot).isLocked)
@@ -56,7 +56,7 @@ class MissionSpotsTest {
 
     @Test
     fun `a map only shows the fights in its own land`() {
-        val east = spots(bandLevel = 10, lands.last())
+        val east = spots(bandLevel = 10, lands[1])
         assertEquals(listOf("greycloaks_goblins"), east.filter { it is FightSpot && !it.isLocked }.map { it.id })
         assertTrue(east.none { it.id in onMap })
     }

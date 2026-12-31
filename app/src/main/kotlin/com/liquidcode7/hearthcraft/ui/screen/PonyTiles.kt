@@ -156,12 +156,12 @@ internal fun SlateTile(slate: SlateDetail, onCollect: () -> Unit) {
     }
 }
 
-/** What they're saying at the bar. */
+/** What they're saying at the bar, or whatever [title] says it is. */
 @Composable
-internal fun NewsTile(news: List<String>) {
+internal fun NewsTile(title: String, news: List<String>) {
     if (news.isEmpty()) return
     Tile {
-        Text("Heard at the bar", style = MaterialTheme.typography.titleSmall)
+        Text(title, style = MaterialTheme.typography.titleSmall)
         news.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp)) }
     }
 }

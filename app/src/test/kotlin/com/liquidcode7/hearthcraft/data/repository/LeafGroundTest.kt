@@ -49,7 +49,7 @@ class LeafGroundTest {
         weed.askAbout(ground)
         player.changeHome { it.withSoil(ground.soilFrom(everywhere, it)) }
         repeat(3) { player.changeHome { it.withSoil(ground.ashFrom(it)) } }
-        ground.soil.forEach { weed.digIn(ground, it.id) }
+        ground.soil.forEach { weed.digIn(ground, it.id, LONE_LANDS) }
         assertTrue(ground.isMended(home))
     }
 
@@ -86,11 +86,11 @@ class LeafGroundTest {
     fun `the ash takes three batches`() = runBlocking {
         weed.askAbout(ground)
         repeat(2) { player.changeHome { it.withSoil(ground.ashFrom(it)) } }
-        assertFalse(weed.digIn(ground, "wood_ash"))
+        assertFalse(weed.digIn(ground, "wood_ash", LONE_LANDS))
         repeat(5) { player.changeHome { it.withSoil(ground.ashFrom(it)) } }
         assertEquals(3, home.soil["wood_ash"])
-        assertTrue(weed.digIn(ground, "wood_ash"))
-        assertFalse("it only goes in once", weed.digIn(ground, "wood_ash"))
+        assertTrue(weed.digIn(ground, "wood_ash", LONE_LANDS))
+        assertFalse("it only goes in once", weed.digIn(ground, "wood_ash", LONE_LANDS))
         assertFalse(ground.isMended(home))
     }
 
@@ -121,7 +121,7 @@ class LeafGroundTest {
         assertEquals(listOf("", "", "0 of 3"), shown()!!.soil.map { it.soFar })
         player.changeHome { it.withSoil(ground.soilFrom(listOf(Stop("red_marsh")), it)) }
         assertEquals(listOf("black_silt"), shown()!!.soil.filter { it.canDigIn }.map { it.id })
-        weed.digIn(ground, "black_silt")
+        weed.digIn(ground, "black_silt", LONE_LANDS)
         assertEquals(listOf(ground.soil[1].after), shown()!!.looks)
         assertEquals(listOf("leaf_mould", "wood_ash"), shown()!!.soil.map { it.id })
         mend()

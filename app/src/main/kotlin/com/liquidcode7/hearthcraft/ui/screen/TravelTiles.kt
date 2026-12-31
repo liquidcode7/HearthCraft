@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.TROLLSHAWS
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import com.liquidcode7.hearthcraft.ui.viewmodel.Stay
 import androidx.annotation.DrawableRes
@@ -34,12 +35,15 @@ internal class LandLook(@param:DrawableRes val map: Int, @param:DrawableRes val 
 private val BREE_LOOK = LandLook(R.drawable.bree_map, R.drawable.home_hearth, R.drawable.home_hearth_out, R.drawable.bree_inn, cauldronMiddle = 0.56f)
 private val LONE_LANDS_LOOK = LandLook(R.drawable.lone_lands_map, R.drawable.lone_lands_camp, R.drawable.lone_lands_camp_out, R.drawable.forsaken_inn, cauldronMiddle = 0.74f)
 
+private val TROLLSHAWS_LOOK = LandLook(R.drawable.trollshaws_map, R.drawable.trollshaws_camp, R.drawable.trollshaws_camp, R.drawable.watch_cook, cauldronMiddle = 0.74f)
+
+private val WATCH_LOOK = LandLook(R.drawable.trollshaws_map, R.drawable.watch_hearth, R.drawable.watch_hearth_out, R.drawable.watch_cook, cauldronMiddle = 0.60f)
 private val INN_LOOK = LandLook(R.drawable.lone_lands_map, R.drawable.inn_hearth, R.drawable.inn_hearth_out, R.drawable.forsaken_inn, cauldronMiddle = 0.63f)
 
 /** The same, but once an inn is home its own fire is the one they cook on. */
-internal val Stay.look: LandLook get() = if (isAtInn) INN_LOOK else land.look
+internal val Stay.look: LandLook get() = if (!isAtInn) land.look else if (land.id == TROLLSHAWS) WATCH_LOOK else INN_LOOK
 
-internal val Land.look: LandLook get() = if (id == LONE_LANDS) LONE_LANDS_LOOK else BREE_LOOK
+internal val Land.look: LandLook get() = when (id) { LONE_LANDS -> LONE_LANDS_LOOK; TROLLSHAWS -> TROLLSHAWS_LOOK; else -> BREE_LOOK }
 
 /** The company on its way, and how long until it gets there. */
 @Composable

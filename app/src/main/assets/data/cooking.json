@@ -7,7 +7,7 @@
   "carefulServings": 3,
   "firstLevelXp": 45,
   "levelCurve": 1.35,
-  "topLevel": 20,
+  "topLevel": 30,
   "levelsPerLand": 10,
   "carefulXp": [15, 15, 22, 30, 37],
   "quickXp": 2,

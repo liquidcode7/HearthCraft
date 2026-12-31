@@ -4,6 +4,7 @@ import com.liquidcode7.hearthcraft.data.model.FightType
 import com.liquidcode7.hearthcraft.data.model.Grade
 import com.liquidcode7.hearthcraft.data.model.GrievousWoundSpec
 import com.liquidcode7.hearthcraft.data.model.Stage
+import com.liquidcode7.hearthcraft.data.model.Wave
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -26,6 +27,10 @@ private const val PRESENCE_SCALE  = 22.7f  // the Captain's starting 4 Might lif
 private const val BASE_HEALTH     = 30f
 private const val HEALTH_PER_VITALITY = 32f
 private const val JITTER       = 0.10f
+private const val SPIKE_SPREAD  = 0.3f
+private const val HUGE_SPREAD   = 0.15f   // the same for a huge blow, so whether someone was hurt decides it
+private const val WELL_ENOUGH   = 0.9f    // of their health. Fed, and at least this well, nobody falls to one huge blow
+private const val LEFT_STANDING = 0.05f   // of their health, for someone it would have dropped
 private const val CHARGE_SPREAD = 0.15f   // steadier than an ordinary hit's 30%, so the meals decide who's left standing more than luck does
 private const val SHADOW_FLOOR = 0.55f   // used when shadow encounters are added (V2)
 private const val SHADOW_RATE  = 0.0011f // per-tick stat drain per point of shadow severity (V2)
@@ -181,16 +186,21 @@ object EncounterEngine {
         newStrength: Boolean = false,    // moved by beauty, so every inspiration is likelier (BEAUTY_CHANCE)
     ): EncounterResult {
         val rng = Random(seed)
-        val physMit = stage.physMitPct / 100f
+        // Bands that come in turn. The one that came first is the one they're fighting.
+        class Band(val wave: Wave) { var health = wave.resolve.toFloat(); var nextSpike = 0f }
+        val bands = stage.waves.map { Band(it) }
+        var front: Band? = null     // null without any, or while there's nobody to fight
+
         // A draught only helps the steel of whoever drank it.
-        fun armorAgainst(m: MemberInput): Float = physMit * (1f - min(1f, m.draughtPotency / PEN_SCALE))
+        fun armorAgainst(m: MemberInput, physMit: Float = (front?.wave?.physMitPct ?: stage.physMitPct) / 100f): Float = physMit * (1f - min(1f, m.draughtPotency / PEN_SCALE))
 
         // Physical/magical output split, per member — static for the whole fight since
         // the armor and stats don't change mid-encounter. Complement of this value is the
         // magical fraction. Consumed by the live-combat-visibility UI to color DPS bars.
         val physFractionByMember: Map<String, Float> = members.associate { m ->
             val physFrac = physicalFraction(m)
-            val physTerm = physFrac * (1f - armorAgainst(m)) * steelBites(m, stage)
+            val usualArmor = if (bands.isEmpty()) stage.physMitPct else bands.sumOf { (it.wave.physMitPct * it.wave.resolve).toDouble() }.toFloat() / stage.resolve
+            val physTerm = physFrac * (1f - armorAgainst(m, usualArmor / 100f)) * steelBites(m, stage)
             val magicTerm = 1f - physFrac
             val total = physTerm + magicTerm
             m.id to (if (total > 0f) physTerm / total else 1f)
@@ -307,6 +317,7 @@ object EncounterEngine {
         }
         val active    = { party.filter { !it.grievous } }
 
+        var now = 0
         var boss = stage.resolve.toFloat()
         val holding = stage.objective == FightType.HOLD
         var bloodTaken = 0f
@@ -315,7 +326,18 @@ object EncounterEngine {
         val beatenAt = if (stage.objective == FightType.FEND_OFF) stage.resolve * stage.breaksAtPct / 100f else 0f
 
         // What can't be beaten doesn't lose health. The damage still counts on the meters.
-        fun hurt(damage: Float) { if (!holding) boss -= damage }
+        fun hurt(damage: Float) {
+            if (holding) return
+            if (bands.isEmpty()) { boss -= damage; return }
+            // What's left over from finishing one band goes to the next, if it's here.
+            var left = damage
+            for (band in bands) if (left > 0f && band.health > 0f && band.wave.arrivesAtSec <= now) {
+                val taken = min(band.health, left)
+                band.health -= taken
+                left -= taken
+            }
+            boss = bands.map { it.health }.sum()
+        }
         fun beaten() = !holding && boss <= beatenAt
         fun isNearlyBeaten() = !holding && boss - beatenAt < SkillRules.NEAR_END * (stage.resolve - beatenAt)
         fun healthLeft(): Float = if (holding) 1f else max(0f, boss / stage.resolve)
@@ -338,7 +360,6 @@ object EncounterEngine {
 
         // What the others' damage is multiplied by. The moment he falls they lose heart, and they
         // never had it if he stayed home.
-        var now = 0
         fun captainStands() = captain != null && isUp(captain)
         fun presence(m: MS): Float = when {
             captainStands() -> 1f + presenceBonus(captain!!.input)
@@ -506,7 +527,7 @@ object EncounterEngine {
         var friendsGuarded = 0
 
         /** One hit on [target]. They might dodge it, or the Warden might take it for them. */
-        fun strike(target: MS, roll: Float) {
+        fun strike(target: MS, roll: Float, isHuge: Boolean = false) {
             if (during(Inspiration.BARUK_KHAZAD) && warden != null) {
                 val hit = softened(roll, warden.input)
                 takenByWarden += hit
@@ -527,7 +548,11 @@ object EncounterEngine {
                 countSkill(keeper!!, SkillEffect.RISEN_ARE_SAFE, 1f)
                 return
             }
-            fun onto(m: MS, softer: List<Softer>) = softer.fold(softened(roll, m.input)) { hit, it -> hit * (1f - it.from.input.skill(it.effect)) }
+            fun onto(m: MS, softer: List<Softer>): Float {
+                val hit = softer.fold(softened(roll, m.input)) { hit, it -> hit * (1f - it.from.input.skill(it.effect)) }
+                val isWell = isHuge && m.input.grade != null && spare(m) >= WELL_ENOUGH * m.maxHp
+                return if (isWell) min(hit, spare(m) - LEFT_STANDING * m.maxHp) else hit
+            }
             val softer = softening(target)
             val hit = onto(target, softer) * (if (target.isUntouched) target.input.firstBlow else 1f)
             target.isUntouched = false
@@ -726,7 +751,7 @@ object EncounterEngine {
 
         /** One more second for someone who's fighting. Strikes if it's time to. */
         fun fightOn(m: MS) {
-            if (m.isFrozen) return
+            if (m.isFrozen || (bands.isNotEmpty() && front == null)) return
             if (--m.nextBlowIn > 0) return
             val every = RHYTHMS[m.input.role]?.every ?: 1
             m.nextBlowIn = every
@@ -754,7 +779,7 @@ object EncounterEngine {
             val raw = rawDps(m.input) * every * jitter * lift * dawn * vigor(m) * startTimes(m, now) * lucky * opening * times
             // Armor and the dead only take from steel. A relic lifts the weapon, or the Keeper's light.
             val steel = raw * physicalFraction(m.input) * m.input.relicBonus * (1f - armorAgainst(m.input))
-            val light = raw * (1f - physicalFraction(m.input)) * (if (m === keeper) m.input.relicBonus else 1f)
+            val light = raw * (1f - physicalFraction(m.input)) * (if (m === keeper) m.input.relicBonus else 1f) * (1f + stage.lightHurtsPct / 100f)
             val done = steel * steelBites(m.input, stage) + light
 
             hurt(done)
@@ -967,7 +992,13 @@ object EncounterEngine {
             val slowed = strongest(SkillEffect.GROWS_SLOWER)?.input?.skill(SkillEffect.GROWS_SLOWER) ?: 0f
             val grown = (stage.growthPctPerMin * (now / 60f) * (1f - slowed)).roundToInt()
             if (grown > 0) state(State.GROWN, amount = grown)
-            if (stage.physMitPct > 0f) state(State.ARMORED, amount = stage.physMitPct.roundToInt())
+            front?.let { state(State.BAND, amount = bands.indexOf(it) + 1) }
+            val armor = front?.wave?.physMitPct ?: stage.physMitPct
+            if (armor > 0f) state(State.ARMORED, amount = armor.roundToInt())
+            if (front?.wave?.isHuge ?: stage.isHuge) state(State.HUGE_BLOWS)
+            if (stage.huntsHurt > 0f) state(State.HUNTS)
+            if (stage.lightHurtsPct > 0f) state(State.FEARS_LIGHT, amount = stage.lightHurtsPct.roundToInt())
+            if (stage.isQuarrelingAt(now)) state(State.QUARRELING)
             if (stage.steelLostPct > 0f) state(State.DEAD)
             if (stage.takesBlood > 0f) state(State.FEEDS)
             if (stage.poison > 0f) state(State.BITES)
@@ -1053,6 +1084,8 @@ object EncounterEngine {
 
         for (t in 1..stage.durationSec) {
             now = t
+            // Settled once a second, so a band that falls this second is still in front until it's over.
+            front = bands.firstOrNull { it.health > 0f && it.wave.arrivesAtSec < t }
             feelDread()
             keeperHealingThisTick = false
             fateDealt.clear()
@@ -1174,20 +1207,42 @@ object EncounterEngine {
             }
 
             // ── Spike ─────────────────────────────────────────────────────────
-            if (t >= nextSpike) {
-                val spikeRoll = stage.spike * growth * hurtMore() * rng.nextFloat(0.7f, 1.3f)
-                val target = if (during(Inspiration.BARUK_KHAZAD)) warden else standing().randomOrNull(rng)
+            /** One blow on someone. True if it felled the guest, which loses the fight. */
+            fun blow(strength: Float, isHuge: Boolean): Boolean {
+                val spread = if (isHuge) HUGE_SPREAD else SPIKE_SPREAD
+                val spikeRoll = strength * growth * hurtMore() * rng.nextFloat(1f - spread, 1f + spread)
+                val isHunting = stage.huntsHurt > 0f && rng.nextFloat() < stage.huntsHurt
+                val target = when {
+                    during(Inspiration.BARUK_KHAZAD) -> warden
+                    isHunting -> standing().minByOrNull { spare(it) / it.maxHp }
+                    else -> standing().randomOrNull(rng)
+                }
                 val isForGuest = guest != null && rng.nextFloat() >= GUEST_DRAW * party.count(::canAct)
-                if (isForGuest) {
-                    if (strikeGuest(spikeRoll)) {
+                if (isForGuest) return strikeGuest(spikeRoll)
+                if (target != null) strike(drawnTo(target, spikeRoll), spikeRoll, isHuge)
+                return false
+            }
+            /** When the one after it comes. */
+            fun after(everySec: Int, isReal: Boolean): Float {
+                val delayer = strongest(SkillEffect.STRIKES_LESS)
+                val wait = 1f + (delayer?.input?.skill(SkillEffect.STRIKES_LESS) ?: 0f)
+                val next = t + (everySec * rng.nextDouble(0.5, 1.5)).toFloat() * wait
+                if (delayer != null && isReal) countSkill(delayer, SkillEffect.STRIKES_LESS, 1f - 1f / wait)     // a share of a blow that never came
+                return next
+            }
+            if (!stage.isQuarrelingAt(t)) {
+                if (bands.isEmpty() && t >= nextSpike) {
+                    if (blow(stage.spike, stage.isHuge)) {
                         recordTick(t, boss)
                         return buildResult(Outcome.DEFEAT, t, healthLeft())
                     }
-                } else if (target != null) strike(drawnTo(target, spikeRoll), spikeRoll)
-                val delayer = strongest(SkillEffect.STRIKES_LESS)
-                val wait = 1f + (delayer?.input?.skill(SkillEffect.STRIKES_LESS) ?: 0f)
-                nextSpike = t + (stage.spikeIntervalSec * rng.nextDouble(0.5, 1.5)).toFloat() * wait
-                if (delayer != null && stage.spike > 0f) countSkill(delayer, SkillEffect.STRIKES_LESS, 1f - 1f / wait)     // a share of a blow that never came
+                    nextSpike = after(stage.spikeIntervalSec, isReal = stage.spike > 0f)
+                }
+                for (band in bands) if (band.health > 0f && band.wave.arrivesAtSec < t && t >= band.nextSpike) {
+                    // The first time is only them arriving.
+                    if (band.nextSpike > 0f) blow(band.wave.spike, band.wave.isHuge)
+                    band.nextSpike = after(band.wave.spikeIntervalSec, isReal = band.wave.spike > 0f)
+                }
             }
 
             // ── Keeper rescue ─────────────────────────────────────────────────
@@ -1294,6 +1349,7 @@ object EncounterEngine {
         val outcome = when {
             standing().isEmpty() -> Outcome.DEFEAT      // someone was about to get up, but not in time
             holding -> Outcome.VICTORY
+            stage.objective == FightType.UNTIL_DAWN && boss <= stage.resolve * stage.breaksAtPct / 100f -> Outcome.VICTORY
             else -> Outcome.STALEMATE
         }
         return buildResult(outcome, stage.durationSec, healthLeft())

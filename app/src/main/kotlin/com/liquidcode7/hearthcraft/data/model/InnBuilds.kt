@@ -39,5 +39,16 @@ fun HomeBuild.isJobDone(state: PlayerState, land: Land, inn: Inn): Boolean = was
 /** The plants a day out here can bring a cutting of, besides the ones that grow in a garden bed. */
 fun Land.cuttingsWanted(): Set<String> = builds.mapNotNull { it.job }.filter { it.kind == JobKind.CUTTING }.map { it.what }.toSet()
 
+/** The builds that do the same thing in every land, each under its own name. */
+class HomeParts(val oven: String, val kitchen: String, val table: String, val shelf: String)
+
+private val BREE_PARTS = HomeParts(STONE_OVEN, PROPER_KITCHEN, LONG_TABLE, MANTELPIECE)
+private val PARTS = mapOf(
+    LONE_LANDS to HomeParts(INN_OVEN, INN_KITCHEN, INN_TABLE, INN_SHELF),
+    TROLLSHAWS to HomeParts(WATCH_OVEN, WATCH_KITCHEN, WATCH_TABLE, WATCH_SHELF)
+)
+
+fun partsIn(landId: String): HomeParts = PARTS[landId] ?: BREE_PARTS
+
 /** The table they can sit down to after a win in this land. */
-fun tableIn(landId: String): String = if (landId == LONE_LANDS) INN_TABLE else LONG_TABLE
+fun tableIn(landId: String): String = partsIn(landId).table

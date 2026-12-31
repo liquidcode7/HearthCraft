@@ -234,13 +234,14 @@ The Fighter rows, and what Will does, are DECIDED. The rest of the table is PROP
 - The player picks which fight to take on, and prepares for it. Good preparation is what wins.
 - Food makes the band stronger. It never heals during a fight.
 
-**[PROPOSED]** The first three types. Built:
+**[PROPOSED]** Four types. Built:
 
 | Type | How you win | Favors |
 |---|---|---|
 | Defeat | Bring it down before it overwhelms you. It gets more dangerous the longer it lasts | Racing |
 | Hold | Still be standing when time runs out. It can't be killed | Outlasting |
 | Fend off | Hurt it enough that it gives up, partway through its health. It hits very hard until then | A mix |
+| Until dawn | Last until sunrise, and have it hurt badly enough by then. Only the troll band | Lasting, without giving up too much damage |
 
 - The test for a new type: it must need a different food plan. If two types want the same meals, they are the same type.
 - The mission screen names the type and how to win, in one plain line, before the player picks food.
@@ -525,13 +526,13 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 
 ### Recipe count
 
-**[PROPOSED]** 17 in total. Rivendell adds none.
+**[PROPOSED]** 16 in total. Rivendell adds none.
 
 | | Food | Draughts | Cures |
 |---|---|---|---|
 | Bree-land | 4 | gone | 1 |
 | Lone-lands | 4 | 2 | 0 |
-| Trollshaws | 4 | 1 | 0 |
+| Trollshaws | 4 | 0 | 0 |
 
 ---
 
@@ -555,7 +556,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 - Honey, for poultices, comes from hives (Wes, 29 December 2026, in HearthCraft Full). They're bought again in each land. Heartflame pepper is parked for step 4.
 - Claude picked what grows where.
 
-**[PROPOSED]** 21 ingredients, down from 163. Each has one job. (The Lone-lands were built with 12 of their own instead. They're in `design/lone-lands.md`.)
+**[PROPOSED]** 21 ingredients, down from 163. Each has one job. (The Lone-lands and the Trollshaws were each built with 12 of their own instead. They're in `design/lone-lands.md` and `design/trollshaws.md`.)
 
 | | Bree-land | Lone-lands | Trollshaws |
 |---|---|---|---|
@@ -719,7 +720,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 |---|---|
 | Bree-land | Warmth (cold), only for the hidden boss |
 | Lone-lands | Potency (armor), Hope (dread) |
-| Trollshaws | Not decided. Alert went with fatigue |
+| Trollshaws | None of its own (Wes, 31 December 2026). The focus draught matters again there |
 
 - **Built in HearthCraft Full (28 December 2026):** the focus draught, against armor. Anyone can have it, and armor takes half as much off their steel. The Forsaken Inn gives the recipe before the goblins. See `lone-lands.md`.
 - Each member gets one draught, made in the kitchen and used up by the mission. It protects only that member, for the whole fight. Built for Warmth. Draughts can be handed out before any fight, and the Missions screen never says which fight wants one (Wes, 25 December 2026). In a fight that isn't cold it stays in the pantry, so none is wasted. Harder fights mix two problems to force a split.
@@ -731,7 +732,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 - **Cold** slows both damage and healing. Built: 45% in the barrow, for anyone without Warmth. A warming draught keeps out all of it. Draughts have no quality in HearthCraft Full.
 - **Dread:** a newer version is being tried for Weathertop, where it lowers health instead. See `lone-lands.md`. The older plan: it cuts what each member does, both damage and healing. That member's own Will decides how big the cut is.
   - Work it out once at the start of the fight from their fed Will. Dread never lowers Will itself, or the two would feed each other in a loop.
-- **Fatigue** was planned for the Trollshaws. The new plan leaves it out (`trollshaws.md`).
+- **Fatigue** was planned for the Trollshaws. The Trollshaws were built without it (`trollshaws.md`).
 
 ### Damage types
 
@@ -876,7 +877,6 @@ Don't build this until Wes has played Bree-land and said it's fun.
 | What the player character is called. Use "the provisioner" until then | Any time |
 | What gold is for | Before Phase 8 |
 | A real name for Dawnwort | Lone-lands |
-| How hard a huge hit lands, and what helps against it | Trollshaws |
 | Rivendell's raids and boss | Rivendell |
 
 ### Parked

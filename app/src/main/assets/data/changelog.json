@@ -1,4 +1,12 @@
 [
+  { "version": "0.51",
+    "changes": [
+      "The Trollshaws are open, past Weathertop. Beat the Riders on the Road and you can go. That win now brings everyone up to level 20.",
+      "There's no inn out there. Win back the ruined watch-house by the Last Bridge, light the lamp, and see who comes.",
+      "Five new fights, four new dishes, and Elven weapons to find.",
+      "Some enemies hit so hard that they drop anyone who's already hurt. The Battle guide explains it.",
+      "Cooking goes up to level 30, and cooking, gathering and garden skills give points up to level 25."
+    ] },
   { "version": "0.50",
     "changes": [
       "An old hobbit comes to the Pony once the wolves at Andrath are beaten. Help him get his barn back, and he'll give you the best yeast in Bree-land.",

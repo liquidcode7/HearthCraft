@@ -102,7 +102,7 @@ class TestMode @Inject constructor(
             player.changeEveryBrewery { it.over(now) }
             player.canLookForYeast()
             player.changeHome { home ->
-                home.copy(readyAt = home.readyAt.mapValues { minOf(it.value, now) }, supper = home.supper?.over(now), aleBook = home.aleBook.map { it.copy(jugAt = minOf(it.jugAt, now)) }, fetching = home.fetching?.let { it.copy(backAt = minOf(it.backAt, now)) }, inns = home.inns.mapValues { (_, inn) -> inn.copy(supper = inn.supper?.over(now)) }, journey = home.journey?.let { it.copy(arrivesAt = minOf(it.arrivesAt, now)) })
+                home.copy(readyAt = home.readyAt.mapValues { minOf(it.value, now) }, supper = home.supper?.over(now), aleBook = home.aleBook.map { it.copy(jugAt = minOf(it.jugAt, now)) }, fetching = home.fetching?.let { it.copy(backAt = minOf(it.backAt, now)) }, inns = home.inns.mapValues { (_, inn) -> inn.copy(supper = inn.supper?.over(now), lamp = inn.lamp?.let { it.copy(readyAt = minOf(it.readyAt, now)) }) }, journey = home.journey?.let { it.copy(arrivesAt = minOf(it.arrivesAt, now)) })
             }
             ArrivalWorker.cancel(context)
             resting.forEach { band.healWound(it) }
@@ -239,7 +239,7 @@ internal fun LeafBed.hurried(now: Long, newWait: (Long) -> Long): LeafBed = copy
 internal fun Household.hurried(now: Long, newWait: (Long) -> Long): Household = copy(
     readyAt = readyAt.mapValues { sooner(it.value, now, newWait) },
     supper = supper?.hurried(now, newWait),
-    inns = inns.mapValues { (_, inn) -> inn.copy(supper = inn.supper?.hurried(now, newWait)) },
+    inns = inns.mapValues { (_, inn) -> inn.copy(supper = inn.supper?.hurried(now, newWait), lamp = inn.lamp?.let { it.copy(readyAt = sooner(it.readyAt, now, newWait)) }) },
     journey = journey?.let { it.copy(arrivesAt = sooner(it.arrivesAt, now, newWait)) },
     fetching = fetching?.let { it.copy(backAt = sooner(it.backAt, now, newWait)) }
 )

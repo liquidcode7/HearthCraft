@@ -1,5 +1,8 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.cookingXp
+import com.liquidcode7.hearthcraft.data.model.LitLamp
+import com.liquidcode7.hearthcraft.data.model.thanksFrom
 import com.liquidcode7.hearthcraft.data.model.rewardFor
 import com.liquidcode7.hearthcraft.data.model.Puzzle
 import com.liquidcode7.hearthcraft.data.db.PlayerState
@@ -55,8 +58,14 @@ data class OldSupperDetail(val supper: OldSupper, val clues: List<String>, val t
 /** Something a guest can't work out. [tried] is each ingredient and what was said, and [canTry] what's in the pantry that might be it. */
 data class PuzzleDetail(val puzzle: Puzzle, val tried: List<Pair<String, String>>, val canTry: List<SpiceDetail>)
 
+/** The lamp in the window. [meals] is the plainest plate of each dish to spare, and [hasMeals] whether there's anything cooked at all. */
+data class LampDetail(val lit: LitLamp?, val dishName: String, val story: String, val meals: List<PreparedFoodDetail>, val hasMeals: Boolean)
+
+/** How a night with the lamp lit went, for the player to read. */
+data class Morning(val visitor: String, val words: String, val gains: List<String>)
+
 /** [shut] is the door, while the inn hasn't opened, and [gift] is the same door while there's something to take from it. */
-data class InnDetail(val inn: Inn, val shut: ClosedPlace?, val gift: ClosedPlace?, val errands: List<ErrandDetail>, val slate: SlateDetail?, val news: List<String>, val visits: Map<String, Int>, val oldSupper: OldSupperDetail? = null, val puzzle: PuzzleDetail? = null)
+data class InnDetail(val inn: Inn, val shut: ClosedPlace?, val gift: ClosedPlace?, val errands: List<ErrandDetail>, val slate: SlateDetail?, val news: List<String>, val visits: Map<String, Int>, val oldSupper: OldSupperDetail? = null, val puzzle: PuzzleDetail? = null, val lamp: LampDetail? = null)
 
 /** The people at the inn where they are, the Pony or another: what they need, what they've heard, and what they're having for supper. */
 @HiltViewModel
@@ -66,7 +75,7 @@ class PonyViewModel @Inject constructor(
     private val houseWork: HouseRepository,
     private val guests: InnRepository,
     private val testMode: TestMode,
-    player: PlayerRepository,
+    private val player: PlayerRepository,
     inventory: InventoryRepository
 ) : ViewModel() {
     private val pony: Inn = gameData.inns.first()
@@ -102,6 +111,9 @@ class PonyViewModel @Inject constructor(
             slate = if (SUPPER_SLATE !in home.helped) null else SlateDetail(here.supper, here.supper?.let { dishName(it.dishId) }.orEmpty(), here.lastSupper),
             news = inn.newsNow(home.done),
             visits = home.visits,
+            lamp = inn.lamp?.let { lamp ->
+                LampDetail(here.lamp, here.lamp?.let { dishName(it.dishId) }.orEmpty(), lamp.story, spare.worstOfEach(), hasMeals = meals.isNotEmpty())
+            },
             oldSupper = inn.oldSupper?.takeIf { it.gives !in home.done }?.let { oldSupper(it, state, inn, spare) },
             puzzle = inn.puzzle?.takeIf { it.id !in home.done }?.let { puzzle ->
                 val tried = here.tried
@@ -172,6 +184,32 @@ class PonyViewModel @Inject constructor(
     fun tryOldSupper(food: PreparedFoodDetail, spice: SpiceDetail) {
         val here = inn
         viewModelScope.launch { if (guests.tryOldSupper(here, food.serving, spice.id) == true) _remembered.value = here.oldSupper }
+    }
+
+    private val _morning = MutableStateFlow<Morning?>(null)
+    /** Who came in the night, until the player has read about it. */
+    val morning: StateFlow<Morning?> = _morning.asStateFlow()
+    fun morningSeen() { _morning.value = null }
+
+    fun lightLamp(food: PreparedFoodDetail) {
+        val here = inn
+        viewModelScope.launch { guests.lightLamp(here, food.serving, testMode.timer((here.lamp?.minutes ?: 0) * A_MINUTE_MS)) }
+    }
+
+    fun answerLamp() {
+        val here = inn
+        viewModelScope.launch {
+            val state = player.get() ?: return@launch
+            val land = gameData.landOf(state.home)
+            val dish = state.at(here).lamp?.let { lamp -> gameData.recipes.find { it.id == lamp.dishId } } ?: return@launch
+            val xp = land.thanksFrom(state.home, gameData.cooking, state.cookingXp, dish).xp
+            val night = guests.answerLamp(here, land, xp) ?: return@launch
+            _morning.value = Morning(night.visitor, night.words, listOfNotNull(
+                night.gift.ifEmpty { null },
+                night.addInId?.let { "They left something for the spice shelf: ${spiceName(it)}." },
+                if (night.xp > 0) "+${night.xp} cooking XP" else null
+            ))
+        }
     }
 
     fun servingsFor(food: PreparedFoodDetail): Int = food.quantity.coerceAtMost(inn.supper.servings)

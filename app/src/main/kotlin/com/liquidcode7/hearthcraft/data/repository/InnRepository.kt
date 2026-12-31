@@ -1,6 +1,13 @@
 package com.liquidcode7.hearthcraft.data.repository
 
 import com.liquidcode7.hearthcraft.data.model.Ale
+import com.liquidcode7.hearthcraft.data.model.Land
+import com.liquidcode7.hearthcraft.data.model.LampMorning
+import com.liquidcode7.hearthcraft.data.model.LitLamp
+import com.liquidcode7.hearthcraft.data.model.SPICE_SHELF
+import com.liquidcode7.hearthcraft.data.model.addInsHere
+import com.liquidcode7.hearthcraft.data.model.lineFrom
+import com.liquidcode7.hearthcraft.data.model.visitorTonight
 import com.liquidcode7.hearthcraft.data.model.GuestThanks
 import com.liquidcode7.hearthcraft.data.model.TapPerk
 import com.liquidcode7.hearthcraft.data.model.guestGold
@@ -26,6 +33,7 @@ import com.liquidcode7.hearthcraft.data.model.plusOne
 import com.liquidcode7.hearthcraft.data.model.supperGold
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.random.Random
 
 @Singleton
 class InnRepository @Inject constructor(
@@ -62,13 +70,51 @@ class InnRepository @Inject constructor(
     suspend fun welcomeGuest(inn: Inn, recipes: List<Recipe>) {
         val state = player.get() ?: return
         val here = state.at(inn)
-        if (here.guest != null) return
+        if (here.guest != null || inn.lamp != null) return
         // People ask for what's cooked where they are. Nobody in Bree has heard of anything from further along the Road.
         val known = player.getDiscoveredRecipeIds()
         val dishes = recipes.filter { it.id in known && it.recipeClass == FOOD_CLASS && it.landId == inn.landId }.map { it.id }
         nextGuest(inn, state.home, dishes, lastDish = here.guestDishId)?.let { guest ->
             player.change { it.with(inn, here.copy(guestName = guest.name, guestDishId = guest.dishId)) }
         }
+    }
+
+    /** Lights the lamp in the window and leaves [plate] by it. Whether anyone comes is settled now, so waiting and closing the app can't change it. */
+    suspend fun lightLamp(inn: Inn, plate: Serving, durationMs: Long, now: Long = System.currentTimeMillis(), random: Random = Random.Default): Boolean = transactions.run {
+        val lamp = inn.lamp ?: return@run false
+        val state = player.get() ?: return@run false
+        val here = state.at(inn)
+        if (here.lamp != null || !inventory.takeServings(listOf(plate))) return@run false
+        val visitor = lamp.visitorTonight(inn, state.home, random)
+        player.change { it.with(inn, here.copy(lamp = LitLamp(plate.recipeId, plate.grade, plate.extras, now + durationMs, visitor))) }
+        true
+    }
+
+    /**
+     * Goes to the door once the night is over. Whoever came has eaten, and left something for the spice shelf. The second time
+     * they leave what they came with, for good. If nobody came, the meal goes back in the pantry. Null while it's too soon.
+     */
+    suspend fun answerLamp(inn: Inn, land: Land, xp: Int = 0, now: Long = System.currentTimeMillis(), random: Random = Random.Default): LampMorning? = transactions.run {
+        val lamp = inn.lamp ?: return@run null
+        val state = player.get() ?: return@run null
+        val here = state.at(inn)
+        val night = here.lamp?.takeIf { it.readyAt <= now } ?: return@run null
+        player.change { it.with(inn, here.copy(lamp = null)) }
+        if (night.visitor.isEmpty()) {
+            inventory.addPreparedFood(night.dishId, night.grade, night.extras)
+            return@run LampMorning("", lamp.nobody.random(random))
+        }
+        val gift = lamp.gives[night.visitor]?.takeIf { it.id !in state.home.done && (state.home.visits[night.visitor] ?: 0) + 1 >= it.visits }
+        val left = if (SPICE_SHELF in state.home.built) land.addInsHere.random(random) else null
+        player.changeHome {
+            it.copy(
+                visits = it.visits.plusOne(night.visitor), heard = it.heard.plusOne(night.visitor),
+                addIns = if (left == null) it.addIns else it.addIns.plus(left, 1), learned = it.learned + setOfNotNull(gift?.id)
+            )
+        }
+        player.learn(night.dishId, xp)
+        if (gift != null) player.openPlaces(land.places.filter { it.opensWith == gift.id }.map { it.id })
+        LampMorning(night.visitor, inn.lineFrom(night.visitor, state.home), left, gift?.words.orEmpty(), xp)
     }
 
     /** Puts one dish on the slate for the common room. The plates go now, and the gold is there when they've eaten. */

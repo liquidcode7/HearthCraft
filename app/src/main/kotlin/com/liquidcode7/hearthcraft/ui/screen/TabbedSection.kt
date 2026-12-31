@@ -42,6 +42,7 @@ fun TabbedSection(
     beside: @Composable RowScope.() -> Unit = {},   // sits at the right of the section's name
     under: @Composable () -> Unit = {},             // between the name and the tabs
     backdrop: Backdrop? = null,
+    nameOf: (Place) -> String = Place::label,
     content: @Composable (Place) -> Unit
 ) {
     val places = placesIn(section)
@@ -67,7 +68,7 @@ fun TabbedSection(
                     Tab(selected = i == tab, onClick = { onTab(i) }, selectedContentColor = Milk, unselectedContentColor = Sage, text = {
                         // The dot sits beside the word, because a badge on top covers its last letter.
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(place.label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                            Text(nameOf(place), style = MaterialTheme.typography.labelLarge, maxLines = 1)
                             if (isWaiting(place)) WaitingDot()
                         }
                     })

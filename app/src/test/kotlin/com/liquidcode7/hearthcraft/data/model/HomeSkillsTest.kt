@@ -22,12 +22,13 @@ class HomeSkillsTest {
         ids.fold(this) { home, id -> this@HomeSkillsTest.skills.withPoint(home, craft, id, level) }
 
     @Test
-    fun `there's a point at every level from 2 to 20, and none after`() {
+    fun `there's a point at every level from 2 to 25, and none after`() {
         assertEquals(0, skills.pointsAt(1))
         assertEquals(1, skills.pointsAt(2))
         assertEquals("the end of Bree-land", 9, skills.pointsAt(10))
         assertEquals(19, skills.pointsAt(20))
-        assertEquals("gathering goes on past 20", 19, skills.pointsAt(60))
+        assertEquals("enough to fill one tree", skills.trees.first().skills.size * skills.mostInASkill, skills.pointsAt(25))
+        assertEquals("gathering goes on past 25", 24, skills.pointsAt(60))
     }
 
     @Test

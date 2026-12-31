@@ -77,7 +77,7 @@ data class BandMemberWithState(
     val will: Int = 0,
     val fate: Int = 0,
     val fighterBuild: String = "ranged", // "ranged"|"melee" — only meaningful when role == "fighter", decides what their inspiration is called
-    val wonRelic: Relic? = null,        // theirs, whether or not they're carrying it
+    val wonRelics: List<Relic> = emptyList(),   // theirs, whether or not they're carrying one
     val relicId: String? = null         // the one they carry. A change here also means the chance of winning is worked out again
 ) {
     /** Well enough to go on a mission. The wounded stay home until they recover. */

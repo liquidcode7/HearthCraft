@@ -26,7 +26,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 private const val RAYS = 9
-private val MoonLight = Color(0xFFB9D3DE)       // cold, like the barrow it came from
+private val MoonLight = Color(0xFFB9D3DE)       // cold, like where they were found
 
 /** Each one's picture. They were made with PixelLab, which lets us use and share them. */
 @DrawableRes
@@ -35,6 +35,11 @@ private fun pictureOf(relic: Relic): Int = when (relic.id) {
     "barrow_blade_warden"  -> R.drawable.relic_blade_warden
     "barrow_blade_fighter" -> R.drawable.relic_blade_fighter
     "barrow_bow"           -> R.drawable.relic_bow
+    "elven_blade"          -> R.drawable.relic_elven_blade
+    "elven_axe"            -> R.drawable.relic_elven_axe
+    "elven_bow"            -> R.drawable.relic_elven_bow
+    "elven_knives"         -> R.drawable.relic_elven_knives
+    "elven_stone"          -> R.drawable.relic_elven_stone
     else                   -> R.drawable.relic_runes
 }
 

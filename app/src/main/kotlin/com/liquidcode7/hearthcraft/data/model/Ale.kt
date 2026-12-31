@@ -71,11 +71,11 @@ fun PlayerState.with(now: Brewery): PlayerState =
     if (home.landId == BREE_LAND) copy(aleProgress = now.progress, barrels = now.barrels, casks = now.casks.saved(), household = home.copy(aleOrderFrom = now.orderFrom).saved())
     else copy(household = home.copy(breweries = home.breweries + (home.landId to now)).saved())
 
-/** How far they've come with ale where they are. Away from Bree, it starts with the inn's oven. */
+/** How far they've come with ale where they are. In the Lone-lands it starts with the inn's oven. Past there, nobody holds a competition. */
 val PlayerState.aleStepHere: AleStep get() = when {
     home.landId == BREE_LAND -> aleStep
     brewery.progress > 0     -> AleStep.entries[brewery.progress]
-    INN_OVEN in home.built   -> AleStep.COMPETITION
+    home.landId == LONE_LANDS && INN_OVEN in home.built -> AleStep.COMPETITION
     else                     -> AleStep.NO_COMPETITION
 }
 

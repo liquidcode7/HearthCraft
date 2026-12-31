@@ -153,8 +153,9 @@ class GatheringViewModel @Inject constructor(
                 val here = gameData.landOf(home)
                 val pages = fieldBook.pages()
                 val meals = spareMeals(inventory.observePreparedFood().first(), inventory.observePacked().first())
-                val going = planned.filterNotNull().filter { plan -> here.has(plan.placeId) && takesWhatItNeeds(here, plan, home, meals) }
-                val stops = going.map { Stop(it.placeId, it.goingFor, stopMinutes(here, pages[it.placeId]), it.chosen.take(here.perks[Perk.CHOSEN])) }
+                val going = planned.withIndex().mapNotNull { (part, plan) -> plan?.let { part to it } }
+                    .filter { (_, plan) -> here.has(plan.placeId) && takesWhatItNeeds(here, plan, home, meals) }
+                val stops = going.map { (part, it) -> Stop(it.placeId, it.goingFor, stopMinutes(here, pages[it.placeId]), it.chosen.take(here.perks[Perk.CHOSEN]), part) }
                 if (stops.isEmpty()) return@run
                 val duration = testMode.timer(dayLengthMs(stops))
                 val request = GatheringWorker.buildRequest(duration)

@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.LONE_LANDS
+import com.liquidcode7.hearthcraft.data.model.TROLLSHAWS
 import com.liquidcode7.hearthcraft.data.db.detail
 import com.liquidcode7.hearthcraft.data.model.BREE_LAND
 import com.liquidcode7.hearthcraft.ui.viewmodel.TravelViewModel
@@ -58,6 +60,9 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.EncounterDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.FightSpot
 import com.liquidcode7.hearthcraft.ui.viewmodel.page
 import kotlinx.coroutines.delay
+
+// What they call the table they share after a win. Bree's is the long table.
+private val TABLE_NAMES = mapOf(LONE_LANDS to "common room table", TROLLSHAWS to "watchmen's table")
 
 private const val NOBODY_FED = "Nobody has a meal. They'll go hungry."
 
@@ -146,7 +151,8 @@ fun MissionsScreen(
         }
         // A win can bring home two. The key starts the second one from the top.
         report != null && justFound != null -> key(justFound.id) {
-            RelicReveal(justFound, bearerOf(justFound, members)?.let { firstName(it.name) }, onDone = { name -> bandViewModel.unveil(justFound.id, name) })
+            val bearer = bearerOf(justFound, members)
+            RelicReveal(justFound, bearer?.let { firstName(it.name) }, onDone = { name -> bandViewModel.unveil(justFound.id, name, bearer?.memberId) })
         }
         report != null -> {
             val aleRounds by bandViewModel.aleRounds.collectAsState()
@@ -193,7 +199,7 @@ fun MissionsScreen(
                 roundXp = bandViewModel.roundXp(report),
                 onShareRound = bandViewModel::shareRound,
                 table = if (isAtCampfire || fought == null || tableIn(fought.landId) !in home.built) null else LongTable(
-                    name = if (fought.landId == BREE_LAND) "long table" else "common room table",
+                    name = TABLE_NAMES[fought.landId] ?: "long table",
                     meals = bandViewModel.tableMeals, xp = bandViewModel.tableXp(report), hasMeals = tablePlates != null, fancy = tablePlates.orEmpty().filter { it.extra != null },
                     isDone = home.tableSharedFor == report.createdAtMs, onShare = { bandViewModel.shareTable(report, fought.landId) }
                 ),

@@ -47,7 +47,7 @@ private fun results(stage: Stage, party: List<MemberInput>, fights: Int, newStre
 private fun howWell(stage: Stage, party: List<MemberInput>): Float = results(stage, party, SEARCH_FIGHTS).map {
     when {
         it.outcome == Outcome.VICTORY -> 1f
-        stage.objective == FightType.HOLD -> 0.5f * it.endedAtSec / stage.durationSec
+        stage.objective == FightType.HOLD || (stage.objective == FightType.UNTIL_DAWN && it.outcome == Outcome.DEFEAT) -> 0.5f * it.endedAtSec / stage.durationSec
         else -> 0.5f * (1f - it.resolveRemainingFraction)
     }
 }.sum()

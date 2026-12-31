@@ -72,7 +72,7 @@ class GameDataRepository @Inject constructor(
     val testStarts: List<TestStart> by lazy { load("test_starts.json") }
     val oddsGuide: OddsGuide by lazy { json.decodeFromString(readData("odds.json")) }
     /** Every land, in the order the Road goes. */
-    val lands: List<Land> by lazy { landsFrom(listOf("land.json", "lone_lands.json").map(::readData)) }
+    val lands: List<Land> by lazy { landsFrom(listOf("land.json", "lone_lands.json", "trollshaws.json").map(::readData)) }
     val bree: Land get() = lands.first()
 
     /** What the player's own skills change. The rules below come with that worked in already. */

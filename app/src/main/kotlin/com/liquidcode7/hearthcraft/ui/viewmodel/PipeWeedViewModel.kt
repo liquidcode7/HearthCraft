@@ -60,10 +60,11 @@ class PipeWeedViewModel @Inject constructor(private val pipeWeed: PipeWeedReposi
     fun sendForLeaf(leaves: List<String>) { viewModelScope.launch { pipeWeed.sendForLeaf(rulesNow(), leaves, player.get()?.let { gameData.landOf(it.home) }, timer = testMode::timer) } }
     fun takeLeaf() { viewModelScope.launch { pipeWeed.takeLeaf(rulesNow()) } }
 
-    fun askAboutGround() { withGround { pipeWeed.askAbout(it) } }
-    fun digIn(partId: String) { withGround { pipeWeed.digIn(it, partId) } }
-    private fun withGround(work: suspend (LeafGround) -> Unit) {
-        viewModelScope.launch { player.get()?.let { gameData.landOf(it.home).leafGround }?.let { work(it) } }
+    fun askAboutGround() { withGround { ground, _ -> pipeWeed.askAbout(ground) } }
+    fun digIn(partId: String) { withGround { ground, landId -> pipeWeed.digIn(ground, partId, landId) } }
+    private fun withGround(work: suspend (LeafGround, landId: String) -> Unit) {
+        viewModelScope.launch { val land = player.get()?.let { gameData.landOf(it.home) } ?: return@launch
+            land.leafGround?.let { work(it, land.id) } }
     }
 
     fun plant(bedId: Int, leafId: String) { viewModelScope.launch { pipeWeed.plant(rulesNow(), bedId, leafId, timer = testMode::timer) } }

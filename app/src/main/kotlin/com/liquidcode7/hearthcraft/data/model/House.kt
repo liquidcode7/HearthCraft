@@ -19,6 +19,10 @@ const val INN_OVEN = "inn_oven"
 const val INN_KITCHEN = "inn_kitchen"
 const val INN_TABLE = "inn_table"
 const val INN_SHELF = "inn_shelf"
+const val WATCH_OVEN = "watch_oven"
+const val WATCH_KITCHEN = "watch_kitchen"
+const val WATCH_TABLE = "watch_table"
+const val WATCH_SHELF = "watch_shelf"
 const val PACKS = "wagon"      // what it was called when the first saves were made
 
 /** How many dishes can ever cook at once: two hearths, and two in the stone oven. */

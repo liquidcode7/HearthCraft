@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.viewmodel
 
+import com.liquidcode7.hearthcraft.data.model.relicsOf
 import com.liquidcode7.hearthcraft.data.db.detail
 import com.liquidcode7.hearthcraft.data.model.favoriteOf
 import com.liquidcode7.hearthcraft.data.model.lessonFor
@@ -180,8 +181,8 @@ class BandViewModel @Inject constructor(
     /** As it was made, whatever the player calls it. */
     fun relic(id: String): Relic? = gameData.relics.find { it.id == id }
 
-    /** The one made for them, found or not. */
-    fun relicFor(member: BandMemberWithState): Relic? = gameData.relics.find { it.canBeCarriedBy(member.role, member.fighterBuild) }
+    /** The ones made for them, found or not. */
+    fun relicsFor(member: BandMemberWithState): List<Relic> = gameData.relics.filter { it.canBeCarriedBy(member.role, member.fighterBuild) }
 
     fun grimoireName(id: String): String = gameData.grimoires.find { it.id == id }?.name ?: id
 
@@ -222,8 +223,8 @@ class BandViewModel @Inject constructor(
                     will = stats.will,
                     fate = stats.fate,
                     fighterBuild = member.fighterBuild ?: "ranged",
-                    wonRelic = relicCarriedBy(member, gameData.relics, pState?.relics.orEmpty())?.called(pState?.home?.relicNames.orEmpty()),
-                    relicId = relicCarriedBy(member, gameData.relics, pState?.relics.orEmpty(), pState?.home?.plainWeapons.orEmpty())?.id
+                    wonRelics = relicsOf(member, gameData.relics, pState?.relics.orEmpty()).map { it.called(pState?.home?.relicNames.orEmpty()) },
+                    relicId = relicCarriedBy(member, gameData.relics, pState?.relics.orEmpty(), pState?.home?.plainWeapons.orEmpty(), pState?.home?.carrying.orEmpty())?.id
                 )
             }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -407,9 +408,9 @@ class BandViewModel @Inject constructor(
     }
     fun pickPipe(memberId: String, leafId: String?) { viewModelScope.launch { houseWork.pickPipe(memberId, leafId) } }
     fun pickDraught(memberId: String, draughtId: String?) { viewModelScope.launch { houseWork.pickDraught(memberId, draughtId) } }
-    fun pickWeapon(memberId: String, isRelic: Boolean) { viewModelScope.launch { houseWork.pickWeapon(memberId, isRelic) } }
+    fun pickWeapon(memberId: String, relicId: String?) { viewModelScope.launch { houseWork.pickWeapon(memberId, relicId) } }
     fun nameRelic(relicId: String, typed: String) { viewModelScope.launch { houseWork.nameRelic(relicId, typed) } }
-    fun unveil(relicId: String, typed: String) { viewModelScope.launch { houseWork.unveil(relicId, typed) } }
+    fun unveil(relicId: String, typed: String, bearerId: String?) { viewModelScope.launch { houseWork.unveil(relicId, typed, bearerId) } }
     fun goHome() { viewModelScope.launch { rests.goHome() } }
 
     /** A page of the story, in front of everything else until they go on. */

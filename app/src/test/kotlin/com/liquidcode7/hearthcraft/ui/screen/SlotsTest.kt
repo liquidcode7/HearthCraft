@@ -55,10 +55,10 @@ class SlotsTest {
         }
         val blade = read<List<Relic>>("relics").first { it.carriedBy == "warden" }
         assertNull(weapon(borin))
-        val carrying = weapon(borin.copy(wonRelic = blade, relicId = blade.id))!!
+        val carrying = weapon(borin.copy(wonRelics = listOf(blade), relicId = blade.id))!!
         assertEquals("Barrow-blade", carrying.words)
         assertEquals(listOf("Normal weapon" to false, "Barrow-blade" to true), carrying.choices.map { it.name to it.isPicked })
-        assertEquals("Normal weapon", weapon(borin.copy(wonRelic = blade))!!.words)
+        assertEquals("Normal weapon", weapon(borin.copy(wonRelics = listOf(blade)))!!.words)
     }
 
     @Test

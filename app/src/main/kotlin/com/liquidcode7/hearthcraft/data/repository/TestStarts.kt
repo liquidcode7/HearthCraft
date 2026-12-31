@@ -10,6 +10,7 @@ import com.liquidcode7.hearthcraft.data.model.TestStart
 import com.liquidcode7.hearthcraft.data.model.TestWorld
 import com.liquidcode7.hearthcraft.data.model.combatXpForLevel
 import com.liquidcode7.hearthcraft.data.model.equippedFor
+import com.liquidcode7.hearthcraft.data.model.dishesLearned
 import com.liquidcode7.hearthcraft.data.model.from
 import javax.inject.Inject
 
@@ -35,7 +36,7 @@ class TestStarts @Inject constructor(
         )
         player.change { start.from(it, world) }
         val land = gameData.land(start.landId)
-        player.discoverRecipes(land.teaches + start.meals.values)
+        player.get()?.let { player.discoverRecipes(start.dishesLearned(it, world)) }
         guests.welcomeGuest(gameData.innIn(land), gameData.recipes)
         repeat(start.gardenBeds) { garden.upsert(GardenBed(id = it)) }
         beds.digFirstBed(land.id)

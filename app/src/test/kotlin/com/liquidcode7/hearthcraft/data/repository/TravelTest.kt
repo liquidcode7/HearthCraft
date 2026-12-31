@@ -50,9 +50,9 @@ private const val BAND = "greycloaks"
 class TravelTest {
     private val json = Json { ignoreUnknownKeys = true }
     private fun read(name: String) = javaClass.classLoader!!.getResourceAsStream("data/$name.json")!!.bufferedReader().readText()
-    private val lands = landsFrom(listOf(read("land"), read("lone_lands")))
+    private val lands = landsFrom(listOf(read("land"), read("lone_lands"), read("trollshaws")))
     private val bree = lands.first()
-    private val loneLands = lands.last()
+    private val loneLands = lands[1]
     private val recipes: List<Recipe> = json.decodeFromString(read("recipes"))
     private val fights: List<Encounter> = json.decodeFromString<List<Encounter>>(read("encounters")).filter { !it.parked }
 

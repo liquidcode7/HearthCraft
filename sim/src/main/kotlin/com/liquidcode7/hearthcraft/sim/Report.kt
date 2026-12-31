@@ -19,6 +19,7 @@ private fun goalLine(stage: Stage) = when (stage.objective) {
     FightType.DEFEAT -> "Defeat it. It has ${stage.durationSec / 60} minutes of fight in it, and ${stage.resolve} health."
     FightType.HOLD -> "Hold out for ${clock(stage.durationSec)}. It can't be beaten."
     FightType.FEND_OFF -> "Fend it off. It gives up at ${number(stage.breaksAtPct)}% of its ${stage.resolve} health."
+    FightType.UNTIL_DAWN -> "Last ${clock(stage.durationSec)}, and have it at ${number(stage.breaksAtPct)}% of its ${stage.resolve} health or less by then."
 }
 
 private fun enemyLine(stage: Stage) =

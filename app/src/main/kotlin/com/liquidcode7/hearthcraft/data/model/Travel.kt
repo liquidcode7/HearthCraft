@@ -8,6 +8,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlin.math.abs
 
 const val LONE_LANDS = "lone_lands"
+const val TROLLSHAWS = "trollshaws"
 
 /** The road between two lands. The household belongs to the land they're going to from the moment they set off. */
 @Serializable
@@ -21,6 +22,9 @@ fun landsFrom(files: List<String>): List<Land> {
     return read.map { json.decodeFromJsonElement(Land.serializer(), JsonObject(read.first() + it)) }
 }
 
+/** Whether the Road is open that far. */
+fun Land.canGoThere(done: Set<String>): Boolean = opensWith.isEmpty() || opensWith in done
+
 /** How long the Road takes from one land to another, in minutes. */
 fun roadMinutes(lands: List<Land>, from: String, to: String): Int {
     fun fromStart(id: String) = lands.take(lands.indexOfFirst { it.id == id } + 1).sumOf { it.roadMinutes }
@@ -32,14 +36,14 @@ fun Household.isOnTheRoad(now: Long): Boolean = journey != null && now < journey
 
 fun Household.isAt(id: String, now: Long): Boolean = landId == id && !isOnTheRoad(now)
 
-/** The proper kitchen stays in Bree, and the inn's stays at the inn. */
+/** A kitchen stays where it was built. */
 fun hasKitchenAt(state: PlayerState, now: Long): Boolean =
-    (state.hasKitchen && state.home.isAt(BREE_LAND, now)) || (INN_KITCHEN in state.home.built && state.home.isAt(LONE_LANDS, now))
+    state.home.let { partsIn(it.landId).kitchen in it.built && !it.isOnTheRoad(now) }
 
-/** The places they can cook, wherever they are. Away from Bree that's the camp's fires and the inn's oven, and there are none while they're walking. */
+/** The places they can cook, wherever they are. Away from Bree that's the camp's fires and the oven they've built there, and there are none while they're walking. */
 fun cookingPlacesAt(state: PlayerState, now: Long): List<Int> =
     when {
         state.home.isOnTheRoad(now) -> emptyList()
         state.home.landId == BREE_LAND -> cookingPlaces(state.hasSecondFire, STONE_OVEN in state.home.built)
-        else -> cookingPlaces(hasSecondHearth = true, hasOven = state.home.landId == LONE_LANDS && INN_OVEN in state.home.built)     // two fires, always
+        else -> cookingPlaces(hasSecondHearth = true, hasOven = partsIn(state.home.landId).oven in state.home.built)     // two fires, always
     }

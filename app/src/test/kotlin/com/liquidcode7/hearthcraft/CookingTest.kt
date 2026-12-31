@@ -26,19 +26,21 @@ class CookingTest {
         javaClass.classLoader!!.getResourceAsStream("data/cooking.json")!!.bufferedReader().readText()
     )
     private val toTop = (0..100_000).first { isTopLevel(rules, it) }                                       // as far as Bree-land goes
-    private val toTheEnd = (0..100_000).first { cookingLevel(rules, it).level == rules.topLevel }          // as far as the Lone-lands go
+    private val toTheEnd = (0..100_000).first { cookingLevel(rules, it).level == rules.topLevel }          // as far as the Trollshaws go
     private val loneLands = rules.levelsPerLand     // the level its dishes start from
 
     @Test
     fun `every level takes more XP than the last, and each land starts again from an easy one`() {
         val reachedAt = (1..rules.topLevel).map { level -> (0..toTheEnd).first { cookingLevel(rules, it).level == level } }
         val needed = reachedAt.zipWithNext { now, next -> next - now }
-        val (inBree, inLoneLands) = needed.take(rules.levelsPerLand - 1) to needed.drop(rules.levelsPerLand - 1)
-        for (land in listOf(inBree, inLoneLands)) {
+        val inBree = needed.take(rules.levelsPerLand - 1)
+        val later = needed.drop(rules.levelsPerLand - 1).chunked(rules.levelsPerLand)
+        assertEquals("the Lone-lands and the Trollshaws", 2, later.size)
+        for (land in later + listOf(inBree)) {
             assertEquals(rules.firstLevelXp, land.first())
             assertEquals(land.sorted().distinct(), land)
         }
-        assertEquals("about as long as Bree-land took", 1f, inLoneLands.sum().toFloat() / inBree.sum(), 0.3f)
+        for (land in later) assertEquals("about as long as Bree-land took", 1f, land.sum().toFloat() / inBree.sum(), 0.3f)
         assertEquals(rules.topLevel, cookingLevel(rules, toTheEnd * 10).level)
     }
 

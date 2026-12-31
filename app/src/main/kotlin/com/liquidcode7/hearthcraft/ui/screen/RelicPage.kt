@@ -1,5 +1,7 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.FilterChip
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -60,18 +62,24 @@ private const val TURN_MS = 60_000          // once around for the rays
 private val PICTURE = 240.dp
 private val BIG_PICTURE = 300.dp
 
-/** The relic made for one person: what it looks like, what it does, its name, and whether they carry it. */
+/** The relics made for one person: what each looks like, what it does, its name, and whether they carry it. [all] is every one there is, found or not. */
 @Composable
-internal fun RelicPage(member: BandMemberWithState, made: Relic?, onCarry: (Boolean) -> Unit, onName: (relicId: String, typed: String) -> Unit, modifier: Modifier) {
-    val relic = member.wonRelic
+internal fun RelicPage(member: BandMemberWithState, all: List<Relic>, onCarry: (relicId: String?) -> Unit, onName: (relicId: String, typed: String) -> Unit, modifier: Modifier) {
+    var shownId by rememberSaveable(member.memberId) { mutableStateOf<String?>(null) }
+    val won = member.wonRelics
+    val relic = won.find { it.id == shownId } ?: won.find { it.id == member.relicId } ?: won.firstOrNull()
+    val made = all.find { it.id == relic?.id }
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (relic == null || made == null) {
-            Text(made?.lookFor.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = Sage, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 24.dp))
+            Text(all.firstOrNull()?.lookFor.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = Sage, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 24.dp))
             return@Column
         }
-        var isNaming by rememberSaveable { mutableStateOf(false) }
+        if (won.size > 1) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            won.forEach { one -> FilterChip(selected = one.id == relic.id, onClick = { shownId = one.id }, label = { Text(one.name) }) }
+        }
+        var isNaming by rememberSaveable(relic.id) { mutableStateOf(false) }
         val isNamed = relic.name != made.name
-        val isCarried = member.relicId != null
+        val isCarried = member.relicId == relic.id
         RelicPicture(relic, Modifier.widthIn(max = PICTURE), light = if (isCarried) 0.7f else 0.15f, turn = turning())
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(relic.name, style = MaterialTheme.typography.headlineSmall, color = Brass, textAlign = TextAlign.Center)
@@ -80,12 +88,12 @@ internal fun RelicPage(member: BandMemberWithState, made: Relic?, onCarry: (Bool
         }
         Text(made.text, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         Tile {
-            WhatItDoes("Against the dead", "${harderPct(made)}% harder")
+            WhatItDoes("Against ${made.foe}", "${harderPct(made)}% harder")
             WhatItDoes("Against anyone else", "The same as usual")
         }
         val name = firstName(member.name)
-        if (isCarried) OutlinedButton(onClick = { onCarry(false) }, modifier = Modifier.fillMaxWidth()) { Text("$name is carrying it. Leave it at home") }
-        else Button(onClick = { onCarry(true) }, modifier = Modifier.fillMaxWidth()) { Text("$name carries it") }
+        if (isCarried) OutlinedButton(onClick = { onCarry(null) }, modifier = Modifier.fillMaxWidth()) { Text("$name is carrying it. Leave it at home") }
+        else Button(onClick = { onCarry(relic.id) }, modifier = Modifier.fillMaxWidth()) { Text("$name carries it") }
         if (isNaming) NameDialog(if (isNamed) relic.name else "", made.name, onDone = { typed -> onName(relic.id, typed); isNaming = false }, onClose = { isNaming = false })
     }
 }
@@ -145,7 +153,7 @@ internal fun RelicReveal(relic: Relic, bearer: String?, onDone: (name: String) -
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(name.ifBlank { relic.name }, style = MaterialTheme.typography.displaySmall, color = Brass, textAlign = TextAlign.Center)
                 Text(relic.text, style = MaterialTheme.typography.bodyLarge, color = Milk, textAlign = TextAlign.Center)
-                Text("Against the dead, ${harderPct(relic)}% harder", style = MaterialTheme.typography.labelLarge, color = Brass)
+                Text("Against ${relic.foe}, ${harderPct(relic)}% harder", style = MaterialTheme.typography.labelLarge, color = Brass)
                 NameField(name, relic.name, onType = { name = it })
                 Button(onClick = { onDone(name) }, modifier = Modifier.fillMaxWidth()) { Text(if (bearer == null) "Take it home" else "$bearer takes it up") }
             }
