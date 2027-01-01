@@ -12,6 +12,7 @@ const val SUPPER_SLATE = "butterbur"
 @Serializable
 data class Errand(
     val id: String,
+    val title: String,
     val who: String,
     val story: String,
     val wants: String,

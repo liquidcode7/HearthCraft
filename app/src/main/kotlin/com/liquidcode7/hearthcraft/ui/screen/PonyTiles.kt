@@ -37,7 +37,8 @@ private val BUTTON = Modifier.fillMaxWidth().padding(top = 10.dp)
 internal fun ErrandTile(detail: ErrandDetail, onGive: (PreparedFoodDetail) -> Unit, onLeave: (PreparedFoodDetail, SpiceDetail) -> Unit, onFinish: () -> Unit) {
     val errand = detail.errand
     Tile(isMarked = detail.isReady || detail.canGive.isNotEmpty()) {
-        Text(errand.who, style = MaterialTheme.typography.titleSmall)
+        Text(errand.title, style = MaterialTheme.typography.titleSmall)
+        Text(errand.who, style = MaterialTheme.typography.bodySmall, color = Sage)
         Text(errand.story, style = MaterialTheme.typography.bodyMedium)
         Text("Needs: ${errand.wants}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
         if (detail.reward.isNotEmpty()) Text("You get: ${detail.reward}", style = MaterialTheme.typography.bodySmall, color = Milk)

@@ -65,6 +65,8 @@ fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel(), travel: TravelVie
         open(place.section)
     }
 
+    var isRoadOpen by rememberSaveable { mutableStateOf(false) }
+
     // For as long as a Dark Hour lasts, the green goes out of the whole screen.
     var isDarkHour by remember { mutableStateOf(false) }
     val ground by animateColorAsState(if (isDarkHour) Night else Door, tween(600), label = "Dark Hour")
@@ -81,10 +83,10 @@ fun MainScreen(homeViewModel: HomeViewModel = hiltViewModel(), travel: TravelVie
         }
     ) { innerPadding ->
         Column(Modifier.padding(innerPadding)) {
-            LandStrip(travel, dark = ground.takeIf { isDarkHour })
+            LandStrip(travel, dark = ground.takeIf { isDarkHour }, isOpen = isRoadOpen, onOpen = { isRoadOpen = it })
             NavHost(navController = navController, startDestination = Section.HOME.route) {
                 composable(Section.HOME.route) {
-                    key(restarts[Section.HOME.ordinal].intValue) { HomeSection(homeTab, onTab = { homeTab = it }, homeViewModel, onGoTo = { goTo(it) }) }
+                    key(restarts[Section.HOME.ordinal].intValue) { HomeSection(homeTab, onTab = { homeTab = it }, homeViewModel, onGoTo = { goTo(it) }, onOpenRoad = { isRoadOpen = true }) }
                 }
                 composable(Section.MAP.route) { key(restarts[Section.MAP.ordinal].intValue) { GatheringScreen(mapTab, onTab = { mapTab = it }, isWaiting = status::isWaiting, gold = status.gold, wanted = wanted, onSetOut = { wanted = null }, onGoTo = { goTo(it) }) } }
                 composable(Section.KITCHEN.route) {

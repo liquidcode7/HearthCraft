@@ -1,4 +1,10 @@
 [
+  { "version": "0.53",
+    "changes": [
+      "There's a Quests tab on the Home page now. It has every quest you've been given, sorted by land: who asked, their story, what's left to do and what you'll get.",
+      "Finished quests stay there too, the ones from before this update included, so you can read them again.",
+      "Every errand at the Pony has a name now."
+    ] },
   { "version": "0.52",
     "changes": [
       "Rivendell is open, an hour past the Trollshaws, once the trolls' fire is out. Tap a part of the house to go in, and see who needs help.",

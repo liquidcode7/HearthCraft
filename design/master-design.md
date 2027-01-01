@@ -77,6 +77,7 @@ Rewritten 25 December 2026 from `docs/redesign.md`. The design it replaced is in
 | Earn it from a person | Things with a story behind them | Small ones are free. The ovens, the proper kitchens and the packs for the Road still cost gold |
 
 - What opens by winning a fight or exploring works, and costs, what it did before.
+- **There's a quest log (Wes, 31 December 2026).** It's the Quests tab on the Home page, organized like LOTRO's: by land, with who asked, their story, what's left to do and what you get. Finished quests stay, to read again. It only lists what someone has already asked for, and quests are still finished in person.
 - **A new quest has to be worth telling someone about.** If it's only "bring me some of this", it's bought or found instead.
 - **Guests are people.** They say something new each time they're fed. In the Lone-lands they arrive over three fights: the goblins, the spiders and the Rhudaur Men.
 - **Hidden places are where something happens, not somewhere to gather.** Only the map table hints at them. Who, why and what happened are never explained.

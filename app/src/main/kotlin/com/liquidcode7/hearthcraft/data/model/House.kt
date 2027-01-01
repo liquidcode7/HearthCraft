@@ -52,9 +52,9 @@ enum class BuildPage {
     @SerialName("healing") HEALING
 }
 
-/** What someone at the inn says about a job before it's done. [counts] is what's being counted. */
+/** What someone at the inn says about a job before it's done. [counts] is what's being counted, and [who] is empty when it was nobody's idea but theirs. */
 @Serializable
-data class BuildQuest(val title: String, val words: List<String>, val counts: String)
+data class BuildQuest(val title: String, val words: List<String>, val counts: String, val who: String = "")
 
 @Serializable
 enum class Room(val label: String) { INSIDE("Inside"), OUTSIDE("Outside") }

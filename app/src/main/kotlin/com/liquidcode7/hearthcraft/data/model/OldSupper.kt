@@ -10,6 +10,7 @@ import kotlin.random.Random
 @Serializable
 data class OldSupper(
     val name: String,
+    val who: String,
     val story: String,
     val dishes: Map<String, String>,
     val spices: Map<String, String>,

@@ -241,6 +241,8 @@
     "name": "The pipe-weed patch",
     "needs": "leaf_offered",
     "hasSeedlings": true,
+    "who": "The older Ranger",
+    "reward": "A bed for pipe-weed out here.",
     "story": "The older Ranger carried a dozen seedlings from Bree in his hat. Pipe-weed comes from the West, and nothing from there has ever grown by this river. There's a strip by the tower wall that gets the sun. It needs mending first.",
     "button": "Help mend the ground",
     "bare": "River stones and hard clay.",

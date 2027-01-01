@@ -136,6 +136,7 @@
     },
     "oldSupper": {
       "name": "The old cook's supper",
+      "who": "The innkeeper",
       "story": "There used to be a cook here, and a field out back that fed the whole house. The cook left, and the field went to weeds. The innkeeper still thinks about one supper, but can't say what was in it. It was a dish from these parts, with one thing from the spice shelf.",
       "dishes": {
         "hare_and_bilberries": "The cook's fingers were blue for days afterwards.",

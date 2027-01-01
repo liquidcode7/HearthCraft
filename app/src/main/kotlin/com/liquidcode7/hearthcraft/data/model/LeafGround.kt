@@ -10,6 +10,8 @@ import kotlinx.serialization.Serializable
 data class LeafGround(
     val id: String,
     val name: String,
+    val who: String,
+    val reward: String,
     val story: String,              // what the hobbit at the inn wants, before the player says yes
     val button: String,
     val bare: String,               // how the ground looks before anything is done to it

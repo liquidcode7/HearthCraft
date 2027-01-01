@@ -224,6 +224,8 @@
   "leafGround": {
     "id": "lone_leaf_ground",
     "name": "The pipe-weed patch",
+    "who": "The hobbit who walks to Bree",
+    "reward": "A bed for pipe-weed out here.",
     "story": "The hobbit who walks to Bree is tired of walking. There's a strip of ground by the south wall of the inn that gets the sun all day, and they want to grow leaf on it. Pipe-weed comes from the West, and nobody has ever got it to grow this far out. The ground would need mending first.",
     "button": "Help mend the ground",
     "bare": "Thin, sour ground. Nothing grows here but moss.",
@@ -380,6 +382,7 @@
       },
       "quest": {
         "title": "The old cook's kitchen",
+        "who": "The innkeeper",
         "words": [
           "\"The key's on that nail. I walk around it.\"",
           "The kitchen has been locked since the cook left, and the innkeeper won't open it for just anyone. He wants 3 Superb Lone-lands meals first."
@@ -409,6 +412,7 @@
       },
       "quest": {
         "title": "The common room table",
+        "who": "The innkeeper",
         "words": [
           "There's a table under all that rubble somewhere."
         ],

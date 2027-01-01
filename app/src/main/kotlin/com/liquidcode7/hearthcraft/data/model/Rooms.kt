@@ -76,8 +76,12 @@ private fun RoomQuest.takes(meal: Serving, recipes: List<Recipe>): Boolean {
 fun RoomQuest.isRightFor(plates: List<Serving>, recipes: List<Recipe>): Boolean =
     plates.size == meals && plates.map { it.recipeId }.distinct().size == meals && plates.all { takes(it, recipes) }
 
-/** What to give them out of [spare]: a different dish each, and the plainest that will do. Null if there isn't enough. */
+/** What to give them out of [spare], or null if there isn't enough. */
 fun RoomQuest.mealsFrom(spare: Map<Serving, Int>, recipes: List<Recipe>): List<Serving>? =
+    mealsSoFar(spare, recipes).takeIf { it.size == meals }
+
+/** As much of it as they have: a different dish each, and the plainest that will do. */
+fun RoomQuest.mealsSoFar(spare: Map<Serving, Int>, recipes: List<Recipe>): List<Serving> =
     spare.filterValues { it > 0 }.keys.filter { takes(it, recipes) }
         .sortedWith(compareBy({ it.extras.isNotEmpty() }, { it.grade }))
-        .distinctBy { it.recipeId }.take(meals).takeIf { it.size == meals }
+        .distinctBy { it.recipeId }.take(meals)

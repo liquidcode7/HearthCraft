@@ -26,6 +26,7 @@ enum class Place(val section: Section, val label: String) {
     TODAY(Section.HOME, "Today"),
     INN(Section.HOME, "Inn"),
     HOUSE(Section.HOME, "House"),
+    QUESTS(Section.HOME, "Quests"),
     PEOPLE(Section.COMPANY, "People"),
     HEALING(Section.COMPANY, "Healing"),
     MISSIONS(Section.MISSIONS, "Fights");

@@ -51,7 +51,7 @@
           "meals": 1,
           "grade": 3,
           "thanks": "He eats it standing up, and wipes the bowl with his thumb. \"Now, then. What did you want made?\"",
-          "gives": "He'll work with you, once he has iron.",
+          "gives": "His help at the forge, once he has iron.",
           "wants": "A Superb meal, or better"
         },
         {
@@ -64,7 +64,7 @@
           },
           "needs": "smith_fed",
           "thanks": "He taps a bar with one knuckle, and listens to it. \"Yes. Roll your sleeves up.\"",
-          "gives": "You can make armor now."
+          "gives": "Armor, made with the smith at the forge."
         },
         {
           "id": "cloaks_open",
@@ -76,7 +76,7 @@
           },
           "needs": "first_piece",
           "thanks": "She holds it up to the light, says one word in Elvish, and starts at once.",
-          "gives": "You can make cloaks now."
+          "gives": "Cloaks, made with the smith and his sister."
         }
       ]
     },
@@ -143,7 +143,7 @@
           "grade": 2,
           "landId": "trollshaws",
           "thanks": "The cook tastes one, then the other, then puts them on the same plate. \"There. Why does nobody ever do that?\"",
-          "gives": "You can cook two dishes together now, in any proper kitchen.",
+          "gives": "How to cook two dishes together, in any proper kitchen.",
           "wants": "Two different Trollshaws dishes, Fine or better"
         }
       ]

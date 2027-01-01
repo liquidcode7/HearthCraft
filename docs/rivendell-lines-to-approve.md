@@ -7,22 +7,22 @@ All stand-ins by Claude (31 December 2026). They **are** in the game now. Cross 
 **The smith: A supper at the forge** (the forges)
 - Asks: "I missed supper. I missed yesterday's too. Bring me something hot and good, and I'll have time to talk."
 - Thanks: He eats it standing up, and wipes the bowl with his thumb. "Now, then. What did you want made?"
-- What they give: He'll work with you, once he has iron.
+- What they give: His help at the forge, once he has iron.
 
 **The smith: Iron from the old mine** (the forges)
 - Asks: "There's a Dwarf mine up past the moor. The iron they left is better than anything we dig. Bring me 6 bars, and I'll show you what it's for."
 - Thanks: He taps a bar with one knuckle, and listens to it. "Yes. Roll your sleeves up."
-- What they give: You can make armor now.
+- What they give: Armor, made with the smith at the forge.
 
 **The smith: Wool for the weavers** (the forges)
 - Asks: "Armor's half of it. My sister weaves, and she's out of mountain wool. Bring 8, and she'll set up the loom."
 - Thanks: She holds it up to the light, says one word in Elvish, and starts at once.
-- What they give: You can make cloaks now.
+- What they give: Cloaks, made with the smith and his sister.
 
 **The head cook: Two good dishes** (the kitchens)
 - Asks: "I've cooked for a very long time, and never with a hobbit. Bring me two different dishes from the Trollshaws, Fine or better. I want to see something."
 - Thanks: The cook tastes one, then the other, then puts them on the same plate. "There. Why does nobody ever do that?"
-- What they give: You can cook two dishes together now, in any proper kitchen.
+- What they give: How to cook two dishes together, in any proper kitchen.
 
 ## Guests in the Hall of Fire
 
@@ -123,3 +123,19 @@ The first line is their first visit, the second comes next, and the third is for
 - **River cloak.** Gray in the shade and blue in the sun. Rain runs straight off it.
 - **Wood cloak.** Put it down in the grass and you'll have trouble finding it again.
 - **Forge cloak.** Dark red, and lined with hide. Sparks don't mark it.
+
+## Names for the quests at the Pony
+
+The quest log needed them, because these only had the name of whoever asked.
+
+- **A full house at the Pony** (Barliman Butterbur)
+- **The missing suppers** (Barliman Butterbur)
+- **The lame pony** (A pedlar with a lame pony)
+- **Wolves at Andrath** (A farmer with mud to the knees)
+- **The best supper in Bree-land** (A hobbit from Staddle)
+- **Somebody giving orders** (A messenger off the Greenway)
+- **A long walk to the mountains** (A dwarf bound for the Blue Mountains)
+- **Three meals on the East Road** (A Ranger who won't give a name)
+- **The burned barn** (An old hobbit from the edge of the Chetwood)
+- **The barn-raising** (An old hobbit from the edge of the Chetwood)
+- **Four hobbits in the rain** (Four hobbits, wet through)
