@@ -25,7 +25,7 @@
 **Wes hasn't answered yet:** Whether running out of time in Weathertop's second part counts as a loss. Weathertop's special rewards still need talking through. Healing and the Houses of Healing are on hold until Wes brings them back.
 **Weathertop Test,** only the two fights at Weathertop (Session 46), is built with `:app:assembleWeathertop`.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.54. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.55. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -35,7 +35,7 @@
 
 - **Asked for by Wes:** quests were impossible to follow, and it wasn't clear where they came from or what they were for. Wes wanted it organized like LOTRO's. My first plan was too big, so chapters, pinning and links between quests were left out. Wes approved a mock-up.
 - **Built:** the Quests tab. Open quests by land, a page for each, and finished ones to read again. `questLog` in `ui/viewmodel/QuestLog.kt` only reads what's already saved, so old saves have their finished quests too, and nothing new is saved.
-- **In it:** errands at the Pony, the trapper's puzzle, the old cook's supper, the kitchens and tables, the pipe-weed patches, and what people in Rivendell want. **Not in it:** the ale competition and the famous ale, sending for pipe-weed, and fights.
+- **In it:** errands at the Pony, the trapper's puzzle, the old cook's supper, the kitchens and tables, the pipe-weed patches, and what people in Rivendell want. **Not in it:** the ale competition, the famous ale (added in 0.55), sending for pipe-weed, and fights.
 - **Elves (Wes):** ancient, yet beautiful and preserved. A guest in the Hall of Fire was renamed.
 - **Played on the virtual phone:** the tab in all four lands, open and finished quests, and the buttons to a page and to the Road.
 - **Words:** eleven quest names are stand-ins, at the end of `docs/rivendell-lines-to-approve.md`.
@@ -48,6 +48,12 @@
 - **No rule or price changed.**
 - **Fixed:** the smoking shed's description named the answer to the trapper's puzzle. The House page always showed it, and the quest log in 0.53 did too. A test now checks the log.
 - **Played on the virtual phone:** all four inns, finishing a quest, setting a supper, and every page but the ale's.
+
+**The famous ale in the quest log, version 0.55**
+
+- **Why:** Wes said no quest pushed them to make different kinds of ale. Bree-hill Best was meant to, but its hints were lost in the news at the bar.
+- **Built:** it's a quest from the day they enter the Pony's competition, with what people have remembered, every ale they've tried and how close it was, and how many more different ales until the next hint. It reads the brewing book, so old saves have it too. No ale rule changed.
+- **Words:** its story, reward and "Everyone at the bar" in `ale.json` are stand-ins.
 
 ## Session 62 — 31 December 2026
 **Rivendell opens: the house, two-stat meals and the forge. Version 0.52**

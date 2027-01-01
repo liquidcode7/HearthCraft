@@ -112,7 +112,7 @@ class HomeStatusTest {
         "barley", quantity = 6, barrelPrices = listOf(1), prize = 1, roundsInACask = 1, orderDays = 3, orderPercent = 50, roundXpPercent = 10,
         jugHours = 1, weak = AleAge(Grade.COMMON, 1, 1, 1, tapPercent = 100),
         ages = listOf(AleAge(Grade.FINE, 1, 5, 25, tapPercent = 100), AleAge(Grade.PRISTINE, 3, 9, 90, tapPercent = 100)),
-        flavors = emptyList(), malts = emptyList(), brews = listOf(BrewWay("cool", "Cool", "")), famous = FamousAle("", "bree_land", orderTimes = 1, hints = emptyList()),
+        flavors = emptyList(), malts = emptyList(), brews = listOf(BrewWay("cool", "Cool", "")), famous = FamousAle("", "bree_land", who = "", story = "", reward = "", orderTimes = 1, hints = emptyList()),
         yeasts = listOf(Yeast("bakers", "Baker's yeast", Grade.FINE, isFromStart = true), Yeast("honey", "Honey yeast", Grade.PRISTINE, findChance = 1))
     )
 

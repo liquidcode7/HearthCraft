@@ -21,12 +21,12 @@ class QuestLogTest {
     private val inns: List<Inn> = json.decodeFromString(read("inns"))
     private val recipes: List<Recipe> = json.decodeFromString(read("recipes"))
     private val greatHouse: GreatHouse = json.decodeFromString(read("rivendell_house"))
-    private val sources = QuestSources(errands, json.decodeFromString(read("house")), lands, inns, greatHouse, recipes, nameOf = { it })
+    private val sources = QuestSources(errands, json.decodeFromString(read("house")), lands, inns, greatHouse, recipes, json.decodeFromString(read("ale")), nameOf = { it })
     private val lone = lands.first { it.id == LONE_LANDS }
     private val bree = recipes.filter { it.landId == BREE_LAND && it.recipeClass == FOOD_CLASS }
 
-    private fun log(home: Household, pantry: Map<String, Int> = emptyMap(), spare: List<PreparedFoodDetail> = emptyList(), beds: List<LeafBed> = emptyList()) =
-        questLog(sources, PlayerState(chosenBandId = "greycloaks", household = home.saved()), Carried(pantry, spare), beds)
+    private fun log(home: Household, pantry: Map<String, Int> = emptyMap(), spare: List<PreparedFoodDetail> = emptyList(), beds: List<LeafBed> = emptyList(), ale: AleStep = AleStep.NO_COMPETITION, now: Long = 0) =
+        questLog(sources, PlayerState(chosenBandId = "greycloaks", household = home.saved(), aleProgress = ale.ordinal), Carried(pantry, spare), beds, now)
     private fun List<LogQuest>.get(id: String) = first { it.id == id }
     private fun meal(dish: Recipe, grade: Grade, count: Int = 1) = PreparedFoodDetail(dish.id, dish.name, count, grade.ordinal, landId = dish.landId)
 
@@ -97,6 +97,25 @@ class QuestLogTest {
         val shown = quest.story + quest.reward + quest.opens + quest.tried.orEmpty().flatMap { it.toList() }
         assertTrue("nothing on its page names the answer", shown.none { puzzle.answer in it.lowercase() })
         assertFalse("the ending gives it away, so it's only for finished ones", quest.isDone)
+    }
+
+    @Test
+    fun `the famous ale is a quest from the day they enter, and every ale they brew is a guess at it`() {
+        val right = Mix("apple", "pale", "cool", "orchard")
+        val close = right.copy(yeastId = "bakers")
+        val home = Household(landId = LONE_LANDS, famousAle = right)
+        fun quest(vararg mixes: Mix, now: Long = 10) = log(home.copy(aleBook = mixes.map { Brewed(it, BREE_LAND, jugAt = 5) }), ale = AleStep.ENTERED, now = now).get("famous_ale")
+        assertTrue("not before the competition", log(home, ale = AleStep.COMPETITION).isEmpty())
+        assertTrue("before the first cask there's nothing heard, and one ale to go", quest().heard.isEmpty() && quest().steps.single().of == 1)
+        assertEquals("1 try", quest(close).progress)
+        assertEquals(listOf("Pale apple ale, brewed cool with baker's yeast" to "3 of 4 choices are right."), quest(close).tried)
+        assertEquals("the jug takes a while", "The jug isn't ready yet.", quest(close, now = 4).tried!!.single().second)
+        assertEquals("heard from any land", 1, quest(close).heard.size)
+        assertEquals("the next hint comes after three", 3, quest(close).steps.single().of)
+        assertFalse(quest(right, now = 4).isDone)
+        assertTrue(quest(right, now = 4).ending.isEmpty())
+        assertEquals(listOf("You worked it out: pale apple ale, brewed cool with orchard yeast."), quest(right).ending)
+        assertTrue(quest(right).isDone)
     }
 
     @Test

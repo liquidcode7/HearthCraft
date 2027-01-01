@@ -697,6 +697,7 @@ The player knows all four from the start. One of each ingredient makes a batch. 
 - **One famous ale, only in Bree-land,** with an exact flavor, malt, brew and yeast. It differs from game to game, and never uses baker's yeast. It's saved with their first cask, so adding flavors later can't change it.
 - **A small jug from each cask is ready after 2 hours** and says how many of the 4 choices are right. The brewing book keeps that for every ale they've made.
 - Hints at the bar come after 1, 3, 5 and 7 different ales, one for each choice.
+- **It's a quest in the log (Wes, 31 December 2026),** from the day they enter the Pony's competition, so there's a reason to try each choice.
 - The Pony's regular order pays double for the famous ale. The competition's odds don't change for it.
 - In the pace simulator, someone playing 5 times a day who brews everything warm, sells the famous ale and always has apple on tap still takes 10 days over Bree-land. They end with about 1,590 gold, where it was 1,170.
 - **Agreed for later:** honey ale (rare finds come more often) and caraway ale (more XP from a win). Once caraway is in, only it gives that XP. The Brewer skill tree comes after Wes has played this.

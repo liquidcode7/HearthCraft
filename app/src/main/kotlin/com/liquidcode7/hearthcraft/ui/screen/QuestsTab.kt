@@ -115,6 +115,7 @@ private fun QuestPage(quest: LogQuest, stay: Stay, awayIn: String, onClose: () -
 internal fun QuestWords(quest: LogQuest) = Column {
     Text(quest.giver, style = MaterialTheme.typography.bodyMedium, color = Sage)
     Words("The story", quest.story)
+    Words("What you've heard", quest.heard)
     Steps(quest)
     Words("What you'll get", listOf(quest.reward) + quest.opens)
 }

@@ -6,6 +6,8 @@ import com.liquidcode7.hearthcraft.data.model.*
 import com.liquidcode7.hearthcraft.data.repository.isReady
 import com.liquidcode7.hearthcraft.ui.screen.Place
 
+private const val FAMOUS_ALE = "famous_ale"
+
 /** One thing a quest needs. There's nothing to count when [of] is 1. */
 data class QuestStep(val words: String, val soFar: Int, val of: Int = 1)
 
@@ -23,6 +25,7 @@ data class LogQuest(
     val isReady: Boolean = false,       // they have everything it takes to finish it
     val steps: List<QuestStep> = emptyList(),
     val tried: List<Pair<String, String>>? = null,  // for a puzzle: each guess, and what was said
+    val heard: List<String> = emptyList(),          // what people have remembered so far
     val opens: List<String> = emptyList(),          // what it lets them build, and what that's for
     val ending: List<String> = emptyList()
 ) {
@@ -38,7 +41,7 @@ data class LogQuest(
 }
 
 /** Everything in the game that can be a quest. */
-class QuestSources(val errands: List<Errand>, val house: House, val lands: List<Land>, val inns: List<Inn>, val greatHouse: GreatHouse, val recipes: List<Recipe>, val nameOf: (String) -> String)
+class QuestSources(val errands: List<Errand>, val house: House, val lands: List<Land>, val inns: List<Inn>, val greatHouse: GreatHouse, val recipes: List<Recipe>, val ale: Ale, val nameOf: (String) -> String)
 
 /** What they have on them. [spare] is the meals nobody has packed. */
 class Carried(val pantry: Map<String, Int>, val spare: List<PreparedFoodDetail>)
@@ -47,8 +50,8 @@ class Carried(val pantry: Map<String, Int>, val spare: List<PreparedFoodDetail>)
  * Every quest they've been given, in every land. One nobody has told them about isn't here at all.
  * It only reads what's already saved, so it can never disagree with the inn or the rooms.
  */
-fun questLog(from: QuestSources, state: PlayerState, carried: Carried, beds: List<LeafBed>): List<LogQuest> =
-    errandsIn(from, state.home, carried) +
+fun questLog(from: QuestSources, state: PlayerState, carried: Carried, beds: List<LeafBed>, now: Long): List<LogQuest> =
+    errandsIn(from, state.home, carried) + listOfNotNull(famousAleQuest(from, state, now)) +
         from.lands.flatMap { land -> innQuests(from, land, state) + buildQuests(from, land, state) + listOfNotNull(groundQuest(from, land, state.home, beds)) } +
         roomQuests(from, state.home, carried)
 
@@ -93,6 +96,32 @@ private fun Errand.canFinish(home: Household, carried: Carried): Boolean {
     val right = carried.spare.filter { takes(it.recipeId, it.grade, given) }
     return given.size + (if (mustDiffer) right.distinctBy { it.recipeId }.size else right.sumOf { it.quantity }) >= meals
 }
+
+/** The ale people still talk about, from when they have a recipe of their own. Every cask is a guess at it. */
+private fun famousAleQuest(from: QuestSources, state: PlayerState, now: Long): LogQuest? {
+    if (state.aleStep < AleStep.ENTERED) return null
+    val ale = from.ale
+    val famous = ale.famous
+    val home = state.home.copy(landId = famous.landId)      // it can be read about from anywhere
+    val brewed = home.aleBook.filter { it.landId == famous.landId }
+    val isFound = ale.hasFoundFamous(home, now)
+    val nextHint = famous.hints.map { it.afterAles }.filter { it > brewed.size }.minOrNull()
+    return LogQuest(
+        FAMOUS_ALE, famous.name, famous.who, from.inns.first { it.landId == famous.landId }.name, famous.landId, paragraphs(famous.story), famous.reward,
+        place = Place.COOK, isDone = isFound,
+        steps = if (isFound || nextHint == null) emptyList() else listOf(QuestStep("Different ales brewed, before somebody remembers more", brewed.size, nextHint)),
+        tried = brewed.map { line ->
+            val right = ale.choicesRight(line.mix, home)
+            ale.inWords(line.mix) to if (line.jugAt > now) "The jug isn't ready yet." else "$right of $CHOICES_IN_A_MIX choices are right."
+        },
+        heard = ale.hintsHeard(home, now),
+        ending = listOf("You worked it out: ${ale.inWords(ale.famousMix(home)).replaceFirstChar { it.lowercase() }}.").filter { isFound }
+    )
+}
+
+/** All four choices: "Pale apple ale, brewed cool with orchard yeast". */
+private fun Ale.inWords(mix: Mix): String =
+    "${kindOf(mix)}, brewed ${brews.first { it.id == mix.brewId }.name.lowercase()} with ${yeasts.first { it.id == mix.yeastId }.name.replaceFirstChar { it.lowercase() }}"
 
 /** What people at the inn can't work out or remember. Nobody has told them while the door is shut. */
 private fun innQuests(from: QuestSources, land: Land, state: PlayerState): List<LogQuest> {

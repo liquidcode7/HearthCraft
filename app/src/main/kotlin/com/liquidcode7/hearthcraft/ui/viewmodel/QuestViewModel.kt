@@ -25,16 +25,16 @@ class QuestViewModel @Inject constructor(
     inventory: InventoryRepository,
     pipeWeed: PipeWeedRepository
 ) : ViewModel() {
-    private val sources by lazy { QuestSources(gameData.errands, gameData.house, gameData.lands, gameData.inns, gameData.greatHouse, gameData.recipes, ::nameOf) }
+    private val sources by lazy { QuestSources(gameData.errands, gameData.house, gameData.lands, gameData.inns, gameData.greatHouse, gameData.recipes, gameData.ale, ::nameOf) }
 
     /** Null until the save has been read. */
     val lists: StateFlow<QuestLists?> = combine(
-        player.observe(), inventory.observeIngredients(), inventory.observePreparedFood(), inventory.observePacked(), pipeWeed.observeBeds()
-    ) { state, pantry, stock, packed, beds ->
+        player.observe(), inventory.observeIngredients(), inventory.observePreparedFood(), inventory.observePacked(), combine(pipeWeed.observeBeds(), ticking(A_MINUTE_MS), ::Pair)
+    ) { state, pantry, stock, packed, (beds, now) ->
         if (state == null) return@combine null
         val meals = preparedMeals(stock, gameData.recipes, gameData.extras)
         val carried = Carried(pantry.associate { it.ingredientId to it.quantity }, notHeld(meals, mealsHeld(packed, meals)))
-        val (finished, open) = questLog(sources, state, carried, beds).partition { it.isDone }
+        val (finished, open) = questLog(sources, state, carried, beds, now).partition { it.isDone }
         val hereId = state.home.landId
         QuestLists(questsByLand(open, gameData.lands, hereId), questsByLand(finished, gameData.lands, hereId))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)

@@ -139,3 +139,9 @@ The quest log needed them, because these only had the name of whoever asked.
 - **The burned barn** (An old hobbit from the edge of the Chetwood)
 - **The barn-raising** (An old hobbit from the edge of the Chetwood)
 - **Four hobbits in the rain** (Four hobbits, wet through)
+
+## Bree-hill Best, in the quest log
+
+- Asked by: Everyone at the bar
+- Story: There was an ale here once that people still talk about. Nobody wrote the recipe down, and nobody can agree on what was in it. Every different ale you brew gets them remembering a little more. A small jug from each cask tells you how close you are.
+- What you get: The Pony pays double for it, every time it orders a cask.

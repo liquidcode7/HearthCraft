@@ -31,6 +31,9 @@
   "famous": {
     "name": "Bree-hill Best",
     "landId": "bree_land",
+    "who": "Everyone at the bar",
+    "story": "There was an ale here once that people still talk about. Nobody wrote the recipe down, and nobody can agree on what was in it.\n\nEvery different ale you brew gets them remembering a little more. A small jug from each cask tells you how close you are.",
+    "reward": "The Pony pays double for it, every time it orders a cask.",
     "orderTimes": 2,
     "hints": [
       { "afterAles": 1, "says": {

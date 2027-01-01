@@ -31,7 +31,7 @@ data class BrewWay(val id: String, val name: String, val about: String, val time
 
 /** One exact mix that people in [landId] still talk about. Which one it is differs from game to game. */
 @Serializable
-data class FamousAle(val name: String, val landId: String, val orderTimes: Int, val hints: List<AleHint>)
+data class FamousAle(val name: String, val landId: String, val who: String, val story: String, val reward: String, val orderTimes: Int, val hints: List<AleHint>)
 
 /** Heard at the bar once there are [afterAles] in the brewing book. [says] has a line for each choice it could be about. */
 @Serializable

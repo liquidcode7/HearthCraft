@@ -1,4 +1,8 @@
 [
+  { "version": "0.55",
+    "changes": [
+      "The Pony's famous old ale is a quest now, from when you enter the ale competition. It keeps what people remember about it and how close each of your ales was."
+    ] },
   { "version": "0.54",
     "changes": [
       "The inn page is much shorter. Everyone who needs something gets one line, and so does everything in the common room. Tap a line to open its page.",
