@@ -16,7 +16,7 @@
 **Known problems:** going without the Keeper almost always loses. The Market can't be reached. Ingredients pile up late in Bree-land, and more so since beds give 10. A lazy plan against the Wolf-Master (mutton for three, mushrooms for Aldric) wins about 56% with Fine food, over Wes's 50% guide. Fate barely matters (measured in Session 32), and Wes is deciding whether to rework it.
 **The Trollshaws (31 December):** the whole land is built, on the branch `trollshaws`, version 0.51. Session 61 and `design/trollshaws.md`. Wes hasn't played it.
 **Rivendell (31 December):** the house, two dishes in one pot, and the forge are built, on the branch `rivendell`, version 0.52. Session 62 and `design/rivendell.md`. Songs, runes and the great skills wait until Wes has played it.
-**The quest log (31 December):** a Quests tab on the Home page, version 0.53, on the same branch. Session 63.
+**The quest log (31 December):** a Quests tab on the Home page, version 0.53, on the same branch. Session 63. In 0.54 the inn page is laid out the same way, in every land.
 **Lined up (30 December):** Bree-land and the Lone-lands have the same pages and the same ways of opening things, on the branch `line-up-the-lands`. Session 48 says what changed. Where the long paragraph above says where something is, Session 48 is right.
 **Waiting on Wes:** approving 33 more guest lines and the words listed in Session 48. Also playing steps 1 to 3, the picture for being struck by beauty, and approving the new words (listed in Session 32). `./gradlew installPlaytest` adds HearthCraft Test, which starts ready for both. Relic stats and how Westernesse works are still open, from Session 29.
 **Next:** Weathertop's special rewards need talking through with Wes. The skill trees for cooking, gathering and gardening are in to try, and Wes may change them after playing. Burgling is for some point later (`future/wishlist.md`).
@@ -25,7 +25,7 @@
 **Wes hasn't answered yet:** Whether running out of time in Weathertop's second part counts as a loss. Weathertop's special rewards still need talking through. Healing and the Houses of Healing are on hold until Wes brings them back.
 **Weathertop Test,** only the two fights at Weathertop (Session 46), is built with `:app:assembleWeathertop`.
 **Open questions:** section 13 of `design/master-design.md`.
-**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.53. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
+**Releases:** `tools/release.sh` publishes a signed app on GitHub. The key is in `~/.config/hearthcraft/`, outside the project. The app is at version 0.54. HearthCraft Full uses the same number, and `tools/full.sh` builds it.
 **Build:** `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/Android/Sdk ./gradlew build`. The PyCharm Java path in older entries no longer exists.
 
 ---
@@ -39,6 +39,15 @@
 - **Elves (Wes):** ancient, yet beautiful and preserved. A guest in the Hall of Fire was renamed.
 - **Played on the virtual phone:** the tab in all four lands, open and finished quests, and the buttons to a page and to the Road.
 - **Words:** eleven quest names are stand-ins, at the end of `docs/rivendell-lines-to-approve.md`.
+
+**The inn page, version 0.54**
+
+- **Asked for by Wes:** the inn was too much text without much guidance, and should be organized like the quest log.
+- **Built:** the hungry guest stays at the top. Everyone and everything else is one line that says how it's going and opens a page (`InnLines.kt`, `PonyTab.kt`). A quest's page is the log's, with the buttons for handing things over. The watch-house and the Hall of Fire work the same way.
+- **Decided by Claude, for Wes to change:** tonight's supper is picked on its own page, and a quest offers only the plainest meal of each dish that will do.
+- **No rule or price changed.**
+- **Fixed:** the smoking shed's description named the answer to the trapper's puzzle. The House page always showed it, and the quest log in 0.53 did too. A test now checks the log.
+- **Played on the virtual phone:** all four inns, finishing a quest, setting a supper, and every page but the ale's.
 
 ## Session 62 — 31 December 2026
 **Rivendell opens: the house, two-stat meals and the forge. Version 0.52**

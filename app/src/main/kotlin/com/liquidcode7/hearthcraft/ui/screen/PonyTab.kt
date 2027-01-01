@@ -1,5 +1,11 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.ui.viewmodel.QuestViewModel
+import com.liquidcode7.hearthcraft.ui.viewmodel.PipeWeedViewModel
+import com.liquidcode7.hearthcraft.ui.viewmodel.LogQuest
+import com.liquidcode7.hearthcraft.ui.viewmodel.InnDetail
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.liquidcode7.hearthcraft.ui.viewmodel.mealsByLand
 import com.liquidcode7.hearthcraft.ui.viewmodel.MealFilter
 import androidx.compose.runtime.setValue
@@ -17,7 +23,6 @@ import com.liquidcode7.hearthcraft.data.model.hintsHeard
 import com.liquidcode7.hearthcraft.data.model.tapPercent
 import com.liquidcode7.hearthcraft.ui.viewmodel.AleDetail
 import com.liquidcode7.hearthcraft.ui.theme.Milk
-import com.liquidcode7.hearthcraft.ui.viewmodel.HouseViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.GuestWords
 import com.liquidcode7.hearthcraft.data.model.ClosedPlace
 import com.liquidcode7.hearthcraft.ui.viewmodel.PonyViewModel
@@ -50,86 +55,138 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.onePerQuality
 import com.liquidcode7.hearthcraft.ui.viewmodel.plainestFirst
 
-/** The inn where they are: the Pony, or another. The hungry guest, then the common room, which buys anything. */
+// Which page is open over the inn. A quest's is its own id.
+private const val LAMP = "the lamp"
+private const val PATCH = "the patch"
+private const val SLATE = "the slate"
+private const val NEWS = "the news"
+private const val ALE = "the ale"
+private const val FETCH = "the pipe-weed"
+private const val SALE = "the meals"
+
+/** The inn where they are: the Pony, or another. The hungry guest, then a line for everyone and everything else. Each line opens a page. */
 @Composable
-fun PonyTab(onGoTo: (Place) -> Unit, viewModel: PantryViewModel = hiltViewModel(), houseViewModel: HouseViewModel = hiltViewModel(), aleViewModel: AleViewModel = hiltViewModel(), ponyViewModel: PonyViewModel = hiltViewModel()) {
+fun PonyTab(onGoTo: (Place) -> Unit, viewModel: PantryViewModel = hiltViewModel(), aleViewModel: AleViewModel = hiltViewModel(), ponyViewModel: PonyViewModel = hiltViewModel(), questViewModel: QuestViewModel = hiltViewModel(), leafViewModel: PipeWeedViewModel = hiltViewModel()) {
     val pony by ponyViewModel.detail.collectAsState()
-    val finished by ponyViewModel.finished.collectAsState()
     val ale by aleViewModel.detail.collectAsState()
     val plates by viewModel.preparedFood.collectAsState()
     val forSale by viewModel.forSale.collectAsState()
     val guest by viewModel.guest.collectAsState()
-    val verdict by aleViewModel.verdict.collectAsState()
     val inn by viewModel.inn.collectAsState()
-    verdict?.let { VerdictDialog(it, seller = ale?.sellerInText.orEmpty(), prize = aleViewModel.rules.prize, roundsLeft = aleViewModel.rules.roundsInACask, onDismiss = aleViewModel::verdictSeen) }
+    val lastWords by viewModel.lastWords.collectAsState()
+    val quests by questViewModel.lists.collectAsState()
+    val patch by leafViewModel.patch.collectAsState()
+    val leavesFound by leafViewModel.found.collectAsState()
+    val fetching by leafViewModel.fetching.collectAsState()
+    var page by rememberSaveable { mutableStateOf("") }
 
-    finished?.let { ErrandDoneDialog(it, onDismiss = ponyViewModel::finishedSeen) }
-
-    val remembered by ponyViewModel.remembered.collectAsState()
-    remembered?.let { RememberedDialog(it, onDismiss = ponyViewModel::rememberedSeen) }
-
-    val slate = pony?.slate
     pony?.shut?.let { door ->
         ScrollingColumn { DoorTile(door, door.note, gift = pony?.gift, onTake = ponyViewModel::takeFrom) }
         return
     }
-    val solved by ponyViewModel.solved.collectAsState()
-    solved?.let { SolvedDialog(it, onDismiss = ponyViewModel::solvedSeen) }
-    val lastWords by viewModel.lastWords.collectAsState()
-    val house by houseViewModel.detail.collectAsState()
-    val quests = house?.quests.orEmpty()
-    val morning by ponyViewModel.morning.collectAsState()
-    morning?.let { MorningDialog(it, onDismiss = ponyViewModel::morningSeen) }
-    pony?.lamp?.let { lamp ->
-        ScrollingColumn {
-            ScreenTitle(inn.name)
-            LampTile(lamp, onLight = ponyViewModel::lightLamp, onAnswer = ponyViewModel::answerLamp)
-            quests.forEach { quest -> BuildQuestTile(quest, onGoTo) }
-            PatchOffer()
-            NewsTile(inn.newsTitle, pony?.news.orEmpty())
-        }
-        return
-    }
+    val now = rememberNow()
+    val lamp = pony?.lamp
+    val slate = pony?.slate?.takeIf { lamp == null }
+    val asking = quests?.open.orEmpty().values.flatten().filter { it.landId == inn.landId && it.where == inn.name }
+    val offer = patch?.takeIf { !it.isAsked && it.isOffered }?.ground
+    val news = pony?.news.orEmpty() + ale?.takeIf { it.hasRecipe && lamp == null }?.let { it.ale.hintsHeard(it.home, now) }.orEmpty()
 
-    var filter by remember { mutableStateOf(MealFilter()) }
+    @Composable
+    fun Line(id: String, line: InnLine) = LineTile(line.title, line.under, line.status, line.isReady) { page = id }
+
     ScrollingColumn {
         ScreenTitle(inn.name)
-        pony?.gift?.let { DoorTile(it, it.openNote, gift = it, onTake = ponyViewModel::takeFrom) }
-        lastWords?.takeIf { it.innId == inn.id }?.let { GuestWordsTile(it) }
-        GuestTile(
-            inn, guest, visits = pony?.visits?.get(guest?.name) ?: 0,
-            dishName = guest?.let { viewModel.dishName(it.dishId) }.orEmpty(),
-            plates = onePerQuality(plates.filter { it.recipeId == guest?.dishId }),
-            ale = ale, onServe = viewModel::serveGuest
-        )
-        if (pony?.errands.orEmpty().isNotEmpty() || pony?.oldSupper != null || pony?.puzzle != null || quests.isNotEmpty()) SectionHeading("People who need something")
-        pony?.errands.orEmpty().forEach { errand ->
-            ErrandTile(errand, onGive = { ponyViewModel.give(errand.errand, it) }, onLeave = { food, heat -> ponyViewModel.leaveHot(errand.errand, food, heat) }, onFinish = { ponyViewModel.finish(errand.errand) })
+        if (lamp != null) Line(LAMP, lampLine(lamp, now))
+        else {
+            pony?.gift?.let { DoorTile(it, it.openNote, gift = it, onTake = ponyViewModel::takeFrom) }
+            lastWords?.takeIf { it.innId == inn.id }?.let { GuestWordsTile(it) }
+            GuestTile(
+                inn, guest, visits = pony?.visits?.get(guest?.name) ?: 0,
+                dishName = guest?.let { viewModel.dishName(it.dishId) }.orEmpty(),
+                plates = onePerQuality(plates.filter { it.recipeId == guest?.dishId }),
+                ale = ale, onServe = viewModel::serveGuest
+            )
         }
-        pony?.puzzle?.let { PuzzleTile(it, onTry = ponyViewModel::tryPuzzle) }
-        pony?.oldSupper?.let { OldSupperTile(it, onTry = ponyViewModel::tryOldSupper) }
-        quests.forEach { quest -> BuildQuestTile(quest, onGoTo) }
-        PatchOffer()
+        if (asking.isNotEmpty() || offer != null) SectionHeading(if (lamp == null) "People who need something" else "Things to do")
+        asking.forEach { quest -> LineTile(quest.title, quest.who, quest.progress, quest.isReady) { page = quest.id } }
+        offer?.let { Line(PATCH, InnLine(it.name, it.who, "New")) }
+        if (lamp == null) SectionHeading("The common room")
+        slate?.let { Line(SLATE, slateLine(it, now)) }
+        if (lamp == null) ale?.let { aleLine(it, now) }?.let { Line(ALE, it) }
+        if (inn.landId == LONE_LANDS && leavesFound.isNotEmpty()) Line(FETCH, fetchLine(fetching, now))     // the only one with a patch of its own to mend
+        if (lamp == null) Line(SALE, InnLine("Sell your spare meals", "", forSale.sumOf { it.quantity }.let { if (it == 1) "1 meal" else "$it meals" }))
+        if (news.isNotEmpty()) Line(NEWS, InnLine(inn.newsTitle, ""))
+    }
 
-        SectionHeading("The common room")
-        slate?.let { SlateTile(it, onCollect = ponyViewModel::collectSupper) }
-        NewsTile(inn.newsTitle, pony?.news.orEmpty() + ale?.takeIf { it.hasRecipe }?.let { it.ale.hintsHeard(it.home, rememberNow()) }.orEmpty())
-        ale?.let { PonyAleTile(it, aleViewModel, onOpenKitchen = { onGoTo(Place.COOK) }) }
-        if (inn.landId == LONE_LANDS) FetchTile()     // the only one with a patch of its own to mend
-
-        SectionHeading("Sell your spare meals")
-        Text(inn.note, style = MaterialTheme.typography.bodySmall, color = Sage)
-        if (plates.isEmpty()) Text("Nothing cooked yet.", style = MaterialTheme.typography.bodyMedium)
-        else if (forSale.isEmpty()) Text("The company is taking every meal you have.", style = MaterialTheme.typography.bodyMedium)
-        else MealFilters(forSale, filter, onChange = { filter = it }, viewModel.lands)
-        mealsByLand(filter.of(forSale), viewModel.lands).forEach { (land, dishes) ->
-            Text(land, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
-            dishes.forEach { dish -> DishForSale(dish) { food -> PlateForSale(inn, food, onServe = { viewModel.serve(food, it) }) {
-            if (slate != null && slate.on == null) OtherButton(onClick = { ponyViewModel.startSupper(food) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                Text("Tonight's supper: ${ponyViewModel.servingsFor(food)} for ${ponyViewModel.supperGold(food, slate.lastDish)} gold")
-            }
-            } } }
+    val close = { page = "" }
+    when (page) {
+        LAMP  -> lamp?.let { InnPage("The lamp in the window", close) { LampPage(it, onLight = ponyViewModel::lightLamp, onAnswer = ponyViewModel::answerLamp) } }
+        PATCH -> offer?.let { InnPage(it.name, close) { PatchOffer(it, onHelp = { close(); leafViewModel.askAboutGround() }) } }
+        SLATE -> slate?.let { InnPage("Tonight's supper", close) {
+            SlatePage(
+                it.copy(lastDish = viewModel.dishName(it.lastDish)), onePerQuality(forSale), ponyViewModel::servingsFor, goldFor = { food -> ponyViewModel.supperGold(food, it.lastDish) },
+                onPick = ponyViewModel::startSupper, onCollect = ponyViewModel::collectSupper
+            )
+        } }
+        NEWS  -> InnPage(inn.newsTitle, close) { news.forEach { Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(bottom = 12.dp)) } }
+        ALE   -> ale?.let { detail -> aleLine(detail, now)?.let { InnPage(it.title, close) { InnAle(detail, aleViewModel, onOpenKitchen = { close(); onGoTo(Place.COOK) }) } } }
+        FETCH -> InnPage("Pipe-weed from Bree", close) { FetchPage() }
+        SALE  -> InnPage("Sell your spare meals", close) { MealsForSale(inn, plates.isNotEmpty(), forSale, viewModel) }
+        else  -> asking.find { it.id == page }?.let { quest ->
+            InnPage(quest.title, close) { AskedAtTheInn(quest, pony, ponyViewModel, onGoTo = { close(); onGoTo(it) }) }
         }
+    }
+    // These come after the pages, so they open on top of them.
+    Endings(ponyViewModel)
+    val verdict by aleViewModel.verdict.collectAsState()
+    verdict?.let { VerdictDialog(it, seller = ale?.sellerInText.orEmpty(), prize = aleViewModel.rules.prize, roundsLeft = aleViewModel.rules.roundsInACask, onDismiss = aleViewModel::verdictSeen) }
+}
+
+@Composable
+private fun InnPage(title: String, onClose: () -> Unit, content: @Composable () -> Unit) =
+    FullPage(onClose, beside = { Text(title, style = MaterialTheme.typography.headlineSmall) }) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 16.dp)) { content() }
+    }
+
+/** A quest as it is in the log, with what can be done about it here. */
+@Composable
+private fun AskedAtTheInn(quest: LogQuest, pony: InnDetail?, viewModel: PonyViewModel, onGoTo: (Place) -> Unit) {
+    QuestWords(quest)
+    val errand = pony?.errands?.find { it.errand.id == quest.id }
+    val puzzle = pony?.puzzle?.takeIf { it.puzzle.id == quest.id }
+    val supper = pony?.oldSupper?.takeIf { it.supper.gives == quest.id }
+    when {
+        errand != null -> ErrandActions(errand, onGive = { viewModel.give(errand.errand, it) }, onLeave = { food, heat -> viewModel.leaveHot(errand.errand, food, heat) }, onFinish = { viewModel.finish(errand.errand) })
+        puzzle != null -> PuzzleActions(puzzle, onTry = viewModel::tryPuzzle)
+        supper != null -> OldSupperActions(supper, onTry = viewModel::tryOldSupper)
+        quest.place != Place.INN -> OtherButton(onClick = { onGoTo(quest.place) }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) { Text("Go to the ${quest.place.label} page") }
+    }
+}
+
+/** How something turned out, until the player has read it. */
+@Composable
+private fun Endings(viewModel: PonyViewModel) {
+    val finished by viewModel.finished.collectAsState()
+    finished?.let { ErrandDoneDialog(it, onDismiss = viewModel::finishedSeen) }
+    val remembered by viewModel.remembered.collectAsState()
+    remembered?.let { RememberedDialog(it, onDismiss = viewModel::rememberedSeen) }
+    val solved by viewModel.solved.collectAsState()
+    solved?.let { SolvedDialog(it, onDismiss = viewModel::solvedSeen) }
+    val morning by viewModel.morning.collectAsState()
+    morning?.let { MorningDialog(it, onDismiss = viewModel::morningSeen) }
+}
+
+/** Everything the common room would buy, by land. */
+@Composable
+private fun MealsForSale(inn: Inn, hasMeals: Boolean, forSale: List<PreparedFoodDetail>, viewModel: PantryViewModel) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    var filter by remember { mutableStateOf(MealFilter()) }
+    Text(inn.note, style = MaterialTheme.typography.bodyMedium, color = Sage)
+    if (!hasMeals) Text("Nothing cooked yet.", style = MaterialTheme.typography.bodyMedium)
+    else if (forSale.isEmpty()) Text("The company is taking every meal you have.", style = MaterialTheme.typography.bodyMedium)
+    else MealFilters(forSale, filter, onChange = { filter = it }, viewModel.lands)
+    mealsByLand(filter.of(forSale), viewModel.lands).forEach { (land, dishes) ->
+        Text(land, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
+        dishes.forEach { dish -> DishForSale(dish) { food -> PlateForSale(inn, food, onServe = { viewModel.serve(food, it) }) } }
     }
 }
 
@@ -197,7 +254,7 @@ private fun DishForSale(dish: List<PreparedFoodDetail>, plate: @Composable (Prep
 }
 
 @Composable
-private fun PlateForSale(inn: Inn, food: PreparedFoodDetail, onServe: (count: Int) -> Unit, slate: @Composable () -> Unit) {
+private fun PlateForSale(inn: Inn, food: PreparedFoodDetail, onServe: (count: Int) -> Unit) {
     val gold = inn.gold[food.grade]
     Column(Modifier.padding(top = 14.dp)) {
         Qualities(listOf(food))
@@ -208,7 +265,6 @@ private fun PlateForSale(inn: Inn, food: PreparedFoodDetail, onServe: (count: In
                 ServeButton("Serve all ${food.quantity}", gold * food.quantity, Modifier.weight(1f)) { onServe(food.quantity) }
             }
         }
-        slate()
     }
 }
 

@@ -61,25 +61,22 @@ private val BUTTON = Modifier.fillMaxWidth().padding(top = 10.dp)
 
 /** The competition, then the inn buying your ale. There's nothing here until the competition is on. */
 @Composable
-internal fun PonyAleTile(detail: AleDetail, viewModel: AleViewModel, onOpenKitchen: () -> Unit) {
+internal fun InnAle(detail: AleDetail, viewModel: AleViewModel, onOpenKitchen: () -> Unit) {
     when (detail.step) {
         AleStep.NO_COMPETITION -> Unit
-        AleStep.COMPETITION -> Tile(isMarked = true) {
-            Title("The ale competition")
+        AleStep.COMPETITION -> Column {
             val recipe = if (detail.hasBrewed) "You know how to make it already" else "Everyone who enters gets a plain recipe"
             Note("${detail.seller} will only sell the winner's ale. $recipe, and the prize is ${detail.ale.prize} gold.")
             OtherButton(onClick = viewModel::enter, modifier = BUTTON) { Text(if (detail.hasBrewed) "Enter" else "Enter, and take the recipe") }
         }
-        AleStep.ENTERED -> Tile {
-            Title("The ale competition")
+        AleStep.ENTERED -> Column {
             Note("${detail.seller} will only sell the winner's ale. You can enter as often as you like, one cask at a time. Half of a flavored cask is left for your tap.")
             Casks(detail, onOpenKitchen) { cask, _ ->
                 val chance = detail.ale.ageOf(cask, rememberNow())?.winChance ?: return@Casks
                 OtherButton(onClick = { viewModel.judge(cask) }, modifier = BUTTON) { Text("Enter this cask: $chance% to win") }
             }
         }
-        AleStep.SELLS_ALE -> Tile {
-            Title("${detail.seller} sells your ale")
+        AleStep.SELLS_ALE -> Column {
             val now = rememberNow()
             val isWanted = now >= detail.orderFrom
             Note(if (isWanted) "It's waiting for a cask, and pays half as much again for this one." else "It wants its next cask in ${clock(detail.orderFrom - now)}.")

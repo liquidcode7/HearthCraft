@@ -26,31 +26,21 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.OldSupperDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.PreparedFoodDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.SpiceDetail
 
-/** The supper nobody can remember: what's known about it, what's been tried, and one dish and one spice to try next. */
+/** One dish and one spice to try next, for the supper nobody can remember. */
 @Composable
-internal fun OldSupperTile(detail: OldSupperDetail, onTry: (PreparedFoodDetail, SpiceDetail) -> Unit) {
+internal fun OldSupperActions(detail: OldSupperDetail, onTry: (PreparedFoodDetail, SpiceDetail) -> Unit) = Column {
     var dishId by rememberSaveable { mutableStateOf("") }
     var spiceId by rememberSaveable { mutableStateOf("") }
     val dish = detail.plates.find { it.recipeId == dishId }
     val spice = detail.spices.find { it.id == spiceId }
     val wasTried = Guess(dishId, spiceId) in detail.guesses
-    Tile {
-        Text(detail.supper.name, style = MaterialTheme.typography.titleSmall)
-        Text(detail.supper.story, style = MaterialTheme.typography.bodyMedium)
-        detail.clues.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Milk, modifier = Modifier.padding(top = 6.dp)) }
-        Text("You get: ${detail.supper.reward}", style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(top = 6.dp))
-        detail.tried.forEach { (what, said) ->
-            Text(what, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-            Text(said, style = MaterialTheme.typography.bodySmall, color = Sage)
-        }
-        Choices("The dish", detail.plates.map { it.recipeId to it.name }, dishId, "You have no Lone-lands meals to spare.") { dishId = it }
-        Choices("What went in it", detail.spices.map { it.id to "${it.name} ×${it.have}" }, spiceId, "There's nothing for it on your spice shelf.") { spiceId = it }
-        WasteNote(dish)
-        OtherButton(
-            onClick = { if (dish != null && spice != null) onTry(dish, spice) },
-            enabled = dish != null && spice != null && !wasTried, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
-        ) { Text(if (wasTried) "You've tried that" else "Serve it") }
-    }
+    Choices("The dish", detail.plates.map { it.recipeId to it.name }, dishId, "You have no Lone-lands meals to spare.") { dishId = it }
+    Choices("What went in it", detail.spices.map { it.id to "${it.name} ×${it.have}" }, spiceId, "There's nothing for it on your spice shelf.") { spiceId = it }
+    WasteNote(dish)
+    OtherButton(
+        onClick = { if (dish != null && spice != null) onTry(dish, spice) },
+        enabled = dish != null && spice != null && !wasTried, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
+    ) { Text(if (wasTried) "You've tried that" else "Serve it") }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

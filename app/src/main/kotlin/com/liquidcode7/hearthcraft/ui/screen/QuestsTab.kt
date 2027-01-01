@@ -61,13 +61,17 @@ fun QuestsTab(stay: Stay, onGoTo: (Place) -> Unit, onOpenRoad: () -> Unit, viewM
 }
 
 @Composable
-private fun OpenQuest(quest: LogQuest, onTap: () -> Unit) = Tile(isMarked = quest.isReady, onClick = onTap) {
+private fun OpenQuest(quest: LogQuest, onTap: () -> Unit) = LineTile(quest.title, quest.giver, quest.progress, quest.isReady, onTap)
+
+/** One thing in a line, with how it's going at the end. Tapping it opens its page. */
+@Composable
+internal fun LineTile(title: String, under: String, status: String, isReady: Boolean, onTap: () -> Unit) = Tile(isMarked = isReady, onClick = onTap) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f)) {
-            Text(quest.title, style = MaterialTheme.typography.titleMedium)
-            Text(quest.giver, style = MaterialTheme.typography.bodySmall, color = Sage)
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            if (under.isNotEmpty()) Text(under, style = MaterialTheme.typography.bodySmall, color = Sage)
         }
-        Text(quest.progress, style = MaterialTheme.typography.labelLarge, color = if (quest.isReady) Good else Milk)
+        Text(status, style = MaterialTheme.typography.labelLarge, color = if (isReady) Good else Milk)
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Brass)
     }
 }
@@ -94,10 +98,7 @@ private fun FinishedQuest(quest: LogQuest, isOpen: Boolean, onTap: () -> Unit) =
 private fun QuestPage(quest: LogQuest, stay: Stay, awayIn: String, onClose: () -> Unit, onGoTo: (Place) -> Unit, onOpenRoad: () -> Unit) =
     FullPage(onClose, beside = { Text(quest.title, style = MaterialTheme.typography.headlineSmall) }) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            Text(quest.giver, style = MaterialTheme.typography.bodyMedium, color = Sage)
-            Words("The story", quest.story)
-            Steps(quest)
-            Words("What you'll get", listOf(quest.reward) + quest.opens)
+            QuestWords(quest)
         }
         val isOnTheRoad = stay.journey != null
         val isHere = !isOnTheRoad && stay.land.id == quest.landId
@@ -108,6 +109,15 @@ private fun QuestPage(quest: LogQuest, stay: Stay, awayIn: String, onClose: () -
         if (isHere) Button(onClick = { onGoTo(quest.place) }, modifier = BOTTOM_BUTTON) { Text("Go to the ${nameIn(quest.place, stay)} page") }
         else if (!isOnTheRoad) Button(onClick = onOpenRoad, modifier = BOTTOM_BUTTON) { Text("See the Road") }
     }
+
+/** Who asked, their story, what it takes and what they'll get. The same in the log and at the inn. */
+@Composable
+internal fun QuestWords(quest: LogQuest) = Column {
+    Text(quest.giver, style = MaterialTheme.typography.bodyMedium, color = Sage)
+    Words("The story", quest.story)
+    Steps(quest)
+    Words("What you'll get", listOf(quest.reward) + quest.opens)
+}
 
 private val BOTTOM_BUTTON = Modifier.fillMaxWidth().padding(vertical = 12.dp)
 
@@ -142,7 +152,7 @@ private fun StepLine(step: QuestStep) = Column(Modifier.padding(bottom = 10.dp))
 private fun Heading(words: String) = Text(words, style = MaterialTheme.typography.labelLarge, color = Brass, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
 
 @Composable
-private fun Words(heading: String, words: List<String>) {
+internal fun Words(heading: String, words: List<String>) {
     val said = words.filter { it.isNotEmpty() }
     if (said.isEmpty()) return
     Heading(heading)

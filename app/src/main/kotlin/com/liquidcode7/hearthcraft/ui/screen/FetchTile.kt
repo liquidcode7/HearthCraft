@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -30,7 +31,7 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.PipeWeedViewModel
 
 /** Pays a hobbit to walk to Bree for pipe-weed, so the company doesn't have to. It isn't there until they've found a leaf. */
 @Composable
-internal fun FetchTile(viewModel: PipeWeedViewModel = hiltViewModel()) {
+internal fun FetchPage(viewModel: PipeWeedViewModel = hiltViewModel()) {
     val found by viewModel.found.collectAsState()
     val jars by viewModel.jars.collectAsState()
     val gold by viewModel.gold.collectAsState()
@@ -40,8 +41,7 @@ internal fun FetchTile(viewModel: PipeWeedViewModel = hiltViewModel()) {
     if (found.isEmpty()) return
     val empty = rules.emptyJars(jars)
     val gone = fetching
-    Tile(isMarked = gone != null && gone.backAt <= rememberNow()) {
-        Text("Pipe-weed from Bree", style = MaterialTheme.typography.titleSmall)
+    Column {
         if (gone == null) Asking(rules, found, beds, gold, empty, onSend = viewModel::sendForLeaf)
         else Waiting(rules, gone, empty, onTake = viewModel::takeLeaf)
     }

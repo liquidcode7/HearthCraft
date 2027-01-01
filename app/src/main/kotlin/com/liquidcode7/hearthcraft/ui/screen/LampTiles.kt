@@ -23,17 +23,16 @@ private val BUTTON = Modifier.fillMaxWidth().padding(top = 10.dp)
 
 /** The lamp in the window: a meal to leave by it, the wait, and then going to the door. */
 @Composable
-internal fun LampTile(lamp: LampDetail, onLight: (PreparedFoodDetail) -> Unit, onAnswer: () -> Unit) {
+internal fun LampPage(lamp: LampDetail, onLight: (PreparedFoodDetail) -> Unit, onAnswer: () -> Unit) {
     val left = (lamp.lit?.readyAt ?: 0) - rememberNow()
-    Tile(isMarked = lamp.lit != null && left <= 0) {
-        Text("The lamp in the window", style = MaterialTheme.typography.titleSmall)
+    Column {
         if (lamp.lit != null) {
             if (left > 0) Text("It's lit, with ${lamp.dishName} beside it. ${clock(left)} until morning.", style = MaterialTheme.typography.bodyMedium)
             else {
                 Text("The night's over.", style = MaterialTheme.typography.bodyMedium)
                 Button(onClick = onAnswer, modifier = BUTTON) { Text("Go to the door") }
             }
-            return@Tile
+            return@Column
         }
         Text(lamp.story, style = MaterialTheme.typography.bodyMedium)
         if (lamp.meals.isEmpty()) Text(if (lamp.hasMeals) "The company is taking every meal you have." else "Nothing cooked yet.", style = MaterialTheme.typography.bodySmall, color = Sage, modifier = Modifier.padding(top = 8.dp))

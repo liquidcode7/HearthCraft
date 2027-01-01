@@ -1,4 +1,11 @@
 [
+  { "version": "0.54",
+    "changes": [
+      "The inn page is much shorter. Everyone who needs something gets one line, and so does everything in the common room. Tap a line to open its page.",
+      "Tonight's supper has its own page, where you pick the dish. It used to be in with the meals for sale.",
+      "When someone wants a meal, you're offered the plainest one of each dish that's good enough, so you don't give away a better one than you need to.",
+      "The smoking shed at the Forsaken Inn no longer gives away the trapper's puzzle."
+    ] },
   { "version": "0.53",
     "changes": [
       "There's a Quests tab on the Home page now. It has every quest you've been given, sorted by land: who asked, their story, what's left to do and what you'll get.",

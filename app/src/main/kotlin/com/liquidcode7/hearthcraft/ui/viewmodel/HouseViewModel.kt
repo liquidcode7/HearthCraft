@@ -60,7 +60,6 @@ data class HouseDetail(
     val gold: Int,
     val draughts: List<WorkingBuild>,   // the ones they can brew where they are
     val isHome: Boolean,                // whether they have the house yet, or the inn has opened
-    val quests: List<UpgradeDetail>,    // the ones someone at the inn asked for
     val hint: String? = null,           // what the map table says about somewhere nobody's told them of
     val isBeaconLit: Boolean = false
 ) {
@@ -111,7 +110,6 @@ class HouseViewModel @Inject constructor(
             inPocket = if (hasShelf) emptyList() else fromPlaces,
             gold = state.money,
             isHome = isHome,
-            quests = upgrades.filter { it.build.quest != null && doneSoFar(state, land).containsAll(it.build.needs) },
             hint = if (MAP_TABLE in home.built) hiddenHint(land, home) else null,
             isBeaconLit = BEACON_LIT in home.done
         )

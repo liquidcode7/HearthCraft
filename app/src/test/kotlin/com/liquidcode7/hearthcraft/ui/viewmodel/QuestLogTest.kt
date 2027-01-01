@@ -94,6 +94,8 @@ class QuestLogTest {
         val quest = log(home).get(puzzle.id)
         assertEquals("1 try", quest.progress)
         assertEquals(listOf(wrong to puzzle.tries.getValue(wrong)), quest.tried)
+        val shown = quest.story + quest.reward + quest.opens + quest.tried.orEmpty().flatMap { it.toList() }
+        assertTrue("nothing on its page names the answer", shown.none { puzzle.answer in it.lowercase() })
         assertFalse("the ending gives it away, so it's only for finished ones", quest.isDone)
     }
 

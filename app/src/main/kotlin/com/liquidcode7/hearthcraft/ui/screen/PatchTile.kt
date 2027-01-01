@@ -1,5 +1,6 @@
 package com.liquidcode7.hearthcraft.ui.screen
 
+import com.liquidcode7.hearthcraft.data.model.LeafGround
 import com.liquidcode7.hearthcraft.ui.theme.Milk
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,16 +20,13 @@ import com.liquidcode7.hearthcraft.ui.viewmodel.PatchDetail
 import com.liquidcode7.hearthcraft.ui.viewmodel.PipeWeedViewModel
 import com.liquidcode7.hearthcraft.ui.viewmodel.SoilDetail
 
-/** What the hobbit at the inn wants help with. Once they've said yes, the patch is in the Garden. */
+/** What somebody at the inn wants help with. Once they've said yes, it's in the Garden, and a quest like any other. */
 @Composable
-internal fun PatchOffer(viewModel: PipeWeedViewModel = hiltViewModel()) {
-    val patch by viewModel.patch.collectAsState()
-    val offered = patch?.takeIf { !it.isAsked && it.isOffered } ?: return
-    Tile {
-        Text(offered.ground.name, style = MaterialTheme.typography.titleSmall)
-        Text(offered.ground.story, style = MaterialTheme.typography.bodyMedium)
-        OtherButton(onClick = viewModel::askAboutGround, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) { Text(offered.ground.button) }
-    }
+internal fun PatchOffer(ground: LeafGround, onHelp: () -> Unit) = Column {
+    Text(ground.who, style = MaterialTheme.typography.bodyMedium, color = Sage)
+    Words("The story", listOf(ground.story))
+    Words("What you'll get", listOf(ground.reward))
+    OtherButton(onClick = onHelp, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) { Text(ground.button) }
 }
 
 /** The patch while it's being mended: how it looks, and what it still needs. */
